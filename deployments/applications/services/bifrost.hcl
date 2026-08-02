@@ -72,6 +72,9 @@ OLLAMA_KEY_WORK={{ .Data.data.API_KEY }}
 {{- with secret "${ollama_globex_secret}" }}
 OLLAMA_KEY_GLOBEX={{ .Data.data.API_KEY }}
 {{- end }}
+{{- with secret "${ollama_acme_secret}" }}
+OLLAMA_KEY_ACME={{ .Data.data.API_KEY }}
+{{- end }}
 {{- with secret "${gemini_secret}" }}
 GEMINI_API_KEY={{ .Data.data.GOOGLE_API_KEY }}
 {{- end }}
@@ -85,8 +88,8 @@ EOF
         env         = true
       }
 
-      # --- gateway routing policy: three weighted Ollama Cloud keys
-      #     (personal + work + globex accounts). Gemini is addressed directly
+      # --- gateway routing policy: four weighted Ollama Cloud keys
+      #     (personal + work + globex + acme accounts). Gemini is addressed directly
       #     by consumers via the "gemini/" model prefix ---
       template {
         data = <<EOF
@@ -109,7 +112,8 @@ EOF
       "keys": [
         { "name": "ollama-personal", "value": "env.OLLAMA_KEY_PERSONAL", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } },
         { "name": "ollama-work", "value": "env.OLLAMA_KEY_WORK", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } },
-        { "name": "ollama-globex", "value": "env.OLLAMA_KEY_GLOBEX", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } }
+        { "name": "ollama-globex", "value": "env.OLLAMA_KEY_GLOBEX", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } },
+        { "name": "ollama-acme", "value": "env.OLLAMA_KEY_ACME", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } }
       ],
       "network_config": {
         "base_url": "https://ollama.com",
