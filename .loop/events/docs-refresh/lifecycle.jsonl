@@ -7,3 +7,4 @@
 {"at": "2026-11-28T09:41:29+00:00", "dispatched_at": "2026-11-28T09:40:05+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-11-28T09:41:13+00:00"}}
 {"at": "2026-11-28T09:41:30+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2026-11-28T09:41:31+00:00", "grant": "g10", "hash": "1abcdafdb57ff441be5ba38c340b805a2a1cfc827ad3616cfb85446fa3a189fc", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/orchestrator", "step": "eval-sign"}
+{"at": "2026-11-28T09:41:35+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
