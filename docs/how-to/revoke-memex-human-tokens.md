@@ -44,8 +44,9 @@ refuses it outright while the client's `id_token_ttl` exceeds it.
 
 ### Step 2: Wait out memex's JWKS cache
 
-A running memex sees the change within its JWKS cache interval (about an
-hour), not instantly.
+A running memex sees the change within its JWKS cache interval (about an hour),
+not instantly. While memex is staged and not running, there is no cache, so skip
+this step.
 
 ### Step 3: Restore the client once the tokens you meant to end have expired
 

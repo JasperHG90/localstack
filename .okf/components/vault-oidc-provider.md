@@ -42,6 +42,9 @@ connect and what breaks quietly.
 | Scopes | `groups`, `email`, `openviking` | all three advertised by the provider |
 | Clients | `smoke`, `nomad`, `memex`, `oauth2_proxy`, `grafana`, `ov_dash`, `hermes_dashboard` | listed in `local.oidc_provider_client_ids` |
 
+The `memex` client, key and assignment are kept while memex is staged (its
+job is commented out), so no service uses them today.
+
 The groups that assignments name (`developer`, `admin`, `openviking-user`,
 the `app-*` tiers) are declared in `identity.tf`, described in
 [Vault human identity](/components/vault-identity.md).
@@ -114,7 +117,7 @@ verifies for 24h:
 | `lab` | smoke, nomad, oauth2-proxy, grafana, ov-dash | 1h (ov-dash 10m) | none per client |
 | `memex-human` | memex | 30d | drop the client from `local.oidc_provider_client_ids`, which unpublishes the key ring until the client is added back |
 | `hermes-dashboard` | hermes-dashboard | 7d | `terraform apply -replace=vault_identity_oidc_client.hermes_dashboard`, then apply the applications root. Dropping it from the list is weaker: the dashboard caches keys up to an hour, and re-adding the client revives old tokens |
-| `identity-tokens` | OpenViking roles | 30d role TTL | none per token |
+| `identity-tokens` | OpenViking roles; `ci-<key>` and `local-ov-sync` (audience `seaweedfs`, 15m TTL) | 30d role TTL | none per token |
 
 The drop-from-list lever works for memex only because memex is its key's only
 client. R6's reflection records that it was first written as general advice.
@@ -136,6 +139,12 @@ the `openviking-config` pre-commit hook.
   writes the account as a literal, because jwt-nomad owns workload entities
   and Terraform cannot stamp metadata on them. The read grant is in
   `machine_roles.tf`, one policy per job.
+- `ci-<key>` (one per `ov_sync` entry in `var.vault_ci_callers`) and
+  `local-ov-sync` have audience `seaweedfs` and a 900-second TTL. SeaweedFS's
+  STS verifies them, not OpenViking: the first carries a literal
+  `ci_repository` claim for a CI caller, the second a literal `local_ov_sync`
+  claim that only the operator entity may mint
+  ([ADR 0034](/decisions/0034-local-ovsq-syncs-use-a-keyless-operator-sts-role-not-a-static-key.md)).
 
 It has its own key ring so a memex-style revocation on `lab` does not log
 everyone out of OpenViking. The issuer setting is cluster-wide but affects

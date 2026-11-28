@@ -22,6 +22,9 @@ on the host too.
   the [ovx README](https://github.com/JasperHG90/openviking_extensions/tree/ovx-v0.4.0/packages/ovx).
 - `VAULT_ADDR` set on the host, for `ovx -L`. See
   [How to log in to Vault](log-in-to-vault.md).
+- The folders `~/.config/gcloud` and `~/.ovx` on the host, beside the
+  `~/.openviking` that step 1 creates. The devcontainer bind-mounts all three,
+  and a missing one stops the container from being created.
 
 ## Directions
 
@@ -50,7 +53,8 @@ the file for you.
 ### Step 3: Rebuild the devcontainer
 
 In VS Code, run **Dev Containers: Rebuild Container**. Creating the container
-fails if `~/.openviking` does not exist on the host, so finish step 1 first.
+fails if `~/.openviking`, `~/.ovx` or `~/.config/gcloud` does not exist on
+the host, so finish step 1 first.
 
 ### Step 4: Sync a folder
 

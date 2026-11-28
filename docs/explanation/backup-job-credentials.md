@@ -21,8 +21,8 @@ The Nomad workloads Vault policy
 (`bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2`) scopes
 secret reads to `secret/data/<namespace>/<job_id>/*`. Each backup job
 therefore needs its own copies of credentials under its job ID path. This is
-the same pattern the applications layer uses (memex gets its own copy of the
-postgres credentials).
+the same pattern the applications layer uses (driftwatch gets its own copy of
+embark's key at `default/driftwatch/embark`).
 
 It also means renaming a job moves its secrets. When `backup-minio` became
 `backup-s3` on 2026-10-20, both its keys moved to `default/backup-s3/`, and

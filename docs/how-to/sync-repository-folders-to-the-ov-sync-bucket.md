@@ -129,3 +129,6 @@ was not applied.
   trusts Vault's identity tokens.
 - [ADR 0028](../../.okf/decisions/0028-ci-syncs-repo-folders-to-ov-sync-with-a-manifest-and-a-vault-identity-token.md):
   why the bucket, manifest and credential are shaped this way.
+- The `onboard-repo` skill in `.claude/skills/onboard-repo/` runs these
+  steps for an agent: the caller entry, the prefix, both applies and the
+  caller workflow.

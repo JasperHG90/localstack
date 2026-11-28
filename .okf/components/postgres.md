@@ -58,7 +58,8 @@ login, and a KV entry at `default/postgres/<role>`. Each database gets an owner,
 
 - `ducklake`, owned by `ducklake_owner`, with `ducklake_reader` granted
   `SELECT` on tables in `public`.
-- `memex` and `openviking`, each with the `vector` extension. The openviking
+- `memex` and `openviking`, each with the `vector` extension. memex's
+  database is kept while its job is staged (commented out). The openviking
   database has its own history, in
   [The OpenViking database](/components/openviking-database.md).
 - `phoenix`, kept after the phoenix job was retired so the stored traces
@@ -68,9 +69,10 @@ login, and a KV entry at `default/postgres/<role>`. Each database gets an owner,
 A job cannot read `default/postgres/<role>`. The `nomad-workloads` Vault
 policy only grants a job `secret/data/<namespace>/<job_id>/*`
 (`bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2`), so
-every consumer that runs gets a second copy of its password under its own
-prefix: `default/memex/postgres`, `default/phoenix/postgres`,
-`default/bifrost/db`, `default/openviking/db`. The `default/postgres/*`
+every consumer gets a second copy of its password under its own prefix:
+`default/bifrost/db` and `default/openviking/db` for running jobs, and
+`default/memex/postgres` and `default/phoenix/postgres` kept for a staged and
+a retired one. The `default/postgres/*`
 entries are for people.
 
 ## Three consumers log in as root

@@ -117,7 +117,8 @@ assistant is the whole job.
 So Hermes's identity-token role carries `lab`/`jasper` and its writes land in
 `viking://user/jasper`, indistinguishable from jasper's own. The
 `leo-consumer` job carries the same pair, because the transcripts it writes
-belong to jasper. Neither holds a key, and revoking one is removing its entry
+belong to jasper, and so does `ov-sync-consumer`, which writes jasper's repo
+docs. None of them holds a key, and revoking one is removing its entry
 from `var.vault_openviking_workloads`
 (`deployments/infrastructure/variables.tf`) rather than rotating a seed that
 rotates everyone.

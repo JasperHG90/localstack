@@ -29,7 +29,7 @@ sources:
 Bifrost is the one OpenAI-compatible endpoint the cluster's agents call for
 chat, embeddings and rerank. It runs as job `bifrost` on `radxa-dragon-q6a`
 (192.168.2.50), port 8080, host networking, image
-`docker.io/maximhq/bifrost:v2.7.0`. It routes to Ollama Cloud, Gemini and
+`docker.io/maximhq/bifrost:v2.7.0`. It routes to Ollama Cloud, Gemini, Typesafe and
 [embark](/components/embark.md). Hermes and OpenViking run on the same node
 and call it at the node address or over loopback. Port 8080 is open to the
 whole LAN, and Prometheus dials it directly. The edge serves it as
@@ -43,11 +43,11 @@ because Bifrost authenticates its own callers.
 | Jobspec, with `config.json` as a template | `deployments/applications/services/bifrost.hcl` |
 | Job, readiness gate, virtual keys | `nomad_job.bifrost`, `null_resource.bifrost_ready`, `bifrost_virtual_key.*` in `deployments/applications/services.tf` |
 | The Terraform provider | `AirHelp-OSP/bifrost ~>0.1.0` in `deployments/applications/providers.tf` |
-| Issued keys under each consumer's prefix | `default/hermes/bifrost`, `default/memex/bifrost`, `default/openviking/bifrost` in `deployments/applications/secrets.tf` |
+| Issued keys under each consumer's prefix | `default/hermes/bifrost`, `default/memex/bifrost` (kept while memex is staged), `default/openviking/bifrost` in `deployments/applications/secrets.tf` |
 | embark's key, copied for Bifrost to use | `default/bifrost/embark`, same file |
 | Config store database | `bifrost` role and database in `deployments/applications/database.tf`, credential at `default/bifrost/db` |
 | Prometheus's copy of the admin login | `default/prometheus/bifrost-admin` in `deployments/infrastructure/secrets.tf` |
-| Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-work`, `gemini`, `credentials` |
+| Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-work`, `gemini`, `typesafe`, `credentials` |
 | Firewall | `local.firewall_rules.bifrost` in `deployments/applications/services.tf`: port 8080 open to `192.168.0.0/16` |
 
 ## Auth: native admin login and enforced virtual keys

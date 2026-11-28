@@ -47,9 +47,28 @@ so a two-label name resolves and the edge answers it while the certificate
 fails to validate. Keep new hostnames flat, or the certificate needs a new
 SAN.
 
-### Step 2: Apply the infrastructure root
+### Step 2: Let HAProxy reach the backend port
 
-Run `just apply` from `deployments/infrastructure/`.
+HAProxy runs on firebat (`192.168.2.30`). Unless the service runs on firebat
+too, its node's firewall must admit firebat on the backend port. Add a rule to
+`local.firewall_rules` in the `services.tf` of the root that holds the job,
+usually `deployments/applications/services.tf`:
+
+```hcl
+    myservice = {
+      host     = "<ip>"
+      ssh_user = "<node ssh user>"
+      rules    = ["allow from 192.168.2.30 to any port <port> proto tcp"]
+    }
+```
+
+Without it the route answers with a 503, because the health check never
+reaches the backend.
+
+### Step 3: Apply the roots you changed
+
+Run `just apply` from `deployments/infrastructure/` for the route, and from
+`deployments/applications/` if the firewall rule went there.
 
 ## Additional resources
 

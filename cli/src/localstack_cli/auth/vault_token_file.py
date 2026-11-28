@@ -4,9 +4,9 @@ This CLI does not own this file, which is why it lives in its own module
 rather than inside `session.py`. `vault login` writes it, so writing it here
 is not a novel invention.
 
-**It is inert while `VAULT_TOKEN` is set**, and the devcontainer sets it for
-every shell. That is not a detail: it means a developer who has logged in is
-still running as the injected root token, silently and in the direction of
+**It is inert while `VAULT_TOKEN` is set**, for example by a
+`.devcontainer/.env` that exports a root token. Then a developer who has
+logged in is still running as that token, silently and in the direction of
 more privilege. `env_token_differs` is how the commands say so out loud.
 """
 

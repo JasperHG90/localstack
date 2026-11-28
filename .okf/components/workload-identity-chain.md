@@ -87,7 +87,7 @@ path, and a `vault_jwt_auth_backend_role` on `jwt-nomad` bound to one
 | `acme` | write `secret/data/default/haproxy/tls` | `deployments/infrastructure/services/acme.hcl` |
 | `dash` | read `nomad/creds/dash_read` | `deployments/applications/services/dash.hcl` |
 | `redis-cache-<job>` | read `redis/creds/cache-<job>` | `embark` today |
-| `<job>` from `var.vault_openviking_workloads` | read `identity/oidc/token/openviking-<job>` | `hermes`, `leo-consumer` |
+| `<job>` from `var.vault_openviking_workloads` | read `identity/oidc/token/openviking-<job>` | `hermes`, `leo-consumer` (a job from another repository), `ov-sync-consumer` |
 
 Every dedicated role has to copy three things from the Ansible role, and
 nothing checks that it does:
@@ -133,10 +133,11 @@ explanation page. Two traps from that ticket:
 memex (R5) verifies a raw workload JWT itself, against Nomad's JWKS, with
 `aud = memex` and a grant rule on `nomad_job_id`
 (`deployments/applications/services/memex/auth_oidc.json`). It does not
-touch `jwt-nomad`.
+touch `jwt-nomad`. memex is staged: its job is commented out, so this
+verifier runs only once the job is back.
 
-SeaweedFS trusts the same issuer with `aud = seaweedfs`. loki, tempo and the
-registry carry a `seaweedfs` identity block, with its JWT at
+SeaweedFS trusts the same issuer with `aud = seaweedfs`. loki, tempo, the
+registry and ov-sync-consumer carry a `seaweedfs` identity block, with its JWT at
 `secrets/nomad_seaweedfs.jwt`, and trade it at SeaweedFS's STS. SeaweedFS
 does not use claim mode. Each keyless job
 has its own role, whose trust policy requires that job's `nomad_job_id` and

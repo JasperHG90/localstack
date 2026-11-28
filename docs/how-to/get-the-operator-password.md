@@ -15,8 +15,9 @@ the CLI cannot fetch it for you.
 
 ## Prerequisites
 
-- A Vault token that already works, such as the root token the devcontainer
-  injects.
+- A Vault token that already works: the bootstrap root token, or a token
+  from someone already logged in. A devcontainer `.env` that sets
+  `VAULT_TOKEN` also works, though `.env.example` no longer ships one.
 - A password manager to keep the password in.
 
 ## Directions

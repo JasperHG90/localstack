@@ -1,13 +1,13 @@
 """`localstack env`: shell exports for `eval "$(localstack env)"`.
 
 Emits BOTH Consul spellings. The `consul` binary reads `CONSUL_HTTP_TOKEN`
-and never `CONSUL_TOKEN`, but this repo's terraform recipes bridge
-`CONSUL_HTTP_TOKEN=${CONSUL_TOKEN}` by hand, so a stale `CONSUL_TOKEN` left
-in the shell silently overwrites a fresh one inside every `just` recipe.
-Emitting only the name the binary reads is not enough.
+and never `CONSUL_TOKEN`, but older scripts bridged
+`CONSUL_HTTP_TOKEN=${CONSUL_TOKEN}` by hand. Exporting `CONSUL_TOKEN` too
+overwrites any stale value left in the shell, so such a bridge cannot swap
+a fresh token for an old one.
 
-Emitting `VAULT_TOKEN` is what makes the eval the one move that actually
-demotes this shell from the injected root token to the session.
+Emitting `VAULT_TOKEN` is what moves a shell that holds another token, such
+as a root token, onto the session.
 """
 
 import json

@@ -100,9 +100,13 @@ from the records they cite, and no test checks them.
   its own Vault role and policy, and the shared `nomad-workloads` policy is
   not widened. See
   [ADR 0006](/decisions/0006-each-converted-job-gets-its-own-vault-jwt-role.md).
-- **Short-lived credentials beat static ones.** Vault mints a database user
-  per lease rather than a job holding a fixed password. See
-  [ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md).
+- **Short-lived credentials beat static ones.** Workloads reach SeaweedFS
+  and OpenViking with tokens that expire, not stored keys. PostgreSQL is the
+  exception today: each job holds a static `random_password` role
+  (`deployments/applications/database.tf`), and per-lease database users are
+  the aim recorded in
+  [ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md)
+  and [the dynamic credentials proposal](/proposals/postgres-dynamic-credentials.md).
   Where a static key cannot be avoided, no policy sits beside it that reads as
   live while granting nothing. See
   [ADR 0007](/decisions/0007-openviking-static-key-has-no-claim-policy.md).

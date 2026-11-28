@@ -1,7 +1,7 @@
 ---
 type: component
-title: Nomad's OIDC discovery document, and why MinIO waited for it
-description: "F1 delivered only Nomad's JWKS URL. MinIO's identity_openid needs an OIDC discovery document, which F10 turned on by setting server.oidc_issuer, so M1 and R5 could point at the issuer directly."
+title: Nomad's OIDC discovery document, which SeaweedFS trusts
+description: "Nomad serves an OIDC discovery document at its issuer since F10 set server.oidc_issuer. SeaweedFS names that issuer in its IAM config today. Earlier, F1 delivered only the JWKS URL, and MinIO's identity_openid (retired 2026-10-20) had to wait for discovery."
 tags: [nomad, workload-identity, oidc, minio, history]
 status: stable
 generated:
@@ -16,7 +16,7 @@ sources:
     resource: deployments/infrastructure/services.tf
 ---
 
-# Nomad's OIDC discovery document, and why MinIO waited for it
+# Nomad's OIDC discovery document, which SeaweedFS trusts
 
 Carved from the "What F1 delivers for M1, and what it does not" section of
 the old `docs/workload-identity.md`. The chain it describes is

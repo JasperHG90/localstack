@@ -9,7 +9,7 @@ sources:
 # Cluster roles
 
 Five roles. The application-user role is a per-application scaffold, and memex
-is its first consumer.
+is its first consumer (memex is staged and not running).
 
 | Role | Defined in | What it is for |
 |---|---|---|
@@ -18,6 +18,11 @@ is its first consumer.
 | **Admin** | `deployments/infrastructure/identity.tf`, `vault_policy.admin` | Wildcard mode, for when `developer` refuses legitimate work. |
 | **OpenViking consumer** | `deployments/infrastructure/identity.tf`, `vault_identity_group.openviking_user` | People who use OpenViking and nothing else. One grant: minting their own OpenViking identity token. No `developer`, no `admin`, no app-user tier. |
 | **Service account** | per-service, via `jwt-nomad` workload identity | Machines. Not a human role and not managed here. |
+
+Single-purpose groups are left out of the table. Each holds one member and
+one grant: `local-ov-sync` (`identity.tf`) lets the operator mint a SeaweedFS
+token for ovsq, and `oidc-smoke` (`oidc.tf`) holds the smoke-test client's
+login.
 
 There is no separate Deployer. Deploying is something a developer does, so the
 two were collapsed on purpose.
@@ -30,7 +35,8 @@ is a containment boundary, is
 
 `vault_identity_group.admin` sets `external_member_entity_ids = true`, so
 Terraform owns the group but not who is in it. Joining and leaving is a
-`vault write`, and no later `terraform apply` reverts it. Verified rather than
+`vault write`, which `just admin_join` and `just admin_leave` make for you, and
+no later `terraform apply` reverts it. Verified rather than
 assumed: a member added by hand survives an apply that really writes the group,
 rather than one that merely skipped the diff.
 

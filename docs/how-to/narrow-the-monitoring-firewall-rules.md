@@ -18,13 +18,14 @@ monitoring port, as the table in the
 narrowing a rule in Terraform does not remove the old permissive one. The
 broad rule must be deleted by hand or the change is cosmetic while looking
 applied. Both roots have one: the infrastructure root holds the Prometheus,
-Grafana and node-exporter rules, and the applications root holds Loki's.
+Grafana and node-exporter rules, and the applications root holds Loki's and
+Tempo's.
 
 ## Prerequisites
 
 - `sudo` on `192.168.2.47` and `192.168.2.30`.
-- A shell that can run `terraform apply` in `deployments/infrastructure` and
-  `deployments/applications`, with `CONSUL_TOKEN` set.
+- A `localstack login` session, so `eval "$(localstack env)"` can give
+  `terraform` the Vault, Nomad and Consul tokens.
 - A non-cluster LAN device, for the check in step 5.
 
 ## Directions
@@ -94,35 +95,44 @@ this apply on its own. One it does not declare must be added to
 
 ```bash
 cd deployments/infrastructure
-CONSUL_HTTP_TOKEN=${CONSUL_TOKEN} terraform apply \
-  -var-file=./vars/prod.tfvars \
-  -parallelism=1
+eval "$(localstack env)"
+terraform apply -var-file=./vars/prod.tfvars -parallelism=1
 ```
 
-`-parallelism=1` matters here: this apply re-runs every firewall entry, four
-of them against `192.168.2.47`, and concurrent writes can lose each other's
-rules. ufw does take an exclusive lock on `/run/ufw.lock`, but it reads the rule set before
-acquiring it, so two overlapping invocations can each start from the same
-pre-write state and the second then writes a file missing the first's rule.
-Serialized invocations are safe, which is why the order among them does not
-matter above. Check the plan before confirming: it also carries whatever
-else is pending in this root.
+This runs `terraform` directly because `just apply` does not pass
+`-parallelism=1`, and that flag matters here: this apply re-runs every firewall
+entry, four of them against `192.168.2.47`, and concurrent writes can lose each
+other's rules. ufw does take an exclusive lock on `/run/ufw.lock`, but it reads
+the rule set before acquiring it, so two overlapping invocations can each start
+from the same pre-write state and the second then writes a file missing the
+first's rule. Serialized invocations are safe, which is why the order among them
+does not matter above. Check the plan before confirming: it also carries
+whatever else is pending in this root.
 
 ### Step 3: Apply the applications root
 
-Then the applications root, for Loki:
+Then the applications root, for Loki and Tempo. Its `just apply` loads the
+session's tokens itself:
 
 ```bash
 cd deployments/applications
-CONSUL_HTTP_TOKEN=${CONSUL_TOKEN} terraform apply -var-file=./vars/prod.tfvars
+just apply
 ```
 
 ### Step 4: Delete the superseded broad rules
 
 Last, delete the broad rule each narrowed entry replaced, on the host it
 was on. Nothing in Terraform does this, and skipping it leaves the change
-cosmetic. For Prometheus and Loki on `192.168.2.47` the broad rules were these.
-ufw reports `Could not delete non-existent rule` for one already gone:
+cosmetic. Pass the old rule's exact spec. ufw reports
+`Could not delete non-existent rule` for one already gone:
+
+```bash
+sudo ufw delete allow from <old source> to any port <port> proto tcp
+```
+
+The narrowing of Prometheus (9090) and Loki (3100) has landed in Terraform,
+and these were the broad rules it replaced on `192.168.2.47`. Run them if
+`sudo ufw status` still lists them:
 
 ```bash
 sudo ufw delete allow from 192.168.0.0/16 to any port 9090 proto tcp

@@ -19,6 +19,13 @@ Five steps, and the order is the whole point: the enforcement lands last,
 because it is the only step that can lock somebody out, and the ov-dash chain
 lands before the dashboard that depends on it.
 
+MFA is enforced on this cluster now: every resource below is in Terraform.
+Use this page to turn MFA on for a fresh cluster or after
+[How to turn off Vault login MFA](turn-off-vault-login-mfa.md). One check is
+still owed on the live cluster: the eleven-minute idle session in step 4,
+which `deployments/infrastructure/oidc.tf` records as expected, not measured.
+Run that part on its own if nothing else here applies.
+
 ## Prerequisites
 
 - A checkout of this repo, with `git status` checked: see step 1.
@@ -84,7 +91,8 @@ The provider is in that list because it gates on `allowed_client_ids` and
 ### Step 4: Deploy the dashboard
 
 Check that `ov_dash_image` in `deployments/applications/services.tf` names a
-release that carries the jwt trade, 0.5.0 or later, then apply that one job.
+release that carries the jwt trade, 0.5.0 or later (it is 0.7.0 now), then
+apply that one job.
 Applying it on an older image leaves a dashboard nobody can sign in to,
 because `AUTH_MODE=vault-oidc` is already set in the jobspec.
 

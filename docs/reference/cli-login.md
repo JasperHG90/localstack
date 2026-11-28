@@ -31,15 +31,28 @@ eval "$(localstack env)"
 The second line is not optional. `login` brokers the credentials, and
 `eval "$(localstack env)"` is what puts them in your shell.
 
+To install the CLI first, see
+[How to install the localstack CLI](../how-to/install-the-localstack-cli.md).
+
+## Options
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--username`, `-u` | `$LOCALSTACK_VAULT_USERNAME`, then `operator` | The `userpass` user to log in as |
+| `--method` | `userpass` | The auth method. `userpass` is the only one |
+| `--vault-addr` | `$VAULT_ADDR` | The Vault address to log in to |
+| `--insecure` | off | Allow sending the password over plaintext HTTP |
+
 The PATH shims from `localstack deps --with-shims` cover a bare `nomad`,
 `consul` or `vault` only. Everything else that reads these variables, the
 `just` recipes around Terraform above all, still needs the `eval`. See
 [cli-deps.md](cli-deps.md).
 
-**`--vault-addr` is not optional yet either.** The default `VAULT_ADDR` in
-this devcontainer is `http://192.168.2.30:8200`, and Vault's own listener runs
-with `tls_disable: true`, so a password sent there crosses the network in the
-clear. `login` refuses that address before it prompts, and names the TLS edge:
+**`--vault-addr` matters while `VAULT_ADDR` is plaintext.** The
+`VAULT_ADDR` in `.devcontainer/.env.example` is `http://localstack.local:8200`,
+and Vault's own listener runs with `tls_disable: true`, so a password sent to
+a plaintext address crosses the network in the clear. `login` refuses such an
+address before it prompts, and names the TLS edge:
 
 ```
 error: refusing to send a password to http://192.168.2.30:8200 in the clear.
@@ -96,21 +109,21 @@ anyway. Any command needing them refreshes them first, so you do not manage
 this.
 
 `localstack whoami` reports who you are, the accessors, and how long each has
-left. It never prints a token value. The policies it shows are the union
-Vault resolves, so a policy granted through an identity group (which is how
-`developer` reaches you) appears there rather than being hidden behind
-`default`.
+left. It never prints a token value. `--format json` prints the same report
+as JSON. The policies it shows are the union Vault resolves, so a policy
+granted through an identity group (which is how `developer` reaches you)
+appears there rather than being hidden behind `default`.
 
 `localstack config` prints the resolved addresses, the edge domain and the
 session's non-secret fields. It is the command to paste into an issue: no
 token, no accessor, no password in either `--format text` or `--format json`.
 
-## You are probably still root, and the CLI will say so
+## A `VAULT_TOKEN` in your shell outranks the session
 
-The devcontainer injects `VAULT_TOKEN` into every shell
-(`.devcontainer/devcontainer.json`, `.devcontainer/.env`), and that variable
-**outranks** `~/.vault-token`. So after `localstack login`, a bare `vault`
-command still runs as the injected root token, not as you.
+If your shell has `VAULT_TOKEN` set, for example because your
+`.devcontainer/.env` sets it, that variable **outranks** `~/.vault-token`. So
+after `localstack login`, a bare `vault` command still runs as that token, not
+as you.
 
 `login`, `whoami` and `logout` all print a warning to stderr when that is the
 case, naming the policies the environment's token carries. Two ways out:
@@ -120,16 +133,19 @@ case, naming the policies the environment's token carries. Two ways out:
 - the `vault` shim on PATH, which `localstack deps --with-shims` installs
   and the devcontainer installs for you.
 
-The CLI does not remove the injected token. It comes from `VAULT_TOKEN` in
-`.devcontainer/.env`, which the devcontainer loads with `--env-file`.
+The CLI does not remove that token. In the devcontainer it comes from
+`.devcontainer/.env`, which the container loads with `--env-file`. The
+example file ships no token, so leave `VAULT_TOKEN` out of your copy.
 
 ## `env` emits both Consul spellings
 
 `localstack env` sets `CONSUL_HTTP_TOKEN` **and** `CONSUL_TOKEN` to the same
-value. The `consul` binary reads only the first. The second matters because
-this repo's terraform recipes bridge `CONSUL_HTTP_TOKEN=${CONSUL_TOKEN}` by
-hand, so a stale `CONSUL_TOKEN` left in your shell would silently overwrite a
-fresh token inside every `just` recipe.
+value. The `consul` binary reads only the first. The Terraform recipes once
+bridged `CONSUL_HTTP_TOKEN=${CONSUL_TOKEN}` by hand. None do now, so the
+second name only guards against a stale `CONSUL_TOKEN` left in an older shell.
+
+`env --format json` prints the same variables as a JSON object instead of
+`export` lines.
 
 ## `token` is for scripts
 

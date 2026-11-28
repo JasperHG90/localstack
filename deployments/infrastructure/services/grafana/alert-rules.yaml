@@ -440,38 +440,6 @@ groups:
           summary: "{{ $labels.instance }} {{ $labels.mountpoint }} < 10% free"
           description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has {{ printf \"%.1f\" $values.A.Value }}% free."
 
-      - uid: alert-memex-log-errors
-        title: MemexLogErrorBurst
-        condition: C
-        data:
-          - refId: A
-            relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: loki
-            model:
-              expr: 'sum(count_over_time({job="nomad", task="memex"} |~ "(?i)\\b(error|exception|traceback|panic)\\b" [5m]))'
-              queryType: instant
-              refId: A
-          - refId: C
-            relativeTimeRange: { from: 0, to: 0 }
-            datasourceUid: __expr__
-            model:
-              type: threshold
-              refId: C
-              expression: A
-              conditions:
-                - evaluator: { type: gt, params: [20] }
-                  operator: { type: and }
-                  query: { params: [C] }
-                  reducer: { type: last, params: [] }
-                  type: query
-        noDataState: OK
-        execErrState: OK
-        for: 10m
-        labels: { severity: warning, component: memex }
-        annotations:
-          summary: "Memex log error burst"
-          description: ">20 error-like log lines in 5m, sustained 10m. Inspect Memex alloc logs."
-
       - uid: alert-bifrost-gateway-down
         title: BifrostGatewayDown
         condition: C
@@ -505,7 +473,7 @@ groups:
         labels: { severity: critical, component: bifrost }
         annotations:
           summary: "Bifrost LLM gateway is unreachable"
-          description: "Prometheus can't scrape Bifrost on 192.168.2.50:8080 for 5m. All LLM traffic routed through the gateway (e.g. memex) is failing. Check the bifrost alloc on radxa-dragon-q6a."
+          description: "Prometheus can't scrape Bifrost on 192.168.2.50:8080 for 5m. All LLM traffic routed through the gateway (e.g. hermes) is failing. Check the bifrost alloc on radxa-dragon-q6a."
 
       - uid: alert-bifrost-provider-down
         title: BifrostProviderDown

@@ -79,9 +79,10 @@ blog-scraper into `blogs/` with its sidecar URIs rewritten.
 `scripts/ov_carry_over.py` then regenerates the eight blog directories that hold files from both trees,
 runs `vectors_only` on clips, blogs and leo, copies the old image rows, and
 checks the result. The job's checks run against a fake rclone in
-`cli/tests/test_ov_carry_over.py`. The how-to is
-`docs/how-to/carry-the-kept-trees-over-to-the-new-openviking.md`. The job,
-its `ov-carry-over` storage user and key go once the operator signs off.
+`cli/tests/test_ov_carry_over.py`. The carry-over has run, with two hand
+repairs recorded in the session handoff, so its how-to was deleted in ticket
+`docs-refresh`. The job, its `ov-carry-over` storage user and key go once the
+operator signs off (stub ticket `ov-carry-over-cleanup`).
 
 ## The image
 
@@ -193,7 +194,8 @@ so the old `memory_max = 2560` was headroom the kernel never granted.
 The `OV_RETRIEVAL_*` env vars restate ov-ext's defaults on purpose, so an
 upstream default change cannot move retrieval without a commit here.
 `OV_RETRIEVAL_MMR_LAMBDA` matters most: the diversity pass runs only below
-1.0. The rerank pooling caps (4 calls, 20 documents) came with `cb2854d` to
+1.0. The rerank pooling cap (20 documents, `OV_RETRIEVAL_RERANK_MAX_DOCUMENTS`)
+came with `cb2854d` to
 cut the fan-out to embark. A single search was measured fanning out to 30-37
 embedding calls, and the jobspec says where that multiplier is not, so read
 ov-ext at the pinned tag before tuning it. `OV_REFLECT_*` turn on hourly

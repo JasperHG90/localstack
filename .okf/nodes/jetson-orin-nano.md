@@ -95,8 +95,10 @@ job is off).
 | Still live, no longer declared, checked on the node 2026-11-24: 6006 and 4317 from the LAN, 8100 from `.47`. Nothing listens on them. memex's LAN-wide 8000 rule is gone | `ufw status` on the node |
 
 As a caller, `192.168.2.46` is admitted by Redis (6379) on radxa for
-embark's cache, by Loki and Tempo on ubuntu, and by hermes 8642 on radxa, a
-memex-era rule that admits nothing today.
+embark's cache, and by Loki and Tempo on ubuntu. The memex-era rule for
+hermes 8642 on radxa left Terraform in ticket `docs-refresh`. Firewall rules
+only add, so it stays on radxa until someone runs
+`sudo ufw delete allow from 192.168.2.46 to any port 8642 proto tcp` there.
 
 ## What dials it by literal address
 
@@ -119,11 +121,9 @@ embark's port.
 - **Reservations did not match the box.** On 2026-08-22, with memex still
   here, the node had 389 MiB available of 7.4 GiB (SY1 plan review). Check
   `free -m` before trusting Nomad's numbers on this host.
-- **The memex route reaches embark's port.** `backend memex` in
-  `deployments/infrastructure/services/haproxy.hcl` still sends
-  `memex.lab.orangecluster.nl` to `192.168.2.46:8000`. embark's rules do not
-  admit `.30`, so it should fail its check, unless memex's old LAN-wide rule
-  survives on the host.
+- **Port 8000 is embark's now.** HAProxy had a `memex` backend pointing at
+  `192.168.2.46:8000` until ticket `docs-refresh` removed it. If memex comes
+  back, it needs another node or another port.
 - **Snap hold.** The flashing notes link an NVIDIA forum fix for snaps
   breaking after an update
   ([flashing notes](/practices/jetson-orin-nano-flashing.md)).

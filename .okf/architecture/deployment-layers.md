@@ -151,7 +151,7 @@ embeds that mount's accessor when it renders
 role that configures the Nomad server sets them up together. No comment gives
 a reason beyond that. Terraform already writes roles on the mount, under the
 `developer` grant on `auth/jwt-nomad/role/*`
-(`deployments/infrastructure/identity.tf:442`).
+(`deployments/infrastructure/identity.tf:463`).
 
 ### Infrastructure and applications: what a provider needs to exist
 
@@ -228,7 +228,7 @@ gives the three layers in that order. What goes wrong out of order:
 
 **Day 0.** The first infrastructure apply cannot run on a `localstack login`
 session, because that session needs the `userpass` mount, the `developer`
-policy and group (`deployments/infrastructure/identity.tf:21,346,510`) and the
+policy and group (`deployments/infrastructure/identity.tf:21,367,531`) and the
 `deploy` and `manage` broker roles (`machine_roles.tf:18,128,155`), all created
 by that same apply. After Ansible the engines are mounted but mint nothing. So
 the first run uses the Vault root token and the Nomad and Consul bootstrap
@@ -304,9 +304,9 @@ credentials](/components/deployer-credentials.md).
   recipes above.
 - **`developer` names no path under `jwt-lab`.** The infrastructure root
   manages `vault_jwt_auth_backend.lab` and its `ov_dash` role
-  (`deployments/infrastructure/identity.tf:246,271`). The policy's auth grants
+  (`deployments/infrastructure/identity.tf:267,292`). The policy's auth grants
   stop at `sys/auth/userpass` and `auth/jwt-nomad/role/*`
-  (`deployments/infrastructure/identity.tf:393,442`). Refreshing the role reads
+  (`deployments/infrastructure/identity.tf:414,463`). Refreshing the role reads
   `auth/jwt-lab/role/ov-dash`, so a plan run on `developer` alone should be
   denied there, and changing either likely needs the `admin` group. Not
   measured.

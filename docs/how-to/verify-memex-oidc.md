@@ -48,7 +48,10 @@ memex rejects is a hard failure with no second credential behind it.
   for V3.
 - A laptop with the memex CLI for the V checks
   ([How to log in to memex from a laptop](log-in-to-memex-from-a-laptop.md)).
-- Addresses: memex is `http://192.168.2.46:8000`. The workload issuer is
+- `MEMEX_URL` set to memex's address once it is redeployed, for example
+  `export MEMEX_URL=http://<memex_host>:8000` with the `memex_host` from
+  `deployments/applications/services.tf`. Do not use `192.168.2.46:8000`:
+  embark serves that address now. The workload issuer is
   `https://nomad.lab.orangecluster.nl`, and the human issuer is
   `https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab`.
 
@@ -77,9 +80,9 @@ runs first.
 ### Step 2: Check S2, API-key access still works
 
 ```
-curl -s -o /dev/null -w '%{http_code}\n' http://192.168.2.46:8000/api/v1/vaults
-curl -s -o /dev/null -w '%{http_code}\n' -H 'Authorization: Bearer garbage' http://192.168.2.46:8000/api/v1/vaults
-curl -s -o /dev/null -w '%{http_code}\n' -H "X-API-Key: $MEMEX_ADMIN_KEY" http://192.168.2.46:8000/api/v1/vaults
+curl -s -o /dev/null -w '%{http_code}\n' $MEMEX_URL/api/v1/vaults
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Authorization: Bearer garbage' $MEMEX_URL/api/v1/vaults
+curl -s -o /dev/null -w '%{http_code}\n' -H "X-API-Key: $MEMEX_ADMIN_KEY" $MEMEX_URL/api/v1/vaults
 ```
 
 `MEMEX_ADMIN_KEY` is the `admin_key` field of the memex auth secret in Vault
@@ -117,10 +120,11 @@ client sends only `Authorization` and never falls back to `X-API-Key`, so a
 the bearer does NOT resolve at all, which is precisely what H2 hunts for.)
 Two consequences:
 
-- **Apply memex first and let it come up**, then hermes:
+- **Apply memex first and let it come up**, then hermes. Once the
+  `nomad_job.memex` block is uncommented, run
   `just apply true nomad_job.memex` from `deployments/applications/`, then
   a full `just apply`. The two arguments are positional, `refresh` then
-  `target`, and the recipe wraps the tfvars and the Consul token that a bare
+  `target`, and the recipe wraps the tfvars and the session tokens that a bare
   `terraform apply` here lacks. The two jobs share no Terraform dependency edge, so an
   untargeted apply sends them in parallel, and hermes will 403 against the
   old memex alloc until the new one is healthy.
@@ -143,12 +147,12 @@ lengths.)
 
 Decode, do not assume. Assert `iss` is `https://nomad.lab.orangecluster.nl`,
 `aud` contains `memex`, and `nomad_job_id` is `hermes`. Then, from the same
-alloc:
+alloc, with `MEMEX_URL` set in that shell too:
 
 ```
 curl -s -o /dev/null -w '%{http_code}\n' \
   -H "Authorization: Bearer $(cat /secrets/nomad_memex.jwt)" \
-  http://192.168.2.46:8000/api/v1/vaults
+  $MEMEX_URL/api/v1/vaults
 ```
 
 Expect `200`.

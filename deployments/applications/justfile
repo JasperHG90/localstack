@@ -7,6 +7,8 @@ alias a := apply
 alias d := destroy
 
 init:
+    #!/usr/bin/env bash
+    set -euo pipefail
     eval "$(localstack env)"
     terraform init -backend-config=./vars/backend-config.hcl
 
@@ -23,10 +25,14 @@ apply refresh="true" target="":
     fi
 
 destroy:
+    #!/usr/bin/env bash
+    set -euo pipefail
     eval "$(localstack env)"
     terraform destroy -var-file=./vars/prod.tfvars
 
 state_rm resource:
+    #!/usr/bin/env bash
+    set -euo pipefail
     eval "$(localstack env)"
     terraform state rm {{resource}}
 

@@ -7,13 +7,11 @@
 - [How to apply a backup infrastructure change](apply-a-backup-infrastructure-change.md): Apply a Terraform change to the GCS backup bucket, its service account, IAM or key.
 - [How to authenticate a GitHub workflow to the lab](authenticate-a-github-workflow-to-the-lab.md): Let a workflow in one of your repositories join the tailnet and get a short-lived Vault token through the lab-auth action.
 - [How to call OpenViking from the CLI](call-openviking-from-the-cli.md): Make an authenticated call to the OpenViking API from a shell with a Vault identity token.
-- [How to carry the kept trees over to the new OpenViking](carry-the-kept-trees-over-to-the-new-openviking.md): Copy clips, blogs, blog-scraper and leo from the old OpenViking store into the new one, re-index them and check the result.
 - [How to add, remove, or reorder a dash tile](change-a-dash-tile.md): Add, remove or reorder the tiles and headings https://dash.lab.orangecluster.nl shows.
 - [How to check JetStream disk usage](check-jetstream-disk-usage.md): See how much disk each JetStream stream uses and how much room is left on radxa-dragon-q6a.
 - [How to check that lab names resolve](check-lab-dns.md): Confirm that lab.orangecluster.nl names resolve to the edge and the apex still points at the public site.
 - [How to check the edge certificate](check-the-edge-certificate.md): See when the edge's wildcard certificate last renewed, whether the nightly acme job succeeded, and whether clients trust it.
 - [How to connect a Nomad job to NATS](connect-a-nomad-job-to-nats.md): Hand a Nomad task the NATS broker's URL through its environment.
-- [How to connect Claude Code to OpenViking on request](connect-claude-code-to-openviking.md): Remove the OpenViking memory plugin from Claude Code, so Claude Code reads and writes OpenViking only when you ask.
 - [How to create a JetStream stream](create-a-jetstream-stream.md): Create a JetStream stream, publish to it and read it back through a durable consumer.
 - [How to delete a lost session's Nomad and Consul tokens](delete-a-lost-sessions-brokered-tokens.md): Close a lost localstack session by deleting its brokered Nomad and Consul tokens when its Vault token cannot be revoked.
 - [How to delete a Nomad dynamic host volume](delete-a-nomad-dynamic-host-volume.md): Delete a Nomad dynamic host volume that Terraform does not manage, through the Nomad HTTP API.
@@ -22,6 +20,7 @@
 - [How to get the operator password](get-the-operator-password.md): Read the Vault operator password out of band once, so localstack login can prompt for it.
 - [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with tempo as the example.
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as loki and the registry do.
+- [How to install the localstack CLI](install-the-localstack-cli.md): Install the released localstack CLI on any machine with uv, check its version, and log in to Vault.
 - [How to join and leave the admin group](join-and-leave-the-admin-group.md): Join the Vault admin group for an incident and leave it afterward, without wiping the group's other members.
 - [How to log in to memex from a laptop](log-in-to-memex-from-a-laptop.md): Log in to memex from a laptop as yourself through the Vault lab OIDC provider, so the memex CLI carries your own 30-day token.
 - [How to log in to Vault](log-in-to-vault.md): Log in to Vault as yourself with userpass and a TOTP passcode, so your token carries the identity that group membership and OIDC assignments need.

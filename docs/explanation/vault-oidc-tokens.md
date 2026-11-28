@@ -8,10 +8,12 @@ sources:
 
 # Vault OIDC tokens, and what a relying party has to know
 
-Vault's `lab` provider signs the tokens a service verifies when a person logs
-in through Vault. memex was the first service to verify them itself, and what
-building it proved applies to every later consumer. The provider itself is
-described in [Human login to Vault](../reference/vault-human-auth.md).
+Vault's `lab` provider signs the tokens a service verifies when a person logs in
+through Vault. memex was the first service to verify them itself, and what
+building it proved applies to every later consumer. memex is staged and not
+running now. Its client and key stay declared in
+`deployments/infrastructure/oidc.tf`, idle until it returns. The provider itself
+is described in [Human login to Vault](../reference/vault-human-auth.md).
 
 ## memex: the first service with its own tier, and what it proves
 

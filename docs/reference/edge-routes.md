@@ -25,7 +25,6 @@ to the HTTPS URL.
 | `vault.lab.orangecluster.nl` | firebat (192.168.2.30) | 8200 |
 | `nomad.lab.orangecluster.nl` | firebat (192.168.2.30) | 4646 |
 | `consul.lab.orangecluster.nl` | firebat (192.168.2.30) | 8500 |
-| `memex.lab.orangecluster.nl` | jetson-orin-nano (192.168.2.46) | 8000 |
 | `grafana.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 3000 |
 | `bifrost.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 8080 |
 | `dash.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 4180 |

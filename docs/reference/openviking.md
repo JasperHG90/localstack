@@ -17,8 +17,9 @@ sources:
 
 A context store for agents, on radxa beside Bifrost. Vectors go to Postgres,
 blobs to SeaweedFS, embeddings and rerank through Bifrost to embark, image
-and text summaries through Bifrost to Ollama Cloud. There is no browser
-surface: callers authenticate to the API with a Vault identity token.
+and text summaries through Bifrost to Ollama Cloud. The browser surface is
+ov-dash at `https://openviking.lab.orangecluster.nl`. The API takes only a
+Vault identity token.
 
 ## What runs where
 
@@ -41,8 +42,8 @@ The image is derived, and building it is an operator step. See
 
 Four trees under `viking://user/jasper/resources/` came across from the old
 store: `clips/`, `blogs/` and `leo/` at the same keys, and `blog-scraper/`
-merged into `blogs/`. Nothing else did. How to run it is
-[How to carry the kept trees over to the new OpenViking](../how-to/carry-the-kept-trees-over-to-the-new-openviking.md).
+merged into `blogs/`. Nothing else did. The copy has run. Decision 0022 in
+`.okf/decisions/` records how it works.
 
 | Piece | Where |
 |---|---|
@@ -127,8 +128,8 @@ identity-token role's `client_id`, `openviking`.
 **Who the caller is.** The token carries two claims, `ov_account` and
 `ov_user`, and OpenViking maps one field from each. They are separate because
 they differ: the operator is user `jasper` inside account `lab`, and there is
-no `lab/user/lab`. Both come from the Vault
-entity's `ov_account` metadata, published by the role's template.
+no `lab/user/lab`. They come from the Vault entity's `ov_account` and
+`ov_user` metadata, published by the role's template.
 
 Why the claims come from metadata rather than the entity name or `sub`, and
 what happens to an entity without them, is in
@@ -136,12 +137,12 @@ what happens to an entity without them, is in
 
 | Vault entity | Groups | `ov_account` | `ov_user` | Reaches |
 |---|---|---|---|---|
-| `operator` | `developer`, `admin`, app tiers | `lab` | `jasper` | the whole cluster |
+| `operator` | `developer`, `admin`, app tiers, single-purpose groups such as `local-ov-sync` | `lab` | `jasper` | the whole cluster |
 
-The operator, Hermes, leo-consumer and ov-ext reflection all write as
-`lab`/`jasper`. `var.vault_openviking_consumers` is empty: a person added there
-gets an entity in group `openviking-user` with their own user inside `lab`.
-OpenViking isolates user scopes absolutely, so two users cannot read each
+The operator, Hermes, leo-consumer, ov-sync-consumer and ov-ext reflection all
+write as `lab`/`jasper`. `var.vault_openviking_consumers` is empty: a person
+added there gets an entity in group `openviking-user` with their own user inside
+`lab`. OpenViking isolates user scopes absolutely, so two users cannot read each
 other's `viking://user/<name>` tree, while `viking://resources` belongs to the
 account and is common to both.
 
@@ -210,11 +211,11 @@ recorded here because nothing else reports it.
 
 `scripts/check_openviking_config.py` runs in pre-commit and asserts the config
 values that fail silently: the embedding dimension, the vector backend, the
-`custom_params` key allow-list, the rerank target, `auth_mode`, the four
-`server.oidc` values (issuer, audience, and the two claim mappings with their
-fallbacks), the VLM's model and `api_base`, the query planner's model and
-`api_base`, `metrics.enabled` and its Prometheus exporter, and `traces.enabled`
-with its endpoint.
+`custom_params` key allow-list, `keyword_fields`, the rerank target,
+`auth_mode`, the four `server.oidc` values (issuer, audience, and the two claim
+mappings with their fallbacks), the VLM's model, `reasoning_effort` and
+`api_base`, the query planner's model and `api_base`, `metrics.enabled` and its
+Prometheus exporter, and `traces.enabled` with its endpoint.
 
 It reads one value outside that document: `OPENVIKING_WEB_STUDIO_DIR` in
 `deployments/applications/services/openviking.hcl`, which must be

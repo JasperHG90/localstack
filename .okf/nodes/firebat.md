@@ -93,8 +93,11 @@ two reasons:
 
 - **HAProxy is the only caller** of oauth2-proxy (4180, 4181), ov-dash
   (4182), the Hermes dashboard (9119) and the registry (5000).
-- **HAProxy is one of several callers** of hermes 8642, OpenViking 1933,
-  Tempo's query API 3200 and Prometheus 9090.
+- **HAProxy is one of several callers** of OpenViking 1933 (the `ovapi`
+  backend). `.30` is also admitted to hermes 8642, Tempo's query API 3200
+  and Prometheus 9090, but HAProxy has no backend for any of them
+  (`deployments/infrastructure/services/haproxy.hcl`), so those rules serve
+  some other caller on firebat or are left over. Nobody has checked which.
 - **firebat's own Alloy** is why `.30` is on Loki 3100 and Tempo's OTLP
   4317 and 4318, which admit all five nodes.
 

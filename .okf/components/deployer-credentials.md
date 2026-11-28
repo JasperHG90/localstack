@@ -157,9 +157,9 @@ reinitialized in `5b2ed1b`, so no ticket owns this work now. The plan predates
 D2 and describes the justfiles feeding the backend
 `CONSUL_HTTP_TOKEN=${CONSUL_TOKEN}` from static environment tokens. The
 recipes no longer write that prefix, although the applications root's dotenv
-load (above) is still a path for static tokens. What is left is its last step:
-removing the static tokens from `.devcontainer/.env.example` and whatever the devcontainer
-still injects. `docs/reference/cli-login.md` explains how an injected root
+load (above) is still a path for static tokens. Its last step, removing the
+static tokens from `.devcontainer/.env.example`, landed in the docs-refresh
+ticket. A personal `.devcontainer/.env` can still export them. `docs/reference/cli-login.md` explains how an injected root
 `VAULT_TOKEN` outranks the session until `localstack env` replaces it. Several
 comments still describe the pre-D2 state: `oidc.tf` says the default Nomad
 provider reads the bootstrap token, and `machine_roles.tf` says the root runs

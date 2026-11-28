@@ -22,10 +22,10 @@
       "gridPos": {"h": 9, "w": 24, "x": 0, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "max by (exported_job) (nomad_client_allocs_running{exported_job=~\"vault|registry|hermes|memex|redis\"})", "refId": "A", "instant": true, "format": "table", "legendFormat": "running"},
-        {"expr": "max by (exported_job) (increase(nomad_client_allocs_restart{exported_job=~\"vault|registry|hermes|memex|redis\"}[24h]))", "refId": "B", "instant": true, "format": "table"},
-        {"expr": "max by (exported_job) (nomad_client_allocs_memory_rss_value{exported_job=~\"vault|registry|hermes|memex|redis\"})", "refId": "C", "instant": true, "format": "table"},
-        {"expr": "max by (exported_job) (nomad_client_allocs_cpu_total_percent_value{exported_job=~\"vault|registry|hermes|memex|redis\"})", "refId": "D", "instant": true, "format": "table"}
+        {"expr": "max by (exported_job) (nomad_client_allocs_running{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "A", "instant": true, "format": "table", "legendFormat": "running"},
+        {"expr": "max by (exported_job) (increase(nomad_client_allocs_restart{exported_job=~\"vault|registry|hermes|redis\"}[24h]))", "refId": "B", "instant": true, "format": "table"},
+        {"expr": "max by (exported_job) (nomad_client_allocs_memory_rss_value{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "C", "instant": true, "format": "table"},
+        {"expr": "max by (exported_job) (nomad_client_allocs_cpu_total_percent_value{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "D", "instant": true, "format": "table"}
       ],
       "transformations": [
         {"id": "joinByField", "options": {"byField": "exported_job", "mode": "outer"}},
@@ -64,7 +64,7 @@
       "gridPos": {"h": 9, "w": 12, "x": 0, "y": 9},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [
-        {"expr": "sum by (task) (rate({job=\"nomad\", task=~\"vault.*|registry.*|hermes.*|memex.*|redis.*\"}[1m]))", "legendFormat": "{{task}}", "refId": "A"}
+        {"expr": "sum by (task) (rate({job=\"nomad\", task=~\"vault.*|registry.*|hermes.*|redis.*\"}[1m]))", "legendFormat": "{{task}}", "refId": "A"}
       ],
       "fieldConfig": {
         "defaults": {"unit": "short", "custom": {"lineWidth": 1, "fillOpacity": 10}}
@@ -78,7 +78,7 @@
       "gridPos": {"h": 9, "w": 12, "x": 12, "y": 9},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [
-        {"expr": "sum by (task) (rate({job=\"nomad\", task=~\"vault.*|registry.*|hermes.*|memex.*|redis.*\"} |~ \"(?i)\\\\b(error|exception|traceback|panic|fatal)\\\\b\" [5m]))", "legendFormat": "{{task}}", "refId": "A"}
+        {"expr": "sum by (task) (rate({job=\"nomad\", task=~\"vault.*|registry.*|hermes.*|redis.*\"} |~ \"(?i)\\\\b(error|exception|traceback|panic|fatal)\\\\b\" [5m]))", "legendFormat": "{{task}}", "refId": "A"}
       ],
       "fieldConfig": {
         "defaults": {"unit": "short", "custom": {"lineWidth": 1, "fillOpacity": 10}}
@@ -86,48 +86,10 @@
       "options": {"legend": {"displayMode": "table", "placement": "right", "calcs": ["mean", "max"]}}
     },
     {
-      "id": 200,
-      "type": "row",
-      "title": "Memex",
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 18},
-      "collapsed": false,
-      "panels": []
-    },
-    {
-      "id": 201,
-      "type": "logs",
-      "title": "memex logs",
-      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 19},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "targets": [{"expr": "{job=\"nomad\", task=~\"memex.*\"}", "refId": "A"}],
-      "options": {"showTime": true, "showLabels": false, "wrapLogMessage": true, "enableLogDetails": true, "dedupStrategy": "none", "sortOrder": "Descending"},
-      "links": [{"title": "Open Logs Explorer", "url": "/d/localstack-logs/?var-task=memex&${__url_time_range}", "targetBlank": false}]
-    },
-    {
-      "id": 202,
-      "type": "stat",
-      "title": "memex error rate (5m)",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 19},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "targets": [{"expr": "sum(rate({job=\"nomad\", task=~\"memex.*\"} |~ \"(?i)\\\\b(error|exception|traceback|panic|fatal)\\\\b\" [5m]))", "refId": "A"}],
-      "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.1}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "area", "colorMode": "value"}
-    },
-    {
-      "id": 203,
-      "type": "stat",
-      "title": "memex memory RSS",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 24},
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "max(nomad_client_allocs_memory_rss_value{exported_job=\"memex\"})", "refId": "A"}],
-      "fieldConfig": {"defaults": {"unit": "bytes"}},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "area", "colorMode": "value"}
-    },
-    {
       "id": 300,
       "type": "row",
       "title": "Hermes",
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 29},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 18},
       "collapsed": false,
       "panels": []
     },
@@ -135,7 +97,7 @@
       "id": 301,
       "type": "logs",
       "title": "hermes logs",
-      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 30},
+      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 19},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "{job=\"nomad\", task=~\"hermes.*\"}", "refId": "A"}],
       "options": {"showTime": true, "showLabels": false, "wrapLogMessage": true, "enableLogDetails": true, "dedupStrategy": "none", "sortOrder": "Descending"},
@@ -145,7 +107,7 @@
       "id": 302,
       "type": "stat",
       "title": "hermes error rate (5m)",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 30},
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 19},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "sum(rate({job=\"nomad\", task=~\"hermes.*\"} |~ \"(?i)\\\\b(error|exception|traceback|panic|fatal)\\\\b\" [5m]))", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.1}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
@@ -155,7 +117,7 @@
       "id": 303,
       "type": "stat",
       "title": "hermes memory RSS",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 35},
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 24},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [{"expr": "max(nomad_client_allocs_memory_rss_value{exported_job=\"hermes\"})", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "bytes"}},
@@ -165,7 +127,7 @@
       "id": 400,
       "type": "row",
       "title": "Redis",
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 40},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 29},
       "collapsed": false,
       "panels": []
     },
@@ -173,7 +135,7 @@
       "id": 401,
       "type": "logs",
       "title": "redis logs",
-      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 41},
+      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 30},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "{job=\"nomad\", task=~\"redis.*\"}", "refId": "A"}],
       "options": {"showTime": true, "showLabels": false, "wrapLogMessage": true, "enableLogDetails": true, "dedupStrategy": "none", "sortOrder": "Descending"},
@@ -183,7 +145,7 @@
       "id": 402,
       "type": "stat",
       "title": "redis error rate (5m)",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 41},
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 30},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "sum(rate({job=\"nomad\", task=~\"redis.*\"} |~ \"(?i)\\\\b(error|exception|traceback|panic|fatal)\\\\b\" [5m]))", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.1}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
@@ -193,7 +155,7 @@
       "id": 403,
       "type": "stat",
       "title": "redis memory RSS",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 46},
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 35},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [{"expr": "max(nomad_client_allocs_memory_rss_value{exported_job=\"redis\"})", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "bytes"}},
@@ -203,7 +165,7 @@
       "id": 600,
       "type": "row",
       "title": "Vault",
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 51},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 40},
       "collapsed": false,
       "panels": []
     },
@@ -211,7 +173,7 @@
       "id": 601,
       "type": "logs",
       "title": "vault logs",
-      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 52},
+      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 41},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "{job=\"journald\", unit=~\"vault.*\"} or {job=\"nomad\", task=~\"vault.*\"}", "refId": "A"}],
       "options": {"showTime": true, "showLabels": false, "wrapLogMessage": true, "enableLogDetails": true, "dedupStrategy": "none", "sortOrder": "Descending"}
@@ -220,7 +182,7 @@
       "id": 602,
       "type": "stat",
       "title": "vault error rate (5m)",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 52},
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 41},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "sum(rate({job=\"journald\", unit=~\"vault.*\"} |~ \"(?i)\\\\b(error|exception|panic|fatal)\\\\b\" [5m]))", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.1}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},
@@ -230,7 +192,7 @@
       "id": 700,
       "type": "row",
       "title": "Docker Registry",
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 62},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 51},
       "collapsed": false,
       "panels": []
     },
@@ -238,7 +200,7 @@
       "id": 701,
       "type": "logs",
       "title": "registry logs",
-      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 63},
+      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 52},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "{job=\"nomad\", task=~\"registry.*\"}", "refId": "A"}],
       "options": {"showTime": true, "showLabels": false, "wrapLogMessage": true, "enableLogDetails": true, "dedupStrategy": "none", "sortOrder": "Descending"}
@@ -247,7 +209,7 @@
       "id": 702,
       "type": "stat",
       "title": "registry error rate (5m)",
-      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 63},
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 52},
       "datasource": {"type": "loki", "uid": "loki"},
       "targets": [{"expr": "sum(rate({job=\"nomad\", task=~\"registry.*\"} |~ \"(?i)\\\\b(error|exception|panic|fatal)\\\\b\" [5m]))", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.1}, {"color": "red", "value": 1}]}, "color": {"mode": "thresholds"}}},

@@ -34,6 +34,18 @@ command does is in `docs/reference/cli-login.md`,
 `docs/reference/cli-read-commands.md`, `docs/reference/cli-deps.md` and
 `docs/reference/cli-breakglass.md`. This page is how the package is built.
 
+## Two ways it is installed
+
+- `just install_cli` makes an editable install bound to the checkout it runs
+  from. The devcontainer runs it on create.
+- A release tag, `uv tool install
+  "git+https://github.com/JasperHG90/localstack@cli-v0.2.0#subdirectory=cli"`,
+  for a machine without a clone (`docs/how-to/install-the-localstack-cli.md`).
+  The first release, `cli-v0.2.0` (`e2e1008`), added `token s3 ROLE`. In that
+  install the module sits under `~/.local/share/uv/tools`, so the walk up
+  from the module in `versions.resolve_repo_root` finds no `group_vars`, and
+  `deps` needs `--repo-root` or `LOCALSTACK_REPO_ROOT` outside a checkout.
+
 ## Package layout
 
 `cli/src/localstack_cli/`:
@@ -83,10 +95,10 @@ group to carry an `@app.callback()` until it has two commands.
 3. `session.py` is the one cache file, and `_common.refreshed_session` runs
    before any command hands out a token, re-reading whatever is near expiry.
    Where the file is and how refresh behaves is `docs/reference/cli-login.md`.
-4. `env` prints `CONSUL_TOKEN` beside `CONSUL_HTTP_TOKEN`. Its docstring says
-   the Terraform recipes bridge `CONSUL_HTTP_TOKEN=${CONSUL_TOKEN}` by hand,
-   but no justfile does any more (commit `0c28e71` removed the bridges). The
-   second name is now only a guard against a stale value left in a shell.
+4. `env` prints `CONSUL_TOKEN` beside `CONSUL_HTTP_TOKEN`. No justfile
+   bridges `CONSUL_HTTP_TOKEN=${CONSUL_TOKEN}` any more (commit `0c28e71`
+   removed the bridges), so the second name is only a guard against a stale
+   value left in a shell, as the `env.py` docstring says.
 
 When a call is denied, `broker.py` and
 `cli/src/localstack_cli/commands/_session.py` name the grant and the ticket that
@@ -144,14 +156,15 @@ four. The loop runs both: its gates in `.loop/config.toml` are
   repo file that states it, including files under `bootstrap/`, so an
   inventory or Vault role edit can turn it red.
 
-Some tests in `cli/tests/` guard the repo rather than the CLI.
+Many tests in `cli/tests/` guard the repo rather than the CLI, for example
 `test_docs_index.py`, `test_how_to_skeleton.py`, `test_backup_coverage.py`,
-`test_devcontainer_path.py` and `test_devcontainer_volumes.py` read files
-outside `cli/`, so a change to `docs/`, a jobspec or the devcontainer can turn
-this suite red. `test_devcontainer_volumes.py` (`48f52e2`) pins the names of
-the uv and prek cache volumes this devcontainer shares with the loop-harness
-one, because Docker shares a named volume only when both sides name it the
-same.
+`test_devcontainer_volumes.py`, `test_seaweedfs_iam_config.py`,
+`test_lab_auth_action.py` and `test_tf_validate.py`. They read files outside
+`cli/`, so a change to `docs/`, Terraform, a jobspec, a workflow or the
+devcontainer can turn this suite red. `test_devcontainer_volumes.py`
+(`48f52e2`) pins the names of the uv and prek cache volumes this devcontainer
+shares with the loop-harness one, because Docker shares a named volume only
+when both sides name it the same.
 
 ## Traps recorded in the ticket reflections
 
@@ -171,7 +184,8 @@ same.
 
 Done: D1 skeleton and gates, D2 login and brokering, D3 read commands, D4
 `monitor`, D5 `breakglass`, D6 `deps` and shims, D7 and D8 `service`
-resolution through the Consul catalog, D10 brokering `nomad/creds/manage`.
+resolution through the Consul catalog, D10 brokering `nomad/creds/manage`,
+and `ovsq-keyless-local-sync` (`token s3 ROLE`), released as `cli-v0.2.0`.
 Not built: D9 (`service` renders one row per job) was ready and D11
 (`localstack vault admin status|join|leave`, replacing the `admin_*` recipes in
 the root `justfile`) was in planning when `5b2ed1b` (2026-10-19) reset the

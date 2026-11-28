@@ -61,10 +61,11 @@ locals {
       ssh_user = "orangepi"
       rules    = ["allow from 192.168.2.30 to any port 4182 proto tcp"]
     }
-    # Hermes on radxa. The .46 rule was memex reaching the gateway; hermes now
-    # uses openviking instead, so nothing dials 8642 from that host any more.
-    # Left in place because these rules are one-way -- deleting the line here
-    # removes no rule from the node.
+    # Hermes on radxa. A rule admitting .46 to 8642 was memex reaching the
+    # gateway; .46 is embark's now and nothing there dials 8642. These rules
+    # only add, so removing that line here left the ufw rule on radxa: delete
+    # it by hand with `sudo ufw delete allow from 192.168.2.46 to any port
+    # 8642 proto tcp`.
     #
     # 9119 is the dashboard Hermes Desktop signs into, reached only through
     # HAProxy.
@@ -73,7 +74,6 @@ locals {
       ssh_user = "radxa"
       rules = [
         "allow from 192.168.2.30 to any port 8642 proto tcp",
-        "allow from 192.168.2.46 to any port 8642 proto tcp",
         "allow from 192.168.2.30 to any port 9119 proto tcp",
       ]
     }
@@ -870,7 +870,12 @@ output "memex_auth_oidc_shape_check" {
 ### it lands back on the Jetson and one of the two stops placing. It also needs
 ### an object store first: its old bucket was not carried over to SeaweedFS,
 ### so add a `memex` entry to `local.buckets` (storage.tf) and its key to
-### secrets.tf, then pass that key's path as `memex_s3_secret`.
+### secrets.tf, then pass that key's path as `memex_s3_secret`. Its edge
+### route, alert and dashboard rows were removed while it is staged: put back
+### the `memex` acl, use_backend and backend in
+### infrastructure/services/haproxy.hcl, the MemexLogErrorBurst rule in
+### grafana/alert-rules.yaml, the Memex row in grafana/services.json, and a
+### `local.firewall_rules` entry admitting HAProxy (192.168.2.30) to its port.
 # resource "nomad_job" "memex" {
 #   jobspec = templatefile(
 #     "${path.module}/services/memex.hcl",
