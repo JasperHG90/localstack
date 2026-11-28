@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "README first-apply path did not work on a fresh cluster",
+      "anchor": "README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "docstrings and bundle claimed an injected root token by default",
+      "anchor": "cli/src/localstack_cli/shims.py",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "recipe header regex missed recipes with parameter defaults",
+      "anchor": "cli/tests/test_justfile_env.py",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "data diagram arrows did not follow the data",
+      "anchor": ".okf/architecture/cluster-c4.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "resolved",
+      "claim": "semicolon splices and mypy scope",
+      "anchor": ".okf/architecture/cluster-c4.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f6",
+      "disposition": "open",
+      "claim": ".okf/components/index.md line 24 still carries the old nomad-oidc-discovery description, semicolon splice included, so the index no longer matches the concept's new description. kmctl check --fix only rewrites docs/ folder indexes, so it did not update this copy, and kmctl check does not compare descriptions.",
+      "anchor": ".okf/components/index.md:24",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7ad364b6d8ccf69a7f47b6a15c8653b71c5d36bb74b8f9fca771f93ecf2fc3de",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-28T10:09:13+00:00",
+  "checklist": null
+}
