@@ -26,3 +26,4 @@
 {"at": "2026-11-28T10:10:56+00:00", "code": "review-cap", "from": "fixing", "kind": "block", "message": "the review round cap (3) is reached with 1 finding(s) to review again", "notified": false, "schema_version": "1.0"}
 {"at": "2026-11-28T17:34:06+00:00", "by": "human:jasperginn@gmail.com", "edge": "blocked->ready", "kind": "override", "reason": "cap hit only by a one-line index fix (f6, waived non-blocking)", "schema_version": "1.0"}
 {"at": "2026-11-28T17:34:06+00:00", "kind": "unblock", "schema_version": "1.0"}
+{"at": "2026-11-28T17:36:03+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
