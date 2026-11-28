@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/docs-refresh",
   "branch": "loop/docs-refresh",
-  "stamps": [],
+  "stamps": [
+    "fbdea80ad0b2a34bd9e10044b6433ecc922598d39be15aec64a08b623506af90"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/orchestrator",
     "hash": "1abcdafdb57ff441be5ba38c340b805a2a1cfc827ad3616cfb85446fa3a189fc",
@@ -143,5 +145,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-28T09:41:35+00:00"
+  "at": "2026-11-28T09:49:27+00:00"
 }
