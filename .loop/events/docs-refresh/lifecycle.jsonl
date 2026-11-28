@@ -28,3 +28,4 @@
 {"at": "2026-11-28T17:34:06+00:00", "kind": "unblock", "schema_version": "1.0"}
 {"at": "2026-11-28T17:36:03+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
 {"at": "2026-11-28T17:36:04+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-11-28T17:36:05+00:00", "binds": "fad0a817b9be33ce6f215a8da2197350ef5aeff9bb06ea6abfe7d03ade3521f6", "kind": "round-start", "n": 4, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "efce0746e55f69db7cbb9586e3816af21d409719"}
