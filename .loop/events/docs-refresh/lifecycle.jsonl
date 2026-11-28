@@ -27,3 +27,4 @@
 {"at": "2026-11-28T17:34:06+00:00", "by": "human:jasperginn@gmail.com", "edge": "blocked->ready", "kind": "override", "reason": "cap hit only by a one-line index fix (f6, waived non-blocking)", "schema_version": "1.0"}
 {"at": "2026-11-28T17:34:06+00:00", "kind": "unblock", "schema_version": "1.0"}
 {"at": "2026-11-28T17:36:03+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-11-28T17:36:04+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
