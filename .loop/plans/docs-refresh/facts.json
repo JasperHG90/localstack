@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "docs-refresh",
-  "plan_hash": "1754cbf16ccb6735d22af626e0b1f1b69e87d811f45ce0f3b7676bec0c450217",
+  "plan_hash": "99d0ecd65021c866e3080c66c711ebb5d4567c77bb663dbc381f81c806f36696",
   "problems": [
     {
       "id": "P1",
@@ -13,7 +13,7 @@
     },
     {
       "id": "P3",
-      "text": "three how-to pages describe finished one-shot work as current tasks"
+      "text": "two how-to pages describe finished one-shot work as current tasks"
     },
     {
       "id": "P4",
@@ -25,7 +25,7 @@
     },
     {
       "id": "P6",
-      "text": "HAProxy and Grafana still carry a memex route and alert for a job that is not deployed"
+      "text": "HAProxy and Grafana still carry a memex route, alert and dashboard row for a job that is not deployed"
     },
     {
       "id": "P7",
@@ -43,7 +43,7 @@
     },
     {
       "id": "G3",
-      "text": "No config points at a job that does not run, and every recipe gets the session's credentials"
+      "text": "The edge, alerts and dashboards point at no job that does not run, and every recipe gets the session's credentials"
     }
   ],
   "outcomes": [
@@ -55,8 +55,12 @@
       "goal_index": 0,
       "fixes": "P1",
       "fixes_index": 0,
-      "needs": [],
-      "needs_index": [],
+      "needs": [
+        "O7"
+      ],
+      "needs_index": [
+        6
+      ],
       "touches": [
         "README.md",
         "docs/reference/cli-login.md",
@@ -78,8 +82,14 @@
       "goal_index": 0,
       "fixes": "P2",
       "fixes_index": 1,
-      "needs": [],
-      "needs_index": [],
+      "needs": [
+        "O6",
+        "O7"
+      ],
+      "needs_index": [
+        5,
+        6
+      ],
       "touches": [
         "docs/how-to/*.md",
         "docs/reference/*.md",
@@ -95,7 +105,7 @@
     },
     {
       "id": "O3",
-      "change": "the three finished one-shot how-to pages are deleted and nothing links to them",
+      "change": "the two finished one-shot how-to pages are deleted and nothing current links to them",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -106,9 +116,13 @@
       "touches": [
         "docs/how-to/carry-the-kept-trees-over-to-the-new-openviking.md",
         "docs/how-to/connect-claude-code-to-openviking.md",
-        "docs/how-to/roll-out-vault-login-mfa.md"
+        "cli/tests/test_how_to_skeleton.py",
+        "docs/README.md",
+        "docs/how-to/call-openviking-from-the-cli.md",
+        "docs/reference/openviking.md",
+        ".okf/components/openviking-service.md"
       ],
-      "checked_by": "`kmctl check` (dangling links), `grep` for the three filenames",
+      "checked_by": "`kmctl check`, `git grep` for both filenames outside `.okf/decisions/`, `.okf/handoffs/`, `.okf/log.md` and `.loop/`",
       "seen_by": "nobody"
     },
     {
@@ -160,14 +174,15 @@
       "touches": [
         "deployments/infrastructure/services/haproxy.hcl",
         "deployments/infrastructure/services/grafana/alert-rules.yaml",
+        "deployments/infrastructure/services/grafana/services.json",
         "deployments/applications/services.tf"
       ],
-      "checked_by": "`new:cli/tests/test_memex_staged.py` asserts that while `nomad_job.memex` is absent, `haproxy.hcl`, `alert-rules.yaml` and `local.firewall_rules` do not name memex or its route; `scripts/tf_validate.sh`; `terraform plan` on both roots shows only HAProxy, Grafana and the firewall null_resource changing",
+      "checked_by": "`new:cli/tests/test_memex_staged.py` asserts that while `nomad_job.memex` is absent, `haproxy.hcl`, `alert-rules.yaml`, `services.json` and `local.firewall_rules` do not name memex or its route; `scripts/tf_validate.sh`; `terraform plan` on both roots shows only HAProxy, Grafana and the firewall null_resource changing",
       "seen_by": "operator"
     },
     {
       "id": "O7",
-      "change": "`.devcontainer/.env.example` ships no tokens, and the docs stop assuming an injected root token",
+      "change": "`.devcontainer/.env.example` ships no tokens",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -178,7 +193,7 @@
       "touches": [
         ".devcontainer/.env.example"
       ],
-      "checked_by": "`new:cli/tests/test_justfile_env.py` asserts the example sets none of the three token variables",
+      "checked_by": "`new:cli/tests/test_env_example.py` asserts the example sets none of the three token variables; O1 and O2 then reword the pages that assume an injected root token",
       "seen_by": "operator"
     }
   ]
