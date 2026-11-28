@@ -3,7 +3,7 @@
   "slug": "docs-refresh",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 2,
+  "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 2,
-    "binds": "99d0ecd65021c866e3080c66c711ebb5d4567c77bb663dbc381f81c806f36696",
-    "started_at": "2026-11-28T09:38:33+00:00",
+    "n": 3,
+    "binds": "3499b3379d3caef7966d7c93b10861555e7da326cd679eae5ec0fd0fea9799fe",
+    "started_at": "2026-11-28T09:40:05+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "99d0ecd65021c866e3080c66c711ebb5d4567c77bb663dbc381f81c806f36696",
+  "plan_hash": "3499b3379d3caef7966d7c93b10861555e7da326cd679eae5ec0fd0fea9799fe",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-28T09:40:03+00:00"
+  "at": "2026-11-28T09:40:05+00:00"
 }

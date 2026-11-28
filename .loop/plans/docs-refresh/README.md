@@ -68,7 +68,9 @@ Three code leftovers the operator put in scope:
   `deployments/infrastructure/services/haproxy.hcl`), the `MemexLogErrorBurst`
   rule in `deployments/infrastructure/services/grafana/alert-rules.yaml`, the
   Memex panel row and memex job regexes in
-  `deployments/infrastructure/services/grafana/services.json`, and
+  `deployments/infrastructure/services/grafana/services.json` and the memex
+  entry in the running-jobs regex of
+  `deployments/infrastructure/services/grafana/cluster-overview.json`, and
   the hermes rule admitting `.46` on 8642 in
   `deployments/applications/services.tf` are removed. The memex staging
   comment gains "re-add the edge route" as a step. Editing `haproxy.hcl`
@@ -133,8 +135,8 @@ pass.
 - goal: G2
 - fixes: P4
 - needs: none
-- touches: `new:.okf/architecture/cluster-c4.md`, `docs/reference/architecture/architecture.png`, `docs/reference/architecture/architecture.drawio.png`, `docs/reference/architecture/openviking_oidc.drawio.png`, `docs/README.md`
-- checked by: `npx -p @mermaid-js/mermaid-cli mmdc` renders each diagram; the c4-diagrams review checklist; every container in the diagram has a `nomad_job` in the Terraform
+- touches: `new:.okf/architecture/cluster-c4.md`, `new:cli/tests/test_cluster_c4.py`, `docs/reference/architecture/architecture.png`, `docs/reference/architecture/architecture.drawio.png`, `docs/reference/architecture/openviking_oidc.drawio.png`, `docs/README.md`
+- checked by: `new:cli/tests/test_cluster_c4.py` asserts a titled C4Context and C4Container block, only Mermaid C4 macros, and a container for every `nomad_job` in both roots; a reviewer reads each block against the c4-diagrams skill's syntax reference and review checklist, because the auto-mode classifier refused fetching mermaid-cli; the operator's GitHub render is the final check
 - seen by: operator
 
 ### O5: `init`, `destroy` and `state_rm` in the applications justfile pass the session's tokens to `terraform`
@@ -151,8 +153,8 @@ pass.
 - goal: G3
 - fixes: P6
 - needs: none
-- touches: `deployments/infrastructure/services/haproxy.hcl`, `deployments/infrastructure/services/grafana/alert-rules.yaml`, `deployments/infrastructure/services/grafana/services.json`, `deployments/applications/services.tf`
-- checked by: `new:cli/tests/test_memex_staged.py` asserts that while `nomad_job.memex` is absent, `haproxy.hcl`, `alert-rules.yaml`, `services.json` and `local.firewall_rules` do not name memex or its route; `scripts/tf_validate.sh`; `terraform plan` on both roots shows only HAProxy, Grafana and the firewall null_resource changing
+- touches: `deployments/infrastructure/services/haproxy.hcl`, `deployments/infrastructure/services/grafana/alert-rules.yaml`, `deployments/infrastructure/services/grafana/services.json`, `deployments/infrastructure/services/grafana/cluster-overview.json`, `deployments/applications/services.tf`
+- checked by: `new:cli/tests/test_memex_staged.py` asserts that while `nomad_job.memex` is absent, `haproxy.hcl`, `alert-rules.yaml`, `services.json`, `cluster-overview.json` and `local.firewall_rules` do not name memex outside comments or its route; `scripts/tf_validate.sh`; `terraform plan` on both roots shows only HAProxy, Grafana and the firewall null_resource changing
 - seen by: operator
 
 ### O7: `.devcontainer/.env.example` ships no tokens
