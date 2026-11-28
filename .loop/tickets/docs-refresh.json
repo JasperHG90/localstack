@@ -79,7 +79,8 @@
   "branch": "loop/docs-refresh",
   "stamps": [
     "fbdea80ad0b2a34bd9e10044b6433ecc922598d39be15aec64a08b623506af90",
-    "5fe696e6eae318a8b64b55c032d8ae9d3d30f29dc9c32d9b50a909614288f653"
+    "5fe696e6eae318a8b64b55c032d8ae9d3d30f29dc9c32d9b50a909614288f653",
+    "25cee8e3d308dc961fa85d0c0b62de37ff2491789850461a888313da0c40a6a8"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/orchestrator",
@@ -222,5 +223,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-28T10:02:52+00:00"
+  "at": "2026-11-28T10:04:55+00:00"
 }
