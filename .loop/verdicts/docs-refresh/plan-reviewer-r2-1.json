@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "roll-out-vault-login-mfa.md now stays. O3 deletes only the two one-shot pages, and its touches cover every site that links to them, including the test in cli/tests/test_how_to_skeleton.py at line 124.",
+      "anchor": ".loop/plans/docs-refresh/README.md (O3)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r4"
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "O1 now needs O7, O2 needs O6 and O7, and O7 owns new:cli/tests/test_env_example.py, so O5 is the only outcome that creates test_justfile_env.py.",
+      "anchor": ".loop/plans/docs-refresh/README.md (Outcomes)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "services.json is now in O6's touches, its test and eval r3.",
+      "anchor": "deployments/infrastructure/services/grafana/services.json:91",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "G3 still claims more than O6 delivers. G3 says the dashboards point at no job that does not run, but deployments/infrastructure/services/grafana/cluster-overview.json:207 still has memex in its running-jobs regex (vault|registry|hermes|memex|loki|...). O6 touches only services.json, and test_memex_staged.py (eval r3) does not read cluster-overview.json, so the gate passes while the re-run audit can still find a dashboard that names memex. Fix: add cluster-overview.json to O6 touches, the test and r3 (it goes out in the same Grafana re-register), or narrow G3.",
+      "anchor": "deployments/infrastructure/services/grafana/cluster-overview.json:207",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    },
+    {
+      "id": "p5",
+      "disposition": "open",
+      "claim": "O4's facts disagree with its eval rows. Eval r6 and r7 run new cli/tests/test_cluster_c4.py, which checks that every nomad_job has a container and no diagram shows memex. O4 lists neither new:cli/tests/test_cluster_c4.py in touches nor that test in checked by. O4's checked by instead says \"npx -p @mermaid-js/mermaid-cli mmdc renders each diagram\", while r9 says mermaid-cli cannot be fetched here and the operator's GitHub render is the final check. plan.split would give O4 a check it cannot run and leave out the test file its rows need. Fix: add the test file to O4 touches and checked by, and replace the mmdc check with the r9 reviewer read plus the operator render, or show that mmdc runs.",
+      "anchor": ".loop/plans/docs-refresh/README.md (O4); .loop/evals/docs-refresh/rows.json (r6, r7, r9)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r7"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "99d0ecd65021c866e3080c66c711ebb5d4567c77bb663dbc381f81c806f36696"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-28T09:39:30+00:00",
+  "checklist": null
+}
