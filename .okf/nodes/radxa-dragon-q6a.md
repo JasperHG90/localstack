@@ -1,7 +1,7 @@
 ---
 type: node
 title: radxa-dragon-q6a, the application node
-description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, Bifrost, OpenViking, dash, registry-ui, driftwatch, Redis, NATS, both oauth2-proxy gates and the nightly backups. Several jobs reach each other over loopback and so cannot move alone, five host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
+description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, Bifrost, OpenViking, dash, registry-ui, driftwatch, ov-sync-consumer, Redis, NATS, both oauth2-proxy gates and the nightly backups. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
 tags: [node, radxa-dragon-q6a, radxa, arm64, hermes, bifrost, openviking, redis, nats, backups]
 status: stable
 generated:
@@ -69,6 +69,7 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 | `nats` with its exporter | 4222, 8222, 7777 | Built here instead of on the planned RISC-V board ([proposal](/proposals/riscv-worker-node.md)). See [NATS](/components/nats.md). |
 | `backup-postgres` (02:00), `backup-s3` (03:00, named `backup-minio` until 2026-10-20) | none | Moved off CPU-full firebat on 2026-07-07, because radxa had spare CPU and memory and hosts neither service (commit `4b0af46`). See [GCS backups](/components/gcs-backups.md). |
 | `restore-s3` (1000 MHz, 512 MB), only when dispatched | none | Pinned beside the backup jobs it undoes (`restore-s3.hcl`, added 2026-10-20). See [GCS backups](/components/gcs-backups.md). |
+| `ov-carry-over`, batch, only when dispatched | none | Pinned here by `ov-carry-over.hcl`. It has run once. See [the OpenViking service](/components/openviking-service.md). |
 
 The system jobs `node-exporter` and `alloy` run here too.
 
@@ -134,8 +135,9 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
   loads but cannot search.
 - `dash.lab`, `registry-ui.lab`, `bifrost.lab`, `openviking-api.lab` and
   `hermes-gateway.lab` stop answering.
-- embark loses its Redis cache. NATS stops, and nothing in the repo uses it
-  yet.
+- embark loses its Redis cache. NATS and ov-sync-consumer stop, so repo
+  docs and local ovsq syncs stop reaching OpenViking until it is back. The
+  OV_SYNC stream keeps the events on disk.
 - The nightly backups do not run, and nothing alerts on a missed run.
 
 Related: [host volumes](/components/host-volumes.md),

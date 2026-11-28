@@ -21,6 +21,7 @@ Each folder also has an index of its own pages:
 
 **Logging in and access**
 
+- [Install the localstack CLI](how-to/install-the-localstack-cli.md)
 - [Log in to Vault](how-to/log-in-to-vault.md)
 - [Get the operator password](how-to/get-the-operator-password.md)
 - [Rotate the Vault operator password](how-to/rotate-the-vault-operator-password.md)
@@ -28,6 +29,7 @@ Each folder also has an index of its own pages:
 - [Sign in to Grafana](how-to/sign-in-to-grafana.md), or
   [without Vault](how-to/sign-in-to-grafana-without-vault.md) when Vault is down
 - [Log in to memex from a laptop](how-to/log-in-to-memex-from-a-laptop.md)
+  (memex is staged, not running)
 - [Join and leave the admin group](how-to/join-and-leave-the-admin-group.md)
 - [Add an app-user tier](how-to/add-an-app-user-tier.md)
 - [Add a service that logs people in through Vault](how-to/add-a-vault-oidc-client.md)
@@ -92,9 +94,7 @@ Each folder also has an index of its own pages:
 **Services**
 
 - [Call OpenViking from the CLI](how-to/call-openviking-from-the-cli.md)
-- [Connect Claude Code to OpenViking on request](how-to/connect-claude-code-to-openviking.md)
 - [Verify an OpenViking deployment](how-to/verify-an-openviking-deployment.md)
-- [Carry the kept trees over to the new OpenViking](how-to/carry-the-kept-trees-over-to-the-new-openviking.md)
 - [Save something to OpenViking through Hermes](how-to/save-something-to-openviking-through-hermes.md)
 - [Sync a folder to OpenViking from the devcontainer](how-to/sync-a-folder-to-openviking-from-the-devcontainer.md)
 - [Add, remove, or reorder a dash tile](how-to/change-a-dash-tile.md)
@@ -112,7 +112,7 @@ Each folder also has an index of its own pages:
 
 - [`localstack login`](reference/cli-login.md)
 - [Reading the cluster](reference/cli-read-commands.md): `status`, `service`,
-  `secret` and `vault grants`
+  `secret`, `vault grants` and `monitor`
 - [Pinned CLIs and PATH shims](reference/cli-deps.md)
 - [Break-glass recovery](reference/cli-breakglass.md)
 
@@ -146,9 +146,8 @@ Each folder also has an index of its own pages:
 
 **Architecture diagrams**
 
-- [Cluster architecture](reference/architecture/architecture.png)
-  ([draw.io source](reference/architecture/architecture.drawio.png))
-- [OpenViking OIDC](reference/architecture/openviking_oidc.drawio.png)
+- [Cluster architecture](../.okf/architecture/cluster-c4.md): C4 System
+  Context and Container diagrams in Mermaid, kept in the knowledge bundle
 
 ## Explanation
 

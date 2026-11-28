@@ -163,7 +163,7 @@ than live.
 
 ## Grafana is provisioned from the jobspec
 
-Datasources, 14 dashboards, the contact point, the notification policy, the
+Datasources, 13 dashboards, the contact point, the notification policy, the
 message template and the alert rules are all Nomad templates. Terraform reads
 each dashboard JSON and `alert-rules.yaml` with `file()` and passes it through
 `templatefile`, so they are part of `nomad_job.grafana.jobspec`. Any edit to
@@ -184,7 +184,7 @@ user-facing side is under "Where alerts go" in `docs/reference/monitoring.md`.
 with fixed thresholds. See [driftwatch](/components/driftwatch.md).
 Two rules couple the file to other jobs:
 
-- `ScrapeJobMissing` asserts that eleven named scrape jobs exist, `seaweedfs`
+- `ScrapeJobMissing` asserts that ten named scrape jobs exist, `seaweedfs`
   among them. For static
   targets such as `bifrost` and `openviking`, the series exists as soon as
   Prometheus has the job. For a Consul-discovered job such as `driftwatch`, it

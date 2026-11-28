@@ -17,60 +17,46 @@ says why.
 
 ## Prerequisites
 
-- A Vault login as yourself, not the root token
-  ([How to log in to Vault](log-in-to-vault.md)).
+- A `localstack login` session as yourself, not the root token
+  ([How to log in to Vault](log-in-to-vault.md)). The recipes run
+  `eval "$(localstack env)"` themselves.
+- A checkout of this repository. The recipes are in its root `justfile`.
 
 ## Directions
 
-### Step 1: Read who is in the group now
+### Step 1: Check who is in the group now
 
-To join or leave, write the group itself. **`identity/group-member-entity-ids`
-does not exist on this Vault**: it returns `unsupported path`, which is easy to
-mistake for a permissions problem.
-
-**The list is REPLACED, not appended to.** The join and leave commands below
-rewrite the whole membership, so read the current list first and name everyone
-who should stay. Passing `member_entity_ids=""` empties the group outright,
-which is only what you want if you are its last member.
+From the repository root:
 
 ```sh
-# who is in it now, comma-separated and ready to paste
-vault read -field=member_entity_ids -format=json identity/group/name/admin \
-  | python3 -c 'import sys,json; print(",".join(json.load(sys.stdin)))'
+just admin_status
 ```
 
-### Step 2: Read your own entity id
+It prints the members, your entity id, and `in admin: True` or `False`. An
+empty `you` line means your token has no entity: the root token has none, so
+log in as yourself first.
+
+### Step 2: Join
 
 ```sh
-# your own entity id. Empty means your token has no entity: the root token
-# has none, so log in as yourself first.
-vault read -field=entity_id auth/token/lookup-self
+just admin_join
 ```
 
-### Step 3: Join
+It reads the current members and writes them back with your id added. Vault
+replaces the whole membership list on every write, which is why the recipe
+reads first. Write the list by hand only if the recipe is unavailable, and
+then name every member who should stay: `member_entity_ids=""` empties the
+group. The grant is live at once, with no new login. `localstack whoami` still
+shows the policies cached at login, so it looks stale.
+
+### Step 3: Leave when the incident is over
 
 ```sh
-# join: everyone currently in it, plus you.
-# If the group is empty, pass your id alone, with no leading comma.
-vault write identity/group/name/admin \
-  member_entity_ids="<current-members>,<your-entity-id>"
+just admin_leave
 ```
 
-Fields you omit are preserved, so there is no need to restate `policies` or
-`type`: writing only `member_entity_ids` leaves `policies ['admin']` and
-`type internal` untouched. What is *not* preserved is
-the membership list itself, which is why joining means listing the existing
-members as well as yourself.
-
-### Step 4: Leave when the incident is over
-
-```sh
-# leave: everyone currently in it, minus you.
-# `member_entity_ids=""` empties the group entirely: only correct when you
-# are the last member.
-vault write identity/group/name/admin \
-  member_entity_ids="<current-members-without-you>"
-```
+It writes back every member except you and prints who remains. Run
+`just admin_status` to confirm `in admin: False`.
 
 ## Additional resources
 

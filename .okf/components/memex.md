@@ -54,7 +54,12 @@ right. Hermes used to be its main caller and now uses OpenViking instead ([Herme
 | `vault_identity_oidc_key.memex_human`, `vault_identity_oidc_assignment.memex`, `vault_identity_oidc_client.memex` | `deployments/infrastructure/oidc.tf` |
 | Groups `app-memex-admins`, `app-memex-readers` in `local.app_user_groups` | `deployments/infrastructure/identity.tf` |
 | Host volume `memex_data`, constrained to jetson-orin-nano | `deployments/infrastructure/services.tf` |
-| Edge route `memex.lab.orangecluster.nl` to 192.168.2.46:8000 | `deployments/infrastructure/services/haproxy.hcl` |
+
+The edge route `memex.lab.orangecluster.nl`, its `MemexLogErrorBurst` alert
+and its Grafana panels were removed in ticket `docs-refresh` (2026-11-28),
+because the route sent traffic to embark's port on the Jetson. Re-add the
+route in `deployments/infrastructure/services/haproxy.hcl` when the job comes
+back. The staging comment above the commented-out job says so.
 
 Its Redis consumer entry (`deployments/infrastructure/database.tf`) and its
 firewall entry are commented out or gone. The daily MinIO backup moved from

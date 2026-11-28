@@ -28,7 +28,8 @@ Vault its tokens, then [two Terraform roots](/components/terraform-roots.md)
 run the shared services and the workloads. No layer reads another's state. A
 later layer finds what an earlier one made by a fixed name in Vault or Consul,
 or by a literal kept equal by hand, so a wrong order shows up as a denied read
-or a job that cannot be placed.
+or a job that cannot be placed. [C4 diagrams](/architecture/cluster-c4.md)
+show every Nomad job, and a test fails when one is missing.
 
 Jobs prove who they are to Vault through [the workload identity
 chain](/components/workload-identity-chain.md), and people sign in through
@@ -72,7 +73,7 @@ invariants have a passing test. Open gaps:
 - OpenViking started over on a new bucket, schema and volume as
   `lab`/`jasper`, keeping the old store as a read-only backup
   ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)).
-  A copy and re-index, not yet run, carries the kept trees
+  A copy and re-index carried the kept trees over
   ([ADR 0022](/decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md)).
 - CI and the operator's laptop write `ov-sync` with Vault identity tokens
   swapped at SeaweedFS STS, never a static key
@@ -86,6 +87,6 @@ invariants have a passing test. Open gaps:
   never rolled out.
 - The manifesto's values await the operator.
 
-The bundle holds only one architecture page, says little about Grafana
+The bundle says little about Grafana
 dashboards or alert coverage, and records no restore test of the Postgres
 dump.

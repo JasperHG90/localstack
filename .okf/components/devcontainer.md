@@ -55,8 +55,9 @@ and adds:
 - `migrate` and `mc` as arm64 binaries. `mc` comes from GitHub releases,
   because `dl.min.io` answers 410. `cli/src/localstack_cli/platforms.py`
   states the container is `linux_arm64`.
-- A set of agent tools (Claude Code, openviking, ovx and others) that
-  nothing in the repo's gates depends on.
+- A set of agent tools that nothing in the repo's gates depends on: Claude
+  Code, openviking, ovx, `ov-sync` (pinned to `ov-sync-v0.3.0`, which several
+  `docs/how-to/` pages use), rtk, codegraph and clx.
 
 HashiCorp rotated its apt signing key, and the base image ships the old one,
 so the first `apt-get update` failed with `NO_PUBKEY`. The Dockerfile fetches
@@ -96,23 +97,24 @@ every variable in that gitignored file is in every process in the container.
 - Cluster addresses (`VAULT_ADDR`, `NOMAD_ADDR`, `CONSUL_HTTP_ADDR`). The CLI
   reads these and nothing else for addresses
   (`cli/src/localstack_cli/config.py`).
-- Tokens (`VAULT_TOKEN`, `NOMAD_TOKEN`, `CONSUL_HTTP_TOKEN`) and the three
-  Vault unseal keys.
+- The three Vault unseal keys. Since 2026-11-28 it lists no Vault, Nomad
+  or Consul token: `localstack login` brokers those.
 - Day-0 bootstrap secrets (`TAILSCALE_AUTH_KEY`, `GITHUB_USER`,
   `GITHUB_PAT`), which the Ansible playbooks read with `lookup('env', ...)`
   ([Ansible bootstrap](/components/bootstrap.md)).
 - SeaweedFS (`AWS_*`), Postgres and registry credentials for the operator's
   own tools.
 
-The tokens are the trap. When `VAULT_TOKEN` is set, the stock `vault` ignores
-`~/.vault-token`. The shim covers a bare `vault`, but anything that bypasses
-it (a failed `deps`, a script that calls the binary by path, a library reading
-the variable) acts with the injected token, which the example file intends to
-be root. `vault_token_file.py` and the `warn_if_environment_shadows` check in
-`cli/src/localstack_cli/commands/_common.py` exist to say so. The operator's
-local `.env` no longer sets the tokens, so on this machine the session is what
-runs. The tracked example, the CLI's warnings and the `shims.py` docstring
-still describe the injected-root case as the normal one.
+The tokens were the trap. When `VAULT_TOKEN` is set, the stock `vault`
+ignores `~/.vault-token`. The shim covers a bare `vault`, but anything that
+bypasses it (a failed `deps`, a script that calls the binary by path, a
+library reading the variable) acts with the token in the environment.
+`vault_token_file.py` and the `warn_if_environment_shadows` check in
+`cli/src/localstack_cli/commands/_common.py` exist to say so. Since
+`docs-refresh` (2026-11-28) `.env.example` sets no `VAULT_TOKEN`,
+`NOMAD_TOKEN` or `CONSUL_HTTP_TOKEN`, matching the operator's own `.env`, so
+the `localstack login` session is what runs. The warnings stay for a copy of
+`.env` that still sets one.
 
 `bootstrap.sh` also sets an `mc` alias named `s3` from
 `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Since
@@ -138,8 +140,9 @@ version record, so bump it there before rebuilding.
 ## Mounts
 
 `devcontainer.json` bind-mounts `~/.config/gcloud`, which the `google`
-provider in the infrastructure root uses for the GCS backup bucket, and
-`~/.ovx`.
+provider in the infrastructure root uses for the GCS backup bucket, `~/.ovx`,
+and `~/.openviking` read-only. Creating the container fails when any of the
+three is missing on the host.
 
 Four named volumes hold state that outlives a rebuild:
 
@@ -147,7 +150,8 @@ Four named volumes hold state that outlives a rebuild:
   `loop-harness-prek-cache` at `/home/vscode/.cache/prek`. The names are the
   loop-engineering-harness devcontainer's, so both containers share one cache
   ([ADR 0013](/decisions/0013-devcontainer-shares-caches-with-loop-harness.md)).
-  `UV_CACHE_DIR` and `PREK_HOME` in the Dockerfile point at them, and
+  `UV_CACHE_DIR` and `PREK_HOME` in `devcontainer.json`'s `containerEnv`
+  point at them, and
   `cli/tests/test_devcontainer_volumes.py` pins both names.
 - `localstack-claude` at `/home/vscode/.claude`, with `CLAUDE_CONFIG_DIR`
   pointing there, so Claude Code's login, settings and plugins live in one

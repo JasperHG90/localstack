@@ -108,8 +108,9 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
   run with the marker flags (2026-10-20) restored them, and a per-key
   comparison found every MinIO file and directory in GCS
   (`spike:backup-durable-buckets/3`). Logs and traces
-  (`loki`, `tempo`, 30 days each) and `memex` and `mlflow-artifacts`, which
-  the migration drops, have no off-site copy.
+  (`loki`, `tempo`, 30 days each) and `ov-sync`, which CI and ovsq rebuild
+  from their sources, have no off-site copy. The `memex` and
+  `mlflow-artifacts` buckets were not carried over from MinIO.
 - Since 2026-10-20 the sync reads SeaweedFS, where OpenViking and the
   registry write, and keeps the `minio/<bucket>/` prefixes so the history
   carries on (`seaweedfs-cutover`). Its first run from SeaweedFS exited 0,

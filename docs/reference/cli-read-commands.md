@@ -1,11 +1,13 @@
 ---
-description: What `localstack status`, `service`, `secret` and `vault grants` report, where each reads from, and which token it uses.
+description: What `localstack status`, `service`, `secret`, `vault grants` and `monitor` report, where each reads from, and which token it uses.
 stale_after: 2027-01-19
 sources:
   - resource: cli/src/localstack_cli/commands/status.py
   - resource: cli/src/localstack_cli/commands/service.py
   - resource: cli/src/localstack_cli/commands/secret.py
   - resource: cli/src/localstack_cli/commands/vault.py
+  - resource: cli/src/localstack_cli/commands/monitor.py
+  - resource: cli/src/localstack_cli/tui/monitor.py
   - resource: cli/src/localstack_cli/commands/render.py
   - resource: cli/src/localstack_cli/api/services.py
   - resource: cli/src/localstack_cli/api/haproxy.py
@@ -16,7 +18,7 @@ sources:
 
 # Reading the cluster
 
-Four commands that answer questions no single native CLI can, by joining
+Five commands that answer questions no single native CLI can, by joining
 Vault, Nomad, Consul and the edge. They only read. Nothing here writes.
 
 They do not restate `nomad job status` or `vault kv list`. Reach for those
@@ -25,13 +27,15 @@ when you want one system's own view.
 ```bash
 localstack status                  # all three systems at once
 localstack service                 # what the edge serves, and what runs it
-localstack service memex --open    # one row, and open its URL
+localstack service dash --open     # one row, and open its URL
 localstack secret hermes           # which Vault paths a job wants
-localstack vault grants memex      # which paths that job may read
+localstack vault grants hermes     # which paths that job may read
+localstack monitor                 # a live panel that refreshes itself
 ```
 
-`--json` works on all four and emits the command's own data, so the JSON
-cannot drift from the table.
+`--json` works on the first four and emits the command's own data, so the
+JSON cannot drift from the table. `monitor` is a terminal panel and has no
+JSON form.
 
 ## `status`
 
@@ -82,8 +86,8 @@ else on that row identifies it.
 
 Routes come from the running haproxy job's `local/haproxy.cfg` template, not
 from `deployments/infrastructure/services/haproxy.hcl`. That file is a
-Terraform input full of unrendered `${...}`, and two live jobs have no file
-in this repo at all, so anything repo-derived under-reports.
+Terraform input full of unrendered `${...}`, and the running job can differ
+from the repo, so anything repo-derived can under-report.
 
 `--open` prints the URL before it tries to launch a browser, and exits zero
 either way. In a container the launch is the part that fails.
@@ -117,6 +121,23 @@ Use `--namespace` for a namespace other than `default`.
 It renders policy text. It is not an authorization decision: Vault resolves
 these templates per request against the calling entity, and this resolves
 them from arguments. The output says so.
+
+## `monitor`
+
+A full-screen panel with the same four sources as `status`: Vault's seal
+state, node status, allocation health per job, and failing Consul checks. It
+refreshes on its own, so you can leave it open in a terminal. Grafana still
+owns metrics, history and logs.
+
+| Option or key | Effect |
+| --- | --- |
+| `--refresh SECONDS` | Seconds between refreshes, 5 by default. `0` refreshes only when you press `r` |
+| `r` | Refresh now |
+| `q` | Quit |
+
+It refreshes the session before it starts, so a panel left open does not run
+on a token that was already close to expiry. Its Nomad rows use the `manage`
+token. Vault and Consul are read without one.
 
 ## What the token can and cannot read today
 

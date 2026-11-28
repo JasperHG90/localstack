@@ -19,7 +19,7 @@ applying it redeploys the job.
 
 - A Terraform setup that can run `just apply` in `deployments/applications/`.
 - The fields a group and a tile carry, listed in
-  [dash](../reference/dash.md#tilesjson).
+  [dash](../reference/dash.md#the-tile-config).
 
 ## Directions
 

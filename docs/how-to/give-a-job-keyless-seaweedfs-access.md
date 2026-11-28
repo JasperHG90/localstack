@@ -39,10 +39,11 @@ bucket:
 
 ```hcl
 seaweedfs_keyless_jobs = {
-  tempo    = "tempo"
-  loki     = "loki"
-  registry = "registry"
-  <job>    = "<bucket>"
+  tempo              = "tempo"
+  loki               = "loki"
+  registry           = "registry"
+  "ov-sync-consumer" = "ov-sync"
+  <job>              = "<bucket>"
 }
 ```
 

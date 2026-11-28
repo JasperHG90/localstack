@@ -32,8 +32,9 @@ them.
 
 ### Step 1: Confirm an unauthenticated call is refused
 
-This is the check that justifies opening port 1933 to the LAN, so run it
-first after an apply.
+This is the check that justifies the edge route
+`openviking-api.lab.orangecluster.nl` to port 1933, so run it first after an
+apply.
 
 ```console
 $ curl -s -o /dev/null -w "%{http_code}" "$OV_URL/api/v1/fs/ls"   # expect 401

@@ -12,8 +12,9 @@ against the exact pinned Nomad archive this command installs:
   rather than fall back. D6 writes no tokens, so it exports
   `CONSUL_HTTP_TOKEN` instead and never sets or names the file variable.
 - `vault` reads `~/.vault-token`, but that file is inert while `VAULT_TOKEN`
-  is set, and this devcontainer sets it for everyone. So a bare `vault` runs
-  as the injected root token until the shim overrides it for one call.
+  is set, for example when a `.devcontainer/.env` exports a root token. Then
+  a bare `vault` runs as that token until the shim overrides it for one
+  call.
 
 One template renders all three, parameterised by tool name and token
 variable, so they cannot drift apart.

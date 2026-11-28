@@ -41,8 +41,9 @@ plus the `local.oidc_provider_client_ids` line. It creates no
 rather than inventing its own. It also shows one thing the smoke client does
 not: a service whose own API needs a privileged token can broker it from Vault
 rather than holding a static one. Nomad's ACL auth method and binding rule are
-management-only writes, so that file adds a `vault_nomad_secret_role` with
-`type = "management"` and points a second, aliased `nomad` provider at it.
+management-only writes, so `deployments/infrastructure/machine_roles.tf`
+adds a `vault_nomad_secret_role` with `type = "management"` and points a
+second, aliased `nomad` provider at it.
 
 ### Step 2: Create the client
 
@@ -62,7 +63,8 @@ management-only writes, so that file adds a `vault_nomad_secret_role` with
    dashboard do.
 2. **A new entry in `local.app_user_groups`**
    (`deployments/infrastructure/identity.tf`) when the service needs its own
-   tier. memex does this, and it keeps app consumers on the shared scaffold
+   tier. memex does this (its job is staged and not running, but its client
+   and tiers stay declared), and it keeps app consumers on the shared scaffold
    rather than routing around it. Bind **only your own key**:
    `group_ids = [local.app_user_group_ids["<your-tier>"]]`. Binding every
    value admits the other tiers' members to your client.

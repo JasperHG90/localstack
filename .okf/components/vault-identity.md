@@ -42,6 +42,7 @@ is `docs/explanation/cluster-roles.md`. Neither is repeated here.
 | jwt-lab | `vault_jwt_auth_backend.lab`, the `ov-dash` role, one jwt-lab alias per person |
 | developer | `vault_policy.developer`, `vault_identity_group.developer` |
 | admin | `vault_policy.admin`, `vault_identity_group.admin` |
+| local ov-sync | `vault_policy.local_ov_sync` (reads `identity/oidc/token/local-ov-sync` only), `vault_identity_group.local_ov_sync` (the operator entity only) |
 | app-user scaffold | `local.app_user_groups`, `local.app_user_group_members`, `vault_identity_group.app_user`, `local.app_user_group_ids` |
 
 Passwords are published to KV by `secrets.tf` (`default/vault/operator`, and
@@ -120,7 +121,9 @@ for that reason (`.claude/rules/terraform-file-layout.md`).
 ## The app-user scaffold
 
 F2 shipped `local.app_user_groups` empty and memex (R6) is its only consumer,
-with `app-memex-admins` and `app-memex-readers`. The groups carry
+with `app-memex-admins` and `app-memex-readers`. memex is staged, its job
+commented out, and the groups stay so the job can return without new
+identity work. The groups carry
 `policies = []`: they exist to be named by an OIDC assignment. Consumers read
 `local.app_user_group_ids`, keyed by tier. An earlier revision exposed one
 flat list, which let the first consumer's assignment admit the second

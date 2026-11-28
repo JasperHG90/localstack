@@ -5,7 +5,7 @@
 - [Break-glass recovery](cli-breakglass.md): What `localstack breakglass` prints and probes, and what it never touches.
 - [Pinned CLIs and PATH shims](cli-deps.md): How `localstack deps` pins the vault, nomad and consul CLIs to the cluster's versions, and what its PATH shims do.
 - [`localstack login`](cli-login.md): What `localstack login` brokers, where it keeps the session, and how `env`, `token`, `whoami`, `config` and `logout` use it.
-- [Reading the cluster](cli-read-commands.md): What `localstack status`, `service`, `secret` and `vault grants` report, where each reads from, and which token it uses.
+- [Reading the cluster](cli-read-commands.md): What `localstack status`, `service`, `secret`, `vault grants` and `monitor` report, where each reads from, and which token it uses.
 - [Cluster roles](cluster-roles.md): The human and machine roles on the cluster, where each is defined, how `admin` membership works, and which to use when a service logs people in through Vault.
 - [dash: the cluster landing page](dash.md): What the dash landing page shows, who can sign in, the tile config format, and what the status backend can read.
 - [DNS for the lab zone](dns.md): The public DNS records that point the lab zone at the cluster edge, and why `.consul` names do not resolve from the LAN.

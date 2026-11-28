@@ -30,8 +30,12 @@ It looks for the checkout in four places, first hit wins:
 3. walking up from the working directory
 4. walking up from the installed module
 
-Step 4 is what makes `just install_cli` work from any directory. It fails for
-a copy of the CLI outside a checkout, which is when you pass `--repo-root`.
+Step 4 works only for the editable install `just install_cli` makes, because
+its module sits inside the checkout. The released install
+(`uv tool install "git+https://github.com/JasperHG90/localstack@cli-v0.2.0#subdirectory=cli"`)
+puts the module under `~/.local/share/uv/tools`, so outside a checkout it
+finds nothing and fails. Pass `--repo-root PATH` or set
+`LOCALSTACK_REPO_ROOT` to a checkout.
 
 ## Commands
 
@@ -84,7 +88,7 @@ All three tools need a shim:
 | --- | --- |
 | `nomad` | Reads no credential file. There is no other way in. |
 | `consul` | The `_FILE` form of `CONSUL_HTTP_TOKEN` outranks the variable, and a stale or missing file breaks `consul` outright. Nothing writes that file, so the shim exports the token instead. |
-| `vault` | Reads `~/.vault-token`, but the devcontainer sets `VAULT_TOKEN`, which outranks it. Without the shim a bare `vault` runs as the injected root token. |
+| `vault` | Reads `~/.vault-token`, but a `VAULT_TOKEN` in the environment outranks it. When your shell has one set, a bare `vault` without the shim runs as that token, not as you. |
 
 Shims are opt-in on a laptop because they shadow commands on your PATH. The
 devcontainer passes `--with-shims` when it is created, since that container

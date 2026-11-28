@@ -143,7 +143,8 @@ A task gets a Vault WI JWT one of two ways:
 - **Implicit.** A bare `vault {}` block rides the server-side
   `default_identity` (`aud = ["vault.io"]`). No JWT is written to the alloc
   (`File: null`, `Env: null`), so the token cannot be captured or replayed.
-  This is how memex and grafana read KV secrets, through
+  This is how grafana reads KV secrets, and memex did before it was staged,
+  through
   `template { env = true }`. hermes rides the same default identity but
   names its own role with `vault { role = ... }`.
 - **Explicit.** A named `identity` block overrides the default for that
@@ -182,21 +183,22 @@ lands a JWT on disk.
 
 The default path is `secrets/nomad_<name>.jwt`, but do not depend on
 deriving it. Set `filepath` and the jobspec states the path outright, so the
-consumer's config and the file cannot drift apart:
+consumer's config and the file cannot drift apart. From
+`deployments/applications/services/ov-sync-consumer.hcl`:
 
 ```
 identity {
-  name        = "memex"
-  aud         = ["memex"]
+  name        = "seaweedfs"
+  aud         = ["seaweedfs"]
   file        = true
-  filepath    = "secrets/nomad_memex.jwt"
+  filepath    = "secrets/nomad_seaweedfs.jwt"
   ttl         = "1h"
   change_mode = "noop"
 }
 ```
 
 `filepath` is alloc-relative. The in-container path gains a leading slash
-(`/secrets/nomad_memex.jwt`).
+(`/secrets/nomad_seaweedfs.jwt`).
 
 ### Prefer `change_mode = "noop"` for a file identity
 
@@ -235,8 +237,10 @@ Audience registry:
 | `seaweedfs` | SeaweedFS STS, one role per job bound to `nomad_job_id` and `sub` | `deployments/infrastructure/services.tf` (`local.seaweedfs_iam`) |
 
 `memex` is the first verifier that is not Vault: memex fetches Nomad's JWKS
-itself and needs no Vault role. Per-job authorization is a `grant_rule` on
-`nomad_job_id` in the memex server's own config, not a separate audience.
+itself and needs no Vault role. memex is staged and not running, so nothing
+verifies this audience today, but its config stays in the repo. Per-job
+authorization is a `grant_rule` on `nomad_job_id` in the memex server's own
+config, not a separate audience.
 
 ### File vs env token delivery
 
@@ -249,8 +253,11 @@ itself and needs no Vault role. Per-job authorization is a `grant_rule` on
 ## Keyless SeaweedFS access
 
 A Nomad job can use its bucket with no static S3 key: it trades its Workload
-Identity JWT at SeaweedFS's STS for credentials that last an hour. Tempo, loki
-and the OCI registry work this way.
+Identity JWT at SeaweedFS's STS for credentials that last an hour. Tempo, loki,
+the OCI registry and ov-sync-consumer work this way. Two callers outside
+Nomad trade a Vault identity token at the same STS instead: CI workflows
+(`ci-<key>` roles) and the operator's local ovsq runs (`local-ov-sync`), both
+for 15 minutes.
 
 Every other S3 client holds a static key that
 `deployments/applications/storage.tf` mints. OpenViking reads one from

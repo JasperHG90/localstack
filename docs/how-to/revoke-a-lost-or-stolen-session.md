@@ -59,12 +59,12 @@ VAULT_TOKEN=<the lost session's token> vault token revoke -self
 ```
 
 **Set `VAULT_TOKEN` on that line and nowhere else.** `-self` revokes whatever
-`VAULT_TOKEN` currently holds, and in this devcontainer that is the **root
-token**. Running it bare would revoke root and take the cluster's admin
-credential with it. Deleting the placeholder instead of filling it is safe:
-an empty `VAULT_TOKEN` returns 403 rather than falling back to
-`~/.vault-token` (measured). Same endpoint and same cascade as `logout` once the token
-is right.
+`VAULT_TOKEN` currently holds, which may be the **root token** if your shell or
+devcontainer `.env` sets one. Running it bare would then revoke root and take
+the cluster's admin credential with it. Deleting the placeholder instead of
+filling it is safe: an empty `VAULT_TOKEN` returns 403 rather than falling back
+to `~/.vault-token` (measured). Same endpoint and same cascade as `logout` once
+the token is right.
 
 ### Step 3: Get the right to revoke by accessor
 

@@ -48,10 +48,9 @@ def refreshed_session(session: Session) -> Session:
 def warn_if_environment_shadows(session: Session) -> None:
     """Say out loud that a bare `vault` is not using this session.
 
-    The devcontainer injects `VAULT_TOKEN` into every shell, so this is the
-    normal case here rather than an edge one, and it fails in the direction
-    nobody notices: the developer believes they are `operator` and they are
-    root.
+    A `VAULT_TOKEN` left in the environment, such as a root token a
+    `.devcontainer/.env` exports, fails in the direction nobody notices: the
+    developer believes they are `operator` and they are root.
     """
     other = vault_token_file.env_token_differs(session.vault.token)
     if other is None:

@@ -53,6 +53,13 @@ split into a receiver, a queue and a consumer is
 It was built by the loop ticket `ov-sync-consumer`. The CI upload is the
 ticket `ci-openviking-sync`.
 
+A second prefix, `JasperHG90/local/`, maps to
+`viking://user/jasper/resources/local/`. The operator writes it with ovsq
+from folders no CI can reach, using a 15-minute `local-ov-sync` STS session
+from `localstack token s3 local-ov-sync` (ticket `ovsq-keyless-local-sync`).
+It maps to its own folder, never `resources/` itself, because catch-up
+deletes every file under a mapped folder that has no bucket object.
+
 ## The pieces
 
 | Piece | Where |

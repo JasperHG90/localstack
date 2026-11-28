@@ -12,6 +12,11 @@ sources:
 Log in to memex as yourself, through the Vault `lab` provider, so the memex
 CLI on your laptop carries your own 30-day token.
 
+memex is staged and not running now: `nomad_job.memex` in
+`deployments/applications/services.tf` is commented out, so there is no
+server to log in to. The Vault client and tiers stay declared, and these steps
+work again once memex is redeployed.
+
 ## Prerequisites
 
 - The memex CLI on the laptop whose browser you use.

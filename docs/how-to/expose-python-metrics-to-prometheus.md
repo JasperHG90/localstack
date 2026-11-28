@@ -114,7 +114,11 @@ Register it in Consul with the `prometheus` tag.
 
 ### Step 4: Open the metrics port in the firewall
 
-Open the chosen metrics port to `192.168.2.47` (Prometheus) on whichever node the app runs on. Add a rule entry alongside the per-app rules in `deployments/infrastructure/services.tf`'s `local.firewall_rules`.
+Open the chosen metrics port to `192.168.2.47` (Prometheus) on whichever node
+the app runs on. Add a rule entry to `local.firewall_rules` in the
+`services.tf` of the root that holds the job. For an app job that is
+`deployments/applications/services.tf`. The infrastructure root's map covers
+only infrastructure services.
 
 ## Additional resources
 
