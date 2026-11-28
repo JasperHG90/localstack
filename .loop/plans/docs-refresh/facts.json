@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "docs-refresh",
-  "plan_hash": "99d0ecd65021c866e3080c66c711ebb5d4567c77bb663dbc381f81c806f36696",
+  "plan_hash": "3499b3379d3caef7966d7c93b10861555e7da326cd679eae5ec0fd0fea9799fe",
   "problems": [
     {
       "id": "P1",
@@ -137,12 +137,13 @@
       "needs_index": [],
       "touches": [
         "new:.okf/architecture/cluster-c4.md",
+        "new:cli/tests/test_cluster_c4.py",
         "docs/reference/architecture/architecture.png",
         "docs/reference/architecture/architecture.drawio.png",
         "docs/reference/architecture/openviking_oidc.drawio.png",
         "docs/README.md"
       ],
-      "checked_by": "`npx -p @mermaid-js/mermaid-cli mmdc` renders each diagram; the c4-diagrams review checklist; every container in the diagram has a `nomad_job` in the Terraform",
+      "checked_by": "`new:cli/tests/test_cluster_c4.py` asserts a titled C4Context and C4Container block, only Mermaid C4 macros, and a container for every `nomad_job` in both roots; a reviewer reads each block against the c4-diagrams skill's syntax reference and review checklist, because the auto-mode classifier refused fetching mermaid-cli; the operator's GitHub render is the final check",
       "seen_by": "operator"
     },
     {
@@ -175,9 +176,10 @@
         "deployments/infrastructure/services/haproxy.hcl",
         "deployments/infrastructure/services/grafana/alert-rules.yaml",
         "deployments/infrastructure/services/grafana/services.json",
+        "deployments/infrastructure/services/grafana/cluster-overview.json",
         "deployments/applications/services.tf"
       ],
-      "checked_by": "`new:cli/tests/test_memex_staged.py` asserts that while `nomad_job.memex` is absent, `haproxy.hcl`, `alert-rules.yaml`, `services.json` and `local.firewall_rules` do not name memex or its route; `scripts/tf_validate.sh`; `terraform plan` on both roots shows only HAProxy, Grafana and the firewall null_resource changing",
+      "checked_by": "`new:cli/tests/test_memex_staged.py` asserts that while `nomad_job.memex` is absent, `haproxy.hcl`, `alert-rules.yaml`, `services.json`, `cluster-overview.json` and `local.firewall_rules` do not name memex outside comments or its route; `scripts/tf_validate.sh`; `terraform plan` on both roots shows only HAProxy, Grafana and the firewall null_resource changing",
       "seen_by": "operator"
     },
     {
