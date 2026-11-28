@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The MFA page stays and O3 lists every site that links to the two deleted pages, including the test in cli/tests/test_how_to_skeleton.py.",
+      "anchor": ".loop/plans/docs-refresh/README.md (O3)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r4"
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "O1 needs O7, O2 needs O6 and O7, and each new test file has one owning outcome.",
+      "anchor": ".loop/plans/docs-refresh/README.md (Outcomes)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "services.json is in O6 touches, its test and r3.",
+      "anchor": "deployments/infrastructure/services/grafana/services.json:91",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "cluster-overview.json (memex in the running-jobs regex at line 207) is now in the prose, O6 touches, O6 checked by and r3, so G3's dashboard claim is covered. The remaining memex mentions under deployments/infrastructure are comments, the prometheus.hcl:136 comment, and the staged OIDC client, assignment, key, app groups and memex_data volume the plan keeps on purpose.",
+      "anchor": "deployments/infrastructure/services/grafana/cluster-overview.json:207",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    },
+    {
+      "id": "p5",
+      "disposition": "resolved",
+      "claim": "O4 now lists new:cli/tests/test_cluster_c4.py in touches and checked by, and replaces the mmdc render with the reviewer syntax read and the operator's GitHub render, matching r6, r7 and r9.",
+      "anchor": ".loop/plans/docs-refresh/README.md (O4)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r7"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "3499b3379d3caef7966d7c93b10861555e7da326cd679eae5ec0fd0fea9799fe"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-28T09:41:13+00:00",
+  "checklist": null
+}
