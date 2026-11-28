@@ -1,0 +1,159 @@
+---
+type: plan
+title: 'Plan: docs-refresh'
+description: Bring README, docs/ and .okf/ back in line with the code, replace the stale architecture PNGs with C4 Mermaid diagrams, and fix the three code leftovers the audit found.
+tags:
+- plan
+generated:
+  by: process:loopctl/2.4.0
+  at: '2026-11-28T09:34:02+00:00'
+slug: docs-refresh
+epic: null
+depends_on: []
+priority: null
+schema_version: '2.0'
+---
+
+# docs-refresh
+
+Relayed from: none
+
+## Intent
+
+The operator said the docs and README are out of date. Five read-only audits
+on 2026-11-28 checked every claim in `README.md`, `docs/` and `.okf/` against
+the Terraform roots, the jobspecs, `bootstrap/` and `cli/src/localstack_cli/`.
+They found about 130 stale claims, clustered in five causes:
+
+- memex is written up as running. Its job is commented out ("staged, not
+  dead") in `deployments/applications/services.tf`, and its HAProxy route
+  `memex.lab.orangecluster.nl` still points at `192.168.2.46:8000`, which is
+  now embark.
+- The ov-sync work (ov-sync-consumer as a keyless and identity-token
+  workload, `local-ov-sync`, the `ov-sync` bucket, ov-carry-over) is missing
+  from most pages that list workloads, roles, buckets or radxa's jobs.
+- `README.md` lists half the jobs, calls Hermes the gateway (Bifrost is),
+  skips installing the CLI and `localstack login` before `just init`, and
+  names a pytest hook that does not exist. There is no page on installing the
+  CLI, no `monitor` reference, and `docs/reference/cli-deps.md` does not say
+  the `cli-v0.2.0` tag install needs `--repo-root`.
+- Pages for one-shot work that is finished read as current tasks:
+  `docs/how-to/carry-the-kept-trees-over-to-the-new-openviking.md`,
+  `docs/how-to/connect-claude-code-to-openviking.md` and
+  `docs/how-to/roll-out-vault-login-mfa.md`. The operator chose to delete
+  them; git and the ADRs keep the record.
+- The three PNGs in `docs/reference/architecture/` show MinIO, MLFlow,
+  Phoenix, Promtail and old hostnames. The operator chose C4 diagrams in
+  Mermaid, made with the c4-diagrams skill from
+  github.com/JasperHG90/skills, to replace them. They go in
+  `new:.okf/architecture/cluster-c4.md` (System Context and Container views,
+  with a Depicts section) because `.okf/architecture/` holds the design as
+  diagrams, and `docs/README.md` links there instead of the PNGs.
+
+Three code leftovers the operator put in scope:
+
+- `deployments/applications/justfile` recipes `init`, `destroy` and
+  `state_rm` run `eval "$(localstack env)"` on a line of its own. `just` runs
+  each recipe line in a new shell, so `terraform` never gets the tokens. They
+  become shebang recipes, as `apply` already is.
+- The orphaned memex edge route (acl, `use_backend` and backend in
+  `deployments/infrastructure/services/haproxy.hcl`), the `MemexLogErrorBurst`
+  rule in `deployments/infrastructure/services/grafana/alert-rules.yaml`, and
+  the hermes rule admitting `.46` on 8642 in
+  `deployments/applications/services.tf` are removed. The memex staging
+  comment gains "re-add the edge route" as a step. Editing `haproxy.hcl`
+  re-registers HAProxy and the alert file re-registers Grafana on the next
+  infrastructure apply; firewall rules only add, so the `.46` ufw rule on
+  radxa is deleted by hand, and the docs say so.
+- `.devcontainer/.env.example` stops shipping `VAULT_TOKEN`, `NOMAD_TOKEN`
+  and `CONSUL_HTTP_TOKEN`, so pages can stop treating an injected root token
+  as normal; the operator's own `.env` already has them commented out.
+
+How anyone can tell it worked: a re-run of the same five audits finds no
+claim the code contradicts, `kmctl check` passes, and the new tests below
+pass.
+
+## Problems
+
+- P1: `README.md` and the CLI docs misstate what runs, how to install the CLI and what the hooks do
+- P2: how-to, reference, explanation and `.okf/` pages describe memex as live, miss the ov-sync workloads and roles, and carry drifted counts and line numbers
+- P3: three how-to pages describe finished one-shot work as current tasks
+- P4: the architecture PNGs show a cluster that no longer exists and cannot be edited from the repo
+- P5: three applications justfile recipes never pass the session's tokens to `terraform`
+- P6: HAProxy and Grafana still carry a memex route and alert for a job that is not deployed
+- P7: `.devcontainer/.env.example` ships root tokens, so docs treat an injected root token as the default
+
+## Goals
+
+- G1: A reader who follows `README.md` or any `docs/` page gets what the page says, on the cluster as it is
+- G2: The design diagrams are versioned text that matches the Terraform
+- G3: No config points at a job that does not run, and every recipe gets the session's credentials
+
+## Outcomes
+
+### O1: `README.md` and the CLI docs match the code, with an install how-to and a `monitor` reference
+- kind: support
+- goal: G1
+- fixes: P1
+- needs: none
+- touches: `README.md`, `docs/reference/cli-login.md`, `docs/reference/cli-deps.md`, `docs/reference/cli-read-commands.md`, `new:docs/how-to/install-the-localstack-cli.md`, `cli/src/localstack_cli/commands/env.py`, `.okf/components/localstack-cli.md`, `.okf/components/devcontainer.md`
+- checked by: `cli/tests/test_how_to_skeleton.py`, `kmctl check`, the re-run audit
+- seen by: operator
+
+### O2: how-to, reference, explanation and `.okf/` pages name memex as staged, include the ov-sync pieces, and carry current counts
+- kind: support
+- goal: G1
+- fixes: P2
+- needs: none
+- touches: `docs/how-to/*.md`, `docs/reference/*.md`, `docs/explanation/*.md`, `.okf/components/*.md`, `.okf/nodes/*.md`, `.okf/architecture/deployment-layers.md`, `.okf/summary.md`, `.okf/manifesto.md`
+- checked by: `kmctl check`, `just pre_commit`, the re-run audit
+- seen by: operator
+
+### O3: the three finished one-shot how-to pages are deleted and nothing links to them
+- kind: support
+- goal: G1
+- fixes: P3
+- needs: none
+- touches: `docs/how-to/carry-the-kept-trees-over-to-the-new-openviking.md`, `docs/how-to/connect-claude-code-to-openviking.md`, `docs/how-to/roll-out-vault-login-mfa.md`
+- checked by: `kmctl check` (dangling links), `grep` for the three filenames
+- seen by: nobody
+
+### O4: C4 System Context and Container diagrams in Mermaid replace the PNGs
+- kind: support
+- goal: G2
+- fixes: P4
+- needs: none
+- touches: `new:.okf/architecture/cluster-c4.md`, `docs/reference/architecture/architecture.png`, `docs/reference/architecture/architecture.drawio.png`, `docs/reference/architecture/openviking_oidc.drawio.png`, `docs/README.md`
+- checked by: `npx -p @mermaid-js/mermaid-cli mmdc` renders each diagram; the c4-diagrams review checklist; every container in the diagram has a `nomad_job` in the Terraform
+- seen by: operator
+
+### O5: `init`, `destroy` and `state_rm` in the applications justfile pass the session's tokens to `terraform`
+- kind: behaviour
+- goal: G3
+- fixes: P5
+- needs: none
+- touches: `deployments/applications/justfile`
+- checked by: `new:cli/tests/test_justfile_env.py` asserts every recipe in both deployment justfiles that runs `localstack env` is a shebang recipe
+- seen by: operator
+
+### O6: no HAProxy route, alert rule or firewall rule points at memex while its job is commented out
+- kind: behaviour
+- goal: G3
+- fixes: P6
+- needs: none
+- touches: `deployments/infrastructure/services/haproxy.hcl`, `deployments/infrastructure/services/grafana/alert-rules.yaml`, `deployments/applications/services.tf`
+- checked by: `new:cli/tests/test_memex_staged.py` asserts that while `nomad_job.memex` is absent, `haproxy.hcl`, `alert-rules.yaml` and `local.firewall_rules` do not name memex or its route; `scripts/tf_validate.sh`; `terraform plan` on both roots shows only HAProxy, Grafana and the firewall null_resource changing
+- seen by: operator
+
+### O7: `.devcontainer/.env.example` ships no tokens, and the docs stop assuming an injected root token
+- kind: support
+- goal: G1
+- fixes: P7
+- needs: none
+- touches: `.devcontainer/.env.example`
+- checked by: `new:cli/tests/test_justfile_env.py` asserts the example sets none of the three token variables
+- seen by: operator
+
+## Could invalidate this plan
+
+- none

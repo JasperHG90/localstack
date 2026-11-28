@@ -3,7 +3,7 @@
   "slug": "docs-refresh",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "4d82f1b19e6b740f91d5370da8657454301a96f68f7ad347222aea37ad10f819",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "1754cbf16ccb6735d22af626e0b1f1b69e87d811f45ce0f3b7676bec0c450217",
+    "started_at": "2026-11-28T09:35:16+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "1754cbf16ccb6735d22af626e0b1f1b69e87d811f45ce0f3b7676bec0c450217",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-28T09:35:10+00:00"
+  "at": "2026-11-28T09:35:16+00:00"
 }
