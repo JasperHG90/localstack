@@ -33,3 +33,4 @@
 {"at": "2026-11-26T17:11:59+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "baaf40353364133d8dfb6c35809a1e074f6d0208", "subject": "chore(kmctl): upgrade to v0.18.0"}
 {"ask": "j-20261127T152956+0000-4d47fb3a", "at": "2026-11-27T15:36:19+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "3af9c90316868dd415f41cc75e365b3de708f61e", "subject": "chore(hermes): ship 0.23.4-2"}
 {"ask": "j-20261127T152956+0000-4d47fb3a", "at": "2026-11-27T15:36:47+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "1542b0a607d5b65764c278084acd0e1e2ed6524e", "subject": "loop: record the detach plan wording and the dropped f3 duplicate"}
+{"at": "2026-11-27T21:07:48+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "e2e1008d27d4f2b24d18b73968afd22ef7e8077c", "subject": "chore(cli): release 0.2.0"}
