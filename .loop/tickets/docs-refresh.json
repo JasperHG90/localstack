@@ -122,7 +122,16 @@
   ],
   "resigns": [],
   "accepted_risks": [],
-  "waivers": [],
+  "waivers": [
+    {
+      "finding": "reviewer:f6",
+      "round": 3,
+      "reason": "fixed: index line 24 now copies the new nomad-oidc-discovery description verbatim (one-line docs edit, kmctl check green); only the round cap stops a re-review",
+      "by": "agent:session",
+      "blocking": false,
+      "at": "2026-11-28T10:11:10+00:00"
+    }
+  ],
   "overrides": [],
   "round": {
     "kind": "review",
@@ -201,5 +210,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-28T10:10:56+00:00"
+  "at": "2026-11-28T10:11:10+00:00"
 }
