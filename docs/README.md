@@ -147,7 +147,7 @@ Each folder also has an index of its own pages:
 **Architecture diagrams**
 
 - [Cluster architecture](../.okf/architecture/cluster-c4.md): C4 System
-  Context and Container diagrams in Mermaid, kept in the knowledge bundle
+  Context and Container diagrams drawn in draw.io, kept in the knowledge bundle
 
 ## Explanation
 

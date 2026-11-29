@@ -1,0 +1,74 @@
+<mxfile host="drawio">
+  <diagram id="context" name="context">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1140" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="System Context diagram: the homelab cluster" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=26;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="scope" value="Who uses the cluster and which outside services it depends on. As built. Orange: the cluster. Purple: outside services the operator does not run." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="62" width="1820" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="operator" value="&lt;b&gt;Operator&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;Runs the lab, uses the dashboards and agents, syncs notes" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#e6e6e6;strokeColor=#8a8a8a;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="300" y="544" width="50" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="tailscale" value="&lt;b&gt;Tailscale&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Tailnet that reaches the LAN through firebat" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="225" y="320" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="lab" value="&lt;b&gt;Homelab cluster&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Nomad, Vault and Consul on five nodes, running storage, OpenViking, AI agents and monitoring" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="320" width="320" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="github" value="&lt;b&gt;GitHub&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Repositories, Actions and the ghcr.io registry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="110" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="letsencrypt" value="&lt;b&gt;Let&amp;#x27;s Encrypt&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Certificate authority" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="340" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="transip" value="&lt;b&gt;TransIP&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;DNS provider for challenge records" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="470" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="gcs" value="&lt;b&gt;Google Cloud Storage&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Off-site backup bucket" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="600" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="telegram" value="&lt;b&gt;Telegram&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Receives Grafana alerts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="730" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="llms" value="&lt;b&gt;LLM providers&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Ollama Cloud, Gemini and Typesafe model APIs" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="980" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="e_op_lab" value="Signs in, deploys and syncs folders through&lt;br&gt;[HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="operator" target="lab">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_op_ts" value="Reaches the LAN remotely through&lt;br&gt;[WireGuard]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="operator" target="tailscale">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gh_lab" value="CI syncs docs and calls Vault through&lt;br&gt;[HTTPS over Tailscale]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="github" target="lab">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-150" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_lab_gh" value="Pulls images from&lt;br&gt;[HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.65;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="lab" target="github">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_le" value="Requests certificates from&lt;br&gt;[ACME over HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.125;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lab" target="letsencrypt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dns" value="Writes challenge records to&lt;br&gt;[HTTPS API]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.375;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lab" target="transip">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gcs" value="Copies nightly backups to&lt;br&gt;[HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.625;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lab" target="gcs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_tg" value="Sends alerts to&lt;br&gt;[HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.875;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lab" target="telegram">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_llm" value="Sends model calls to&lt;br&gt;[HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="lab" target="llms">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

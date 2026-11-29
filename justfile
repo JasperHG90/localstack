@@ -45,6 +45,21 @@ install_cli:
     uv tool install --editable ./cli
     @echo "installed. run it with: localstack --help"
 
+# The drawio-export hook runs draw.io Desktop to write a changed diagram's
+# .drawio.png. On Linux this also installs xvfb, since the export needs a display.
+
+# Install draw.io Desktop for the drawio-export hook
+install_drawio:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "$(uname)" = Darwin ]; then brew install --cask drawio; exit 0; fi
+    version=32.7.4
+    arch=$(dpkg --print-architecture)
+    tmp=$(mktemp -d)
+    gh release download "v$version" -R jgraph/drawio-desktop -p "drawio-$arch-$version.deb" -D "$tmp"
+    sudo apt-get install -y "$tmp/drawio-$arch-$version.deb" xvfb xauth
+    rm -rf "$tmp"
+
 # Unseal Vault server
 unseal_vault:
     bash scripts/unseal_vault.sh

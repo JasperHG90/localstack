@@ -1,10 +1,18 @@
-"""The C4 diagrams in .okf/architecture/cluster-c4.md stay in step with the
-Terraform: every Nomad job either root deploys is a container on some
-Container diagram, and a staged (commented-out) job is not."""
+"""The C4 diagrams in .okf/architecture/cluster-c4/ stay in step with the
+Terraform: every Nomad job either root deploys is a box on some container
+diagram, and a staged (commented-out) job is not.
+
+The diagrams are draw.io exports with the source embedded in the PNG, so
+these tests read that source back rather than the pixels."""
 
 from __future__ import annotations
 
+import base64
 import re
+import struct
+import urllib.parse
+import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -13,76 +21,63 @@ ROOTS = (
     REPO / "deployments" / "infrastructure" / "services.tf",
     REPO / "deployments" / "applications" / "services.tf",
 )
-
-C4_MACROS = {
-    "Person",
-    "Person_Ext",
-    "System",
-    "System_Ext",
-    "SystemDb",
-    "SystemDb_Ext",
-    "SystemQueue",
-    "SystemQueue_Ext",
-    "Container",
-    "Container_Ext",
-    "ContainerDb",
-    "ContainerDb_Ext",
-    "ContainerQueue",
-    "ContainerQueue_Ext",
-    "Component",
-    "Component_Ext",
-    "ComponentDb",
-    "ComponentDb_Ext",
-    "ComponentQueue",
-    "ComponentQueue_Ext",
-    "Boundary",
-    "Enterprise_Boundary",
-    "System_Boundary",
-    "Container_Boundary",
-    "Deployment_Node",
-    "Node",
-    "Node_L",
-    "Node_R",
-    "Rel",
-    "BiRel",
-    "Rel_U",
-    "Rel_D",
-    "Rel_L",
-    "Rel_R",
-    "Rel_Up",
-    "Rel_Down",
-    "Rel_Left",
-    "Rel_Right",
-    "Rel_Back",
-    "RelIndex",
-    "UpdateLayoutConfig",
-    "UpdateElementStyle",
-    "UpdateRelStyle",
-}
-CONTAINER_MACROS = {
-    "Container",
-    "ContainerDb",
-    "ContainerQueue",
-}
-DIAGRAM_TYPES = ("C4Context", "C4Container", "C4Component", "C4Dynamic", "C4Deployment")
+DIAGRAMS = ("context", "edge", "data", "ai", "observability")
+CONTAINER_DIAGRAMS = ("edge", "data", "ai", "observability")
 
 
-def mermaid_blocks() -> list[str]:
-    return re.findall(r"```mermaid\n(.*?)```", PAGE.read_text(), re.DOTALL)
+def image_path(name: str) -> Path:
+    return PAGE.parent / "cluster-c4" / f"{name}.drawio.png"
 
 
-def blocks_of(kind: str) -> list[str]:
-    return [b for b in mermaid_blocks() if b.lstrip().startswith(kind)]
+def embedded_xml(png: Path) -> str:
+    """The draw.io XML in a PNG's zTXt, tEXt or iTXt chunk."""
+    data = png.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", f"{png} is not a PNG"
+    pos = 8
+    while pos < len(data):
+        (length,) = struct.unpack(">I", data[pos : pos + 4])
+        ctype = data[pos + 4 : pos + 8]
+        body = data[pos + 8 : pos + 8 + length]
+        pos += 12 + length
+        if ctype not in (b"tEXt", b"zTXt", b"iTXt"):
+            continue
+        key, _, rest = body.partition(b"\x00")
+        if key not in (b"mxGraphModel", b"mxfile"):
+            continue
+        if ctype == b"tEXt":
+            return urllib.parse.unquote(rest.decode("latin-1"))
+        if ctype == b"zTXt":
+            return urllib.parse.unquote(zlib.decompress(rest[1:]).decode("utf-8"))
+        compressed, rest = rest[0], rest[2:]
+        _lang, _, rest = rest.partition(b"\x00")
+        _tkey, _, text = rest.partition(b"\x00")
+        raw = zlib.decompress(text) if compressed else text
+        return urllib.parse.unquote(raw.decode("utf-8"))
+    raise AssertionError(f"{png} carries no embedded draw.io diagram")
 
 
-def macro_calls(block: str) -> list[tuple[str, str]]:
-    """(macro, first argument) for every statement line that calls a macro."""
-    calls = []
-    for line in block.splitlines():
-        m = re.match(r"\s*([A-Za-z_]+)\(\s*([^,)\s]*)", line)
-        if m:
-            calls.append((m.group(1), m.group(2)))
-    return calls
+def cells(png: Path) -> list[ET.Element]:
+    """Every mxCell in the file, with a wrapper's id and label copied onto it."""
+    root = ET.fromstring(embedded_xml(png))
+    found = []
+    for diagram in root.iter("diagram"):
+        model = diagram.find("mxGraphModel")
+        if model is None:
+            inflated = zlib.decompress(base64.b64decode((diagram.text or "").strip()), -15)
+            model = ET.fromstring(urllib.parse.unquote(inflated.decode("utf-8")))
+        for el in model.iter():
+            inner = el.find("mxCell")
+            if el.tag == "mxCell":
+                found.append(el)
+            elif inner is not None:
+                inner.set("id", el.get("id", ""))
+                inner.set("value", el.get("label", ""))
+                found.append(inner)
+    return found
+
+
+def vertex_ids(name: str) -> set[str]:
+    return {c.get("id", "") for c in cells(image_path(name)) if c.get("vertex") == "1"}
 
 
 def deployed_jobs() -> set[str]:
@@ -95,56 +90,44 @@ def deployed_jobs() -> set[str]:
     return jobs
 
 
-def container_aliases() -> set[str]:
-    return {
-        alias
-        for block in blocks_of("C4Container")
-        for macro, alias in macro_calls(block)
-        if macro in CONTAINER_MACROS
-    }
+def test_page_embeds_the_five_diagrams_and_no_mermaid() -> None:
+    text = PAGE.read_text()
+    assert "```mermaid" not in text, "cluster-c4.md still holds a Mermaid block"
+    linked = re.findall(r"!\[[^\]]*\]\(cluster-c4/([a-z]+)\.drawio\.png\)", text)
+    assert sorted(linked) == sorted(DIAGRAMS), linked
 
 
-def test_page_has_a_context_and_a_container_diagram() -> None:
-    assert blocks_of("C4Context"), "no C4Context block"
-    assert blocks_of("C4Container"), "no C4Container block"
+def test_page_images_exist_and_carry_a_diagram() -> None:
+    for name in DIAGRAMS:
+        png = image_path(name)
+        assert png.is_file(), f"missing {png}"
+        assert any(c.get("vertex") == "1" for c in cells(png)), f"{png} has no shapes"
 
 
-def test_every_block_is_a_titled_c4_diagram() -> None:
-    for block in mermaid_blocks():
-        lines = [line.strip() for line in block.splitlines() if line.strip()]
-        assert lines[0] in DIAGRAM_TYPES, lines[0]
-        assert lines[1].startswith("title "), lines[:2]
-
-
-def test_every_macro_is_a_mermaid_c4_macro() -> None:
-    for block in mermaid_blocks():
-        unknown = {m for m, _ in macro_calls(block)} - C4_MACROS
-        assert not unknown, unknown
-
-
-def test_every_rel_names_defined_aliases() -> None:
-    for block in mermaid_blocks():
-        defined = {
-            alias
-            for macro, alias in macro_calls(block)
-            if not macro.startswith(("Rel", "BiRel", "Update"))
-        }
-        for line in block.splitlines():
-            m = re.match(r"\s*(?:Rel\w*|BiRel)\(\s*(\w+)\s*,\s*(\w+)", line)
-            if m:
-                assert {m.group(1), m.group(2)} <= defined, line.strip()
+def test_edges_have_ends_and_labels_and_no_label_width() -> None:
+    for name in DIAGRAMS:
+        all_cells = cells(image_path(name))
+        ids = {c.get("id") for c in all_cells}
+        for c in all_cells:
+            cid = c.get("id")
+            assert "labelWidth" not in (c.get("style") or ""), f"{name}: {cid}"
+            if c.get("edge") != "1":
+                continue
+            assert c.get("source") in ids, f"{name}: edge {cid} has no source"
+            assert c.get("target") in ids, f"{name}: edge {cid} has no target"
+            label = re.sub(r"<[^>]+>", "", c.get("value") or "").strip()
+            assert label, f"{name}: edge {cid} has no label"
 
 
 def test_every_nomad_job_has_containers() -> None:
     jobs = deployed_jobs()
     assert "hermes" in jobs and "seaweedfs" in jobs, "job parser found nothing"
-    missing = jobs - container_aliases()
-    assert not missing, f"nomad_job resources with no container: {sorted(missing)}"
+    drawn = set().union(*(vertex_ids(n) for n in CONTAINER_DIAGRAMS))
+    missing = jobs - drawn
+    assert not missing, f"nomad_job resources with no box: {sorted(missing)}"
 
 
 def test_memex_not_in_containers() -> None:
     assert "memex" not in deployed_jobs(), "memex is deployed again: drop this test"
-    for block in blocks_of("C4Container"):
-        for macro, alias in macro_calls(block):
-            if macro in CONTAINER_MACROS:
-                assert "memex" not in alias.lower(), alias
+    for name in CONTAINER_DIAGRAMS:
+        assert not [i for i in vertex_ids(name) if "memex" in i.lower()], name
