@@ -3,7 +3,7 @@
   "slug": "mlflow-tracing",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -68,8 +68,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "985801483722b896e7058ad52f1d0d4bc6cf4026c58aefcc4b2306865b0b2c6a",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "8cddd6dbe16f6e441bd50f3692e32ae08a8e080439d421301fc0975eb2437dd4",
+    "started_at": "2026-11-29T19:55:48+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "8cddd6dbe16f6e441bd50f3692e32ae08a8e080439d421301fc0975eb2437dd4",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -84,5 +103,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T19:55:41+00:00"
+  "at": "2026-11-29T19:55:48+00:00"
 }
