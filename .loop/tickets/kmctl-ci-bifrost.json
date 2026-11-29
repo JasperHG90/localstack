@@ -3,7 +3,7 @@
   "slug": "kmctl-ci-bifrost",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -54,8 +54,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "d12078d1b4356709e594922d102d9c73be25c6fb1ae4b79f4f50086d41363177",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "4a137d5b29eb367a52afd2ef8a958e1b70c833c2f0bcc3f4a17fc8136560fbd9",
+    "started_at": "2026-11-29T10:23:42+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "4a137d5b29eb367a52afd2ef8a958e1b70c833c2f0bcc3f4a17fc8136560fbd9",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -70,5 +89,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T10:23:38+00:00"
+  "at": "2026-11-29T10:23:42+00:00"
 }
