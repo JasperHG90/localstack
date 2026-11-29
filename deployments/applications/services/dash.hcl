@@ -109,8 +109,7 @@ job "dash" {
       ### The tile list. A plain JSON file (tiles.json), round-tripped
       ### through jsondecode/jsonencode on the Terraform side
       ### (services.tf) so a syntax error fails `terraform plan`, not this
-      ### job -- same pattern memex's auth_keys.json/auth_oidc.json use
-      ### (services.tf's own comment on that local).
+      ### job.
       ### A heredoc, not a quoted string: tiles_json is raw JSON text
       ### (jsonencode output), which carries embedded double quotes.
       ### Splicing that into a plain quoted data string breaks Nomad's own

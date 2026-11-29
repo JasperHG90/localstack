@@ -7,11 +7,10 @@
 ### lease expiry, so no caller — and no `terraform state` diff — ever
 ### carries a Redis password that outlives its job.
 ###
-### This is the closest real analogue to memex's own workload-identity
-### trust (R5, docs/explanation/workload-identity.md): memex verifies a caller's raw
-### Nomad WI JWT itself, against Nomad's own JWKS. Redis cannot do that — it
-### has no JWT support, unlike memex or SeaweedFS's OIDC STS — so the
-### JWT is verified one hop earlier instead, by Vault's `jwt-nomad` mount,
+### Workload identity (docs/explanation/workload-identity.md) would have a
+### service verify a caller's raw Nomad WI JWT itself, against Nomad's own
+### JWKS. Redis cannot do that — it has no JWT support, unlike SeaweedFS's
+### OIDC STS — so the JWT is verified one hop earlier instead, by Vault's `jwt-nomad` mount,
 ### exactly as it already is for every job's KV reads. The caller still
 ### authenticates with nothing but its own Nomad workload identity; Vault is
 ### just the relying party instead of Redis.
@@ -98,7 +97,6 @@ resource "vault_database_secret_backend_connection" "redis" {
 ### modeled on.
 locals {
   redis_cache_consumers = toset([
-    # "memex",
     "embark",
   ])
 }

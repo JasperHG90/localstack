@@ -106,15 +106,15 @@ storage client and moves its config block, which put the existing logs in
 the `loki` bucket at risk. R11 (registry) had ruled config-only out, because
 distribution v3.1.1 vendors aws-sdk-go v1, and found the Alpine-based image
 could run a `credential_process` helper. R13 took R11's helper for both jobs,
-so loki kept its storage client. R12 (memex) was dropped by the operator
-when the stubs were written (`a7aa595`): memex takes its key as two explicit
-settings in its own config, so going keyless needs a web-identity provider
-and credential refresh in the memex repo, not a jobspec change.
+so loki kept its storage client. R12, for a service since removed (ADR
+0036), was dropped by the operator when the stubs were written (`a7aa595`):
+that service took its key as two explicit settings in its own config, so
+going keyless needed a web-identity provider and credential refresh
+upstream, not a jobspec change. It held a static key until its bucket and
+key went with MinIO.
 
-Memex held a static key. Its job is still commented out, and its bucket and
-key went with MinIO, so it needs a SeaweedFS bucket and key before it comes
-back ([memex](/components/memex.md)). `backup-minio` read a copy of the ROOT
-key until 2026-10-20. Every MinIO key in Vault, `default/<job>/minio` and
+`backup-minio` read a copy of the ROOT key until 2026-10-20. Every MinIO key
+in Vault, `default/<job>/minio` and
 `default/minio/<user>`, was deleted in `minio-removal`, and
 `minio-volume-destroy` purged every version of them.
 
@@ -124,8 +124,8 @@ key until 2026-10-20. Every MinIO key in Vault, `default/<job>/minio` and
   (`errSingleProvider`), so `POC2` carried a `role_policy` naming
   `poc2-intentionally-undefined`, a policy that must never exist: MinIO's only
   principal check was `aud` against `client_id`, and a jobspec author picks
-  their own `aud`. M1 first pointed it at `memex_read_write`, which handed
-  `s3:*` on the memex bucket to anyone who asked.
+  their own `aud`. M1 first pointed it at a real bucket's `_read_write`
+  policy, which handed `s3:*` on that bucket to anyone who asked.
 - **Every configured discovery URL had to be live.** `LookupConfig` aborted
   the whole OIDC load if any one document failed to parse, so a placeholder
   took the `NOMAD` target down too.
@@ -134,9 +134,9 @@ key until 2026-10-20. Every MinIO key in Vault, `default/<job>/minio` and
 - **Metrics were public.** `MINIO_PROMETHEUS_AUTH_TYPE="public"` let the
   Prometheus `minio` job scrape without a token, and served metrics to the
   whole LAN on 9000.
-- **`loki`, `tempo`, `memex` and `mlflow-artifacts` never had an off-site
-  copy.** Their MinIO data was on the `minio_data` volume only, and went with
-  it in `minio-volume-destroy`.
+- **`loki`, `tempo`, `mlflow-artifacts` and one more retired bucket never had
+  an off-site copy.** Their MinIO data was on the `minio_data` volume only,
+  and went with it in `minio-volume-destroy`.
 
 ## Evidence
 
@@ -147,7 +147,7 @@ Built or recorded from these, which a `sources` entry cannot point at:
 - loop ticket `R13-rollout-loki-registry-keyless-minio` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `R10-rollout-loki-keyless-minio`, a stub superseded by R13 (its plan is `.loop/plans/` at commit `48f52e2`, with the premise answered in `64c656e`)
 - loop ticket `R11-rollout-registry-keyless-minio`, a stub superseded by R13 (its plan is `.loop/plans/` at commit `48f52e2`, with the premise answered in `64c656e`)
-- loop ticket `R12-rollout-memex-keyless-minio`, a stub the operator dropped (its plan is `.loop/plans/` at commit `48f52e2`, dropped in `a7aa595`)
+- loop ticket R12, a stub the operator dropped (its plan is `.loop/plans/` at commit `48f52e2`, dropped in `a7aa595`)
 - commit `84b69a1`, the R13 plan that supersedes R10 and R11
 - loop ticket `minio-removal` (its plan, spikes and verdicts are under `.loop/`)
 - loop ticket `minio-volume-destroy` (its plan is `.loop/plans/minio-volume-destroy.md`)

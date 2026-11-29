@@ -48,10 +48,8 @@ group_ids = [local.app_user_group_ids["app-s3-readers"]]
 ```
 
 `local.app_user_group_ids` is keyed by group name for exactly this reason. Do
-not bind every value: the map already holds memex's two tiers (memex is
-staged, not running, but its tiers stay declared), so binding them
-all silently admits memex's members to your client, and the next tier anyone
-adds joins them with nothing changing in your own file to show it.
+not bind every value: the next tier anyone adds would join your client with
+nothing changing in your own file to show it, and its members would get in.
 
 ### Step 3: Add people to the tier
 

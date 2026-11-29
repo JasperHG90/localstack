@@ -50,7 +50,7 @@ JetStream's host volume is `nats_data` (2 to 20 GiB on radxa-dragon-q6a).
 
 ## Conventions
 
-- **Subjects are dot-namespaced**, lower-case, `app.domain.event` (e.g. `hermes.events.skill_run`, `memex.notes.created`). Wildcards: `*` (one token), `>` (rest of the path).
+- **Subjects are dot-namespaced**, lower-case, `app.domain.event` (e.g. `hermes.events.skill_run`). Wildcards: `*` (one token), `>` (rest of the path).
 - **Pick core NATS for ephemeral signals**, JetStream for anything you'd be sad
   to lose. Defaulting to JetStream "just in case" is wasteful: every retained
   message is stored on disk on a single node.

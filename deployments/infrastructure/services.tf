@@ -39,25 +39,6 @@ resource "nomad_dynamic_host_volume" "seaweedfs_data" {
   }
 }
 
-resource "nomad_dynamic_host_volume" "memex_data" {
-  name      = "memex_data"
-  namespace = "default"
-  plugin_id = "mkdir"
-  node_pool = "default"
-
-  capacity_max = "50 GiB"
-  capacity_min = "5 GiB"
-
-  constraint {
-    attribute = "$${attr.unique.hostname}"
-    value     = "jetson-orin-nano"
-  }
-
-  capability {
-    access_mode     = "single-node-writer"
-    attachment_mode = "file-system"
-  }
-}
 
 resource "nomad_dynamic_host_volume" "hermes_data" {
   name      = "hermes_data"
@@ -763,8 +744,8 @@ resource "nomad_job" "oauth2_proxy" {
       # oauth2-proxy on radxa-dragon-q6a, so these are loopback addresses
       # rather than computed cross-root references -- the applications
       # and infrastructure roots hold separate state with no link between
-      # them (same cross-root shape as the memex client lookup in
-      # deployments/applications/services.tf). Literals, like every
+      # them (same cross-root shape as the hermes-dashboard client lookup
+      # in deployments/applications/services.tf). Literals, like every
       # other node address in this repo (e.g. applications/services.tf's
       # phoenix_host = "192.168.2.29"). Two upstreams since L4 split dash
       # into a frontend task (port 8000) and a backend task (port 8001);

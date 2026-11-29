@@ -63,7 +63,7 @@ in.
 sets no `bound_issuer` and no discovery URL. Vault checks the signature
 against Nomad's keys over loopback and never the `iss` claim, so setting
 `oidc_issuer` in F10 changed nothing for Vault. It gave MinIO (since
-removed), memex and later SeaweedFS an issuer to point at.
+removed) and later SeaweedFS an issuer to point at.
 
 The shared policy is templated on
 `identity.entity.aliases.<accessor>.metadata.nomad_namespace` and
@@ -130,12 +130,6 @@ explanation page. Two traps from that ticket:
 
 ## Verifiers other than Vault
 
-memex (R5) verifies a raw workload JWT itself, against Nomad's JWKS, with
-`aud = memex` and a grant rule on `nomad_job_id`
-(`deployments/applications/services/memex/auth_oidc.json`). It does not
-touch `jwt-nomad`. memex is staged: its job is commented out, so this
-verifier runs only once the job is back.
-
 SeaweedFS trusts the same issuer with `aud = seaweedfs`. loki, tempo, the
 registry and ov-sync-consumer carry a `seaweedfs` identity block, with its JWT at
 `secrets/nomad_seaweedfs.jwt`, and trade it at SeaweedFS's STS. SeaweedFS
@@ -170,4 +164,4 @@ Built or recorded from these, which a `sources` entry cannot point at:
 - loop ticket `F1-foundation-nomad-wi-jwt-trust` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `F9-foundation-scope-nomad-workloads-policy` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `F10-foundation-nomad-oidc-issuer` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
-- loop ticket `R5-rollout-memex-oidc-auth` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
+- loop ticket R5, commit `14e56ff` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)

@@ -237,7 +237,7 @@ async def test_one_dead_source_leaves_the_others_alone() -> None:
 
     assert "unreachable" in vault_text
     assert "firebat" in nodes_text
-    assert "memex" in jobs_text
+    assert "openviking" in jobs_text
     assert "0 failing of 41" in consul_text
 
 
@@ -377,7 +377,7 @@ async def test_the_job_panel_still_renders_when_the_node_fetch_dies() -> None:
         await settle(application)
         rendered = str(application.query_one("#jobs-panel").render())
 
-    assert "memex" in rendered
+    assert "openviking" in rendered
 
 
 async def test_an_unexpected_error_degrades_one_panel_rather_than_the_app() -> None:

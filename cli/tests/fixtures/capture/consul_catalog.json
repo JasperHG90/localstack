@@ -26,9 +26,9 @@
     "http",
     "monitoring"
   ],
-  "memex": [
+  "openviking": [
     "http",
-    "memex"
+    "context"
   ],
   "minio": [
     "http"

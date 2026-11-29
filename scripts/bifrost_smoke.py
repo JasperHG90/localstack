@@ -54,7 +54,7 @@ TIMEOUT = 30
 # Named so a diff that drops one is visible. Two of these are not Terraform
 # resources, so nothing would recreate them and `terraform plan` cannot see
 # them going missing.
-EXPECTED_VIRTUAL_KEYS = frozenset({"Leo", "hermes", "jasper-laptop-cc", "memex"})
+EXPECTED_VIRTUAL_KEYS = frozenset({"Leo", "hermes", "jasper-laptop-cc"})
 
 EMBEDDING_DIMENSION = 384
 

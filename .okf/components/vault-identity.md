@@ -120,17 +120,15 @@ for that reason (`.claude/rules/terraform-file-layout.md`).
 
 ## The app-user scaffold
 
-F2 shipped `local.app_user_groups` empty and memex (R6) is its only consumer,
-with `app-memex-admins` and `app-memex-readers`. memex is staged, its job
-commented out, and the groups stay so the job can return without new
-identity work. The groups carry
-`policies = []`: they exist to be named by an OIDC assignment. Consumers read
-`local.app_user_group_ids`, keyed by tier. An earlier revision exposed one
-flat list, which let the first consumer's assignment admit the second
-consumer's members with no change in the first consumer's code. R6 chose
-these tiers over reusing break-glass `admin`, which would have meant living
-in break-glass for daily memex use. `docs/how-to/add-an-app-user-tier.md` is
-the procedure.
+`local.app_user_groups` is empty and has no consumer. R6 added the first two
+tiers, and ADR 0036 removed them with the service they served. The scaffold
+stays for the next consumer. A tier group carries `policies = []`: it exists
+to be named by an OIDC assignment. Consumers read `local.app_user_group_ids`,
+keyed by tier. An earlier revision exposed one flat list, which let the first
+consumer's assignment admit the second consumer's members with no change in
+the first consumer's code. R6 chose its own tiers over reusing break-glass
+`admin`, which would have meant living in break-glass for daily use of one
+app. `docs/how-to/add-an-app-user-tier.md` is the procedure.
 
 The original plan for the tier contract,
 `F14-foundation-app-user-groups`, failed plan review and was dropped.
@@ -226,9 +224,9 @@ bypasses all of it.
 F2 created the userpass mount so a human could hold an entity-bearing token.
 Before it, only `jwt-nomad/` and `token/` existed. F11 added `developer` and
 moved daily work off the root token. F14 added `admin` and the scaffold, R6
-the memex tiers, and the OpenViking work the consumers and jwt-lab. The MFA
-resources came in commits 8500637 and 59ad3b3. No audit device is enabled,
-so none of these groups gives attribution.
+the first app-user tiers (gone since ADR 0036), and the OpenViking work the
+consumers and jwt-lab. The MFA resources came in commits 8500637 and 59ad3b3.
+No audit device is enabled, so none of these groups gives attribution.
 
 ## Evidence
 
@@ -238,4 +236,4 @@ Built or recorded from these, which a `sources` entry cannot point at:
 - loop ticket `F11-foundation-human-read-role` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `F14-foundation-role-taxonomy` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `F14-foundation-app-user-groups` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
-- loop ticket `R6-rollout-memex-human-oidc` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
+- loop ticket R6, merged in `b2499895` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)

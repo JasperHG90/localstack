@@ -69,7 +69,7 @@ def test_no_live_credential_reaches_a_parsed_route() -> None:
 def test_the_workload_policy_renders_for_a_real_job() -> None:
     text = vault.read_policy(EDGE_VAULT, vault_token(), "nomad-workloads", timeout=10)
 
-    resolved = grants.render(text, {"nomad_namespace": "default", "nomad_job_id": "memex"})
+    resolved = grants.render(text, {"nomad_namespace": "default", "nomad_job_id": "hermes"})
 
     assert resolved
     assert grants.accessor(text) is not None
@@ -79,10 +79,10 @@ def test_the_workload_policy_renders_for_a_real_job() -> None:
 def test_a_jobs_referenced_secret_paths_resolve() -> None:
     from localstack_cli.api import secrets
 
-    templates = nomad.job_templates(EDGE_NOMAD, nomad_token(), "memex", timeout=10)
+    templates = nomad.job_templates(EDGE_NOMAD, nomad_token(), "hermes", timeout=10)
     found = secrets.references([(t.task, t.text) for t in templates])
     if not found:
-        pytest.skip("memex references no Vault paths")
+        pytest.skip("hermes references no Vault paths")
 
     for reference in found:
         state = vault.metadata_exists(

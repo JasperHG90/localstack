@@ -26,7 +26,7 @@ sources:
 
 A stateful job on this cluster keeps its data in a `nomad_dynamic_host_volume`
 with `plugin_id = "mkdir"`, `single-node-writer` and `file-system` attachment.
-All fifteen are in the `### Dynamic Host Volumes` part of
+All fourteen are in the `### Dynamic Host Volumes` part of
 `deployments/infrastructure/services.tf`, whichever root runs the job that
 mounts them.
 
@@ -40,7 +40,6 @@ mounts them.
 | `nats_data` | radxa-dragon-q6a | nats | infrastructure |
 | `loki_data`, `tempo_data` | ubuntu | loki, tempo | applications |
 | `embark_data` | jetson-orin-nano | embark | applications |
-| `memex_data` | jetson-orin-nano | memex (job commented out) | applications |
 | `hermes_data`, `openviking_data_v2`, `driftwatch_data`, `registry_ui_data` | radxa-dragon-q6a | hermes, openviking, driftwatch, registry-ui | applications |
 | `openviking_data` | radxa-dragon-q6a | none since 2026-10-20, kept as the old store's backup | none |
 

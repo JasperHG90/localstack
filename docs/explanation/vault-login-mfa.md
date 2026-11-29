@@ -17,12 +17,11 @@ table are in [Vault login MFA](../reference/vault-login-mfa.md).
 ## Why the Vault login is the place to do it
 
 Vault is the OIDC provider for humans here, so a person reaches an app by
-completing a Vault login first. Seven clients are registered with the `lab`
+completing a Vault login first. Six clients are registered with the `lab`
 provider (`deployments/infrastructure/oidc.tf`): the smoke client, nomad,
-memex (staged, so its client is idle), oauth2-proxy (which fronts dash and
-registry-ui), grafana, ov-dash and
+oauth2-proxy (which fronts dash and registry-ui), grafana, ov-dash and
 hermes-dashboard. A second factor on the Vault login therefore reaches all
-seven without touching any of them.
+six without touching any of them.
 
 ## What this does not cover
 

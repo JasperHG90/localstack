@@ -1,0 +1,11 @@
+# kmctl summary ack: .okf/summary.md was read against these concepts and still holds.
+at: 2026-11-29T18:54:17Z
+against:
+  - architecture/cluster-c4
+  - architecture/deployment-layers
+  - decisions/0036-remove-memex
+  - practices/plan-premise-sweep
+  - practices/terraform-write-only-credentials
+  - proposals/bootstrap-credential-rotation
+  - proposals/postgres-dynamic-credentials
+  - proposals/postgres-nats-cdc-bridge

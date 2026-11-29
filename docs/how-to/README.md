@@ -22,7 +22,6 @@
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as loki and the registry do.
 - [How to install the localstack CLI](install-the-localstack-cli.md): Install the released localstack CLI on any machine with uv, check its version, and log in to Vault.
 - [How to join and leave the admin group](join-and-leave-the-admin-group.md): Join the Vault admin group for an incident and leave it afterward, without wiping the group's other members.
-- [How to log in to memex from a laptop](log-in-to-memex-from-a-laptop.md): Log in to memex from a laptop as yourself through the Vault lab OIDC provider, so the memex CLI carries your own 30-day token.
 - [How to log in to Vault](log-in-to-vault.md): Log in to Vault as yourself with userpass and a TOTP passcode, so your token carries the identity that group membership and OIDC assignments need.
 - [How to move the Orange Pi OS to an NVMe drive](move-orange-pi-os-to-nvme.md): Move a running Orange Pi's operating system from its SD card to an NVMe drive and point the bootloader at it.
 - [How to narrow the monitoring firewall rules](narrow-the-monitoring-firewall-rules.md): Narrow who may connect to a monitoring port such as Prometheus or Loki, without ufw silently dropping rules, and delete the broad rule it replaces.
@@ -37,7 +36,6 @@
 - [How to reset a JetStream consumer](reset-a-jetstream-consumer.md): Reset a misbehaving JetStream consumer by deleting it so the next subscriber re-creates it.
 - [How to respond to a retrieval-quality alert](respond-to-a-retrieval-quality-alert.md): Find the part of the retrieval stack behind a retrieval-quality alert and check it, rule by rule.
 - [How to revoke a lost or stolen session](revoke-a-lost-or-stolen-session.md): End a lost or stolen localstack session and its three brokered Nomad and Consul tokens, with or without the session file.
-- [How to revoke memex human tokens](revoke-memex-human-tokens.md): Cut off every outstanding memex human token at once by dropping the memex client from the Vault OIDC provider.
 - [How to roll out Vault login MFA](roll-out-vault-login-mfa.md): Turn on TOTP login MFA for Vault userpass logins in the order that locks nobody out, including the ov-dash sign-in chain.
 - [How to rotate the Vault operator password](rotate-the-vault-operator-password.md): Replace the operator's generated Vault userpass password with one targeted Terraform apply, and read the new one.
 - [How to run a backup job on demand](run-a-backup-job-on-demand.md): Force the nightly Postgres or object storage backup job to run now, and check its logs and what landed in GCS.
@@ -55,5 +53,4 @@
 - [How to turn off Vault login MFA](turn-off-vault-login-mfa.md): Stop Vault asking for a TOTP code by deleting the login enforcement, even when you cannot log in.
 - [How to use NATS from Python](use-nats-from-python.md): Publish, subscribe and consume JetStream streams on the cluster's NATS broker from Python with nats-py.
 - [How to verify an OpenViking deployment](verify-an-openviking-deployment.md): Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through Bifrost.
-- [How to verify memex OIDC for workloads and humans](verify-memex-oidc.md): Check that memex accepts and refuses the right workload and human OIDC tokens, once memex is deployed again.
 - [How to verify the workload identity chain](verify-the-workload-identity-chain.md): Prove end to end that a Nomad job reads its own Vault secret with its workload identity and cannot read another job's.

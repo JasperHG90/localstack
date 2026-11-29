@@ -245,13 +245,13 @@
     "ExposedPort": 0,
     "Interval": "10s",
     "ModifyIndex": 1000,
-    "Name": "service: \"memex\" check",
+    "Name": "service: \"openviking\" check",
     "Node": "jetson_nano",
-    "ServiceID": "_nomad-task-aa1d07a2-e488-b989-100d-1a7b071f1078-memex-memex-http",
-    "ServiceName": "memex",
+    "ServiceID": "_nomad-task-aa1d07a2-e488-b989-100d-1a7b071f1078-openviking-openviking-http",
+    "ServiceName": "openviking",
     "ServiceTags": [
       "http",
-      "memex"
+      "context"
     ],
     "Status": "passing",
     "Timeout": "2s",

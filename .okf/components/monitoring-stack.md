@@ -31,7 +31,7 @@ to `ubuntu` (`192.168.2.47`) from the start.
 
 ## Context
 
-The cluster has 4 nodes running various services but no metrics collection or dashboarding. Prometheus + Grafana will provide visibility into node health, service metrics, and infrastructure components. Memex, MinIO, HAProxy, PostgreSQL, Nomad, and Consul all expose Prometheus-compatible metrics endpoints.
+The cluster has 4 nodes running various services but no metrics collection or dashboarding. Prometheus + Grafana will provide visibility into node health, service metrics, and infrastructure components. MinIO, HAProxy, PostgreSQL, Nomad, and Consul all expose Prometheus-compatible metrics endpoints.
 
 ## Placement Decision
 
@@ -48,7 +48,6 @@ The cluster has 4 nodes running various services but no metrics collection or da
 | HAProxy | :8404/metrics (prometheus-exporter) | firebat |
 | PostgreSQL | :9187/metrics (postgres_exporter sidecar) | firebat |
 | MinIO | :9000/minio/v2/metrics/cluster | orangepi4a |
-| Memex | :8000/metrics | jetson-orin-nano |
 
 ## Implementation
 

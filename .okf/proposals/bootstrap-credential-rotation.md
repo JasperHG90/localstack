@@ -142,7 +142,7 @@ Update comment near the existing bootstrap secrets section:
 
 1. **Dry run**: `ansible-playbook playbooks/rotate_secrets.yml --tags tailscale --check -e "tailscale_auth_key_new=test"` — should pass pre-flight, show planned changes
 2. **Tailscale rotation**: `just rotate_tailscale "<new_key>"` — verify Vault updated (`vault kv get bootstrap/tailscale` on manager), verify `tailscale status` shows Running
-3. **GitHub rotation**: `just rotate_github "<new_pat>"` — verify Vault updated (`vault kv get bootstrap/github`), verify `auth.json` updated on all nodes, verify `podman pull ghcr.io/jasperhg90/memex:<tag>` works
+3. **GitHub rotation**: `just rotate_github "<new_pat>"` — verify Vault updated (`vault kv get bootstrap/github`), verify `auth.json` updated on all nodes, verify `podman pull ghcr.io/jasperhg90/openviking:<tag>` works
 
 ## Error Handling
 

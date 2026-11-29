@@ -500,7 +500,7 @@
           "Healthy": true
         },
         "FollowupEvalID": "",
-        "Group": "memex",
+        "Group": "openviking",
         "HasPausedTask": false,
         "ID": "id-21",
         "JobVersion": 41,
@@ -512,7 +512,7 @@
       "localstack"
     ],
     "GroupCountSum": 1,
-    "ID": "memex",
+    "ID": "openviking",
     "IsPack": false,
     "LatestDeployment": {
       "AllAutoPromote": false,
@@ -524,7 +524,7 @@
       "StatusDescription": "Deployment completed successfully"
     },
     "ModifyIndex": 1000,
-    "Name": "memex",
+    "Name": "openviking",
     "Namespace": "default",
     "NodePool": "default",
     "ParentID": "",

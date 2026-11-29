@@ -1,7 +1,7 @@
 ---
 type: proposal
 title: Short-lived Postgres credentials from Vault
-description: "The S2 spike's findings for R3: how a Vault-minted Postgres user does memex's work, the SET ROLE statement that makes revocation work, what a pool does when the lease expires, the runbook, and what the spike left running."
+description: "The S2 spike's findings for R3: how a Vault-minted Postgres user does an app's real work, the SET ROLE statement that makes revocation work, what a pool does when the lease expires, the runbook, and what the spike left running."
 tags: [postgres, vault, spike, workload-identity]
 status: draft
 generated:
@@ -24,10 +24,12 @@ sources:
 > in commit `19c1696` (2026-08-09), so the `-target` addresses in the runbook
 > below no longer resolve, and the paragraphs that say the file is still
 > declared are out of date. Read it with
-> `git show 19c1696^:deployments/applications/database-secrets-poc.tf`. memex
-> still reads a static password: `deployments/applications/database.tf`
-> creates the `memex` role and `deployments/applications/secrets.tf` writes its
-> password to `default/memex/postgres`. R3 and S1 were left `blocked` in the
+> `git show 19c1696^:deployments/applications/database-secrets-poc.tf`. The
+> spike ran against an app's database and role that ADR 0036 has since
+> removed, so this page writes that name as `<app>`. Every app still reads a
+> static password: `deployments/applications/database.tf` creates its role and
+> `deployments/applications/secrets.tf` writes its password to
+> `default/postgres/<role>`. R3 and S1 were left `blocked` in the
 > old loop ledger (`git show 48f52e2:.loop/ledger.json`), and their plans are
 > at `.loop/plans/` in that commit. The only Vault database engine the code
 > declares today is the Redis one at `redis/`, in
@@ -38,8 +40,8 @@ sources:
 
 **Vault's database secrets engine works, and R3 should roll it out. It needs
 one statement most guides leave out.** A Nomad job now reads a freshly minted
-Postgres user through its Workload Identity JWT and does memex's real work
-against memex's real tables. That credential is minted on demand and dies with
+Postgres user through its Workload Identity JWT and does `<app>`'s real work
+against `<app>`'s real tables. That credential is minted on demand and dies with
 its lease, so it exists in no Terraform state and no KV2 entry. It does reach
 the task as a rendered file, `secrets/db.env`, exactly as today's static
 passwords do: what changes is the credential's lifetime, not the delivery.
@@ -57,12 +59,12 @@ All in `deployments/applications/database-secrets-poc.tf`, in the applications
 root because it is the only one with a `postgresql` provider:
 
 1. `vault-dbengine-admin`, a dedicated Postgres role with `CREATEROLE` and
-   membership in `memex` `WITH ADMIN OPTION`. The engine mints users as this
+   membership in `<app>` `WITH ADMIN OPTION`. The engine mints users as this
    role, never as `localstack`.
 2. The `database` mount and a connection to firebat PG18 authenticating as
    that admin.
 3. Role `s2-poc`, `default_ttl` 120s, `max_ttl` 300s, whose
-   `creation_statements` create the user, grant it `memex`, and set its
+   `creation_statements` create the user, grant it `<app>`, and set its
    default role.
 4. A `vault_policy` scoped to `read` on `database/creds/s2-poc` and a
    `vault_jwt_auth_backend_role` bound to the PoC job, following F3's pattern
@@ -76,19 +78,19 @@ Yes. Through the Nomad job, on its Workload Identity token:
 
 ```
 S2 == identity ==
-memex member_of=pg_database_owner,memex
-S2 == read an existing memex-owned table ==
+<app> member_of=pg_database_owner,<app>
+S2 == read an existing <app>-owned table ==
 entities rows=25866
 S2 == migration round-trip on a scratch table ==
 CREATE TABLE
-scratch owner=memex
+scratch owner=<app>
 INSERT 0 1
 read back: written by a vault-minted user
 DROP TABLE
 S2 == grant test passed ==
 ```
 
-Reading 25,866 rows from a table `memex` owns is the half `select 1` cannot
+Reading 25,866 rows from a table `<app>` owns is the half `select 1` cannot
 test: `select 1` needs only CONNECT and passes for a role with no privileges at
 all.
 
@@ -108,7 +110,7 @@ shared Ansible policy did not need widening.
 ### The ownership defect, which is the real finding
 
 The first version of `creation_statements` did the obvious two things: create
-the role, grant it `memex`. Reads worked. Writes worked. Then this:
+the role, grant it `<app>`. Reads worked. Writes worked. Then this:
 
 ```
 ERROR:  role "v-root-s2-poc-..." cannot be dropped because some objects
@@ -132,22 +134,22 @@ The fix is one statement:
 
 ```sql
 -- in the Vault role's creation_statements, alongside the CREATE ROLE and GRANT
-ALTER ROLE "{{name}}" SET ROLE "memex";
+ALTER ROLE "{{name}}" SET ROLE "<app>";
 ```
 
-Every object the minted user creates then lands on `memex`, matching what the
+Every object the minted user creates then lands on `<app>`, matching what the
 static role produced. Re-measured after the fix:
 
-- `current_user=memex`, `session_user=v-root-s2-poc-...`, so the audit trail
+- `current_user=<app>`, `session_user=v-root-s2-poc-...`, so the audit trail
   still records which minted user acted
-- `probe owner=memex`
+- `probe owner=<app>`
 - revocation succeeds, the role is gone
 - the revoked credential is refused: `password authentication failed`
 
 **What this does not settle.** The test covers a dynamic user creating and
 owning new objects. It does not cover one modifying an object the static role
 already owns: no `UPDATE`, `DELETE` or `ALTER TABLE` was run against a live
-memex table, because the blast radius is a production database. That is R3's
+`<app>` table, because the blast radius is a production database. That is R3's
 failure mode 4
 (`.loop/plans/R3-rollout-postgres-vault-db-creds.md:411-414`), and its
 second half is still R3's to prove. Role membership makes it very likely to
@@ -160,7 +162,7 @@ the role's 300s `max_ttl`, with `change_mode = "noop"` so Nomad would not
 restart the task and hide the result:
 
 ```
-S2 pool: opened as memex
+S2 pool: opened as <app>
 S2 pool: idling 360 seconds, past the role max_ttl
 S2 pool: HELD connection still works after expiry, rows = 25867
 S2 pool: FRESH connect FAILED after expiry: OperationalError connection failed:
@@ -212,7 +214,7 @@ Returns a `username`, a `password` and a `lease_id`. The user is dropped when
 the lease expires, at `max_ttl` 300s at the latest. To use it:
 
 ```
-PGPASSWORD=<password> psql -h 192.168.2.30 -U <username> -d memex -c 'select 1'
+PGPASSWORD=<password> psql -h 192.168.2.30 -U <username> -d <app> -c 'select 1'
 ```
 
 `psql` is not installed in the devcontainer. Use
@@ -301,7 +303,7 @@ revoked.
 Destroyed: the `s2-poc-dynamic-creds` Nomad job, its `vault_policy`, its
 `vault_jwt_auth_backend_role`, and every scratch table and minted user. No
 `v-root-s2-poc%` or `v-jwt-noma-s2-poc%` role and no `s2_%` table remains in
-memex.
+`<app>`.
 
 Those three destroyed resources are still declared in
 `deployments/applications/database-secrets-poc.tf`, because they are the

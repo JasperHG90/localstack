@@ -59,12 +59,12 @@ How the `.tf` files inside a root are split is the local rule
   of the `google` provider, which needs the gcloud credentials the
   devcontainer bind-mounts)
 
-`deployments/applications` owns the workloads that change weekly: hermes, loki,
-tempo, registry, embark, openviking, ov-carry-over, ov-dash, ov-sync-consumer,
-driftwatch, dash, registry-ui and bifrost (memex is staged, its job commented
-out); their SeaweedFS buckets, users and keys (`storage.tf`, through the
-`hashicorp/aws` provider); their Postgres roles and databases
-(`database.tf`); and the Bifrost virtual keys.
+`deployments/applications` owns the workloads that change weekly: hermes,
+loki, tempo, registry, embark, openviking, ov-carry-over, ov-dash,
+ov-sync-consumer, driftwatch, dash, registry-ui and bifrost; their SeaweedFS
+buckets, users and keys (`storage.tf`, through the `hashicorp/aws` provider);
+their Postgres roles and databases (`database.tf`); and the Bifrost virtual
+keys.
 
 ## State and credentials
 
@@ -122,7 +122,7 @@ There is no `terraform_remote_state` anywhere. The channels are:
 |---|---|---|
 | SeaweedFS and Postgres addresses | `data "consul_service"` for `seaweedfs` and `postgres-db` | the infra jobs registering in Consul |
 | SeaweedFS and Postgres admin credentials | `ephemeral "vault_kv_secret_v2"` at `default/seaweedfs/admin` and `default/postgres/localstack` | `deployments/infrastructure/secrets.tf` |
-| OIDC client ids for memex and the Hermes dashboard | `data "vault_identity_oidc_client_creds"` by client name | `deployments/infrastructure/oidc.tf` |
+| The OIDC client id for the Hermes dashboard | `data "vault_identity_oidc_client_creds"` by client name | `deployments/infrastructure/oidc.tf` |
 | A host volume to mount | the volume name in the jobspec | `deployments/infrastructure/services.tf` |
 | Vault JWT roles for its jobs | the role name in the jobspec | `deployments/infrastructure/machine_roles.tf` |
 

@@ -676,8 +676,8 @@ resource "vault_identity_group" "admin" {
 ### --- the app-user scaffold ---------------------------------------------------
 
 ### Per-application user tiers. F2 built the extension point and shipped it
-### empty; memex (R6) is its first consumer. A consumer ticket adds its own
-### entry here and its own members below.
+### empty, and it is empty again: its only consumer was removed (ADR 0036). A
+### consumer ticket adds its own entry here and its own members below.
 ###
 ### Naming convention is `app-<service>-<level>`, documented in
 ### docs/reference/cluster-roles.md and NOT enforced here. Whether a level is per-app or
@@ -697,8 +697,6 @@ locals {
     # Then bind it in your own vault_identity_oidc_assignment. Adding a person
     # is a Terraform edit to app_user_group_members below, which is the point:
     # a tier list should be reviewable. `admin` is the deliberate exception.
-    "app-memex-admins"  = "Full access to memex through Vault SSO"
-    "app-memex-readers" = "Read-only access to memex through Vault SSO"
   }
 }
 
@@ -710,9 +708,7 @@ locals {
 ###
 ### A tier with no key here lands empty, which is a valid resting state.
 locals {
-  app_user_group_members = {
-    "app-memex-admins" = [vault_identity_entity.operator.id]
-  }
+  app_user_group_members = {}
 }
 
 resource "vault_identity_group" "app_user" {

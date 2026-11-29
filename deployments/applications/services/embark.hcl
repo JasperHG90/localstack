@@ -151,9 +151,8 @@ ${models_list}
         security_opt = ["seccomp=unconfined", "label=disable"]
 
         # GPU: CUDA toolkit + cuDNN are on the host but not injected by
-        # nvidia-container-runtime. Same list memex.hcl carries, and for the
-        # same reason -- Dockerfile.embark's header says the runtime supplies
-        # them, and on this node it does not.
+        # nvidia-container-runtime. Dockerfile.embark's header says the
+        # runtime supplies them, and on this node it does not.
         volumes = [
           "/usr/local/cuda-12.6/lib64:/usr/local/cuda/lib64:ro",
           "/usr/lib/aarch64-linux-gnu/libcudnn.so.9:/usr/lib/aarch64-linux-gnu/libcudnn.so.9:ro",
@@ -182,7 +181,7 @@ ${models_list}
         # CUDAExecutionProvider available, fails cudaSetDevice with error 35,
         # and falls back to CPU while the health check stays green. Without the
         # third, the bind-mounted CUDA libs sit off the linker's search path
-        # and libcublas/libcudart go unresolved. memex.hcl sets the same three.
+        # and libcublas/libcudart go unresolved.
         NVIDIA_VISIBLE_DEVICES     = "all"
         NVIDIA_DRIVER_CAPABILITIES = "compute,utility"
         LD_LIBRARY_PATH            = "/usr/local/cuda/lib64"
@@ -208,8 +207,7 @@ ${models_list}
 
       # EMBARK_MODELS is JSON, so it cannot go in the `env` block above: its
       # double quotes would terminate the HCL string. An env FILE takes it
-      # single-quoted instead, the same shape memex uses for its own JSON
-      # settings. Merges per key with config.toml rather than replacing it,
+      # single-quoted instead. Merges per key with config.toml rather than replacing it,
       # and points at what model-pull unpacked.
       template {
         data = <<-EOF

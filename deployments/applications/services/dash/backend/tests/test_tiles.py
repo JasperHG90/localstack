@@ -225,10 +225,9 @@ def test_every_shipped_tile_has_a_frontend_or_connect_block() -> None:
             assert tile.fe is not None or tile.connect is not None, tile.key
 
 
-def test_the_shipped_config_has_no_memex_openviking_api_or_registry_ui_tile() -> None:
+def test_the_shipped_config_has_no_openviking_api_or_registry_ui_tile() -> None:
     keys = {t.key for g in load_tiles(SHIPPED_TILES) for t in g.tiles}
 
-    assert "memex" not in keys
     assert "openviking-api" not in keys
     assert "registry-ui" not in keys
 

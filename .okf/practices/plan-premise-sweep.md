@@ -12,10 +12,6 @@ sources:
     resource: bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2
   - id: nomad-server-config
     resource: bootstrap/roles/nomad_server/templates/nomad.hcl.j2
-  - id: memex-jobspec
-    resource: deployments/applications/services/memex.hcl
-  - id: memex-auth-oidc
-    resource: deployments/applications/services/memex/auth_oidc.json
 ---
 
 # Plan premise sweep, 2026-07
@@ -24,6 +20,7 @@ sources:
 > which removed `docs/notes/` again. The text below describes the file and the
 > repository as they stood on 2026-07-31, including Fork 6's "This file is".
 > What no longer holds at HEAD is under "What has changed since", at the end.
+> A service removed since (ADR 0036) is called "the memory server" here.
 
 Thirteen loop tickets had never had a plan-level review. Each was reviewed
 by the loop's `loop-plan-reviewer` agent against the repo and the live
@@ -122,7 +119,7 @@ not working from nothing.
 
 - **Fifteen hold the default `nomad-workloads` role** (`Role: ""`):
   `backup-minio`, `backup-postgres`, `bifrost`, `grafana`, `haproxy`,
-  `hermes`, `loki`, `memex`, `minio`, `mlflow`, `phoenix`, `postgres`,
+  `hermes`, `loki`, the memory server, `minio`, `mlflow`, `phoenix`, `postgres`,
   `prometheus`, `talat-consumer`, `talat-shim`.
 - **One, `acme`, has a dedicated JWT role** (`Role: acme`), adding
   `acme-tls-write` (create and update on `secret/data/default/haproxy/tls`).
@@ -147,14 +144,12 @@ replaced, because it is the most instructive error in this ticket.)*
 'jwks\|openid\|oidc' deployments/ --include=*.hcl` returns nothing. Workload
 Identity is used to authenticate jobs *to Vault*, and nowhere else.
 
-## The epic brief's memex claim is false
+## The epic brief's memory-server claim is false
 
-The shared epic context states that memex already verifies Nomad Workload
-Identity JWTs against JWKS. It does not.
-`deployments/applications/services/memex.hcl:138-140` sets
-`MEMEX_SERVER__AUTH__ENABLED=true` and a static
-`MEMEX_SERVER__AUTH__KEYS` list of API keys with policies. There is no JWKS
-URL, no OIDC issuer, and no JWT verification anywhere in the job.
+The shared epic context states that the memory server already verifies Nomad
+Workload Identity JWTs against JWKS. It does not. Its jobspec turns auth on
+and passes a static list of API keys with policies. There is no JWKS URL, no
+OIDC issuer, and no JWT verification anywhere in the job.
 
 This claim sits above the ticket layer, and it is worth naming because
 anything downstream resting on "keyless machine auth is already proven here"
@@ -407,7 +402,8 @@ either M1 or R1 is re-planned, since both plans' shape depends on the answer.
 
 Neither is in A1's code surface, and nothing in `.loop/` owns either.
 
-- **The epic brief** claims memex verifies Nomad WI JWTs against JWKS. It
+- **The epic brief** claims the memory server verifies Nomad WI JWTs against
+  JWKS. It
   does not (see above). This confirms A1's Q3.
 - **The agent instructions file claimed a private Docker registry, and
   `main` has ALREADY fixed it.** At this ticket's branch point (`64f4adb`),
@@ -501,12 +497,10 @@ statements no longer describe HEAD (checked 2026-10-19):
 - **Nomad now serves OIDC discovery.** Commit `eb66e92` (ticket
   `F10-foundation-nomad-oidc-issuer`, 2026-08-03) set `oidc_issuer` in
   `bootstrap/roles/nomad_server/templates/nomad.hcl.j2`, which settles Fork 3.
-- **memex now verifies Workload Identity JWTs.** The epic brief's claim was
-  false on 2026-07-30 and is true at HEAD: `memex.hcl` passes
-  `MEMEX_SERVER__AUTH__OIDC`, and
-  `deployments/applications/services/memex/auth_oidc.json` trusts the Nomad
-  issuer for `hermes` and `leo-consumer`. The static key list is still there
-  beside it.
+- **The memory server came to verify Workload Identity JWTs, and is gone.**
+  The epic brief's claim was false on 2026-07-30 and became true in R5, when
+  the server's OIDC config started trusting the Nomad issuer for `hermes` and
+  `leo-consumer`. ADR 0036 removed the server and its config on 2026-11-29.
 - **F9 narrowed the policy in the repo.**
   `bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2` holds
   three `path` blocks, as the dated note under "Ground truth" records.

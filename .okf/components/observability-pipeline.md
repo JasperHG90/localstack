@@ -92,9 +92,6 @@ the host volumes' node constraint.
   honors a `metrics_path` service meta key. embark and driftwatch arrive this
   way.
 
-memex is not scraped: its `/metrics` needs auth, and `prometheus.hcl` carries
-only a note saying so.
-
 **Logs.** Alloy replaced Promtail (end of life 2 March 2026) in `9a84f24`. It
 reads journald and every Nomad alloc's `*.std{out,err}.N` files, and derives
 `alloc_id`, `task` and `stream` from the path with three anchored relabel

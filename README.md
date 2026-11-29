@@ -31,10 +31,6 @@ product.
 - **Backups:** nightly GCS off-site jobs for PostgreSQL and SeaweedFS, and a
   restore job run on demand
 
-[Memex](https://github.com/JasperHG90/memex) is staged, not running: its job
-is commented out in `deployments/applications/services.tf` until it has a
-node and a bucket.
-
 ## Layout
 
 The repo is three deploy layers, plus a CLI and some supporting code:

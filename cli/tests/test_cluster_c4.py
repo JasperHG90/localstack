@@ -125,9 +125,3 @@ def test_every_nomad_job_has_containers() -> None:
     drawn = set().union(*(vertex_ids(n) for n in CONTAINER_DIAGRAMS))
     missing = jobs - drawn
     assert not missing, f"nomad_job resources with no box: {sorted(missing)}"
-
-
-def test_memex_not_in_containers() -> None:
-    assert "memex" not in deployed_jobs(), "memex is deployed again: drop this test"
-    for name in CONTAINER_DIAGRAMS:
-        assert not [i for i in vertex_ids(name) if "memex" in i.lower()], name

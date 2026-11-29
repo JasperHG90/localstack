@@ -9,7 +9,6 @@ sources:
   - resource: deployments/infrastructure/machine_roles.tf
   - resource: deployments/infrastructure/services/seaweedfs.hcl
   - resource: deployments/applications/storage.tf
-  - resource: deployments/applications/services/memex/auth_oidc.json
   - resource: deployments/applications/services/openviking.hcl
   - resource: deployments/infrastructure/services.tf
   - resource: deployments/infrastructure/oidc.tf
@@ -143,8 +142,7 @@ A task gets a Vault WI JWT one of two ways:
 - **Implicit.** A bare `vault {}` block rides the server-side
   `default_identity` (`aud = ["vault.io"]`). No JWT is written to the alloc
   (`File: null`, `Env: null`), so the token cannot be captured or replayed.
-  This is how grafana reads KV secrets, and memex did before it was staged,
-  through
+  This is how grafana reads KV secrets, through
   `template { env = true }`. hermes rides the same default identity but
   names its own role with `vault { role = ... }`.
 - **Explicit.** A named `identity` block overrides the default for that
@@ -233,14 +231,7 @@ Audience registry:
 | `aud` | Verifier | Defined in |
 |-------|----------|------------|
 | `vault.io` | Vault, via the `jwt-nomad` mount | `bootstrap/roles/nomad_server/files/vault_role_nomad_workloads.json` |
-| `memex` | the memex server, against Nomad's JWKS | `deployments/applications/services/memex/auth_oidc.json` |
 | `seaweedfs` | SeaweedFS STS, one role per job bound to `nomad_job_id` and `sub` | `deployments/infrastructure/services.tf` (`local.seaweedfs_iam`) |
-
-`memex` is the first verifier that is not Vault: memex fetches Nomad's JWKS
-itself and needs no Vault role. memex is staged and not running, so nothing
-verifies this audience today, but its config stays in the repo. Per-job
-authorization is a `grant_rule` on `nomad_job_id` in the memex server's own
-config, not a separate audience.
 
 ### File vs env token delivery
 

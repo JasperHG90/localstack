@@ -63,8 +63,7 @@ is missing:
 | `LD_LIBRARY_PATH=/usr/local/cuda/lib64` | puts those mounts on the linker's search path |
 
 The first two were measured on `jetson-orin-nano`: without them the container
-has no `libcuda.so.1` and no device nodes. `memex.hcl` carries the same three,
-which is where they came from.
+has no `libcuda.so.1` and no device nodes.
 
 To check a running job, look for `Falling back to ['CPUExecutionProvider']` in
 `embark.stdout` on the node. Absent, and with `Memcpy nodes are added ... for
@@ -74,10 +73,9 @@ CUDAExecutionProvider` present, the model is on the GPU.
 
 That one starts from `nvcr.io/nvidia/l4t-jetpack`, which needs NGC access and
 a multi-gigabyte pull, and embark's release workflow does not build it for
-exactly that reason. `Dockerfile.embark` takes memex's route instead
-(`docker/memex/Dockerfile.jetson`): layer `onnxruntime-gpu` onto the ordinary
-image with `pip install --no-deps`. That reduces the build to a single wheel
-swap an ordinary arm64 builder can produce, emulated or native.
+exactly that reason. `Dockerfile.embark` instead layers `onnxruntime-gpu` onto
+the ordinary image with `pip install --no-deps`. That reduces the build to a
+single wheel swap an ordinary arm64 builder can produce, emulated or native.
 
 TensorRT is the open question. embark's deployment notes give a reason for the
 heavier base: the TensorRT execution provider loads TensorRT *from the image*,
