@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "docs/explanation/vault-oidc-tokens.md intro claimed hermes-dashboard follows all four rules.",
+      "anchor": "docs/explanation/vault-oidc-tokens.md:11",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "6ea6479a286fd2037276125e151a63fad439b3c6d79da98de2cc98dce3a81137",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-29T19:17:43+00:00",
+  "checklist": null
+}
