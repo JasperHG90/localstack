@@ -1,0 +1,5 @@
+2026-11-29 20:49:24,394 INFO uvicorn: Config providers initialized: env
+2026-11-29 20:49:24,501 WARNING uvicorn: SECRET_KEY is not configured — using a random key. Sessions will not survive restarts and will be invalid across replicas. Set the SECRET_KEY environment variable for production deployments.
+2026/11/29 20:49:37 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /home/vscode/.cache/uv/archive-v0/y-YpTOdnwVu1De6V/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+2026-11-29 20:49:39,190 ERROR uvicorn: Unexpected error during token validation: invalid_claim: Invalid claim: 'aud'
+2026-11-29 20:49:39,192 ERROR uvicorn: Unexpected error during token validation: Invalid JSON Web Key Set
