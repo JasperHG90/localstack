@@ -20,10 +20,50 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "human:jasperginn@gmail.com",
+    "hash": "7ae889b1c6218726a391f8461694291606438d12dc377d882c6026db6b220cd3",
+    "at": "2026-11-29T18:35:12+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "no tracked file outside the allowlist (everything under .loop/, ADRs 0005, 0006, 0011, 0018, 0029, .okf/decisions/index.md, past lines in .okf/log.md, .okf/components/memex.md, the memex_oidc.tf example in .claude/rules/terraform-file-layout.md, the new decision record and its log line) mentions memex, case-insensitively, and the scan really reads the files it allows",
+      "fails_when": "any tracked file outside the allowlist contains 'memex' in any case, or the test never opens an allowlisted file, or deployments/applications/services/memex.hcl or the services/memex/ folder still exists",
+      "command": "uv run --directory cli pytest tests/test_no_memex.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "neither Terraform root declares a memex resource, data source, local or output, and both roots still format and validate",
+      "fails_when": "terraform fmt -check or scripts/tf_validate.sh fails, or the no-memex test finds memex in a .tf or jobspec file",
+      "command": "scripts/tf_validate.sh",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the CLI suite, with test_memex_staged.py deleted and fixtures and snapshots moved to live services, passes",
+      "fails_when": "any test in cli/tests fails or test_memex_staged.py still exists",
+      "command": "uv run --directory cli pytest -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the knowledge bundle and docs indexes are consistent without the three memex how-tos, and the summary still matches",
+      "fails_when": "kmctl check reports an error, such as an index naming a deleted page or a dangling link",
+      "command": "kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "after applying the applications root, then the infrastructure root, then purging the soft-deleted KV paths, the cluster holds no memex: plan in each root shows no change beyond the always-run firewall rules, Nomad lists no memex_data host volume, Vault has no secret/default/memex path or default/postgres/memex, and Bifrost lists no memex virtual key",
+      "fails_when": "either plan before apply lists anything other than the destroys and in-place updates named in the plan, either plan after apply shows a memex change, or any of those memex objects still exists",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -44,5 +84,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T18:34:56+00:00"
+  "at": "2026-11-29T18:35:12+00:00"
 }
