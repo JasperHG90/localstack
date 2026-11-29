@@ -1,0 +1,29 @@
+bash scripts/seed_worktree.sh
+prek run --all-files
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing .okf/architecture/cluster-c4/data.drawio
+  Fixing .okf/architecture/cluster-c4/context.drawio
+  Fixing .okf/architecture/cluster-c4/observability.drawio
+  Fixing .okf/architecture/cluster-c4/edge.drawio
+  Fixing .okf/architecture/cluster-c4/ai.drawio
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 36 with exit code 1
