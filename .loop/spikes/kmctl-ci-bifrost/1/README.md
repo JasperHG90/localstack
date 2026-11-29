@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-29T10:27:59+00:00'
+  at: '2026-11-29T10:28:22+00:00'
 slug: kmctl-ci-bifrost
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike kmctl-ci-bifrost/1
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/-home-vscode-workspace/6de16e53-8023-4b0e-a79f-982be17117b
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note kmctl-ci-bifrost 1`.
+All three models are in the live Bifrost catalog (GET /v1/models, read with Hermes's ollama-wildcard key) and a 16-token chat to each returned 200: ollama/deepseek-v4.1-flash, ollama/gemma4:31b, ollama/inkling-2-small. This settles R1: a key naming these three on the ollama provider can serve all of them. The operator ran it, because the auto-mode classifier refused the agent reading Hermes's key.
 
 ## Files
 
