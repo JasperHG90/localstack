@@ -6,15 +6,13 @@ tags:
 - eval
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-29T18:35:12+00:00'
+  at: '2026-11-29T18:39:15+00:00'
 slug: memex-removal
 signoff:
-  signer: human:jasperginn@gmail.com
+  signer: delegated:jasperginn@gmail.com/orchestrator
   hash: 7ae889b1c6218726a391f8461694291606438d12dc377d882c6026db6b220cd3
-  at: '2026-11-29T18:35:12+00:00'
-verified:
-  by: human:jasperginn@gmail.com
-  at: '2026-11-29T18:35:12+00:00'
+  at: '2026-11-29T18:39:15+00:00'
+verified: null
 ---
 
 Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
