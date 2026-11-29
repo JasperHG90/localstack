@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "kmctl-ci-bifrost",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -45,7 +45,7 @@
   "split": "j-20261129T102647+0000-9d9b9630",
   "split_plan_hash": "7893b3b03831b989c80dab3160785346df2e598143927f16fa69b8fdabf77cda",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "a872e1f58ae4604744081f1a326c29bb61bfec35",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -151,8 +151,14 @@
       "to": "verifying",
       "at": "2026-11-29T10:40:38+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-29T10:43:21+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T10:43:02+00:00"
+  "at": "2026-11-29T10:43:21+00:00"
 }
