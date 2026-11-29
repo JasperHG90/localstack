@@ -44,7 +44,14 @@ from the Bifrost admin UI like the router key's) and makes lab-auth's
 `vault-role` input optional: empty skips the Vault login and the job only
 joins the tailnet. The tailnet gate is unchanged: the Tailscale identities
 trust `environment:lab` on the operator's repositories (ADR 0031), never the
-Vault role. kmctl gets a `lab` GitHub Environment, which it lacks today. The
+Vault role. kmctl gets a `lab` GitHub Environment, which it lacks today,
+with no deployment branch policy: a policy limited to protected branches
+would make GitHub refuse the dispatch on a pull request branch before
+lab-auth runs. The operator's account creates it (`gh api -X PUT
+repos/JasperHG90/kmctl/environments/lab`) during building, the way the
+onboard-repo skill does. ADR 0027 says lab-auth always logs in to Vault, so
+a new decision record, ADR 0035, records the tailnet-only mode and the
+rejected alternative (a Vault role with a globbed `ref`). The
 kmctl workflow edit itself belongs to kmctl's own pull request; this ticket
 writes the snippet in `docs/reference/github-actions.md`.
 
@@ -79,10 +86,10 @@ optional input and the skipped login.
 - goal: G1
 - fixes: P2
 - needs: none
-- touches: `.github/actions/lab-auth/action.yml`, `.github/actions/lab-auth/README.md`, `docs/reference/github-actions.md`, `cli/tests/test_lab_auth_action.py`
-- checked by: `cli/tests/test_lab_auth_action.py` asserts `vault-role` is optional with an empty default and the login step runs only when it is set
+- touches: `.github/actions/lab-auth/action.yml`, `.github/actions/lab-auth/README.md`, `docs/reference/github-actions.md`, `cli/tests/test_lab_auth_action.py`, `new:.okf/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md`, `.okf/decisions/index.md`, `.okf/summary.md`
+- checked by: `cli/tests/test_lab_auth_action.py` asserts `vault-role` is optional with an empty default and the login step runs only when it is set; `docs/reference/github-actions.md` says a tailnet-only caller needs a `lab` Environment whose deployment branches are not restricted, and shows the kmctl caller snippet with the `ollama/` model prefix
 - seen by: calling code
 
 ## Could invalidate this plan
 
-- none
+- R1: Bifrost 2.3.1 and later refuse, for every key, a model missing from its catalog (`GET /v1/models`, `.okf/components/bifrost.md`). Only `deepseek-v4.1-flash` is shown to be in it (spike:bifrost-decision-router/7). If `gemma4:31b` or `inkling-2-small` is not, the key cannot serve it and no Terraform change fixes that. Settled by spike:kmctl-ci-bifrost/1: all three are listed and a chat to each returns 200.
