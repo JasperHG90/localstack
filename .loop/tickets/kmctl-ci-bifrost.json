@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "kmctl-ci-bifrost",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -75,8 +75,8 @@
     },
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "7893b3b03831b989c80dab3160785346df2e598143927f16fa69b8fdabf77cda",
   "intent": {
@@ -108,8 +108,14 @@
       "to": "verifying",
       "at": "2026-11-29T10:34:38+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-11-29T10:38:39+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T10:38:05+00:00"
+  "at": "2026-11-29T10:38:39+00:00"
 }
