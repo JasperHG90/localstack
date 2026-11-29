@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-tracing",
+  "n": 2,
+  "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-r2/check_auth.sh",
+  "scripts": [
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-r2/check_auth.sh",
+      "copy": "files/check_auth.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "5b00b66fcb6441aca0a8a8cb36f216377c675e78",
+  "fingerprint": "7ddb8c3530975f032a83d99747abfb8c0fef54d7c967388885d2a467bb421d29",
+  "started_at": "2026-11-29T19:51:28+00:00",
+  "finished_at": "2026-11-29T19:52:13+00:00",
+  "duration_seconds": 44.619,
+  "timeout_seconds": 240.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}
