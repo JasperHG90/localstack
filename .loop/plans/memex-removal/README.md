@@ -101,6 +101,8 @@ Kept on purpose, and the guard test allows exactly these:
 - The `memex_oidc.tf` example in `.claude/rules/terraform-file-layout.md`. It
   quotes file names that existed when the rule measured the failure; renaming
   them would make the measurement false.
+- The `memex.md` entry in `.okf/components/index.md`, which `kmctl check --fix`
+  generates from that page and `kmctl check` requires.
 - The new decision record and its log line.
 
 The memex lines in the operator's own notes, `TODO.md` and
