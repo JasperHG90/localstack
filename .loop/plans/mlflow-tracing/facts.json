@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-tracing",
+  "plan_hash": "5a42a1501eb90198ec8e1686b52de290df47c2c8ab86942fffbf3771414f87bd",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "No tracing backend runs, so SDK clients have nowhere to send LLM traces and the operator cannot look at them."
+    },
+    {
+      "id": "P2",
+      "text": "The last MLflow job answered every request with no credential, so bringing it back as it was would reopen that bypass."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can read LLM traces from their apps in a web UI, kept in Postgres."
+    },
+    {
+      "id": "G2",
+      "text": "Every MLflow route, trace ingest included, needs a credential tied to a Vault identity."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "MLflow 3 runs as a Nomad job with Postgres as its store and SeaweedFS for artifacts",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/database.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/storage.tf",
+        "deployments/applications/services.tf",
+        "new:deployments/applications/services/mlflow.hcl",
+        "deployments/infrastructure/services/backup-s3.hcl"
+      ],
+      "checked_by": "`scripts/tf_validate.sh`, a plan that adds the job, database, role and bucket and nothing unrelated, and after apply the job's `/health` answering 200",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "MLflow answers only at mlflow.lab.orangecluster.nl, and every route needs a Vault-backed credential",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/oidc.tf",
+        "deployments/infrastructure/identity.tf",
+        "deployments/infrastructure/secrets.tf",
+        "deployments/infrastructure/services/haproxy.hcl",
+        "deployments/applications/services/mlflow.hcl"
+      ],
+      "checked_by": "after apply, unauthenticated GETs of the UI and an unauthenticated POST to `/v1/traces` both get 401, while a signed-in operator sees a trace an SDK client sent with a personal access token",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "A how-to and a decision record say how to send traces and why sign-in works the way it does",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "new:docs/how-to/send-traces-to-mlflow.md",
+        ".okf/decisions/",
+        ".okf/components/"
+      ],
+      "checked_by": "`cli/tests/test_how_to_skeleton.py` and `kmctl check`",
+      "seen_by": "operator"
+    }
+  ]
+}
