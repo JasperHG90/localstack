@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-tracing",
+  "n": 4,
+  "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-r3/node_room.sh",
+  "scripts": [
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-r3/node_room.sh",
+      "copy": "files/node_room.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "ee164b757072e0c33dc19fbe739f17d7b6cfec3b",
+  "fingerprint": "7ddb8c3530975f032a83d99747abfb8c0fef54d7c967388885d2a467bb421d29",
+  "started_at": "2026-11-29T20:00:01+00:00",
+  "finished_at": "2026-11-29T20:00:01+00:00",
+  "duration_seconds": 0.29,
+  "timeout_seconds": 120.0,
+  "exit": 2,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}
