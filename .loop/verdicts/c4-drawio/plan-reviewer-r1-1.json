@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "O1's touches miss two places that call the diagrams Mermaid and become false once the plan lands. docs/README.md:149-150 links the page as 'C4 System Context and Container diagrams in Mermaid', and cluster-c4.md's front-matter description says 'in Mermaid' too. The plan says the page 'keeps its prose', so the builder will leave the description alone, and docs/README.md is not in touches at all. plan.split reads touches, so add docs/README.md to O1's touches and say in the prose that both the description and the link text change.",
+      "anchor": "docs/README.md:150",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "6a7980919e712a158ecb821b3989b67a188b1ce3b2a77ef6e654a7aaf8ec7771"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-29T07:50:02+00:00",
+  "checklist": null
+}
