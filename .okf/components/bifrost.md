@@ -88,6 +88,13 @@ nothing else. The memex key outlives the commented-out memex job.
 because `"*"` admits only catalog models, and allows every Jev model on
 `typesafe`. Nothing consumes it yet, so its value is not in Vault.
 
+`bifrost_virtual_key.kmctl_ci` (`kmctl-ci`) names `deepseek-v4.1-flash`,
+`gemma4:31b` and `inkling-2-small` on `ollama` and nothing else
+(spike:kmctl-ci-bifrost/1 measured all three in the catalog). kmctl's knowledge
+audit holds it in a GitHub secret and reaches the edge through a tailnet-only
+lab-auth join ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)),
+so its value is not in Vault either; read it from the admin UI.
+
 Two more live keys, `Leo` and `jasper-laptop-cc`, were made by hand and are not
 Terraform resources. Nothing would recreate them, and `terraform plan` cannot
 see them go missing. `scripts/bifrost_smoke.py` names them for that reason.

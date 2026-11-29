@@ -174,7 +174,10 @@ def test_action_shape() -> None:
     assert "secrets." not in text
     assert not [n for n in inputs if re.search(r"secret|key|token|password", n)], inputs
     assert "--accept-routes" not in text
-    assert inputs["vault-role"]["required"] is True
+    # Empty vault-role means tailnet only: the login step is skipped and every
+    # other step still runs (ADR 0035).
+    assert inputs["vault-role"].get("required", False) is False
+    assert inputs["vault-role"]["default"] == ""
     assert inputs["tailscale-client-id"]["default"] == ""
     assert inputs["tailscale-audience"]["default"] == ""
     assert inputs["tags"]["default"] == "tag:ci"
@@ -196,6 +199,8 @@ def test_action_shape() -> None:
 
     assert steps.index(_identity_step()) < steps.index(join[0])
     login = next(s for s in steps if s.get("id") == "login")
+    assert login["if"] == "inputs.vault-role != ''"
+    assert [s.get("id", s.get("uses")) for s in steps if "if" in s] == ["login"]
     script = login["run"]
     assert re.findall(r"audience=([^\"'&\s]+)", script) == ["vault.io"]
     assert login["env"]["VAULT_MOUNT"] == "${{ inputs.vault-mount }}"

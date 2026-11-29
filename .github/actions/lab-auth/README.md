@@ -25,7 +25,8 @@ jobs:
 ```
 
 The Vault login works only for a workflow listed in `var.vault_ci_callers` in
-`deployments/infrastructure/variables.tf`. Inputs, outputs and the role a
+`deployments/infrastructure/variables.tf`. Leave `vault-role` out to join the
+tailnet only, with no Vault login. Inputs, outputs and the role a
 caller gets: [GitHub Actions reference](../../../docs/reference/github-actions.md).
 Setting a repository up:
 [How to authenticate a GitHub workflow to the lab](../../../docs/how-to/authenticate-a-github-workflow-to-the-lab.md).
