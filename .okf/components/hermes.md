@@ -251,28 +251,29 @@ it once, and again only when a schedule changes.
 
 ## Leftovers
 
-The firewall entry still admits 192.168.2.46 to 8642 from when memex called
-the gateway. `ufw` rules here only add, so the line documents a rule that is
-live on the node. Deleting it from Terraform removes nothing.
+The firewall entry still admits 192.168.2.46, the Jetson, to 8642, for a
+caller there that no longer exists. `ufw` rules here only add, so the line
+documents a rule that is live on the node. Deleting it from Terraform removes
+nothing.
 
 ## History
 
-Hermes reached memex with a Nomad workload identity JWT in R5 (`14e56ff`),
-then moved its memory to OpenViking (`8d6d115`), first with a copied API key
-and then with its own Vault identity token (`0007e46`, `88b089f`). U5 bumped
-the base image to `v2026.7.30` and Bifrost to 1.6.7. `fe10862` moved to
-`v2026.8.31` (hermes-agent 0.21.0). `fd5134d` added the dashboard and its
-OIDC client. `hermes-update` moved to hermes-agent v0.22.2 on 2026-10-20,
-with the OpenViking plugin built into the image. `ov-no-auto-capture` (also
-2026-10-20) turned off automatic recall and capture, leaving the tools.
-`ov-save-skill` (also 2026-10-20) added the save skill, `viking_write` and
-local voice transcription in `0.22.2-3`. `hermes-file-toolset` (2026-11-27)
-renamed the platforms' `files` toolset to `file`, which had left Telegram and
-email without file tools. `hermes-update-0-23` moved to hermes-agent v0.23.4
-in `0.23.4-1`: uv 0.13.5, no system chromium, and skills on `browser_exec`. The
-operator chose to apply it without copying `state.db` first. v0.23.3 moved
-`state.db` from schema 31 to 33, so there is no restore point for a rollback to
-`0.22.2-3`.
+Hermes reached its first memory server with a Nomad workload identity JWT in
+R5 (`14e56ff`), then moved its memory to OpenViking (`8d6d115`), first with a
+copied API key and then with its own Vault identity token (`0007e46`,
+`88b089f`). U5 bumped the base image to `v2026.7.30` and Bifrost to 1.6.7.
+`fe10862` moved to `v2026.8.31` (hermes-agent 0.21.0). `fd5134d` added the
+dashboard and its OIDC client. `hermes-update` moved to hermes-agent v0.22.2
+on 2026-10-20, with the OpenViking plugin built into the image.
+`ov-no-auto-capture` (also 2026-10-20) turned off automatic recall and
+capture, leaving the tools. `ov-save-skill` (also 2026-10-20) added the save
+skill, `viking_write` and local voice transcription in `0.22.2-3`.
+`hermes-file-toolset` (2026-11-27) renamed the platforms' `files` toolset to
+`file`, which had left Telegram and email without file tools.
+`hermes-update-0-23` moved to hermes-agent v0.23.4 in `0.23.4-1`: uv 0.13.5,
+no system chromium, and skills on `browser_exec`. The operator chose to apply
+it without copying `state.db` first. v0.23.3 moved `state.db` from schema 31
+to 33, so there is no restore point for a rollback to `0.22.2-3`.
 
 ## Related concepts
 

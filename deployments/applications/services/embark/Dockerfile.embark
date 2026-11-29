@@ -6,10 +6,9 @@
 #   just build
 #   just push
 #
-# Same shape as memex's docker/memex/Dockerfile.jetson, and for the same
-# reason: embark's own Dockerfile.jetson starts from nvcr.io/nvidia/l4t-jetpack,
-# which needs NGC access and a multi-gigabyte pull, and its release workflow
-# therefore does not build it at all. Starting from the portable image instead
+# Why not embark's own Dockerfile.jetson: it starts from
+# nvcr.io/nvidia/l4t-jetpack, which needs NGC access and a multi-gigabyte pull,
+# and its release workflow therefore does not build it at all. Starting from the portable image instead
 # makes this one layer — a wheel swap — that an ordinary arm64 builder can
 # produce.
 #

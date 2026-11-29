@@ -2,7 +2,6 @@ locals {
   roles = [
     "ducklake_owner",
     "ducklake_reader",
-    "memex",
     "phoenix",
     "bifrost",
     "openviking"
@@ -12,11 +11,6 @@ locals {
       owner      = "ducklake_owner"
       readers    = ["ducklake_reader"]
       extensions = []
-    }
-    memex = {
-      owner      = "memex"
-      readers    = []
-      extensions = ["vector"]
     }
     phoenix = {
       owner      = "phoenix"

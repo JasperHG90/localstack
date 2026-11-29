@@ -9,26 +9,21 @@ sources:
 # Vault OIDC tokens, and what a relying party has to know
 
 Vault's `lab` provider signs the tokens a service verifies when a person logs in
-through Vault. memex was the first service to verify them itself, and what
-building it proved applies to every later consumer. memex is staged and not
-running now. Its client and key stay declared in
-`deployments/infrastructure/oidc.tf`, idle until it returns. The provider itself
-is described in [Human login to Vault](../reference/vault-human-auth.md).
+through Vault. A service that verifies them itself has to follow four rules,
+learned building a laptop CLI client that ADR 0036 has since removed.
+hermes-dashboard follows the first two. Its plugin discards the access token,
+so it keeps `access_token_ttl` short, and its callback is HTTPS, so the
+loopback rule does not apply. The provider itself is described in
+[Human login to Vault](../reference/vault-human-auth.md).
 
-## memex: the first service with its own tier, and what it proves
-
-memex logs humans in through the `lab` provider with two tiers of its own,
-`app-memex-admins` and `app-memex-readers`, both added to
-`local.app_user_groups` in `deployments/infrastructure/identity.tf` and named
-by one assignment. Four rules came out of building it, and every later
-consumer needs them.
+## What a service that verifies the token itself must do
 
 **A service that verifies the token ITSELF must read the id_token, and accept
 the client id as `aud`.** Vault issues an opaque batch token as its
 `access_token` and signs only the `id_token`. A relying party that verifies
-locally against the JWKS therefore has to be told to send the id_token
-(`credential: id_token` for memex), and its server-side `audience` is the
-CLIENT ID, not a service name. This is the sharper form of the note in
+locally against the JWKS therefore has to be told to send the id_token, and
+its server-side `audience` is the CLIENT ID, not a service name. This is the
+sharper form of the note in
 [The claims, and which one your service reads](../reference/vault-human-auth.md#the-claims-and-which-one-your-service-reads):
 it is not just which claim you read, it is which TOKEN you read.
 
@@ -36,10 +31,11 @@ it is not just which claim you read, it is which TOKEN you read.
 `vault_identity_oidc_key`, and never edits `lab`.** A client's
 `id_token_ttl` may not exceed the `verification_ttl` of the key it
 references, and `key` is a per-client field. The shared `lab` key rotates
-daily on purpose. memex declares `vault_identity_oidc_key.memex_human` at 7d
-rotation / 30d verification and points its own client at it, so a 30-day
-human session costs the Nomad UI and Grafana nothing. Vault refuses a
-`verification_ttl` beyond 10x the `rotation_period`.
+daily on purpose. hermes-dashboard declares
+`vault_identity_oidc_key.hermes_dashboard` at 1d rotation / 7d verification
+and points its own client at it, so a 7-day session costs the Nomad UI and
+Grafana nothing. Vault refuses a `verification_ttl` beyond 10x the
+`rotation_period`.
 
 **Set `access_token_ttl` to match, even though nobody verifies it.** Vault
 returns `access_token_ttl` as `expires_in`, and a client typically caches
@@ -61,21 +57,18 @@ A long id_token is a stateless bearer. Vault cannot revoke one once issued.
 **This lever works only for a client on its OWN key.** Removing the client
 from `local.oidc_provider_client_ids` unpublishes the keys that client
 references, and that kills its tokens only if no other allowed client still
-references the same key. memex qualifies because `memex-human` is dedicated
-to it. **A client on the shared `lab` key does not**: dropping it leaves
-`lab` published for every other consumer, so its tokens keep verifying and
-the lever does nothing. That is a second reason a long-lived client brings
-its own key.
+references the same key. **A client on the shared `lab` key does not
+qualify**: dropping it leaves `lab` published for every other consumer, so
+its tokens keep verifying and the lever does nothing. That is a second reason
+a long-lived client brings its own key.
 
-Given that, the complete lever is: **remove the client from
+Given that, the lever is: **remove the client from
 `local.oidc_provider_client_ids` and apply**. The provider's JWKS is built
 from the keys its allowed clients reference, so dropping the sole client of
 a dedicated key unpublishes that whole key ring and every outstanding token
 for it fails verification. One reversible line, no other consumer affected.
-For memex, the steps are
-[How to revoke memex human tokens](../how-to/revoke-memex-human-tokens.md).
 
-hermes-dashboard also has its own key, but this lever is weaker there: the
+hermes-dashboard has its own key, but the lever is weaker there: the
 dashboard caches keys it has seen for up to an hour, and adding the client
 back revives old tokens. Replacing the client
 (`terraform apply -replace=vault_identity_oidc_client.hermes_dashboard`, then

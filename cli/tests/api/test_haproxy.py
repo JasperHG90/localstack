@@ -22,7 +22,7 @@ def test_every_live_route_is_parsed() -> None:
         "nomad",
         "consul",
         "phoenix",
-        "memex",
+        "dash",
         "grafana",
         "mlflow",
         "bifrost",

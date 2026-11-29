@@ -1,7 +1,7 @@
 ---
 type: component
 title: Vault's OIDC provider and its clients
-description: "How deployments/infrastructure/oidc.tf is put together: one provider named lab, four signing keys, three scopes, seven clients, the assignments that decide who gets in, and a second issuer for identity tokens. Covers the edits a new client makes, the TTL limits Vault enforces, and the template mistakes that pass apply."
+description: "How deployments/infrastructure/oidc.tf is put together: one provider named lab, three signing keys, three scopes, six clients, the assignments that decide who gets in, and a second issuer for identity tokens. Covers the edits a new client makes, the TTL limits Vault enforces, and the template mistakes that pass apply."
 tags: [vault, oidc, sso, identity, terraform]
 status: stable
 generated:
@@ -36,17 +36,13 @@ connect and what breaks quietly.
 |---|---|---|
 | Provider | `vault_identity_oidc_provider.lab` | issuer `https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab` |
 | Shared key | `vault_identity_oidc_key.lab` | 24h rotation, 24h verification |
-| memex key | `vault_identity_oidc_key.memex_human` | 7d rotation, 30d verification |
 | Hermes dashboard key | `vault_identity_oidc_key.hermes_dashboard` | 1d rotation, 7d verification |
 | Identity-token key | `vault_identity_oidc_key.identity_tokens` | 7d rotation, 30d verification, for the second issuer only |
 | Scopes | `groups`, `email`, `openviking` | all three advertised by the provider |
-| Clients | `smoke`, `nomad`, `memex`, `oauth2_proxy`, `grafana`, `ov_dash`, `hermes_dashboard` | listed in `local.oidc_provider_client_ids` |
-
-The `memex` client, key and assignment are kept while memex is staged (its
-job is commented out), so no service uses them today.
+| Clients | `smoke`, `nomad`, `oauth2_proxy`, `grafana`, `ov_dash`, `hermes_dashboard` | listed in `local.oidc_provider_client_ids` |
 
 The groups that assignments name (`developer`, `admin`, `openviking-user`,
-the `app-*` tiers) are declared in `identity.tf`, described in
+the `app-*` tiers, none today) are declared in `identity.tf`, described in
 [Vault human identity](/components/vault-identity.md).
 
 ## What a new client edits
@@ -68,7 +64,7 @@ What the steps do not say:
   `default/vault/oidc-smoke`, and oauth2-proxy to two paths (dash and
   registry UI). `nomad` has no KV write: its secret passes straight into
   `nomad_acl_auth_method.oidc`.
-- Public clients (memex, Hermes dashboard) have no secret. The applications
+- Public clients (the Hermes dashboard) have no secret. The applications
   root reads their `client_id` back by name through
   `data.vault_identity_oidc_client_creds`
   (`deployments/applications/services.tf`), with no remote state, so the
@@ -87,9 +83,8 @@ The header of `oidc.tf` lists four branches: reuse a tier group, add an
 |---|---|---|
 | `nomad` | `developer` | `nomad` |
 | `operators` | `developer`, `admin` | `oauth2_proxy`, `grafana`, `hermes_dashboard` |
-| `memex` | `app-memex-admins`, `app-memex-readers` | `memex` |
 | `ov-dash` | `openviking-user`, `developer` | `ov_dash` |
-| `oidc-smoke` | `oidc-smoke` plus every app tier | `smoke` |
+| `oidc-smoke` | `oidc-smoke` plus every app tier (none today) | `smoke` |
 
 No client uses `allow_all` any more. oauth2-proxy (dash, registry UI) and
 Grafana used it until OpenViking consumers got Vault logins. From then on a
@@ -106,7 +101,7 @@ as not to be copied, because it admits every tier's members.
 
 ## Token lifetimes and revocation, per key
 
-Why a client's TTL is capped by its key, why memex keeps a 30-day
+Why a client's TTL is capped by its key, why a long session needs a matching
 `access_token_ttl`, and what rotation does not end are
 `docs/explanation/vault-oidc-tokens.md`. The consequence for this file is
 that each long session needs its own key, because the shared `lab` key
@@ -115,14 +110,14 @@ verifies for 24h:
 | Key | Clients | Longest `id_token_ttl` | Lever that stops outstanding tokens |
 |---|---|---|---|
 | `lab` | smoke, nomad, oauth2-proxy, grafana, ov-dash | 1h (ov-dash 10m) | none per client |
-| `memex-human` | memex | 30d | drop the client from `local.oidc_provider_client_ids`, which unpublishes the key ring until the client is added back |
 | `hermes-dashboard` | hermes-dashboard | 7d | `terraform apply -replace=vault_identity_oidc_client.hermes_dashboard`, then apply the applications root. Dropping it from the list is weaker: the dashboard caches keys up to an hour, and re-adding the client revives old tokens |
 | `identity-tokens` | OpenViking roles; `ci-<key>` and `local-ov-sync` (audience `seaweedfs`, 15m TTL) | 30d role TTL | none per token |
 
-The drop-from-list lever works for memex only because memex is its key's only
-client. R6's reflection records that it was first written as general advice.
-The same 10x-rotation cap applies to the identity-token key, whose 30d
-verification must cover the longest role TTL it signs.
+Dropping a client from `local.oidc_provider_client_ids` unpublishes its key
+ring only when it is the key's sole client. R6's reflection records that this
+was first written as general advice. The same 10x-rotation cap applies to the
+identity-token key, whose 30d verification must cover the longest role TTL it
+signs.
 
 ## The second issuer: identity tokens
 
@@ -146,7 +141,7 @@ the `openviking-config` pre-commit hook.
   claim that only the operator entity may mint
   ([ADR 0034](/decisions/0034-local-ovsq-syncs-use-a-keyless-operator-sts-role-not-a-static-key.md)).
 
-It has its own key ring so a memex-style revocation on `lab` does not log
+It has its own key ring so a drop-from-list revocation on `lab` does not log
 everyone out of OpenViking. The issuer setting is cluster-wide but affects
 only this second issuer. `docs/explanation/openviking-identity.md` explains
 the claim design.
@@ -190,10 +185,11 @@ F2 built the singleton half (key, scope, provider, smoke client) and moved
 every consumer client into the ticket that consumes it. G2 added the Nomad
 client and its Nomad-side auth method, through the `nomad.manage` provider
 ([Terraform deployer credentials](/components/deployer-credentials.md)). R5
-proved the human memex path impossible with memex 1.1.0 (it verified access
-tokens, and Vault's are opaque), so R6 carried it once memex 1.2.0 could
-verify an id_token. S3, a spike to check version-dependent OIDC behavior of
-MinIO, MLflow, NATS and Postgres, was dropped without running.
+proved its service's human login impossible while that service verified access
+tokens, which Vault issues opaque, so R6 carried it once the service could
+verify an id_token (ADR 0036 removed both). S3, a spike to check
+version-dependent OIDC behavior of MinIO, MLflow, NATS and Postgres, was
+dropped without running.
 
 ## Evidence
 
@@ -201,7 +197,7 @@ Built or recorded from these, which a `sources` entry cannot point at:
 
 - loop ticket `F2-foundation-vault-oidc-provider` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `G2-nomad-ui-oidc-login` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
-- loop ticket `R5-rollout-memex-oidc-auth` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
-- loop ticket `R6-rollout-memex-human-oidc` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
+- loop ticket R5, commit `14e56ff` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
+- loop ticket R6, merged in `b2499895` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `F14-foundation-role-taxonomy` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `S3-spike-oidc-version-claims` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)

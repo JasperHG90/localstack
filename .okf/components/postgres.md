@@ -58,9 +58,7 @@ login, and a KV entry at `default/postgres/<role>`. Each database gets an owner,
 
 - `ducklake`, owned by `ducklake_owner`, with `ducklake_reader` granted
   `SELECT` on tables in `public`.
-- `memex` and `openviking`, each with the `vector` extension. memex's
-  database is kept while its job is staged (commented out). The openviking
-  database has its own history, in
+- `openviking`, with the `vector` extension. It has its own history, in
   [The OpenViking database](/components/openviking-database.md).
 - `phoenix`, kept after the phoenix job was retired so the stored traces
   survive. Its KV entry stays for the same reason.
@@ -71,8 +69,7 @@ policy only grants a job `secret/data/<namespace>/<job_id>/*`
 (`bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2`), so
 every consumer gets a second copy of its password under its own prefix:
 `default/bifrost/db` and `default/openviking/db` for running jobs, and
-`default/memex/postgres` and `default/phoenix/postgres` kept for a staged and
-a retired one. The `default/postgres/*`
+`default/phoenix/postgres` kept for a retired one. The `default/postgres/*`
 entries are for people.
 
 ## Three consumers log in as root
@@ -93,7 +90,7 @@ of handing Vault this one.
   server's real password alone, and every root consumer then fails to log in.
   Nothing checks this.
 - **The `vector` extension depends on the image.** `postgresql_extension`
-  creates it in `memex` and `openviking`, and only the pgvector image ships
+  creates it in `openviking`, and only the pgvector image ships
   the library. Moving to a stock postgres image breaks every vector column.
 - **Reader grants cover the tables that exist at apply time.**
   `postgresql_grant.reader` grants `SELECT` on existing tables in `public`
@@ -122,7 +119,7 @@ of handing Vault this one.
   [Terraform write-only credential chains](/practices/terraform-write-only-credentials.md).
 - **Backups need no change per database.** `pg_dumpall` copies every
   database, which is how `openviking` got covered without an edit
-  (backup-swap-memex-for-openviking). See
+  (`be88f27e`). See
   [GCS backups](/components/gcs-backups.md).
 
 ## Where credentials are heading
@@ -155,4 +152,4 @@ Built or recorded from these, which a `sources` entry cannot point at:
 
 - loop ticket `S2-spike-postgres-vault-creds` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `R8-rollout-postgres-root-consumers` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
-- loop ticket `backup-swap-memex-for-openviking` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
+- commit `be88f27e`, which moved the daily bucket backup to `openviking` (its ticket's plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)

@@ -33,9 +33,7 @@ sources:
 # embark, the embedding and rerank server
 
 embark is an OpenAI-compatible server for two ONNX models, an embedder and a
-cross-encoder reranker, on `jetson-orin-nano` (192.168.2.46), port 8000. It
-took the node memex held: the memex job is commented out in
-`deployments/applications/services.tf` because the two do not fit together.
+cross-encoder reranker, on `jetson-orin-nano` (192.168.2.46), port 8000.
 Almost nothing calls embark directly. OpenViking and the other agents reach it
 through [Bifrost](/components/bifrost.md) as `embark/embedding` and
 `embark/reranker`. [driftwatch](/components/driftwatch.md) is the one direct
@@ -160,10 +158,11 @@ shared `consul_services` scrape can read it through the `prometheus` tag. The
 guard's only other option was an `admin` key, which outranks `read` and would
 also open the model routes. The ufw rule on port 8000 is what protects it: it
 admits radxa (Bifrost and driftwatch), the Jetson itself (its Consul agent's
-check) and `ubuntu` (Prometheus). Rules only add, so a wider rule for port 8000
-outranks every narrow one. memex left exactly such a rule on this host and port
-for a fortnight. Check `ufw status numbered` on the node before trusting the
-list in `local.firewall_rules.embark`.
+check) and `ubuntu` (Prometheus). Rules only add, so a wider rule for port
+8000 outranks every narrow one. A job that held this node before embark left
+exactly such a rule on this host and port for a fortnight. Check `ufw status
+numbered` on the node before trusting the list in
+`local.firewall_rules.embark`.
 
 Spans go to the node-local Alloy at `127.0.0.1:4319`, and Alloy forwards them to
 Tempo. See [the observability pipeline](/components/observability-pipeline.md).

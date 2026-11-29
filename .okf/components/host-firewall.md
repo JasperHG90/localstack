@@ -83,8 +83,8 @@ when it was written and is not now.
   highest first, which is also safe if followed exactly.
 - **A broad rule outranks every narrow one.** A rule for
   `192.168.0.0/16` on a port admits everything the single-caller rules beside
-  it were meant to keep out. memex left one on port 8000 on the Jetson that
-  outlived the job and covered embark's narrow rules.
+  it were meant to keep out. A retired job left one on port 8000 on the Jetson
+  that outlived the job and covered embark's narrow rules.
 - **Any ufw write can drop a rule missing from `user.rules`.** `ufw allow`
   rebuilds the `ufw-user-input` chain from the file. N1 found live rules on
   ubuntu that were in the chain and not in the file, Grafana's among them.

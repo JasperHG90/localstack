@@ -133,9 +133,6 @@ job "prometheus" {
             static_configs:
               - targets: ["192.168.2.50:8080"]
 
-          # memex omitted: /metrics requires auth — wire up via Consul SD when
-          # an auth-aware Prometheus config is added (or remove the auth gate).
-
           # OpenViking, scraped on its own port rather than through the
           # oauth2-proxy edge, which would answer a browser sign-in. No
           # basic_auth and no API key: /metrics is the one OpenViking route

@@ -18,29 +18,18 @@ ephemeral "vault_kv_secret_v2" "postgres_admin" {
   name  = "default/postgres/localstack"
 }
 
-### Nomad's OIDC issuer (F10). The memex server trusts it, and it must be
-### byte-identical to what Nomad advertises or provider selection fails.
-### Hermes was the second consumer until it moved to openviking, which
-### authenticates with an API key instead of a workload-identity JWT.
 locals {
-  nomad_oidc_issuer = "https://nomad.lab.orangecluster.nl"
-
   ### Vault's `lab` OIDC provider, for HUMAN logins. Byte-identical to what
   ### Vault advertises and to the issuer in the human's client config, or
   ### provider selection by `iss` fails.
   vault_oidc_issuer = "https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab"
 }
 
-### The cross-root channel. The memex OIDC client is created in the
-### infrastructure root; this reads its client_id back by static name, with no
-### remote-state link. A public client returns an empty client_secret rather
-### than erroring.
-data "vault_identity_oidc_client_creds" "memex" {
-  name = "memex"
-}
-
-### Same channel for the Hermes dashboard's public client. Apply the
-### infrastructure root first: this read fails until that client exists.
+### The cross-root channel: the Hermes dashboard's public client is created in
+### the infrastructure root, and this reads its client_id back by static name,
+### with no remote-state link. A public client returns an empty client_secret
+### rather than erroring. Apply the infrastructure root first: this read fails
+### until that client exists.
 data "vault_identity_oidc_client_creds" "hermes_dashboard" {
   name = "hermes-dashboard"
 }
@@ -61,8 +50,8 @@ locals {
       ssh_user = "orangepi"
       rules    = ["allow from 192.168.2.30 to any port 4182 proto tcp"]
     }
-    # Hermes on radxa. A rule admitting .46 to 8642 was memex reaching the
-    # gateway; .46 is embark's now and nothing there dials 8642. These rules
+    # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
+    # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
     # only add, so removing that line here left the ufw rule on radxa: delete
     # it by hand with `sudo ufw delete allow from 192.168.2.46 to any port
     # 8642 proto tcp`.
@@ -125,8 +114,8 @@ locals {
     # Prometheus scraping /metrics, which serves without a credential
     # (EMBARK_AUTH__GUARD_METRICS in services/embark.hcl), so this list is
     # what stands in front of it -- but these rules only ADD, and a wider rule
-    # for port 8000 would outrank every one of them. memex left such a rule on
-    # this host and port once (see the comment above null_resource.firewall);
+    # for port 8000 would outrank every one of them. A removed job left such a
+    # rule on this host and port once (see the comment above null_resource.firewall);
     # it was gone when checked on 2026-11-24.
     embark = {
       host     = "192.168.2.46"
@@ -227,7 +216,7 @@ locals {
 #   ssh <ssh_user>@<host> sudo ufw status numbered
 #   ssh <ssh_user>@<host> sudo ufw delete <n>     # highest number first
 #
-# The memex entry that used to sit above opened port 8000 LAN-wide on
+# A since-removed entry that used to sit above opened port 8000 LAN-wide on
 # jetson-orin-nano. It outlived the job by a fortnight and silently subsumed
 # every narrower rule embark added to the same port.
 resource "null_resource" "firewall" {
@@ -367,8 +356,7 @@ resource "nomad_job" "registry" {
 ### volume. services/embark/models.json is the single source of truth for
 ### which ones: it drives both the pull and what embark is told to serve, so
 ### the two cannot drift. Round-tripped through jsondecode/jsonencode so a
-### syntax error fails `terraform plan` rather than reaching the job, the same
-### guard memex's auth_keys.json gets.
+### syntax error fails `terraform plan` rather than reaching the job.
 ###
 ### config.toml is NOT round-tripped, because Terraform has no tomldecode: a
 ### typo there reaches the job and fails at embark's own startup validation
@@ -395,7 +383,7 @@ locals {
   ])
 }
 
-### Runs on jetson-orin-nano, the node memex used to hold.
+### Runs on jetson-orin-nano.
 resource "nomad_job" "embark" {
   jobspec = templatefile(
     "${path.module}/services/embark.hcl",
@@ -434,8 +422,7 @@ resource "nomad_job" "embark" {
 }
 
 ### OpenViking's config lives in services/openviking/ov.conf.json, not inline
-### in the jobspec, the same shape memex's auth_keys.json and dash's tiles.json
-### already use. Two guarantees come out of that: a syntax error fails
+### in the jobspec, the same shape dash's tiles.json already uses. Two guarantees come out of that: a syntax error fails
 ### `terraform plan` instead of reaching the service, and
 ### scripts/check_openviking_config.py parses real JSON rather than a heredoc.
 ###
@@ -558,7 +545,7 @@ resource "nomad_job" "ov_carry_over" {
 ### `vault_oidc_role` is the literal "openviking", not a reference: the role is
 ### `vault_identity_oidc_role.openviking` in the INFRASTRUCTURE root, and the two
 ### roots are linked by static name rather than remote state, the same way the
-### memex OIDC client is read above. That role templates `ov_account` and
+### Hermes dashboard's OIDC client is read above. That role templates `ov_account` and
 ### `ov_user` from the signing entity's metadata, which is the identity
 ### OpenViking answers as -- and the token is minted with the PERSON's Vault
 ### token, so this job needs no grant on that path. `vault_jwt_mount`,
@@ -651,7 +638,7 @@ resource "nomad_job" "ov_sync_consumer" {
 ### driftwatch — the daily canary over the two retrieval models.
 ###
 ### The goldset is round-tripped through jsondecode/jsonencode line by line,
-### the same shape dash's tiles.json and memex's auth_keys.json already use:
+### the same shape dash's tiles.json already uses:
 ### a malformed row fails `terraform plan` rather than reaching the job and
 ### crashing it on startup. jsonencode also guarantees one compact line per
 ### row, which is what the JSONL reader on the other side expects however the
@@ -734,11 +721,9 @@ resource "nomad_job" "driftwatch" {
 ### Dash — the cluster landing page (L3), split into a frontend and a
 ### backend task in the same job (L4). The tile list lives in
 ### services/dash/tiles.json, round-tripped through jsondecode/jsonencode
-### so a syntax error fails `terraform plan` rather than reaching the job,
-### the same pattern memex's auth_keys.json/auth_oidc.json already use
-### (see this file's `locals.memex_auth_keys` comment). Still feeds the
-### backend task only -- the frontend has no separate tile-metadata source
-### (L4 P15).
+### so a syntax error fails `terraform plan` rather than reaching the job.
+### Still feeds the backend task only -- the frontend has no separate
+### tile-metadata source (L4 P15).
 locals {
   dash_tiles_json = jsonencode(jsondecode(file("${path.module}/services/dash/tiles.json")))
 }
@@ -783,121 +768,6 @@ resource "nomad_job" "registry_ui" {
     }
   )
 }
-
-### Memex's auth config lives in services/memex/*.json, not inline in the job
-### template (mirrors the services/hermes/ subfolder pattern), so changing a
-### key or a grant is a plain-JSON edit. Both locals round-trip their file
-### through jsondecode/jsonencode: that catches a syntax error in the JSON at
-### plan time instead of handing memex broken config, and jsonencode always
-### emits compact single-line output, which the surrounding KEY='...' env
-### line requires regardless of how the source file is formatted. One side
-### effect: jsonencode sorts object keys, so the rendered JSON's key order
-### no longer matches either source file byte-for-byte — only array order
-### (grant_rules, providers) is preserved and load-bearing.
-###
-### auth_keys.json needs no substitution: every `{{ .Data.data.* }}` entry is
-### a Nomad/Consul-template placeholder, opaque to Terraform, resolved by
-### Nomad's own template engine inside memex.hcl's `with secret` scope.
-###
-### auth_oidc.json carries `{{...}}` placeholders for the three values only
-### Terraform knows (both issuer URLs, the human client_id); `lookup(...,
-### token, token)` substitutes a known placeholder and passes any other
-### string through unchanged (e.g. the literal `"memex"` audience).
-### Substitution only runs over `issuer` and `audience` — a `{{...}}` token
-### anywhere else in the file (e.g. a grant_rule `value`) passes through
-### unchanged and would reach Nomad's own `{{ }}` template engine unresolved.
-###
-### Within each OIDC provider's grant_rules, ORDER IS LOAD-BEARING: memex
-### takes the first matching rule and stops. The Vault provider's admin
-### group must stay listed before its reader group, or a dual-tier human
-### silently downgrades. See the V5 check (step 14) in
-### docs/how-to/verify-memex-oidc.md.
-### Both `value`s there are Vault GROUP NAMES, spelled exactly as the keys in
-### `local.app_user_groups` in the OTHER Terraform root
-### (deployments/infrastructure/identity.tf) — Terraform cannot enforce that
-### coupling across roots.
-###
-### hermes holds `admin`, unscoped, deliberately: the win R5 shipped was no
-### long-lived secret on the host, NOT less privilege, and narrowing it to
-### writer + vault_ids was left as an explicit follow-up
-### (.loop/archive/R5-rollout-memex-oidc-auth/plan.md, Q3).
-locals {
-  memex_auth_keys = jsonencode(jsondecode(file("${path.module}/services/memex/auth_keys.json")))
-
-  memex_auth_oidc_substitutions = {
-    "{{nomad_oidc_issuer}}"    = local.nomad_oidc_issuer
-    "{{vault_oidc_issuer}}"    = local.vault_oidc_issuer
-    "{{memex_oidc_client_id}}" = data.vault_identity_oidc_client_creds.memex.client_id
-  }
-
-  memex_auth_oidc = jsonencode([
-    for provider in jsondecode(file("${path.module}/services/memex/auth_oidc.json")) : merge(
-      provider,
-      {
-        issuer   = lookup(local.memex_auth_oidc_substitutions, provider.issuer, provider.issuer)
-        audience = [for a in provider.audience : lookup(local.memex_auth_oidc_substitutions, a, a)]
-      }
-    )
-  ])
-}
-
-### No-op output whose only job is a plan-time guard on auth_oidc.json's
-### grant_rule field names. memex's own OidcGrantRule model ignores unknown
-### keys (pydantic's extra='ignore' default) rather than rejecting them, and
-### a rule with no vault_ids is unrestricted — so a typo like "vault_id"
-### for "vault_ids" is silently dropped server-side and silently widens that
-### grant to every vault. Terraform can't see memex's schema, but it can
-### refuse to plan a key name outside it.
-output "memex_auth_oidc_shape_check" {
-  value       = null
-  description = "No-op: exists to carry the precondition below."
-  precondition {
-    condition = alltrue([
-      for provider in jsondecode(local.memex_auth_oidc) : alltrue([
-        for rule in provider.grant_rules :
-        length(setsubtract(keys(rule), ["claim", "value", "policy", "vault_ids", "read_vault_ids"])) == 0
-      ])
-    ])
-    error_message = "A grant_rule in services/memex/auth_oidc.json has a key outside memex's OidcGrantRule schema (claim, value, policy, vault_ids, read_vault_ids). memex ignores unknown keys rather than rejecting them, so this is very likely a typo that would silently change the grant's scope — fix the field name."
-  }
-}
-
-### Memex
-###
-### Staged, not dead. Commented out to free jetson-orin-nano for embark, which
-### needs the GPU there and will not fit beside memex's ~6.5 GB. Uncomment when
-### memex has somewhere else to run: change `memex_host` to that node first, or
-### it lands back on the Jetson and one of the two stops placing. It also needs
-### an object store first: its old bucket was not carried over to SeaweedFS,
-### so add a `memex` entry to `local.buckets` (storage.tf) and its key to
-### secrets.tf, then pass that key's path as `memex_s3_secret`. Its edge
-### route, alert and dashboard rows were removed while it is staged: put back
-### the `memex` acl, use_backend and backend in
-### infrastructure/services/haproxy.hcl, the MemexLogErrorBurst rule in
-### grafana/alert-rules.yaml, the Memex row in grafana/services.json, and a
-### `local.firewall_rules` entry admitting HAProxy (192.168.2.30) to its port.
-# resource "nomad_job" "memex" {
-#   jobspec = templatefile(
-#     "${path.module}/services/memex.hcl",
-#     {
-#       memex_postgres_secret = vault_kv_secret_v2.memex_db_credentials.path
-#       memex_s3_secret       = <a SeaweedFS key for memex; see below>
-#       memex_auth_secret     = vault_kv_secret_v2.memex_auth_keys.path
-#       postgres_host         = data.consul_service.postgres.service[0].node_address
-#       s3_host               = data.consul_service.seaweedfs.service[0].node_address
-#       memex_host            = "192.168.2.46"
-#       memex_auth_keys       = local.memex_auth_keys
-#       memex_auth_oidc       = local.memex_auth_oidc
-#       bifrost_host          = "192.168.2.50"
-#       memex_version         = "1.2.0"
-#       # Bifrost virtual key issued to Memex (default/memex/bifrost). Memex's
-#       # default/extraction/reflection models all call Bifrost /v1 with this key.
-#       bifrost_key_secret = vault_kv_secret_v2.bifrost_memex_key.path
-#     }
-#   )
-#   # Deploy Memex only after its Bifrost key exists in Vault.
-#   depends_on = [postgresql_database.database, vault_kv_secret_v2.bifrost_memex_key]
-# }
 
 ### Bifrost — LLM gateway: load-balances two Ollama Cloud keys, falls back to Gemini (ADR-001)
 resource "nomad_job" "bifrost" {
@@ -995,21 +865,6 @@ resource "null_resource" "bifrost_ready" {
 # first hit it.
 resource "bifrost_virtual_key" "hermes" {
   name = "hermes"
-
-  provider_configs = [
-    { provider = "embark", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "gemini", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
-}
-
-# Memex virtual key: allow-all on ollama + gemini + embark. Same wildcard
-# semantics as the Hermes key: allowed_models=["*"], key_ids=["*"]. See the
-# Hermes comment for the model-catalog caveat.
-resource "bifrost_virtual_key" "memex" {
-  name = "memex"
 
   provider_configs = [
     { provider = "embark", allowed_models = ["*"], key_ids = ["*"], weight = 1 },

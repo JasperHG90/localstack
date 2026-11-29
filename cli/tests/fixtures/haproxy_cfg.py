@@ -34,7 +34,7 @@ frontend https_in
     acl is_nomad      hdr(host) -i nomad.lab.example
     acl is_consul     hdr(host) -i consul.lab.example
     acl is_phoenix    hdr(host) -i phoenix.lab.example
-    acl is_memex      hdr(host) -i memex.lab.example
+    acl is_dash       hdr(host) -i dash.lab.example
     acl is_grafana    hdr(host) -i grafana.lab.example
     acl is_mlflow     hdr(host) -i mlflow.lab.example
     acl is_bifrost    hdr(host) -i bifrost.lab.example
@@ -45,7 +45,7 @@ frontend https_in
     use_backend nomad      if is_nomad
     use_backend consul     if is_consul
     use_backend phoenix    if is_phoenix
-    use_backend memex      if is_memex
+    use_backend dash       if is_dash
     use_backend grafana    if is_grafana
     use_backend mlflow     if is_mlflow
     use_backend bifrost    if is_bifrost
@@ -73,8 +73,8 @@ backend phoenix
     http-request auth unless {{ http_auth(openfang_users) }}
     server phoenix1 10.0.0.29:6006 check
 
-backend memex
-    server memex1 10.0.0.30:8080 check
+backend dash
+    server dash1 10.0.0.30:8080 check
 
 backend grafana
     server grafana1 10.0.0.30:3000 check

@@ -43,7 +43,7 @@ because Bifrost authenticates its own callers.
 | Jobspec, with `config.json` as a template | `deployments/applications/services/bifrost.hcl` |
 | Job, readiness gate, virtual keys | `nomad_job.bifrost`, `null_resource.bifrost_ready`, `bifrost_virtual_key.*` in `deployments/applications/services.tf` |
 | The Terraform provider | `AirHelp-OSP/bifrost ~>0.1.0` in `deployments/applications/providers.tf` |
-| Issued keys under each consumer's prefix | `default/hermes/bifrost`, `default/memex/bifrost` (kept while memex is staged), `default/openviking/bifrost` in `deployments/applications/secrets.tf` |
+| Issued keys under each consumer's prefix | `default/hermes/bifrost`, `default/openviking/bifrost` in `deployments/applications/secrets.tf` |
 | embark's key, copied for Bifrost to use | `default/bifrost/embark`, same file |
 | Config store database | `bifrost` role and database in `deployments/applications/database.tf`, credential at `default/bifrost/db` |
 | Prometheus's copy of the admin login | `default/prometheus/bifrost-admin` in `deployments/infrastructure/secrets.tf` |
@@ -76,11 +76,11 @@ and until then Prometheus scrapes with the old password and reads 401.
 
 ## Virtual keys, most of them Terraform resources
 
-`bifrost_virtual_key.hermes`, `.memex` and `.openviking` each allow every model
+`bifrost_virtual_key.hermes` and `.openviking` each allow every model
 on every upstream key for the `embark`, `gemini` and `ollama` providers. Each
 key's value is set on create, sensitive, and written to a KV secret under its
 consumer's own prefix, because the `nomad-workloads` role lets a job read
-nothing else. The memex key outlives the commented-out memex job.
+nothing else.
 
 `bifrost_virtual_key.router` is the one key the Complexity Router reroutes
 (see Providers and config.json). It names its four Ollama models,
@@ -173,9 +173,9 @@ The pin is `bifrost_version` in `nomad_job.bifrost`. U5 moved it from 1.6.2 to
 1.6.7, and U7 moved it to 2.0.0 for the rerank shape. U7 wrote
 `scripts/bifrost_smoke.py` to run against both the old and the new gateway. It
 asserts inference auth, basic auth on `/metrics`, no open admin path, the
-survival of four named virtual keys (`Leo`, `hermes`, `jasper-laptop-cc`,
-`memex`, so not `openviking`), and embeddings reaching embark by `routing_info`
-rather than by vector length. Its auth probe sends rerank documents as objects,
+survival of three named virtual keys (`Leo`, `hermes` and `jasper-laptop-cc`,
+so not `openviking`), and embeddings reaching embark by `routing_info` rather
+than by vector length. Its auth probe sends rerank documents as objects,
 because at 1.6.7 the payload is parsed before the key is checked, so a
 bare-string probe returns 400 and never reaches auth.
 

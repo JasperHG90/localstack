@@ -8,8 +8,8 @@ sources:
 
 # Cluster roles
 
-Five roles. The application-user role is a per-application scaffold, and memex
-is its first consumer (memex is staged and not running).
+Five roles. The application-user role is a per-application scaffold with no
+consumer yet: `local.app_user_groups` is empty.
 
 | Role | Defined in | What it is for |
 |---|---|---|

@@ -76,7 +76,7 @@ Operator decisions, 2026-11-19:
    `create-eval` skill. Grants g6 and g7 allow eval-sign. g7 runs until
    2026-11-20 05:51 UTC.
 4. The `plan-review` skill, then `implement-ticket`.
-5. Register follow-up stubs: openviking, memex with its db-migrate prestart,
+5. Register follow-up stubs: openviking,
    the root consumers (exporter, backup-postgres, applications provider; old
    R8), what to do with phoenix and the ducklake roles, and human
    credentials from the engine (old S1).

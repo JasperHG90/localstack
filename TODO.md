@@ -1,3 +1,2 @@
-- Memex firefox plugin -> OV
 - Leo meetings -> OV
 - Remove stale ollama provider keys

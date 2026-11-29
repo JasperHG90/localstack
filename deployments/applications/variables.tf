@@ -9,7 +9,7 @@ variable "hermes_email_address" {
 }
 
 variable "hermes_digest_email" {
-  description = "Recipient address for the Memex weekly-digest cron"
+  description = "Recipient address for the Hermes weekly-digest cron"
   type        = string
 }
 

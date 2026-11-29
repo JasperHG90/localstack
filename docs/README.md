@@ -28,8 +28,6 @@ Each folder also has an index of its own pages:
 - [Sign in to Nomad with Vault](how-to/sign-in-to-nomad-with-vault.md)
 - [Sign in to Grafana](how-to/sign-in-to-grafana.md), or
   [without Vault](how-to/sign-in-to-grafana-without-vault.md) when Vault is down
-- [Log in to memex from a laptop](how-to/log-in-to-memex-from-a-laptop.md)
-  (memex is staged, not running)
 - [Join and leave the admin group](how-to/join-and-leave-the-admin-group.md)
 - [Add an app-user tier](how-to/add-an-app-user-tier.md)
 - [Add a service that logs people in through Vault](how-to/add-a-vault-oidc-client.md)
@@ -41,7 +39,6 @@ Each folder also has an index of its own pages:
 
 - [Revoke a lost or stolen session](how-to/revoke-a-lost-or-stolen-session.md)
 - [Delete a lost session's Nomad and Consul tokens](how-to/delete-a-lost-sessions-brokered-tokens.md)
-- [Revoke memex human tokens](how-to/revoke-memex-human-tokens.md)
 
 **Two-factor login**
 
@@ -55,7 +52,6 @@ Each folder also has an index of its own pages:
 - [Give a job keyless SeaweedFS access](how-to/give-a-job-keyless-seaweedfs-access.md)
 - [Give an aws-sdk-go v1 service keyless SeaweedFS access](how-to/give-an-aws-sdk-go-service-keyless-seaweedfs-access.md)
 - [Exchange a workload JWT for SeaweedFS credentials](how-to/exchange-a-workload-jwt-for-seaweedfs-credentials.md)
-- [Verify memex OIDC for workloads and humans](how-to/verify-memex-oidc.md)
 
 **Edge, DNS and certificates**
 

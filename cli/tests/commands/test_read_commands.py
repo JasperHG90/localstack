@@ -269,10 +269,10 @@ def test_service_open_prints_the_url_before_opening(monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr("webbrowser.open", explode)
 
-    result = runner.invoke(app, ["service", "memex", "--open"])
+    result = runner.invoke(app, ["service", "dash", "--open"])
 
     assert result.exit_code == 0, result.output
-    assert "https://memex.lab.example" in result.stdout
+    assert "https://dash.lab.example" in result.stdout
 
 
 @respx.mock
@@ -380,10 +380,10 @@ def test_vault_grants_resolves_the_template() -> None:
         return_value=httpx.Response(200, json={"data": {"policy": THREE_BLOCK}})
     )
 
-    result = runner.invoke(app, ["vault", "grants", "memex"])
+    result = runner.invoke(app, ["vault", "grants", "hermes"])
 
     assert result.exit_code == 0, result.output
-    assert "secret/data/default/memex" in result.stdout
+    assert "secret/data/default/hermes" in result.stdout
 
 
 @respx.mock
@@ -392,7 +392,7 @@ def test_vault_grants_says_it_is_not_an_authorization_decision() -> None:
         return_value=httpx.Response(200, json={"data": {"policy": THREE_BLOCK}})
     )
 
-    result = runner.invoke(app, ["vault", "grants", "memex"])
+    result = runner.invoke(app, ["vault", "grants", "hermes"])
 
     assert "not an authorization decision" in result.stdout
 
@@ -403,10 +403,10 @@ def test_vault_grants_json_is_parseable() -> None:
         return_value=httpx.Response(200, json={"data": {"policy": THREE_BLOCK}})
     )
 
-    result = runner.invoke(app, ["vault", "grants", "memex", "--json"])
+    result = runner.invoke(app, ["vault", "grants", "hermes", "--json"])
 
     grants = json.loads(result.stdout)
-    assert grants[0]["resolved_path"] == "secret/data/default/memex/*"
+    assert grants[0]["resolved_path"] == "secret/data/default/hermes/*"
 
 
 # -- the failure path --------------------------------------------------------
@@ -422,7 +422,7 @@ def test_a_missing_grant_does_not_tell_you_to_log_in() -> None:
         return_value=httpx.Response(200, json={"data": {}})
     )
 
-    result = runner.invoke(app, ["vault", "grants", "memex"])
+    result = runner.invoke(app, ["vault", "grants", "hermes"])
 
     assert result.exit_code == 1
     assert "sys/policies/acl" in result.output
@@ -443,7 +443,7 @@ def test_a_dead_session_does_tell_you_to_log_in() -> None:
         return_value=httpx.Response(403, text=VAULT_BAD_TOKEN)
     )
 
-    result = runner.invoke(app, ["vault", "grants", "memex"])
+    result = runner.invoke(app, ["vault", "grants", "hermes"])
 
     assert result.exit_code == 1
     assert "localstack login" in result.output
@@ -465,7 +465,7 @@ def test_a_dead_token_that_looks_like_a_policy_gap_still_says_log_in() -> None:
         return_value=httpx.Response(403, text=VAULT_BAD_TOKEN)
     )
 
-    result = runner.invoke(app, ["vault", "grants", "memex"])
+    result = runner.invoke(app, ["vault", "grants", "hermes"])
 
     assert result.exit_code == 1
     assert "does not authenticate" in result.output

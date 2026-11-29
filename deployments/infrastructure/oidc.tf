@@ -65,18 +65,17 @@ resource "vault_identity_oidc" "lab" {
   issuer = "https://${var.vault_issuer_host}"
 }
 
-### Its own key ring, not `lab`. Unpublishing `lab` kills every outstanding
-### memex human token at once (see memex_human below), and coupling identity
-### tokens to that blast radius would mean a memex revocation logs everyone out
-### of OpenViking. `allowed_client_ids` is inline here because nothing else
+### Its own key ring, not `lab`. Unpublishing a key ring kills every token it
+### signed at once, and coupling identity tokens to `lab`'s blast radius would
+### mean revoking another client's tokens logs everyone out of OpenViking. `allowed_client_ids` is inline here because nothing else
 ### registers against this key; `lab` uses the standalone resource instead and
 ### the provider forbids mixing the two forms on one key.
 ###
 ### Two constraints bind the numbers, and both are hard refusals at apply time:
 ### verification_ttl must be >= the longest role ttl signed by this key, or a
 ### token outlives the key that verifies it; and Vault caps verification_ttl at
-### 10x rotation_period. 30d against a 7d rotation is 4.3x, the same ratio
-### memex_human uses below, and it covers the 30d human role.
+### 10x rotation_period. 30d against a 7d rotation is 4.3x, and it covers the
+### 30d human role.
 resource "vault_identity_oidc_key" "identity_tokens" {
   name             = "identity-tokens"
   algorithm        = "RS256"
@@ -117,7 +116,7 @@ resource "vault_identity_oidc_role" "openviking" {
   name      = "openviking"
   key       = vault_identity_oidc_key.identity_tokens.name
   client_id = local.openviking_audience
-  ttl       = 2592000 # 30d; a person logs in monthly, matching memex_human below
+  ttl       = 2592000 # 30d; a person logs in monthly
 
   template = "{\"ov_account\":{{identity.entity.metadata.ov_account}},\"ov_user\":{{identity.entity.metadata.ov_user}}}"
 }
@@ -227,8 +226,8 @@ resource "vault_identity_oidc_scope" "groups" {
 
 ### The email claim contract. Grafana refuses a login whose resolved email is
 ### empty and offers no setting to disable that check, so Grafana cannot work
-### without this scope. Most consumers can: memex and the Nomad client both
-### speak OIDC with no proxy and log people in on `groups` alone. R4 (Phoenix)
+### without this scope. Most consumers can: the Nomad client speaks OIDC with
+### no proxy and logs people in on `groups` alone. R4 (Phoenix)
 ### is the other that needs it; G1 created it, and R4 consumes it rather than
 ### declaring a second one.
 ###
@@ -256,7 +255,6 @@ locals {
   oidc_provider_client_ids = [
     vault_identity_oidc_client.smoke.client_id,
     vault_identity_oidc_client.nomad.client_id,
-    vault_identity_oidc_client.memex.client_id,
     vault_identity_oidc_client.oauth2_proxy.client_id,
     vault_identity_oidc_client.grafana.client_id,
     vault_identity_oidc_client.ov_dash.client_id,
@@ -469,100 +467,6 @@ resource "nomad_acl_binding_rule" "developer" {
   bind_name   = "developer"
 }
 
-### --- R6: memex ------------------------------------------------------------
-### Human SSO into memex through the Vault `lab` OIDC provider.
-###
-### memex verifies the ID TOKEN here, not the access token. Vault issues an
-### opaque batch token as its access_token and signs only the id_token, so the
-### client sets `credential: id_token` and this client's `audience` on the
-### memex server is the CLIENT ID: an id_token's `aud` carries the client id,
-### not a service name. That is the one shape difference from R5's workload
-### provider, whose `aud` is the literal `memex`.
-###
-### Two tiers, both named by one assignment: `app-memex-admins` and
-### `app-memex-readers`. The break-glass `admin` group is deliberately NOT
-### used — its membership is a `vault write` no apply reverts, so daily memex
-### use would mean living in break-glass.
-
-### A DEDICATED signing key, and the reason a 30-day session is possible.
-###
-### A client's id_token_ttl may not exceed the verification_ttl of THE KEY IT
-### REFERENCES, and `key` is a per-client field. The shared `lab` key rotates
-### every 24h, which would cap humans at a daily login. This key is memex's
-### alone, so lengthening it touches no other consumer.
-###
-### Vault refuses a verification_ttl over 10x the rotation_period, and a
-### rotation_period under a minute. 30d is 4.3x 7d, so this passes.
-###
-### It also gives memex its own revocation lever: dropping this client from
-### `local.oidc_provider_client_ids` unpublishes this whole key ring from the
-### provider's JWKS, so no outstanding memex human token verifies until the
-### client is added back. It touches nothing else. Rotating the key does NOT do
-### that: the outgoing public key stays published for verification_ttl, so a
-### rotation ends no token.
-resource "vault_identity_oidc_key" "memex_human" {
-  name             = "memex-human"
-  algorithm        = "RS256"
-  rotation_period  = 604800  # 7d
-  verification_ttl = 2592000 # 30d; caps the client's id_token_ttl below
-}
-
-### Who may log in. Both tiers, so a reader can be tested without an admin.
-### Spelled out key by key on purpose: `local.all_app_user_group_ids` would
-### admit every app tier in the cluster, including other services'.
-resource "vault_identity_oidc_assignment" "memex" {
-  name = "memex"
-
-  group_ids = [
-    local.app_user_group_ids["app-memex-admins"],
-    local.app_user_group_ids["app-memex-readers"],
-  ]
-  entity_ids = []
-}
-
-### The client. PUBLIC, because a CLI on a laptop cannot hold a secret; Vault
-### advertises `none` in token_endpoint_auth_methods_supported and requires
-### PKCE for a public client at both ends.
-###
-### `client_type` and `key` are both IMMUTABLE after create. Getting either
-### wrong costs a destroy + recreate, a new client_id, and a matching edit to
-### the server's `audience`.
-###
-### Both TTLs are 30 days, and access_token_ttl is NOT an oversight. Vault
-### returns access_token_ttl as `expires_in`, and the memex client caches
-### min(now + expires_in, id_token exp). A short access_token_ttl would
-### therefore discard the 30-day id_token after an hour and fall back to the
-### API key with every request still returning 200 — silent, and exactly the
-### failure this ticket exists to remove.
-###
-### The redirect port is arbitrary and never matched: memex binds an ephemeral
-### loopback port, and Vault strips the port from both sides when the host is
-### loopback, comparing scheme, host literal and path exactly. memex sends
-### 127.0.0.1; the localhost entry costs nothing and covers a future client.
-resource "vault_identity_oidc_client" "memex" {
-  name = "memex"
-  key  = vault_identity_oidc_key.memex_human.name
-
-  redirect_uris = [
-    "http://127.0.0.1:8250/callback",
-    "http://localhost:8250/callback",
-  ]
-
-  assignments      = [vault_identity_oidc_assignment.memex.name]
-  client_type      = "public"
-  id_token_ttl     = 2592000 # 30d; must be <= the key's verification_ttl
-  access_token_ttl = 2592000 # 30d; see the comment above before shortening
-}
-
-### Registers the client against ITS OWN key, not `lab`. Without this the
-### browser redirect succeeds and the TOKEN endpoint fails with
-### `invalid_client: client is not authorized to use the key` — after the
-### redirect, so a read-only authorize probe cannot catch it.
-resource "vault_identity_oidc_key_allowed_client_id" "memex" {
-  key_name          = vault_identity_oidc_key.memex_human.name
-  allowed_client_id = vault_identity_oidc_client.memex.client_id
-}
-
 ### --- L1: oauth2-proxy (landing page gate) ---------------------------------
 ### Flat access: anyone who completes Vault login is let through. Branch 3 of
 ### the documented procedure (docs/how-to/add-a-vault-oidc-client.md, step 3)
@@ -632,7 +536,7 @@ resource "vault_identity_oidc_key_allowed_client_id" "oauth2_proxy" {
 ### "allow_all" assignment, no group and no vault_identity_oidc_assignment.
 ### Confidential, because Vault issues no secret to a public client.
 ###
-### Copies the smoke and nomad clients, NOT memex: `client_type` and `key` are
+### Copies the smoke and nomad clients: `client_type` and `key` are
 ### immutable after create, so a public client or a private key here would cost
 ### a destroy, a new client_id, and an edit everywhere the old one is named.
 ###
@@ -772,7 +676,7 @@ locals {
   hermes_dashboard_redirect_url = "https://hermes-gateway.lab.orangecluster.nl/auth/callback"
 }
 
-### A DEDICATED signing key, for the reason memex has one: a client's
+### A DEDICATED signing key: a client's
 ### id_token_ttl may not exceed its key's verification_ttl, and the shared `lab`
 ### key's 24h would force a daily sign-in. Vault refuses a verification_ttl over
 ### 10x the rotation_period, and 7d is 7x 1d.
@@ -783,7 +687,7 @@ resource "vault_identity_oidc_key" "hermes_dashboard" {
   verification_ttl = 604800 # 7d; caps the client's id_token_ttl below
 }
 
-### PUBLIC, like memex. The plugin treats an empty client_secret as a public
+### PUBLIC. The plugin treats an empty client_secret as a public
 ### client and sends PKCE (S256), which Vault requires of one. `client_type` and
 ### `key` are immutable after create.
 ###

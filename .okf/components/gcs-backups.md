@@ -100,17 +100,17 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
 - `pg_dumpall` copies every database on the server, so a new database is
   covered with no edit. That is how `openviking` got covered.
 - `rclone sync` copies five buckets: `openviking`, `openviking-v2`,
-  `registry`, `models` and `datalake` (backup-durable-buckets, the first step of the SeaweedFS
-  migration, which restores from this copy). Each sync runs even if an
-  earlier one failed, and any failure fails the task. Before this change the
-  sync ran with no flags, which drops OpenViking's zero-byte directory keys,
-  so copies made before 2026-10-20 have no empty directories. The first
-  run with the marker flags (2026-10-20) restored them, and a per-key
-  comparison found every MinIO file and directory in GCS
-  (`spike:backup-durable-buckets/3`). Logs and traces
-  (`loki`, `tempo`, 30 days each) and `ov-sync`, which CI and ovsq rebuild
-  from their sources, have no off-site copy. The `memex` and
-  `mlflow-artifacts` buckets were not carried over from MinIO.
+  `registry`, `models` and `datalake` (backup-durable-buckets, the first step
+  of the SeaweedFS migration, which restores from this copy). Each sync runs
+  even if an earlier one failed, and any failure fails the task. Before this
+  change the sync ran with no flags, which drops OpenViking's zero-byte
+  directory keys, so copies made before 2026-10-20 have no empty directories.
+  The first run with the marker flags (2026-10-20) restored them, and a
+  per-key comparison found every MinIO file and directory in GCS
+  (`spike:backup-durable-buckets/3`). Logs and traces (`loki`, `tempo`, 30
+  days each) and `ov-sync`, which CI and ovsq rebuild from their sources, have
+  no off-site copy. Two MinIO buckets of retired services, among them
+  `mlflow-artifacts`, were not carried over.
 - Since 2026-10-20 the sync reads SeaweedFS, where OpenViking and the
   registry write, and keeps the `minio/<bucket>/` prefixes so the history
   carries on (`seaweedfs-cutover`). Its first run from SeaweedFS exited 0,
@@ -233,6 +233,6 @@ Built or recorded from these, which a `sources` entry cannot point at:
 - loop ticket `seaweedfs-cutover-openviking` (its plan, spikes and verdicts are under `.loop/`)
 - loop ticket `seaweedfs-cutover-registry` (its plan, spikes and verdicts are under `.loop/`)
 - loop ticket `seaweedfs-cutover` (its plan, spikes and verdicts are under `.loop/`)
-- loop ticket `backup-swap-memex-for-openviking` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
+- commit `be88f27e`, which moved the daily bucket backup to `openviking` (its ticket's plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `gcs-backups-doc-to-runbook` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `R8-rollout-postgres-root-consumers` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)

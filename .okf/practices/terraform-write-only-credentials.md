@@ -54,7 +54,7 @@ not optional.
 **`postgresql_role` fights `postgresql_grant_role`.** With `roles` left unset,
 the provider reconciles the role's memberships to the empty set on every update,
 silently stripping the membership granted elsewhere. Minting then failed with
-`permission denied to grant role "memex" (SQLSTATE 42501)` at the next
+`permission denied to grant role "<app role>" (SQLSTATE 42501)` at the next
 `vault read`, long after the apply that broke it reported success. Naming the
 membership in both places keeps them agreeing.
 

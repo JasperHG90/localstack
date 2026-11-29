@@ -146,12 +146,12 @@ Traps:
 
 ## What was proven but not built
 
-S2 proved the Postgres path end to end on memex's real tables, including the
-`SET ROLE` needed for revocation and what a pool does when its lease
-expires. The findings and the runbook are the
-[Postgres dynamic credentials proposal](/proposals/postgres-dynamic-credentials.md),
-and the traps it hit are the
-[write-only credentials practice](/practices/terraform-write-only-credentials.md).
+S2 proved the Postgres path end to end on a production database's real tables,
+including the `SET ROLE` needed for revocation and what a pool does when its
+lease expires. The findings and the runbook are the [Postgres dynamic
+credentials proposal](/proposals/postgres-dynamic-credentials.md), and the
+traps it hit are the [write-only credentials
+practice](/practices/terraform-write-only-credentials.md).
 
 ## Evidence
 

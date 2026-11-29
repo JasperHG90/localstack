@@ -6,7 +6,7 @@ from pathlib import Path
 from localstack_cli.api.grants import accessor, render, variables
 from tests.fixtures.policies import ACCESSOR, SIX_BLOCK, THREE_BLOCK, WITH_UNKNOWN_VARIABLE
 
-VALUES = {"nomad_namespace": "default", "nomad_job_id": "memex"}
+VALUES = {"nomad_namespace": "default", "nomad_job_id": "hermes"}
 
 
 def test_the_accessor_is_discovered_not_assumed() -> None:
@@ -26,7 +26,7 @@ def test_the_three_block_policy_resolves() -> None:
     grants = render(THREE_BLOCK, VALUES)
 
     assert len(grants) == 3
-    assert grants[0].resolved_path == "secret/data/default/memex/*"
+    assert grants[0].resolved_path == "secret/data/default/hermes/*"
     assert grants[0].capabilities == ["read"]
     assert not any(grant.unresolved for grant in grants)
 
@@ -60,9 +60,9 @@ def test_an_unfillable_variable_stays_visible_and_is_flagged() -> None:
 
 
 def test_the_namespace_is_substituted_independently() -> None:
-    grants = render(THREE_BLOCK, {"nomad_namespace": "staging", "nomad_job_id": "memex"})
+    grants = render(THREE_BLOCK, {"nomad_namespace": "staging", "nomad_job_id": "hermes"})
 
-    assert grants[0].resolved_path.startswith("secret/data/staging/memex/")
+    assert grants[0].resolved_path.startswith("secret/data/staging/hermes/")
 
 
 def test_no_path_count_appears_in_the_source() -> None:

@@ -54,13 +54,13 @@ def test_jobs_come_from_the_api_not_the_repo() -> None:
     assert {"talat-shim", "talat-consumer"} <= set(jobs())
 
 
-@pytest.mark.parametrize("name", ["memex", "phoenix", "haproxy"])
+@pytest.mark.parametrize("name", ["phoenix", "haproxy"])
 def test_the_jobs_with_the_loudest_lifetime_counters_are_healthy(name: str) -> None:
-    """The three that a `Failed > 0` rule would have reded.
+    """Two that a `Failed > 0` rule would have reded.
 
-    On `/v1/jobs` these carry `Failed: 31`, `Failed: 15, Lost: 2` and
-    `Failed: 8` while running at their full desired count. That rule reds 8
-    of the 14 service jobs on a healthy cluster.
+    On `/v1/jobs` these carry `Failed: 15, Lost: 2` and `Failed: 8` while
+    running at their full desired count. That rule reds 8 of the 14 service
+    jobs on a healthy cluster.
     """
     verdict = judge(jobs()[name], eligible_nodes(nodes()))
 

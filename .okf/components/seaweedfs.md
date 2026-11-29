@@ -101,7 +101,7 @@ came with `ov-fresh-instance`: OpenViking's key writes it, and the old
 eighth, `ov-sync`, has no user: ov-sync-consumer reads it keylessly, and CI
 and the operator's local ovsq runs write it keylessly too (Keyless access,
 below). The catalog and the action
-sets came over from MinIO, without memex and mlflow-artifacts. Readers get
+sets came over from MinIO, without two retired buckets. Readers get
 `s3:GetBucketLocation` and `s3:GetObject` but cannot list. Only the backup
 user adds `s3:ListBucket`, because rclone lists to sync, and so does the
 `ov-carry-over` user, which reads and lists `openviking` and writes
@@ -112,8 +112,8 @@ user adds `s3:ListBucket`, because rclone lists to sync, and so does the
 `secrets.tf` writes each job's key to `default/<job>/seaweedfs`, the backup
 key to `default/backup-s3/seaweedfs`, the restore key to
 `default/restore-s3/seaweedfs`, and the carry-over key to
-`default/ov-carry-over/seaweedfs`. A new bucket, memex's included, is a new
-entry in `local.buckets`.
+`default/ov-carry-over/seaweedfs`. A new bucket is a new entry in
+`local.buckets`.
 `cli/tests/test_seaweedfs_buckets.py` pins the bucket set, the derivation and
 the action sets. The live isolation checks are in
 `spike:seaweedfs-buckets/3` and `spike:seaweedfs-buckets/4`.

@@ -1,8 +1,8 @@
 ---
 type: proposal
 title: PostgreSQL CDC to NATS bridge
-description: "A design, never deployed, for a pg-nats-bridge job that turns Postgres LISTEN/NOTIFY triggers into NATS JetStream messages so services can react to Memex writes. No such job, trigger or image exists in deployments/."
-tags: [nats, jetstream, postgres, cdc, memex, proposal]
+description: "A design, never deployed, for a pg-nats-bridge job that turns Postgres LISTEN/NOTIFY triggers into NATS JetStream messages so services can react to an app's writes. No such job, trigger or image exists in deployments/."
+tags: [nats, jetstream, postgres, cdc, proposal]
 status: draft
 generated:
   by: claude-opus/5.5
@@ -11,7 +11,7 @@ stale_after: 6m
 sources:
   - id: nats-jobspec
     resource: deployments/infrastructure/services/nats.hcl
-  - id: memex-db-credentials
+  - id: app-db-credentials
     resource: deployments/applications/secrets.tf
   - id: nomad-workloads-policy
     resource: bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2
@@ -25,16 +25,17 @@ sources:
 > the `.consul` URL does not resolve for ordinary clients. Three more things
 > in the jobspec are wrong for this cluster. The datacenter is `localstack`,
 > not `dc1`. The cluster's own OCI registry is `registry.lab.orangecluster.nl`.
-> memex's Postgres password is at `secret/default/memex/postgres`
+> An app's Postgres password is at `secret/default/<app>/...`
 > (`deployments/applications/secrets.tf`), which the shared `nomad-workloads`
-> policy lets only the `memex` job read, so a bridge job needs its own
-> credential and its own grant.
+> policy lets only that app's job read, so a bridge job needs its own
+> credential and its own grant. The examples below use a placeholder app
+> named `app`, because the service they first named is gone.
 
 Capture row-level changes from PostgreSQL tables and publish them as NATS JetStream messages — without modifying the application that writes to the database. Uses PostgreSQL's built-in `LISTEN/NOTIFY` mechanism as the change-data-capture (CDC) source.
 
 ## Why
 
-Services like Memex write to PostgreSQL but don't emit events. Other services (ingestion workers, reflection agents, dashboards) want to react when data changes. Instead of polling or patching the application, we tap PostgreSQL's trigger system and bridge notifications into NATS, where any number of consumers can subscribe.
+Apps write to PostgreSQL but don't emit events. Other services (ingestion workers, reflection agents, dashboards) want to react when data changes. Instead of polling or patching the application, we tap PostgreSQL's trigger system and bridge notifications into NATS, where any number of consumers can subscribe.
 
 ```
 App writes to Postgres
@@ -105,14 +106,14 @@ For `UPDATE` triggers, `OLD.*` gives you the previous row values if you need to 
 The channel name is passed as a trigger argument (`TG_ARGV[0]`), so you can reuse the same function with different channel names per table.
 
 ```sql
--- Example: Memex tables (adjust table names to match actual schema)
+-- Example: an app's tables (adjust table names to match actual schema)
 CREATE TRIGGER trg_notes_notify
     AFTER INSERT OR UPDATE ON notes
-    FOR EACH ROW EXECUTE FUNCTION notify_change('memex_notes');
+    FOR EACH ROW EXECUTE FUNCTION notify_change('app_notes');
 
 CREATE TRIGGER trg_memories_notify
     AFTER INSERT OR UPDATE ON memories
-    FOR EACH ROW EXECUTE FUNCTION notify_change('memex_memories');
+    FOR EACH ROW EXECUTE FUNCTION notify_change('app_memories');
 ```
 
 To also capture deletes, add `OR DELETE` and handle `OLD` instead of `NEW`:
@@ -168,8 +169,8 @@ logger = logging.getLogger("pg-nats-bridge")
 
 # Channels to listen on → NATS subject prefix mapping
 CHANNELS = {
-    "memex_notes": "memex.events.notes",
-    "memex_memories": "memex.events.memories",
+    "app_notes": "app.events.notes",
+    "app_memories": "app.events.memories",
 }
 
 
@@ -180,7 +181,7 @@ async def bridge(pg_dsn: str, nats_url: str, stream: str) -> None:
 
     await js.add_stream(
         name=stream,
-        subjects=["memex.events.>"],
+        subjects=["app.events.>"],
         storage="file",
         max_age=7 * 24 * 3600,  # 7-day retention
     )
@@ -196,7 +197,7 @@ async def bridge(pg_dsn: str, nats_url: str, stream: str) -> None:
     # pg.notifies() is an async generator that yields only when a NOTIFY
     # arrives — it blocks on the PG socket, zero CPU while idle.
     async for notify in pg.notifies():
-        subject = CHANNELS.get(notify.channel, f"memex.events.{notify.channel}")
+        subject = CHANNELS.get(notify.channel, f"app.events.{notify.channel}")
         payload = notify.payload.encode() if notify.payload else b"{}"
 
         await js.publish(subject, payload)
@@ -212,7 +213,7 @@ def main() -> None:
         "--nats-url",
         default="nats://nats.service.localstack.consul:4222",
     )
-    parser.add_argument("--stream", default="memex-events")
+    parser.add_argument("--stream", default="app-events")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
@@ -269,18 +270,18 @@ job "pg-nats-bridge" {
           "bridge.py",
           "--pg-dsn", "${PG_DSN}",
           "--nats-url", "${NATS_URL}",
-          "--stream", "memex-events",
+          "--stream", "app-events",
         ]
       }
 
       vault {
-        policies = ["memex-reader"]
+        policies = ["app-reader"]
       }
 
       template {
         data = <<EOF
 {{ with secret "kv/data/infrastructure/postgres" }}
-PG_DSN=postgresql://{{ .Data.data.memex_role }}:{{ .Data.data.memex_password }}@192.168.2.30:5432/memex
+PG_DSN=postgresql://{{ .Data.data.app_role }}:{{ .Data.data.app_password }}@192.168.2.30:5432/app
 {{ end }}
 NATS_URL=nats://nats.service.localstack.consul:4222
 EOF
@@ -305,7 +306,7 @@ Resource footprint is tiny — the bridge is idle most of the time, just holding
 
 Once the bridge is running, any service can subscribe to the JetStream stream. See `docs/how-to/use-nats-from-python.md` for the full consumer patterns.
 
-### Quick example: react to new Memex notes
+### Quick example: react to new notes
 
 ```python
 import asyncio
@@ -319,9 +320,9 @@ async def main():
     js = nc.jetstream()
 
     sub = await js.pull_subscribe(
-        "memex.events.notes",
+        "app.events.notes",
         durable="note-reactor",
-        stream="memex-events",
+        stream="app-events",
     )
 
     while True:
@@ -332,7 +333,7 @@ async def main():
         for msg in msgs:
             event = json.loads(msg.data)
             print(f"{event['op']} on {event['table']} id={event['id']}")
-            # Fetch full record from Memex API or Postgres if needed
+            # Fetch full record from the app's API or Postgres if needed
             await msg.ack()
 
 

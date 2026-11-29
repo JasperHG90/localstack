@@ -30,13 +30,13 @@ def check(service: str, status: str = "passing") -> Check:
     return Check(name=f"{service}-check", status=status, node="firebat", service=service)
 
 
-ROUTES = [route("memex"), route("vault"), route("s3", 8333)]
-JOBS = [job("memex"), job("hermes")]
-CHECKS = [check("memex"), check("vault")]
-NAMES = {"memex": ["memex"]}
+ROUTES = [route("dash"), route("vault"), route("s3", 8333)]
+JOBS = [job("dash"), job("hermes")]
+CHECKS = [check("dash"), check("vault")]
+NAMES = {"dash": ["dash"]}
 # What Consul's catalog knows about. `vault` is here and health-checked;
 # `consul` would be here too on the live cluster. `s3` is deliberately absent.
-CATALOG = {"memex": ["http"], "vault": ["active"], "hermes": ["http"]}
+CATALOG = {"dash": ["http"], "vault": ["active"], "hermes": ["http"]}
 
 
 def rows_by_name() -> dict[str, ServiceRow]:
@@ -47,16 +47,16 @@ def test_all_four_join_cases_render() -> None:
     """Route-with-job, route-via-consul, route-with-neither, job-with-no-route."""
     rows = rows_by_name()
 
-    assert set(rows) == {"memex", "vault", "s3", "hermes"}
+    assert set(rows) == {"dash", "vault", "s3", "hermes"}
 
 
 def test_a_route_matching_a_job_id_resolves_by_job_id() -> None:
-    row = rows_by_name()["memex"]
+    row = rows_by_name()["dash"]
 
     assert row.job_source is JobSource.JOB_ID
-    assert row.job == "memex"
+    assert row.job == "dash"
     assert row.health == "passing"
-    assert row.url == "https://memex.lab.example"
+    assert row.url == "https://dash.lab.example"
 
 
 def test_an_agent_endpoint_resolves_by_consul_name() -> None:
@@ -95,26 +95,26 @@ def test_a_job_with_no_check_is_not_called_healthy() -> None:
 def test_a_failing_check_shows_its_status() -> None:
     rows = {
         row.name: row
-        for row in join(ROUTES, JOBS, [check("memex", "critical")], NAMES, catalog=CATALOG)
+        for row in join(ROUTES, JOBS, [check("dash", "critical")], NAMES, catalog=CATALOG)
     }
 
-    assert rows["memex"].health == "critical"
+    assert rows["dash"].health == "critical"
 
 
 def test_health_follows_the_jobs_own_service_name_not_its_id() -> None:
     """Guessing the service name from the job id renders confident nonsense."""
-    renamed = {"memex": ["memex-web"]}
-    checks = [check("memex-web")]
+    renamed = {"dash": ["dash-web"]}
+    checks = [check("dash-web")]
 
     rows = {row.name: row for row in join(ROUTES, JOBS, checks, renamed, catalog=CATALOG)}
 
-    assert rows["memex"].health == "passing"
+    assert rows["dash"].health == "passing"
 
 
 def test_a_job_whose_service_is_unknown_reports_no_check() -> None:
     rows = {row.name: row for row in join(ROUTES, JOBS, CHECKS, {}, catalog=CATALOG)}
 
-    assert rows["memex"].health == NO_CHECK
+    assert rows["dash"].health == NO_CHECK
 
 
 def test_consul_is_a_column_never_a_row_key() -> None:
@@ -135,7 +135,7 @@ def test_every_route_and_every_job_appears() -> None:
 def test_find_matches_a_route_name_first() -> None:
     rows = join(ROUTES, JOBS, CHECKS, NAMES, catalog=CATALOG)
 
-    found = find(rows, "memex")
+    found = find(rows, "dash")
 
     assert found is not None
     assert found[1] == "route"
@@ -242,11 +242,11 @@ def test_a_tag_carried_by_two_services_resolves_nothing() -> None:
 
 def test_a_job_id_match_beats_a_tag_match() -> None:
     """Row 3. The tag is the weakest signal and is consulted last."""
-    catalog = {**CATALOG, "something-else": ["memex"]}
+    catalog = {**CATALOG, "something-else": ["dash"]}
 
     rows = {r.name: r for r in join(ROUTES, JOBS, CHECKS, NAMES, catalog=catalog)}
 
-    assert rows["memex"].job_source is JobSource.JOB_ID
+    assert rows["dash"].job_source is JobSource.JOB_ID
 
 
 def test_a_catalog_name_match_beats_a_tag_match() -> None:

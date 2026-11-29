@@ -29,9 +29,6 @@ diagrams then show every Nomad job, grouped by subsystem so each stays
 readable. `cli/tests/test_cluster_c4.py` fails when a `nomad_job` in either
 root has no box here, so a new job cannot land without one.
 
-memex is staged, not running: its `nomad_job` is commented out in
-`deployments/applications/services.tf`, so it appears on no diagram.
-
 Each diagram in `cluster-c4/` is a `.drawio` source and the `.drawio.png`
 draw.io exports from it, with the source embedded. Edit the `.drawio`, never
 the PNG: the `drawio-export` prek hook (`scripts/export_drawio.py`) writes

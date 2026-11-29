@@ -50,6 +50,6 @@ rendered by `bootstrap/roles/nomad_server/templates/nomad.hcl.j2`. MinIO read
 the discovery URL as `MINIO_IDENTITY_OPENID_CONFIG_URL_NOMAD` in `minio.hcl`
 until it was removed on 2026-10-20
 ([ADR 0018](/decisions/0018-remove-minio.md)). A verifier that needs
-discovery (memex in R5, MinIO in M1) can point at the issuer directly.
+discovery (MinIO in M1) can point at the issuer directly.
 SeaweedFS, MinIO's successor, names the issuer in its IAM config from
 `local.seaweedfs_iam` in `deployments/infrastructure/services.tf`.

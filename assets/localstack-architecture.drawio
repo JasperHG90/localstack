@@ -53,9 +53,6 @@
         <mxCell id="hermes" value="&lt;b&gt;Hermes&lt;/b&gt;&lt;br&gt;&lt;i&gt;AI gateway + agent&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="340" y="560" width="140" height="60" />
         </mxCell>
-        <mxCell id="memex" value="&lt;b&gt;Memex&lt;/b&gt;&lt;br&gt;&lt;i&gt;notes / memory&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
-          <mxGeometry as="geometry" x="500" y="560" width="140" height="60" />
-        </mxCell>
         <mxCell id="phoenix" value="&lt;b&gt;Phoenix&lt;/b&gt;&lt;br&gt;&lt;i&gt;LLM tracing&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="660" y="560" width="140" height="60" />
         </mxCell>
@@ -185,11 +182,8 @@
         <mxCell id="mlflow" value="&lt;b&gt;MLflow&lt;/b&gt;&lt;br&gt;&lt;i&gt;experiments&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="980" y="560" width="140" height="60" />
         </mxCell>
-        <mxCell id="haproxy_note" value="&lt;i&gt;ingress for all web UIs/APIs:&lt;br&gt;Vault · Nomad · Consul · MinIO · Prometheus · Grafana · Loki · Hermes · Memex · Phoenix · MLflow&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;" parent="1" vertex="1">
+        <mxCell id="haproxy_note" value="&lt;i&gt;ingress for all web UIs/APIs:&lt;br&gt;Vault · Nomad · Consul · MinIO · Prometheus · Grafana · Loki · Hermes · Phoenix · MLflow&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="850" y="490" width="280" height="55" />
-        </mxCell>
-        <mxCell id="25" value="memory API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="hermes" target="memex">
-          <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -229,7 +223,7 @@
         <mxCell id="3" value="uses services via HAProxy ingress [HTTP]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.85;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c1_lan" target="c1_system">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="4" value="nightly pg_dumpall + memex bucket mirror [HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.15;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c1_system" target="c1_gcs">
+        <mxCell id="4" value="nightly pg_dumpall + bucket mirror [HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.15;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c1_system" target="c1_gcs">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="5" value="chat / completions [HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c1_system" target="c1_llm">
@@ -300,9 +294,6 @@
         <mxCell id="c2_hermes" value="&lt;b&gt;Hermes&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Container]&lt;/i&gt;&lt;br&gt;AI gateway + agent" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#23A2D9;fontColor=#ffffff;strokeColor=none;fontSize=14;arcSize=6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="340" y="540" width="150" height="80" />
         </mxCell>
-        <mxCell id="c2_memex" value="&lt;b&gt;Memex&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Container]&lt;/i&gt;&lt;br&gt;notes / memory" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#23A2D9;fontColor=#ffffff;strokeColor=none;fontSize=14;arcSize=6;" parent="1" vertex="1">
-          <mxGeometry as="geometry" x="510" y="540" width="150" height="80" />
-        </mxCell>
         <mxCell id="c2_phoenix" value="&lt;b&gt;Phoenix&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Container]&lt;/i&gt;&lt;br&gt;LLM tracing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#23A2D9;fontColor=#ffffff;strokeColor=none;fontSize=14;arcSize=6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="680" y="540" width="150" height="80" />
         </mxCell>
@@ -333,16 +324,6 @@
         <mxCell id="c2_github" value="&lt;b&gt;GitHub&lt;/b&gt;&lt;br&gt;&lt;i&gt;[External]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=none;fontSize=14;arcSize=6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="620" y="780" width="160" height="70" />
         </mxCell>
-        <mxCell id="3" value="SQL · db memex" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.3833333333333333;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_memex" target="c2_postgres">
-          <mxGeometry as="geometry" relative="1">
-            <Array as="points">
-              <mxPoint x="280" y="740" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="4" value="S3 · bucket memex" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_memex" target="c2_minio">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
         <mxCell id="5" value="SQL · db phoenix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.6166666666666666;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_phoenix" target="c2_postgres">
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
@@ -362,13 +343,6 @@
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
               <mxPoint x="1220" y="740" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="8" value="HTTP :8000 · memory API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.15;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_hermes" target="c2_memex">
-          <mxGeometry as="geometry" relative="1">
-            <Array as="points">
-              <mxPoint x="280" y="740" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -401,7 +375,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="13" value="mirror (memex bucket only)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=0.0;exitY=0.85;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.15;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_backup" target="c2_minio">
+        <mxCell id="13" value="mirror" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=0.0;exitY=0.85;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.15;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_backup" target="c2_minio">
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
               <mxPoint x="1220" y="740" />
@@ -458,16 +432,6 @@
         </mxCell>
         <mxCell id="21" value="running services inside the localstack system boundary · relationships verified against Nomad jobspecs" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;fontColor=#666666;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="50" y="42" width="400" height="20" />
-        </mxCell>
-        <mxCell id="22" value="OTLP traces :6006" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.15;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_memex" target="c2_phoenix">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="23" value="Gemini direct [HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=1.0;exitY=0.85;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_memex" target="c2_llm">
-          <mxGeometry as="geometry" relative="1">
-            <Array as="points">
-              <mxPoint x="1060" y="740" />
-            </Array>
-          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

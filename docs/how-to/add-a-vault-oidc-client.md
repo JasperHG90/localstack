@@ -63,9 +63,8 @@ second, aliased `nomad` provider at it.
    dashboard do.
 2. **A new entry in `local.app_user_groups`**
    (`deployments/infrastructure/identity.tf`) when the service needs its own
-   tier. memex does this (its job is staged and not running, but its client
-   and tiers stay declared), and it keeps app consumers on the shared scaffold
-   rather than routing around it. Bind **only your own key**:
+   tier. No client does this yet, and it keeps app consumers on the shared
+   scaffold rather than routing around it. Bind **only your own key**:
    `group_ids = [local.app_user_group_ids["<your-tier>"]]`. Binding every
    value admits the other tiers' members to your client.
    [How to add an app-user tier](add-an-app-user-tier.md) has the edit.

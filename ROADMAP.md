@@ -139,10 +139,10 @@ The operator's taxonomy, and where each part lives:
 
 | Role | What it is | Ticket |
 | --- | --- | --- |
-| **Application user** | Uses MinIO, MLflow, Memex. No Vault or Nomad access at all | scaffold in `F14`; the groups themselves come with each app |
+| **Application user** | Uses MinIO, MLflow. No Vault or Nomad access at all | scaffold in `F14`; the groups themselves come with each app |
 | **Developer** | Everything: infra and apps, Nomad jobs, Vault user and group management, and deploying the Terraform | `F11` |
 | **Admin** | Full control, via a breakglass procedure rather than a daily credential | group in `F14`, procedure in `D5` |
-| **Service account** | A workload reaching another service, e.g. Memex to a MinIO bucket | `F1`, `M1`, `R3` |
+| **Service account** | A workload reaching another service, e.g. a job to a MinIO bucket | `F1`, `M1`, `R3` |
 
 **Developer and Deployer are one group.** The operator collapsed them on
 2026-08-01. A `developer` can write `identity/*` and `sys/policies/acl/*`, so

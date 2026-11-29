@@ -1,8 +1,8 @@
 ---
 type: node
 title: jetson-orin-nano, the GPU node
-description: "The Jetson Orin Nano (192.168.2.46) is the only GPU, and it serves embark's embedding and rerank models from 7619 MB of memory the GPU and the OS share. Root Podman runs the NVIDIA runtime, the CUDA libraries are bind-mounted by path, memex is parked off it for lack of memory, and losing it stops every embedding in the cluster."
-tags: [node, jetson-orin-nano, jetson, gpu, cuda, arm64, embark, memex]
+description: "The Jetson Orin Nano (192.168.2.46) is the only GPU, and it serves embark's embedding and rerank models from 7619 MB of memory the GPU and the OS share. Root Podman runs the NVIDIA runtime, the CUDA libraries are bind-mounted by path, and losing it stops every embedding in the cluster."
+tags: [node, jetson-orin-nano, jetson, gpu, cuda, arm64, embark]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -16,8 +16,6 @@ sources:
     resource: deployments/applications/services/embark.hcl
   - id: embark-readme
     resource: deployments/applications/services/embark/README.md
-  - id: memex-jobspec
-    resource: deployments/applications/services/memex.hcl
   - id: apps-services
     resource: deployments/applications/services.tf
   - id: infra-services
@@ -69,21 +67,19 @@ needs three things, all measured on this node (`embark.hcl`, commit
 3. `security_opt = ["seccomp=unconfined", "label=disable"]`, because seccomp
    blocks the GPU ioctls on `/dev/nvhost-*` and `/dev/nvmap`.
 
-`memex.hcl` carries the same three. The mounts name `cuda-12.6`, so a
-JetPack upgrade that moves the toolkit breaks both jobs.
+The mounts name `cuda-12.6`, so a JetPack upgrade that moves the toolkit
+breaks embark.
 
 ## What runs here
 
 | Job | Why here |
 |---|---|
 | `embark` (prestart 200 MHz and 256 MB, server 4000 MHz and 5632 MB), port 8000 | Built for this GPU: `embark_hostname = "jetson-orin-nano"`, "embark is built for the Orin Nano's GPU" (`deployments/applications/services.tf`). Its image, `embark-jetson`, is built and pushed by hand. See [embark](/components/embark.md). |
-| `memex`, commented out since 2026-09-04 | Pinned here by a literal in `memex.hcl`. Taken off to give embark the node: memex needs about 6.5 GB and does not fit beside it. The comment above the commented block says to change `memex_host` before bringing it back. See [memex](/components/memex.md). |
 
 The system jobs `node-exporter` and `alloy` run here too.
 
 Host volumes: `embark_data` (5 to 50 GiB, ModelKits that can be pulled again
-at the cost of a slow start) and `memex_data` (5 to 50 GiB, kept while the
-job is off).
+at the cost of a slow start).
 
 ## Firewall rules that name this node
 
@@ -92,20 +88,18 @@ job is off).
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `node_exporter_jetson` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `embark` 8000 from `.50` (Bifrost, driftwatch), `.46` (its own Consul check) and `.47` (Prometheus) | `deployments/applications/services.tf` |
-| Still live, no longer declared, checked on the node 2026-11-24: 6006 and 4317 from the LAN, 8100 from `.47`. Nothing listens on them. memex's LAN-wide 8000 rule is gone | `ufw status` on the node |
+| Still live, no longer declared, checked on the node 2026-11-24: 6006 and 4317 from the LAN, 8100 from `.47`. Nothing listens on them. An old LAN-wide 8000 rule is gone | `ufw status` on the node |
 
-As a caller, `192.168.2.46` is admitted by Redis (6379) on radxa for
-embark's cache, and by Loki and Tempo on ubuntu. The memex-era rule for
-hermes 8642 on radxa left Terraform in ticket `docs-refresh`. Firewall rules
-only add, so it stays on radxa until someone runs
-`sudo ufw delete allow from 192.168.2.46 to any port 8642 proto tcp` there.
+As a caller, `192.168.2.46` is admitted by Redis (6379) on radxa for embark's
+cache, and by Loki and Tempo on ubuntu. An older rule for hermes 8642 on
+radxa, from a retired caller here, left Terraform in ticket `docs-refresh`.
+Firewall rules only add, so it stays on radxa until someone runs `sudo ufw
+delete allow from 192.168.2.46 to any port 8642 proto tcp` there.
 
 ## What dials it by literal address
 
 `embark_host` for Bifrost, `embark_url` for driftwatch, the embark firewall
-entry, and Prometheus's scrape targets, all `192.168.2.46`. HAProxy's
-`memex` backend also still points at `192.168.2.46:8000`, which is now
-embark's port.
+entry, and Prometheus's scrape targets, all `192.168.2.46`.
 
 ## Quirks and traps
 
@@ -118,12 +112,9 @@ embark's port.
   so the cgroup is set from `memory` alone. This was measured here, with
   `memory=4096/memory_max=5120` producing a 4096 MiB cgroup, and every other
   jobspec that cites the finding points at `embark.hcl`.
-- **Reservations did not match the box.** On 2026-08-22, with memex still
-  here, the node had 389 MiB available of 7.4 GiB (SY1 plan review). Check
-  `free -m` before trusting Nomad's numbers on this host.
-- **Port 8000 is embark's now.** HAProxy had a `memex` backend pointing at
-  `192.168.2.46:8000` until ticket `docs-refresh` removed it. If memex comes
-  back, it needs another node or another port.
+- **Reservations did not match the box.** On 2026-08-22, with a second,
+  6.5 GB job still here, the node had 389 MiB available of 7.4 GiB (SY1 plan
+  review). Check `free -m` before trusting Nomad's numbers on this host.
 - **Snap hold.** The flashing notes link an NVIDIA forum fix for snaps
   breaking after an update
   ([flashing notes](/practices/jetson-orin-nano-flashing.md)).
