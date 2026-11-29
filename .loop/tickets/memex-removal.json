@@ -3,7 +3,7 @@
   "slug": "memex-removal",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -68,8 +68,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "530a00e688645accd9609ef1e3bd2093c688166a109b0c72e10ceba55be03d68",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "ec67f04a7859f6aab2eb3aa26e1d07f9e3312e15f48fb8a08a1971c7f278e80c",
+    "started_at": "2026-11-29T18:39:21+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "ec67f04a7859f6aab2eb3aa26e1d07f9e3312e15f48fb8a08a1971c7f278e80c",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -84,5 +103,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T18:39:15+00:00"
+  "at": "2026-11-29T18:39:21+00:00"
 }
