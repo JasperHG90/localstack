@@ -1061,3 +1061,19 @@ resource "bifrost_virtual_key" "router" {
 
   depends_on = [null_resource.bifrost_ready]
 }
+
+# kmctl CI virtual key: kmctl's knowledge audit (JasperHG90/kmctl) calls these
+# three models through the edge, over a tailnet-only lab-auth join (ADR 0035).
+# The key sits in kmctl's AUDIT_API_KEY GitHub secret, not in Vault, so it
+# names its models instead of "*" and a leaked copy reaches only these. Read
+# its value from the admin UI. All three were measured in Bifrost's catalog
+# (spike:kmctl-ci-bifrost/1); a name outside it is refused whatever this says.
+resource "bifrost_virtual_key" "kmctl_ci" {
+  name = "kmctl-ci"
+
+  provider_configs = [
+    { provider = "ollama", allowed_models = ["deepseek-v4.1-flash", "gemma4:31b", "inkling-2-small"], key_ids = ["*"], weight = 1 }
+  ]
+
+  depends_on = [null_resource.bifrost_ready]
+}

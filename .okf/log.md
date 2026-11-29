@@ -209,3 +209,7 @@
 ## 2026-11-27
 
 - Added `decisions/0034-local-ovsq-syncs-use-a-keyless-operator-sts-role-not-a-static-key` with `kmctl new decision`.
+
+## 2026-11-29
+
+- Added `decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login` with `kmctl new decision`.

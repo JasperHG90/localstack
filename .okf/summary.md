@@ -82,6 +82,8 @@ invariants have a passing test. Open gaps:
   A [JetStream queue](/components/ov-sync-consumer.md) carries files into
   OpenViking
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
+- kmctl's CI calls Bifrost through a tailnet-only lab-auth join
+  ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
 - Postgres still uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven but
   never rolled out.

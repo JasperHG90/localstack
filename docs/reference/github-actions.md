@@ -19,8 +19,8 @@ sources:
 
 `lab-auth` is a composite action in this repository,
 `.github/actions/lab-auth`. A job that calls it joins the lab tailnet as an
-ephemeral `tag:ci` node and holds a Vault token that expires within minutes.
-Call it by commit SHA:
+ephemeral `tag:ci` node and, when it names a `vault-role`, holds a Vault token
+that expires within minutes. Call it by commit SHA:
 
 ```yaml
 uses: JasperHG90/localstack/.github/actions/lab-auth@<commit-sha>
@@ -35,7 +35,7 @@ How to set a repository up for it is
 
 | Input | Required | Default | What it sets |
 | --- | --- | --- | --- |
-| `vault-role` | yes | none | Vault role on the `jwt-github` mount, a key of `var.vault_ci_callers` |
+| `vault-role` | no | empty: join the tailnet only, no Vault login | Vault role on the `jwt-github` mount, a key of `var.vault_ci_callers` |
 | `vault-addr` | no | `https://vault.lab.orangecluster.nl` | Vault address the login goes to, exported as `VAULT_ADDR` |
 | `vault-mount` | no | `jwt-github` | Path of Vault's JWT auth mount for GitHub tokens |
 | `tags` | no | `tag:ci` | Tailscale tags the runner joins with |
@@ -63,14 +63,15 @@ a GitHub-signed token whose subject matches the identity.
 | `vault-token` | `VAULT_TOKEN` | A Vault token, masked in the log |
 
 Both variables are written to `$GITHUB_ENV`, so every later step in the job
-sees them.
+sees them. With `vault-role` empty the login step is skipped: neither variable
+is set and `vault-token` is empty.
 
 ### What the calling job must set
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| `permissions` | `id-token: write` | The action requests the job's GitHub OIDC token twice: for Tailscale, and with audience `vault.io` for Vault |
-| `environment` | `lab` | The federated identity's subject and the Vault role both require it |
+| `permissions` | `id-token: write` | The action requests the job's GitHub OIDC token to pick and use a Tailscale identity, and, when `vault-role` is set, again with audience `vault.io` for Vault |
+| `environment` | `lab` | The federated identity's subject and the Vault role both require it. A caller that runs on more than one branch needs the Environment's deployment branches left unrestricted, or GitHub refuses the job before the action runs |
 | trigger | not `pull_request` or `pull_request_target` | A fork's code would run with the job's OIDC token. `cli/tests/test_lab_auth_action.py` fails on it in this repository |
 | `timeout-minutes` | any | The same test requires one in this repository |
 
@@ -105,6 +106,37 @@ edge, and nothing else. Every lab name resolves to that address, so
 `https://openviking-api.lab.orangecluster.nl` and
 `https://s3.lab.orangecluster.nl` answer. The routes behind each name are in
 [Edge routes](edge-routes.md).
+
+### Tailnet-only callers
+
+A caller that needs the edge but no Vault token leaves `vault-role` empty. It
+needs no `var.vault_ci_callers` entry, so it is bound to no branch, and any
+same-repository branch whose job runs in the `lab` Environment joins. Its
+credential for the service it calls is a GitHub secret.
+
+kmctl's knowledge audit calls Bifrost this way, with the `kmctl-ci` virtual
+key (`bifrost_virtual_key.kmctl_ci` in `deployments/applications/services.tf`)
+in its `AUDIT_API_KEY` secret. That key allows only `deepseek-v4.1-flash`,
+`gemma4:31b` and `inkling-2-small` on Ollama. Bifrost names a model by
+provider, so the model carries the `ollama/` prefix. These are the only
+changes to kmctl's audit job; its other steps and the agent's other flags stay
+as they are:
+
+```yaml
+jobs:
+  audit:
+    environment: lab
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # before "Run the agent"; no vault-role, so no Vault login
+      - uses: JasperHG90/localstack/.github/actions/lab-auth@<commit-sha>
+      # in "Run the agent", replace the model and endpoint:
+      #   --model ollama/deepseek-v4.1-flash
+      #   --base-url https://bifrost.lab.orangecluster.nl/v1
+      # and keep --api-key-env AUDIT_API_KEY, now holding the kmctl-ci key
+```
 
 ### lab-auth-check
 
