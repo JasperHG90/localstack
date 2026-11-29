@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "kmctl-ci-bifrost",
-  "plan_hash": "4a137d5b29eb367a52afd2ef8a958e1b70c833c2f0bcc3f4a17fc8136560fbd9",
+  "plan_hash": "e302d3d920b4db24d5ab8bf971c2b3015031bdc57a98ea566f60ab9a9761fdbc",
   "problems": [
     {
       "id": "P1",
@@ -51,9 +51,12 @@
         ".github/actions/lab-auth/action.yml",
         ".github/actions/lab-auth/README.md",
         "docs/reference/github-actions.md",
-        "cli/tests/test_lab_auth_action.py"
+        "cli/tests/test_lab_auth_action.py",
+        "new:.okf/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md",
+        ".okf/decisions/index.md",
+        ".okf/summary.md"
       ],
-      "checked_by": "`cli/tests/test_lab_auth_action.py` asserts `vault-role` is optional with an empty default and the login step runs only when it is set",
+      "checked_by": "`cli/tests/test_lab_auth_action.py` asserts `vault-role` is optional with an empty default and the login step runs only when it is set; `docs/reference/github-actions.md` says a tailnet-only caller needs a `lab` Environment whose deployment branches are not restricted, and shows the kmctl caller snippet with the `ollama/` model prefix",
       "seen_by": "calling code"
     }
   ]
