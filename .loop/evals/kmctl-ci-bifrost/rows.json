@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "deployments/applications/services.tf declares bifrost_virtual_key.kmctl_ci named kmctl-ci with exactly one provider config: provider ollama, allowed_models exactly deepseek-v4.1-flash, gemma4:31b and inkling-2-small, key_ids [\"*\"], and it depends on null_resource.bifrost_ready",
+      "fails_when": "the resource is missing, its name differs, it has another provider config, its allowed_models differ from those three or contain \"*\", or it lacks the readiness dependency",
+      "command": "uv run --directory cli pytest tests/test_bifrost_virtual_keys.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "lab-auth's vault-role input is optional with an empty default, and the login step carries an if that runs it only when vault-role is non-empty; every other step runs unconditionally",
+      "fails_when": "vault-role is still required, its default is not empty, the login step has no such condition, or the tailscale join or identity step is made conditional",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q"
+    },
+    {
+      "id": "r3",
+      "behavior": "after apply, a chat completion through https://bifrost.lab.orangecluster.nl/v1 with the kmctl-ci key answers for each of the three models and is refused for a fourth model such as gpt-oss:120b",
+      "fails_when": "any of the three models is refused, or the fourth answers",
+      "judgment": true
+    }
+  ]
+}
