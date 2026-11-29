@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "c4-drawio",
-  "plan_hash": "6a7980919e712a158ecb821b3989b67a188b1ce3b2a77ef6e654a7aaf8ec7771",
+  "plan_hash": "5522897208127d7cbdcfbb1e3455478faa6d59e79e3fb96afa893c15dac7d3a6",
   "problems": [
     {
       "id": "P1",
@@ -27,6 +27,7 @@
       "needs_index": [],
       "touches": [
         ".okf/architecture/cluster-c4.md",
+        "docs/README.md",
         "new:.okf/architecture/cluster-c4/context.drawio.png",
         "new:.okf/architecture/cluster-c4/edge.drawio.png",
         "new:.okf/architecture/cluster-c4/data.drawio.png",
