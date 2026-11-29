@@ -89,3 +89,12 @@ repos:
         language_version: 1.27.4
         files: '^applications/ov-sync-consumer/'
         pass_filenames: false
+
+      # A diagram is a .drawio source plus the .drawio.png draw.io exports from
+      # it with the source embedded. This writes a missing or stale PNG and
+      # fails so it gets staged; a current PNG needs no draw.io installed.
+      - id: drawio-export
+        name: export changed draw.io diagrams to .drawio.png
+        entry: python3 scripts/export_drawio.py
+        language: system
+        files: '^\.okf/architecture/.*\.drawio(\.png)?$'
