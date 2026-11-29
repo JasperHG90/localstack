@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "slug": "memex-removal",
+  "plan_hash": "614a9c91bb72a112a9d232a183caec01d15b49b41c6a4b0c9f009aec0b6fa177",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The applications root still declares memex's database, role, KV secrets, Bifrost virtual key, OIDC config, jobspec and commented-out job"
+    },
+    {
+      "id": "P2",
+      "text": "The infrastructure root still declares memex's OIDC client, signing key, assignment, two user groups and the `memex_data` host volume"
+    },
+    {
+      "id": "P3",
+      "text": "CLI tests, fixtures, snapshots and the dash tile test use memex as their sample service or name it, and the staged-memex tests guard a state that is ending"
+    },
+    {
+      "id": "P4",
+      "text": "`docs/`, `.okf/`, `README.md`, `ROADMAP.md`, `TODO.md`, `ideas/` and the architecture drawio tell readers memex is staged and how to use it"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The cluster holds no memex resource, credential or data"
+    },
+    {
+      "id": "G2",
+      "text": "Nothing outside the kept history names memex, and a test keeps it that way"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The applications root declares nothing of memex and its apply destroys memex's database, secrets and Bifrost key",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/database.tf",
+        "deployments/applications/variables.tf",
+        "deployments/applications/services/memex.hcl",
+        "deployments/applications/services/memex/auth_oidc.json",
+        "deployments/applications/services/memex/auth_keys.json",
+        "deployments/applications/services/embark.hcl",
+        "deployments/applications/services/dash.hcl",
+        "deployments/applications/services/embark/Dockerfile.embark",
+        "deployments/applications/services/embark/README.md",
+        "scripts/bifrost_smoke.py"
+      ],
+      "checked_by": "`terraform fmt -check` and `scripts/tf_validate.sh` pass; `terraform plan` lists exactly the 11 destroys in the intent plus the comment-only embark and dash updates; after apply a second plan reports no changes, `vault kv list secret/default/memex` finds nothing after the purge, and `scripts/bifrost_smoke.py` passes without `memex` in `EXPECTED_VIRTUAL_KEYS`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The infrastructure root declares nothing of memex and its apply destroys memex's OIDC client, key, groups and host volume",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/oidc.tf",
+        "deployments/infrastructure/identity.tf",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/database.tf",
+        "deployments/infrastructure/machine_roles.tf",
+        "deployments/infrastructure/services/prometheus.hcl"
+      ],
+      "checked_by": "`terraform fmt -check` and `scripts/tf_validate.sh` pass; `terraform plan` lists exactly the 7 destroys in the intent plus the in-place updates to `vault_identity_oidc_provider.lab`, `vault_identity_oidc_assignment.smoke`, `nomad_acl_policy.deploy` and `nomad_job.prometheus`; after apply a second plan changes only the always-run firewall rules, and `nomad volume status -type host` lists no `memex_data`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "CLI tests and fixtures use live services, and a guard test fails on any new memex mention",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [
+        "O1",
+        "O2",
+        "O4"
+      ],
+      "needs_index": [
+        0,
+        1,
+        3
+      ],
+      "touches": [
+        "new:cli/tests/test_no_memex.py",
+        "cli/tests/test_memex_staged.py",
+        "cli/tests/test_cluster_c4.py",
+        "cli/tests/test_health_rules.py",
+        "cli/tests/test_monitor_tui.py",
+        "cli/tests/api/test_grants.py",
+        "cli/tests/api/test_haproxy.py",
+        "cli/tests/api/test_services.py",
+        "cli/tests/cluster/test_live.py",
+        "cli/tests/commands/test_read_commands.py",
+        "cli/tests/fixtures/haproxy_cfg.py",
+        "cli/tests/fixtures/capture/consul_catalog.json",
+        "cli/tests/fixtures/capture/consul_health.json",
+        "cli/tests/fixtures/capture/jobs_statuses.json",
+        "cli/tests/__snapshots__/test_monitor_tui/*.raw",
+        "deployments/applications/services/dash/backend/tests/test_tiles.py"
+      ],
+      "checked_by": "`uv run --directory cli pytest` passes with `cli/tests/test_memex_staged.py` deleted and `new:cli/tests/test_no_memex.py` scanning every tracked file outside the allowlist in the intent, including a check that the scan reads a file it allows",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O4",
+      "change": "Docs and the knowledge bundle describe a cluster without memex, and a decision record says why it went",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P4",
+      "fixes_index": 3,
+      "needs": [
+        "O1",
+        "O2"
+      ],
+      "needs_index": [
+        0,
+        1
+      ],
+      "touches": [
+        "docs/how-to/log-in-to-memex-from-a-laptop.md",
+        "docs/how-to/revoke-memex-human-tokens.md",
+        "docs/how-to/verify-memex-oidc.md",
+        "docs/how-to/add-an-app-user-tier.md",
+        "docs/how-to/add-a-vault-oidc-client.md",
+        "docs/how-to/README.md",
+        "docs/README.md",
+        "docs/explanation/vault-login-mfa.md",
+        "docs/explanation/vault-oidc-tokens.md",
+        "docs/explanation/workload-identity.md",
+        "docs/reference/cluster-roles.md",
+        "docs/reference/nats.md",
+        "docs/reference/vault-human-auth.md",
+        "docs/reference/vault-login-mfa.md",
+        ".okf/components/memex.md",
+        ".okf/components/*.md",
+        ".okf/architecture/cluster-c4.md",
+        ".okf/architecture/deployment-layers.md",
+        ".okf/nodes/jetson-orin-nano.md",
+        ".okf/nodes/placement.md",
+        ".okf/practices/plan-premise-sweep.md",
+        ".okf/practices/terraform-write-only-credentials.md",
+        ".okf/proposals/*.md",
+        ".okf/handoffs/passwordless-postgres-ticket-planning.md",
+        ".okf/summary.md",
+        ".okf/log.md",
+        "new:.okf/decisions/0036-remove-memex.md",
+        ".okf/decisions/index.md",
+        "README.md",
+        "ROADMAP.md",
+        "TODO.md",
+        "ideas/feed_hand.md",
+        "assets/localstack-architecture.drawio"
+      ],
+      "checked_by": "the three memex how-tos are deleted and `kmctl check --fix` regenerates `docs/how-to/README.md` without them; `kmctl check` passes; `new:cli/tests/test_no_memex.py` passes; the slop scan in `.claude/rules/slop-scan-for-docs.md` passes on every changed page",
+      "seen_by": "operator"
+    }
+  ]
+}
