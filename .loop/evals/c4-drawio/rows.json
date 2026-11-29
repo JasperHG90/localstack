@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "cluster-c4.md has no Mermaid block and embeds five .drawio.png images from .okf/architecture/cluster-c4/, each of which exists and carries an embedded draw.io diagram",
+      "fails_when": "the page still holds a mermaid block, embeds fewer than five images, links an image that does not exist, or an image has no embedded mxGraphModel",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k page"
+    },
+    {
+      "id": "r2",
+      "behavior": "every edge in every embedded diagram has a source cell, a target cell and a non-empty label, and no cell sets labelWidth",
+      "fails_when": "an edge lacks a source or target, an edge's label is empty, or any cell style contains labelWidth",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k edges"
+    },
+    {
+      "id": "r3",
+      "behavior": "every nomad_job resource in both Terraform roots is the id of a vertex on one of the four container diagrams, and no vertex id names memex",
+      "fails_when": "a nomad_job resource name is not a vertex id on edge, data, ai or observability, or a vertex id contains memex",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k containers"
+    },
+    {
+      "id": "r4",
+      "behavior": "the rendered diagrams show no relationship label on a box or on another label, and no line running through a box",
+      "fails_when": "a reviewer looking at each .drawio.png finds a label overlapping a box or another label, or a line crossing a box",
+      "judgment": true
+    }
+  ]
+}
