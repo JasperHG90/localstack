@@ -20,6 +20,18 @@
       "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k containers"
     },
     {
+      "id": "r5",
+      "behavior": "each of the five .drawio.png files embeds exactly the diagram in the .drawio source beside it, so the drawio-export hook has nothing to export",
+      "fails_when": "a .drawio source has no .drawio.png beside it, or the XML a PNG embeds differs from its source",
+      "command": "python3 scripts/export_drawio.py --check .okf/architecture/cluster-c4/*.drawio"
+    },
+    {
+      "id": "r6",
+      "behavior": "the drawio-export hook exports a missing or stale PNG and fails so it gets staged, leaves a current PNG alone without needing draw.io, reports with --check without writing, and fails on a PNG with no source",
+      "fails_when": "any of those cases behaves otherwise in cli/tests/test_export_drawio.py",
+      "command": "uv run --directory cli pytest tests/test_export_drawio.py -q"
+    },
+    {
       "id": "r4",
       "behavior": "the rendered diagrams show no relationship label on a box or on another label, and no line running through a box",
       "fails_when": "a reviewer looking at each .drawio.png finds a label overlapping a box or another label, or a line crossing a box",
