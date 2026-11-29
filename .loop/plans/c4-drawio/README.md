@@ -38,7 +38,8 @@ edit them in draw.io and GitHub shows them as images. They show the same
 elements and relationships as the Mermaid blocks, in the skill's style
 (orange owned, purple external, dashed boundary). `cluster-c4.md` keeps its
 prose and Depicts section and embeds the five images in place of the
-Mermaid blocks. Every Nomad job's box has the job's resource name as its
+Mermaid blocks. Its front matter `description` and the link text at
+`docs/README.md:149` both say "in Mermaid" and change to say draw.io. Every Nomad job's box has the job's resource name as its
 cell id, so `cli/tests/test_cluster_c4.py` can keep checking that every
 `nomad_job` in both roots has a box, now by reading the XML embedded in the
 PNGs.
@@ -66,7 +67,7 @@ line through a box, and the test passes.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `.okf/architecture/cluster-c4.md`, `new:.okf/architecture/cluster-c4/context.drawio.png`, `new:.okf/architecture/cluster-c4/edge.drawio.png`, `new:.okf/architecture/cluster-c4/data.drawio.png`, `new:.okf/architecture/cluster-c4/ai.drawio.png`, `new:.okf/architecture/cluster-c4/observability.drawio.png`, `cli/tests/test_cluster_c4.py`
+- touches: `.okf/architecture/cluster-c4.md`, `docs/README.md`, `new:.okf/architecture/cluster-c4/context.drawio.png`, `new:.okf/architecture/cluster-c4/edge.drawio.png`, `new:.okf/architecture/cluster-c4/data.drawio.png`, `new:.okf/architecture/cluster-c4/ai.drawio.png`, `new:.okf/architecture/cluster-c4/observability.drawio.png`, `cli/tests/test_cluster_c4.py`
 - checked by: `cli/tests/test_cluster_c4.py` reads the embedded XML and asserts each page image exists and carries a diagram, every edge has a source, a target and a label, no cell sets `labelWidth`, every `nomad_job` in both roots is a cell id on a container diagram, and memex is not; the skill's `drawio_inventory.py` reports `problems: none`; a reviewer looks at each render
 - seen by: operator
 
