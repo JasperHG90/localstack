@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "c4-drawio",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -138,8 +138,14 @@
       "to": "building",
       "at": "2026-11-29T07:51:13+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-29T08:09:14+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T08:09:08+00:00"
+  "at": "2026-11-29T08:09:14+00:00"
 }
