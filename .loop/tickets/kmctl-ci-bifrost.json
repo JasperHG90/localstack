@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/kmctl-ci-bifrost",
   "branch": "loop/kmctl-ci-bifrost",
   "stamps": [
-    "ac6d3d7790dbabe8ba8ca5e1e28b76f82f4170adafe0d6c8ab83538f2d520c32"
+    "ac6d3d7790dbabe8ba8ca5e1e28b76f82f4170adafe0d6c8ab83538f2d520c32",
+    "ed547c959985ecd2312f5a1eaa8f8edb7053204d4d55b4916dd6e18b7cffad55"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude-opus-5-5",
@@ -117,5 +118,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T10:38:39+00:00"
+  "at": "2026-11-29T10:40:28+00:00"
 }
