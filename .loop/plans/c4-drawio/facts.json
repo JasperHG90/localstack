@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "c4-drawio",
-  "plan_hash": "5522897208127d7cbdcfbb1e3455478faa6d59e79e3fb96afa893c15dac7d3a6",
+  "plan_hash": "322156fd2efaee6d4145b5b99b7151731a0ebc2f671306b3e810189c3aa17a2d",
   "problems": [
     {
       "id": "P1",
@@ -28,6 +28,15 @@
       "touches": [
         ".okf/architecture/cluster-c4.md",
         "docs/README.md",
+        "new:.okf/architecture/cluster-c4/context.drawio",
+        "new:.okf/architecture/cluster-c4/edge.drawio",
+        "new:.okf/architecture/cluster-c4/data.drawio",
+        "new:.okf/architecture/cluster-c4/ai.drawio",
+        "new:.okf/architecture/cluster-c4/observability.drawio",
+        "new:scripts/export_drawio.py",
+        "new:cli/tests/test_export_drawio.py",
+        ".pre-commit-config.yaml",
+        "justfile",
         "new:.okf/architecture/cluster-c4/context.drawio.png",
         "new:.okf/architecture/cluster-c4/edge.drawio.png",
         "new:.okf/architecture/cluster-c4/data.drawio.png",
@@ -35,7 +44,7 @@
         "new:.okf/architecture/cluster-c4/observability.drawio.png",
         "cli/tests/test_cluster_c4.py"
       ],
-      "checked_by": "`cli/tests/test_cluster_c4.py` reads the embedded XML and asserts each page image exists and carries a diagram, every edge has a source, a target and a label, no cell sets `labelWidth`, every `nomad_job` in both roots is a cell id on a container diagram, and memex is not; the skill's `drawio_inventory.py` reports `problems: none`; a reviewer looks at each render",
+      "checked_by": "`cli/tests/test_cluster_c4.py` reads the embedded XML and asserts each page image exists and carries a diagram, every edge has a source, a target and a label, no cell sets `labelWidth`, every `nomad_job` in both roots is a cell id on a container diagram, and memex is not; `cli/tests/test_export_drawio.py` covers the export hook; `python3 scripts/export_drawio.py --check` passes on the five sources; the skill's `drawio_inventory.py` reports `problems: none`; a reviewer looks at each render",
       "seen_by": "operator"
     }
   ]
