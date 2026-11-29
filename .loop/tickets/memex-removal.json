@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "memex-removal",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261129T184309+0000-66bf8d1f",
   "split_plan_hash": "a42494a7fa1dd9d67cc26877cb505144c2fda652d579c66d3839b053aef586f2",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "1d2922a58dec45e29debcc877ddaa637c131d564",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -165,8 +165,14 @@
       "to": "verifying",
       "at": "2026-11-29T19:13:44+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-29T19:18:16+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T19:17:56+00:00"
+  "at": "2026-11-29T19:18:16+00:00"
 }
