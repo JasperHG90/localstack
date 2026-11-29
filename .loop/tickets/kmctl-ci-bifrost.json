@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "kmctl-ci-bifrost",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261129T102243+0000-61054de9",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "d12078d1b4356709e594922d102d9c73be25c6fb1ae4b79f4f50086d41363177",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-29T10:22:48+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-29T10:22:48+00:00"
+}
