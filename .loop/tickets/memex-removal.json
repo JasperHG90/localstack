@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "memex-removal",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -115,8 +115,14 @@
       "to": "planning",
       "at": "2026-11-29T18:00:27+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-11-29T18:45:19+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-29T18:45:13+00:00"
+  "at": "2026-11-29T18:45:19+00:00"
 }
