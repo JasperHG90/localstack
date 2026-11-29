@@ -6,18 +6,18 @@ tags:
 - eval
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-29T18:39:15+00:00'
+  at: '2026-11-29T18:43:43+00:00'
 slug: memex-removal
 signoff:
   signer: delegated:jasperginn@gmail.com/orchestrator
-  hash: 7ae889b1c6218726a391f8461694291606438d12dc377d882c6026db6b220cd3
-  at: '2026-11-29T18:39:15+00:00'
+  hash: 8314c8c55ba53db599b26a313eedb00c785ec21d4c72ab09cd20c55bb50c960a
+  at: '2026-11-29T18:43:43+00:00'
 verified: null
 ---
 
 Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 
-- r1: no tracked file outside the allowlist (everything under .loop/, ADRs 0005, 0006, 0011, 0018, 0029, .okf/decisions/index.md, past lines in .okf/log.md, .okf/components/memex.md, the memex_oidc.tf example in .claude/rules/terraform-file-layout.md, the new decision record and its log line) mentions memex, case-insensitively, and the scan really reads the files it allows
+- r1: no tracked file outside the allowlist (everything under .loop/, ADRs 0005, 0006, 0011, 0018, 0029, .okf/decisions/index.md, past lines in .okf/log.md, .okf/components/memex.md and its generated entry in .okf/components/index.md, the memex_oidc.tf example in .claude/rules/terraform-file-layout.md, the new decision record and its log line) mentions memex, case-insensitively, and the scan really reads the files it allows
   Fails when: any tracked file outside the allowlist contains 'memex' in any case, or the test never opens an allowlisted file, or deployments/applications/services/memex.hcl or the services/memex/ folder still exists
 - r2: neither Terraform root declares a memex resource, data source, local or output, and both roots still format and validate
   Fails when: terraform fmt -check or scripts/tf_validate.sh fails, or the no-memex test finds memex in a .tf or jobspec file

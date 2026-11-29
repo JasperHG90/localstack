@@ -3,7 +3,7 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "no tracked file outside the allowlist (everything under .loop/, ADRs 0005, 0006, 0011, 0018, 0029, .okf/decisions/index.md, past lines in .okf/log.md, .okf/components/memex.md, the memex_oidc.tf example in .claude/rules/terraform-file-layout.md, the new decision record and its log line) mentions memex, case-insensitively, and the scan really reads the files it allows",
+      "behavior": "no tracked file outside the allowlist (everything under .loop/, ADRs 0005, 0006, 0011, 0018, 0029, .okf/decisions/index.md, past lines in .okf/log.md, .okf/components/memex.md and its generated entry in .okf/components/index.md, the memex_oidc.tf example in .claude/rules/terraform-file-layout.md, the new decision record and its log line) mentions memex, case-insensitively, and the scan really reads the files it allows",
       "fails_when": "any tracked file outside the allowlist contains 'memex' in any case, or the test never opens an allowlisted file, or deployments/applications/services/memex.hcl or the services/memex/ folder still exists",
       "command": "uv run --directory cli pytest tests/test_no_memex.py -q"
     },
