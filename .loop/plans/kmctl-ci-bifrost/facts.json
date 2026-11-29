@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "slug": "kmctl-ci-bifrost",
+  "plan_hash": "4a137d5b29eb367a52afd2ef8a958e1b70c833c2f0bcc3f4a17fc8136560fbd9",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Bifrost has no virtual key for kmctl's CI limited to the three Ollama models"
+    },
+    {
+      "id": "P2",
+      "text": "a workflow can join the tailnet only through a Vault login bound to one exact branch, so kmctl's audit on a pull request branch cannot reach Bifrost"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "kmctl's CI calls its models through the lab's Bifrost gateway instead of Ollama Cloud directly"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "a Bifrost virtual key kmctl-ci allows only deepseek-v4.1-flash, inkling-2-small and gemma4:31b on ollama",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        ".okf/components/bifrost.md",
+        "new:cli/tests/test_bifrost_virtual_keys.py"
+      ],
+      "checked_by": "a test parsing `deployments/applications/services.tf` that asserts the key's provider configs; after apply, chat calls through Bifrost with the key",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "lab-auth with an empty vault-role joins the tailnet and skips the Vault login",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        ".github/actions/lab-auth/action.yml",
+        ".github/actions/lab-auth/README.md",
+        "docs/reference/github-actions.md",
+        "cli/tests/test_lab_auth_action.py"
+      ],
+      "checked_by": "`cli/tests/test_lab_auth_action.py` asserts `vault-role` is optional with an empty default and the login step runs only when it is set",
+      "seen_by": "calling code"
+    }
+  ]
+}
