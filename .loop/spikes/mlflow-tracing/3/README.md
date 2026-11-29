@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-29T19:54:16+00:00'
+  at: '2026-11-29T19:54:35+00:00'
 slug: mlflow-tracing
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mlflow-tracing/3
@@ -24,7 +24,10 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note mlflow-tracing 3`.
+On MLflow 3.18.0 with mlflow-oidc-auth 11.5.0 (`--app-name oidc-auth`, stub discovery doc on localhost, no real IdP), unauthenticated POST /v1/traces got 401 `{"detail":"Authentication required"}`; a wrong basic-auth password and a non-JWT bearer token got 401 too.
+GET /, GET /version and the experiments API got 401; /health got 200; /metrics got 404.
+Source agrees: the plugin mounts MLflow's FastAPI `otel_router` behind its ASGI AuthMiddleware, and its open list (`UNPROTECTED_PREFIXES` in middleware/route_path.py: /health, /login, /callback, /metrics, /docs, /static-files and similar) does not include /v1/traces.
+This settles R2 for the plugin: ingest is not open. Limit: no valid Vault token was tried, so the authenticated path through the plugin is untested here (that is R1's question).
 
 ## Files
 
