@@ -27,3 +27,4 @@
 {"at": "2026-11-30T12:58:37+00:00", "binds": "7bdfadc299296288b957a3c014f3f265bec814d892a2ec544aaeb492e7e198be", "kind": "round-start", "n": 3, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "de37d41491e171b418d791f49d4e470dbfd7b12f"}
 {"at": "2026-11-30T13:05:49+00:00", "dispatched_at": "2026-11-30T12:58:37+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-30T13:05:20+00:00"}}
 {"at": "2026-11-30T13:06:40+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "6e04c191bce92fb2231ce5af59fa3b540defbaf1"}
+{"at": "2026-11-30T13:09:32+00:00", "branch": "loop/mlflow-bifrost", "kind": "land", "schema_version": "1.0", "sha": "954193c92647f3866d728ccc42de61a014963c76"}
