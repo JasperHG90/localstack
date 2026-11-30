@@ -1,0 +1,1 @@
+{"ask":"tf_block_diff.py footer counts a changed block twice (old and new body); report one per block header"}
