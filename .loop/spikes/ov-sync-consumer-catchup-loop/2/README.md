@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-30T20:59:51+00:00'
+  at: '2026-11-30T21:00:12+00:00'
 slug: ov-sync-consumer-catchup-loop
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike ov-sync-consumer-catchup-loop/2
@@ -24,7 +24,8 @@ The command exited 1:
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note ov-sync-consumer-catchup-loop 2`.
+Exit 1, kept as a superseded run. P1, P2, P3 and P5 held (spike 3 repeats them). P4 failed only because this run judged a ghost by `ls D/name` being empty. After a recursive DELETE (200, estimated_deleted_count 9), `D/big.png` still lists an empty-looking `tiles/` dir, so a ghost from a tiled image is not ls-empty. doc.pdf and small.png left ls-empty ghosts, which is what ADR 0030 describes.
+Spike 3 reruns this with P4 checking for files at any depth.
 
 ## Files
 
