@@ -1,1 +1,2 @@
 {"at": "2026-11-30T11:32:15+00:00", "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-ov1/ov_semantic_loop.sh", "exit": 1, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-11-30T11:43:05+00:00", "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-ov2/apply_patch_spike.sh", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}

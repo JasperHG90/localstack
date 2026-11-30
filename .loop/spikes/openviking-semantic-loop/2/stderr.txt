@@ -1,0 +1,36 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 451B done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for ghcr.io/jasperhg90/openviking:v0.5.6-1
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/3] FROM ghcr.io/jasperhg90/openviking:v0.5.6-1@sha256:59019c93ed46534baaf2c318012974077bed10ce8c3fd0487b9eb65f92603f87
+#4 resolve ghcr.io/jasperhg90/openviking:v0.5.6-1@sha256:59019c93ed46534baaf2c318012974077bed10ce8c3fd0487b9eb65f92603f87 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 3.51kB done
+#5 DONE 0.0s
+
+#6 [2/3] COPY keep-paid-results.patch check_patch.py /tmp/
+#6 CACHED
+
+#7 [3/3] RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends patch >/dev/null  && cd /app/.venv/lib/python3.13/site-packages  && patch -p1 --dry-run < /tmp/keep-paid-results.patch  && patch -p1 < /tmp/keep-paid-results.patch  && apt-get purge -y -qq patch >/dev/null && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:8ebbde2cff8cf9070bc3c79a8659606d87650f5b0a364bae5f4dd49da74c7921 done
+#8 exporting config sha256:2dad59b75bb21eadd3589c32052c7e396739945194baef433e8163eeedb9c7fb done
+#8 exporting attestation manifest sha256:8627b4143439f1156629fd12e18f74c9a97c3a908e215e49a44f0558a80d10c3 0.0s done
+#8 exporting manifest list sha256:0937fd0709824f188ea8dada6fa103a452fd768c7ecd4db9cc4721eae143b7de 0.0s done
+#8 naming to docker.io/library/ov-keep-paid-spike:local done
+#8 unpacking to docker.io/library/ov-keep-paid-spike:local 0.0s done
+#8 DONE 0.1s
