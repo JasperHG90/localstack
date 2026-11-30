@@ -6,3 +6,4 @@
 {"at": "2026-11-30T12:14:10+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-11-30T12:14:42+00:00", "grant": "g12", "hash": "721109cbc4f6ac1de71daba0cf30bb9b7996bf381e070adeaa19bb20d7921323", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
 {"at": "2026-11-30T12:14:46+00:00", "binds": "20c8e066e9f1d40f66b4b8946267ca5280156b99a1eda2e9d8d78773897cbe06", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-11-30T12:18:41+00:00", "dispatched_at": "2026-11-30T12:14:46+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-11-30T12:17:33+00:00"}}
