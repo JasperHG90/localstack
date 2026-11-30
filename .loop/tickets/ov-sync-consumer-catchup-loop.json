@@ -3,7 +3,7 @@
   "slug": "ov-sync-consumer-catchup-loop",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -75,8 +75,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "2058b6d1abd674c4e21fe842352d047ca00f812b6388048ced50d476f58c7cf1",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "0c630661c301cd006b0e2a1100f500d713228dd81e2e71c72fbd02c37f33ee89",
+    "started_at": "2026-11-30T21:02:38+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "0c630661c301cd006b0e2a1100f500d713228dd81e2e71c72fbd02c37f33ee89",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -91,5 +110,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T21:02:36+00:00"
+  "at": "2026-11-30T21:02:38+00:00"
 }
