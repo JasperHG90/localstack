@@ -13,7 +13,7 @@ tags: [summary]
 ## The project
 
 This repository builds and runs one personal homelab: five small computers
-running Consul, Vault and Nomad, with Podman. The
+running Consul, Vault, Nomad and Podman. The
 operator runs it for the household and their own work, and a few people with
 Vault accounts reach its web apps through Vault's single sign-on.
 [firebat](/nodes/firebat.md) carries every control-plane service, and four
@@ -85,11 +85,13 @@ invariants have a passing test. Open gaps:
 - kmctl's CI calls Bifrost through a tailnet-only lab-auth join
   ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
 - [MLflow](/components/mlflow.md) keeps LLM traces behind Vault
-  ([ADR 0037](/decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth.md)).
-- Postgres still uses static passwords. [Dynamic
-  credentials](/proposals/postgres-dynamic-credentials.md) were proven but
-  never rolled out.
+  ([ADR 0037](/decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth.md))
+  and judges them on Bifrost
+  ([ADR 0038](/decisions/0038-mlflow-jobs-reach-the-gateway-through-a-plugin-patch.md)).
+- Postgres uses static passwords. [Dynamic
+  credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
+  rolled out.
 - The manifesto's values await the operator.
 
 The bundle says little about Grafana
-dashboards or alerts, and records no restore of the Postgres dump.
+dashboards or alerts, and records no Postgres restore.

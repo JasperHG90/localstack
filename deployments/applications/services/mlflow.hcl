@@ -28,6 +28,13 @@ job "mlflow" {
     task "mlflow" {
       driver = "podman"
 
+      ### A new KEK passphrase changes this, so Terraform waits for the
+      ### allocation that has it before rewriting the gateway secret
+      ### (services.tf).
+      meta {
+        kek_sha256 = "${kek_sha256}"
+      }
+
       vault {}
 
       service {
@@ -59,7 +66,9 @@ job "mlflow" {
       ###
       ### --allowed-hosts and --cors-allowed-origins name the edge hostname.
       ### MLflow's defaults admit only localhost and private addresses, so
-      ### without them it refuses every request HAProxy forwards.
+      ### without them it refuses every request HAProxy forwards. The
+      ### allowed hosts also name 127.0.0.1:5050, where MLflow's own jobs call
+      ### the gateway (MLFLOW_GATEWAY_URI below).
       config {
         image   = "${mlflow_image}"
         command = "mlflow"
@@ -67,7 +76,7 @@ job "mlflow" {
           "server", "--app-name", "oidc-auth",
           "--host", "0.0.0.0", "--port", "5050", "--workers", "1",
           "--artifacts-destination", "s3://mlflow/", "--serve-artifacts",
-          "--allowed-hosts", "${public_host}",
+          "--allowed-hosts", "${public_host},127.0.0.1:5050",
           "--cors-allowed-origins", "https://${public_host}",
         ]
         network_mode = "host"
@@ -94,12 +103,24 @@ job "mlflow" {
 
         MLFLOW_S3_ENDPOINT_URL = "http://${seaweedfs_host}:8333"
 
-        ### Judges and Detect Issues call their model from the server through
-        ### Bifrost on the `mlflow` key (Ollama only). The Detect Issues dialog
-        ### offers only OpenAI catalog names, so Bifrost routes this key's
-        ### gpt-5-mini to deepseek-v4.1-flash (services/bifrost.hcl).
+        ### A judge given `openai:/ollama/<model>` calls Bifrost directly, on
+        ### the `mlflow` key (Ollama only).
         OPENAI_BASE_URL    = "http://192.168.2.50:8080/v1"
         AWS_DEFAULT_REGION = "us-east-1"
+
+        ### Judges and Detect Issues on the `bifrost` gateway endpoint run as
+        ### jobs that call this server's /gateway/ as MLFLOW_TRACKING_USERNAME,
+        ### with the internal token from secrets/mlflow.env as the password.
+        ### That user is the one the infrastructure root's `mlflow-terraform`
+        ### identity-token role provisions, and it owns the endpoint
+        ### (spike:mlflow-gateway-endpoint/2). Jobs otherwise call
+        ### 0.0.0.0:5050, which --allowed-hosts refuses. The endpoint reaches
+        ### Bifrost over plain http on a private address, which MLflow refuses
+        ### unless the two API_BASE variables allow it.
+        MLFLOW_TRACKING_USERNAME                  = "terraform@mlflow.lab"
+        MLFLOW_GATEWAY_URI                        = "http://127.0.0.1:5050"
+        MLFLOW_GATEWAY_API_BASE_ALLOWED_SCHEMES   = "http,https"
+        MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS = "true"
       }
 
       template {
@@ -110,6 +131,9 @@ job "mlflow" {
         {{- end }}
         {{- with secret "${mlflow_config_secret}" }}
         SECRET_KEY={{ .Data.data.secret_key }}
+        _MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN={{ .Data.data.internal_gateway_token }}
+        MLFLOW_TRACKING_PASSWORD={{ .Data.data.internal_gateway_token }}
+        MLFLOW_CRYPTO_KEK_PASSPHRASE={{ .Data.data.kek_passphrase }}
         {{- end }}
         {{- with secret "${mlflow_s3_secret}" }}
         AWS_ACCESS_KEY_ID={{ .Data.data.access_key }}
@@ -147,11 +171,11 @@ job "mlflow" {
       ### The plugin picks a provider by the token's exact `iss`, so each
       ### issuer must match Vault's byte for byte. `vault` is browser sign-in
       ### through the lab provider, and its callback is /callback/vault.
-      ### `vault-workload` takes identity tokens minted for audience `mlflow`.
-      ### No identity-token role mints that audience yet; the first workload
-      ### that needs one adds it. Until then the plugin logs at start that it
-      ### could not register a client for `vault-workload`. That is expected:
-      ### it is not interactive, so it has no client to register.
+      ### `vault-workload` takes identity tokens minted for audience `mlflow`,
+      ### such as the infrastructure root's `mlflow-terraform` role. The
+      ### plugin logs at start that it could not register a client for
+      ### `vault-workload`. That is expected: it is not interactive, so it has
+      ### no client to register.
       template {
         data        = <<-EOF
         {{- with secret "${mlflow_oidc_client}" }}

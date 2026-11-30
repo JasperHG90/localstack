@@ -394,11 +394,30 @@ resource "vault_kv_secret_v2" "mlflow_bifrost" {
   depends_on = [bifrost_virtual_key.mlflow]
 }
 
+### The password MLflow's own judge and Detect Issues jobs send, as Basic
+### auth, when they call the server's AI Gateway. The patched plugin accepts it
+### on /gateway/ only (services/mlflow/oidc-internal-gateway-token.patch).
+resource "random_password" "mlflow_internal_gateway_token" {
+  length  = 48
+  special = false
+}
+
+### MLflow encrypts gateway secrets, among them the Bifrost key, under a key
+### derived from this. Unset, it uses a default published in MLflow's source.
+### A new value makes stored secrets unreadable, so terraform_data
+### .mlflow_gateway_endpoint (services.tf) writes the Bifrost key again.
+resource "random_password" "mlflow_kek_passphrase" {
+  length  = 48
+  special = false
+}
+
 resource "vault_kv_secret_v2" "mlflow_config" {
   mount = var.secret_mount
   name  = "default/mlflow/config"
   data_json = jsonencode({
-    secret_key = random_password.mlflow_secret_key.result
+    secret_key             = random_password.mlflow_secret_key.result
+    internal_gateway_token = random_password.mlflow_internal_gateway_token.result
+    kek_passphrase         = random_password.mlflow_kek_passphrase.result
   })
 }
 

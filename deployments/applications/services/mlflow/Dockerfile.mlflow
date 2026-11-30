@@ -8,10 +8,24 @@
 #
 # BASE_IMAGE comes from the `mlflow_base_image` line in services.tf, so what
 # Terraform deploys and what this builds cannot drift.
+#
+# oidc-internal-gateway-token.patch lets MLflow's own judge and Detect Issues
+# jobs through the plugin on /gateway/ (spike:mlflow-gateway-endpoint/1). The
+# dry run fails the build when a plugin bump moves the code the patch edits,
+# instead of shipping a half-applied file. The base image has no `patch`, so
+# the same RUN installs and purges it.
 
 ARG BASE_IMAGE=ghcr.io/mlflow/mlflow:v3.18.0
 FROM ${BASE_IMAGE}
 
 COPY requirements.txt /tmp/requirements.txt
+COPY oidc-internal-gateway-token.patch /tmp/oidc-internal-gateway-token.patch
 RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
-    && rm /tmp/requirements.txt
+    && apt-get update \
+    && apt-get install -y --no-install-recommends patch \
+    && cd /usr/local/lib/python3.11/site-packages \
+    && patch -p1 --dry-run < /tmp/oidc-internal-gateway-token.patch \
+    && patch -p1 --no-backup-if-mismatch < /tmp/oidc-internal-gateway-token.patch \
+    && apt-get purge -y patch \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/* /tmp/requirements.txt /tmp/oidc-internal-gateway-token.patch

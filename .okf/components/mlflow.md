@@ -30,6 +30,12 @@ sources:
     resource: cli/tests/test_mlflow_tracing.py
   - id: image
     resource: deployments/applications/services/mlflow/Dockerfile.mlflow
+  - id: plugin-patch
+    resource: deployments/applications/services/mlflow/oidc-internal-gateway-token.patch
+  - id: gateway-script
+    resource: scripts/mlflow_gateway_endpoint.sh
+  - id: infra-identity
+    resource: deployments/infrastructure/identity.tf
 ---
 
 # MLflow, the LLM trace store
@@ -41,8 +47,9 @@ with the MLflow SDK, and the operator reads them in its UI. It runs MLflow
 ([ADR 0037](/decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth.md)).
 The stock image has neither the plugin nor a Postgres driver, so the job
 runs our own image, which adds `mlflow-oidc-auth`, `psycopg2-binary` and
-`boto3` from a hash-locked set. No AI gateway runs here: Bifrost does that, and it sends no
-traces to MLflow.
+`boto3` from a hash-locked set, and patches the plugin so MLflow's own jobs
+can call its AI Gateway. That gateway holds one endpoint, `bifrost`, which
+forwards to Bifrost. Bifrost sends no traces to MLflow.
 
 An earlier MLflow job ran on radxa with no auth until `fab7e538` removed it.
 ROADMAP N4 lists that as a bypass, and this job exists in its place.
@@ -59,7 +66,8 @@ which MLflow does not serve here:
 |---|---|---|
 | Browser session | A person who signed in through Vault's `lab` provider | The plugin's `vault` provider. The session row is in `mlflow_auth`. |
 | Plugin access token, sent as basic auth | SDK clients. The username is the person's email | The plugin's own token store in `mlflow_auth` |
-| Vault identity token as a bearer | A workload, audience `mlflow` | The `vault-workload` provider. No role mints this audience yet |
+| Vault identity token as a bearer | A workload, audience `mlflow`. The one role that mints it is `mlflow-terraform`, for Terraform's gateway set-up | The `vault-workload` provider |
+| Basic auth with the internal gateway token, on `/gateway/` only | MLflow's own judge and Detect Issues jobs, as `terraform@mlflow.lab` | The plugin patch |
 
 Sign-in admits the `operators` assignment (`developer` and `admin`) at
 Vault, and the plugin's `OIDC_GROUP_NAME` names the same two groups. Both
@@ -79,11 +87,14 @@ nothing.
 | Plugin users, permissions, access tokens, sessions | Postgres database `mlflow_auth`, same role | `backup-postgres` |
 | Artifacts | SeaweedFS bucket `mlflow`, writer `mlflow` | `backup-s3`, one of the six durable buckets |
 | Session signing key | Vault KV `default/mlflow/config`, a `random_password` | No: rotating it signs everyone out once |
+| Internal gateway token and KEK passphrase | Vault KV `default/mlflow/config`, two `random_password`s | No: a new passphrase makes Terraform write the gateway secret again |
+| Gateway secret, model definition and endpoint `bifrost` | Postgres database `mlflow`, the secret encrypted under the KEK | `backup-postgres` |
+| Bifrost key | Vault KV `default/mlflow/bifrost` | Rebuilt by Terraform |
 | Database credential | Vault KV `default/mlflow/db` | Rebuilt by Terraform |
 | S3 key | Vault KV `default/mlflow/seaweedfs` | Rebuilt by Terraform |
 | OIDC client id and secret | Vault KV `default/mlflow/oidc`, written by the infrastructure root | Rebuilt by Terraform |
 
-All four KV paths are under `default/mlflow/`, the prefix the
+All five KV paths are under `default/mlflow/`, the prefix the
 `nomad-workloads` role grants job `mlflow`.
 
 ## Resources in each root
@@ -91,15 +102,19 @@ All four KV paths are under `default/mlflow/`, the prefix the
 Applications root: `mlflow` in `local.roles` and the `mlflow` and
 `mlflow_auth` entries in `local.databases` (`database.tf`), the `mlflow`
 bucket in `local.buckets` and in `seaweedfs_durable_buckets` (`storage.tf`),
-`vault_kv_secret_v2.mlflow_db_credentials`, `.mlflow_config`,
-`random_password.mlflow_secret_key` and the `mlflow` entry of
-`seaweedfs_credentials` (`secrets.tf`), and `nomad_job.mlflow` with its
-`mlflow` firewall entry, port 5050 from HAProxy (192.168.2.30) only
-(`services.tf`).
+`vault_kv_secret_v2.mlflow_db_credentials`, `.mlflow_config`, `.mlflow_bifrost`,
+`random_password.mlflow_secret_key`, `.mlflow_internal_gateway_token`,
+`.mlflow_kek_passphrase` and the `mlflow` entry of `seaweedfs_credentials`
+(`secrets.tf`), and `nomad_job.mlflow` with its `mlflow` firewall entry, port
+5050 from HAProxy (192.168.2.30) only, `bifrost_virtual_key.mlflow` and
+`terraform_data.mlflow_gateway_endpoint` (`services.tf`).
 
 Infrastructure root: `vault_identity_oidc_client.mlflow` and its
 `vault_identity_oidc_key_allowed_client_id`, appended to
 `local.oidc_provider_client_ids` (`oidc.tf`),
+`vault_identity_oidc_role.mlflow_terraform`, with `mlflow` in the
+`identity_tokens` key's allowed client ids (`oidc.tf`), its read policy and
+group of one, the operator (`identity.tf`),
 `vault_kv_secret_v2.mlflow_oidc_client` (`secrets.tf`), the `mlflow` host
 rule and backend in `services/haproxy.hcl`, and the `mlflow` lines in
 `services/backup-s3.hcl` and `services/restore-s3.hcl`.
@@ -110,15 +125,32 @@ never starts.
 
 ## Model calls go through Bifrost
 
-Judges and Detect Issues run on the server and call their model through
-Bifrost: `OPENAI_BASE_URL` is Bifrost's `/v1`, and `OPENAI_API_KEY` is the
-Ollama-only `mlflow` virtual key from `default/mlflow/bifrost`
-(spike:mlflow-bifrost/1). A judge takes `openai:/ollama/<model>` as its
-model. The Detect Issues dialog lists only OpenAI catalog names, so pick
-`gpt-5-mini` there: Bifrost routes it to `ollama/deepseek-v4.1-flash`
-([Bifrost](/components/bifrost.md)). There is no AI Gateway endpoint. One
-behind mlflow-oidc-auth fails, because the Detect Issues job calls the gateway
-with no credential and gets 401 (spike:mlflow-bifrost/3).
+Judges and Detect Issues started from the UI pick the AI Gateway endpoint
+`bifrost`. Its model definition is `ollama/deepseek-v4.1-flash` on the OpenAI
+provider, its base URL is Bifrost's `/v1`, and its secret holds the
+Ollama-only `mlflow` virtual key. `terraform_data.mlflow_gateway_endpoint`
+makes all three with `scripts/mlflow_gateway_endpoint.sh`, as the user
+`terraform@mlflow.lab`: the script mints a bearer from the `mlflow-terraform`
+role with `vault read`, so it never lands in state, and that first call
+provisions the user, non-admin, with MANAGE on what it creates
+(spike:mlflow-bifrost/3). Any change to the endpoint's settings, the key or the
+KEK passphrase deletes the three objects and makes them again.
+
+The judge and Detect Issues jobs call this server's `/gateway/` with no
+credential of their own, and stock mlflow-oidc-auth answers 401. The image's
+`oidc-internal-gateway-token.patch` accepts Basic
+`user:$_MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN` on `/gateway/` only, compared in
+constant time, which is the check MLflow's own basic-auth app makes
+(spike:mlflow-gateway-endpoint/1). The jobs send `MLFLOW_TRACKING_USERNAME`,
+`terraform@mlflow.lab`, with that token as `MLFLOW_TRACKING_PASSWORD`. The
+plugin checks USE on the endpoint for that user like any other, so an
+endpoint made by hand in the UI fails for jobs until that user is granted
+it (spike:mlflow-gateway-endpoint/2). Until Terraform has provisioned the
+user, the jobs get 401 and nothing crashes.
+
+A judge can still name `openai:/ollama/<model>`: `OPENAI_BASE_URL` is
+Bifrost's `/v1` and `OPENAI_API_KEY` is the same `mlflow` key
+(spike:mlflow-bifrost/1).
 
 ## Traps
 
@@ -142,11 +174,21 @@ with no credential and gets 401 (spike:mlflow-bifrost/3).
 - **Name the Postgres driver.** SQLAlchemy 2.1 maps a bare `postgresql://`
   to psycopg 3, which the image does not ship, so MLflow dies at start with
   `No module named 'psycopg'`. Both URIs say `postgresql+psycopg2://`.
+- **Jobs call the gateway on loopback.** They default to `0.0.0.0:5050`,
+  which `--allowed-hosts` refuses, so `MLFLOW_GATEWAY_URI` is
+  `http://127.0.0.1:5050` and `--allowed-hosts` names that too. MLflow also
+  refuses an http or private-address `api_base` unless
+  `MLFLOW_GATEWAY_API_BASE_ALLOWED_SCHEMES` and
+  `MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS` allow it.
+- **A gateway get by a missing name answers 403**, not 404, so the script
+  finds objects by listing them.
 - **The image is ours.** `deployments/applications/services/mlflow/`
   builds it from a hash-locked `requirements.txt`. The justfile pushes the
   tag `services.tf` names, so a bump goes in this order: change
   `mlflow_base_image` and `requirements.in`, set a new `mlflow_image` tag,
-  then `just lock` and `just release`, then apply.
+  then `just lock` and `just release`, then apply. The plugin patch is
+  applied after a dry run, so a plugin bump that moves its code fails the
+  build.
 
 How to send traces: `docs/how-to/send-traces-to-mlflow.md`. Node:
 [orangepi4a](/nodes/orangepi4a.md).
@@ -158,3 +200,7 @@ How to send traces: `docs/how-to/send-traces-to-mlflow.md`. Node:
 - `spike:mlflow-tracing/2` and `/3`: unauthenticated `/v1/traces` gets 401
   under basic-auth and under the plugin
 - `spike:mlflow-tracing/5`: orangepi4a had 2024 MB and 9128 MHz unreserved
+- loop ticket `mlflow-gateway-endpoint`: `spike:mlflow-gateway-endpoint/1`
+  (the patch lets the jobs through and keeps outside calls at 401) and `/2`
+  (the Terraform-provisioned user creates the endpoint and is the jobs'
+  identity); `spike:mlflow-bifrost/3` (the gateway REST API)

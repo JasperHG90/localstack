@@ -96,9 +96,10 @@ lab-auth join ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-
 so its value is not in Vault either; read it from the admin UI.
 
 `bifrost_virtual_key.mlflow` (`mlflow`) allows every model on `ollama` and
-nothing else. MLflow's server reads it from `default/mlflow/bifrost` as
-`OPENAI_API_KEY` for its judges and Detect Issues
-([MLflow](/components/mlflow.md)).
+nothing else. MLflow holds it in the secret behind its `bifrost` gateway
+endpoint, which its judges and Detect Issues use, and reads it from
+`default/mlflow/bifrost` as `OPENAI_API_KEY` for a judge that names
+`openai:/ollama/<model>` ([MLflow](/components/mlflow.md)).
 
 Two more live keys, `Leo` and `jasper-laptop-cc`, were made by hand and are not
 Terraform resources. Nothing would recreate them, and `terraform plan` cannot
@@ -152,11 +153,13 @@ SIMPLE, MEDIUM and COMPLEX to `gpt-oss:120b`, `deepseek-v4.1-flash` and
 `mistral-large-4`. Only the `router` key is rerouted: a passthrough rule at
 priority 10 lets every other key through before any rule names
 `complexity_tier`, so they make no classifier call. The tier rules sit at 11
-to 13. One rule sits below the passthrough, at 9: `mlflow-detect-issues`
-sends the `mlflow` key's `gpt-5-mini` to `ollama/deepseek-v4.1-flash`,
-because MLflow's Detect Issues dialog offers only OpenAI catalog names
-(spike:mlflow-bifrost/5). It runs before governance, so the Ollama-only key
-lets it through. The store also holds four global rules made by hand in the admin UI at
+to 13. MLflow's judges and Detect Issues send real `ollama/<model>` names on
+the `mlflow` key, through MLflow's `bifrost` gateway endpoint
+([MLflow](/components/mlflow.md)), so no rule renames their model. Removing
+the old `mlflow-detect-issues` rule from config.json may leave it in the
+Postgres store, where it is inert: nothing on that key asks for
+`gpt-5-mini` any more. The store also holds four global rules made by hand
+in the admin UI at
 priorities 0 to 3, which send Claude Code's `haiku-model`, `sonnet-model`,
 `opus-model` and `fable-model` to Ollama models. They run first, they are not
 in config.json or Terraform, and a config.json rule that reuses one of their

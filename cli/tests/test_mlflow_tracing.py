@@ -39,6 +39,9 @@ CREDENTIAL_VARS = [
     "OIDC_CLIENT_SECRET_VAULT",
     "AWS_ACCESS_KEY_ID",
     "AWS_SECRET_ACCESS_KEY",
+    "_MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN",
+    "MLFLOW_TRACKING_PASSWORD",
+    "MLFLOW_CRYPTO_KEK_PASSPHRASE",
 ]
 GO_TEMPLATE = re.compile(r"^\{\{[^}]*\}\}$")
 
@@ -101,7 +104,7 @@ def _assignments(jobspec: str) -> dict[str, list[str]]:
     """Every `NAME=value` line in a template, with the destination it renders to."""
     found: dict[str, list[str]] = {}
     for destination, data in _templates(jobspec).items():
-        for name, value in re.findall(r"^\s*([A-Z][A-Z0-9_]*)=(.*)$", data, re.M):
+        for name, value in re.findall(r"^\s*([A-Z_][A-Z0-9_]*)=(.*)$", data, re.M):
             found.setdefault(name, []).append(value.strip())
             found.setdefault(f"{name}@", []).append(destination)
     return found
@@ -328,19 +331,157 @@ def test_mlflow_calls_bifrost_with_its_key_from_vault(jobspec: str) -> None:
     assert _env_block(jobspec).get("OPENAI_BASE_URL") == "http://192.168.2.50:8080/v1"
 
 
-def test_bifrost_routes_mlflow_gpt_5_mini_to_deepseek() -> None:
-    rules = [
-        r
-        for r in re.findall(
-            r"\{\s*\"id\":.*?\"targets\":\s*\[.*?\]\s*\}", BIFROST_JOBSPEC.read_text(), re.S
+def test_bifrost_no_longer_aliases_gpt_5_mini_for_mlflow() -> None:
+    # The `bifrost` gateway endpoint replaced the alias the Detect Issues
+    # dialog needed (loop ticket mlflow-gateway-endpoint).
+    bifrost = BIFROST_JOBSPEC.read_text()
+    assert "mlflow-detect-issues" not in bifrost
+    assert "gpt-5-mini" not in bifrost
+
+
+# Loop ticket `mlflow-gateway-endpoint`, eval row r1: MLflow's own judge and
+# Detect Issues jobs reach the `bifrost` gateway endpoint that Terraform makes.
+
+PATCH = IMAGE_DIR / "oidc-internal-gateway-token.patch"
+INFRA_OIDC = INFRA / "oidc.tf"
+INFRA_IDENTITY = INFRA / "identity.tf"
+GATEWAY_SECRETS = [
+    "_MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN",
+    "MLFLOW_TRACKING_PASSWORD",
+    "MLFLOW_CRYPTO_KEK_PASSPHRASE",
+]
+
+
+def _dockerfile_runs() -> list[str]:
+    """Each RUN instruction in Dockerfile.mlflow, continuation lines joined."""
+    text = (IMAGE_DIR / "Dockerfile.mlflow").read_text().replace("\\\n", " ")
+    return [line for line in text.splitlines() if line.startswith("RUN ")]
+
+
+def test_image_applies_the_gateway_token_patch_after_a_dry_run() -> None:
+    patch = PATCH.read_text()
+    assert "+++ b/mlflow_oidc_auth/middleware/auth_middleware.py" in patch
+    assert "hmac.compare_digest" in patch and '"/gateway/"' in patch
+    assert re.search(
+        r"^COPY oidc-internal-gateway-token\.patch ",
+        (IMAGE_DIR / "Dockerfile.mlflow").read_text(),
+        re.M,
+    ), "Dockerfile.mlflow does not copy the patch in"
+    runs = [r for r in _dockerfile_runs() if "patch -p1" in r]
+    assert len(runs) == 1, "the patch is not applied in exactly one RUN"
+    steps = [step.strip() for step in runs[0].removeprefix("RUN ").split("&&")]
+    assert not any(";" in step or "||" in step for step in steps), (
+        "a step is joined by something other than &&, so its failure does not stop the build"
+    )
+    dry = [i for i, step in enumerate(steps) if step.startswith("patch -p1 --dry-run")]
+    real = [i for i, step in enumerate(steps) if re.match(r"patch -p1 (?!--dry-run)", step)]
+    install = [i for i, step in enumerate(steps) if re.search(r"apt-get install .*\bpatch$", step)]
+    assert install and dry and real and install[0] < dry[0] < real[0], steps
+    assert "cd /usr/local/lib/python3.11/site-packages" in steps[: dry[0]]
+
+
+def test_image_tag_carries_the_patch() -> None:
+    assert re.search(
+        r'^\s*mlflow_image\s*=\s*"ghcr\.io/jasperhg90/mlflow:v3\.18\.0-2"',
+        APP_SERVICES.read_text(),
+        re.M,
+    ), "the patched image is not tagged v3.18.0-2"
+    verify = (IMAGE_DIR / "justfile").read_text()
+    assert "_internal_gateway_user" in verify, "`just verify` does not check the patch is in"
+
+
+def test_gateway_password_is_the_internal_token(jobspec: str) -> None:
+    found = _assignments(jobspec)
+    token = found["_MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN"]
+    assert found["MLFLOW_TRACKING_PASSWORD"] == token, (
+        "the jobs send a password the patched plugin does not accept"
+    )
+    assert found["MLFLOW_CRYPTO_KEK_PASSPHRASE"] != token
+    config = _block(APP_SECRETS.read_text(), r'^resource "vault_kv_secret_v2" "mlflow_config"')
+    for key, resource in (
+        ("internal_gateway_token", "mlflow_internal_gateway_token"),
+        ("kek_passphrase", "mlflow_kek_passphrase"),
+    ):
+        assert re.search(rf"{key}\s*=\s*random_password\.{resource}\.result", config), (
+            f"default/mlflow/config has no {key} from random_password.{resource}"
         )
-        if '"mlflow-detect-issues"' in r
-    ]
-    assert len(rules) == 1, "bifrost.hcl has no mlflow-detect-issues routing rule"
-    rule = json.loads(rules[0])
-    assert rule["cel_expression"] == 'virtual_key_name == "mlflow" && model == "gpt-5-mini"'
-    assert rule["targets"] == [{"provider": "ollama", "model": "deepseek-v4.1-flash", "weight": 1}]
-    # Hand-made rules in Bifrost's live store hold priorities 0-3, and a config
-    # rule reusing one stops Bifrost at boot; the passthrough at 10 would catch
-    # the mlflow key first.
-    assert 4 <= rule["priority"] <= 9
+    for name in GATEWAY_SECRETS:
+        assert name not in _env_block(jobspec), f"{name} is in the env block Nomad prints"
+
+
+def test_jobs_call_the_gateway_on_loopback(jobspec: str) -> None:
+    env = _env_block(jobspec)
+    assert env.get("MLFLOW_GATEWAY_URI") == "http://127.0.0.1:5050"
+    assert env.get("MLFLOW_GATEWAY_API_BASE_ALLOWED_SCHEMES") == "http,https"
+    assert env.get("MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS") == "true"
+    hosts = re.search(r"--allowed-hosts (\S+)", _command(jobspec))
+    assert hosts and "127.0.0.1:5050" in hosts.group(1).split(","), (
+        "--allowed-hosts refuses the jobs' gateway calls"
+    )
+    assert EDGE_HOST in hosts.group(1).split(",")
+
+
+def _role_template() -> dict[str, Any]:
+    role = _block(
+        INFRA_OIDC.read_text(), r'^resource "vault_identity_oidc_role" "mlflow_terraform"'
+    )
+    name = re.search(r'^\s*name\s*=\s*"([^"]+)"', role, re.M)
+    template = re.search(r"template\s*=\s*jsonencode\((\{.*\})\)", role)
+    assert name and template, "the mlflow_terraform role has no name or literal template"
+    assert re.search(r"client_id\s*=\s*local\.mlflow_audience", role)
+    assert re.search(r"key\s*=\s*vault_identity_oidc_key\.identity_tokens\.name", role)
+    hcl = template.group(1)
+    claims = json.loads(re.sub(r"(\w+)\s*=", r'"\1":', hcl))
+    return {"name": name.group(1), **claims}
+
+
+def test_identity_role_mints_the_mlflow_audience_for_the_operator_only() -> None:
+    oidc = INFRA_OIDC.read_text()
+    assert re.search(r'^\s*mlflow_audience\s*=\s*"mlflow"', oidc, re.M)
+    key = _block(oidc, r'^resource "vault_identity_oidc_key" "identity_tokens"')
+    assert "local.mlflow_audience" in key, "the identity-token key refuses the mlflow client"
+    assert _role_template()["groups"] == ["developer"]
+    identity = INFRA_IDENTITY.read_text()
+    policy = _block(identity, r'^resource "vault_policy" "mlflow_terraform"')
+    assert "identity/oidc/token/${vault_identity_oidc_role.mlflow_terraform.name}" in policy
+    group = _block(identity, r'^resource "vault_identity_group" "mlflow_terraform"')
+    assert re.search(r"member_entity_ids\s*=\s*\[vault_identity_entity\.operator\.id\]", group)
+    assert "vault_policy.mlflow_terraform.name" in group
+
+
+def test_jobs_run_as_the_user_the_role_provisions(jobspec: str) -> None:
+    assert _env_block(jobspec).get("MLFLOW_TRACKING_USERNAME") == _role_template()["email"], (
+        "the jobs name a user that does not own the bifrost endpoint"
+    )
+
+
+def test_terraform_makes_the_endpoint_after_the_job_is_up() -> None:
+    services = APP_SERVICES.read_text()
+    job = _block(services, r'^resource "nomad_job" "mlflow"')
+    assert re.search(r"^\s*detach\s*=\s*false", job, re.M), (
+        "nomad_job.mlflow returns before the new allocation runs"
+    )
+    kek = re.search(r"kek_sha256\s*=\s*(.+)", job)
+    assert kek and "random_password.mlflow_kek_passphrase" in kek.group(1), (
+        "a new KEK passphrase does not redeploy MLflow before the endpoint is rewritten"
+    )
+    assert re.search(r'kek_sha256\s*=\s*"\$\{kek_sha256\}"', JOBSPEC.read_text())
+    data = _block(services, r'^resource "terraform_data" "mlflow_gateway_endpoint"')
+    assert re.search(r"depends_on\s*=\s*\[nomad_job\.mlflow\]", data)
+    assert re.search(
+        r'script\s*=\s*"\$\{path\.module\}/\.\./\.\./scripts/mlflow_gateway_endpoint\.sh"', data
+    )
+    role = re.search(r'token_role\s*=\s*"([^"]+)"', data)
+    assert role and role.group(1) == _role_template()["name"], (
+        "the script mints from a role the infrastructure root does not declare"
+    )
+    assert re.search(r'name\s*=\s*"bifrost"', data)
+    assert re.search(r"key_sha256\s*=.*bifrost_virtual_key\.mlflow\.value", data), (
+        "a new Bifrost key does not re-run the script"
+    )
+    commands = re.findall(r'command\s*=\s*"\$\{self\.triggers_replace\.script\} (\w+)"', data)
+    assert commands == ["create", "destroy"]
+    when = re.search(r"when\s*=\s*destroy", data)
+    assert when, "no destroy provisioner"
+    destroy = data[when.start() :]
+    assert "bifrost_virtual_key" not in destroy, "a destroy provisioner may reference only self"
