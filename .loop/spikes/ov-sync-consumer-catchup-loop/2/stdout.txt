@@ -1,0 +1,73 @@
+== ov up
+######## P1: add, then the exact `ls D` entry and the tree under D/name
+[doc.pdf] add HTTP 200 in 1.6s -> ok
+  ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/doc.pdf", "size": 0, "isDir": true, "modTime": "2026-11-30T20:58:56.000Z", "access": "manage", "abstract": "Summary of the content."}
+  D/doc.pdf holds: ['.abstract.md', '.overview.md', 'doc.md']
+[page.html] add HTTP 200 in 1.7s -> ok
+  ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/page.html", "size": 0, "isDir": true, "modTime": "2026-11-30T20:58:58.000Z", "access": "manage", "abstract": "Summary of the content."}
+  D/page.html holds: ['.abstract.md', '.overview.md', 'page.md']
+[data.csv] add HTTP 200 in 1.7s -> ok
+  ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/data.csv", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:00.000Z", "access": "manage", "abstract": "Summary of the content."}
+  D/data.csv holds: ['.abstract.md', '.overview.md', 'data.md']
+[flow.drawio] add HTTP 200 in 1.6s -> ok
+  ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/flow.drawio", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:01.000Z", "access": "manage", "abstract": "Summary of the content."}
+  D/flow.drawio holds: ['.abstract.md', '.overview.md', 'flow.drawio.md']
+[big.png] add HTTP 200 in 1.6s -> ok
+  ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/big.png", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:03.000Z", "access": "manage", "abstract": "Summary of the content."}
+  D/big.png holds: ['.abstract.md', '.overview.md', 'big_grid.jpg', 'big_preview.jpg', 'tiles/', 'tiles/.abstract.md', 'tiles/.overview.md', 'tiles/big_1_3_1_1.png', 'tiles/big_1_3_1_2.png', 'tiles/big_1_3_1_3.png']
+[small.png] add HTTP 200 in 0.8s -> ok
+  ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/small.png", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:04.000Z", "access": "manage", "abstract": "Summary of the content."}
+  D/small.png holds: ['.abstract.md', '.overview.md', 'small.png']
+
+######## P2: empty files
+[empty.png] add HTTP 400 {"status":"error","result":null,"error":{"code":"INVALID_ARGUMENT","message":"'empty.png' is empty or contains only whitespace, so there is nothing to extract or index. Add a resource with content, or
+  ls D entry: None; ls D/empty.png: HTTP 200 [] -> ok
+[empty.csv] add HTTP 400 {"status":"error","result":null,"error":{"code":"INVALID_ARGUMENT","message":"'empty.csv' is empty or contains only whitespace, so there is nothing to extract or index. Add a resource with content, or
+  ls D entry: None; ls D/empty.csv: HTTP 200 [] -> ok
+
+######## P3: second add of changed bytes to the same `to`
+[small.png] re-add HTTP 200 in 0.8s {"status":"ok","result":{"status":"success","errors":[],"source_path":"small.png","meta":{"content_type":"image","format":"png","is_large_image":false},"root_uri":"viking://user/jasper/resources/spike/catchup2/small.png","temp_uri":"viking://temp/jasper/11302059_5cfac8/small_png","queue_status":{"Se
+  before: ['.abstract.md', '.overview.md', 'small.png']
+  after:  ['.abstract.md', '.overview.md', 'small.png']
+  nested: []; D/small.png/small.png == v2 bytes -> ok
+[data.csv] re-add HTTP 200 in 1.6s {"status":"ok","result":{"status":"success","errors":[],"source_path":"data.csv","meta":{"converter":"firecrawl-anydoc","intermediate_markdown_length":103,"images_extracted":0,"assets_referenced":0},"root_uri":"viking://user/jasper/resources/spike/catchup2/data.csv","temp_uri":"viking://temp/jasper/
+  before: ['.abstract.md', '.overview.md', 'data.md']
+  after:  ['.abstract.md', '.overview.md', 'data.md']
+  nested: []; text has v2 marker=True, v1 text left=False -> ok
+[page.html] re-add HTTP 200 in 0.8s {"status":"ok","result":{"status":"success","errors":[],"source_path":"page.html","meta":{},"root_uri":"viking://user/jasper/resources/spike/catchup2/page.html","temp_uri":"viking://temp/jasper/11302059_b6a41a/page","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors"
+  before: ['.abstract.md', '.overview.md', 'page.md']
+  after:  ['.abstract.md', '.overview.md', 'page.md']
+  nested: []; text has v2 marker=True, v1 text left=False -> ok
+
+######## P4: recursive DELETE of D/name
+[doc.pdf] DELETE (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/catchup2/doc.pdf","estimated_deleted_count":3,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_uri":"vik')
+  +0s ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/doc.pdf", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:08.000Z", "access": "manage", "abstract": "# viking://user/jasper/resources/spike/catchup2/doc.pdf [Directory abstract is not ready]"}; ls D/doc.pdf: HTTP 200 []
+  +5s ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/doc.pdf", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:08.000Z", "access": "manage", "abstract": "# viking://user/jasper/resources/spike/catchup2/doc.pdf [Directory abstract is not ready]"}; ls D/doc.pdf: HTTP 200 []
+  -> ghost (empty dir)
+[big.png] DELETE (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/catchup2/big.png","estimated_deleted_count":9,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_uri":"vik')
+  +0s ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/big.png", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:13.000Z", "access": "manage", "abstract": "# viking://user/jasper/resources/spike/catchup2/big.png [Directory abstract is not ready]"}; ls D/big.png: HTTP 200 [{'uri': 'viking://user/jasper/resources/spike/catchup2/big.png/tiles', 'size': 0, 'isDir': True, 'modTime': '2026-11-30T20:59:13.000Z', 'access': 'manage', 'abstract': '# viking://user/jasper/resources/spike/catchup2/big.png/tiles [Directory abstract is not ready]'}]
+  +5s ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/big.png", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:13.000Z", "access": "manage", "abstract": "# viking://user/jasper/resources/spike/catchup2/big.png [Directory abstract is not ready]"}; ls D/big.png: HTTP 200 [{'uri': 'viking://user/jasper/resources/spike/catchup2/big.png/tiles', 'size': 0, 'isDir': True, 'modTime': '2026-11-30T20:59:13.000Z', 'access': 'manage', 'abstract': '# viking://user/jasper/resources/spike/catchup2/big.png/tiles [Directory abstract is not ready]'}]
+  -> STILL HOLDS CONTENT
+[small.png] DELETE (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/catchup2/small.png","estimated_deleted_count":3,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_uri":"v')
+  +0s ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/small.png", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:19.000Z", "access": "manage", "abstract": "# viking://user/jasper/resources/spike/catchup2/small.png [Directory abstract is not ready]"}; ls D/small.png: HTTP 200 []
+  +5s ls D entry: {"uri": "viking://user/jasper/resources/spike/catchup2/small.png", "size": 0, "isDir": true, "modTime": "2026-11-30T20:59:19.000Z", "access": "manage", "abstract": "# viking://user/jasper/resources/spike/catchup2/small.png [Directory abstract is not ready]"}; ls D/small.png: HTTP 200 []
+  -> ghost (empty dir)
+
+######## P5: client disconnects 1 s into the add (each model call slowed to 1 s)
+[reference full add, slowed] HTTP 200 in 7.6s holds ['.abstract.md', '.overview.md', 'big_grid.jpg', 'big_preview.jpg', 'tiles/', 'tiles/.abstract.md', 'tiles/.overview.md', 'tiles/big_1_3_1_1.png', 'tiles/big_1_3_1_2.png', 'tiles/big_1_3_1_3.png']
+[dropped add] client closed the connection at 1.0s
+  +1.0s D/big.png listed=True isDir=True holds=['big_grid.jpg', 'big_preview.jpg', 'tiles/', 'tiles/big_1_3_1_1.png', 'tiles/big_1_3_1_2.png', 'tiles/big_1_3_1_3.png']
+  +4.1s D/big.png listed=True isDir=True holds=['big_grid.jpg', 'big_preview.jpg', 'tiles/', 'tiles/.abstract.md', 'tiles/.overview.md', 'tiles/big_1_3_1_1.png', 'tiles/big_1_3_1_2.png', 'tiles/big_1_3_1_3.png']
+  +5.2s D/big.png listed=True isDir=True holds=['.abstract.md', '.overview.md', 'big_grid.jpg', 'big_preview.jpg', 'tiles/', 'tiles/.abstract.md', 'tiles/.overview.md', 'tiles/big_1_3_1_1.png', 'tiles/big_1_3_1_2.png', 'tiles/big_1_3_1_3.png']
+  final after 17.8s: finished (same tree as the full add): ['.abstract.md', '.overview.md', 'big_grid.jpg', 'big_preview.jpg', 'tiles/', 'tiles/.abstract.md', 'tiles/.overview.md', 'tiles/big_1_3_1_1.png', 'tiles/big_1_3_1_2.png', 'tiles/big_1_3_1_3.png']
+
+######## summary {"P1": true, "P2": true, "P3": true, "P4": false, "P5": true}
+== ov log lines about errors, parsers, images
+2026-11-30T20:58:48.090Z INFO openviking.server.auth.health_check pid=1 request_id=- trace_id=428804c27d984f5a992d8e1f62ba61f1 message="Authentication health check completed mode=oidc status=pass passed=3 warnings=0" total=3 failed=0 span_id="428804c27d984f5a"
+2026-11-30T20:58:51.823Z INFO uvicorn.error pid=1 request_id=- trace_id=428804c27d984f5a992d8e1f62ba61f1 message="Started server process [1]" span_id="428804c27d984f5a"
+2026-11-30T20:58:51.823Z INFO uvicorn.error pid=1 request_id=- trace_id=428804c27d984f5a992d8e1f62ba61f1 message="Waiting for application startup." span_id="428804c27d984f5a"
+2026-11-30T20:58:53.560Z INFO uvicorn.error pid=1 request_id=- trace_id=428804c27d984f5a992d8e1f62ba61f1 message="Application startup complete." span_id="428804c27d984f5a"
+2026-11-30T20:58:53.561Z INFO uvicorn.error pid=1 request_id=- trace_id=428804c27d984f5a992d8e1f62ba61f1 message="Uvicorn running on http://0.0.0.0:1933 (Press CTRL+C to quit)" span_id="428804c27d984f5a"
+2026-11-30T20:58:55.575Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=8d3c15009bd74160b1f0b391412ac2d0 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="8d3c15009bd74160"
+== fake counts
+{"embeddings embark/embedding": 103, "chat ollama/inkling-2-small": 53, "chat-with-image ollama/inkling-2-small": 17}
