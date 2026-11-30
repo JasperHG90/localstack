@@ -3,7 +3,7 @@
   "slug": "pre-commit-untracked",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -54,8 +54,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "612ed64eceb861df51559f262c4cb062c7cbc9b4d7efc09f0dde4fdc5de23ee6",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "868c23c7a239561451081ffbc1736afea1081bc923e8f6a6294fc6a5360f6d8e",
+    "started_at": "2026-11-30T08:22:01+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "868c23c7a239561451081ffbc1736afea1081bc923e8f6a6294fc6a5360f6d8e",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -70,5 +89,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T08:21:59+00:00"
+  "at": "2026-11-30T08:22:01+00:00"
 }
