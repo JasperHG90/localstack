@@ -1,25 +1,17 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-tracing",
-  "plan_hash": "e450aa381690197dcfe033e14328d400c4a8e818a63ada396184e13037685615",
+  "plan_hash": "a3348ab8cd4c1b5035e1f4f9765eaa70121285b0d8ece69707fec0405de644a7",
   "problems": [
     {
       "id": "P1",
-      "text": "No tracing backend runs, so SDK clients have nowhere to send LLM traces and the operator cannot look at them."
-    },
-    {
-      "id": "P2",
-      "text": "The last MLflow job answered every request with no credential, so bringing it back as it was would reopen that bypass."
+      "text": "No tracing backend runs, and the last MLflow job answered every request with no credential, so the operator has nowhere safe to send LLM traces and read them."
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "The operator can read LLM traces from their apps in a web UI, kept in Postgres."
-    },
-    {
-      "id": "G2",
-      "text": "Every MLflow route, trace ingest included, needs a credential tied to a Vault identity."
+      "text": "The operator reads LLM traces from their apps in a web UI, kept in Postgres, and every route but /health, trace ingest included, needs a credential tied to a Vault identity."
     }
   ],
   "outcomes": [
@@ -46,10 +38,10 @@
       "id": "O2",
       "change": "MLflow runs behind Vault OIDC at mlflow.lab.orangecluster.nl, and every route but /health needs a credential",
       "kind": "behaviour",
-      "goal": "G2",
-      "goal_index": 1,
-      "fixes": "P2",
-      "fixes_index": 1,
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
       "needs": [
         "O1"
       ],
