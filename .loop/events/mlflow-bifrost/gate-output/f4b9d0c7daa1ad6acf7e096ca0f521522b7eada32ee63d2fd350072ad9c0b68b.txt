@@ -1,0 +1,52 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+.........................................F.............................. [ 48%]
+...................................................................... [ 56%]
+........................................................................ [ 64%]
+........................................................................ [ 72%]
+........................................................................ [ 80%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_complexity_router ____________________________
+
+    def test_complexity_router() -> None:
+        governance = _config()["governance"]
+        analyzer = governance["complexity_analyzer_config"]
+        assert analyzer["classifier"] == "decision"
+        decision = analyzer["decision"]
+        assert (decision["provider"], decision["model"]) == CLASSIFIER
+        assert decision["timeout"] == "3s"
+        for name in ("simple_keywords", "medium_keywords", "complex_keywords"):
+            assert analyzer["keywords"][name], f"{name} is empty"
+    
+        rules = sorted(governance["routing_rules"], key=lambda r: r["priority"])
+        priorities = [r["priority"] for r in rules]
+        # The live store holds hand-made global rules at 0-3 for Claude Code's model
+        # aliases. Ours must not reuse a priority, and must run after those.
+        assert len(set(priorities)) == len(priorities), priorities
+        assert min(priorities) > HAND_MADE_TOP_PRIORITY, priorities
+        first, *tier_rules = rules
+>       assert first["cel_expression"] == 'virtual_key_name != "router"'
+E       assert 'virtual_key_... "gpt-5-mini"' == 'virtual_key_name != "router"'
+E         
+E         - virtual_key_name != "router"
+E         + virtual_key_name == "mlflow" && model == "gpt-5-mini"
+
+tests/test_bifrost_router.py:114: AssertionError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_bifrost_router.py::test_complexity_router - assert 'virtual...
+1 failed, 895 passed, 21 deselected, 15 warnings, 2 subtests passed in 72.60s (0:01:12)
