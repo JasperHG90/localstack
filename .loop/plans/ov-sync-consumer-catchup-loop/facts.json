@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-catchup-loop",
-  "plan_hash": "5322e09be8dd018305346cff83f5df3c8f4ea87b2da31d1cd88c1abdf738cde4",
+  "plan_hash": "03bd2ccf737f676ece1c7f1e385d3a37219e2a126c66eb83ac0bc6cb8a048803",
   "problems": [
     {
       "id": "P1",
@@ -69,7 +69,7 @@
         "deployments/applications/services/ov-sync-consumer.hcl",
         "applications/ov-sync-consumer/internal/consumer/consumer_test.go"
       ],
-      "checked_by": "Go tests for routing by type, blank skip, OS junk filtered and an existing copy removed once, a refused or dead-lettered version skipped on later passes and retried once on a new ETag, the first-pass seeding of the record, and an upload streamed without reading the object into memory",
+      "checked_by": "Go tests for routing by type, blank skip, junk (OS files, caches, compiled Python) filtered and an existing copy removed once, a refused or dead-lettered version skipped on later passes and retried once on a new ETag, the first-pass seeding of the record, and an upload streamed without reading the object into memory",
       "seen_by": "operator"
     },
     {
