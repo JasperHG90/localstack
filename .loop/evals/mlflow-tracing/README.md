@@ -6,19 +6,19 @@ tags:
 - eval
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-29T19:55:41+00:00'
+  at: '2026-11-30T06:43:42+00:00'
 slug: mlflow-tracing
 signoff:
   signer: delegated:jasperginn@gmail.com/claude
-  hash: 59f58d2376e76e0049a94d0653c46db6e2ead212ce1262df2cc9f9639fac87a2
-  at: '2026-11-29T19:55:41+00:00'
+  hash: 12a29343f4e98ac3ec7e91103cc09e1a99de8987408be5c5c828367c5d1678bf
+  at: '2026-11-30T06:43:42+00:00'
 verified: null
 ---
 
 Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 
-- r1: the MLflow jobspec runs MLflow 3 with the mlflow-oidc-auth app, two providers (the lab provider for browser sign-in and the identity-token issuer for workload bearers), OIDC_SCOPE 'openid email groups', a Postgres backend URI templated from Vault, artifacts in the mlflow SeaweedFS bucket and a Nomad check on /health; storage.tf declares the mlflow bucket, the GCS backup copies it, and HAProxy routes mlflow.lab.orangecluster.nl to it
-  Fails when: the jobspec starts MLflow without --app-name oidc-auth, lacks either provider's issuer, asks for a scope Vault does not advertise (profile), puts a literal password or key in the jobspec, checks a path other than /health, or the bucket, the backup entry or the HAProxy host rule is missing
+- r1: the MLflow jobspec runs MLflow 3 on orangepi4a with the mlflow-oidc-auth app, two providers (the lab provider for browser sign-in and the identity-token issuer for workload bearers), OIDC_SCOPE 'openid email groups', a Postgres backend URI and a Postgres OIDC_USERS_DB_URI (database mlflow_auth) templated from Vault, SECRET_KEY templated from Vault, artifacts in the mlflow SeaweedFS bucket and a Nomad check on /health; database.tf declares the mlflow and mlflow_auth databases, storage.tf the mlflow bucket, the GCS backup copies it, and HAProxy routes mlflow.lab.orangecluster.nl to it
+  Fails when: the jobspec starts MLflow without --app-name oidc-auth, runs on another node, lacks either provider's issuer, asks for a scope Vault does not advertise (profile), leaves OIDC_USERS_DB_URI unset or on SQLite, leaves SECRET_KEY unset, puts a literal password or key in the jobspec, checks a path other than /health, or a database, the bucket, the backup entry or the HAProxy host rule is missing
 - r2: both Terraform roots format and validate with the MLflow database, role, credential, bucket, OIDC client, groups, job and edge route added
   Fails when: terraform fmt -check or scripts/tf_validate.sh fails
 - r3: the whole CLI suite passes, the new how-to's skeleton check included

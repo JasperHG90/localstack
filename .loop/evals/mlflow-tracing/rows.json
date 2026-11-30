@@ -3,8 +3,8 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "the MLflow jobspec runs MLflow 3 with the mlflow-oidc-auth app, two providers (the lab provider for browser sign-in and the identity-token issuer for workload bearers), OIDC_SCOPE 'openid email groups', a Postgres backend URI templated from Vault, artifacts in the mlflow SeaweedFS bucket and a Nomad check on /health; storage.tf declares the mlflow bucket, the GCS backup copies it, and HAProxy routes mlflow.lab.orangecluster.nl to it",
-      "fails_when": "the jobspec starts MLflow without --app-name oidc-auth, lacks either provider's issuer, asks for a scope Vault does not advertise (profile), puts a literal password or key in the jobspec, checks a path other than /health, or the bucket, the backup entry or the HAProxy host rule is missing",
+      "behavior": "the MLflow jobspec runs MLflow 3 on orangepi4a with the mlflow-oidc-auth app, two providers (the lab provider for browser sign-in and the identity-token issuer for workload bearers), OIDC_SCOPE 'openid email groups', a Postgres backend URI and a Postgres OIDC_USERS_DB_URI (database mlflow_auth) templated from Vault, SECRET_KEY templated from Vault, artifacts in the mlflow SeaweedFS bucket and a Nomad check on /health; database.tf declares the mlflow and mlflow_auth databases, storage.tf the mlflow bucket, the GCS backup copies it, and HAProxy routes mlflow.lab.orangecluster.nl to it",
+      "fails_when": "the jobspec starts MLflow without --app-name oidc-auth, runs on another node, lacks either provider's issuer, asks for a scope Vault does not advertise (profile), leaves OIDC_USERS_DB_URI unset or on SQLite, leaves SECRET_KEY unset, puts a literal password or key in the jobspec, checks a path other than /health, or a database, the bucket, the backup entry or the HAProxy host rule is missing",
       "command": "uv run --directory cli pytest tests/test_mlflow_tracing.py -q"
     },
     {
