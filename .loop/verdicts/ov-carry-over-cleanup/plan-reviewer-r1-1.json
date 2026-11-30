@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "O1's touches leave out deployments/applications/services/openviking/README.md. The prose says the OpenViking image README drops ov-carry-over, the file names the `ov-carry-over` key at line 104, and r1's scan fails while it does. plan.split reads touches, not the prose, so the outcome's facts leave out a file the ticket must change.",
+      "anchor": "deployments/applications/services/openviking/README.md:104",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "dc4b06da822987315c2de76503ca44c3b7bf3a33abfee4701f4c078542cf624c"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T07:54:12+00:00",
+  "checklist": null
+}
