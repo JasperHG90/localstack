@@ -30,10 +30,9 @@ setup:
     mv -f "$(git rev-parse --git-path hooks)/pre-commit" "$(git rev-parse --git-path hooks)/pre-commit.local"
     loopctl init --yes
 
-# Run pre-commit checks on all files
+# Run pre-commit checks on every tracked or untracked, non-ignored file
 pre_commit:
-    bash scripts/seed_worktree.sh
-    prek run --all-files
+    bash scripts/pre_commit.sh
 
 # Install the localstack CLI: a project venv for the IDE, and `localstack` on PATH.
 #
