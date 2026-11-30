@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-bifrost",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
@@ -39,7 +39,7 @@
   "split": "j-20261130T121846+0000-acdbc407",
   "split_plan_hash": "f2642f435d5d40cd9031736e664745f47dc152165e17fddea7ae030236dce624",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "6e04c191bce92fb2231ce5af59fa3b540defbaf1",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -194,8 +194,14 @@
       "to": "verifying",
       "at": "2026-11-30T12:58:31+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-30T13:06:39+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T13:05:49+00:00"
+  "at": "2026-11-30T13:06:40+00:00"
 }
