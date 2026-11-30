@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-admin-claims",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261130T210021+0000-4e603a88",
   "split_plan_hash": "933488c3ab67ad74b638fcac1b9b566989d272c596e444ba342e60861bd18aee",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "ac75eaefb809c867c0c8cf5f9efefabbe4f11369",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -106,8 +106,14 @@
       "to": "verifying",
       "at": "2026-11-30T21:07:18+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-30T21:11:56+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T21:11:49+00:00"
+  "at": "2026-11-30T21:11:56+00:00"
 }
