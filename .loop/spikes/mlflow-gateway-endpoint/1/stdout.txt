@@ -1,0 +1,140 @@
+patching file mlflow_oidc_auth/middleware/auth_middleware.py
+patched image built
+production --allowed-hosts admits Host 0.0.0.0:5050 (job default gateway URI): False
+== phase before: mlflow up after 10s
+seeded alice and mlflow-internal
+{
+ "phase": "before",
+ "create secret/model-def/endpoint": [
+  200,
+  200,
+  200
+ ],
+ "judge": {
+  "invoke": 200,
+  "job": "SUCCEEDED",
+  "upstream_calls": 0,
+  "job_gateway_status": [
+   401
+  ],
+  "result": "{\"tr-aa69f524d7ec817a35d284ea7ac05fa6\": {\"assessments\": [{\"assessment_id\": \"a-5d674a0ab3cb44f7a07643c21a740401\", \"assessment_name\": \"spike_judge\", \"create_time\": \"2026-11-30T14:07:55.556Z\", \"feedback\": {\"error\": {\"error_code\": \"SCORER_ERROR\", \"error_message\": \"Failed to invoke judge model: {\\\"detail"
+ },
+ "detect_issues": {
+  "invoke": 200,
+  "job": "FAILED",
+  "run": "FAILED",
+  "upstream_calls": 0,
+  "job_gateway_status": [
+   401
+  ],
+  "error": "\"MlflowException('Scorer \\\\'_issue_discovery_judge\\\\' failed verification on trace tr-aa69f524d7ec817a35d284ea7ac05fa6: Failed to invoke judge model: {\\\"detail\\\":\\\"Authentication required\\\"}')\""
+ },
+ "outside": {
+  "no credential": 401,
+  "forged X-Forwarded-For/X-Real-IP 127.0.0.1": 401,
+  "Basic mlflow-internal:wrong": 401,
+  "X-MLflow-Authorization mlflow-internal:wrong": 401,
+  "Basic mlflow-internal:token[:-1]": 401,
+  "right token on a non-gateway path": 401,
+  "right token, unknown user": 401
+ },
+ "right token on gateway": 401
+}
+-- upstream requests (before)
+-- server log: gateway calls and auth failures (before)
+2026/11/30 14:07:55 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:07:55 INFO:     127.0.0.1:53440 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:08:11 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:08:11 INFO:     127.0.0.1:36268 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+    raise ChatCompletionError(
+mlflow.genai.judges.adapters.utils.ChatCompletionError: {"detail":"Authentication required"}
+2026/11/30 14:08:14 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:08:14 INFO:     127.0.0.1:36314 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:08:14 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:08:14 INFO:     127.0.0.1:0 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:08:14 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:08:14 INFO:     127.0.0.1:36332 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:08:14 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:08:14 INFO:     127.0.0.1:36338 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:08:14 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:08:14 INFO:     127.0.0.1:36342 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:08:14 INFO:     Authentication failed for /api/2.0/mlflow/experiments/search: Invalid basic auth credentials
+2026/11/30 14:08:14 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:08:14 INFO:     127.0.0.1:36364 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:08:14 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:08:14 INFO:     127.0.0.1:36374 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+== phase after: mlflow up after 14s
+seeded alice and mlflow-internal
+{
+ "phase": "after",
+ "create secret/model-def/endpoint": [
+  200,
+  200,
+  200
+ ],
+ "judge": {
+  "invoke": 200,
+  "job": "SUCCEEDED",
+  "upstream_calls": 1,
+  "job_gateway_status": [
+   200
+  ],
+  "result": "{\"tr-e56db36e46a224c9913df1c9fd3d5d1c\": {\"assessments\": [{\"assessment_id\": \"a-c81632a202014faa9c68815d9abe910c\", \"assessment_name\": \"spike_judge\", \"create_time\": \"2026-11-30T14:09:04.132Z\", \"feedback\": {\"value\": true}, \"last_update_time\": \"2026-11-30T14:09:04.132Z\", \"metadata\": {\"guideline\": \"Is {{ "
+ },
+ "detect_issues": {
+  "invoke": 200,
+  "job": "SUCCEEDED",
+  "run": "FINISHED",
+  "upstream_calls": 2,
+  "job_gateway_status": [
+   200,
+   200
+  ],
+  "error": null
+ },
+ "outside": {
+  "no credential": 401,
+  "forged X-Forwarded-For/X-Real-IP 127.0.0.1": 401,
+  "Basic mlflow-internal:wrong": 401,
+  "X-MLflow-Authorization mlflow-internal:wrong": 401,
+  "Basic mlflow-internal:token[:-1]": 401,
+  "right token on a non-gateway path": 401,
+  "right token, unknown user": 401
+ },
+ "right token on gateway": 200
+}
+-- upstream requests (after)
+{"path": "/v1/chat/completions", "auth": "Bearer sk-mlflow-vk", "x_mlflow_auth": null, "model": "gpt-5-mini"}
+{"path": "/v1/chat/completions", "auth": "Bearer sk-mlflow-vk", "x_mlflow_auth": null, "model": "gpt-5-mini"}
+{"path": "/v1/chat/completions", "auth": "Bearer sk-mlflow-vk", "x_mlflow_auth": null, "model": "gpt-5-mini"}
+{"path": "/v1/chat/completions", "auth": "Bearer sk-mlflow-vk", "x_mlflow_auth": null, "model": "gpt-5-mini"}
+-- server log: gateway calls and auth failures (after)
+2026/11/30 14:09:04 INFO:     127.0.0.1:48266 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 14:09:20 INFO:     127.0.0.1:56728 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 14:09:22 INFO:     127.0.0.1:56758 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 14:09:26 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:09:26 INFO:     127.0.0.1:56814 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:09:26 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:09:26 INFO:     127.0.0.1:0 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:09:26 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:09:26 INFO:     127.0.0.1:56844 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:09:26 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:09:26 INFO:     127.0.0.1:56850 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:09:26 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:09:26 INFO:     127.0.0.1:56862 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:09:26 INFO:     Authentication failed for /api/2.0/mlflow/experiments/search: Invalid basic auth credentials
+2026/11/30 14:09:26 INFO:     Authentication denied for nobody on /gateway/mlflow/v1/chat/completions (unknown_user)
+2026/11/30 14:09:26 INFO:     127.0.0.1:56866 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:09:26 INFO:     127.0.0.1:56878 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+PASS before: gateway objects created
+PASS before: every outside probe refused 401
+PASS after: gateway objects created
+PASS after: every outside probe refused 401
+PASS before: judge job's gateway calls 401, upstream untouched
+PASS before: Detect Issues job's gateway calls 401, upstream untouched
+PASS before: right token on gateway still 401 (unpatched plugin)
+PASS after: judge job succeeded, gateway 200, reached upstream
+PASS after: Detect Issues job succeeded, gateway 200, reached upstream
+PASS after: right token on gateway 200
+PASS after: the internal token never reaches the upstream
+RESULT: all gates passed
