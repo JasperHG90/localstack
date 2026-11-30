@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The r1 Dockerfile test passes when the build does not apply the patch, does not cd into site-packages, or chains with ';'. Its regex `^RUN .*?patch -p1 --dry-run.*?(?=^\\S|\\Z)` with re.S starts at the first RUN in the file (the ov-postgres pip install), so `body` spans all three pip RUNs. The site-packages and '&&' asserts are met by the earlier pip RUNs and never look at the patch step. Checked with three mutants of the real Dockerfile: dropping `&& cd /app/.venv/.../site-packages`, dropping the real `&& patch -p1 <` (dry run only), and joining the steps with ';' all PASS. Each one matches a fails_when clause of r1. Fix: limit the match to the single RUN instruction that holds the dry run, and assert both the dry run and the real `patch -p1 <` apply, the cd into SITE_PACKAGES, and that every step is chained with '&&'.",
+      "anchor": "cli/tests/test_openviking_keep_paid_results.py:35",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "d7900323f7ac4803551d8f07c15a25f6a9f486fe78f80ce4d746a65f5e4a007d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T11:56:39+00:00",
+  "checklist": {}
+}
