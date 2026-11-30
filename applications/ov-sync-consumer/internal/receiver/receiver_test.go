@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"os"
@@ -91,15 +92,24 @@ func post(t *testing.T, url, auth, body string) (int, time.Duration) {
 	return resp.StatusCode, time.Since(began)
 }
 
+// freePort returns a free port below Linux's default ephemeral range
+// (32768-60999). A port from that range, as net.Listen(":0") hands out, can
+// be taken while NATS is down: a receiver reconnect whose source port equals
+// the destination self-connects and holds it, and the test server then fails
+// to bind.
 func freePort(t *testing.T) int {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
+	start := 20000 + rand.IntN(10000)
+	for port := start; port < start+2000; port++ {
+		ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+		if err != nil {
+			continue
+		}
+		_ = ln.Close()
+		return port
 	}
-	port := ln.Addr().(*net.TCPAddr).Port
-	_ = ln.Close()
-	return port
+	t.Fatal("no free port below the ephemeral range")
+	return 0
 }
 
 func is2xx(code int) bool { return code >= 200 && code < 300 }
