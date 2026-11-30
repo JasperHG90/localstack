@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openviking-semantic-loop",
-  "plan_hash": "3973f469dbaeafa1581bebc76e2de74e149f449831517aa39610bd96a4ad00c0",
+  "plan_hash": "9b70dc94469129515808f6d223ace5afc73d6c46a410da031ffbdb6ffd4e1568",
   "problems": [
     {
       "id": "P1",
@@ -32,6 +32,7 @@
         "deployments/applications/services/openviking/justfile",
         "deployments/applications/services/openviking/README.md",
         "deployments/applications/services.tf",
+        "cli/tests/test_openviking_version.py",
         ".okf/components/openviking-service.md",
         "new:cli/tests/test_openviking_keep_paid_results.py"
       ],
