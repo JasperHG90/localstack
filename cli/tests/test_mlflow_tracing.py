@@ -485,3 +485,11 @@ def test_terraform_makes_the_endpoint_after_the_job_is_up() -> None:
     assert when, "no destroy provisioner"
     destroy = data[when.start() :]
     assert "bifrost_virtual_key" not in destroy, "a destroy provisioner may reference only self"
+
+
+def test_bearer_tokens_provision_their_user(jobspec: str) -> None:
+    # Terraform's identity token names terraform@mlflow.lab, a user that exists
+    # only once the plugin provisions it from that token. Without this flag
+    # every call the endpoint script makes gets 401
+    # (spike:mlflow-gateway-endpoint/2 ran with it on).
+    assert _env_block(jobspec).get("OIDC_PROVISION_ON_BEARER_AUTH") == "true"

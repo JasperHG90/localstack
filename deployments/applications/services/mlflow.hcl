@@ -98,8 +98,11 @@ job "mlflow" {
         OIDC_DISPLAY_NAME_FIELD = "email"
         OIDC_GROUP_NAME         = "developer,admin"
         OIDC_ADMIN_GROUP_NAME   = "developer,admin"
-        TRUSTED_PROXIES         = "192.168.2.30"
-        SESSION_COOKIE_SECURE   = "true"
+        ### Terraform's endpoint script calls MLflow with a Vault identity token
+        ### whose user exists only once the plugin provisions it from that token.
+        OIDC_PROVISION_ON_BEARER_AUTH = "true"
+        TRUSTED_PROXIES               = "192.168.2.30"
+        SESSION_COOKIE_SECURE         = "true"
 
         MLFLOW_S3_ENDPOINT_URL = "http://${seaweedfs_host}:8333"
 

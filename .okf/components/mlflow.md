@@ -154,6 +154,11 @@ Bifrost's `/v1` and `OPENAI_API_KEY` is the same `mlflow` key
 
 ## Traps
 
+- **`MLFLOW_TRACKING_PASSWORD` is the internal gateway token.** It lets
+  MLflow's jobs act as any user on `/gateway/`. MLflow strips
+  `_MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN` from the environment its Assistant
+  hands to subprocesses, but not this name. Leave
+  `MLFLOW_ENABLE_REMOTE_ASSISTANT` unset, or those commands get the token.
 - **The callback is `/callback/vault`.** The plugin gives every provider
   other than `default` its own callback path, and builds it from the
   forwarded host. The client's redirect URI must match it exactly.
