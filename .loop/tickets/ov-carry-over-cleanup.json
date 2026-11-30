@@ -20,10 +20,50 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "07a7a2c45df9edbafedca4fa17a5aef6a122e1d311cec5508662123d326eacd3",
+    "at": "2026-11-30T07:52:21+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "no tracked file outside the kept history (everything under .loop/, .okf/decisions/ including its index, .okf/handoffs/, past lines of .okf/log.md, and the guard test itself) mentions ov-carry-over or ov_carry_over in any case, the job, script, test and fixture files are gone, and the scan really reads the files it allows",
+      "fails_when": "a tracked file outside the kept history contains 'carry-over', 'carry_over' or 'carry over' (case-insensitive), or services/ov-carry-over.hcl, scripts/ov_carry_over.py, cli/tests/test_ov_carry_over.py or cli/tests/fixtures/fake_rclone.py still exists, or the test never opens a kept file",
+      "command": "uv run --directory cli pytest tests/test_no_ov_carry_over.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the applications root formats and validates with the job, the SeaweedFS user, its key, its policy and the Vault write removed",
+      "fails_when": "terraform fmt -check or scripts/tf_validate.sh fails",
+      "command": "scripts/tf_validate.sh",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the whole CLI suite passes without the carry-over test",
+      "fails_when": "any test in cli/tests fails",
+      "command": "uv run --directory cli pytest -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the knowledge bundle and docs indexes stay consistent and the summary still matches",
+      "fails_when": "kmctl check reports an error",
+      "command": "kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "after applying the applications root, the cluster holds nothing of ov-carry-over and no data moved: the plan before apply destroys only nomad_job.ov_carry_over, the SeaweedFS user, its access key and policy, and the Vault KV write, beside the always-run firewall rules; afterwards nomad finds no ov-carry-over job, Vault has no default/ov-carry-over/seaweedfs, and the openviking and openviking-v2 buckets keep their object counts",
+      "fails_when": "the plan lists any other destroy or change, or any of those objects still exists, or either bucket's object count changes",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -46,5 +86,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T07:52:04+00:00"
+  "at": "2026-11-30T07:52:21+00:00"
 }

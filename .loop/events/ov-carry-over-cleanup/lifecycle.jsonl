@@ -1,2 +1,3 @@
 {"at": "2026-10-20T16:54:46+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
 {"at": "2026-11-30T07:51:47+00:00", "by": "promote", "from": "stub", "grant": "g12", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-11-30T07:52:21+00:00", "grant": "g12", "hash": "07a7a2c45df9edbafedca4fa17a5aef6a122e1d311cec5508662123d326eacd3", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
