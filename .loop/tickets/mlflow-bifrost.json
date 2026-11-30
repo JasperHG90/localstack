@@ -1,14 +1,40 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-bifrost",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "7bdfadc299296288b957a3c014f3f265bec814d892a2ec544aaeb492e7e198be",
+    "tree": "de37d41491e171b418d791f49d4e470dbfd7b12f",
+    "decisions": [
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261130T125831+0000-48d66b18",
+        "paths": [
+          ".okf/.acks/",
+          "docs/how-to/find-issues-in-mlflow-traces.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/find-issues-in-mlflow-traces.md"
+        ]
+      }
+    ],
+    "at": "2026-11-30T12:58:31+00:00"
+  },
   "ask": "j-20261130T111527+0000-329a8256",
   "split": "j-20261130T121846+0000-acdbc407",
   "split_plan_hash": "f2642f435d5d40cd9031736e664745f47dc152165e17fddea7ae030236dce624",
@@ -162,8 +188,14 @@
       "to": "fixing",
       "at": "2026-11-30T12:54:45+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-11-30T12:58:31+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T12:58:09+00:00"
+  "at": "2026-11-30T12:58:31+00:00"
 }
