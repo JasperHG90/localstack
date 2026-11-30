@@ -3,8 +3,8 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "no tracked file outside the kept history (everything under .loop/, .okf/decisions/ including its index, .okf/handoffs/, past lines of .okf/log.md, and the guard test itself) mentions ov-carry-over or ov_carry_over in any case, the job, script, test and fixture files are gone, and the scan really reads the files it allows",
-      "fails_when": "a tracked file outside the kept history contains 'carry-over', 'carry_over' or 'carry over' (case-insensitive), or services/ov-carry-over.hcl, scripts/ov_carry_over.py, cli/tests/test_ov_carry_over.py or cli/tests/fixtures/fake_rclone.py still exists, or the test never opens a kept file",
+      "behavior": "no tracked file outside the kept history (everything under .loop/, .okf/decisions/ including its index, .okf/handoffs/, past lines of .okf/log.md, and the guard test itself) mentions ov-carry-over or ov_carry_over in any case, except a line whose only mention is a link to ADR 0022's file (decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md); the job, script, test and fixture files are gone; and the scan really reads the files it allows",
+      "fails_when": "a tracked file outside the kept history contains 'carry-over', 'carry_over' or 'carry over' (case-insensitive) other than inside a link to ADR 0022's file, or services/ov-carry-over.hcl, scripts/ov_carry_over.py, cli/tests/test_ov_carry_over.py or cli/tests/fixtures/fake_rclone.py still exists, or the test never opens a kept file",
       "command": "uv run --directory cli pytest tests/test_no_ov_carry_over.py -q"
     },
     {
