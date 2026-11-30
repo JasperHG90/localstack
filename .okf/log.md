@@ -221,3 +221,4 @@
 - Added `decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth` with `kmctl new decision`.
 - Added `components/mlflow`, the MLflow trace store on orangepi4a.
 - Accepted `decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth` (human:JasperHG90).
+- Added `decisions/0038-mlflow-jobs-reach-the-gateway-through-a-plugin-patch` with `kmctl new decision`.

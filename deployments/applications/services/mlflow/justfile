@@ -55,8 +55,11 @@ push:
 
 release: build push
 
-# Does the server start with the plugin? A broken lock fails here, not on the
-# node.
+# Does the server start with the plugin, and is the gateway-token patch in?
+# A broken lock or a dropped patch fails here, not on the node.
 verify:
     docker run --rm --platform linux/arm64 --entrypoint python "{{ _tag }}" -c \
-        "import mlflow, mlflow_oidc_auth, psycopg2, boto3; print('mlflow', mlflow.__version__)"
+        "import mlflow, mlflow_oidc_auth, psycopg2, boto3; \
+        from mlflow_oidc_auth.middleware import auth_middleware; \
+        assert auth_middleware._internal_gateway_user, 'patch missing'; \
+        print('mlflow', mlflow.__version__, 'with the gateway-token patch')"

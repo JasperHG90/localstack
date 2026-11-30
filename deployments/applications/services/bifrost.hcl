@@ -145,11 +145,6 @@ EOF
     },
     "routing_rules": [
       {
-        "id": "mlflow-detect-issues", "name": "mlflow-detect-issues", "scope": "global", "priority": 9,
-        "cel_expression": "virtual_key_name == \"mlflow\" && model == \"gpt-5-mini\"",
-        "targets": [{ "provider": "ollama", "model": "deepseek-v4.1-flash", "weight": 1 }]
-      },
-      {
         "id": "not-router-passthrough", "name": "not-router-passthrough", "scope": "global", "priority": 10,
         "cel_expression": "virtual_key_name != \"router\"",
         "targets": [{ "weight": 1 }]
