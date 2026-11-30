@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openviking-semantic-loop",
-  "plan_hash": "95ec4993fdad9d6a9187b512309f4c65a3336a7166ed3014e2a93da7790eb419",
+  "plan_hash": "3973f469dbaeafa1581bebc76e2de74e149f449831517aa39610bd96a4ad00c0",
   "problems": [
     {
       "id": "P1",
