@@ -20,3 +20,4 @@
 {"at": "2026-11-30T12:00:55+00:00", "binds": "b594202e25b9ad6444490aa7f5fdf905dfb3e51a0cfb1530e47fdb56e4598f9b", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "eff20346241cd231a9f46ebc2524843c86e39fcf"}
 {"at": "2026-11-30T12:05:20+00:00", "dispatched_at": "2026-11-30T12:00:55+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-30T12:05:02+00:00"}}
 {"at": "2026-11-30T12:05:49+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "0ebde2192afd84777317d72aa56c48e6e7fd5cf1"}
+{"at": "2026-11-30T12:08:04+00:00", "branch": "loop/openviking-semantic-loop", "kind": "land", "schema_version": "1.0", "sha": "903b61d3fcbade9b5e09ac2472e98206a3de1359"}
