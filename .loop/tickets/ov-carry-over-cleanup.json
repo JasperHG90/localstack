@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-carry-over-cleanup",
-  "stage": "stub",
+  "stage": "planning",
   "attempts": 0,
   "plan_rounds": 0,
   "review_rounds": 0,
@@ -37,7 +37,14 @@
     ],
     "priority": null
   },
-  "history": [],
-  "by": "process:loopctl/2.2.2.dev1+gd84319696",
-  "at": "2026-10-20T16:54:46+00:00"
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-30T07:51:47+00:00",
+      "by": "promote"
+    }
+  ],
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T07:51:47+00:00"
 }
