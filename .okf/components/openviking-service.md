@@ -28,10 +28,6 @@ sources:
     resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - id: pre-commit-config
     resource: .pre-commit-config.yaml
-  - id: carry-over-job
-    resource: deployments/applications/services/ov-carry-over.hcl
-  - id: carry-over-script
-    resource: scripts/ov_carry_over.py
 ---
 
 # The OpenViking service
@@ -68,21 +64,17 @@ roles, and within the applications root it `depends_on` the Postgres database
 and the Bifrost key. `nomad_job.openviking` sets `detach = false`, so the apply
 waits for the deployment rather than returning at registration.
 
-## Carry-over from the old store
+## Content from the old store
 
 The new instance started empty
 ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)). The
-operator kept four trees from the old one, and they come across without it
-running ([ADR 0022](/decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md)).
-The dispatched job `ov-carry-over` copies them key for key in SeaweedFS,
-blog-scraper into `blogs/` with its sidecar URIs rewritten.
-`scripts/ov_carry_over.py` then regenerates the eight blog directories that hold files from both trees,
-runs `vectors_only` on clips, blogs and leo, copies the old image rows, and
-checks the result. The job's checks run against a fake rclone in
-`cli/tests/test_ov_carry_over.py`. The carry-over has run, with two hand
-repairs recorded in the session handoff, so its how-to was deleted in ticket
-`docs-refresh`. The job, its `ov-carry-over` storage user and key go once the
-operator signs off (stub ticket `ov-carry-over-cleanup`).
+operator kept four trees from the old one, and a one-off storage copy and
+re-index brought them across: clips, blogs and leo at the same keys, and
+blog-scraper merged into `blogs/`
+([ADR 0022](/decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md)).
+The copy has run. Its job, storage user, key, script and tests were removed
+once the operator signed off, so nothing in the cluster can still write
+`openviking-v2` except OpenViking and the restore user.
 
 ## The image
 

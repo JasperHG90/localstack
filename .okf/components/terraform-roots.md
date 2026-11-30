@@ -60,7 +60,7 @@ How the `.tf` files inside a root are split is the local rule
   devcontainer bind-mounts)
 
 `deployments/applications` owns the workloads that change weekly: hermes,
-loki, tempo, registry, embark, openviking, ov-carry-over, ov-dash,
+loki, tempo, registry, embark, openviking, ov-dash,
 ov-sync-consumer, driftwatch, dash, registry-ui and bifrost; their SeaweedFS
 buckets, users and keys (`storage.tf`, through the `hashicorp/aws` provider);
 their Postgres roles and databases (`database.tf`); and the Bifrost virtual
