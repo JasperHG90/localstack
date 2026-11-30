@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-gateway-endpoint",
-  "plan_hash": "10775dc0d4f6f01555139ea56d61e01a0c155b4ae47f1b155ce9e499b0a95c5c",
+  "plan_hash": "2f5620d0ba4f204c8f5942d3b3ae5059f5eb55b2fe640f11b0f1eef41751579d",
   "problems": [
     {
       "id": "P1",
@@ -36,6 +36,7 @@
         "deployments/infrastructure/oidc.tf",
         "deployments/infrastructure/identity.tf",
         "new:scripts/mlflow_gateway_endpoint.sh",
+        "new:cli/tests/test_mlflow_gateway_endpoint_script.py",
         "cli/tests/test_mlflow_tracing.py",
         "cli/tests/test_bifrost_router.py",
         "docs/how-to/find-issues-in-mlflow-traces.md",
