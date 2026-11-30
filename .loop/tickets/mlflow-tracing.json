@@ -21,7 +21,8 @@
   "branch": "loop/mlflow-tracing",
   "stamps": [
     "397c5843c2ea7b421214be0692301c636650414c6cbcfcf23fcea7af7f7f5f74",
-    "fcdd7f4759e8898d58bc0cf4f17f86069af33d120925c07ba872a341b736d013"
+    "fcdd7f4759e8898d58bc0cf4f17f86069af33d120925c07ba872a341b736d013",
+    "48020ca2ed53ff322cf15dda1f9559366be78e933ee099bb46a52bfcf5a71272"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -146,5 +147,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T07:24:40+00:00"
+  "at": "2026-11-30T07:27:58+00:00"
 }
