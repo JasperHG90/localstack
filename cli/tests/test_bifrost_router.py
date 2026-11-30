@@ -110,8 +110,13 @@ def test_complexity_router() -> None:
     # aliases. Ours must not reuse a priority, and must run after those.
     assert len(set(priorities)) == len(priorities), priorities
     assert min(priorities) > HAND_MADE_TOP_PRIORITY, priorities
-    first, *tier_rules = rules
+    # A rule for one other key (mlflow's model alias) must run before the
+    # passthrough, or the passthrough lets that key through untouched.
+    other_key = re.compile(r'virtual_key_name == "(?!router")[^"]+"')
+    key_rules = [r for r in rules if other_key.match(r["cel_expression"])]
+    first, *tier_rules = [r for r in rules if r not in key_rules]
     assert first["cel_expression"] == 'virtual_key_name != "router"'
+    assert all(r["priority"] < first["priority"] for r in key_rules), key_rules
     assert first["targets"] == [{"weight": 1}]
 
     routed = {}

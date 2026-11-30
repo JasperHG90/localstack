@@ -301,3 +301,46 @@ def test_haproxy_routes_the_edge_host_to_the_job(jobspec: str) -> None:
     assert server and server.group(1) == f"{NODE_ADDRESS}:{port.group(1)}", (
         f"backend {backend.group(1)} does not point at {NODE_ADDRESS}:{port.group(1)}"
     )
+
+
+BIFROST_JOBSPEC = APPS / "services" / "bifrost.hcl"
+APP_SECRETS = APPS / "secrets.tf"
+
+
+def test_mlflow_bifrost_key_allows_only_ollama() -> None:
+    key = _block(APP_SERVICES.read_text(), r'^resource "bifrost_virtual_key" "mlflow"')
+    providers = re.findall(r'provider\s*=\s*"([^"]+)"', key)
+    assert providers == ["ollama"], f"the mlflow key reaches {providers}, not Ollama alone"
+
+
+def test_mlflow_bifrost_key_is_written_to_vault() -> None:
+    kv = _block(APP_SECRETS.read_text(), r'^resource "vault_kv_secret_v2" "mlflow_bifrost"')
+    assert re.search(r'name\s*=\s*"default/mlflow/[^"]+"', kv), (
+        "the key is not under default/mlflow/"
+    )
+    assert "bifrost_virtual_key.mlflow.value" in kv
+
+
+def test_mlflow_calls_bifrost_with_its_key_from_vault(jobspec: str) -> None:
+    assert "OPENAI_API_KEY" not in _env_block(jobspec), "the key is in the env block Nomad prints"
+    key = _assignments(jobspec).get("OPENAI_API_KEY", [])
+    assert len(key) == 1 and GO_TEMPLATE.match(key[0]), f"OPENAI_API_KEY is {key}, not from Vault"
+    assert _env_block(jobspec).get("OPENAI_BASE_URL") == "http://192.168.2.50:8080/v1"
+
+
+def test_bifrost_routes_mlflow_gpt_5_mini_to_deepseek() -> None:
+    rules = [
+        r
+        for r in re.findall(
+            r"\{\s*\"id\":.*?\"targets\":\s*\[.*?\]\s*\}", BIFROST_JOBSPEC.read_text(), re.S
+        )
+        if '"mlflow-detect-issues"' in r
+    ]
+    assert len(rules) == 1, "bifrost.hcl has no mlflow-detect-issues routing rule"
+    rule = json.loads(rules[0])
+    assert rule["cel_expression"] == 'virtual_key_name == "mlflow" && model == "gpt-5-mini"'
+    assert rule["targets"] == [{"provider": "ollama", "model": "deepseek-v4.1-flash", "weight": 1}]
+    # Hand-made rules in Bifrost's live store hold priorities 0-3, and a config
+    # rule reusing one stops Bifrost at boot; the passthrough at 10 would catch
+    # the mlflow key first.
+    assert 4 <= rule["priority"] <= 9

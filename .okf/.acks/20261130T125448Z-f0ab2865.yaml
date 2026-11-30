@@ -1,0 +1,4 @@
+# kmctl summary ack: .okf/summary.md was read against these concepts and still holds.
+at: 2026-11-30T12:54:48Z
+against:
+  - decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth

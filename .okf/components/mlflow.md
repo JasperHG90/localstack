@@ -108,6 +108,18 @@ Apply the infrastructure root first. The job reads `default/mlflow/oidc` by
 path, and until that secret exists its template never renders and the task
 never starts.
 
+## Model calls go through Bifrost
+
+Judges and Detect Issues run on the server and call their model through
+Bifrost: `OPENAI_BASE_URL` is Bifrost's `/v1`, and `OPENAI_API_KEY` is the
+Ollama-only `mlflow` virtual key from `default/mlflow/bifrost`
+(spike:mlflow-bifrost/1). A judge takes `openai:/ollama/<model>` as its
+model. The Detect Issues dialog lists only OpenAI catalog names, so pick
+`gpt-5-mini` there: Bifrost routes it to `ollama/deepseek-v4.1-flash`
+([Bifrost](/components/bifrost.md)). There is no AI Gateway endpoint. One
+behind mlflow-oidc-auth fails, because the Detect Issues job calls the gateway
+with no credential and gets 401 (spike:mlflow-bifrost/3).
+
 ## Traps
 
 - **The callback is `/callback/vault`.** The plugin gives every provider

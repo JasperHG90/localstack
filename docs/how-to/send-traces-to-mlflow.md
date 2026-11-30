@@ -90,6 +90,8 @@ and token counts.
 
 ## Additional resources
 
+- [How to find issues in MLflow traces](find-issues-in-mlflow-traces.md):
+  Detect Issues and judges on the traces you sent.
 - [Edge routes](../reference/edge-routes.md): who may reach
   `mlflow.lab.orangecluster.nl`.
 - [MLflow tracing documentation](https://mlflow.org/docs/latest/genai/tracing/)

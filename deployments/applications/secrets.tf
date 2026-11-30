@@ -385,6 +385,15 @@ resource "random_password" "mlflow_secret_key" {
   special = false
 }
 
+resource "vault_kv_secret_v2" "mlflow_bifrost" {
+  mount = var.secret_mount
+  name  = "default/mlflow/bifrost"
+  data_json = jsonencode({
+    API_KEY = bifrost_virtual_key.mlflow.value
+  })
+  depends_on = [bifrost_virtual_key.mlflow]
+}
+
 resource "vault_kv_secret_v2" "mlflow_config" {
   mount = var.secret_mount
   name  = "default/mlflow/config"

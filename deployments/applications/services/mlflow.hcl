@@ -93,7 +93,13 @@ job "mlflow" {
         SESSION_COOKIE_SECURE   = "true"
 
         MLFLOW_S3_ENDPOINT_URL = "http://${seaweedfs_host}:8333"
-        AWS_DEFAULT_REGION     = "us-east-1"
+
+        ### Judges and Detect Issues call their model from the server through
+        ### Bifrost on the `mlflow` key (Ollama only). The Detect Issues dialog
+        ### offers only OpenAI catalog names, so Bifrost routes this key's
+        ### gpt-5-mini to deepseek-v4.1-flash (services/bifrost.hcl).
+        OPENAI_BASE_URL    = "http://192.168.2.50:8080/v1"
+        AWS_DEFAULT_REGION = "us-east-1"
       }
 
       template {
@@ -123,6 +129,17 @@ job "mlflow" {
         {{- end }}
         EOF
         destination = "secrets/mlflow-oidc.env"
+        env         = true
+        change_mode = "restart"
+      }
+
+      template {
+        data        = <<-EOF
+        {{- with secret "${mlflow_bifrost_secret}" }}
+        OPENAI_API_KEY={{ .Data.data.API_KEY }}
+        {{- end }}
+        EOF
+        destination = "secrets/mlflow-bifrost.env"
         env         = true
         change_mode = "restart"
       }
