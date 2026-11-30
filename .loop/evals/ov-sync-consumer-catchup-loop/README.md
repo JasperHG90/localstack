@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-30T21:24:04+00:00'
+  at: '2026-11-30T22:19:29+00:00'
 slug: ov-sync-consumer-catchup-loop
 signoff:
   signer: delegated:jasperginn@gmail.com/claude
-  hash: 9e5dd6a00fdd50743132e14c1073394513c7bdae34246d6858d663da0929b381
-  at: '2026-11-30T21:24:04+00:00'
+  hash: cc6debb83cf5d4d49f0578a707dadafc83a5e8e85b282004de674ff863db0bf7
+  at: '2026-11-30T22:19:29+00:00'
 verified: null
 ---
 

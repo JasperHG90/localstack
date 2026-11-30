@@ -5,31 +5,31 @@
       "id": "r1",
       "behavior": "catch-up over an unchanged bucket makes no OpenViking call that changes anything: after a first pass delivers text, a tiled image, a small image, a PDF, a zip, .html, .csv, .drawio, a blank file, a dotted folder (.okf) and a folder without an extension holding text, a second and third pass make zero writes, uploads and deletes, and never delete a tile, preview or converted file inside an accepted D/name",
       "fails_when": "the second or third pass makes any content/write, temp_upload, add resource or delete call, the first pass misses a non-blank file, or any file inside an accepted D/name is deleted",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestCatchUpSteadyState' -count=1"
+      "command": "just go_test 'TestCatchUpSteadyState'"
     },
     {
       "id": "r2",
       "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name with the body streamed, a blank object and junk (.DS_Store, ._*, Thumbs.db, desktop.ini, anything under __pycache__/, .pytest_cache/, .mypy_cache/, .ruff_cache/, node_modules/, .venv/ or .git/, and *.pyc, *.pyo) reach nothing and an existing junk copy in OpenViking is deleted once; the delivery record keeps the handled ETag and outcome per key, so a delivered, refused or dead-lettered version is not sent again, a new ETag is tried once, and the first pass after release records present keys without sending them",
       "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object or any junk path reaches OpenViking, a junk copy survives a pass, a recorded version is sent again, the first pass resubmits a present key, or an upload reads the whole object into memory",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestRoutesByType|TestBlankObjectSkipped|TestOSJunkFiltered|TestRecordedVersionNotResent|TestFirstPassSeedsRecord|TestUploadStreams' -count=1"
+      "command": "just go_test 'TestRoutesByType|TestBlankObjectSkipped|TestOSJunkFiltered|TestRecordedVersionNotResent|TestFirstPassSeedsRecord|TestUploadStreams'"
     },
     {
       "id": "r3",
       "behavior": "a ghost D/name with no files counts as gone, a folder whose name looks like a file is judged by its contents, and a folder with no wanted URI below it is deleted once",
       "fails_when": "a ghost is deleted on more than one pass, a dotted or extensionless folder of wanted text is deleted, or a stale folder with files survives a pass",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestCatchUpGhostDeletedOnce|TestCatchUpFoldersJudgedByContents' -count=1"
+      "command": "just go_test 'TestCatchUpGhostDeletedOnce|TestCatchUpFoldersJudgedByContents'"
     },
     {
       "id": "r4",
       "behavior": "one add per version: a client timeout during an add the fake completes, a 500 that stores files, catch-up and an event racing for the same new key in either order each cause exactly one add and an ack; a failed update over the old version's files is retried, not acked; in-progress acks keep JetStream from redelivering a slow add or one waiting on the key lock",
       "fails_when": "any of those cases makes a second add of a version, a failed update is acked as delivered, the event is retried or dead-lettered when OpenViking stored the version, or the upload client timeout is 150 s or less",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestTimedOutAddNotResent|TestServerErrorWithFilesAccepted|TestCatchUpRacesEvent|TestFailedUpdateRetried|TestSlowAddSendsInProgress' -count=1"
+      "command": "just go_test 'TestTimedOutAddNotResent|TestServerErrorWithFilesAccepted|TestCatchUpRacesEvent|TestFailedUpdateRetried|TestSlowAddSendsInProgress'"
     },
     {
       "id": "r5",
       "behavior": "a NoSuchKey event for an uploaded key deletes D/name recursively once, including a tiled image's folder, and acks",
       "fails_when": "the event path issues a non-recursive delete on D/name, retries, dead-letters, or deletes a ghost again",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestEventDeletesUploadFolder' -count=1"
+      "command": "just go_test 'TestEventDeletesUploadFolder'"
     },
     {
       "id": "r6",
