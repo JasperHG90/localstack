@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-tracing",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 2,
   "plan_rounds": 3,
   "review_rounds": 3,
@@ -215,8 +215,14 @@
       "to": "building",
       "at": "2026-11-30T07:45:02+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-30T07:51:13+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T07:51:08+00:00"
+  "at": "2026-11-30T07:51:13+00:00"
 }
