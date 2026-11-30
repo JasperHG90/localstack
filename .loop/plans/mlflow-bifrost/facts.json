@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-bifrost",
+  "plan_hash": "6f48ae44ee265d1b29f4271441922a8e83d38936447d0521731e4dbd26136157",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "MLflow's server-side LLM features have no model provider, and the only in-UI way to add one stores a key in MLflow's database under a public default passphrase."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "MLflow's judges and issue detection call Ollama models through Bifrost with their own key, configured entirely from Terraform."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "MLflow calls Bifrost with its own Ollama-only virtual key from Vault",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services/mlflow.hcl",
+        "cli/tests/test_mlflow_tracing.py",
+        "docs/how-to/send-traces-to-mlflow.md",
+        ".okf/components/mlflow.md",
+        ".okf/components/bifrost.md"
+      ],
+      "checked_by": "tests in `cli/tests/test_mlflow_tracing.py` that the key is Ollama-only and the job templates `OPENAI_API_KEY` from Vault with `OPENAI_BASE_URL` at Bifrost, and after apply a UI-started judge run on an `ollama/...` model",
+      "seen_by": "operator"
+    }
+  ]
+}
