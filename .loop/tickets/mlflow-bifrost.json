@@ -3,7 +3,7 @@
   "slug": "mlflow-bifrost",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -68,8 +68,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "6d4120db91d230e88a9e897d3401be790b3a89aab95579bd4865fd2ccc52046d",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "20c8e066e9f1d40f66b4b8946267ca5280156b99a1eda2e9d8d78773897cbe06",
+    "started_at": "2026-11-30T12:14:46+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "20c8e066e9f1d40f66b4b8946267ca5280156b99a1eda2e9d8d78773897cbe06",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -84,5 +103,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T12:14:42+00:00"
+  "at": "2026-11-30T12:14:46+00:00"
 }
