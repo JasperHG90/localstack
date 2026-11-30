@@ -20,10 +20,50 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "45693d10e7402224a41729f9983132fe664f48df8f1e288354b7d24b148d5dd0",
+    "at": "2026-11-30T11:44:14+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the derived OpenViking image applies keep-paid-results.patch, which gives both timeout-0 lock calls in openviking/storage/abstract_overview.py a bounded wait, the build fails if the patch does not apply, ov.conf.json sets vlm.max_retries to 1, and services.tf and the justfile name the new v0.5.6-2 tag",
+      "fails_when": "the patch file is missing or leaves either pathlock_acquire_exact_batch call without timeout_secs, the Dockerfile does not apply it with patch -p1 under /app/.venv site-packages (or would continue on a failed apply), vlm.max_retries is not 1, or openviking_image is not ghcr.io/jasperhg90/openviking:v0.5.6-2",
+      "command": "uv run --directory cli pytest tests/test_openviking_keep_paid_results.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "both Terraform roots format and validate, and the other repo hooks pass, including the OpenViking config check",
+      "fails_when": "just pre_commit exits nonzero",
+      "command": "just pre_commit",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the CLI suite passes",
+      "fails_when": "any test in cli/tests fails",
+      "command": "uv run --directory cli pytest -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the knowledge bundle stays consistent",
+      "fails_when": "kmctl check reports an error",
+      "command": "kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "the built image runs the patched code: `just verify` in the openviking image folder imports the patched module and finds timeout_secs on both calls, and after deploy the Semantic Requeued count stays flat or grows only with circuit-breaker opens while Bifrost shows each overview prompt once per change",
+      "fails_when": "just verify fails, or after deploy Requeued keeps climbing with lock misses, or Bifrost shows the same overview prompt paid more than once for one change",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -44,5 +84,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T11:44:02+00:00"
+  "at": "2026-11-30T11:44:14+00:00"
 }
