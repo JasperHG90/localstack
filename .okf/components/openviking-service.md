@@ -101,6 +101,19 @@ because OpenViking 0.4.23+ does one recall and one rerank, and refuses to
 start while either is set; `scripts/check_openviking_config.py` fails on
 them.
 
+The image also patches OpenViking itself, with
+`keep-paid-results.patch`. OpenViking 0.5.6 takes two sidecar locks in
+`openviking/storage/abstract_overview.py` with a 0 s wait. The first comes
+after the overview model call, so a busy folder lock either dropped that
+result or put the whole job back on the queue to pay for it again. On
+2026-11-30 that, plus the upward refresh of every parent folder after a
+change, kept Bifrost at 40 to 75 calls a minute for hours
+(`spike:openviking-semantic-loop/1`, `/2`). The patch gives both calls a 30 s
+wait, the Dockerfile dry-runs it so a moved base fails the build, and
+`just verify` checks it is in. `vlm.max_retries` is 1 in `ov.conf.json`,
+down from OpenViking's default of 3. The upward refresh itself is
+OpenViking's design and is left alone.
+
 Both tags are pinned in `services.tf` (`openviking_base_image`,
 `openviking_image`), and the `justfile` reads both lines, so the image built and
 the image deployed cannot drift. The base is read rather than derived because it

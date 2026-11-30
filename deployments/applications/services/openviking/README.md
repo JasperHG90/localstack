@@ -6,6 +6,7 @@ What each file here is, and the one thing this repo cannot do for you.
 |---|---|
 | `Dockerfile.openviking` | The derived image: upstream OpenViking plus `ov-postgres`, `ov-retrieval` and `psycopg[binary,pool]`. |
 | `justfile` | Builds and pushes that image. |
+| `keep-paid-results.patch` | Gives OpenViking's two sidecar locks a 30 s wait, so a busy lock no longer throws away a paid model result. |
 | `ov.conf.json` | The service config, substituted by Terraform and rendered by Nomad. |
 
 ## You build and push the image
@@ -22,7 +23,7 @@ does not exist and the server fails to start.
 ```console
 $ just show      # which tags this would act on
 $ just build     # upstream image + the Postgres backend + the retrieval wrapper
-$ just verify    # does the adapter import, and does the entry point start
+$ just verify    # does the adapter import, does the entry point start, is the patch in
 $ just push      # to ghcr.io
 $ just release   # build and push
 ```

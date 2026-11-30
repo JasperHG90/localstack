@@ -71,3 +71,18 @@ RUN /usr/local/bin/python3.13 -m pip install --no-deps --upgrade \
 RUN /usr/local/bin/python3.13 -m pip install --upgrade \
     --target /app/.venv/lib/python3.13/site-packages \
     "psycopg[binary,pool]==3.2.3"
+
+# Keep paid model results. OpenViking 0.5.6 takes two sidecar locks in
+# openviking/storage/abstract_overview.py with a 0 s wait; the first comes after
+# the overview model call, so a busy lock drops that result or requeues the job
+# to pay for it again (spike:openviking-semantic-loop/2). The patch gives both a
+# bounded wait. The dry run makes the build fail if a new base moves the code.
+# The base image has no `patch`, so it is installed for this step and purged.
+COPY keep-paid-results.patch /tmp/keep-paid-results.patch
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends patch \
+    && cd /app/.venv/lib/python3.13/site-packages \
+    && patch -p1 --dry-run < /tmp/keep-paid-results.patch \
+    && patch -p1 < /tmp/keep-paid-results.patch \
+    && apt-get purge -y patch \
+    && rm -rf /var/lib/apt/lists/* /tmp/keep-paid-results.patch

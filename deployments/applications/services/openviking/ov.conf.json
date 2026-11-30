@@ -58,6 +58,7 @@
     "api_key": "{{ $bifrost.Data.data.API_KEY }}",
     "timeout": 120,
     "max_concurrent": 4,
+    "max_retries": 1,
     "extra_request_body": {
       "reasoning_effort": "none"
     }

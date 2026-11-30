@@ -1,0 +1,36 @@
+--- a/openviking/storage/abstract_overview.py
++++ b/openviking/storage/abstract_overview.py
+@@ -37,6 +37,11 @@
+ 
+ logger = get_logger(__name__)
+ 
++# Local patch (keep-paid-results): wait this long for a busy sidecar lock
++# instead of failing at once. The sidecar write runs after the overview model
++# call, and a miss there throws that paid result away.
++SIDECAR_LOCK_TIMEOUT_SECS = 30.0
++
+ ABSTRACT_OVERVIEW_FILENAMES = frozenset({".abstract.md", ".overview.md"})
+ EMBEDDING_METADATA_FIELDS = ("directory",)
+ _METADATA_ORDER = ("directory", "source", "generated_by", "freshness")
+@@ -580,7 +585,9 @@
+     sidecar_lease = lock
+     owns_lease = sidecar_lease is None
+     if sidecar_lease is None:
+-        sidecar_lease = await viking_fs._async_agfs.pathlock_acquire_exact_batch(lock_paths)
++        sidecar_lease = await viking_fs._async_agfs.pathlock_acquire_exact_batch(
++            lock_paths, timeout_secs=SIDECAR_LOCK_TIMEOUT_SECS
++        )
+     try:
+         if is_stale is not None and await is_stale():
+             logger.info(
+@@ -849,7 +856,9 @@
+         if all(document is None for document in preliminary):
+             return _pending_of(preliminary)
+         lock_paths = [viking_fs._uri_to_path(uri, ctx=ctx) for uri in uris]
+-        snapshot_lease = await viking_fs._async_agfs.pathlock_acquire_exact_batch(lock_paths)
++        snapshot_lease = await viking_fs._async_agfs.pathlock_acquire_exact_batch(
++            lock_paths, timeout_secs=SIDECAR_LOCK_TIMEOUT_SECS
++        )
+     try:
+         return _pending_of([await _read_existing_document(viking_fs, uri, ctx) for uri in uris])
+     finally:
