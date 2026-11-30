@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "MLFLOW_TRACKING_PASSWORD carries the internal gateway token past MLflow's own strip of _MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN from Assistant subprocesses (assistant_subprocess_env strips only that name and the delegation key), so enabling the remote Assistant later would hand tool commands a credential that acts as any user on /gateway/. Not reachable today because MLFLOW_ENABLE_REMOTE_ASSISTANT is unset and every caller comes through HAProxy; record the trade-off in ADR 0038's Consequences or the mlflow component's Traps.",
+      "anchor": "deployments/applications/services/mlflow.hcl:135",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "35e84b6d6aa8da55e1034ace7baea932bf423faa3957b6b95b69dc1a5692004b",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T15:01:45+00:00",
+  "checklist": {}
+}
