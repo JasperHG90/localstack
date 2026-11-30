@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O1's touches now name cli/tests/test_openviking_version.py, whose line 24 pins openviking_image to v0.5.6-1; the build updates that pin with the tag move, so touches and prose agree.",
+      "anchor": "cli/tests/test_openviking_version.py:24",
+      "category": "premise",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "9b70dc94469129515808f6d223ace5afc73d6c46a410da031ffbdb6ffd4e1568"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T11:46:41+00:00",
+  "checklist": null
+}
