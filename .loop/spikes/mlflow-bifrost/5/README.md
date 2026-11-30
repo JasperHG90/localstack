@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-30T12:13:51+00:00'
+  at: '2026-11-30T12:14:09+00:00'
 slug: mlflow-bifrost
 n: 5
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mlflow-bifrost/5
@@ -24,7 +24,11 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note mlflow-bifrost 5`.
+Yes, on Bifrost 2.7.0 in local docker (sqlite store, auth on, `enforce_auth_on_inference`, fake upstream whose `/v1/models` lists only `deepseek-v4.1-flash` and `gemma4:31b`). A global rule `virtual_key_name == "mlflow" && model == "gpt-5-mini"` at priority 9, ahead of the `not-router-passthrough` rule at 10, sent both `gpt-5-mini` and `openai/gpt-5-mini` on the Ollama-only `mlflow` key to the upstream as `deepseek-v4.1-flash` on the ollama key (200, `routing_info` provider `ollama`, `requested_model` `gpt-5-mini`). It made no openai call, and governance did not refuse it. `model` is the bare name: the `openai/` prefix goes to the `provider` variable.
+The rule runs before provider resolution and governance, so no `openai` provider is needed. Results were the same with one (variant B) and without one (variant A, as in bifrost.hcl). A bare `gpt-4o-mini` with no rule gets 400 "could not auto resolve a provider".
+On the same key, `gemini/gemini-2.5-flash` got 403 `provider_blocked`, and so did `openai/gpt-4o-mini` once an openai provider existed (400 "provider openai: not found" without one). `ollama/deepseek-v4.1-flash` passed straight through. This settles R2.
+Priority matters: lower numbers run first. A rule numbered above 10 never fires, because the passthrough matches the mlflow key first.
+Limits: fake upstream, sqlite in place of Postgres, the key made over the admin API in place of Terraform, rules loaded from config.json, and non-streaming chat only.
 
 ## Files
 
