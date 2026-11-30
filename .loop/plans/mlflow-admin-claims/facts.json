@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-admin-claims",
+  "plan_hash": "67934f75dba70f1184d7ea899b79322a77448e7483b47407264ff6bbd6f12a11",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "No Vault sign-in becomes an MLflow admin, because the plugin's per-provider admin_source defaults to none for our named provider."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Members of the developer and admin Vault groups are MLflow admins."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The vault provider grants admin from group claims, and the workload provider never does",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/mlflow.hcl",
+        "cli/tests/test_mlflow_tracing.py",
+        ".okf/components/mlflow.md"
+      ],
+      "checked_by": "a test in `cli/tests/test_mlflow_tracing.py` that the vault provider has admin_source claims and vault-workload does not, and after apply a fresh sign-in that can add a provider",
+      "seen_by": "operator"
+    }
+  ]
+}
