@@ -43,7 +43,12 @@ Operator decisions (2026-11-29):
   `profile`, and its group gate names real Vault groups. Vault issues no
   refresh token, so the client's `id_token_ttl` sets the session length. SDK
   clients use a plugin access token sent as basic auth. Wiring a workload's
-  own identity-token role is left for the first workload that needs it.
+  own identity-token role is left for the first workload that needs it; the
+  `vault-workload` provider's audience is the literal `mlflow`, the
+  `client_id` that role will carry, so the plugin starts before any role
+  mints it. The browser client's redirect URI is the plugin's `/callback` on
+  `https://mlflow.lab.orangecluster.nl`. orangepi4a is arm64, so the image
+  carries the plugin and `psycopg2` built for arm64.
 - The job runs on orangepi4a (operator, 2026-11-30), the node with the most
   unreserved memory (spike:mlflow-tracing/5), beside ov-dash.
 - The job starts with `--app-name oidc-auth` from its first commit; there is
@@ -63,13 +68,11 @@ not.
 
 ## Problems
 
-- P1: No tracing backend runs, so SDK clients have nowhere to send LLM traces and the operator cannot look at them.
-- P2: The last MLflow job answered every request with no credential, so bringing it back as it was would reopen that bypass.
+- P1: No tracing backend runs, and the last MLflow job answered every request with no credential, so the operator has nowhere safe to send LLM traces and read them.
 
 ## Goals
 
-- G1: The operator can read LLM traces from their apps in a web UI, kept in Postgres.
-- G2: Every MLflow route, trace ingest included, needs a credential tied to a Vault identity.
+- G1: The operator reads LLM traces from their apps in a web UI, kept in Postgres, and every route but /health, trace ingest included, needs a credential tied to a Vault identity.
 
 ## Outcomes
 
@@ -84,8 +87,8 @@ not.
 
 ### O2: MLflow runs behind Vault OIDC at mlflow.lab.orangecluster.nl, and every route but /health needs a credential
 - kind: behaviour
-- goal: G2
-- fixes: P2
+- goal: G1
+- fixes: P1
 - needs: O1
 - touches: `deployments/applications/services.tf`, `new:deployments/applications/services/mlflow.hcl`, `deployments/infrastructure/oidc.tf`, `deployments/infrastructure/identity.tf`, `deployments/infrastructure/secrets.tf`, `deployments/infrastructure/services/haproxy.hcl`
 - checked by: a new `new:cli/tests/test_mlflow_tracing.py`, and after apply unauthenticated GETs of the UI and an unauthenticated POST to `/v1/traces` both get 401, while a signed-in operator sees a trace an SDK client sent with a plugin access token
