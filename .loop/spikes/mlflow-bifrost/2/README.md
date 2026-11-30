@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-30T11:45:51+00:00'
+  at: '2026-11-30T11:47:57+00:00'
 slug: mlflow-bifrost
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mlflow-bifrost/2
@@ -24,7 +24,7 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note mlflow-bifrost 2`.
+Same script and same result as spike:mlflow-bifrost/3 (exit 0, all gates passed). The only difference is that this run's server-log extract was cut at 40 lines, so it shows the Detect Issues job failing but not the job worker's 401. Cite /3, which keeps that 401.
 
 ## Files
 
