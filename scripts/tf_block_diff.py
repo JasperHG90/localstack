@@ -230,9 +230,8 @@ def main() -> int:
                     tofile=str(after),
                 ):
                     print("    " + d)
-    total = sum(lost.values()) + sum(gained.values())
-    print(f"{total} differing block(s)")
-    return 1 if total else 0
+    print(f"{len(headers)} differing block(s)")
+    return 1 if headers else 0
 
 
 if __name__ == "__main__":
