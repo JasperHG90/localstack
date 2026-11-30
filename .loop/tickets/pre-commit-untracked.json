@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "pre-commit-untracked",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261130T082157+0000-37457780",
   "split_plan_hash": "868c23c7a239561451081ffbc1736afea1081bc923e8f6a6294fc6a5360f6d8e",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "32e92ea31fa71e8fb8be3a8191554af92203cf68",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -106,8 +106,14 @@
       "to": "verifying",
       "at": "2026-11-30T08:30:09+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-30T08:34:16+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T08:34:04+00:00"
+  "at": "2026-11-30T08:34:16+00:00"
 }
