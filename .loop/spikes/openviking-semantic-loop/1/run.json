@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openviking-semantic-loop",
+  "n": 1,
+  "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-ov1/ov_semantic_loop.sh",
+  "scripts": [
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-ov1/ov_semantic_loop.sh",
+      "copy": "files/ov_semantic_loop.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "f0ab0e73a3496e6a966d6395e1cf4efb617a4086",
+  "fingerprint": "35c0f207143d4798c540e1b7fd1ce491e7698588e41c7b47f6f06721868820d1",
+  "started_at": "2026-11-30T11:32:15+00:00",
+  "finished_at": "2026-11-30T11:32:15+00:00",
+  "duration_seconds": 0.065,
+  "timeout_seconds": 300.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}
