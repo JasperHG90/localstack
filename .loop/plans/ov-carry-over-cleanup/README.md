@@ -35,7 +35,7 @@ Nothing needs it now, and the key is a standing write path into
 Remove all of it, and every mention outside the history that is kept as
 written: decision records (ADR 0022 stays, as written), `.okf/log.md`'s past
 lines, handoffs, and `.loop/`. Pages that describe the cluster today
-(`docs/reference/openviking.md`, `.okf/components/`, `.okf/nodes/`,
+(`docs/reference/openviking.md`, `deployments/applications/services/openviking/README.md`, `.okf/components/`, `.okf/nodes/`,
 `.okf/architecture/`, `.okf/summary.md`, the OpenViking image README) drop
 it.
 
@@ -63,7 +63,7 @@ object counts are unchanged.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services.tf`, `deployments/applications/services/ov-carry-over.hcl`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `scripts/ov_carry_over.py`, `cli/tests/test_ov_carry_over.py`, `cli/tests/fixtures/fake_rclone.py`, `docs/reference/openviking.md`, `.okf/components/`, `.okf/nodes/`, `.okf/architecture/`, `.okf/summary.md`, `new:cli/tests/test_no_ov_carry_over.py`
+- touches: `deployments/applications/services.tf`, `deployments/applications/services/ov-carry-over.hcl`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `scripts/ov_carry_over.py`, `cli/tests/test_ov_carry_over.py`, `cli/tests/fixtures/fake_rclone.py`, `docs/reference/openviking.md`, `deployments/applications/services/openviking/README.md`, `.okf/components/`, `.okf/nodes/`, `.okf/architecture/`, `.okf/summary.md`, `new:cli/tests/test_no_ov_carry_over.py`
 - checked by: a new `new:cli/tests/test_no_ov_carry_over.py` that scans tracked files outside the kept history, `scripts/tf_validate.sh`, and after apply the checks in the intent
 - seen by: operator
 
