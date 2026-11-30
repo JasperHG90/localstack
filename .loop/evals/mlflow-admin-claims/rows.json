@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "the vault provider in the rendered AUTH_PROVIDERS file has admin_source claims and the vault-workload provider does not grant admin",
+      "fails_when": "the vault provider lacks admin_source claims, or vault-workload has admin_source claims",
+      "command": "uv run --directory cli pytest tests/test_mlflow_tracing.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "repo hooks, the CLI suite and the knowledge bundle pass",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r3",
+      "behavior": "after apply and a fresh sign-in, the operator can add a gateway provider and sees the bifrost endpoint in the judge form",
+      "fails_when": "adding a provider is still refused or bifrost is not listed",
+      "judgment": true
+    }
+  ]
+}
