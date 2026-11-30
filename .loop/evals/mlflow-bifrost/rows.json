@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "Terraform declares bifrost_virtual_key.mlflow allowing only the ollama provider, writes its value to Vault KV under default/mlflow/, the MLflow jobspec templates it as OPENAI_API_KEY from Vault with OPENAI_BASE_URL at Bifrost's /v1, and bifrost.hcl routes the mlflow key's gpt-5-mini to ollama deepseek-v4.1-flash at a priority below the passthrough rule",
+      "fails_when": "the mlflow virtual key names any provider other than ollama, its value is not written to Vault under default/mlflow/, the jobspec puts the key in a literal or the env block or omits OPENAI_BASE_URL, the routing rule is missing, matches another key or model, targets anything but ollama/deepseek-v4.1-flash, or has a priority of 10 or more",
+      "command": "uv run --directory cli pytest tests/test_mlflow_tracing.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "both roots format and validate and the repo hooks pass",
+      "fails_when": "just pre_commit exits nonzero",
+      "command": "just pre_commit"
+    },
+    {
+      "id": "r3",
+      "behavior": "the CLI suite passes",
+      "fails_when": "any test in cli/tests fails",
+      "command": "uv run --directory cli pytest -q"
+    },
+    {
+      "id": "r4",
+      "behavior": "the knowledge bundle and docs stay consistent",
+      "fails_when": "kmctl check reports an error",
+      "command": "kmctl check"
+    },
+    {
+      "id": "r5",
+      "behavior": "after applying the applications root, the plan before apply adds only the virtual key and its KV write and updates nomad_job.mlflow and nomad_job.bifrost in place (beside the always-run firewall rules); afterwards a judge on openai:/ollama/deepseek-v4.1-flash and a Detect Issues run on gpt-5-mini both return results and Bifrost logs both under the mlflow key on ollama",
+      "fails_when": "the plan lists another change or a destroy, either run fails, or Bifrost logs either call under another key or provider",
+      "judgment": true
+    }
+  ]
+}
