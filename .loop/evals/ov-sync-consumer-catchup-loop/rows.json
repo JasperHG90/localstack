@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "a catch-up pass over an unchanged bucket makes no OpenViking call that changes anything: after a first pass delivers text, a tiled image, a small image, a PDF, .html, .csv, .drawio and an empty file (the fake OpenViking producing the layouts spike 3 measured: converted Markdown, preview, grid and tiles), a second and third pass make zero writes, uploads and deletes",
+      "fails_when": "the second or third pass makes any content/write, temp_upload, add resource or delete call, or the first pass misses any non-empty file",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestCatchUpSteadyState' -count=1"
+    },
+    {
+      "id": "r2",
+      "behavior": "every non-empty file content/write refuses (PDF, .html, .csv, .drawio, images, other binaries) is uploaded into its own folder D/name, text content/write accepts is written as before, and an empty object is skipped with no OpenViking call",
+      "fails_when": "a PDF, .html, .csv or .drawio is written with content/write or skipped, an accepted text type is uploaded, or an empty object reaches OpenViking",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestRoutesByType|TestEmptyObjectSkipped' -count=1"
+    },
+    {
+      "id": "r3",
+      "behavior": "catch-up never deletes or rewrites anything inside an accepted D/name; when the key leaves the bucket it deletes D/name once, and a file-less ghost D/name counts as gone and is not deleted again",
+      "fails_when": "catch-up deletes a tile, preview or converted file under D/name while the key exists, deletes a ghost D/name a second time, or leaves a D/name with files after its key is gone",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestCatchUpLeavesUploadsAlone|TestCatchUpGhostDeletedOnce' -count=1"
+    },
+    {
+      "id": "r4",
+      "behavior": "an upload the client gives up on is not sent again by catch-up once OpenViking has files under D/name, and the upload timeout is long enough for a tiled image",
+      "fails_when": "after a client timeout during an add that OpenViking completes, the next catch-up uploads the same key again, or the upload timeout is 150 s or less",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestTimedOutUploadNotResent' -count=1"
+    },
+    {
+      "id": "r5",
+      "behavior": "repo hooks (including go vet and the full Go suite), the CLI suite and the knowledge bundle pass",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r6",
+      "behavior": "after the new image is pushed and only the consumer is re-applied, catch-up runs once and then OpenViking's ContentWrite and AddResource counts stop rising on an unchanged bucket, Bifrost shows no repeated image descriptions, and the PDFs appear in OpenViking as converted documents",
+      "fails_when": "the counts keep rising across two catch-up passes with no bucket change, an image is described again, or the PDFs are missing",
+      "judgment": true
+    }
+  ]
+}
