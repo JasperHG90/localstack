@@ -1,0 +1,6 @@
+2026/11/30 14:15:13 INFO mlflow.tracking.fluent: Experiment with name 'spike' does not exist. Creating a new experiment.
+2026-11-30 14:15:16,466 INFO uvicorn: Config providers initialized: env
+2026-11-30 14:15:46,021 INFO uvicorn: Using local TTL cache backend for 'permissions_v2' (maxsize=10000, ttl=30s)
+2026-11-30 14:15:46,024 INFO uvicorn: Using local TTL cache backend for 'grant_context_generation' (maxsize=1, ttl=3600s)
+2026-11-30 14:15:46,039 INFO uvicorn: Using local TTL cache backend for 'grant_context_v2' (maxsize=10000, ttl=30s)
+2026/11/30 14:16:24 INFO mlflow.tracing.export.async_export_queue: Flushing the async trace logging queue before program exit. This may take a while...
