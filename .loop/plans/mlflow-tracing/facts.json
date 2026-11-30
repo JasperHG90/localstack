@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-tracing",
-  "plan_hash": "8cddd6dbe16f6e441bd50f3692e32ae08a8e080439d421301fc0975eb2437dd4",
+  "plan_hash": "e450aa381690197dcfe033e14328d400c4a8e818a63ada396184e13037685615",
   "problems": [
     {
       "id": "P1",
@@ -25,8 +25,8 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "MLflow 3 runs as a Nomad job with Postgres as its store and SeaweedFS for artifacts",
-      "kind": "behaviour",
+      "change": "Postgres, Vault and SeaweedFS hold everything MLflow keeps, so a restart loses nothing",
+      "kind": "support",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P1",
@@ -37,16 +37,14 @@
         "deployments/applications/database.tf",
         "deployments/applications/secrets.tf",
         "deployments/applications/storage.tf",
-        "deployments/applications/services.tf",
-        "new:deployments/applications/services/mlflow.hcl",
         "deployments/infrastructure/services/backup-s3.hcl"
       ],
-      "checked_by": "`scripts/tf_validate.sh`, a plan that adds the job, database, role and bucket and nothing unrelated, and after apply the job's `/health` answering 200",
-      "seen_by": "operator"
+      "checked_by": "`scripts/tf_validate.sh`, and a plan that adds the `mlflow` and `mlflow_auth` databases, the `mlflow` role, its credential and the plugin's `SECRET_KEY` in Vault KV, and the `mlflow` bucket and its backup entry, and nothing unrelated",
+      "seen_by": "nobody"
     },
     {
       "id": "O2",
-      "change": "MLflow answers only at mlflow.lab.orangecluster.nl, and every route needs a Vault-backed credential",
+      "change": "MLflow runs behind Vault OIDC at mlflow.lab.orangecluster.nl, and every route but /health needs a credential",
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
@@ -59,13 +57,14 @@
         0
       ],
       "touches": [
+        "deployments/applications/services.tf",
+        "new:deployments/applications/services/mlflow.hcl",
         "deployments/infrastructure/oidc.tf",
         "deployments/infrastructure/identity.tf",
         "deployments/infrastructure/secrets.tf",
-        "deployments/infrastructure/services/haproxy.hcl",
-        "deployments/applications/services/mlflow.hcl"
+        "deployments/infrastructure/services/haproxy.hcl"
       ],
-      "checked_by": "after apply, unauthenticated GETs of the UI and an unauthenticated POST to `/v1/traces` both get 401, while a signed-in operator sees a trace an SDK client sent with a personal access token",
+      "checked_by": "a new `new:cli/tests/test_mlflow_tracing.py`, and after apply unauthenticated GETs of the UI and an unauthenticated POST to `/v1/traces` both get 401, while a signed-in operator sees a trace an SDK client sent with a plugin access token",
       "seen_by": "operator"
     },
     {
