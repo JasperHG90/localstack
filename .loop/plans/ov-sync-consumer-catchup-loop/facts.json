@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-catchup-loop",
+  "plan_hash": "27178cfc793b80edf53b89828b51daaa7ad1d134bac182125e81b93859592915",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Catch-up resubmits files OpenViking already accepted, deletes what OpenViking made from them, retries files it can never deliver, and never delivers PDFs, so it keeps OpenViking and the model busy on an unchanged bucket."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every file reaches OpenViking once per change, in the form OpenViking makes of it, and a catch-up pass over an unchanged bucket costs nothing."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Catch-up leaves accepted files alone, uploads every non-text type once, and does nothing on an unchanged bucket",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/catchup.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/mapping.go",
+        "applications/ov-sync-consumer/internal/consumer/openviking.go",
+        "applications/ov-sync-consumer/main.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        "applications/ov-sync-consumer/internal/consumer/fakes_test.go",
+        "deployments/applications/services.tf",
+        "deployments/infrastructure/services.tf",
+        ".okf/components/ov-sync-consumer.md",
+        ".okf/decisions/",
+        "docs/reference/openviking.md"
+      ],
+      "checked_by": "Go tests through the `ov-sync-consumer-go` hook, among them a steady-state test that runs catch-up twice over a bucket holding text, a tiled image, a PDF, `.html`, `.csv`, `.drawio` and an empty file, with the fake OpenViking producing the layouts spike 1 measured, and requires zero OpenViking calls that change anything on the second pass",
+      "seen_by": "operator"
+    }
+  ]
+}
