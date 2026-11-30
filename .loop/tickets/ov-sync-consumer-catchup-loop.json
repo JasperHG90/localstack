@@ -22,56 +22,107 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "f90099fc02b804540bccad6392af4c61353a8d46e0bb10e49196b6145673c281",
-    "at": "2026-11-30T21:02:36+00:00"
+    "hash": "7f565f04b9392618eea3b305936fae1fc010b3fb311d00ce8778e9af253680f4",
+    "at": "2026-11-30T21:20:08+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "a catch-up pass over an unchanged bucket makes no OpenViking call that changes anything: after a first pass delivers text, a tiled image, a small image, a PDF, .html, .csv, .drawio and an empty file (the fake OpenViking producing the layouts spike 3 measured: converted Markdown, preview, grid and tiles), a second and third pass make zero writes, uploads and deletes",
-      "fails_when": "the second or third pass makes any content/write, temp_upload, add resource or delete call, or the first pass misses any non-empty file",
+      "behavior": "catch-up over an unchanged bucket makes no OpenViking call that changes anything: after a first pass delivers text, a tiled image, a small image, a PDF, a zip, .html, .csv, .drawio, a blank file, a dotted folder (.okf) and a folder without an extension holding text, a second and third pass make zero writes, uploads and deletes, and never delete a tile, preview or converted file inside an accepted D/name",
+      "fails_when": "the second or third pass makes any content/write, temp_upload, add resource or delete call, the first pass misses a non-blank file, or any file inside an accepted D/name is deleted",
       "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestCatchUpSteadyState' -count=1",
       "judgment": false
     },
     {
       "id": "r2",
-      "behavior": "every non-empty file content/write refuses (PDF, .html, .csv, .drawio, images, other binaries) is uploaded into its own folder D/name, text content/write accepts is written as before, and an empty object is skipped with no OpenViking call",
-      "fails_when": "a PDF, .html, .csv or .drawio is written with content/write or skipped, an accepted text type is uploaded, or an empty object reaches OpenViking",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestRoutesByType|TestEmptyObjectSkipped' -count=1",
+      "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name, a blank object reaches nothing; a version OpenViking refused with a 4xx is recorded by key and ETag and not sent again by catch-up or the event path, and a new ETag is tried once",
+      "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object reaches OpenViking, or a refused version is sent a second time",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestRoutesByType|TestBlankObjectSkipped|TestRefusedVersionNotResent' -count=1",
       "judgment": false
     },
     {
       "id": "r3",
-      "behavior": "catch-up never deletes or rewrites anything inside an accepted D/name; when the key leaves the bucket it deletes D/name once, and a file-less ghost D/name counts as gone and is not deleted again",
-      "fails_when": "catch-up deletes a tile, preview or converted file under D/name while the key exists, deletes a ghost D/name a second time, or leaves a D/name with files after its key is gone",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestCatchUpLeavesUploadsAlone|TestCatchUpGhostDeletedOnce' -count=1",
+      "behavior": "a ghost D/name with no files counts as gone, a folder whose name looks like a file is judged by its contents, and a folder with no wanted URI below it is deleted once",
+      "fails_when": "a ghost is deleted on more than one pass, a dotted or extensionless folder of wanted text is deleted, or a stale folder with files survives a pass",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestCatchUpGhostDeletedOnce|TestCatchUpFoldersJudgedByContents' -count=1",
       "judgment": false
     },
     {
       "id": "r4",
-      "behavior": "an upload the client gives up on is not sent again by catch-up once OpenViking has files under D/name, and the upload timeout is long enough for a tiled image",
-      "fails_when": "after a client timeout during an add that OpenViking completes, the next catch-up uploads the same key again, or the upload timeout is 150 s or less",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestTimedOutUploadNotResent' -count=1",
+      "behavior": "one add per version: a client timeout during an add the fake completes, a 500 that stores files, and catch-up racing an in-flight event for the same new key each cause exactly one add, the event is acked, and in-progress acks keep JetStream from redelivering a slow add",
+      "fails_when": "any of those cases makes a second add or leaves the event to be retried or dead-lettered, or the upload client timeout is 150 s or less",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestTimedOutAddNotResent|TestServerErrorWithFilesAccepted|TestCatchUpRacesEvent|TestSlowAddSendsInProgress' -count=1",
       "judgment": false
     },
     {
       "id": "r5",
-      "behavior": "repo hooks (including go vet and the full Go suite), the CLI suite and the knowledge bundle pass",
+      "behavior": "a NoSuchKey event for an uploaded key deletes D/name recursively once, including a tiled image's folder, and acks",
+      "fails_when": "the event path issues a non-recursive delete on D/name, retries, dead-letters, or deletes a ghost again",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestEventDeletesUploadFolder' -count=1",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "repo hooks (go vet and the full Go suite included), the CLI suite and the knowledge bundle pass",
       "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
       "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
       "judgment": false
     },
     {
-      "id": "r6",
-      "behavior": "after the new image is pushed and only the consumer is re-applied, catch-up runs once and then OpenViking's ContentWrite and AddResource counts stop rising on an unchanged bucket, Bifrost shows no repeated image descriptions, and the PDFs appear in OpenViking as converted documents",
-      "fails_when": "the counts keep rising across two catch-up passes with no bucket change, an image is described again, or the PDFs are missing",
+      "id": "r7",
+      "behavior": "after the new image is pushed and only the consumer is re-applied, catch-up runs, then OpenViking's ContentWrite and AddResource counts stay flat across two passes with no bucket change, Bifrost shows no repeated image description, and the PDFs appear as converted documents",
+      "fails_when": "the counts rise across two passes with no bucket change, an image is described again, or the PDFs are missing",
       "command": null,
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "plan review r1: split outcomes, ghost and folder rules, refusal record, one send per version, event-path delete",
+      "diff": {
+        "added": [
+          "r7"
+        ],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when"
+          ],
+          "r2": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r3": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r4": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r5": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r6": [
+            "behavior",
+            "fails_when",
+            "command",
+            "judgment"
+          ]
+        }
+      },
+      "at": "2026-11-30T21:20:08+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -110,5 +161,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T21:19:51+00:00"
+  "at": "2026-11-30T21:20:08+00:00"
 }
