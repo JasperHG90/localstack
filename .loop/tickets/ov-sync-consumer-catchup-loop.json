@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-catchup-loop",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": {
-    "code": "finding-open-two-rounds",
-    "message": "finding plan-reviewer:p3 stayed open across two rounds",
-    "plan_hash": "6294aacf2b25d9946e288e9f39d9bd8d0d49679edbc2415df241b22a31bcab2d",
-    "at": "2026-11-30T21:22:52+00:00",
-    "resign_eval": false
-  },
+  "blocker": null,
   "fix": null,
   "ask": "j-20261130T202518+0000-5243ca12",
   "split": "j-20261130T211946+0000-bb531420",
@@ -152,7 +146,14 @@
   ],
   "accepted_risks": [],
   "waivers": [],
-  "overrides": [],
+  "overrides": [
+    {
+      "edge": "blocked->ready",
+      "reason": "operator said to unblock; p3 is now answered by the delivery record and per-send lock check in either order, revised plan goes to its final round",
+      "by": "delegated:jasperginn@gmail.com/claude",
+      "at": "2026-11-30T21:23:36+00:00"
+    }
+  ],
   "round": {
     "kind": "plan",
     "n": 2,
@@ -191,8 +192,14 @@
       "to": "blocked",
       "at": "2026-11-30T21:22:52+00:00",
       "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-11-30T21:23:36+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T21:23:28+00:00"
+  "at": "2026-11-30T21:23:36+00:00"
 }
