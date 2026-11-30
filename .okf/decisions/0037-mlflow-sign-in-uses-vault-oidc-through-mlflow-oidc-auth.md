@@ -6,7 +6,7 @@ tags: [adr, decision, mlflow, oidc, vault, tracing]
 generated:
   by: process:kmctl/0.18.0
   at: 2026-11-30T07:00:02Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/mlflow.hcl"
   - resource: "deployments/applications/services.tf"
