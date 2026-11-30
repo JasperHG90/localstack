@@ -1,0 +1,73 @@
+alice entity: 95044cdb-90c6-cb79-7676-721242d25c4f
+terraform exit: 0 (token bytes: 730)
+token in state: 2
+mlflow up after 7s
+2026-11-30 11:46:28,424 INFO uvicorn: Using local TTL cache backend for 'bearer-identity' (maxsize=4096, ttl=30s)
+PASS  GATE 0 terraform output a JWT  [730 chars]
+      search experiments as terraform: HTTP 200 {"next_page_token": ""}
+PASS  GATE 0 bearer from vault-workload accepted, user provisioned on first use
+PASS  GATE 0 no credential is refused  [HTTP 401]
+      secrets/create: HTTP 200 {"secret": {"secret_id": "s-e2a0eaaf3d3645f1a54e0624ecd0ad15", "secret_name": "bifrost", "masked_values": {"api_key": "sk-...f-v1"}, "created_at": 1796039189093, "last_updated_at": 1796039189093, "provider": "openai", "auth_config": {"api_base": "http://192.168.2.50:8080/v1"}}}
+PASS  GATE 1 secrets/create
+PASS  GATE 1 secret value not echoed
+      model-definitions/create: HTTP 200 {"model_definition": {"model_definition_id": "d-786ed0135bd4424094255e6f94241509", "name": "bifrost-deepseek", "secret_id": "s-e2a0eaaf3d3645f1a54e0624ecd0ad15", "secret_name": "bifrost", "provider": "openai", "model_name": "ollama/deepseek-v4.1-flash", "created_at": 1796039189163, "last_updated_at": 1796039189163}}
+PASS  GATE 1 model-definitions/create
+      endpoints/create: HTTP 200 {"endpoint": {"endpoint_id": "e-769fec39dc7c4bccb764c981747ca52c", "name": "bifrost", "created_at": 1796039189185, "last_updated_at": 1796039189185, "model_mappings": [{"mapping_id": "m-426270fd7cab41308065fd0ad82f5367", "endpoint_id": "e-769fec39dc7c4bccb764c981747ca52c", "model_definition_id": "d-786ed0135bd4424094255e6f94241509", "model_definition": {"model_definition_id": "d-786ed0135bd4424094
+PASS  GATE 1 endpoints/create
+      duplicate secret: HTTP 400 {"error_code": "RESOURCE_ALREADY_EXISTS", "message": "Secret with name 'bifrost' already exists", "sqlstate": "KAM00", "error_class": "RESOURCE_ALREADY_EXISTS"}
+PASS  GATE 2 duplicate secret refused, not a second copy  [HTTP 400 RESOURCE_ALREADY_EXISTS]
+      duplicate model def: HTTP 400 {"error_code": "RESOURCE_ALREADY_EXISTS", "message": "Model definition with name 'bifrost-deepseek' already exists", "sqlstate": "KAM00", "error_class": "RESOURCE_ALREADY_EXISTS"}
+PASS  GATE 2 duplicate model def refused, not a second copy  [HTTP 400 RESOURCE_ALREADY_EXISTS]
+      duplicate endpoint: HTTP 400 {"error_code": "BAD_REQUEST", "message": "(sqlite3.IntegrityError) UNIQUE constraint failed: endpoints.workspace, endpoints.name\n[SQL: INSERT INTO endpoints (endpoint_id, name, created_by, created_at, last_updated_by, last_updated_at, routing_strategy, fallback_config_json, experiment_id, usage_tracking, workspace) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('e-39fcc6d77bcc49388b675e
+PASS  GATE 2 duplicate endpoint refused, not a second copy  [HTTP 400 BAD_REQUEST]
+PASS  GATE 2 one secret named bifrost after the duplicate  [['bifrost']]
+PASS  GATE 2 one model def after the duplicate
+      endpoints/get?name=bifrost: HTTP 200 {"endpoint": {"endpoint_id": "e-769fec39dc7c4bccb764c981747ca52c", "name": "bifrost", "created_at": 1796039189185, "last_updated_at": 1796039189185, "model_mappings": [{"mapping_id": "m-426270fd7cab41308065fd0ad82f5367", "endpoint_id": "e-769fec39dc7c4bccb764c981747ca52c", "model_definition_id": "d-786ed0135bd4424094255e6f94241509", "model_definition": {"model_definition_id": "d-786ed0135bd4424094
+PASS  GATE 3 endpoint get by name
+      endpoints/get?name=nope: HTTP 403 {"message": "Permission denied"}
+INFO  get by name of a missing endpoint (plugin fails closed, so absent reads as denied)  [HTTP 403]
+PASS  GATE 3 list shows the creator its endpoint by name, so absence is readable  [['bifrost']]
+      secrets/get: HTTP 200 {"secret": {"secret_id": "s-e2a0eaaf3d3645f1a54e0624ecd0ad15", "secret_name": "bifrost", "masked_values": {"api_key": "sk-...f-v1"}, "created_at": 1796039189093, "last_updated_at": 1796039189093, "provider": "openai", "auth_config": {"api_base": "http://192.168.2.50:8080/v1"}}}
+PASS  GATE 3 secret get by id, value masked
+PASS  GATE 3 model definition get by id
+INFO  secrets/get missing id  [HTTP 403 None]
+      secrets/update: HTTP 200 {"secret": {"secret_id": "s-e2a0eaaf3d3645f1a54e0624ecd0ad15", "secret_name": "bifrost", "masked_values": {"api_key": "sk-...f-v2"}, "created_at": 1796039189093, "last_updated_at": 1796039189478, "provider": "openai", "auth_config": {"api_base": "http://192.168.2.50:8080/v1"}}}
+PASS  GATE 4 secrets/update (rotate key)
+PASS  GATE 4 model-definitions/update  [{"model_definition": {"model_definition_id": "d-786ed0135bd4424094255e6f94241509", "name": "bifrost-deepseek", "secret_id": "s-e2a0eaaf3d3645f1a54e0624ecd0ad15", "secret_name": "bifrost", "provider": ]
+PASS  GATE 4 endpoints/update  [{"endpoint": {"endpoint_id": "e-769fec39dc7c4bccb764c981747ca52c", "name": "bifrost", "created_at": 1796039189185, "last_updated_at": 1796039189514, "model_mappings": [{"mapping_id": "m-4e498190dcc746]
+INFO  api_base http://192.168.2.50:8080/v1 under default env  [refused: Invalid Gateway secret api_base scheme: 'http'. Allowed schemes are: 'https'.]
+      endpoints/list as admin alice: HTTP 200 {"names": ["bifrost"]}
+PASS  GATE 5 admin lists the endpoint (what the Detect Issues dialog reads)
+INFO  endpoints/list as non-admin bob  [HTTP 200 []]
+INFO  ajax-api endpoints/list as alice  [HTTP 200 ['bifrost']]
+      secrets/create local: HTTP 200 {"secret": {"secret_id": "s-4b936383756f4b7c96cd1e9622811ede", "secret_name": "local", "masked_values": {"api_key": "sk-...ocal"}, "created_at": 1796039190344, "last_updated_at": 1796039190344, "provider": "openai", "auth_config": {"api_base": "http://127.0.0.1:9999/v1"}}}
+      endpoints/create local: HTTP 200 {"endpoint": {"endpoint_id": "e-ddf0afec128745abb30a76e19aff30b0", "name": "local", "created_at": 1796039190413, "last_updated_at": 1796039190413, "model_mappings": [{"mapping_id": "m-1073b45cd56f4860b56190c271459a27", "endpoint_id": "e-ddf0afec128745abb30a76e19aff30b0", "model_definition_id": "d-612b6afa784c4e0ba8e448d2c608c528", "model_definition": {"model_definition_id": "d-612b6afa784c4e0ba8e4
+      deletes endpoint/md/secret: HTTP (200, 200, 200) [{}, {}, {}]
+PASS  GATE 6 delete endpoint, model def, secret
+PASS  GATE 6 endpoint gone from list after delete
+INFO  get by name after delete  [HTTP 403]
+PASS  GATE 6 same names recreate after delete  [HTTP 200 {"endpoint": {"endpoint_id": "e-985a4950a542470eb694b0ae7fccbf0d", "name": "bifrost", "created_at": 1796039190518, "last_updated_at": 1796039190518, "model_mappings": [{"mapping_id": "m-9cd18a42b5a74a]
+      gateway/mlflow/v1/chat/completions model=local as alice: HTTP 200 {"id": "x", "object": "chat.completion", "created": 0, "model": "ollama/deepseek-v4.1-flash", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"result\": true, \"rationale\": \"ok\", \"issues\": []}", "tool_calls": null, "refusal": null}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}, "provider": "openai"}
+PASS  GATE 7 bearer call through endpoint `local` reaches the upstream
+INFO  same call with no credential (what a job worker sends)  [HTTP 401 {"detail": "Authentication required"}]
+      issues/invoke endpoint_name=local as alice: HTTP 200 {"job_id": "76d05e33-d6c5-4fc5-add6-3012d7c6ef4c", "run_id": "e962ce1848a943d4a35d49283162ccb6"}
+INFO  Detect Issues via gateway endpoint (job worker)  [upstream calls 0, run status FAILED]
+
+RESULT: all GATE checks passed
+== upstream requests
+{"path": "/v1/chat/completions", "auth": "Bearer sk-local", "model": "ollama/deepseek-v4.1-flash"}
+== server log: provisioning
+2026/11/30 11:46:28 INFO:     Provisioned bearer user terraform@mlflow.lab (admin=False, groups=1) on first authentication
+2026/11/30 11:46:30 INFO:     Provisioned bearer user bob@mlflow.lab (admin=False, groups=1) on first authentication
+== server log: chat calls through the gateway and the job's judge errors
+2026/11/30 11:46:30 INFO:     127.0.0.1:57066 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 11:46:30 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 11:46:30 INFO:     127.0.0.1:57080 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 11:46:34 INFO:     127.0.0.1:57096 - "POST /ajax-api/3.0/mlflow/issues/invoke HTTP/1.1" 200 OK
+2026/11/30 11:46:44 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 11:46:44 INFO:     127.0.0.1:50312 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+    raise ChatCompletionError(
+mlflow.genai.judges.adapters.utils.ChatCompletionError: {"detail":"Authentication required"}
+mlflow.exceptions.MlflowException: Failed to invoke judge model: {"detail":"Authentication required"}
+mlflow.exceptions.MlflowException: Scorer '_issue_discovery_judge' failed verification on trace tr-256a7b6c08b7e46929e4c5f79c51f210: Failed to invoke judge model: {"detail":"Authentication required"}
+2026/11/30 11:46:45 ERROR mlflow.server.jobs.utils: Job 76d05e33-d6c5-4fc5-add6-3012d7c6ef4c (invoke_issue_detection) failed with error: MlflowException('Scorer \'_issue_discovery_judge\' failed verification on trace tr-256a7b6c08b7e46929e4c5f79c51f210: Failed to invoke judge model: {"detail":"Authentication required"}')
