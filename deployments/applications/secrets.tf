@@ -363,11 +363,41 @@ resource "vault_kv_secret_v2" "ov_dash_config" {
   })
 }
 
+### MLflow
+
+resource "vault_kv_secret_v2" "mlflow_db_credentials" {
+  mount = var.secret_mount
+  name  = "default/mlflow/db"
+  data_json = jsonencode({
+    username = postgresql_role.role["mlflow"].name
+    password = random_password.password["mlflow"].result
+  })
+}
+
+### The key mlflow-oidc-auth signs session cookies with, and derives the key
+### for the tokens a session keeps from. Unset, the plugin picks a random one
+### on every start and signs everyone out. Rotating it does the same once.
+###
+### `special = false` for the reason ov_dash_session_secret gives above: it is
+### rendered into an env file.
+resource "random_password" "mlflow_secret_key" {
+  length  = 48
+  special = false
+}
+
+resource "vault_kv_secret_v2" "mlflow_config" {
+  mount = var.secret_mount
+  name  = "default/mlflow/config"
+  data_json = jsonencode({
+    secret_key = random_password.mlflow_secret_key.result
+  })
+}
+
 ### SeaweedFS keys, one per job that holds one. A job with
 ### a bare `vault {}` reads only `default/<job id>/*`, so each key sits under
 ### its job's own prefix.
 resource "vault_kv_secret_v2" "seaweedfs_credentials" {
-  for_each = toset(["loki", "tempo", "registry", "openviking"])
+  for_each = toset(["loki", "tempo", "registry", "openviking", "mlflow"])
   mount    = var.secret_mount
   name     = "default/${each.key}/seaweedfs"
   data_json = jsonencode({

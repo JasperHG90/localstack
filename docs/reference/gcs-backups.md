@@ -22,8 +22,8 @@ Storage: `backup-postgres` at 02:00 and `backup-s3` at 03:00, Europe/Amsterdam.
 
 Without them, both datasets are on one disk each. PostgreSQL is on a host
 volume pinned to `firebat` (`deployments/infrastructure/services.tf:13`) and
-the SeaweedFS `openviking`, `openviking-v2`, `registry`, `models` and
-`datalake` buckets on
+the SeaweedFS `openviking`, `openviking-v2`, `registry`, `models`,
+`datalake` and `mlflow` buckets on
 `orangepi4a` (`deployments/infrastructure/services.tf:22`), so a single node
 failure would take one of them with it.
 
@@ -93,8 +93,8 @@ each job names its key's Vault path as a string, and on a rebuild from scratch
 both fail until this root has applied:
 - `storage.tf`: SeaweedFS user `backup`, with `s3:GetBucketLocation`,
   `s3:GetObject` and `s3:ListBucket` on the `openviking`, `openviking-v2`,
-  `registry`, `models` and `datalake` buckets, and user `restore`, with
-  `s3:*` on the same five
+  `registry`, `models`, `datalake` and `mlflow` buckets, and user `restore`,
+  with `s3:*` on the same six
 - `secrets.tf`: `backup_s3_seaweedfs_credentials` writes
   `default/backup-s3/seaweedfs` and `restore_seaweedfs_credentials` writes
   `default/restore-s3/seaweedfs` (each user's key)
@@ -119,7 +119,7 @@ Periodic batch job, cron `0 2 * * *` (2:00 AM Europe/Amsterdam):
 
 Periodic batch job, cron `0 3 * * *` (3:00 AM Europe/Amsterdam, staggered an
 hour after the postgres job):
-- **Single task** (`sync`): uses `docker.io/rclone/rclone:latest`, runs `rclone sync seaweedfs:<name> gcs:<bucket>/minio/<name>/` once for each of `openviking`, `openviking-v2`, `registry`, `models` and `datalake`. Each bucket has its own prefix: `openviking-v2` never syncs into `minio/openviking/`, because `rclone sync` deletes at the destination. Each sync runs even if an earlier one failed, and the task exits nonzero if any of them failed. Each sync passes `--create-empty-src-dirs --gcs-directory-markers`, because OpenViking stores a directory as a zero-byte key ending in `/` and rclone otherwise drops those keys without `rclone check` noticing. `loki` and `tempo` are not backed up: they keep 30 days and are rebuilt from new data. `ov-sync` is not backed up either: CI and ovsq write it again from their sources.
+- **Single task** (`sync`): uses `docker.io/rclone/rclone:latest`, runs `rclone sync seaweedfs:<name> gcs:<bucket>/minio/<name>/` once for each of `openviking`, `openviking-v2`, `registry`, `models`, `datalake` and `mlflow`. Each bucket has its own prefix: `openviking-v2` never syncs into `minio/openviking/`, because `rclone sync` deletes at the destination. Each sync runs even if an earlier one failed, and the task exits nonzero if any of them failed. Each sync passes `--create-empty-src-dirs --gcs-directory-markers`, because OpenViking stores a directory as a zero-byte key ending in `/` and rclone otherwise drops those keys without `rclone check` noticing. `loki` and `tempo` are not backed up: they keep 30 days and are rebuilt from new data. `ov-sync` is not backed up either: CI and ovsq write it again from their sources.
 - Two Vault templates:
   1. `secrets/rclone.conf`: rclone config with a `[seaweedfs]` remote (S3/SeaweedFS provider, `http://192.168.2.29:8333`, read-only key from `default/backup-s3/seaweedfs`) and a `[gcs]` remote (`service_account_file` pointing to the key file)
   2. `secrets/gcs-key.json`: GCS service account JSON from
@@ -156,7 +156,7 @@ nomad job dispatch -meta bucket=<name> restore-s3
   | 2 | `rclone check` |
   | 3 | a GCS directory missing on SeaweedFS, or the SeaweedFS listing |
   | 4 | a GCS listing |
-  | 5 | the bucket is not one of the five durable buckets (checked first) |
+  | 5 | the bucket is not one of the six durable buckets (checked first) |
 
 - Two Vault templates:
   1. `secrets/rclone.conf`: a `[seaweedfs]` remote (S3/SeaweedFS provider,
@@ -206,6 +206,7 @@ gs://<bucket>/
     registry/
     models/
     datalake/
+    mlflow/
 ```
 
 - Postgres: dated dumps accumulate, and the bucket lifecycle rule deletes them after 180 days.

@@ -215,3 +215,8 @@
 - Added `decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login` with `kmctl new decision`.
 - Added `decisions/0036-remove-memex` with `kmctl new decision`.
 - Deprecated `components/memex`, now history: `decisions/0036-remove-memex` removed memex from both Terraform roots and destroyed its data.
+
+## 2026-11-30
+
+- Added `decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth` with `kmctl new decision`.
+- Added `components/mlflow`, the MLflow trace store on orangepi4a.

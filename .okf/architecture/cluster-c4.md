@@ -63,7 +63,8 @@ Redis is on the AI diagram, beside embark, its only client.
 ![Container diagram: AI services](cluster-c4/ai.drawio.png)
 
 Purple boxes are outside services. Bifrost also stores its config in
-PostgreSQL, drawn on the data diagram.
+PostgreSQL, drawn on the data diagram. MLflow keeps its runs and traces there
+too, and its artifacts in SeaweedFS.
 
 ## Containers: observability
 

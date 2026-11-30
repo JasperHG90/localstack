@@ -37,6 +37,7 @@ job "backup-s3" {
           rclone sync seaweedfs:registry gcs:${gcs_bucket}/minio/registry/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
           rclone sync seaweedfs:models gcs:${gcs_bucket}/minio/models/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
           rclone sync seaweedfs:datalake gcs:${gcs_bucket}/minio/datalake/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
+          rclone sync seaweedfs:mlflow gcs:${gcs_bucket}/minio/mlflow/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
           exit $rc
           EOT
         ]

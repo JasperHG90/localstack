@@ -88,7 +88,7 @@ whole set with `uv run --directory cli pytest`.
   buy a silently empty backup. Pinned by
   `cli/tests/test_backup_coverage.py::test_s3_backup_syncs_declared_buckets`.
 - **I11** (enforced): every durable bucket (`openviking`, `openviking-v2`,
-  `registry`, `models` and `datalake`) is synced to GCS nightly. Pinned by
+  `registry`, `models`, `datalake` and `mlflow`) is synced to GCS nightly. Pinned by
   `cli/tests/test_backup_coverage.py::test_s3_backup_syncs_the_durable_buckets`.
 
 ## Values

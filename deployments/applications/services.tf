@@ -23,6 +23,10 @@ locals {
   ### Vault advertises and to the issuer in the human's client config, or
   ### provider selection by `iss` fails.
   vault_oidc_issuer = "https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab"
+
+  ### Vault's identity-token issuer, for WORKLOAD tokens. The same string
+  ### services/openviking/ov.conf.json pins.
+  vault_identity_issuer = "https://vault.lab.orangecluster.nl/v1/identity/oidc"
 }
 
 ### The cross-root channel: the Hermes dashboard's public client is created in
@@ -49,6 +53,13 @@ locals {
       host     = "192.168.2.29"
       ssh_user = "orangepi"
       rules    = ["allow from 192.168.2.30 to any port 4182 proto tcp"]
+    }
+    # MLflow on orangepi4a, beside ov-dash and in the same shape: HAProxy is
+    # the only caller, and the Consul check reaches it over lo.
+    mlflow = {
+      host     = "192.168.2.29"
+      ssh_user = "orangepi"
+      rules    = ["allow from 192.168.2.30 to any port 5050 proto tcp"]
     }
     # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
     # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
@@ -598,6 +609,43 @@ resource "nomad_job" "ov_dash" {
   ### self-heals, but `terraform apply` reports a registered job with an
   ### unplaced alloc, which reads exactly like a broken deploy.
   depends_on = [vault_kv_secret_v2.ov_dash_config]
+}
+
+### MLflow, for LLM traces, at mlflow.lab.orangecluster.nl. Sign-in is Vault
+### OIDC through the mlflow-oidc-auth plugin, and the jobspec header says what
+### each credential is.
+###
+### `mlflow_oidc_client` is the KV path the INFRASTRUCTURE root writes when
+### Vault mints the client, linked by static name like ov-dash's. Apply that
+### root first, or the template never renders and the task never starts.
+resource "nomad_job" "mlflow" {
+  jobspec = templatefile(
+    "${path.module}/services/mlflow.hcl",
+    {
+      # Built for arm64 by services/mlflow/justfile, which reads both lines.
+      # mlflow_base_image is not used by the jobspec.
+      mlflow_base_image = "ghcr.io/mlflow/mlflow:v3.18.0"
+      mlflow_image      = "ghcr.io/jasperhg90/mlflow:v3.18.0-1"
+      public_host       = "mlflow.lab.orangecluster.nl"
+
+      postgres_host  = data.consul_service.postgres.service[0].node_address
+      seaweedfs_host = data.consul_service.seaweedfs.service[0].node_address
+
+      mlflow_db_secret     = vault_kv_secret_v2.mlflow_db_credentials.path
+      mlflow_config_secret = vault_kv_secret_v2.mlflow_config.path
+      mlflow_s3_secret     = vault_kv_secret_v2.seaweedfs_credentials["mlflow"].path
+      mlflow_oidc_client   = "${var.secret_mount}/data/default/mlflow/oidc"
+
+      vault_oidc_issuer     = local.vault_oidc_issuer
+      vault_identity_issuer = local.vault_identity_issuer
+    }
+  )
+
+  depends_on = [
+    postgresql_database.database,
+    aws_s3_bucket.seaweedfs,
+    aws_iam_user_policy.seaweedfs,
+  ]
 }
 
 ### ov-sync-consumer: applies filer events on the ov-sync bucket to

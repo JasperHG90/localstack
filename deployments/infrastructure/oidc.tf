@@ -259,6 +259,7 @@ locals {
     vault_identity_oidc_client.grafana.client_id,
     vault_identity_oidc_client.ov_dash.client_id,
     vault_identity_oidc_client.hermes_dashboard.client_id,
+    vault_identity_oidc_client.mlflow.client_id,
   ]
 }
 
@@ -728,4 +729,45 @@ resource "vault_identity_oidc_client" "hermes_dashboard" {
 resource "vault_identity_oidc_key_allowed_client_id" "hermes_dashboard" {
   key_name          = vault_identity_oidc_key.hermes_dashboard.name
   allowed_client_id = vault_identity_oidc_client.hermes_dashboard.client_id
+}
+
+### --- MLflow: browser sign-in through mlflow-oidc-auth ----------------------
+### The plugin speaks OIDC itself, so nothing proxies it. Operators only,
+### through the `operators` assignment: the plugin's own group gate in
+### services/mlflow.hcl (applications root) names the same two groups.
+###
+### Must equal the plugin's callback for its `vault` provider. A provider other
+### than `default` gets /callback/<id>, built from the forwarded host, and
+### Vault refuses a callback it does not hold.
+locals {
+  mlflow_redirect_url = "https://mlflow.lab.orangecluster.nl/callback/vault"
+}
+
+### Confidential: the plugin authenticates the code exchange with the secret.
+###
+### `access_token_ttl` is the session length. The plugin ends a session at the
+### token response's `expires_in`, which is the access token's lifetime, and
+### Vault issues no refresh token to extend it (`_extract_session_expiry` in
+### mlflow-oidc-auth 11.5.0). Eight hours is a working day.
+###
+### `id_token_ttl` matches it, because the ID token is accepted as a bearer
+### credential too and should not outlive the session. It must stay under the
+### `lab` key's 24h verification_ttl.
+resource "vault_identity_oidc_client" "mlflow" {
+  name = "mlflow"
+  key  = vault_identity_oidc_key.lab.name
+
+  redirect_uris = [
+    local.mlflow_redirect_url,
+  ]
+
+  assignments      = [vault_identity_oidc_assignment.operators.name]
+  client_type      = "confidential"
+  id_token_ttl     = 28800
+  access_token_ttl = 28800
+}
+
+resource "vault_identity_oidc_key_allowed_client_id" "mlflow" {
+  key_name          = vault_identity_oidc_key.lab.name
+  allowed_client_id = vault_identity_oidc_client.mlflow.client_id
 }

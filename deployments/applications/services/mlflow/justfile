@@ -1,0 +1,62 @@
+set shell := ["bash", "-uc"]
+
+set dotenv-filename := "../../../../.devcontainer/.env"
+
+alias b := build
+alias p := push
+alias r := release
+
+# Both tags come from services.tf, so the image this builds and the image
+# Terraform deploys cannot drift.
+_tag := ```
+    grep -E '^\s*mlflow_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    ```
+_base := ```
+    grep -E '^\s*mlflow_base_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    ```
+
+# Show what the recipes below would act on, without building anything.
+show:
+    @echo "derived image : {{ _tag }}"
+    @echo "base image    : {{ _base }}"
+
+# Lock requirements.in to requirements.txt, with hashes, for the base image's
+# Python (3.11) on arm64.
+lock:
+    uv pip compile requirements.in --python-version 3.11 \
+        --python-platform aarch64-manylinux_2_28 --generate-hashes \
+        --no-header -o requirements.txt
+
+# --platform linux/arm64 because it runs on orangepi4a.
+build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    image="{{ _tag }}"
+    base="{{ _base }}"
+    if [ -z "${image}" ] || [ -z "${base}" ]; then
+        echo "!! mlflow_image or mlflow_base_image is missing from services.tf" >&2
+        exit 1
+    fi
+    echo ">> building ${image} from ${base}"
+    docker build --pull --platform linux/arm64 \
+        --build-arg "BASE_IMAGE=${base}" \
+        -t "${image}" \
+        -f Dockerfile.mlflow .
+
+# Nodes already authenticate to ghcr.io for pulls
+# (bootstrap/playbooks/configure_podman.yml). This login is for the write.
+push:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    image="{{ _tag }}"
+    echo "${GITHUB_WRITE_PAT}" | docker login ghcr.io -u "${GITHUB_USER}" --password-stdin
+    echo ">> pushing ${image}"
+    docker push "${image}"
+
+release: build push
+
+# Does the server start with the plugin? A broken lock fails here, not on the
+# node.
+verify:
+    docker run --rm --platform linux/arm64 --entrypoint python "{{ _tag }}" -c \
+        "import mlflow, mlflow_oidc_auth, psycopg2, boto3; print('mlflow', mlflow.__version__)"
