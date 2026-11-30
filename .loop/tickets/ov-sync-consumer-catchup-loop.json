@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "85053d5210efe7199f9ed9485df69ca8dcdfd38036bee275d4a90fc13e9ee094",
-    "at": "2026-11-30T21:23:28+00:00"
+    "hash": "9e5dd6a00fdd50743132e14c1073394513c7bdae34246d6858d663da0929b381",
+    "at": "2026-11-30T21:24:04+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -37,8 +37,8 @@
     },
     {
       "id": "r2",
-      "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name with the body streamed, a blank object and OS junk (.DS_Store, ._*, Thumbs.db, desktop.ini) reach nothing and an existing junk copy in OpenViking is deleted once; the delivery record keeps the handled ETag and outcome per key, so a delivered, refused or dead-lettered version is not sent again, a new ETag is tried once, and the first pass after release records present keys without sending them",
-      "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object or OS junk reaches OpenViking, a junk copy survives a pass, a recorded version is sent again, the first pass resubmits a present key, or an upload reads the whole object into memory",
+      "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name with the body streamed, a blank object and junk (.DS_Store, ._*, Thumbs.db, desktop.ini, anything under __pycache__/, .pytest_cache/, .mypy_cache/, .ruff_cache/, node_modules/, .venv/ or .git/, and *.pyc, *.pyo) reach nothing and an existing junk copy in OpenViking is deleted once; the delivery record keeps the handled ETag and outcome per key, so a delivered, refused or dead-lettered version is not sent again, a new ETag is tried once, and the first pass after release records present keys without sending them",
+      "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object or any junk path reaches OpenViking, a junk copy survives a pass, a recorded version is sent again, the first pass resubmits a present key, or an upload reads the whole object into memory",
       "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestRoutesByType|TestBlankObjectSkipped|TestOSJunkFiltered|TestRecordedVersionNotResent|TestFirstPassSeedsRecord|TestUploadStreams' -count=1",
       "judgment": false
     },
@@ -142,6 +142,21 @@
         }
       },
       "at": "2026-11-30T21:23:28+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "operator also wants Python caches, compiled Python and tool caches filtered",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r2": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-11-30T21:24:04+00:00"
     }
   ],
   "accepted_risks": [],
@@ -207,5 +222,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T21:23:41+00:00"
+  "at": "2026-11-30T21:24:04+00:00"
 }
