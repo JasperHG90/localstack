@@ -17,6 +17,7 @@
 - [How to delete a Nomad dynamic host volume](delete-a-nomad-dynamic-host-volume.md): Delete a Nomad dynamic host volume that Terraform does not manage, through the Nomad HTTP API.
 - [How to exchange a workload JWT for SeaweedFS credentials](exchange-a-workload-jwt-for-seaweedfs-credentials.md): Trade a Nomad job's workload JWT for short-lived SeaweedFS credentials by hand, to prove a keyless job's role works.
 - [How to expose Python metrics to Prometheus](expose-python-metrics-to-prometheus.md): Expose a Python service's metrics and register them in Consul so Prometheus scrapes them with no config change.
+- [How to find issues in MLflow traces](find-issues-in-mlflow-traces.md): Run MLflow's Detect Issues and judges on your traces, with the model calls going through Bifrost to Ollama.
 - [How to get the operator password](get-the-operator-password.md): Read the Vault operator password out of band once, so localstack login can prompt for it.
 - [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with tempo as the example.
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as loki and the registry do.

@@ -616,10 +616,11 @@ resource "nomad_job" "mlflow" {
       postgres_host  = data.consul_service.postgres.service[0].node_address
       seaweedfs_host = data.consul_service.seaweedfs.service[0].node_address
 
-      mlflow_db_secret     = vault_kv_secret_v2.mlflow_db_credentials.path
-      mlflow_config_secret = vault_kv_secret_v2.mlflow_config.path
-      mlflow_s3_secret     = vault_kv_secret_v2.seaweedfs_credentials["mlflow"].path
-      mlflow_oidc_client   = "${var.secret_mount}/data/default/mlflow/oidc"
+      mlflow_db_secret      = vault_kv_secret_v2.mlflow_db_credentials.path
+      mlflow_config_secret  = vault_kv_secret_v2.mlflow_config.path
+      mlflow_bifrost_secret = vault_kv_secret_v2.mlflow_bifrost.path
+      mlflow_s3_secret      = vault_kv_secret_v2.seaweedfs_credentials["mlflow"].path
+      mlflow_oidc_client    = "${var.secret_mount}/data/default/mlflow/oidc"
 
       vault_oidc_issuer     = local.vault_oidc_issuer
       vault_identity_issuer = local.vault_identity_issuer
@@ -945,6 +946,19 @@ resource "bifrost_virtual_key" "router" {
   provider_configs = [
     { provider = "ollama", allowed_models = ["clef:27b", "deepseek-v4.1-flash", "gpt-oss:120b", "mistral-large-4"], key_ids = ["*"], weight = 1 },
     { provider = "typesafe", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
+  ]
+
+  depends_on = [null_resource.bifrost_ready]
+}
+
+# MLflow virtual key: the MLflow server's judges and Detect Issues, from
+# default/mlflow/bifrost. Ollama only (operator, 2026-11-30); the
+# mlflow-detect-issues routing rule in services/bifrost.hcl maps its gpt-5-mini.
+resource "bifrost_virtual_key" "mlflow" {
+  name = "mlflow"
+
+  provider_configs = [
+    { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
   ]
 
   depends_on = [null_resource.bifrost_ready]
