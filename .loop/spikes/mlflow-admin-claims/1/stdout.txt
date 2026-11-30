@@ -1,0 +1,3 @@
+named providers default admin_source none: yes
+create_user updates is_admin on an existing row: yes
+sign-in calls create_user with is_admin from claims: yes

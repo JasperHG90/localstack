@@ -1,0 +1,2 @@
+2026-11-30 20:59:53,852 INFO uvicorn: Config providers initialized: env
+2026-11-30 20:59:53,853 WARNING uvicorn: SECRET_KEY is not configured — using a random key. Sessions will not survive restarts and will be invalid across replicas. Set the SECRET_KEY environment variable for production deployments.

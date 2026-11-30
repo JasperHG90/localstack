@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-admin-claims",
+  "n": 1,
+  "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-ac/check.sh",
+  "scripts": [],
+  "where": "worktree",
+  "head": "3dbeb8b081ec058f8194604acf2b11505cf6641c",
+  "fingerprint": "7d23c5ee0629429485f2478a455661543ed6b98834fcf5591ec367ef8d48173e",
+  "started_at": "2026-11-30T20:59:50+00:00",
+  "finished_at": "2026-11-30T20:59:54+00:00",
+  "duration_seconds": 4.191,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}
