@@ -1,0 +1,207 @@
+== ov up
+
+######## doc.pdf (614 B, sha cbe0aae2da79)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_643ea7a0c71a46599fbc24c56f69cbdc.pdf"}}
+[add to=D/doc.pdf] HTTP 200 in 1.7s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"doc.pdf","meta":{"strategy":"local","library":"pdfplumber","pages_processed":1,"images_extracted":0,"images_deduplicated":0,"tables_extracted":0,"bookmarks_found":0,"bookmarks_resolved":0,"bookmarks_unresolved":0,"headings_found":0,"heading_source":"none","total_pages":1,"pdf_strategy":"auto","intermediate_markdown_length":55,"intermediate_markdown_preview":"<!-- Page 1 -->\nSpike PDF about catchup loops and tiles"},"root_uri":"viking://user/jasper/resources/spike/catchup/doc.pdf","temp_uri":"viking://temp/jasper/11302034_11974a/doc","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},
+  model calls during request: {'embeddings embark/embedding': 11, 'chat ollama/inkling-2-small': 6}
+  model calls after settle: {'embeddings embark/embedding': 11, 'chat ollama/inkling-2-small': 6}
+  tree under D/doc.pdf:
+    doc.pdf/.abstract.md  size=383
+    doc.pdf/.overview.md  size=618
+    doc.pdf/doc.md  size=55
+  D/doc.pdf/doc.pdf: HTTP 404
+  generated (not dotfile, not tiles/): ['doc.pdf/doc.md']
+
+######## page.html (164 B, sha 2107be16fcbe)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_36f07bca5e244379976b1f81be0ff9d9.html"}}
+[add to=D/page.html] HTTP 200 in 1.6s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"page.html","meta":{},"root_uri":"viking://user/jasper/resources/spike/catchup/page.html","temp_uri":"viking://temp/jasper/11302034_41fa33/page","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":3,"requeue_count":0,"error_count":0,"errors":[]}},"context_count":3,"telemetry":{"id":"tm_ddcee54d7f574ba0a843b432e5549536","summary":{"operation":"add_resource_job","status":"ok","duration_ms":1213.545,"tokens":{"total":7,"llm":{"input":2,"output":2,"total":4},"embedding":{"total":3},"stages":{"semantic_execute":{"llm":{"input":2,"output":2,"total":4}},"embed_resource
+  model calls during request: {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3}
+  model calls after settle: {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3}
+  tree under D/page.html:
+    page.html/.abstract.md  size=386
+    page.html/.overview.md  size=621
+    page.html/page.md  size=69
+  D/page.html/page.html: HTTP 404
+  generated (not dotfile, not tiles/): ['page.html/page.md']
+
+######## data.csv (53 B, sha 54f4227ea3de)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_48c7fc6d52354a8cafec505c699c1459.csv"}}
+[add to=D/data.csv] HTTP 200 in 1.6s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"data.csv","meta":{"converter":"firecrawl-anydoc","intermediate_markdown_length":105,"images_extracted":0,"assets_referenced":0},"root_uri":"viking://user/jasper/resources/spike/catchup/data.csv","temp_uri":"viking://temp/jasper/11302035_d686d6/data","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":3,"requeue_count":0,"error_count":0,"errors":[]}},"context_count":3,"telemetry":{"id":"tm_e82d9c0463584cfeb7cc5ac16c86bb06","summary":{"operation":"add_resource_job","status":"ok","duration_ms":841.807,"tokens":{"total":7,"llm":{"input":2,"output":2,"total":4},"emb
+  model calls during request: {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3}
+  model calls after settle: {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3}
+  tree under D/data.csv:
+    data.csv/.abstract.md  size=384
+    data.csv/.overview.md  size=619
+    data.csv/data.md  size=105
+  D/data.csv/data.csv: HTTP 404
+  generated (not dotfile, not tiles/): ['data.csv/data.md']
+
+######## flow.drawio (315 B, sha bb6f7f0b0e91)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_dfc16140587c4370bc4e35b50f592e16.drawio"}}
+[add to=D/flow.drawio] HTTP 200 in 1.6s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"flow.drawio","meta":{},"root_uri":"viking://user/jasper/resources/spike/catchup/flow.drawio","temp_uri":"viking://temp/jasper/11302035_0ffb08/flow.drawio","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":3,"requeue_count":0,"error_count":0,"errors":[]}},"context_count":3,"telemetry":{"id":"tm_3f92e272a90a490991c703880426527c","summary":{"operation":"add_resource_job","status":"ok","duration_ms":832.983,"tokens":{"total":7,"llm":{"input":2,"output":2,"total":4},"embedding":{"total":3},"stages":{"semantic_execute":{"llm":{"input":2,"output":2,"total":4}},"embe
+  model calls during request: {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3}
+  model calls after settle: {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3}
+  tree under D/flow.drawio:
+    flow.drawio/.abstract.md  size=390
+    flow.drawio/.overview.md  size=625
+    flow.drawio/flow.drawio.md  size=315
+  D/flow.drawio/flow.drawio: HTTP 404
+  generated (not dotfile, not tiles/): ['flow.drawio/flow.drawio.md']
+
+######## big.png (43824 B, sha 2fea7e09bd9e)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_5fdf851db2b24d59bb720bc2c3d73cf2.png"}}
+[add to=D/big.png] HTTP 200 in 1.6s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"big.png","meta":{"content_type":"image","format":"png","is_large_image":true},"root_uri":"viking://user/jasper/resources/spike/catchup/big.png","temp_uri":"viking://temp/jasper/11302035_dacb9e/big_png","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":9,"requeue_count":0,"error_count":0,"errors":[]}},"context_count":9,"telemetry":{"id":"tm_b0a2cabc90a24565b7be92c005a46179","summary":{"operation":"add_resource_job","status":"ok","duration_ms":1182.573,"tokens":{"total":23,"llm":{"input":7,"output":7,"total":14},"embedding":{"total":9},"stages":{"vlm":{"llm":{"
+  model calls during request: {'embeddings embark/embedding': 11, 'chat ollama/inkling-2-small': 8, 'chat-with-image ollama/inkling-2-small': 5}
+  model calls after settle: {'embeddings embark/embedding': 11, 'chat ollama/inkling-2-small': 8, 'chat-with-image ollama/inkling-2-small': 5}
+  tree under D/big.png:
+    big.png/tiles/  size=0
+    big.png/tiles/.abstract.md  size=277
+    big.png/tiles/.overview.md  size=512
+    big.png/tiles/big_1_3_1_1.png  size=11203
+    big.png/tiles/big_1_3_1_2.png  size=16754
+    big.png/tiles/big_1_3_1_3.png  size=17558
+    big.png/.abstract.md  size=383
+    big.png/.overview.md  size=618
+    big.png/big_grid.jpg  size=140029
+    big.png/big_preview.jpg  size=106342
+  D/big.png/big.png: HTTP 404
+  generated (not dotfile, not tiles/): ['big.png/big_grid.jpg', 'big.png/big_preview.jpg']
+
+######## small.png (40943 B, sha 56d0eb9378c3)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_eeea75da29c04d7c9e53c2e5918c859a.png"}}
+[add to=D/small.png] HTTP 200 in 0.8s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"small.png","meta":{"content_type":"image","format":"png","is_large_image":false},"root_uri":"viking://user/jasper/resources/spike/catchup/small.png","temp_uri":"viking://temp/jasper/11302035_4f24fc/small_png","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":3,"requeue_count":0,"error_count":0,"errors":[]}},"context_count":3,"telemetry":{"id":"tm_d02bdddde5184c1eb927f8433c784b5a","summary":{"operation":"add_resource_job","status":"ok","duration_ms":446.38,"tokens":{"total":7,"llm":{"input":2,"output":2,"total":4},"embedding":{"total":3},"stages":{"vlm":{"llm"
+  model calls during request: {'embeddings embark/embedding': 3, 'chat ollama/inkling-2-small': 3, 'chat-with-image ollama/inkling-2-small': 1}
+  model calls after settle: {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3, 'chat-with-image ollama/inkling-2-small': 1}
+  tree under D/small.png:
+    small.png/.abstract.md  size=385
+    small.png/.overview.md  size=620
+    small.png/small.png  size=40943
+  D/small.png/small.png: byte-equal
+  generated (not dotfile, not tiles/): []
+
+######## empty.png (0 B, sha e3b0c44298fc)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_6f6439e438304e98aacca153af245c38.png"}}
+[add to=D/empty.png] HTTP 400 in 0.0s
+  body: {"status":"error","result":null,"error":{"code":"INVALID_ARGUMENT","message":"'empty.png' is empty or contains only whitespace, so there is nothing to extract or index. Add a resource with content, or use content/write if an empty file is what you want.","details":{}},"telemetry":null,"profile":null}
+  model calls during request: {}
+  model calls after settle: {}
+  tree under D/empty.png:
+  D/empty.png/empty.png: HTTP 404
+  generated (not dotfile, not tiles/): []
+
+######## empty.csv (0 B, sha e3b0c44298fc)
+[temp_upload] HTTP 200 {"status":"ok","result":{"temp_file_id":"upload_74b48e08f56042a792b941b938046d00.csv"}}
+[add to=D/empty.csv] HTTP 400 in 0.0s
+  body: {"status":"error","result":null,"error":{"code":"INVALID_ARGUMENT","message":"'empty.csv' is empty or contains only whitespace, so there is nothing to extract or index. Add a resource with content, or use content/write if an empty file is what you want.","details":{}},"telemetry":null,"profile":null}
+  model calls during request: {}
+  model calls after settle: {}
+  tree under D/empty.csv:
+  D/empty.csv/empty.csv: HTTP 404
+  generated (not dotfile, not tiles/): []
+
+######## content/write probes
+[write new D/new-page.html] (400, '{"status":"error","result":null,"error":{"code":"INVALID_ARGUMENT","message":"creating a new file does not allow extension \'.html\': viking://user/jasper/resources/spike/catchup/new-page.html","details":{}},"telemetry":null,"profile":null}')
+[write existing] skipped: D/page.html/page.html download HTTP 404
+[write new D/new-data.csv] (400, '{"status":"error","result":null,"error":{"code":"INVALID_ARGUMENT","message":"creating a new file does not allow extension \'.csv\': viking://user/jasper/resources/spike/catchup/new-data.csv","details":{}},"telemetry":null,"profile":null}')
+[write existing] skipped: D/data.csv/data.csv download HTTP 404
+[write new D/new-flow.drawio] (400, '{"status":"error","result":null,"error":{"code":"INVALID_ARGUMENT","message":"creating a new file does not allow extension \'.drawio\': viking://user/jasper/resources/spike/catchup/new-flow.drawio","details":{}},"telemetry":null,"profile":null}')
+[write existing] skipped: D/flow.drawio/flow.drawio download HTTP 404
+
+######## FACT: batch-write (content/content_base64) at exact URIs, one batch per file
+[batch-write D/bw/doc.pdf] HTTP 200 in 1.6s, download byte-equal, model calls {'embeddings embark/embedding': 5, 'chat ollama/inkling-2-small': 3}
+  body: {"status":"ok","result":{"root_uri":"viking://user/jasper/resources/spike/catchup","created":["viking://user/jasper/resources/spike/catchup/bw/doc.pdf"],"updated":[],"unchanged":[],"queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":1,"re
+[batch-write D/bw/page.html] HTTP 200 in 1.6s, download byte-equal, model calls {'embeddings embark/embedding': 3, 'chat ollama/inkling-2-small': 2}
+  body: {"status":"ok","result":{"root_uri":"viking://user/jasper/resources/spike/catchup","created":["viking://user/jasper/resources/spike/catchup/bw/page.html"],"updated":[],"unchanged":[],"queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":1,"
+[batch-write D/bw/data.csv] HTTP 200 in 0.9s, download byte-equal, model calls {'embeddings embark/embedding': 3, 'chat ollama/inkling-2-small': 2}
+  body: {"status":"ok","result":{"root_uri":"viking://user/jasper/resources/spike/catchup","created":["viking://user/jasper/resources/spike/catchup/bw/data.csv"],"updated":[],"unchanged":[],"queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":1,"r
+[batch-write D/bw/flow.drawio] HTTP 200 in 0.8s, download byte-equal, model calls {'embeddings embark/embedding': 3, 'chat ollama/inkling-2-small': 2}
+  body: {"status":"ok","result":{"root_uri":"viking://user/jasper/resources/spike/catchup","created":["viking://user/jasper/resources/spike/catchup/bw/flow.drawio"],"updated":[],"unchanged":[],"queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":1
+[batch-write D/bw/big.png] HTTP 200 in 1.6s, download byte-equal, model calls {'embeddings embark/embedding': 3, 'chat ollama/inkling-2-small': 2, 'chat-with-image ollama/inkling-2-small': 1}
+  body: {"status":"ok","result":{"root_uri":"viking://user/jasper/resources/spike/catchup","created":["viking://user/jasper/resources/spike/catchup/bw/big.png"],"updated":[],"unchanged":[],"queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":1,"re
+[batch-write D/bw/small.png] HTTP 200 in 0.8s, download byte-equal, model calls {'embeddings embark/embedding': 3, 'chat ollama/inkling-2-small': 2, 'chat-with-image ollama/inkling-2-small': 1}
+  body: {"status":"ok","result":{"root_uri":"viking://user/jasper/resources/spike/catchup","created":["viking://user/jasper/resources/spike/catchup/bw/small.png"],"updated":[],"unchanged":[],"queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":1,"
+  tree under D/bw:
+    bw/.abstract.md  size=265
+    bw/.overview.md  size=500
+    bw/big.png  size=43824
+    bw/data.csv  size=53
+    bw/doc.pdf  size=614
+    bw/flow.drawio  size=315
+    bw/page.html  size=164
+    bw/small.png  size=40943
+[content/write existing D/bw/page.html] (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/catchup/bw/page.html","root_uri":"viking://user/jasper/resources/spike/catchup/bw","context_type":"resource","mode":"replace","written_bytes":15,"content_updated":true,"semantic_status":"complete","vector_status":"complete","queue_')
+  after: HTTP 200 b'<p>replaced</p>'
+[content/write existing D/bw/data.csv] (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/catchup/bw/data.csv","root_uri":"viking://user/jasper/resources/spike/catchup/bw","context_type":"resource","mode":"replace","written_bytes":8,"content_updated":true,"semantic_status":"complete","vector_status":"complete","queue_st')
+[content/write existing D/bw/flow.drawio] (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/catchup/bw/flow.drawio","root_uri":"viking://user/jasper/resources/spike/catchup/bw","context_type":"resource","mode":"replace","written_bytes":9,"content_updated":true,"semantic_status":"complete","vector_status":"complete","queue')
+[write D/mv-src.md] 200; [mv to D/mv-dst.html] 200 {"status":"ok","result":{"from":"viking://user/jasper/resources/spike/catchup/mv-src.md","to":"viking://user/jasper/resources/spike/catchup/mv-dst.html"},"error":null,"telemetry":null,"profile":null}
+[content/write existing D/mv-dst.html] (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/catchup/mv-dst.html","root_uri":"viking://user/jasper/resources/spike/catchup","context_type":"resource","mode":"replace","written_bytes":15,"content_updated":true,"semantic_status":"complete","vector_status":"complete","queue_stat')
+
+######## summary
+  ["doc.pdf", 200, "1.7s", "HTTP 404", ["doc.pdf/.abstract.md", "doc.pdf/.overview.md", "doc.pdf/doc.md"], {"embeddings embark/embedding": 11, "chat ollama/inkling-2-small": 6}]
+  ["page.html", 200, "1.6s", "HTTP 404", ["page.html/.abstract.md", "page.html/.overview.md", "page.html/page.md"], {"embeddings embark/embedding": 5, "chat ollama/inkling-2-small": 3}]
+  ["data.csv", 200, "1.6s", "HTTP 404", ["data.csv/.abstract.md", "data.csv/.overview.md", "data.csv/data.md"], {"embeddings embark/embedding": 5, "chat ollama/inkling-2-small": 3}]
+  ["flow.drawio", 200, "1.6s", "HTTP 404", ["flow.drawio/.abstract.md", "flow.drawio/.overview.md", "flow.drawio/flow.drawio.md"], {"embeddings embark/embedding": 5, "chat ollama/inkling-2-small": 3}]
+  ["big.png", 200, "1.6s", "HTTP 404", ["big.png/tiles/", "big.png/tiles/.abstract.md", "big.png/tiles/.overview.md", "big.png/tiles/big_1_3_1_1.png", "big.png/tiles/big_1_3_1_2.png", "big.png/tiles/big_1_3_1_3.png", "big.png/.abstract.md", "big.png/.overview.md", "big.png/big_grid.jpg", "big.png/big_preview.jpg"], {"embeddings embark/embedding": 11, "chat ollama/inkling-2-small": 8, "chat-with-image ollama/inkling-2-small": 5}]
+  ["small.png", 200, "0.8s", "byte-equal", ["small.png/.abstract.md", "small.png/.overview.md"], {"embeddings embark/embedding": 5, "chat ollama/inkling-2-small": 3, "chat-with-image ollama/inkling-2-small": 1}]
+  ["empty.png", 400, "0.0s", "HTTP 404", [], {}]
+  ["empty.csv", 400, "0.0s", "HTTP 404", [], {}]
+tree of D after all:
+  big.png/  size=0
+  big.png/tiles/  size=0
+  big.png/tiles/.abstract.md  size=277
+  big.png/tiles/.overview.md  size=512
+  big.png/tiles/big_1_3_1_1.png  size=11203
+  big.png/tiles/big_1_3_1_2.png  size=16754
+  big.png/tiles/big_1_3_1_3.png  size=17558
+  big.png/.abstract.md  size=383
+  big.png/.overview.md  size=618
+  big.png/big_grid.jpg  size=140029
+  big.png/big_preview.jpg  size=106342
+  bw/  size=0
+  bw/.abstract.md  size=265
+  bw/.overview.md  size=500
+  bw/big.png  size=43824
+  bw/data.csv  size=8
+  bw/doc.pdf  size=614
+  bw/flow.drawio  size=9
+  bw/page.html  size=15
+  bw/small.png  size=40943
+  data.csv/  size=0
+  data.csv/.abstract.md  size=384
+  data.csv/.overview.md  size=619
+  data.csv/data.md  size=105
+  doc.pdf/  size=0
+  doc.pdf/.abstract.md  size=383
+  doc.pdf/.overview.md  size=618
+  doc.pdf/doc.md  size=55
+  flow.drawio/  size=0
+  flow.drawio/.abstract.md  size=390
+  flow.drawio/.overview.md  size=625
+  flow.drawio/flow.drawio.md  size=315
+  page.html/  size=0
+  page.html/.abstract.md  size=386
+  page.html/.overview.md  size=621
+  page.html/page.md  size=69
+  small.png/  size=0
+  small.png/.abstract.md  size=385
+  small.png/.overview.md  size=620
+  small.png/small.png  size=40943
+  .abstract.md  size=262
+  .overview.md  size=497
+  mv-dst.html  size=15
+RESULT risk holds
+== ov log lines about errors, parsers, images
+2026-11-30T20:34:35.864Z INFO openviking.server.auth.health_check pid=1 request_id=- trace_id=e20f2996fe194654a5512e496eba7447 message="Authentication health check completed mode=oidc status=pass passed=3 warnings=0" total=3 failed=0 span_id="e20f2996fe194654"
+2026-11-30T20:34:39.329Z INFO uvicorn.error pid=1 request_id=- trace_id=e20f2996fe194654a5512e496eba7447 message="Started server process [1]" span_id="e20f2996fe194654"
+2026-11-30T20:34:39.330Z INFO uvicorn.error pid=1 request_id=- trace_id=e20f2996fe194654a5512e496eba7447 message="Waiting for application startup." span_id="e20f2996fe194654"
+2026-11-30T20:34:40.841Z INFO uvicorn.error pid=1 request_id=- trace_id=e20f2996fe194654a5512e496eba7447 message="Application startup complete." span_id="e20f2996fe194654"
+2026-11-30T20:34:40.841Z INFO uvicorn.error pid=1 request_id=- trace_id=e20f2996fe194654a5512e496eba7447 message="Uvicorn running on http://0.0.0.0:1933 (Press CTRL+C to quit)" span_id="e20f2996fe194654"
+2026-11-30T20:34:43.253Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=b9f6cea51e59434b95fd7fdb60ff7ece message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="b9f6cea51e59434b"
+== fake counts
+{"embeddings embark/embedding": 105, "chat ollama/inkling-2-small": 50, "chat-with-image ollama/inkling-2-small": 8}
