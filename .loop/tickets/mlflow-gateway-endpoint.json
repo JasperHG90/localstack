@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-gateway-endpoint",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261130T141710+0000-bd543b18",
   "split_plan_hash": "2f5620d0ba4f204c8f5942d3b3ae5059f5eb55b2fe640f11b0f1eef41751579d",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "7178606e37850922cae4bb13d27d221a385eda6d",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -113,8 +113,14 @@
       "to": "verifying",
       "at": "2026-11-30T14:53:26+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-30T15:02:41+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T15:02:14+00:00"
+  "at": "2026-11-30T15:02:41+00:00"
 }
