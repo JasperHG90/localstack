@@ -63,7 +63,7 @@ and Bifrost shows each folder overview prompt once per change.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/openviking/Dockerfile.openviking`, `new:deployments/applications/services/openviking/keep-paid-results.patch`, `deployments/applications/services/openviking/ov.conf.json`, `deployments/applications/services/openviking/justfile`, `deployments/applications/services/openviking/README.md`, `deployments/applications/services.tf`, `.okf/components/openviking-service.md`, `new:cli/tests/test_openviking_keep_paid_results.py`
+- touches: `deployments/applications/services/openviking/Dockerfile.openviking`, `new:deployments/applications/services/openviking/keep-paid-results.patch`, `deployments/applications/services/openviking/ov.conf.json`, `deployments/applications/services/openviking/justfile`, `deployments/applications/services/openviking/README.md`, `deployments/applications/services.tf`, `cli/tests/test_openviking_version.py`, `.okf/components/openviking-service.md`, `new:cli/tests/test_openviking_keep_paid_results.py`
 - checked by: a new `new:cli/tests/test_openviking_keep_paid_results.py` that checks the patch, Dockerfile and config, `just verify` in the image folder running a check that the patched lock paths wait, and after deploy the Requeued count and Bifrost prompt counts
 - seen by: operator
 
