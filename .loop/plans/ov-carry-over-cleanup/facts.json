@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-carry-over-cleanup",
-  "plan_hash": "dc4b06da822987315c2de76503ca44c3b7bf3a33abfee4701f4c078542cf624c",
+  "plan_hash": "648d11b47f1411e52feb134c6cc341c3eb422de8c588195ff13810699e509acc",
   "problems": [
     {
       "id": "P1",
@@ -34,6 +34,7 @@
         "cli/tests/test_ov_carry_over.py",
         "cli/tests/fixtures/fake_rclone.py",
         "docs/reference/openviking.md",
+        "deployments/applications/services/openviking/README.md",
         ".okf/components/",
         ".okf/nodes/",
         ".okf/architecture/",
