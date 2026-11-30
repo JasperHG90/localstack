@@ -154,6 +154,11 @@ Bifrost's `/v1` and `OPENAI_API_KEY` is the same `mlflow` key
 
 ## Traps
 
+- **Admin comes from the provider's `admin_source`.** mlflow-oidc-auth grants
+  admin from group claims only for a provider with `admin_source: claims`,
+  and defaults every provider not named `default` to `none`. The `vault`
+  provider sets it; `vault-workload` must not, because Terraform's token
+  carries the `developer` group.
 - **`MLFLOW_TRACKING_PASSWORD` is the internal gateway token.** It lets
   MLflow's jobs act as any user on `/gateway/`. MLflow strips
   `_MLFLOW_INTERNAL_GATEWAY_AUTH_TOKEN` from the environment its Assistant

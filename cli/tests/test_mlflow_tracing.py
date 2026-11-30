@@ -493,3 +493,14 @@ def test_bearer_tokens_provision_their_user(jobspec: str) -> None:
     # every call the endpoint script makes gets 401
     # (spike:mlflow-gateway-endpoint/2 ran with it on).
     assert _env_block(jobspec).get("OIDC_PROVISION_ON_BEARER_AUTH") == "true"
+
+
+def test_browser_provider_may_grant_admin(jobspec: str) -> None:
+    # mlflow-oidc-auth grants admin from group claims only for a provider with
+    # admin_source "claims", and defaults every provider not named "default" to
+    # "none" (provider_registry.py:579). Without it no Vault sign-in is ever an
+    # admin: no provider can be added and the Terraform-made endpoint is hidden.
+    # vault-workload stays "none": Terraform's token carries the developer group.
+    providers = _providers(jobspec)
+    assert providers["vault"].get("admin_source") == "claims"
+    assert providers["vault-workload"].get("admin_source", "none") == "none"

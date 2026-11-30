@@ -174,6 +174,8 @@ job "mlflow" {
       ### The plugin picks a provider by the token's exact `iss`, so each
       ### issuer must match Vault's byte for byte. `vault` is browser sign-in
       ### through the lab provider, and its callback is /callback/vault.
+      ### `vault` sets admin_source "claims": the plugin defaults every provider
+      ### not named `default` to "none", so without it no sign-in is ever admin.
       ### `vault-workload` takes identity tokens minted for audience `mlflow`,
       ### such as the infrastructure root's `mlflow-terraform` role. The
       ### plugin logs at start that it could not register a client for
@@ -187,6 +189,7 @@ job "mlflow" {
             "id": "vault",
             "type": "oidc",
             "display_name": "Vault",
+            "admin_source": "claims",
             "issuer": "${vault_oidc_issuer}",
             "discovery_url": "${vault_oidc_issuer}/.well-known/openid-configuration",
             "client_id": "{{ .Data.data.client_id }}",
