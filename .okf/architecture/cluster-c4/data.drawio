@@ -40,9 +40,6 @@
         <mxCell id="postgres" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;[Container: pgvector on Postgres 18]&lt;br&gt;Databases for OpenViking, Bifrost and staged apps" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1980" y="760" width="200" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="ov_carry_over" value="&lt;b&gt;ov-carry-over&lt;/b&gt;&lt;br&gt;[Container: rclone batch job]&lt;br&gt;One-off copy of kept trees into the v2 store" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="380" y="760" width="200" height="130" as="geometry" />
-        </mxCell>
         <mxCell id="backup_s3" value="&lt;b&gt;backup-s3&lt;/b&gt;&lt;br&gt;[Container: rclone batch job]&lt;br&gt;Nightly copy of durable buckets to GCS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="780" y="760" width="200" height="130" as="geometry" />
         </mxCell>
@@ -102,13 +99,6 @@
             <Array as="points">
               <mxPoint x="2020" y="660" />
               <mxPoint x="940" y="660" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e_carry" value="Copied the old store within&lt;br&gt;[S3]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" edge="1" parent="1" source="ov_carry_over" target="seaweedfs">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="480" y="584" />
             </Array>
           </mxGeometry>
         </mxCell>
