@@ -28,8 +28,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "7f565f04b9392618eea3b305936fae1fc010b3fb311d00ce8778e9af253680f4",
-    "at": "2026-11-30T21:20:08+00:00"
+    "hash": "85053d5210efe7199f9ed9485df69ca8dcdfd38036bee275d4a90fc13e9ee094",
+    "at": "2026-11-30T21:23:28+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -43,9 +43,9 @@
     },
     {
       "id": "r2",
-      "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name, a blank object reaches nothing; a version OpenViking refused with a 4xx is recorded by key and ETag and not sent again by catch-up or the event path, and a new ETag is tried once",
-      "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object reaches OpenViking, or a refused version is sent a second time",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestRoutesByType|TestBlankObjectSkipped|TestRefusedVersionNotResent' -count=1",
+      "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name with the body streamed, a blank object and OS junk (.DS_Store, ._*, Thumbs.db, desktop.ini) reach nothing and an existing junk copy in OpenViking is deleted once; the delivery record keeps the handled ETag and outcome per key, so a delivered, refused or dead-lettered version is not sent again, a new ETag is tried once, and the first pass after release records present keys without sending them",
+      "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object or OS junk reaches OpenViking, a junk copy survives a pass, a recorded version is sent again, the first pass resubmits a present key, or an upload reads the whole object into memory",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestRoutesByType|TestBlankObjectSkipped|TestOSJunkFiltered|TestRecordedVersionNotResent|TestFirstPassSeedsRecord|TestUploadStreams' -count=1",
       "judgment": false
     },
     {
@@ -57,9 +57,9 @@
     },
     {
       "id": "r4",
-      "behavior": "one add per version: a client timeout during an add the fake completes, a 500 that stores files, and catch-up racing an in-flight event for the same new key each cause exactly one add, the event is acked, and in-progress acks keep JetStream from redelivering a slow add",
-      "fails_when": "any of those cases makes a second add or leaves the event to be retried or dead-lettered, or the upload client timeout is 150 s or less",
-      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestTimedOutAddNotResent|TestServerErrorWithFilesAccepted|TestCatchUpRacesEvent|TestSlowAddSendsInProgress' -count=1",
+      "behavior": "one add per version: a client timeout during an add the fake completes, a 500 that stores files, catch-up and an event racing for the same new key in either order each cause exactly one add and an ack; a failed update over the old version's files is retried, not acked; in-progress acks keep JetStream from redelivering a slow add or one waiting on the key lock",
+      "fails_when": "any of those cases makes a second add of a version, a failed update is acked as delivered, the event is retried or dead-lettered when OpenViking stored the version, or the upload client timeout is 150 s or less",
+      "command": "cd applications/ov-sync-consumer && go test ./internal/consumer/ -run 'TestTimedOutAddNotResent|TestServerErrorWithFilesAccepted|TestCatchUpRacesEvent|TestFailedUpdateRetried|TestSlowAddSendsInProgress' -count=1",
       "judgment": false
     },
     {
@@ -127,6 +127,27 @@
         }
       },
       "at": "2026-11-30T21:20:08+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "plan review r2: delivery record, either-order race, failed updates, streamed uploads, OS junk filter",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r2": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r4": [
+            "behavior",
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2026-11-30T21:23:28+00:00"
     }
   ],
   "accepted_risks": [],
@@ -173,5 +194,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T21:23:26+00:00"
+  "at": "2026-11-30T21:23:28+00:00"
 }
