@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "scripts/pre_commit.sh passes prek every tracked and every untracked non-ignored file that exists on disk, and no ignored file and no tracked file deleted from disk",
+      "fails_when": "in a temporary git repo with a stub prek on PATH, the files the stub receives miss the untracked file or include the ignored file or the deleted tracked file, or prek is called with --all-files",
+      "command": "uv run --directory cli pytest tests/test_pre_commit_files.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "the justfile's pre_commit recipe runs scripts/pre_commit.sh, and the repository's own hooks pass through it",
+      "fails_when": "just pre_commit exits nonzero, or the recipe still calls prek run --all-files",
+      "command": "just pre_commit"
+    },
+    {
+      "id": "r3",
+      "behavior": "the CLI suite still passes",
+      "fails_when": "any test in cli/tests fails",
+      "command": "uv run --directory cli pytest -q"
+    }
+  ]
+}
