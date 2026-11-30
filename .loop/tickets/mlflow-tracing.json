@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-tracing",
-  "stage": "verifying",
+  "stage": "blocked",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 3,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "review-cap",
+    "message": "the review round cap (3) is reached",
+    "plan_hash": "8c680a1f3b0e2ce1de4e081c78cbd4c74b80510164614e9471c09fea89ec65dd",
+    "at": "2026-11-30T07:43:34+00:00",
+    "resign_eval": false
+  },
   "fix": {
     "round": 2,
     "fingerprint": "989a1508a6400c73300e8c6f247fc1aea51c17e94a0024547be9569fe2da7226",
@@ -189,8 +195,14 @@
       "to": "verifying",
       "at": "2026-11-30T07:35:49+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-11-30T07:43:34+00:00",
+      "by": "review start"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T07:43:24+00:00"
+  "at": "2026-11-30T07:43:34+00:00"
 }
