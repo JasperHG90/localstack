@@ -190,15 +190,19 @@ def test_asks_only_for_scopes_vault_advertises(jobspec: str) -> None:
 
 def test_backend_store_is_postgres_from_vault(jobspec: str) -> None:
     uri = _assignments(jobspec).get("MLFLOW_BACKEND_STORE_URI", [])
-    assert len(uri) == 1 and uri[0].startswith("postgresql://{{") and uri[0].endswith("/mlflow"), (
-        f"MLFLOW_BACKEND_STORE_URI is {uri}, not the mlflow Postgres database templated from Vault"
-    )
+    assert (
+        len(uri) == 1
+        and uri[0].startswith("postgresql+psycopg2://{{")
+        and uri[0].endswith("/mlflow")
+    ), f"MLFLOW_BACKEND_STORE_URI is {uri}, not the mlflow Postgres database templated from Vault"
 
 
 def test_plugin_store_is_postgres_from_vault(jobspec: str) -> None:
     uri = _assignments(jobspec).get("OIDC_USERS_DB_URI", [])
     assert (
-        len(uri) == 1 and uri[0].startswith("postgresql://{{") and uri[0].endswith("/mlflow_auth")
+        len(uri) == 1
+        and uri[0].startswith("postgresql+psycopg2://{{")
+        and uri[0].endswith("/mlflow_auth")
     ), f"OIDC_USERS_DB_URI is {uri}: unset or SQLite loses every user and token on restart"
     assert "sqlite" not in jobspec.lower()
 
@@ -220,8 +224,16 @@ def test_credential_is_templated_into_secrets(jobspec: str, name: str) -> None:
     assert name not in _env_block(jobspec), f"{name} is in the env block Nomad stores and prints"
 
 
+def test_database_uris_name_the_psycopg2_driver(jobspec: str) -> None:
+    # SQLAlchemy 2.1 maps a bare postgresql:// to psycopg 3, which the image
+    # does not ship; MLflow then fails at start with "No module named 'psycopg'".
+    assert not re.search(r"postgresql://", jobspec), (
+        "a Postgres URI leaves the driver to SQLAlchemy"
+    )
+
+
 def test_database_uris_carry_no_literal_password(jobspec: str) -> None:
-    userinfo = re.findall(r"postgresql://([^@\n]*)@", jobspec)
+    userinfo = re.findall(r"postgresql\+psycopg2://([^@\n]*)@", jobspec)
     assert userinfo, "no Postgres URI found"
     for part in userinfo:
         assert re.fullmatch(r"\{\{[^}]*\}\}:\{\{[^}]*\}\}", part), (

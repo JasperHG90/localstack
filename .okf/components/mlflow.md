@@ -127,6 +127,9 @@ never starts.
 - **Access tokens outlive group membership.** Taking a person out of
   `developer` stops their next sign-in. A token they made works until it
   expires (one year at most) or is deleted in the plugin's UI.
+- **Name the Postgres driver.** SQLAlchemy 2.1 maps a bare `postgresql://`
+  to psycopg 3, which the image does not ship, so MLflow dies at start with
+  `No module named 'psycopg'`. Both URIs say `postgresql+psycopg2://`.
 - **The image is ours.** `deployments/applications/services/mlflow/`
   builds it from a hash-locked `requirements.txt`. The justfile pushes the
   tag `services.tf` names, so a bump goes in this order: change

@@ -99,8 +99,8 @@ job "mlflow" {
       template {
         data        = <<-EOF
         {{- with secret "${mlflow_db_secret}" }}
-        MLFLOW_BACKEND_STORE_URI=postgresql://{{ .Data.data.username }}:{{ .Data.data.password }}@${postgres_host}:5432/mlflow
-        OIDC_USERS_DB_URI=postgresql://{{ .Data.data.username }}:{{ .Data.data.password }}@${postgres_host}:5432/mlflow_auth
+        MLFLOW_BACKEND_STORE_URI=postgresql+psycopg2://{{ .Data.data.username }}:{{ .Data.data.password }}@${postgres_host}:5432/mlflow
+        OIDC_USERS_DB_URI=postgresql+psycopg2://{{ .Data.data.username }}:{{ .Data.data.password }}@${postgres_host}:5432/mlflow_auth
         {{- end }}
         {{- with secret "${mlflow_config_secret}" }}
         SECRET_KEY={{ .Data.data.secret_key }}
