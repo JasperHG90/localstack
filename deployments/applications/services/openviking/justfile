@@ -89,3 +89,6 @@ verify:
     docker run --rm --platform linux/arm64 --entrypoint /app/.venv/bin/python "${image}" \
         -m ov_ext --help > /dev/null
     echo "ov_ext entry point ok"
+    echo ">> checking the keep-paid-results patch"
+    docker run --rm --platform linux/arm64 --entrypoint /app/.venv/bin/python "${image}" -c \
+        "import inspect, openviking.storage.abstract_overview as m; src = inspect.getsource(m); n = src.count('timeout_secs=SIDECAR_LOCK_TIMEOUT_SECS'); assert n == 2, n; print('sidecar lock wait', m.SIDECAR_LOCK_TIMEOUT_SECS, 's on', n, 'calls')"
