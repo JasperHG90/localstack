@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-carry-over-cleanup",
+  "plan_hash": "dc4b06da822987315c2de76503ca44c3b7bf3a33abfee4701f4c078542cf624c",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A job, a SeaweedFS user with write access to `openviking-v2`, its Vault key, a script, tests and docs remain for a one-off copy that is finished."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The cluster and the repository hold nothing of ov-carry-over except the history kept as written."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Both the code and the cluster drop ov-carry-over, and no live page mentions it",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/services/ov-carry-over.hcl",
+        "deployments/applications/storage.tf",
+        "deployments/applications/secrets.tf",
+        "scripts/ov_carry_over.py",
+        "cli/tests/test_ov_carry_over.py",
+        "cli/tests/fixtures/fake_rclone.py",
+        "docs/reference/openviking.md",
+        ".okf/components/",
+        ".okf/nodes/",
+        ".okf/architecture/",
+        ".okf/summary.md",
+        "new:cli/tests/test_no_ov_carry_over.py"
+      ],
+      "checked_by": "a new `new:cli/tests/test_no_ov_carry_over.py` that scans tracked files outside the kept history, `scripts/tf_validate.sh`, and after apply the checks in the intent",
+      "seen_by": "operator"
+    }
+  ]
+}
