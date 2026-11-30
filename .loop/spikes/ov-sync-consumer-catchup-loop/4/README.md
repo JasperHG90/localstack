@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-30T21:18:34+00:00'
+  at: '2026-11-30T21:18:49+00:00'
 slug: ov-sync-consumer-catchup-loop
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike ov-sync-consumer-catchup-loop/4
@@ -24,7 +24,11 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note ov-sync-consumer-catchup-loop 4`.
+Exit 0 on local v0.5.6-2 (oidc, SeaweedFS, pgvector, stub models). Each type was added twice to a fresh D/name, using one small synthetic sample per type.
+p1: 20 of 22 types returned 200 and left files under D/name, with the same tree on retry. pdf, html, csv, sh, .gitignore, LICENSE, Makefile, docx, xlsx and pptx become one STEM.md (`.gitignore` becomes gitignore.md). drawio becomes NAME.md. png, jpg, jpeg, gif, webp and excalidraw.png keep D/name/name. svg becomes icon.png. zip unpacks into a nested tree (notes/data/data.md...). A 4 KB random .bin became blob_1..3.md.
+Refusals, the same on both tries: a whitespace-only .csv gets 400 INVALID_ARGUMENT ("is empty or contains only whitespace") and leaves nothing. A synthetic .DS_Store (Bud1 header plus random bytes) gets 500 PROCESSING_ERROR ("PostgreSQL text fields cannot contain NUL (0x00) bytes") but still leaves 6 files (DS_Store_1..4.md plus summaries). So a 500 does not mean "nothing stored". The "a file at any depth" rule counts that key as accepted, while the event path sees an error every time.
+p4: OpenViking ignores the add's `timeout` (its source marks the field "Deprecated compatibility parameter; accepted and ignored"). With timeout 5, a 21.7 s add returned 200 "success" after 21.7 s. With timeout 120, a 151 s add returned 200 after 151 s. Both trees were complete when the response came. Only the client's timeout limits how long the consumer waits.
+This settles p1 and p4. Limits: one sample per type, and the samples were made up, not taken from the live bucket. Whether a binary hits the NUL error depends on its bytes: the random .bin passed and the .DS_Store did not.
 
 ## Files
 
