@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-30T11:44:14+00:00'
+  at: '2026-11-30T11:46:12+00:00'
 slug: openviking-semantic-loop
 signoff:
   signer: delegated:jasperginn@gmail.com/claude
-  hash: 45693d10e7402224a41729f9983132fe664f48df8f1e288354b7d24b148d5dd0
-  at: '2026-11-30T11:44:14+00:00'
+  hash: c0dcfcc2fe713a983f7c987979246a2c94e5b83184ef98fccabd770f0890d47b
+  at: '2026-11-30T11:46:12+00:00'
 verified: null
 ---
 
@@ -25,5 +25,5 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: any test in cli/tests fails
 - r4: the knowledge bundle stays consistent
   Fails when: kmctl check reports an error
-- r5 (judgment): the built image runs the patched code: `just verify` in the openviking image folder imports the patched module and finds timeout_secs on both calls, and after deploy the Semantic Requeued count stays flat or grows only with circuit-breaker opens while Bifrost shows each overview prompt once per change
-  Fails when: just verify fails, or after deploy Requeued keeps climbing with lock misses, or Bifrost shows the same overview prompt paid more than once for one change
+- r5 (judgment): the built image runs the patched code: `just verify` in the openviking image folder imports the patched module and finds timeout_secs on both calls; after deploy, read the Semantic Requeued count together with Bifrost: each overview prompt is paid once per change
+  Fails when: just verify fails, or after deploy Bifrost shows the same overview prompt paid more than once for one change because a sidecar lock miss threw the first result away

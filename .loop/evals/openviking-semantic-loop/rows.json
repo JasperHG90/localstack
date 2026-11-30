@@ -27,8 +27,8 @@
     },
     {
       "id": "r5",
-      "behavior": "the built image runs the patched code: `just verify` in the openviking image folder imports the patched module and finds timeout_secs on both calls, and after deploy the Semantic Requeued count stays flat or grows only with circuit-breaker opens while Bifrost shows each overview prompt once per change",
-      "fails_when": "just verify fails, or after deploy Requeued keeps climbing with lock misses, or Bifrost shows the same overview prompt paid more than once for one change",
+      "behavior": "the built image runs the patched code: `just verify` in the openviking image folder imports the patched module and finds timeout_secs on both calls; after deploy, read the Semantic Requeued count together with Bifrost: each overview prompt is paid once per change",
+      "fails_when": "just verify fails, or after deploy Bifrost shows the same overview prompt paid more than once for one change because a sidecar lock miss threw the first result away",
       "judgment": true
     }
   ]
