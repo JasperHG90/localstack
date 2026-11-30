@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-bifrost",
-  "plan_hash": "6f48ae44ee265d1b29f4271441922a8e83d38936447d0521731e4dbd26136157",
+  "plan_hash": "1c756661ccbf719ec9d2f720d881901c35899c8db0cbea2edf1f245977419894",
   "problems": [
     {
       "id": "P1",
@@ -29,6 +29,7 @@
         "deployments/applications/services.tf",
         "deployments/applications/secrets.tf",
         "deployments/applications/services/mlflow.hcl",
+        "deployments/applications/services/bifrost.hcl",
         "cli/tests/test_mlflow_tracing.py",
         "docs/how-to/send-traces-to-mlflow.md",
         ".okf/components/mlflow.md",
