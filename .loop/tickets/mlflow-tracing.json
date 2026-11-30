@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-tracing",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 3,
   "review_rounds": 4,
@@ -38,7 +38,7 @@
   "split": "j-20261129T195506+0000-4c1224f1",
   "split_plan_hash": "8c680a1f3b0e2ce1de4e081c78cbd4c74b80510164614e9471c09fea89ec65dd",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "c1fa7982e1d7063ad9052d8f53b0943c77f1812b",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -221,8 +221,14 @@
       "to": "verifying",
       "at": "2026-11-30T07:51:13+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-30T07:56:20+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T07:55:59+00:00"
+  "at": "2026-11-30T07:56:20+00:00"
 }
