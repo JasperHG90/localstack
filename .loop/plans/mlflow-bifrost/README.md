@@ -42,6 +42,13 @@ Shape, all in `deployments/applications/`:
   (operator, 2026-11-30: Detect Issues from the UI). The Detect Issues
   dialog lists only OpenAI catalog names (spike:mlflow-bifrost/1), and
   `gpt-5-mini` is one of them, so picking it there lands on DeepSeek.
+  The rule's priority is 9. Lower numbers run first, so it must sit below
+  the passthrough rule's 10 (spike:mlflow-bifrost/5), and above 3: four
+  rules made by hand in Bifrost's live Postgres store hold priorities 0 to 3
+  (`.okf/components/bifrost.md`), and a config rule that reuses a priority
+  stops Bifrost at boot. Editing `bifrost.hcl` re-registers the Bifrost job
+  and replaces `null_resource.bifrost_ready`, so every Bifrost client (Hermes,
+  OpenViking, kmctl CI, the router) loses it for the restart.
 
 No AI Gateway endpoint: Terraform can create one (spike:mlflow-bifrost/3),
 but behind mlflow-oidc-auth the Detect Issues job calls the gateway with no
