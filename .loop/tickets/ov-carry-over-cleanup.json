@@ -3,7 +3,7 @@
   "slug": "ov-carry-over-cleanup",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -68,8 +68,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "cc37e655e1cb5d7a69f026967a32a58e6e2b9f4379d5bbcf23218424c4d6fe77",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "dc4b06da822987315c2de76503ca44c3b7bf3a33abfee4701f4c078542cf624c",
+    "started_at": "2026-11-30T07:52:22+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "dc4b06da822987315c2de76503ca44c3b7bf3a33abfee4701f4c078542cf624c",
   "intent": {
     "epic": "ov-reset",
     "depends_on": [
@@ -86,5 +105,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T07:52:21+00:00"
+  "at": "2026-11-30T07:52:22+00:00"
 }
