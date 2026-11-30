@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-catchup-loop",
-  "plan_hash": "6294aacf2b25d9946e288e9f39d9bd8d0d49679edbc2415df241b22a31bcab2d",
+  "plan_hash": "dde28d076f78b09ac9d48b9fa0fb9c0b099a840c6437749b6a3a7aee7199cc9b",
   "problems": [
     {
       "id": "P1",
@@ -66,9 +66,10 @@
         "applications/ov-sync-consumer/internal/consumer/openviking.go",
         "applications/ov-sync-consumer/internal/stream/stream.go",
         "applications/ov-sync-consumer/main.go",
+        "deployments/applications/services/ov-sync-consumer.hcl",
         "applications/ov-sync-consumer/internal/consumer/consumer_test.go"
       ],
-      "checked_by": "Go tests for routing by type, blank skip, and a refused version skipped on the next pass and retried once when its ETag changes",
+      "checked_by": "Go tests for routing by type, blank skip, a refused or dead-lettered version skipped on later passes and retried once on a new ETag, the first-pass seeding of the record, and an upload streamed without reading the object into memory",
       "seen_by": "operator"
     },
     {
@@ -93,7 +94,7 @@
         "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
         "applications/ov-sync-consumer/internal/consumer/fakes_test.go"
       ],
-      "checked_by": "Go tests: a client timeout during an add the fake completes, a 500 that stores files, and catch-up started while an event for the same new key is in flight each lead to exactly one add",
+      "checked_by": "Go tests: a client timeout during an add the fake completes, a 500 that stores files, catch-up and an event racing for the same new key in both orders, and a failed update over existing files each lead to exactly one add per version, with the update retried",
       "seen_by": "operator"
     },
     {
