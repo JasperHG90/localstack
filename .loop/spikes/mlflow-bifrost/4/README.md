@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-11-30T12:12:44+00:00'
+  at: '2026-11-30T12:14:10+00:00'
 slug: mlflow-bifrost
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mlflow-bifrost/4
@@ -24,7 +24,7 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note mlflow-bifrost 4`.
+Same result as spike:mlflow-bifrost/5 (exit 0), but the fake upstream listed `gpt-5-mini` and `gpt-4o-mini` among the Ollama models, so a governance or catalog check on the requested model before routing would have passed anyway. That made this run too weak to settle R2. Cite /5, where the fake lists only Ollama names. Also in this run: bare `gpt-4o-mini` went to the Ollama upstream because the fake listed it.
 
 ## Files
 
