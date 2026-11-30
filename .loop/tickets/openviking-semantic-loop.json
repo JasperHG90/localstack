@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openviking-semantic-loop",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261130T114609+0000-3913c6a7",
   "split_plan_hash": "9b70dc94469129515808f6d223ace5afc73d6c46a410da031ffbdb6ffd4e1568",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "0ebde2192afd84777317d72aa56c48e6e7fd5cf1",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -165,8 +165,14 @@
       "to": "verifying",
       "at": "2026-11-30T12:00:53+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-30T12:05:49+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T12:05:20+00:00"
+  "at": "2026-11-30T12:05:49+00:00"
 }
