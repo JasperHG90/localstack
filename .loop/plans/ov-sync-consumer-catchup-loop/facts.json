@@ -1,23 +1,35 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-catchup-loop",
-  "plan_hash": "0c630661c301cd006b0e2a1100f500d713228dd81e2e71c72fbd02c37f33ee89",
+  "plan_hash": "6294aacf2b25d9946e288e9f39d9bd8d0d49679edbc2415df241b22a31bcab2d",
   "problems": [
     {
       "id": "P1",
-      "text": "Catch-up resubmits files OpenViking already accepted, deletes what OpenViking made from them, retries files it can never deliver, and never delivers PDFs, so it keeps OpenViking and the model busy on an unchanged bucket."
+      "text": "Catch-up deletes the files OpenViking makes from an upload (tiles, previews, converted Markdown), because it treats them as files with no bucket key."
+    },
+    {
+      "id": "P2",
+      "text": "Catch-up retries files it can never deliver (types content/write refuses, blank files) and skips PDFs, every pass, because it routes only images to upload and remembers nothing."
+    },
+    {
+      "id": "P3",
+      "text": "The same version of a file can be sent to OpenViking more than once: catch-up and the event path race on a new key, and a slow upload is retried after the client times out or JetStream redelivers it."
+    },
+    {
+      "id": "P4",
+      "text": "Deleting an uploaded key from the bucket fails on the event path (OpenViking refuses a non-recursive delete of D/name with 412), retries 20 times and dead-letters."
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "Every file reaches OpenViking once per change, in the form OpenViking makes of it, and a catch-up pass over an unchanged bucket costs nothing."
+      "text": "Every file reaches OpenViking once per version, in the form OpenViking makes of it, and a catch-up pass over an unchanged bucket costs nothing."
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "Catch-up leaves accepted files alone, uploads every non-text type once, and does nothing on an unchanged bucket",
+      "change": "Catch-up owns an upload's folder, not its contents, and judges presence by files at any depth",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -27,19 +39,82 @@
       "needs_index": [],
       "touches": [
         "applications/ov-sync-consumer/internal/consumer/catchup.go",
+        "applications/ov-sync-consumer/internal/consumer/mapping.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        "applications/ov-sync-consumer/internal/consumer/fakes_test.go"
+      ],
+      "checked_by": "Go tests: a steady-state test that runs catch-up three times over text, a tiled image, a converted PDF, a zip tree, a dotted folder and a folder with no extension, and requires zero changing calls after the first pass; a ghost-folder test",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Every non-text object is uploaded, blank ones are skipped, and a refused version is never sent again",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
         "applications/ov-sync-consumer/internal/consumer/consumer.go",
         "applications/ov-sync-consumer/internal/consumer/mapping.go",
         "applications/ov-sync-consumer/internal/consumer/openviking.go",
+        "applications/ov-sync-consumer/internal/stream/stream.go",
+        "applications/ov-sync-consumer/main.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go"
+      ],
+      "checked_by": "Go tests for routing by type, blank skip, and a refused version skipped on the next pass and retried once when its ETag changes",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "One send per version, even across a slow add, a 500 that stored files, and a catch-up racing the event path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/catchup.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/openviking.go",
         "applications/ov-sync-consumer/main.go",
         "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
-        "applications/ov-sync-consumer/internal/consumer/fakes_test.go",
-        "deployments/applications/services.tf",
-        "deployments/infrastructure/services.tf",
-        ".okf/components/ov-sync-consumer.md",
-        ".okf/decisions/",
-        "docs/reference/openviking.md"
+        "applications/ov-sync-consumer/internal/consumer/fakes_test.go"
       ],
-      "checked_by": "Go tests through the `ov-sync-consumer-go` hook, among them a steady-state test that runs catch-up twice over a bucket holding text, a tiled image, a PDF, `.html`, `.csv`, `.drawio` and an empty file, with the fake OpenViking producing the layouts spike 1 measured, and requires zero OpenViking calls that change anything on the second pass",
+      "checked_by": "Go tests: a client timeout during an add the fake completes, a 500 that stores files, and catch-up started while an event for the same new key is in flight each lead to exactly one add",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "Removing an uploaded key deletes its folder once on the event path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P4",
+      "fixes_index": 3,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go"
+      ],
+      "checked_by": "a Go test that a NoSuchKey event for an uploaded key deletes D/name recursively once, including a tiled image's folder, and acks",
       "seen_by": "operator"
     }
   ]
