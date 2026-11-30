@@ -1,0 +1,32 @@
+== judge, OPENAI_BASE_URL, ollama/deepseek-v4.1-flash
+judge feedback: True None
+== judge, OPENAI_API_BASE, ollama/gemma4:31b
+judge feedback: True None
+== detect issues through the server, OPENAI_BASE_URL
+invoke: {"job_id":"75b9ba8b-ef58-4478-85bd-e1202d5d0ada","run_id":"dfa893a0f09a4b5f8b17a0ca1b7fea5f"}
+
+2026/11/30 11:18:53 INFO mlflow.tracing.export.async_export_queue: Flushing the async trace logging queue before program exit. This may take a while...
+== requests seen by the fake upstream
+{"tag": "judge_base_url", "path": "/v1/chat/completions", "auth": true, "auth_bearer_dummy": true, "model": "ollama/deepseek-v4.1-flash"}
+{"tag": "judge_api_base", "path": "/v1/chat/completions", "auth": true, "auth_bearer_dummy": true, "model": "ollama/gemma4:31b"}
+{"tag": "detect", "path": "/v1/chat/completions", "auth": true, "auth_bearer_dummy": true, "model": "ollama/gemma4:31b"}
+{"tag": "detect", "path": "/v1/chat/completions", "auth": true, "auth_bearer_dummy": true, "model": "ollama/gemma4:31b"}
+== server log tail
+All git commands will error until this is rectified.
+    - error|e|exception|raise|r|2: for a raised exception
+2026/11/30 11:18:53 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+All git commands will error until this is rectified.
+    - error|e|exception|raise|r|2: for a raised exception
+2026/11/30 11:18:53 INFO:     127.0.0.1:56230 - "POST /ajax-api/3.0/mlflow/issues/invoke HTTP/1.1" 200 OK
+2026/11/30 11:18:56 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+All git commands will error until this is rectified.
+    - error|e|exception|raise|r|2: for a raised exception
+2026/11/30 11:18:56 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+All git commands will error until this is rectified.
+    - error|e|exception|raise|r|2: for a raised exception
+2026/11/30 11:18:56 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+All git commands will error until this is rectified.
+    - error|e|exception|raise|r|2: for a raised exception
+PASS judge_base_url reached upstream with model ollama/deepseek-v4.1-flash and the env key
+PASS judge_api_base reached upstream with model ollama/gemma4:31b and the env key
+PASS detect reached upstream with model ollama/gemma4:31b and the env key
