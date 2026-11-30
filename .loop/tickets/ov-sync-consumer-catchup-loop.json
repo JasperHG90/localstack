@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/ov-sync-consumer-catchup-loop",
   "branch": "loop/ov-sync-consumer-catchup-loop",
-  "stamps": [],
+  "stamps": [
+    "6859fdbb81a6d8ed4758c1e383016fba06bda4dc0f524fdfcec6ca2194d6744d"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "9e5dd6a00fdd50743132e14c1073394513c7bdae34246d6858d663da0929b381",
@@ -222,5 +224,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T21:24:04+00:00"
+  "at": "2026-11-30T22:14:32+00:00"
 }
