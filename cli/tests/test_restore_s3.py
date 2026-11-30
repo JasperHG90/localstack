@@ -17,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 INFRA = REPO_ROOT / "deployments" / "infrastructure"
 APPS = REPO_ROOT / "deployments" / "applications"
 RESTORE = INFRA / "services" / "restore-s3.hcl"
-DURABLE_BUCKETS = {"openviking", "openviking-v2", "registry", "models", "datalake"}
+DURABLE_BUCKETS = {"openviking", "openviking-v2", "registry", "models", "datalake", "mlflow"}
 
 
 @pytest.fixture(scope="module")

@@ -24,8 +24,9 @@ SEAWEEDFS_BUCKETS = {
     "loki",
     "tempo",
     "ov-sync",
+    "mlflow",
 }
-DURABLE_BUCKETS = {"openviking", "openviking-v2", "registry", "models", "datalake"}
+DURABLE_BUCKETS = {"openviking", "openviking-v2", "registry", "models", "datalake", "mlflow"}
 WRITE_ACTION = re.compile(r"s3:(\*|Put|Delete|Create|Abort|Restore|Replicate)")
 
 
@@ -65,7 +66,7 @@ def _resource(storage: str, kind: str, name: str) -> str:
     return match.group(1)
 
 
-def test_seaweedfs_gets_exactly_the_eight_buckets(storage: str) -> None:
+def test_seaweedfs_gets_exactly_the_nine_buckets(storage: str) -> None:
     assert _catalog_buckets(storage) == SEAWEEDFS_BUCKETS
     assert "seaweedfs_buckets = local.buckets" in storage
 

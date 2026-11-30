@@ -1,0 +1,174 @@
+### MLflow 3, for LLM traces, behind Vault sign-in through mlflow-oidc-auth.
+###
+### The UI, the REST API and /v1/traces need a credential
+### (spike:mlflow-tracing/3): a browser session from the `vault` provider, a
+### plugin access token sent as basic auth, or an identity token from the
+### `vault-workload` provider as a bearer.
+###
+### Nothing lives on this node. Runs and traces are in Postgres `mlflow`, the
+### plugin's users, access tokens and sessions in Postgres `mlflow_auth`, and
+### artifacts in the `mlflow` bucket. A restart costs nobody a token.
+job "mlflow" {
+  datacenters = ["localstack"]
+  type        = "service"
+  namespace   = "default"
+
+  group "mlflow" {
+    constraint {
+      attribute = "$${attr.unique.hostname}"
+      value     = "orangepi4a"
+    }
+
+    network {
+      port "http" {
+        static = 5050
+      }
+    }
+
+    task "mlflow" {
+      driver = "podman"
+
+      vault {}
+
+      service {
+        name    = "mlflow"
+        port    = "http"
+        address = "192.168.2.29"
+
+        tags = ["http", "ml", "tracing"]
+
+        ### /health needs no credential. The UI and the API answer 401 to a
+        ### check.
+        check {
+          name     = "mlflow alive"
+          type     = "http"
+          port     = "http"
+          path     = "/health"
+          method   = "GET"
+          interval = "30s"
+          timeout  = "5s"
+        }
+      }
+
+      ### The image is upstream MLflow plus the plugin and a Postgres driver,
+      ### from a hash-locked set (services/mlflow/).
+      ###
+      ### One worker: the plugin runs its Alembic migration in each worker as
+      ### it starts, with no lock, so two workers on a fresh `mlflow_auth` can
+      ### race and fail the first boot. One person's traces need no more.
+      ###
+      ### --allowed-hosts and --cors-allowed-origins name the edge hostname.
+      ### MLflow's defaults admit only localhost and private addresses, so
+      ### without them it refuses every request HAProxy forwards.
+      config {
+        image   = "${mlflow_image}"
+        command = "mlflow"
+        args = [
+          "server", "--app-name", "oidc-auth",
+          "--host", "0.0.0.0", "--port", "5050", "--workers", "1",
+          "--artifacts-destination", "s3://mlflow/", "--serve-artifacts",
+          "--allowed-hosts", "${public_host}",
+          "--cors-allowed-origins", "https://${public_host}",
+        ]
+        network_mode = "host"
+      }
+
+      ### OIDC_SCOPE leaves out `profile`, which Vault's lab provider does not
+      ### advertise, so asking for it fails every sign-in.
+      ###
+      ### Both group lists name the tiers the Vault client's `operators`
+      ### assignment admits (infrastructure/oidc.tf), and everyone admitted is
+      ### an MLflow admin. A narrower tier needs its own Vault group first.
+      ###
+      ### TRUSTED_PROXIES is HAProxy. The plugin builds its callback URL from
+      ### X-Forwarded-Proto, and only trusts that header from this address.
+      env {
+        AUTH_PROVIDERS_FILE     = "/local/auth-providers.json"
+        OIDC_SCOPE              = "openid email groups"
+        OIDC_USERNAME_FIELD     = "email"
+        OIDC_DISPLAY_NAME_FIELD = "email"
+        OIDC_GROUP_NAME         = "developer,admin"
+        OIDC_ADMIN_GROUP_NAME   = "developer,admin"
+        TRUSTED_PROXIES         = "192.168.2.30"
+        SESSION_COOKIE_SECURE   = "true"
+
+        MLFLOW_S3_ENDPOINT_URL = "http://${seaweedfs_host}:8333"
+        AWS_DEFAULT_REGION     = "us-east-1"
+      }
+
+      template {
+        data        = <<-EOF
+        {{- with secret "${mlflow_db_secret}" }}
+        MLFLOW_BACKEND_STORE_URI=postgresql://{{ .Data.data.username }}:{{ .Data.data.password }}@${postgres_host}:5432/mlflow
+        OIDC_USERS_DB_URI=postgresql://{{ .Data.data.username }}:{{ .Data.data.password }}@${postgres_host}:5432/mlflow_auth
+        {{- end }}
+        {{- with secret "${mlflow_config_secret}" }}
+        SECRET_KEY={{ .Data.data.secret_key }}
+        {{- end }}
+        {{- with secret "${mlflow_s3_secret}" }}
+        AWS_ACCESS_KEY_ID={{ .Data.data.access_key }}
+        AWS_SECRET_ACCESS_KEY={{ .Data.data.secret_key }}
+        {{- end }}
+        EOF
+        destination = "secrets/mlflow.env"
+        env         = true
+        change_mode = "restart"
+      }
+
+      ### Written by the infrastructure root when Vault mints the client.
+      template {
+        data        = <<-EOF
+        {{- with secret "${mlflow_oidc_client}" }}
+        OIDC_CLIENT_SECRET_VAULT={{ .Data.data.client_secret }}
+        {{- end }}
+        EOF
+        destination = "secrets/mlflow-oidc.env"
+        env         = true
+        change_mode = "restart"
+      }
+
+      ### The plugin picks a provider by the token's exact `iss`, so each
+      ### issuer must match Vault's byte for byte. `vault` is browser sign-in
+      ### through the lab provider, and its callback is /callback/vault.
+      ### `vault-workload` takes identity tokens minted for audience `mlflow`.
+      ### No identity-token role mints that audience yet; the first workload
+      ### that needs one adds it. Until then the plugin logs at start that it
+      ### could not register a client for `vault-workload`. That is expected:
+      ### it is not interactive, so it has no client to register.
+      template {
+        data        = <<-EOF
+        {{- with secret "${mlflow_oidc_client}" }}
+        [
+          {
+            "id": "vault",
+            "type": "oidc",
+            "display_name": "Vault",
+            "issuer": "${vault_oidc_issuer}",
+            "discovery_url": "${vault_oidc_issuer}/.well-known/openid-configuration",
+            "client_id": "{{ .Data.data.client_id }}",
+            "audience": "{{ .Data.data.client_id }}"
+          },
+          {
+            "id": "vault-workload",
+            "type": "oidc",
+            "interactive": false,
+            "issuer": "${vault_identity_issuer}",
+            "discovery_url": "${vault_identity_issuer}/.well-known/openid-configuration",
+            "audience": "mlflow"
+          }
+        ]
+        {{- end }}
+        EOF
+        destination = "local/auth-providers.json"
+        change_mode = "restart"
+      }
+
+      ### `memory` is the enforced cap: oversubscription is off, see
+      ### services/embark.hcl.
+      resources {
+        cpu    = 500
+        memory = 768
+      }
+    }
+  }
+}

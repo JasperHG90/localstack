@@ -1,0 +1,17 @@
+# MLflow plus the mlflow-oidc-auth plugin and a Postgres driver, none of which
+# the upstream image carries. Build and push with the justfile beside this
+# file: `just release`.
+#
+# requirements.txt is the full locked set, hashes included, so a rebuild
+# installs exactly what was reviewed. Regenerate it with `just lock` after
+# changing requirements.in.
+#
+# BASE_IMAGE comes from the `mlflow_base_image` line in services.tf, so what
+# Terraform deploys and what this builds cannot drift.
+
+ARG BASE_IMAGE=ghcr.io/mlflow/mlflow:v3.18.0
+FROM ${BASE_IMAGE}
+
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
+    && rm /tmp/requirements.txt

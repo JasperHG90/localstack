@@ -40,7 +40,7 @@ brokers short-lived tokens, and only reads the cluster.
 
 ## What it has settled
 
-Least privilege runs through the decisions: each job gets only what it needs.
+Least privilege runs through the decisions.
 A job that needs more gets its own Vault role rather than a wider shared
 policy ([ADR 0006](/decisions/0006-each-converted-job-gets-its-own-vault-jwt-role.md)).
 Short-lived credentials from Vault beat static ones
@@ -84,11 +84,12 @@ invariants have a passing test. Open gaps:
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
 - kmctl's CI calls Bifrost through a tailnet-only lab-auth join
   ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
+- [MLflow](/components/mlflow.md) keeps LLM traces behind Vault
+  ([ADR 0037](/decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth.md)).
 - Postgres still uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven but
   never rolled out.
 - The manifesto's values await the operator.
 
 The bundle says little about Grafana
-dashboards or alert coverage, and records no restore test of the Postgres
-dump.
+dashboards or alerts, and records no restore of the Postgres dump.

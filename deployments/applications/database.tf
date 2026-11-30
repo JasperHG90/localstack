@@ -4,7 +4,8 @@ locals {
     "ducklake_reader",
     "phoenix",
     "bifrost",
-    "openviking"
+    "openviking",
+    "mlflow"
   ]
   databases = {
     ducklake = {
@@ -29,6 +30,19 @@ locals {
       owner      = "openviking"
       readers    = []
       extensions = ["vector"]
+    }
+    mlflow = {
+      owner      = "mlflow"
+      readers    = []
+      extensions = []
+    }
+    # mlflow-oidc-auth's users, permissions, access tokens and sessions. Its
+    # own database, not a schema in `mlflow`: both run Alembic and would
+    # fight over one alembic_version table.
+    mlflow_auth = {
+      owner      = "mlflow"
+      readers    = []
+      extensions = []
     }
   }
 

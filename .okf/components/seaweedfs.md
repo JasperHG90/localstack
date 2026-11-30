@@ -1,7 +1,7 @@
 ---
 type: component
 title: SeaweedFS
-description: "The single-node SeaweedFS on orangepi4a that replaced MinIO on 2026-10-20: one weed server with its S3 gateway, run by the infrastructure root, with eight buckets and per-user keys from the applications root. It is the cluster's only S3 store and carries the s3 Consul tag, the s3.lab edge route and the nightly backup. Only S3 and metrics leave the host, and the volume growth and IAM flags its spikes proved are pinned by a drift test."
+description: "The single-node SeaweedFS on orangepi4a that replaced MinIO on 2026-10-20: one weed server with its S3 gateway, run by the infrastructure root, with nine buckets and per-user keys from the applications root. It is the cluster's only S3 store and carries the s3 Consul tag, the s3.lab edge route and the nightly backup. Only S3 and metrics leave the host, and the volume growth and IAM flags its spikes proved are pinned by a drift test."
 tags: [seaweedfs, s3, object-storage, terraform, component]
 status: stable
 generated:
@@ -92,22 +92,23 @@ brokered `deploy` Consul token may read because
 `bootstrap/playbooks/enable_consul_secrets.yml` grants it, and logs in with
 the admin key.
 
-`storage.tf` derives everything from one catalog, `local.buckets`: eight
+`storage.tf` derives everything from one catalog, `local.buckets`: nine
 buckets, one IAM user per writer or reader listed there, and a `backup` user
-that reads and lists the five durable buckets. The seventh, `openviking-v2`,
+that reads and lists the six durable buckets. The seventh, `openviking-v2`,
 came with `ov-fresh-instance`: OpenViking's key writes it, and the old
 `openviking` bucket has no writer and is kept as a backup
 ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)). The
 eighth, `ov-sync`, has no user: ov-sync-consumer reads it keylessly, and CI
 and the operator's local ovsq runs write it keylessly too (Keyless access,
-below). The catalog and the action
+below). The ninth, `mlflow`, holds MLflow's artifacts and is durable
+([MLflow](/components/mlflow.md)). The catalog and the action
 sets came over from MinIO, without two retired buckets. Readers get
 `s3:GetBucketLocation` and `s3:GetObject` but cannot list. Only the backup
 user adds `s3:ListBucket`, because rclone lists to sync, and so does the
 `ov-carry-over` user, which reads and lists `openviking` and writes
 `openviking-v2` for the one-off carry-over of the trees the operator kept
 ([ADR 0022](/decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md)). A `restore` user has
-`s3:*` on the same five buckets, for the `restore-s3` job
+`s3:*` on the same six buckets, for the `restore-s3` job
 ([GCS backups](/components/gcs-backups.md)), and stays as the restore path.
 `secrets.tf` writes each job's key to `default/<job>/seaweedfs`, the backup
 key to `default/backup-s3/seaweedfs`, the restore key to

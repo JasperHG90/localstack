@@ -303,6 +303,25 @@ resource "vault_kv_secret_v2" "ov_dash_oidc_client" {
   }
 }
 
+### MLflow's OIDC client credentials, under the job's own prefix for the reason
+### ov_dash_oidc_client above gives. The jobspec templates the id into the
+### plugin's provider file and the secret into an env file in secrets/.
+resource "vault_kv_secret_v2" "mlflow_oidc_client" {
+  mount = vault_mount.kvv2.path
+  name  = "default/mlflow/oidc"
+  data_json = jsonencode({
+    client_id     = vault_identity_oidc_client.mlflow.client_id
+    client_secret = vault_identity_oidc_client.mlflow.client_secret
+  })
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+}
+
 ### oauth2-proxy cookie secret. 32 raw ASCII characters, passed straight
 ### through with no base64 wrapping: oauth2-proxy's SecretBytes
 ### base64url-decodes the value before measuring it, so 32 alphanumerics
