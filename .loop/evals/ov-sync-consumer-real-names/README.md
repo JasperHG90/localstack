@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-12-01T21:40:34+00:00'
+  at: '2026-12-01T21:42:05+00:00'
 slug: ov-sync-consumer-real-names
 signoff:
   signer: delegated:jasperginn@gmail.com/claude
-  hash: 2d8e422dc57a3e6728c1d4fd2a90f15f6c53b39ef8b71941336ddb442964091b
-  at: '2026-12-01T21:40:34+00:00'
+  hash: 2d95d7b42e44c5737d08a95dca2ab2f2ad0994cf280d0be45cc8e8a238aed865
+  at: '2026-12-01T21:42:05+00:00'
 verified: null
 ---
 
@@ -29,8 +29,8 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: the pass fails on a ghost text folder, or a ghost is deleted on a later pass
 - r6: paths under .claude/ or .terraform/ and files ending .jsonl or .log are never sent and existing copies in OpenViking are deleted once
   Fails when: any such path reaches OpenViking or an existing copy survives a pass
-- r6b: migration from the production state: with the old record bucket holding stale delivered entries and pending entries, and the fake OpenViking holding renamed content for some keys, deleted content for others, a present-but-stale copy whose update failed, ghosts and junk copies, the first start copies only the old pending entries whose ETag matches the current object into the new bucket, the first pass records present renamed content as delivered without sending it, sends deleted content once, retries the stale key when its carried retry time is due, removes junk once, and the second pass makes zero changing calls
-  Fails when: present renamed content is sent again, deleted content is not restored, the stale key's update is never delivered, anything other than matching pending entries is taken from the old bucket, junk survives, or the second pass makes a changing call
+- r6b: migration from the production state: with the old record bucket holding stale delivered entries and pending entries, and the fake OpenViking holding renamed content for some keys, deleted content for others, a present-but-stale copy whose update failed, ghosts and junk copies, the first start copies only the old pending entries whose ETag matches the current object into the new bucket, the first pass records present renamed content as delivered without sending it, sends deleted content once, retries the stale key when its carried retry time is due, records as delivered without a send a renamed upload that landed (copy newer than the object) despite its matching pending entry, removes junk once, and the second pass makes zero changing calls
+  Fails when: present renamed content is sent again, deleted content is not restored, the stale key's update is never delivered, a landed renamed upload with a matching pending entry is sent again, anything other than matching pending entries is taken from the old bucket, junk survives, or the second pass makes a changing call
 - r7: repo hooks, the full Go suite, the CLI suite and the knowledge bundle pass
   Fails when: just pre_commit, the CLI suite or kmctl check fails
 - r8 (judgment): after redeploy, two catch-up passes on an unchanged bucket leave OpenViking's ContentWrite and AddResource counts flat, the renamed PDFs stay delivered, and Bifrost shows no repeated description
