@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-real-names",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 4,
   "review_rounds": 0,
   "extra_plan_rounds": 1,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/ov-sync-consumer-real-names",
+  "branch": "loop/ov-sync-consumer-real-names",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -199,8 +199,14 @@
       "to": "ready",
       "at": "2026-12-01T21:43:18+00:00",
       "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-01T21:43:20+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-12-01T21:43:18+00:00"
+  "at": "2026-12-01T21:43:20+00:00"
 }
