@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-real-names",
-  "stage": "planning",
+  "stage": "blocked",
   "attempts": 0,
   "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "plan-cap",
+    "message": "the plan round cap (3) is reached with findings open",
+    "plan_hash": "833a0937dc84395d815f63f862af7aff227b81bb8e3b2087aa77e86ff83edf2c",
+    "at": "2026-12-01T21:42:01+00:00",
+    "resign_eval": false
+  },
   "fix": null,
   "ask": "j-20261201T211949+0000-43aef591",
   "split": "j-20261201T213401+0000-5950845b",
@@ -150,8 +156,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "blocked"
   },
   "plan_hash": "833a0937dc84395d815f63f862af7aff227b81bb8e3b2087aa77e86ff83edf2c",
   "intent": {
@@ -165,8 +171,14 @@
       "to": "planning",
       "at": "2026-12-01T21:20:06+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-01T21:42:01+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-12-01T21:40:35+00:00"
+  "at": "2026-12-01T21:42:01+00:00"
 }
