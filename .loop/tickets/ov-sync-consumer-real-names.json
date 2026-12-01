@@ -22,15 +22,15 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "fe93fc211df3d95d1f3770e0121bfd2f5bad391185f1b61d4dfc0faf86c7754b",
-    "at": "2026-12-01T21:34:43+00:00"
+    "hash": "0c7b5793a5f2accdb3f32414798a424715d8b7fbdd306c2cccdcfb4a90988426",
+    "at": "2026-12-01T21:38:12+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "the Go port of OpenViking's storage name rule gives the same URI as OpenViking's own normalize_storage_target_uri for every name in a golden table generated from the Python function, covering all real keys with whitespace, folder segments with spaces, 50-character cuts, device names and names without whitespace",
+      "behavior": "the Go port of OpenViking's storage name rule gives the same URI as OpenViking's own normalize_storage_target_uri for every name in a golden table generated from the Python function, covering all 1361 real keys, characters where Python and Go differ (code-point length, Unicode whitespace such as U+00A0 and U+3000, word characters), folder segments with spaces, 50-character cuts, device names and names without whitespace",
       "fails_when": "any golden name maps to a different URI, or the table was not generated from OpenViking's function",
       "command": "just go_test 'TestStorageNameMatchesOpenViking'",
       "judgment": false
@@ -44,9 +44,9 @@
     },
     {
       "id": "r3",
-      "behavior": "catch-up never deletes a file or folder that is the recorded location of a key still in the bucket, including a renamed upload folder; an upload whose add returns 500 but stored files under the renamed folder is recorded delivered; the response's location is recorded",
-      "fails_when": "a renamed folder of a delivered key is deleted, a 500 that stored files under the renamed folder counts as a failure, or the recorded location differs from the response's",
-      "command": "just go_test 'TestRenamedUploadKept|TestRenamedServerErrorAccepted|TestResponseLocationRecorded'",
+      "behavior": "catch-up never deletes a file or folder that is the recorded location of a key still in the bucket, including a renamed upload folder; an upload whose add returns 500 but stored files under the renamed folder is recorded delivered; the response's location is recorded; the upload's file name and source_name are the raw key's base name with its extension",
+      "fails_when": "a renamed folder of a delivered key is deleted, a 500 that stored files under the renamed folder counts as a failure, or the recorded location differs from the response's, or the upload sends a cut name without the extension",
+      "command": "just go_test 'TestRenamedUploadKept|TestRenamedServerErrorAccepted|TestResponseLocationRecorded|TestUploadKeepsRawName'",
       "judgment": false
     },
     {
@@ -71,6 +71,13 @@
       "judgment": false
     },
     {
+      "id": "r6b",
+      "behavior": "migration from the production state: with the old record bucket holding stale delivered and pending entries and the fake OpenViking holding renamed content for some keys, deleted content for others, ghosts and junk copies, the first pass on the new record bucket records present renamed content as delivered without sending it, sends deleted content once, removes junk once, and the second pass makes zero changing calls",
+      "fails_when": "present renamed content is sent again, deleted content is not restored, junk survives, the old record bucket is read, or the second pass makes a changing call",
+      "command": "just go_test 'TestMigrationFromProductionState'",
+      "judgment": false
+    },
+    {
       "id": "r7",
       "behavior": "repo hooks, the full Go suite, the CLI suite and the knowledge bundle pass",
       "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
@@ -85,7 +92,29 @@
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "plan review r1: migration via a new record bucket, raw upload file name, Unicode golden cases",
+      "diff": {
+        "added": [
+          "r6b"
+        ],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior"
+          ],
+          "r3": [
+            "behavior",
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2026-12-01T21:38:12+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -124,5 +153,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-12-01T21:38:10+00:00"
+  "at": "2026-12-01T21:38:12+00:00"
 }
