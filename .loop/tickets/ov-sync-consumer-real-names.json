@@ -3,7 +3,7 @@
   "slug": "ov-sync-consumer-real-names",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -120,9 +120,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "95d068231c600f0ba4dccba39f0121a4dc8965c91430672d33c334b5ad5d5078",
-    "started_at": "2026-12-01T21:34:54+00:00",
+    "n": 2,
+    "binds": "418216677c8531d265b6d846e475accb6357530d3a680423583b3bbeed66173e",
+    "started_at": "2026-12-01T21:38:14+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -135,10 +135,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "95d068231c600f0ba4dccba39f0121a4dc8965c91430672d33c334b5ad5d5078",
+  "plan_hash": "418216677c8531d265b6d846e475accb6357530d3a680423583b3bbeed66173e",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -153,5 +153,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-12-01T21:38:12+00:00"
+  "at": "2026-12-01T21:38:14+00:00"
 }

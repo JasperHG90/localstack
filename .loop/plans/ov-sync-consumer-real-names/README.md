@@ -42,6 +42,16 @@ Change:
   the URI OpenViking stores. The add response's `result.root_uri` and the
   write response's `result.uri` are checked against it; a mismatch is logged
   and the response's location is recorded.
+- Upload names: `to` is the predicted folder, while the temp_upload file
+  name and `source_name` stay the raw key's base name, so a 50-character cut
+  never strips the extension OpenViking's parser chooses by.
+- Migration: the old consumer deleted renamed folders and renamed text files
+  while its record still says delivered, and left pending entries for uploads
+  that did land. The consumer moves to a new record bucket,
+  `OV_SYNC_DELIVERED_V2`, and ignores the old one, so its first pass seeds the
+  record from what OpenViking holds at the predicted locations: content still
+  there is recorded delivered without a send, content that is gone is sent
+  once.
 - Collisions: two keys that map to one URI are not both sent; the second is
   recorded as a collision and logged, so neither replaces the other.
 - No delete of delivered content: catch-up never deletes a folder or file
@@ -77,7 +87,7 @@ change nothing in OpenViking and the renamed PDFs stay delivered.
 - fixes: P1
 - needs: none
 - touches: `applications/ov-sync-consumer/internal/consumer/mapping.go`, `applications/ov-sync-consumer/internal/consumer/catchup.go`, `applications/ov-sync-consumer/internal/consumer/consumer.go`, `applications/ov-sync-consumer/internal/consumer/openviking.go`, `applications/ov-sync-consumer/internal/consumer/record.go`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`, `applications/ov-sync-consumer/internal/consumer/fakes_test.go`, `new:applications/ov-sync-consumer/internal/consumer/testdata/sanitize_golden.json`, `new:applications/ov-sync-consumer/internal/consumer/testdata/real_keys.txt`
-- checked by: a golden-table test of the Go port against OpenViking's Python function, a replay test over all real key names requiring zero changing calls on the second and third pass, and a test that catch-up never deletes a recorded location
+- checked by: a golden-table test of the Go port against OpenViking's Python function, a replay test over all real key names requiring zero changing calls on the second and third pass, a migration test seeded with the production state, a test that the upload keeps the raw file name, and a test that catch-up never deletes a recorded location
 - seen by: operator
 
 ### O2: Every emptied folder counts as gone
