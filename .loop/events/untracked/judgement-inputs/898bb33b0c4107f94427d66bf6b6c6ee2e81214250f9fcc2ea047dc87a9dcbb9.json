@@ -1,0 +1,1 @@
+{"ask":"ov-sync-consumer: OpenViking renames upload folders for names with brackets or spaces, so the consumer misses stored uploads, retries them, and catch-up deletes the renamed folder; an emptied text folder ghost fails every pass; filter .claude/, .terraform/, *.jsonl and *.log. Test against the real bucket key names before it runs again"}
