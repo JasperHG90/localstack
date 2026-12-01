@@ -39,8 +39,8 @@
     },
     {
       "id": "r6b",
-      "behavior": "migration from the production state: with the old record bucket holding stale delivered and pending entries and the fake OpenViking holding renamed content for some keys, deleted content for others, ghosts and junk copies, the first pass on the new record bucket records present renamed content as delivered without sending it, sends deleted content once, removes junk once, and the second pass makes zero changing calls",
-      "fails_when": "present renamed content is sent again, deleted content is not restored, junk survives, the old record bucket is read, or the second pass makes a changing call",
+      "behavior": "migration from the production state: with the old record bucket holding stale delivered entries and pending entries, and the fake OpenViking holding renamed content for some keys, deleted content for others, a present-but-stale copy whose update failed, ghosts and junk copies, the first start copies only the old pending entries whose ETag matches the current object into the new bucket, the first pass records present renamed content as delivered without sending it, sends deleted content once, retries the stale key when its carried retry time is due, removes junk once, and the second pass makes zero changing calls",
+      "fails_when": "present renamed content is sent again, deleted content is not restored, the stale key's update is never delivered, anything other than matching pending entries is taken from the old bucket, junk survives, or the second pass makes a changing call",
       "command": "just go_test 'TestMigrationFromProductionState'"
     },
     {
