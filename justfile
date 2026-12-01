@@ -30,6 +30,10 @@ setup:
     mv -f "$(git rev-parse --git-path hooks)/pre-commit" "$(git rev-parse --git-path hooks)/pre-commit.local"
     loopctl init --yes
 
+# Run the ov-sync-consumer Go tests whose names match PATTERN, on prek's pinned Go
+go_test PATTERN:
+    GO_TEST_RUN='{{ PATTERN }}' prek run ov-sync-consumer-go-test --hook-stage manual --all-files
+
 # Run pre-commit checks on every tracked or untracked, non-ignored file
 pre_commit:
     bash scripts/pre_commit.sh

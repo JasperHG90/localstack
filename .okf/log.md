@@ -222,3 +222,5 @@
 - Added `components/mlflow`, the MLflow trace store on orangepi4a.
 - Accepted `decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth` (human:JasperHG90).
 - Added `decisions/0038-mlflow-jobs-reach-the-gateway-through-a-plugin-patch` with `kmctl new decision`.
+- Added `decisions/0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once` with `kmctl new decision`.
+- Superseded `decisions/0030-ov-sync-stores-images-in-openviking-per-file-folders` with `decisions/0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once`.

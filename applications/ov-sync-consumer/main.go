@@ -24,6 +24,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/consumer"
 	"github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/receiver"
+	"github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/stream"
 )
 
 func main() {
@@ -96,17 +97,20 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 		S3:     s3,
 		Bucket: env("S3_BUCKET", "ov-sync"),
 		OV: &consumer.OpenViking{
-			URL:         must("OV_URL"),
-			TokenFile:   must("OV_TOKEN_FILE"),
-			HTTP:        &http.Client{Timeout: 150 * time.Second},
-			MaxInFlight: pool,
+			URL:           must("OV_URL"),
+			TokenFile:     must("OV_TOKEN_FILE"),
+			HTTP:          &http.Client{},
+			Timeout:       consumer.DefaultRequestTimeout,
+			UploadTimeout: consumer.DefaultUploadTimeout,
+			MaxInFlight:   pool,
 		},
 		Map:   mapping,
 		Pool:  pool,
 		Limit: rate.NewLimiter(rate.Limit(perSecond), 1),
 		// 20 tries, the gap doubling from 2 s to 30 s, span about eight
-		// minutes, so an OpenViking outage of five is ridden out by retries
-		// and the catch-up pass is only the backstop.
+		// minutes. They retry what fails before a send, such as a bucket
+		// read. A failed send is recorded as pending instead, and the
+		// delivery record decides when it is tried again.
 		MaxTries: envInt("MAX_TRIES", 20),
 		Backoff:  consumer.Backoff(2*time.Second, 30*time.Second),
 		AckWait:  5 * time.Minute,
@@ -127,6 +131,12 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	kv, err := ensureRecord(ctx, js, log)
+	if err != nil {
+		// It stops trying only when ctx ends, which is a clean shutdown.
+		return nil
+	}
+	c.Record = consumer.KVRecord{KV: kv}
 
 	interval, err := time.ParseDuration(env("CATCHUP_INTERVAL", "15m"))
 	if err != nil {
@@ -154,6 +164,23 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 		select {
 		case <-ctx.Done():
 			return nil
+		case <-time.After(5 * time.Second):
+		}
+	}
+}
+
+// ensureRecord creates the delivery record bucket, trying again until NATS
+// answers, since nothing may be sent without it.
+func ensureRecord(ctx context.Context, js jetstream.JetStream, log *slog.Logger) (jetstream.KeyValue, error) {
+	for {
+		kv, err := stream.EnsureRecord(ctx, js)
+		if err == nil {
+			return kv, nil
+		}
+		log.Warn("delivery record bucket not ready, trying again", "err", err)
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
 		case <-time.After(5 * time.Second):
 		}
 	}

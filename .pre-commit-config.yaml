@@ -90,6 +90,17 @@ repos:
         files: '^applications/ov-sync-consumer/'
         pass_filenames: false
 
+      # Named consumer tests on the same pinned Go, for the loop's eval rows:
+      # `just go_test PATTERN`. Manual stage, so a commit never runs it.
+      - id: ov-sync-consumer-go-test
+        name: ov-sync-consumer (named go tests)
+        entry: scripts/go_named_tests.sh
+        language: golang
+        language_version: 1.27.4
+        stages: [manual]
+        always_run: true
+        pass_filenames: false
+
       # A diagram is a .drawio source plus the .drawio.png draw.io exports from
       # it with the source embedded. This writes a missing or stale PNG and
       # fails so it gets staged; a current PNG needs no draw.io installed.
