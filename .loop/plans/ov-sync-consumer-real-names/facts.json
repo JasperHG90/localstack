@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-real-names",
-  "plan_hash": "95d068231c600f0ba4dccba39f0121a4dc8965c91430672d33c334b5ad5d5078",
+  "plan_hash": "418216677c8531d265b6d846e475accb6357530d3a680423583b3bbeed66173e",
   "problems": [
     {
       "id": "P1",
@@ -44,7 +44,7 @@
         "new:applications/ov-sync-consumer/internal/consumer/testdata/sanitize_golden.json",
         "new:applications/ov-sync-consumer/internal/consumer/testdata/real_keys.txt"
       ],
-      "checked_by": "a golden-table test of the Go port against OpenViking's Python function, a replay test over all real key names requiring zero changing calls on the second and third pass, and a test that catch-up never deletes a recorded location",
+      "checked_by": "a golden-table test of the Go port against OpenViking's Python function, a replay test over all real key names requiring zero changing calls on the second and third pass, a migration test seeded with the production state, a test that the upload keeps the raw file name, and a test that catch-up never deletes a recorded location",
       "seen_by": "operator"
     },
     {
