@@ -26,3 +26,4 @@
 {"at": "2026-12-01T08:23:26+00:00", "by": "delegated:jasperginn@gmail.com/claude", "edge": "blocked->ready", "grant": "g13", "kind": "override", "reason": "operator chose the retry rule for review f1; plan and eval revised and re-signed", "schema_version": "1.0", "step": "ticket-override"}
 {"at": "2026-12-01T08:23:27+00:00", "kind": "unblock", "schema_version": "1.0"}
 {"at": "2026-12-01T08:23:40+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-01T08:41:37+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
