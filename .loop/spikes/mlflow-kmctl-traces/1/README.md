@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-12-01T21:25:35+00:00'
+  at: '2026-12-01T21:25:51+00:00'
 slug: mlflow-kmctl-traces
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mlflow-kmctl-traces/1
@@ -24,7 +24,10 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note mlflow-kmctl-traces 1`.
+Yes, all 12 gates passed on `ghcr.io/jasperhg90/mlflow:v3.18.0-2` (mlflow-oidc-auth 11.5.0) with the live auth env and no `DEFAULT_MLFLOW_PERMISSION`, so it defaults to `NO_PERMISSIONS`. An admin bearer created `kmctl-ci` with `POST /api/2.0/mlflow/users` (`is_service_account: true`). It came out non-admin with source `internal`, so it signs in only with tokens issued for it. `POST /api/2.0/mlflow/users/kmctl-ci/tokens` issued one, and `POST /api/2.0/mlflow/permissions/users/kmctl-ci/experiments/<id>` with `EDIT` granted it the one experiment. No Vault role or Terraform change is involved.
+kmctl's own `start_tracing()` (kmctl main b1da427), set only by `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic%20<b64 kmctl-ci:token>,x-mlflow-experiment-id=<id>`, landed an `invoke_agent` trace in that experiment. A raw space instead of `%20` also works.
+Refused: export before the grant (403), to an experiment without a grant (403, nothing stored), with no experiment header (403), with a wrong token or none (401), and after `DELETE /users/kmctl-ci/tokens` (401). On REST, the token gets 403 reading the other experiment, minting a token by either route, the admin user API and granting itself.
+Not refused: the token can CREATE an experiment (200), and it gets MANAGE on what it creates. A leaked copy can therefore make and fill its own experiments, but it cannot reach anyone else's. Bearer provisioning alone makes a non-admin user, so the admin was seeded, as the operator is after a browser sign-in. Not tested: the live cluster or Postgres.
 
 ## Files
 
