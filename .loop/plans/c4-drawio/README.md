@@ -44,6 +44,18 @@ cell id, so `cli/tests/test_cluster_c4.py` can keep checking that every
 `nomad_job` in both roots has a box, now by reading the XML embedded in the
 PNGs.
 
+The operator pointed at initech-internal/knowledge-management for how a repo
+keeps such diagrams: each `.drawio.png` sits beside its `.drawio` source,
+and a prek hook, `drawio-export` (`scripts/export_drawio.py`), compares the
+XML each PNG embeds with its source and re-exports a missing or stale PNG
+with the draw.io CLI, failing the commit so the new PNG is staged. A current
+PNG needs no draw.io, so `just pre_commit` passes without it. This ticket
+ports that script and its tests (as `new:cli/tests/test_export_drawio.py`,
+since the gate runs only `cli/tests`), adds the hook to
+`.pre-commit-config.yaml` for `.okf/architecture/`, commits the five
+`.drawio` sources, and adds a `just install_drawio` recipe. The port adds
+what Linux needs: `xvfb-run` when there is no display, and `--no-sandbox`.
+
 Trebuchet MS, the style's font, is not installed in the devcontainer, so the
 font strings name Liberation Sans as the fallback and the exported PNG uses
 it.
@@ -67,8 +79,8 @@ line through a box, and the test passes.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `.okf/architecture/cluster-c4.md`, `docs/README.md`, `new:.okf/architecture/cluster-c4/context.drawio.png`, `new:.okf/architecture/cluster-c4/edge.drawio.png`, `new:.okf/architecture/cluster-c4/data.drawio.png`, `new:.okf/architecture/cluster-c4/ai.drawio.png`, `new:.okf/architecture/cluster-c4/observability.drawio.png`, `cli/tests/test_cluster_c4.py`
-- checked by: `cli/tests/test_cluster_c4.py` reads the embedded XML and asserts each page image exists and carries a diagram, every edge has a source, a target and a label, no cell sets `labelWidth`, every `nomad_job` in both roots is a cell id on a container diagram, and memex is not; the skill's `drawio_inventory.py` reports `problems: none`; a reviewer looks at each render
+- touches: `.okf/architecture/cluster-c4.md`, `docs/README.md`, `new:.okf/architecture/cluster-c4/context.drawio`, `new:.okf/architecture/cluster-c4/edge.drawio`, `new:.okf/architecture/cluster-c4/data.drawio`, `new:.okf/architecture/cluster-c4/ai.drawio`, `new:.okf/architecture/cluster-c4/observability.drawio`, `new:scripts/export_drawio.py`, `new:cli/tests/test_export_drawio.py`, `.pre-commit-config.yaml`, `justfile`, `new:.okf/architecture/cluster-c4/context.drawio.png`, `new:.okf/architecture/cluster-c4/edge.drawio.png`, `new:.okf/architecture/cluster-c4/data.drawio.png`, `new:.okf/architecture/cluster-c4/ai.drawio.png`, `new:.okf/architecture/cluster-c4/observability.drawio.png`, `cli/tests/test_cluster_c4.py`
+- checked by: `cli/tests/test_cluster_c4.py` reads the embedded XML and asserts each page image exists and carries a diagram, every edge has a source, a target and a label, no cell sets `labelWidth`, every `nomad_job` in both roots is a cell id on a container diagram, and memex is not; `cli/tests/test_export_drawio.py` covers the export hook; `python3 scripts/export_drawio.py --check` passes on the five sources; the skill's `drawio_inventory.py` reports `problems: none`; a reviewer looks at each render
 - seen by: operator
 
 ## Could invalidate this plan

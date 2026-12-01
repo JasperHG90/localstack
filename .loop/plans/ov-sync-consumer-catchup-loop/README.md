@@ -56,19 +56,45 @@ Change, in `applications/ov-sync-consumer/`:
   `.overview.md`) are never touched.
 - Routing (O2). Text that `content/write` accepts (`.md .txt .json .yaml
   .yml .toml .py .js .ts`) is written as now. Every other object is uploaded
-  into `D/name`, so PDFs and everything else are delivered. An object that is
-  empty or blank after trimming is skipped with an INFO line and no
-  OpenViking call. A permanent refusal (a 4xx after the add) is recorded in a
-  NATS key-value bucket by key and ETag; catch-up and the event path skip
-  that version, and a new version is tried once.
-- One send per version (O3). Catch-up checks again under the key lock that
-  the key is still missing before it writes or uploads, so the event path
-  and catch-up cannot both send it. After an add that errors or times out,
-  the consumer lists `D/name`; files there mean OpenViking accepted it (the
-  500-with-files case and a slow add), so the event is acked, not retried.
-  The upload's client timeout rises to 10 minutes and the handler sends
-  in-progress acks to JetStream while it waits, so a slow add is not
-  redelivered to a second worker.
+  into `D/name`, streamed from SeaweedFS to OpenViking rather than held in
+  memory, so PDFs and everything else are delivered and a large file cannot
+  push the task past its 128 MB. An object that is empty or blank after
+  trimming is skipped with an INFO line and no OpenViking call.
+- Junk is filtered out (operator, 2026-11-30): OS files (`.DS_Store`,
+  AppleDouble `._*`, `Thumbs.db`, `desktop.ini`) and build and tool
+  artefacts (any path under `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`,
+  `.ruff_cache/`, `node_modules/`, `.venv/` or `.git/`, and `*.pyc`, `*.pyo`)
+  are never sent and count as not wanted, so a copy already in OpenViking is
+  deleted once by catch-up. A `.DS_Store` would otherwise get a 500 from
+  OpenViking and still leave files (spike:ov-sync-consumer-catchup-loop/4).
+- Delivery record (O2, O3). A NATS key-value bucket holds, per bucket key,
+  the ETag last handled, its outcome and, for a version still being tried,
+  how many sends failed and when the next may happen. Outcomes: delivered;
+  refused (a 4xx from OpenViking, final at once); pending (a temporary
+  failure: a held folder lock, a connection error, a 5xx that stored
+  nothing, an event that dead-lettered); failed (pending five times). A
+  pending version is retried no sooner than 15 minutes, 1 hour, 6 hours and
+  24 hours after its 1st to 4th failure, by whichever of the event path and
+  catch-up reaches it first; after the 5th failure it is failed (operator,
+  2026-12-01). Both paths record the outcome of their own sends and skip a
+  key whose current ETag is delivered, refused, failed, or pending and not
+  yet due, so no version is sent more than five times, an outage longer
+  than the event path's eight minutes of retries loses nothing, and a new
+  ETag starts afresh. On the first pass after this ships the record is
+  empty: catch-up records a present key's bucket ETag as delivered without
+  sending it, so nothing already in OpenViking is resubmitted.
+- One send per version (O3). Every send happens under the key lock and
+  first reads the delivery record, so whichever of catch-up and the event
+  path takes the lock second finds the version recorded and skips it, in
+  either order. After an add that errors or whose client times out, the
+  consumer lists `D/name`; a file there with a modification time at or after
+  the add started means OpenViking stored this version (the 500-with-files
+  case and a slow add), so it is recorded as delivered and the event is
+  acked. An older file does not count, so a failed update is retried rather
+  than lost. The consumer and OpenViking both run on radxa, so they share a
+  clock. The upload's client timeout rises to 10 minutes, and the handler
+  sends in-progress acks to JetStream while it works or waits on the key
+  lock, so a slow add is not redelivered to a second worker.
 - Deletes on the event path (O4). When a key routed to upload leaves the
   bucket, the event deletes `D/name` recursively and treats a file-less
   `D/name` as already gone, instead of the non-recursive delete that OpenViking
@@ -100,7 +126,7 @@ stay flat across passes with no bucket change.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/ov-sync-consumer/internal/consumer/catchup.go`, `applications/ov-sync-consumer/internal/consumer/mapping.go`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`, `applications/ov-sync-consumer/internal/consumer/fakes_test.go`
+- touches: `applications/ov-sync-consumer/internal/consumer/catchup.go`, `applications/ov-sync-consumer/internal/consumer/mapping.go`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`, `applications/ov-sync-consumer/internal/consumer/fakes_test.go`, `.pre-commit-config.yaml`, `justfile`, `new:scripts/go_named_tests.sh`
 - checked by: Go tests: a steady-state test that runs catch-up three times over text, a tiled image, a converted PDF, a zip tree, a dotted folder and a folder with no extension, and requires zero changing calls after the first pass; a ghost-folder test
 - seen by: operator
 
@@ -109,8 +135,8 @@ stay flat across passes with no bucket change.
 - goal: G1
 - fixes: P2
 - needs: O1
-- touches: `applications/ov-sync-consumer/internal/consumer/consumer.go`, `applications/ov-sync-consumer/internal/consumer/mapping.go`, `applications/ov-sync-consumer/internal/consumer/openviking.go`, `applications/ov-sync-consumer/internal/stream/stream.go`, `applications/ov-sync-consumer/main.go`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`
-- checked by: Go tests for routing by type, blank skip, and a refused version skipped on the next pass and retried once when its ETag changes
+- touches: `applications/ov-sync-consumer/internal/consumer/consumer.go`, `applications/ov-sync-consumer/internal/consumer/mapping.go`, `applications/ov-sync-consumer/internal/consumer/openviking.go`, `applications/ov-sync-consumer/internal/stream/stream.go`, `applications/ov-sync-consumer/main.go`, `deployments/applications/services/ov-sync-consumer.hcl`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`
+- checked by: Go tests for routing by type, blank skip, junk (OS files, caches, compiled Python) filtered and an existing copy removed once, a refused or dead-lettered version skipped on later passes and retried once on a new ETag, the first-pass seeding of the record, and an upload streamed without reading the object into memory
 - seen by: operator
 
 ### O3: One send per version, even across a slow add, a 500 that stored files, and a catch-up racing the event path
@@ -119,7 +145,7 @@ stay flat across passes with no bucket change.
 - fixes: P3
 - needs: O1
 - touches: `applications/ov-sync-consumer/internal/consumer/catchup.go`, `applications/ov-sync-consumer/internal/consumer/consumer.go`, `applications/ov-sync-consumer/internal/consumer/openviking.go`, `applications/ov-sync-consumer/main.go`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`, `applications/ov-sync-consumer/internal/consumer/fakes_test.go`
-- checked by: Go tests: a client timeout during an add the fake completes, a 500 that stores files, and catch-up started while an event for the same new key is in flight each lead to exactly one add
+- checked by: Go tests: a client timeout during an add the fake completes, a 500 that stores files, catch-up and an event racing for the same new key in both orders, and a failed update over existing files each lead to exactly one add per version, with the update retried
 - seen by: operator
 
 ### O4: Removing an uploaded key deletes its folder once on the event path
@@ -134,4 +160,4 @@ stay flat across passes with no bucket change.
 ## Could invalidate this plan
 
 - R1: The listing might not show that an upload was accepted. Settled by spike:ov-sync-consumer-catchup-loop/3: an accepted add always leaves files under D/name, a re-add replaces in place, a dropped client still gets a finished add, and a recursive delete leaves a file-less ghost.
-- R2: Some type might be refused in a way that loops. Settled by spike:ov-sync-consumer-catchup-loop/4: of 22 types only blank files are refused with nothing stored (400, the same every time); a NUL-heavy binary returns 500 but stores files; the add's timeout field is ignored and the add finishes. Unknown types are covered by the refusal record, so none can loop.
+- R2: Some type might be refused or fail in a way that loops. Settled by spike:ov-sync-consumer-catchup-loop/4 for 22 types (only blank files are refused with nothing stored; a NUL-heavy binary returns 500 but stores files; the add's timeout field is ignored). Types it did not try are covered by the delivery record: a refused or dead-lettered version is never sent again.
