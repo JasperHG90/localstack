@@ -27,3 +27,4 @@
 {"at": "2026-12-01T08:23:27+00:00", "kind": "unblock", "schema_version": "1.0"}
 {"at": "2026-12-01T08:23:40+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
 {"at": "2026-12-01T08:41:37+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-01T08:41:43+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
