@@ -1,0 +1,130 @@
+e-Identity_Access_Management_on_the__ea95fb17.md | OK |
+| [#TKT-2188] RFC_ How do we do IAM in the platform.pdf | add | 200 | TKT-2188_RFC_How_do_we_do_IAM_in_the_platform.pdf | 404/200 | True | .abstract.md, .overview.md, TKT-2188_RFC__How_do_we_do_IAM_in_the_platform.md | OK |
+| [#TKT-2512] Investigate Entra app secret v. signed certificate v. WIF v. Entra Agent ID.pdf | add | 200 | TKT-2512_Investigate_Entra_app_secret_v._signed_c | 404/200 | True | .abstract.md, .overview.md, TKT-2512_Investigate_Entra_app_secret_v._15bd5f7a.md | OK |
+| Notes-Observability and evaluations-100926-095153.pdf | add | 200 | Notes-Observability_and_evaluations-100926-095153 | 404/200 | True | .abstract.md, .overview.md, Notes-Observability_and_evaluations-100926-095153.md | OK |
+| [TKT-572] Implement Observability capability - ACME JIRA.pdf | add | 200 | TKT-572_Implement_Observability_capability_-_RITU | 404/200 | True | .abstract.md, .overview.md, TKT-572_Implement_Observability_capabili_d181ed15.md | OK |
+| [TKT-952] Define platform team's responsibility for Datadog _ agent observability - ACME JIRA.pdf | add | 200 | TKT-952_Define_platform_team_s_responsibility_for | 404/200 | True | .abstract.md, .overview.md, TKT-952_Define_platform_teams_responsibi_c996611d.md | OK |
+| Teams _ Datadog.pdf | add | 200 | Teams_Datadog.pdf | 404/200 | True | .abstract.md, .overview.md, Teams___Datadog.md | OK |
+| [#TKT-709] Set up hub and spoke network resources.pdf | add | 200 | TKT-709_Set_up_hub_and_spoke_network_resources.pd | 404/200 | True | .abstract.md, .overview.md, TKT-709_Set_up_hub_and_spoke_network_resources.md | OK |
+| Notes-[Draft] Agent templates and scaffold-030926-204634.pdf | add | 200 | Notes-_Draft_Agent_templates_and_scaffold-030926- | 404/200 | True | .abstract.md, .overview.md, Notes-Draft_Agent_templates_and_scaffold_7baa5dc3.md | OK |
+| Copilot Studio:Datadog.pdf | add | 200 | Copilot_Studio_Datadog.pdf | 404/200 | True | .abstract.md, .overview.md, Copilot_StudioDatadog.md | OK |
+| answers-clef-aims+half_useful+own_checks+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimshalf_usefulown_checksown_176f7189.md | OK |
+| answers-clef-aims+half_useful+support_only+one_feature.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimshalf_usefulsupport_onlyo_13c080b1.md | OK |
+| answers-clef-aims+half_useful+surfaces+reviewers+own_checks+title_and+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimshalf_usefulsurfacesrevie_396bf290.md | OK |
+| answers-clef-aims+half_useful+unrelated_defects+pick_one+reviewer_accepts+targets+one_goal_many+support_only+many_sites+one_feature+revert_main+one_component.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimshalf_usefulunrelated_def_a84d2222.md | OK |
+| answers-clef-aims+half_useful+unrelated_defects+pick_one+reviewer_accepts+targets+one_goal_many+support_only+many_sites+one_feature+revert_main.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimshalf_usefulunrelated_def_441afbd7.md | OK |
+| answers-clef-aims+half_useful.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimshalf_useful.jsonl.md | OK |
+| answers-clef-aims+two_titles+half_useful+reviewers+own_checks+title_and+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimstwo_titleshalf_usefulrev_231360f5.md | OK |
+| answers-clef-aims+two_titles+half_useful+surfaces+own_checks+title_and+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimstwo_titleshalf_usefulsur_7012ffb7.md | OK |
+| answers-clef-aims+two_titles+half_useful+surfaces+reviewers+own_checks+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimstwo_titleshalf_usefulsur_8f77fe2a.md | OK |
+| answers-clef-aims+two_titles+half_useful+surfaces+reviewers+own_checks+title_and+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimstwo_titleshalf_usefulsur_31eefe16.md | OK |
+| answers-clef-aims+two_titles+half_useful+surfaces+reviewers+own_checks+title_and.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimstwo_titleshalf_usefulsur_1674e8c8.md | OK |
+| answers-clef-aims+two_titles+half_useful+surfaces+reviewers+title_and+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimstwo_titleshalf_usefulsur_23dcb4f8.md | OK |
+| answers-clef-aims+two_titles+surfaces+reviewers+own_checks+title_and+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-aimstwo_titlessurfacesreview_8496cce1.md | OK |
+| answers-clef-two_titles+half_useful+surfaces+reviewers+own_checks+title_and+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-clef-two_titleshalf_usefulsurface_2580d957.md | OK |
+| answers-jev-aims+half_useful+own_checks+own_ticket.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-jev-aimshalf_usefulown_checksown__cbb3887d.md | OK |
+| answers-jev-aims+half_useful.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-jev-aimshalf_useful.jsonl.md | OK |
+| answers-jev-support_only+one_feature.jsonl | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, answers-jev-support_onlyone_feature.jsonl.md | OK |
+| ADR and architecture board docs.txt | write | 200 | ADR_and_architecture_board_docs.txt | 404/200 | True | ADR_and_architecture_board_docs.txt | OK |
+| Cross repo knowledge management.txt | write | 200 | Cross_repo_knowledge_management.txt | 404/200 | True | Cross_repo_knowledge_management.txt | OK |
+| garden Bos.txt | write | 200 | garden_Bos.txt | 404/200 | True | garden_Bos.txt | OK |
+| kM in diagram and repositories.txt | write | 200 | kM_in_diagram_and_repositories.txt | 404/200 | True | kM_in_diagram_and_repositories.txt | OK |
+| 000- RFC Template.md | write | 200 | 000-_RFC_Template.md | 404/200 | True | 000-_RFC_Template.md | OK |
+| Week 1- As-Is Narrative.md | write | 200 | Week_1-_As-Is_Narrative.md | 404/200 | True | Week_1-_As-Is_Narrative.md | OK |
+| Week 1- Intake.md | write | 200 | Week_1-_Intake.md | 404/200 | True | Week_1-_Intake.md | OK |
+| knowledge_management.pdf | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, knowledge_management.md | OK |
+| knowledge_management_architecture.excalidraw.png | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, knowledge_management_architecture.excalidraw.png | OK |
+| branched_view_grouped_by_process.pdf | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, branched_view_grouped_by_process.md | OK |
+| 0001-keep-project-knowledge-in-an-okf-bundle.md | write | 200 | same | 200/200 | True | 0001-keep-project-knowledge-in-an-okf-bundle.md | OK |
+| 0002-hold-context-only-no-code.md | write | 200 | same | 200/200 | True | 0002-hold-context-only-no-code.md | OK |
+| [TKT-1946] Implementing the production gate - ACME JIRA copy.pdf | add | 200 | TKT-1946_Implementing_the_production_gate_-_RITUA | 404/200 | True | .abstract.md, .overview.md, TKT-1946_Implementing_the_production_gat_b6e2cd7c.md | OK |
+| Teams Datadog.pdf | add | 200 | Teams_Datadog.pdf | 404/200 | True | .abstract.md, .overview.md, Teams_Datadog.md | OK |
+| odd+[x]&y:z#1,2.png | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, odd+[x]&y:z#1,2.png | OK |
+| con.pdf | add | 200 | same | 200/200 | True | .abstract.md, .overview.md, con.md | OK |
+| con file.pdf | add | 200 | con_file.pdf | 404/200 | True | .abstract.md, .overview.md, con_file.md | OK |
+| inner note.md | write | 200 | inner_note.md | 404/200 | True | inner_note.md | OK |
+| inner pic.png | add | 200 | inner_pic.png | 404/200 | True | .abstract.md, .overview.md, inner_pic.png | OK |
+
+######## A2: collisions (two keys, one stored folder: the later add replaced the earlier)
+  '[TKT-1946] Implementing the production gate - ACME JIRA.pdf' and '[TKT-1946] Implementing the production gate - ACME JIRA copy.pdf' -> same folder True: TKT-1946_Implementing_the_production_gate_-_RITUA
+    after the first add: ['.abstract.md', '.overview.md', 'TKT-1946_Implementing_the_production_gat_abed63a0.md']
+    after the second add: ['.abstract.md', '.overview.md', 'TKT-1946_Implementing_the_production_gat_b6e2cd7c.md']
+  'Teams _ Datadog.pdf' and 'Teams Datadog.pdf' -> same folder True: Teams_Datadog.pdf
+    after the first add: ['.abstract.md', '.overview.md', 'Teams___Datadog.md']
+    after the second add: ['.abstract.md', '.overview.md', 'Teams_Datadog.md']
+
+######## B: text-folder ghost
+  write only.md: 200
+  ls dir after writes: ['.abstract.md', '.overview.md', 'only.md']
+  DELETE only.md (non-recursive): (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/plain-folder/only.md","estimated_deleted_count":1,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_r')
+  ls dir after file deletes: ['.abstract.md', '.overview.md']
+  DELETE dir recursive: (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/plain-folder","estimated_deleted_count":2,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_uri"')
+  +0s: listed in parent True, stat 200, ls dir []
+  +5s: listed in parent True, stat 200, ls dir []
+  +30s: listed in parent True, stat 200, ls dir []
+[B1 plain names] folder still listed after recursive delete: True
+  write a.md: 200
+  write b.txt: 200
+  ls dir after writes: ['.abstract.md', '.overview.md', 'a.md', 'b.txt']
+  DELETE a.md (non-recursive): (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/two-folder/a.md","estimated_deleted_count":1,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_u')
+  DELETE b.txt (non-recursive): (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/two-folder/b.txt","estimated_deleted_count":1,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_')
+  ls dir after file deletes: ['.abstract.md', '.overview.md']
+  DELETE dir recursive: (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/two-folder","estimated_deleted_count":2,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_uri":"')
+  +0s: listed in parent True, stat 200, ls dir []
+  +5s: listed in parent True, stat 200, ls dir []
+  +30s: listed in parent True, stat 200, ls dir []
+[B2 two plain files] folder still listed after recursive delete: True
+  B3 is the production folder: the consumer deletes the RAW uris (with spaces), which do not exist.
+  write Week 1- As-Is Narrative.md: 200
+  write Week 1- Intake.md: 200
+  ls dir after writes: ['.abstract.md', '.overview.md', 'Week_1-_As-Is_Narrative.md', 'Week_1-_Intake.md']
+  DELETE Week 1- As-Is Narrative.md (non-recursive): (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/redesign-sprint-ai-native-domain-finance/Week 1- As-Is Narrative.md","estimated_deleted_count":0,"memory_cleanup":{"s')
+  DELETE Week 1- Intake.md (non-recursive): (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/redesign-sprint-ai-native-domain-finance/Week 1- Intake.md","estimated_deleted_count":0,"memory_cleanup":{"status":"n')
+  ls dir after file deletes: ['.abstract.md', '.overview.md', 'Week_1-_As-Is_Narrative.md', 'Week_1-_Intake.md']
+  DELETE dir recursive: (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/redesign-sprint-ai-native-domain-finance","estimated_deleted_count":4,"memory_cleanup":{"status":"no_references","mem')
+  +0s: listed in parent True, stat 200, ls dir []
+  +5s: listed in parent True, stat 200, ls dir []
+  +30s: listed in parent True, stat 200, ls dir []
+[B3 consumer deletes raw names] folder still listed after recursive delete: True
+  write Week 1- As-Is Narrative.md: 200
+  write Week 1- Intake.md: 200
+  ls dir after writes: ['.abstract.md', '.overview.md', 'Week_1-_As-Is_Narrative.md', 'Week_1-_Intake.md']
+  DELETE Week_1-_As-Is_Narrative.md (non-recursive): (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/sanitized-folder/Week_1-_As-Is_Narrative.md","estimated_deleted_count":1,"memory_cleanup":{"status":"no_references","memor')
+  DELETE Week_1-_Intake.md (non-recursive): (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/sanitized-folder/Week_1-_Intake.md","estimated_deleted_count":1,"memory_cleanup":{"status":"no_references","memory_uris":[')
+  ls dir after file deletes: ['.abstract.md', '.overview.md']
+  DELETE dir recursive: (200, '{"status":"ok","result":{"uri":"viking://user/jasper/resources/spike/rn/ghost/sanitized-folder","estimated_deleted_count":2,"memory_cleanup":{"status":"no_references","memory_uris":[]},"semantic_root_')
+  +0s: listed in parent True, stat 200, ls dir []
+  +5s: listed in parent True, stat 200, ls dir []
+  +30s: listed in parent True, stat 200, ls dir []
+[B4 deletes sanitized names] folder still listed after recursive delete: True
+
+######## summary {"keys": 52, "mismatch": 0, "ghost": {"B1": true, "B2": true, "B3": true, "B4": true}}
+== ov log lines about errors, parsers, images
+2026-12-01T21:28:08.750Z INFO openviking.server.auth.health_check pid=1 request_id=- trace_id=ddced90e9bfd4764a098f0925bc0c884 message="Authentication health check completed mode=oidc status=pass passed=3 warnings=0" total=3 failed=0 span_id="ddced90e9bfd4764"
+2026-12-01T21:28:12.907Z INFO uvicorn.error pid=1 request_id=- trace_id=ddced90e9bfd4764a098f0925bc0c884 message="Started server process [1]" span_id="ddced90e9bfd4764"
+2026-12-01T21:28:12.907Z INFO uvicorn.error pid=1 request_id=- trace_id=ddced90e9bfd4764a098f0925bc0c884 message="Waiting for application startup." span_id="ddced90e9bfd4764"
+2026-12-01T21:28:14.749Z INFO uvicorn.error pid=1 request_id=- trace_id=ddced90e9bfd4764a098f0925bc0c884 message="Application startup complete." span_id="ddced90e9bfd4764"
+2026-12-01T21:28:14.752Z INFO uvicorn.error pid=1 request_id=- trace_id=ddced90e9bfd4764a098f0925bc0c884 message="Uvicorn running on http://0.0.0.0:1933 (Press CTRL+C to quit)" span_id="ddced90e9bfd4764"
+2026-12-01T21:28:18.147Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=11a2cf6d2b524953902a26972149278b message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="11a2cf6d2b524953"
+2026-12-01T21:28:19.988Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=1145297926e948b2a33d93604ad3fcbb message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="1145297926e948b2"
+2026-12-01T21:28:23.229Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=4216631e45904fcc90ea513113ebdaae message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="4216631e45904fcc"
+2026-12-01T21:28:24.247Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=5d77c1e2cf08463db57d7e6d61620ff2 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="5d77c1e2cf08463d"
+2026-12-01T21:28:25.046Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=58971a7def05485bacdc03cdd67950a0 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="58971a7def05485b"
+2026-12-01T21:28:25.861Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=3325f25578414089a822aca84a729399 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="3325f25578414089"
+2026-12-01T21:28:26.877Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=182b98bede3c4b90b5364d15b934b657 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="182b98bede3c4b90"
+2026-12-01T21:28:27.675Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=a20c57f2b1304773857e599fbfbf4021 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="a20c57f2b1304773"
+2026-12-01T21:28:28.688Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=ab85ecfc2aba4f72b67e8808dd0c959d message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="ab85ecfc2aba4f72"
+2026-12-01T21:28:29.487Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=340cb1af78b849f1a3217d4fde84376f message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="340cb1af78b849f1"
+2026-12-01T21:28:30.509Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=25fea9461b9941e08965c4e0a4ea90a5 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="25fea9461b9941e0"
+2026-12-01T21:28:32.327Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=15251fc4c457441aab12ba5cf94e3afc message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="15251fc4c457441a"
+2026-12-01T21:28:33.159Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=9d8acf37e2b340e7971fa3595fb99731 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="9d8acf37e2b340e7"
+2026-12-01T21:28:34.153Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=611d396ed62644ceb76c76b323af87b0 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="611d396ed62644ce"
+2026-12-01T21:28:35.177Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=b54549a9cf2144bd949d9fa6aabda7fc message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="b54549a9cf2144bd"
+2026-12-01T21:29:10.006Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=ddd45ab90db04a19ad99f246deb8f6c6 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="ddd45ab90db04a19"
+2026-12-01T21:29:11.828Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=004f75a80ac04627b4715f89192becd7 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="004f75a80ac04627"
+2026-12-01T21:29:16.875Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=8e99449da4aa4e62bedb73f51085184d message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="8e99449da4aa4e62"
+2026-12-01T21:29:18.506Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=ba7ccdf70fb94fdd972394f0f0824b52 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="ba7ccdf70fb94fdd"
+2026-12-01T21:29:21.954Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=14abacb7a13748d083771ada1cfdb0c5 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="14abacb7a13748d0"
+2026-12-01T21:29:23.570Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=290cd3c3c05d49ebaacae3a78b138e4b message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="290cd3c3c05d49eb"
+== fake counts
+{"embeddings embark/embedding": 377, "chat ollama/inkling-2-small": 211, "chat-with-image ollama/inkling-2-small": 4}
