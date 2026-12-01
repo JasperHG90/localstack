@@ -13,6 +13,9 @@ const (
 	Name          = "OV_SYNC"
 	EventsSubject = "ovsync.events"
 	DeadSubject   = "ovsync.dead"
+	// RecordBucket is the key-value bucket that holds, per bucket key, the
+	// version the consumer last handled and how that went.
+	RecordBucket = "OV_SYNC_DELIVERED"
 )
 
 // Config is the stream the consumer creates. The receiver never creates it,
@@ -34,4 +37,15 @@ func Config() jetstream.StreamConfig {
 // Ensure creates the stream, or updates it to Config.
 func Ensure(ctx context.Context, js jetstream.JetStream) (jetstream.Stream, error) {
 	return js.CreateOrUpdateStream(ctx, Config())
+}
+
+// EnsureRecord creates the delivery record bucket, or updates it. One entry
+// per bucket key, about 100 bytes each.
+func EnsureRecord(ctx context.Context, js jetstream.JetStream) (jetstream.KeyValue, error) {
+	return js.CreateOrUpdateKeyValue(ctx, jetstream.KeyValueConfig{
+		Bucket:   RecordBucket,
+		History:  1,
+		Storage:  jetstream.FileStorage,
+		MaxBytes: 16 << 20,
+	})
 }

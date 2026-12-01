@@ -3,8 +3,11 @@ package consumer
 import (
 	"bytes"
 	"context"
+	"crypto/md5"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -43,13 +46,21 @@ var testMapping = Mapping{"JasperHG90/localstack/": projRoot + "/"}
 type fakeS3 struct {
 	mu      sync.Mutex
 	objects map[string]string
+	mod     map[string]time.Time
+	// hold makes a GET of holdKey send the first half of the body, then wait
+	// for hold to close before it sends the rest. holdTimedOut says it waited
+	// out its two seconds instead.
+	holdKey      string
+	hold         chan struct{}
+	holdTimedOut bool
 }
 
 func newFakeS3(t *testing.T, objects map[string]string) (*fakeS3, *minio.Client) {
 	t.Helper()
-	f := &fakeS3{objects: map[string]string{}}
+	f := &fakeS3{objects: map[string]string{}, mod: map[string]time.Time{}}
 	for k, v := range objects {
 		f.objects[k] = v
+		f.mod[k] = time.Now().Add(-time.Hour)
 	}
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
@@ -68,6 +79,13 @@ func (f *fakeS3) set(key, body string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.objects[key] = body
+	f.mod[key] = time.Now()
+}
+
+// etag is the object's MD5, as S3 makes it for a single-part upload.
+func etag(body string) string {
+	sum := md5.Sum([]byte(body))
+	return hex.EncodeToString(sum[:])
 }
 
 func (f *fakeS3) del(key string) {
@@ -78,29 +96,50 @@ func (f *fakeS3) del(key string) {
 
 func (f *fakeS3) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	b, key, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
 	if b != bucket {
+		f.mu.Unlock()
 		s3Error(w, http.StatusNotFound, "NoSuchBucket")
 		return
 	}
 	if key == "" && r.URL.Query().Get("list-type") == "2" {
 		f.list(w, r.URL.Query().Get("prefix"))
+		f.mu.Unlock()
 		return
 	}
 	body, ok := f.objects[key]
+	mod := f.mod[key]
+	var hold chan struct{}
+	if key == f.holdKey {
+		hold = f.hold
+	}
+	f.mu.Unlock()
 	if !ok {
 		s3Error(w, http.StatusNotFound, "NoSuchKey")
 		return
 	}
 	w.Header().Set("Content-Length", fmt.Sprint(len(body)))
-	w.Header().Set("Content-Type", "text/markdown")
-	w.Header().Set("ETag", `"0123456789abcdef0123456789abcdef"`)
-	w.Header().Set("Last-Modified", time.Unix(1794772528, 0).UTC().Format(http.TimeFormat))
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Header().Set("ETag", `"`+etag(body)+`"`)
+	w.Header().Set("Last-Modified", mod.UTC().Format(http.TimeFormat))
 	if r.Method == http.MethodHead {
 		return
 	}
-	_, _ = io.WriteString(w, body)
+	if hold == nil {
+		_, _ = io.WriteString(w, body)
+		return
+	}
+	half := len(body) / 2
+	_, _ = io.WriteString(w, body[:half])
+	w.(http.Flusher).Flush()
+	select {
+	case <-hold:
+	case <-time.After(2 * time.Second):
+		f.mu.Lock()
+		f.holdTimedOut = true
+		f.mu.Unlock()
+	}
+	_, _ = io.WriteString(w, body[half:])
 }
 
 func (f *fakeS3) list(w http.ResponseWriter, prefix string) {
@@ -130,7 +169,7 @@ func (f *fakeS3) list(w http.ResponseWriter, prefix string) {
 	sort.Strings(keys)
 	for _, k := range keys {
 		res.Contents = append(res.Contents, content{
-			Key: k, LastModified: "2026-11-15T19:55:28.000Z", ETag: `"0123456789abcdef0123456789abcdef"`,
+			Key: k, LastModified: f.mod[k].UTC().Truncate(time.Second).Format("2006-01-02T15:04:05.000Z"), ETag: `"` + etag(f.objects[k]) + `"`,
 			Size: len(f.objects[k]), StorageClass: "STANDARD",
 		})
 	}
@@ -153,31 +192,36 @@ type ovRequest struct {
 	// File and FileName are the multipart `file` field of a temp_upload.
 	File     []byte
 	FileName string
+	// ContentLength is -1 for a chunked body.
+	ContentLength int64
 }
 
 // fakeOV keeps a tree the way OpenViking does: every folder holds its own
 // `.abstract.md` and `.overview.md`, a folder delete without recursive=true
-// is refused with 412, and fs/stat answers 200 even for a removed folder.
+// is refused with 412, fs/stat answers 200 even for a removed folder, and
+// fs/ls gives each entry a modTime to the second.
 //
-// Add resource follows spike:ov-sync-consumer-binary-upload/1 and /4: `to`
-// is the resource's own folder, so `to=D/name` stores D/name/name, a re-add
-// replaces that folder, and missing parents are created. A recursive delete
-// of such a folder empties it but leaves it listed for good, as spike 6 and
-// 8 showed.
+// Add resource with `to: D/name` follows spike:ov-sync-consumer-catchup-loop/1,
+// /3 and /4: it replaces whatever D/name held with what OpenViking makes of
+// the file (see addedFiles), refuses a blank file with 400 and stores
+// nothing, and answers a NUL-heavy file with 500 after storing its files. A
+// recursive delete of a folder an add made leaves it listed for good with no
+// files, keeping an empty `tiles/` when it had one.
 type fakeOV struct {
 	mu       sync.Mutex
 	files    map[string]string
 	dirs     map[string]bool
+	mod      map[string]time.Time
 	requests []ovRequest
 	// temps holds temp_upload bodies by temp_file_id until a resource add
 	// takes them.
 	temps map[string][]byte
-	// imageDirs are folders a resource add made.
-	imageDirs map[string]bool
+	// added are folders a resource add made.
+	added map[string]bool
 
-	// failWrites makes the next n writes to a uri fail; -1 fails them all.
-	// They fail with failStatus and failMessage, 500 "write refused" when
-	// unset.
+	// failWrites makes the next n writes to a uri, or adds to a `to`, fail
+	// before anything is stored; -1 fails them all. They fail with
+	// failStatus and failMessage, 500 "write refused" when unset.
 	failWrites  map[string]int
 	failStatus  int
 	failMessage string
@@ -186,8 +230,16 @@ type fakeOV struct {
 	busyDeletes map[string]bool
 	writeDelay  time.Duration
 	// beforeWrite runs before a write lands, outside the fake's lock, so a
-	// test can hold one write back.
+	// test can hold one write back. beforeAdd does the same for an add.
 	beforeWrite func(uri, content string)
+	beforeAdd   func(to string)
+	// addDelay holds an add's answer back after its files are stored, the
+	// way a slow add shows its files before it returns. The add finishes
+	// even when the client hangs up.
+	addDelay time.Duration
+	// onTempUpload runs when a temp_upload request arrives, before its body
+	// is read.
+	onTempUpload func()
 	// keepFolders answers a recursive folder delete with 200 but keeps the
 	// folder.
 	keepFolders bool
@@ -201,7 +253,8 @@ type fakeOV struct {
 func newFakeOV(t *testing.T) (*fakeOV, *OpenViking) {
 	t.Helper()
 	f := &fakeOV{
-		files: map[string]string{}, dirs: map[string]bool{}, temps: map[string][]byte{}, imageDirs: map[string]bool{},
+		files: map[string]string{}, dirs: map[string]bool{}, mod: map[string]time.Time{},
+		temps: map[string][]byte{}, added: map[string]bool{},
 		failWrites: map[string]int{}, busyDeletes: map[string]bool{},
 	}
 	srv := httptest.NewServer(f)
@@ -216,9 +269,12 @@ func newFakeOV(t *testing.T) (*fakeOV, *OpenViking) {
 // put stores a file and the summaries OpenViking writes into every folder
 // above it.
 func (f *fakeOV) put(uri, content string) {
+	now := time.Now()
 	f.files[uri] = content
+	f.mod[uri] = now
 	for d := parent(uri); len(d) > len(resources); d = parent(d) {
 		f.dirs[d] = true
+		f.mod[d] = now
 		f.files[d+"/.abstract.md"] = "abstract"
 		f.files[d+"/.overview.md"] = "overview"
 	}
@@ -232,13 +288,23 @@ func (f *fakeOV) seed(uris ...string) {
 	}
 }
 
-// seedImage stores an image the way a resource add does: uri is
-// D/name/name and its folder D/name is an image folder.
-func (f *fakeOV) seedImage(uri, content string) {
+// seedAdd stores what an accepted add of name with content into D/name
+// leaves, as if an earlier consumer had sent it.
+func (f *fakeOV) seedAdd(folder, content string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.put(uri, content)
-	f.imageDirs[parent(uri)] = true
+	f.storeAdd(folder, base(folder), []byte(content))
+}
+
+// age moves the modTime of dir and everything under it back by d.
+func (f *fakeOV) age(dir string, d time.Duration) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for k, t := range f.mod {
+		if k == dir || strings.HasPrefix(k, dir+"/") {
+			f.mod[k] = t.Add(-d)
+		}
+	}
 }
 
 func (f *fakeOV) has(uri string) bool {
@@ -274,6 +340,19 @@ func (f *fakeOV) under(dir string) []string {
 	return out
 }
 
+// payload lists the files below dir at any depth, leaving out folders and
+// summaries.
+func (f *fakeOV) payload(dir string) []string {
+	var out []string
+	for _, u := range f.under(dir) {
+		b := base(u)
+		if !strings.HasSuffix(u, "/") && b != ".abstract.md" && b != ".overview.md" {
+			out = append(out, u)
+		}
+	}
+	return out
+}
+
 func (f *fakeOV) content(uri string) string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -302,6 +381,37 @@ func (f *fakeOV) writesTo(uri string) int {
 	return n
 }
 
+func (f *fakeOV) addsTo(folder string) int {
+	n := 0
+	for _, r := range f.calls(http.MethodPost, "/api/v1/resources") {
+		if r.Body["to"] == folder {
+			n++
+		}
+	}
+	return n
+}
+
+// changes lists every request that can change OpenViking: writes,
+// temp_uploads, adds and deletes, by method, path and target.
+func (f *fakeOV) changes() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []string
+	for _, r := range f.requests {
+		switch {
+		case r.Path == "/api/v1/content/write":
+			out = append(out, fmt.Sprint("write ", r.Body["uri"]))
+		case r.Path == "/api/v1/resources/temp_upload":
+			out = append(out, "temp_upload "+r.FileName)
+		case r.Path == "/api/v1/resources":
+			out = append(out, fmt.Sprint("add ", r.Body["to"]))
+		case r.Method == http.MethodDelete:
+			out = append(out, "delete "+r.Query.Get("uri")+" recursive="+r.Query.Get("recursive"))
+		}
+	}
+	return out
+}
+
 func (f *fakeOV) peak() int {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -322,14 +432,18 @@ func (f *fakeOV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	f.inFlight++
 	f.maxInFlight = max(f.maxInFlight, f.inFlight)
+	hook := f.onTempUpload
 	f.mu.Unlock()
 	defer func() {
 		f.mu.Lock()
 		f.inFlight--
 		f.mu.Unlock()
 	}()
+	if hook != nil && r.URL.Path == "/api/v1/resources/temp_upload" {
+		hook()
+	}
 
-	req := ovRequest{Method: r.Method, Path: r.URL.Path, Query: r.URL.Query()}
+	req := ovRequest{Method: r.Method, Path: r.URL.Path, Query: r.URL.Query(), ContentLength: r.ContentLength}
 	raw, _ := io.ReadAll(r.Body)
 	if mt, params, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err == nil && strings.HasPrefix(mt, "multipart/") {
 		req.File, req.FileName = filePart(raw, params["boundary"])
@@ -363,24 +477,34 @@ func (f *fakeOV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// failure takes one failure for target, if any is set.
+func (f *fakeOV) failure(target string) (status int, message string, fail bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	n := f.failWrites[target]
+	if n == 0 {
+		return 0, "", false
+	}
+	if n > 0 {
+		f.failWrites[target] = n - 1
+	}
+	status, message = f.failStatus, f.failMessage
+	if status == 0 {
+		status, message = http.StatusInternalServerError, "write refused"
+	}
+	return status, message, true
+}
+
 func (f *fakeOV) write(w http.ResponseWriter, req ovRequest) {
 	uri, _ := req.Body["uri"].(string)
 	content, _ := req.Body["content"].(string)
-	f.mu.Lock()
-	n := f.failWrites[uri]
-	if n > 0 {
-		f.failWrites[uri] = n - 1
-	}
-	delay, hook := f.writeDelay, f.beforeWrite
-	status, message := f.failStatus, f.failMessage
-	f.mu.Unlock()
-	if n != 0 {
-		if status == 0 {
-			status, message = http.StatusInternalServerError, "write refused"
-		}
+	if status, message, fail := f.failure(uri); fail {
 		ovReply(w, status, message)
 		return
 	}
+	f.mu.Lock()
+	delay, hook := f.writeDelay, f.beforeWrite
+	f.mu.Unlock()
 	if hook != nil {
 		hook(uri, content)
 	}
@@ -417,35 +541,95 @@ func (f *fakeOV) tempUpload(w http.ResponseWriter, req ovRequest) {
 	ovReply(w, http.StatusOK, map[string]any{"temp_file_id": id})
 }
 
-// addResource stores the temp file at to/source_name, replacing whatever the
-// folder `to` held. A plain file at `to` itself is left alone.
+// bigImage marks a test image as over OpenViking's 4096 px limit, which it
+// stores as a preview, a grid and tiles instead of the image.
+const bigImage = "LARGE"
+
+// addedFiles is what OpenViking makes under `to` from a file called name, by
+// type, as spikes 1 and 4 found: the image itself, or a preview, grid and
+// tiles for a large one; a png for an svg; NAME.md for drawio; an unpacked
+// tree for a zip; parts for a NUL-heavy binary; STEM.md for everything else,
+// files without an extension included.
+func addedFiles(to, name string, data []byte) map[string]string {
+	ext := strings.ToLower(path.Ext(name))
+	stem := strings.TrimSuffix(name, path.Ext(name))
+	if stem == "" {
+		stem = strings.TrimPrefix(name, ".")
+	}
+	conv := "converted " + name
+	switch {
+	case bytes.Count(data, []byte{0})*2 > len(data):
+		return map[string]string{to + "/" + stem + "_1.md": conv, to + "/" + stem + "_2.md": conv}
+	case ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".gif" || ext == ".webp":
+		if !bytes.Contains(data, []byte(bigImage)) {
+			return map[string]string{to + "/" + name: string(data)}
+		}
+		out := map[string]string{to + "/" + stem + "_preview.jpg": "preview", to + "/" + stem + "_grid.jpg": "grid"}
+		for i := 1; i <= 3; i++ {
+			out[fmt.Sprintf("%s/tiles/%s_1_3_1_%d.png", to, stem, i)] = "tile"
+		}
+		return out
+	case ext == ".svg":
+		return map[string]string{to + "/" + stem + ".png": "rendered " + name}
+	case ext == ".drawio":
+		return map[string]string{to + "/" + name + ".md": conv}
+	case ext == ".zip":
+		return map[string]string{to + "/notes/data/data.md": conv, to + "/notes/readme.md": conv}
+	}
+	return map[string]string{to + "/" + stem + ".md": conv}
+}
+
+// storeAdd replaces what `to` held with what OpenViking makes of the file.
+func (f *fakeOV) storeAdd(to, name string, data []byte) {
+	for k := range f.files {
+		if strings.HasPrefix(k, to+"/") {
+			delete(f.files, k)
+			delete(f.mod, k)
+		}
+	}
+	for k := range f.dirs {
+		if strings.HasPrefix(k, to+"/") {
+			delete(f.dirs, k)
+		}
+	}
+	for uri, content := range addedFiles(to, name, data) {
+		f.put(uri, content)
+	}
+	f.added[to] = true
+}
+
 func (f *fakeOV) addResource(w http.ResponseWriter, req ovRequest) {
 	id, _ := req.Body["temp_file_id"].(string)
 	to, _ := req.Body["to"].(string)
 	name, _ := req.Body["source_name"].(string)
-	uri := to + "/" + name
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	data, ok := f.temps[id]
+	hook, delay := f.beforeAdd, f.addDelay
+	f.mu.Unlock()
 	if !ok || to == "" || name == "" {
 		ovReply(w, http.StatusBadRequest, "bad resource add")
 		return
 	}
-	if n := f.failWrites[uri]; n != 0 {
-		if n > 0 {
-			f.failWrites[uri] = n - 1
-		}
-		ovReply(w, f.failStatus, f.failMessage)
+	if status, message, fail := f.failure(to); fail {
+		ovReply(w, status, message)
 		return
 	}
-	delete(f.temps, id)
-	for k := range f.files {
-		if strings.HasPrefix(k, to+"/") {
-			delete(f.files, k)
-		}
+	if len(bytes.TrimSpace(data)) == 0 {
+		ovReply(w, http.StatusBadRequest, "INVALID_ARGUMENT: "+name+" is empty or contains only whitespace")
+		return
 	}
-	f.put(uri, string(data))
-	f.imageDirs[to] = true
+	if hook != nil {
+		hook(to)
+	}
+	f.mu.Lock()
+	delete(f.temps, id)
+	f.storeAdd(to, name, data)
+	f.mu.Unlock()
+	time.Sleep(delay)
+	if bytes.Count(data, []byte{0})*2 > len(data) {
+		ovReply(w, http.StatusInternalServerError, "PROCESSING_ERROR: PostgreSQL text fields cannot contain NUL (0x00) bytes")
+		return
+	}
 	ovReply(w, http.StatusOK, map[string]any{"status": "success", "root_uri": to})
 }
 
@@ -458,6 +642,7 @@ func (f *fakeOV) delete(w http.ResponseWriter, uri string, recursive bool) {
 	}
 	if _, ok := f.files[uri]; ok {
 		delete(f.files, uri)
+		delete(f.mod, uri)
 		ovReply(w, http.StatusOK, map[string]any{"uri": uri})
 		return
 	}
@@ -478,16 +663,17 @@ func (f *fakeOV) delete(w http.ResponseWriter, uri string, recursive bool) {
 		ovReply(w, http.StatusOK, map[string]any{"uri": uri})
 		return
 	}
-	if !f.imageDirs[uri] {
+	if !f.added[uri] {
 		delete(f.dirs, uri)
 	}
 	for k := range f.files {
 		if strings.HasPrefix(k, uri+"/") {
 			delete(f.files, k)
+			delete(f.mod, k)
 		}
 	}
 	for k := range f.dirs {
-		if strings.HasPrefix(k, uri+"/") {
+		if strings.HasPrefix(k, uri+"/") && !(f.added[uri] && k == uri+"/tiles") {
 			delete(f.dirs, k)
 		}
 	}
@@ -524,16 +710,19 @@ func (f *fakeOV) ls(w http.ResponseWriter, q url.Values) {
 		}
 		return !strings.Contains(rest, "/")
 	}
+	stamp := func(k string) string {
+		return f.mod[k].UTC().Truncate(time.Second).Format("2006-01-02T15:04:05.000Z")
+	}
 	entries := []map[string]any{}
 	for d := range f.dirs {
 		if within(d) {
-			entries = append(entries, map[string]any{"uri": d, "isDir": true})
+			entries = append(entries, map[string]any{"uri": d, "isDir": true, "modTime": stamp(d)})
 		}
 	}
 	for k := range f.files {
 		base := k[strings.LastIndex(k, "/")+1:]
 		if within(k) && (hidden || !strings.HasPrefix(base, ".")) {
-			entries = append(entries, map[string]any{"uri": k, "isDir": false})
+			entries = append(entries, map[string]any{"uri": k, "isDir": false, "modTime": stamp(k)})
 		}
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i]["uri"].(string) < entries[j]["uri"].(string) })
@@ -542,6 +731,104 @@ func (f *fakeOV) ls(w http.ResponseWriter, q url.Values) {
 	entries = entries[:min(limit, len(entries))]
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok", "result": entries, "has_more": more})
+}
+
+// memRecord is the delivery record in memory.
+type memRecord struct {
+	mu sync.Mutex
+	m  map[string]Delivery
+	// failGets and failPuts make the next n reads or writes of a key fail;
+	// -1 fails them all. gets counts the reads of each key.
+	failGets, failPuts map[string]int
+	gets               map[string]int
+}
+
+func newMemRecord() *memRecord {
+	return &memRecord{m: map[string]Delivery{}, failGets: map[string]int{}, failPuts: map[string]int{}, gets: map[string]int{}}
+}
+
+var errRecordDown = errors.New("record unavailable")
+
+// take uses up one of the failures set for key in fails, if any is set.
+func take(fails map[string]int, key string) bool {
+	n := fails[key]
+	if n > 0 {
+		fails[key] = n - 1
+	}
+	return n != 0
+}
+
+func (r *memRecord) Get(_ context.Context, key string) (Delivery, bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.gets[key]++
+	if take(r.failGets, key) {
+		return Delivery{}, false, errRecordDown
+	}
+	d, ok := r.m[key]
+	return d, ok, nil
+}
+
+func (r *memRecord) Put(_ context.Context, key string, d Delivery) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if take(r.failPuts, key) {
+		return errRecordDown
+	}
+	r.m[key] = d
+	return nil
+}
+
+func (r *memRecord) Delete(_ context.Context, key string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	delete(r.m, key)
+	return nil
+}
+
+func (r *memRecord) Keys(_ context.Context) ([]string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	out := make([]string, 0, len(r.m))
+	for k := range r.m {
+		out = append(out, k)
+	}
+	return out, nil
+}
+
+func (r *memRecord) get(key string) (Delivery, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	d, ok := r.m[key]
+	return d, ok
+}
+
+func (r *memRecord) set(key string, d Delivery) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.m[key] = d
+}
+
+// fakeClock is a clock a test moves by hand.
+type fakeClock struct {
+	mu sync.Mutex
+	t  time.Time
+}
+
+func newFakeClock() *fakeClock {
+	return &fakeClock{t: time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)}
+}
+
+func (k *fakeClock) now() time.Time {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return k.t
+}
+
+func (k *fakeClock) advance(d time.Duration) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.t = k.t.Add(d)
 }
 
 // lockTimeout is the message OpenViking sends with a 409 when it gives up
@@ -591,6 +878,7 @@ func newConsumer(s3 *minio.Client, ov *OpenViking) *Consumer {
 		Backoff:  Backoff(20*time.Millisecond, 100*time.Millisecond),
 		AckWait:  30 * time.Second,
 		Log:      slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Record:   newMemRecord(),
 	}
 }
 

@@ -7,6 +7,7 @@
 package consumer
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -48,6 +49,12 @@ type Consumer struct {
 	Backoff  func(delivered uint64) time.Duration
 	AckWait  time.Duration
 	Log      *slog.Logger
+	// Record holds the version of each key last handled, so no version is
+	// sent twice.
+	Record Record
+	// Now is the clock the delivery record's retry times use; nil means
+	// time.Now.
+	Now func() time.Time
 
 	// A recursive folder delete takes the lock alone, so no write can land
 	// in a folder between the check that it is empty and its deletion.
@@ -152,7 +159,9 @@ func (c *Consumer) work(ctx context.Context, js jetstream.JetStream, cons jetstr
 }
 
 func (c *Consumer) handle(ctx context.Context, js jetstream.JetStream, m jetstream.Msg) {
+	stop := c.keepAlive(m)
 	err := c.HandleEvent(ctx, m.Data())
+	stop()
 	if err == nil {
 		if err := m.DoubleAck(ctx); err != nil {
 			c.Log.Warn("ack failed", "err", err)
@@ -163,9 +172,19 @@ func (c *Consumer) handle(ctx context.Context, js jetstream.JetStream, m jetstre
 	if md, mdErr := m.Metadata(); mdErr == nil {
 		delivered = md.NumDelivered
 	}
+	if errors.Is(err, errDeferred) {
+		if err := m.DoubleAck(ctx); err != nil {
+			c.Log.Warn("ack failed", "err", err)
+		}
+		return
+	}
 	if errors.Is(err, errBadEvent) || delivered >= uint64(c.MaxTries) {
 		c.Log.Error("dead-lettering event", "delivered", delivered, "err", err)
 		c.deadLetter(ctx, js, m, err)
+		var ve *versionError
+		if errors.As(err, &ve) {
+			c.recordFailureLocked(ctx, ve.key, ve.uri, ve.etag)
+		}
 		_ = m.Term()
 		return
 	}
@@ -177,6 +196,32 @@ func (c *Consumer) handle(ctx context.Context, js jetstream.JetStream, m jetstre
 	_ = m.NakWithDelay(c.Backoff(delivered))
 }
 
+// keepAlive tells JetStream the event is still being worked on, three times
+// per AckWait, until stop is called, so neither a slow add nor a wait on the
+// key lock hands the event to a second worker.
+func (c *Consumer) keepAlive(m jetstream.Msg) (stop func()) {
+	done := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		tick := time.NewTicker(c.AckWait / 3)
+		defer tick.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-tick.C:
+				if err := m.InProgress(); err != nil {
+					c.Log.Warn("in-progress ack failed", "err", err)
+				}
+			}
+		}
+	})
+	return func() {
+		close(done)
+		wg.Wait()
+	}
+}
+
 // deadLetter copies the event to the dead-letter subject. It does not copy
 // the Msg-Id: the stream would drop the copy as a duplicate of the original.
 func (c *Consumer) deadLetter(ctx context.Context, js jetstream.JetStream, m jetstream.Msg, cause error) {
@@ -184,12 +229,16 @@ func (c *Consumer) deadLetter(ctx context.Context, js jetstream.JetStream, m jet
 	msg.Data = m.Data()
 	msg.Header.Set(errorHeader, cause.Error())
 	if _, err := js.PublishMsg(ctx, msg); err != nil {
-		// The catch-up pass still repairs the file; only the record is lost.
+		// Only the copy is lost: handle still records the version as pending.
 		c.Log.Error("dead-letter publish failed", "err", err)
 	}
 }
 
 var errBadEvent = errors.New("bad event")
+
+// errDeferred marks a send that failed and is recorded as pending: the
+// delivery record, not JetStream, decides when it is tried again.
+var errDeferred = errors.New("send failed, retry deferred")
 
 type event struct {
 	Key     string `json:"key"`
@@ -222,10 +271,11 @@ func (c *Consumer) HandleEvent(ctx context.Context, data []byte) error {
 }
 
 // Apply makes OpenViking match the object's current state: an object that
-// exists is written, a missing one is deleted. It holds the file's key from
-// before the read until OpenViking has the result. An image is uploaded, and
-// any other object that is not valid UTF-8 is skipped, since a JSON write
-// would damage it.
+// exists is sent, a missing one is deleted. It holds the key's URI from
+// before the read until OpenViking has the result, and sends a version only
+// when the delivery record has not settled it, so catch-up and the event
+// path, whichever takes the lock second, send each version once. A send that
+// fails is recorded as pending and returns errDeferred.
 func (c *Consumer) Apply(ctx context.Context, key string) error {
 	uri, root, ok := c.Map.Resolve(key)
 	if !ok {
@@ -235,58 +285,272 @@ func (c *Consumer) Apply(ctx context.Context, key string) error {
 	if err := c.Limit.Wait(ctx); err != nil {
 		return err
 	}
-	body, err := c.read(ctx, key)
+	// The tree lock comes before the GET, so the body does not sit idle
+	// behind a folder delete. One GET gives the version's ETag and size along
+	// with its body, so they always describe the bytes read.
+	c.tree.RLock()
+	obj, info, _, err := minio.Core{Client: c.S3}.GetObject(ctx, c.Bucket, key, minio.GetObjectOptions{})
 	if isNoSuchKey(err) {
-		return c.remove(ctx, uri, root)
+		c.tree.RUnlock()
+		return c.removeKey(ctx, key, uri, root)
 	}
+	defer c.tree.RUnlock()
 	if err != nil {
 		return fmt.Errorf("read %s: %w", key, err)
 	}
-	if !isImage(key) && !utf8.Valid(body) {
-		c.Log.Info("binary file skipped", "key", key)
+	defer func() { _ = obj.Close() }()
+	head, blank, err := leadingBlank(obj)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", key, err)
+	}
+	done, ok, err := c.Record.Get(ctx, key)
+	if err != nil {
+		return fmt.Errorf("delivery record %s: %w", key, err)
+	}
+	if ok && done.settled(info.ETag, c.now()) {
 		return nil
 	}
-	c.tree.RLock()
-	defer c.tree.RUnlock()
-	if isImage(key) {
-		return c.upload(ctx, uri, body)
+	body := io.MultiReader(bytes.NewReader(head), obj)
+	outcome, err := c.send(ctx, key, uri, body, blank, info.Size)
+	if err != nil {
+		return c.deferSend(ctx, key, uri, info.ETag, err)
 	}
-	if err := c.OV.Write(ctx, uri, string(body)); err != nil {
-		return fmt.Errorf("write %s: %w", uri, err)
-	}
+	c.remember(ctx, key, Delivery{ETag: info.ETag, Outcome: outcome})
 	return nil
 }
 
-// upload stores an image at uri, D/name/name, by adding it as a resource
-// into D/name. A plain file at D/name, the damaged copy an earlier text write
-// left, goes first. Only a plain file: a non-recursive delete of an image
-// folder is refused with 412 (spike:ov-sync-consumer-binary-upload/8).
-func (c *Consumer) upload(ctx context.Context, uri string, body []byte) error {
-	folder := parent(uri)
-	siblings, _, err := c.OV.List(ctx, parent(folder))
-	if err != nil {
+func (c *Consumer) now() time.Time {
+	if c.Now == nil {
+		return time.Now()
+	}
+	return c.Now()
+}
+
+// deferSend records a failed send of version etag as pending, or failed on
+// its fifth failure, and returns errDeferred. When the record cannot take it,
+// it returns a versionError instead, so JetStream retries the event and a
+// dead letter records the failure. A send cut short by shutdown is not
+// counted. The caller holds the key lock.
+func (c *Consumer) deferSend(ctx context.Context, key, uri, etag string, err error) error {
+	if ctx.Err() != nil {
 		return err
 	}
+	d, recErr := c.recordFailure(ctx, key, etag)
+	if recErr != nil {
+		return &versionError{key: key, uri: uri, etag: etag, err: errors.Join(err, recErr)}
+	}
+	switch {
+	case d.Outcome == outcomeFailed:
+		c.Log.Warn("send failed five times, version given up", "key", key, "err", err)
+	case errors.Is(err, errLockBusy):
+		c.Log.Info("folder busy, retry deferred", "key", key, "failures", d.Failures, "not_before", d.NotBefore, "err", err)
+	default:
+		c.Log.Warn("send failed, retry deferred", "key", key, "failures", d.Failures, "not_before", d.NotBefore, "err", err)
+	}
+	return fmt.Errorf("%w: %w", errDeferred, err)
+}
+
+// recordFailure counts one more failed send of key's version etag, unless
+// the record already holds a final outcome for it, such as a delivery by
+// catch-up that landed while a dead-lettered event's failure went unrecorded.
+// The caller holds the key lock.
+func (c *Consumer) recordFailure(ctx context.Context, key, etag string) (Delivery, error) {
+	prev, ok, err := c.Record.Get(ctx, key)
+	if err != nil {
+		return Delivery{}, err
+	}
+	if ok && prev.ETag == etag && prev.Outcome != outcomePending {
+		return prev, nil
+	}
+	d := afterFailure(prev, ok, etag, c.now())
+	return d, c.Record.Put(ctx, key, d)
+}
+
+// recordFailureLocked is recordFailure for a caller that does not hold the
+// key lock. A failure is only logged: the version stays unrecorded, so the
+// next event or catch-up pass sends it.
+func (c *Consumer) recordFailureLocked(ctx context.Context, key, uri, etag string) {
+	defer c.keys.lock(uri)()
+	if _, err := c.recordFailure(ctx, key, etag); err != nil {
+		c.Log.Warn("delivery record not saved", "key", key, "err", err)
+	}
+}
+
+// versionError is a failed send of one version of a key that the delivery
+// record could not take, so the dead-letter path can record it.
+type versionError struct {
+	key, uri, etag string
+	err            error
+}
+
+func (e *versionError) Error() string { return e.err.Error() }
+func (e *versionError) Unwrap() error { return e.err }
+
+// remember records d. A failure is only logged: OpenViking already has the
+// result, and failing the event would send the version again.
+func (c *Consumer) remember(ctx context.Context, key string, d Delivery) {
+	if err := c.Record.Put(ctx, key, d); err != nil {
+		c.Log.Warn("delivery record not saved", "key", key, "err", err)
+	}
+}
+
+// send hands one version to OpenViking and says how that went. The caller
+// holds the tree lock for reading. A blank
+// object is skipped, since OpenViking refuses it with 400
+// (spike:ov-sync-consumer-catchup-loop/1).
+func (c *Consumer) send(ctx context.Context, key, uri string, body io.Reader, blank bool, size int64) (outcome string, err error) {
+	if blank {
+		c.Log.Info("blank file skipped", "key", key)
+		return outcomeSkipped, nil
+	}
+	if isUpload(key) {
+		return c.upload(ctx, key, uri, body, size)
+	}
+	return c.write(ctx, key, uri, body)
+}
+
+// write sends a text object through content/write. One that is not valid
+// UTF-8 is skipped, since the JSON write would turn its bytes into U+FFFD.
+func (c *Consumer) write(ctx context.Context, key, uri string, body io.Reader) (string, error) {
+	raw, err := io.ReadAll(body)
+	if err != nil {
+		return "", fmt.Errorf("read %s: %w", key, err)
+	}
+	if !utf8.Valid(raw) {
+		c.Log.Info("binary file skipped", "key", key)
+		return outcomeSkipped, nil
+	}
+	err = c.OV.Write(ctx, uri, string(raw))
+	if isRefusal(err) {
+		c.Log.Warn("OpenViking refused the file", "key", key, "err", err)
+		return outcomeRefused, nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("write %s: %w", uri, err)
+	}
+	return outcomeDelivered, nil
+}
+
+// upload adds the object into the folder uri, which it owns. A plain file at
+// uri, the damaged copy an old text write left, goes first: only a plain
+// file, since a non-recursive delete of a folder is refused with 412
+// (spike:ov-sync-consumer-binary-upload/8).
+//
+// When the add fails or the client gives up, a file under uri at least as
+// new as the add's start shows OpenViking stored this version anyway: a 500
+// that stored files, or an add that outlasted the client
+// (spike:ov-sync-consumer-catchup-loop/3, /4). An older file is the last
+// version's, so a failed update is retried. ls gives times to the second, so
+// an add never starts in the second the folder's newest file was written.
+func (c *Consumer) upload(ctx context.Context, key, uri string, body io.Reader, size int64) (string, error) {
+	siblings, _, err := c.OV.List(ctx, parent(uri))
+	if err != nil {
+		return "", err
+	}
 	for _, e := range siblings {
-		if e.URI == folder && !e.IsDir {
-			if err := c.OV.Delete(ctx, folder, false); err != nil {
-				return fmt.Errorf("delete old copy %s: %w", folder, err)
+		if e.URI == uri && !e.IsDir {
+			if err := c.OV.Delete(ctx, uri, false); err != nil {
+				return "", fmt.Errorf("delete old copy %s: %w", uri, err)
 			}
 		}
 	}
-	if err := c.OV.Upload(ctx, folder, base(uri), body); err != nil {
-		return fmt.Errorf("upload %s: %w", uri, err)
+	newest, err := c.newestFile(ctx, uri)
+	if err != nil {
+		return "", err
 	}
-	return nil
+	if next := newest.Add(time.Second); time.Now().Before(next) {
+		select {
+		case <-ctx.Done():
+			return "", ctx.Err()
+		case <-time.After(time.Until(next)):
+		}
+	}
+	start := time.Now()
+	err = c.OV.Upload(ctx, uri, base(uri), body, size)
+	if err == nil {
+		return outcomeDelivered, nil
+	}
+	err = fmt.Errorf("upload %s: %w", uri, err)
+	stored, listErr := c.storedSince(ctx, uri, start)
+	if listErr != nil {
+		return "", errors.Join(err, listErr)
+	}
+	if stored {
+		c.Log.Info("add failed but OpenViking stored the file", "key", key, "err", err)
+		return outcomeDelivered, nil
+	}
+	if isRefusal(err) {
+		c.Log.Warn("OpenViking refused the file", "key", key, "err", err)
+		return outcomeRefused, nil
+	}
+	return "", err
 }
 
-func (c *Consumer) read(ctx context.Context, key string) ([]byte, error) {
-	obj, err := c.S3.GetObject(ctx, c.Bucket, key, minio.GetObjectOptions{})
+// storedSince says whether folder holds a file modified at or after start.
+// ls gives times to the second, so start is cut to the second too. The
+// consumer and OpenViking run on one host, so they share a clock.
+func (c *Consumer) storedSince(ctx context.Context, folder string, start time.Time) (bool, error) {
+	newest, err := c.newestFile(ctx, folder)
+	return err == nil && !newest.Before(start.Truncate(time.Second)), err
+}
+
+// newestFile is the modTime of the newest file under folder at any depth,
+// or the zero time when it holds none.
+func (c *Consumer) newestFile(ctx context.Context, folder string) (time.Time, error) {
+	entries, err := c.OV.Walk(ctx, folder)
 	if err != nil {
-		return nil, err
+		return time.Time{}, err
 	}
-	defer func() { _ = obj.Close() }()
-	return io.ReadAll(obj)
+	var newest time.Time
+	for _, e := range files(entries) {
+		if m := e.modified(); m.After(newest) {
+			newest = m
+		}
+	}
+	return newest, nil
+}
+
+// maxBlankScan bounds the leading whitespace leadingBlank keeps in memory.
+// Past it the object counts as not blank, and OpenViking's 400 for a blank
+// file is recorded as a refusal.
+const maxBlankScan = 1 << 20
+
+// leadingBlank reads r up to its first byte that is not whitespace and
+// returns what it read. blank is true when r holds no such byte.
+func leadingBlank(r io.Reader) (head []byte, blank bool, err error) {
+	buf := make([]byte, 32<<10)
+	for len(head) < maxBlankScan {
+		n, err := r.Read(buf)
+		head = append(head, buf[:n]...)
+		if len(bytes.TrimSpace(buf[:n])) > 0 {
+			return head, false, nil
+		}
+		if err == io.EOF {
+			return head, true, nil
+		}
+		if err != nil {
+			return nil, false, err
+		}
+	}
+	return head, false, nil
+}
+
+// removeKey deletes what a key that left the bucket has in OpenViking, then
+// its delivery record entry, so the same bytes put back are sent again.
+func (c *Consumer) removeKey(ctx context.Context, key, uri, root string) error {
+	var err error
+	if isUpload(key) {
+		err = c.removeFolder(ctx, uri, root)
+	} else {
+		err = c.remove(ctx, uri, root)
+	}
+	if err != nil {
+		return err
+	}
+	if err := c.Record.Delete(ctx, key); err != nil {
+		return fmt.Errorf("delivery record %s: %w", key, err)
+	}
+	return nil
 }
 
 func isNoSuchKey(err error) bool {
@@ -304,9 +568,34 @@ func (c *Consumer) remove(ctx context.Context, uri, root string) error {
 	}
 	c.tree.Lock()
 	defer c.tree.Unlock()
+	return c.removeEmptyFrom(ctx, parent(uri), root)
+}
+
+// removeFolder deletes an upload's folder uri with everything OpenViking made
+// in it, then the emptied folders above. The folder stays listed for good as
+// a ghost with no files (spike:ov-sync-consumer-catchup-loop/3), so a folder
+// with no files counts as gone and is not deleted again.
+func (c *Consumer) removeFolder(ctx context.Context, uri, root string) error {
+	c.tree.RLock()
+	entries, err := c.OV.Walk(ctx, uri)
+	if err == nil && len(files(entries)) > 0 {
+		err = c.OV.Delete(ctx, uri, true)
+	}
+	c.tree.RUnlock()
+	if err != nil {
+		return fmt.Errorf("delete %s: %w", uri, err)
+	}
+	c.tree.Lock()
+	defer c.tree.Unlock()
+	return c.removeEmptyFrom(ctx, parent(uri), root)
+}
+
+// removeEmptyFrom removes dir and each folder above it, up to the mapped
+// root, while it holds only summaries. The caller holds the tree lock.
+func (c *Consumer) removeEmptyFrom(ctx context.Context, dir, root string) error {
 	top := strings.TrimSuffix(root, "/")
-	for dir := parent(uri); strings.HasPrefix(dir, top+"/"); dir = parent(dir) {
-		removed, err := c.removeIfEmpty(ctx, dir, dir == parent(uri) && isImageHome(uri))
+	for ; strings.HasPrefix(dir, top+"/"); dir = parent(dir) {
+		removed, err := c.removeIfEmpty(ctx, dir)
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFolderLeft, err)
 		}
@@ -334,11 +623,7 @@ func isSummary(dir, uri string) bool {
 // removeIfEmpty deletes dir with recursive=true only when ls shows nothing in
 // it but `.abstract.md` and `.overview.md`, and checks the result by listing
 // the parent. removed is true when dir is gone.
-//
-// An image's folder stays listed in its parent for good once deleted, as an
-// empty folder (spike:ov-sync-consumer-binary-upload/6), so for image it
-// counts as gone when its own ls is empty.
-func (c *Consumer) removeIfEmpty(ctx context.Context, dir string, image bool) (removed bool, err error) {
+func (c *Consumer) removeIfEmpty(ctx context.Context, dir string) (removed bool, err error) {
 	entries, found, err := c.OV.List(ctx, dir)
 	if err != nil || !found {
 		return !found, err
@@ -350,16 +635,6 @@ func (c *Consumer) removeIfEmpty(ctx context.Context, dir string, image bool) (r
 	}
 	if err := c.OV.Delete(ctx, dir, true); err != nil {
 		return false, fmt.Errorf("delete folder %s: %w", dir, err)
-	}
-	if image {
-		left, _, err := c.OV.List(ctx, dir)
-		if err != nil {
-			return false, err
-		}
-		if len(left) > 0 {
-			return false, fmt.Errorf("image folder %s not empty after its delete", dir)
-		}
-		return true, nil
 	}
 	siblings, _, err := c.OV.List(ctx, parent(dir))
 	if err != nil {

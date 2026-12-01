@@ -9,6 +9,7 @@ sources:
   - resource: deployments/infrastructure/identity.tf
   - resource: scripts/check_openviking_config.py
   - resource: deployments/infrastructure/variables.tf
+  - resource: applications/ov-sync-consumer/internal/consumer/mapping.go
 ---
 
 # OpenViking
@@ -149,6 +150,27 @@ model at vision cost. The checker asserts it is set for that reason.
 
 Which models accept an image, and why the checker pins that list, is recorded
 in `.okf/practices/openviking-vision-models.md`.
+
+## Synced repository files
+
+`ov-sync-consumer` copies each mapped prefix of the `ov-sync` bucket into
+`viking://user/jasper/resources/projects/<repo>/`. A file at `D/name` in the
+bucket lands like this:
+
+| File | In OpenViking |
+|---|---|
+| `.md .txt .json .yaml .yml .toml .py .js .ts` | the file itself at `D/name` |
+| image | `D/name/name`, or a preview, a grid and `tiles/` under `D/name` for one over 4096 px |
+| pdf, html, csv, sh, docx, xlsx, pptx, no extension | converted Markdown, `D/name/STEM.md` |
+| drawio | `D/name/name.md` |
+| svg | `D/name/STEM.png` |
+| zip | its unpacked tree under `D/name` |
+| empty or whitespace only | nothing, and a copy from before it was emptied stays |
+| `.DS_Store`, `._*`, `Thumbs.db`, `desktop.ini`, `*.pyc`, `*.pyo`, anything under `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `node_modules/`, `.venv/` or `.git/` | nothing, and an earlier copy is deleted |
+
+Each version of a file is sent once. A deleted upload leaves `D/name` listed
+with no files. How the consumer decides all this is in
+`.okf/components/ov-sync-consumer.md`.
 
 ## Observability
 

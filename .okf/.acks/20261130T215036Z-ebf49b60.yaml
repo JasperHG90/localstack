@@ -1,0 +1,4 @@
+# kmctl summary ack: .okf/summary.md was read against these concepts and still holds.
+at: 2026-11-30T21:50:36Z
+against:
+  - decisions/0030-ov-sync-stores-images-in-openviking-per-file-folders

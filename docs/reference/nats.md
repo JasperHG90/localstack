@@ -44,9 +44,26 @@ JetStream's host volume is `nats_data` (2 to 20 GiB on radxa-dragon-q6a).
   the filer sent it, for keys under `/buckets/ov-sync/`. `Nats-Msg-Id` is the
   SHA-256 of the event's canonical JSON, so a redelivered webhook is dropped.
 - `ovsync.dead` holds the events the consumer gave up on after 20 tries,
-  with the last error in the `Ov-Sync-Error` header. Nothing reads it.
+  with the last error in the `Ov-Sync-Error` header. Nothing reads it. A
+  failed send does not end here: the consumer records it as `pending` in
+  `OV_SYNC_DELIVERED` and acks the event.
 - The consumer creates the stream when it starts. Until then the receiver's
   publishes fail.
+
+## Key-value buckets
+
+| Bucket | Limits | Written and read by |
+|---|---|---|
+| `OV_SYNC_DELIVERED` | file storage, history 1, 16 MB | the `ov-sync-consumer` job, which creates it when it starts |
+
+- `OV_SYNC_DELIVERED` holds one entry per `ov-sync` bucket key: the ETag the
+  consumer last handled and its outcome, `delivered`, `refused`, `pending`,
+  `failed` or `skipped`, as JSON. A `pending` entry also holds `failures`
+  and `not_before`, the earliest time it is sent again. The entry key is the
+  bucket key, base64url-encoded. The consumer sends no version it finds
+  here, except a `pending` one once `not_before` has passed. After 5 failed
+  sends a version is `failed`. Deleting an entry lets the next event for
+  that key send it again.
 
 ## Conventions
 

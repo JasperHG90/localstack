@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/0.12.1
   at: 2026-11-16T11:48:59Z
-status: stable
+status: deprecated
 sources:
   - resource: "applications/ov-sync-consumer/internal/consumer/mapping.go"
   - resource: "applications/ov-sync-consumer/internal/consumer/consumer.go"
@@ -53,3 +53,7 @@ and race handling. The operator chose the native layout.
 - A plain file left at `D/name` by the old text write is deleted before the
   upload, only when `ls D` lists it with `isDir` false
   (spike:ov-sync-consumer-binary-upload/8).
+
+## Correction, 2026-11-30
+
+Superseded by [ADR 0039](0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once.md).

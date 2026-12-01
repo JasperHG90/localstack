@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // OpenViking is the slice of OpenViking's HTTP API the consumer uses, per
@@ -27,6 +28,10 @@ type OpenViking struct {
 	// because the template re-renders it without restarting the task.
 	TokenFile string
 	HTTP      *http.Client
+	// Timeout bounds one request, UploadTimeout one temp_upload or add.
+	// Zero leaves it to HTTP.
+	Timeout       time.Duration
+	UploadTimeout time.Duration
 	// MaxInFlight bounds requests in flight across every caller, workers and
 	// catch-up alike. A slot is held for one request only, never while a
 	// caller waits on the consumer's tree lock, so a folder delete holding
@@ -37,13 +42,29 @@ type OpenViking struct {
 	slots     chan struct{}
 }
 
+// The timeouts main gives OpenViking. An add can take minutes and OpenViking
+// ignores the add's own timeout field
+// (spike:ov-sync-consumer-catchup-loop/4), so only the client's bounds it.
+const (
+	DefaultRequestTimeout = 150 * time.Second
+	DefaultUploadTimeout  = 10 * time.Minute
+)
+
 // lsPage is how many entries one fs/ls asks for; has_more says to ask again.
 const lsPage = 1000
 
-// Entry is one row of an `fs/ls` listing.
+// Entry is one row of an `fs/ls` listing. ModTime is to the second.
 type Entry struct {
-	URI   string `json:"uri"`
-	IsDir bool   `json:"isDir"`
+	URI     string `json:"uri"`
+	IsDir   bool   `json:"isDir"`
+	ModTime string `json:"modTime"`
+}
+
+// modified is ModTime, or the zero time when ls gave none it can parse, so
+// an unreadable time never counts as new.
+func (e Entry) modified() time.Time {
+	t, _ := time.Parse(time.RFC3339Nano, e.ModTime)
+	return t
 }
 
 var errNotFound = errors.New("not found")
@@ -59,6 +80,30 @@ var errLockBusy = errors.New("openviking folder lock busy")
 // folder that holds only summaries.
 var errFolderLeft = errors.New("emptied folder left behind")
 
+// statusError is an answer other than 200 and 404, with its HTTP status.
+type statusError struct {
+	Status int
+	msg    string
+}
+
+func (e *statusError) Error() string { return e.msg }
+
+// isRefusal says OpenViking refused the request for good: a 4xx that is not
+// about auth, a missing temp file, a lock or a rate limit, so sending the
+// same bytes again gets the same answer.
+func isRefusal(err error) bool {
+	var se *statusError
+	if !errors.As(err, &se) || se.Status < 400 || se.Status >= 500 {
+		return false
+	}
+	switch se.Status {
+	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound,
+		http.StatusRequestTimeout, http.StatusConflict, http.StatusTooManyRequests:
+		return false
+	}
+	return true
+}
+
 type envelope struct {
 	Status  string          `json:"status"`
 	Result  json.RawMessage `json:"result"`
@@ -70,6 +115,10 @@ type envelope struct {
 }
 
 func (o *OpenViking) do(ctx context.Context, method, path string, query url.Values, body any) (*envelope, error) {
+	return o.doTimeout(ctx, o.Timeout, method, path, query, body)
+}
+
+func (o *OpenViking) doTimeout(ctx context.Context, timeout time.Duration, method, path string, query url.Values, body any) (*envelope, error) {
 	var reader io.Reader
 	contentType := ""
 	if body != nil {
@@ -80,10 +129,12 @@ func (o *OpenViking) do(ctx context.Context, method, path string, query url.Valu
 		reader = bytes.NewReader(raw)
 		contentType = "application/json"
 	}
-	return o.call(ctx, method, path, query, contentType, reader)
+	return o.call(ctx, timeout, method, path, query, contentType, reader, -1)
 }
 
-func (o *OpenViking) call(ctx context.Context, method, path string, query url.Values, contentType string, body io.Reader) (*envelope, error) {
+// call sends one request. length is the body's size, or -1 to let net/http
+// work it out.
+func (o *OpenViking) call(ctx context.Context, timeout time.Duration, method, path string, query url.Values, contentType string, body io.Reader, length int64) (*envelope, error) {
 	token, err := os.ReadFile(o.TokenFile)
 	if err != nil {
 		return nil, fmt.Errorf("openviking token: %w", err)
@@ -100,7 +151,10 @@ func (o *OpenViking) call(ctx context.Context, method, path string, query url.Va
 	if contentType != "" {
 		req.Header.Set("Content-Type", contentType)
 	}
-	status, raw, err := o.send(req)
+	if length >= 0 {
+		req.ContentLength = length
+	}
+	status, raw, err := o.send(req, timeout)
 	if err != nil {
 		return nil, err
 	}
@@ -116,14 +170,14 @@ func (o *OpenViking) call(ctx context.Context, method, path string, query url.Va
 				return nil, fmt.Errorf("%s %s: HTTP %d: %s: %w", method, path, status, msg, errLockBusy)
 			}
 		}
-		return nil, fmt.Errorf("%s %s: HTTP %d: %s", method, path, status, msg)
+		return nil, &statusError{Status: status, msg: fmt.Sprintf("%s %s: HTTP %d: %s", method, path, status, msg)}
 	}
 	return &env, nil
 }
 
 // send makes one request inside a MaxInFlight slot and reads the whole body
-// before giving the slot back.
-func (o *OpenViking) send(req *http.Request) (int, []byte, error) {
+// before giving the slot back. timeout starts once it has the slot.
+func (o *OpenViking) send(req *http.Request, timeout time.Duration) (int, []byte, error) {
 	if o.MaxInFlight > 0 {
 		o.slotsOnce.Do(func() { o.slots = make(chan struct{}, o.MaxInFlight) })
 		select {
@@ -132,6 +186,11 @@ func (o *OpenViking) send(req *http.Request) (int, []byte, error) {
 			return 0, nil, req.Context().Err()
 		}
 		defer func() { <-o.slots }()
+	}
+	if timeout > 0 {
+		ctx, cancel := context.WithTimeout(req.Context(), timeout)
+		defer cancel()
+		req = req.WithContext(ctx)
 	}
 	resp, err := o.HTTP.Do(req)
 	if err != nil {
@@ -153,25 +212,25 @@ func (o *OpenViking) Write(ctx context.Context, uri, content string) error {
 	return err
 }
 
-// Upload stores body byte for byte at folder/name, the way OpenViking ingests
-// a file (spike:ov-sync-consumer-binary-upload/1): temp_upload, then add
-// resource with `to` set to the resource's own folder. The add creates
-// missing parents and replaces whatever that folder held, and it stores the
-// bytes even when the image description fails.
-func (o *OpenViking) Upload(ctx context.Context, folder, name string, body []byte) error {
-	var form bytes.Buffer
-	mw := multipart.NewWriter(&form)
-	part, err := mw.CreateFormFile("file", name)
-	if err != nil {
+// Upload hands the size bytes of body to OpenViking as the file name and
+// adds it into folder: temp_upload, then add resource with `to` set to
+// folder (spike:ov-sync-consumer-binary-upload/1). OpenViking replaces what
+// folder held with what it makes of the file: the file itself, or converted
+// Markdown, previews and tiles (spike:ov-sync-consumer-catchup-loop/1, /4).
+// body streams straight into the request, which carries its exact length.
+func (o *OpenViking) Upload(ctx context.Context, folder, name string, body io.Reader, size int64) error {
+	var frame bytes.Buffer
+	mw := multipart.NewWriter(&frame)
+	if _, err := mw.CreateFormFile("file", name); err != nil {
 		return err
 	}
-	if _, err := part.Write(body); err != nil {
-		return err
-	}
+	head := frame.Len()
 	if err := mw.Close(); err != nil {
 		return err
 	}
-	env, err := o.call(ctx, http.MethodPost, "/api/v1/resources/temp_upload", nil, mw.FormDataContentType(), &form)
+	form := io.MultiReader(bytes.NewReader(frame.Bytes()[:head]), io.LimitReader(body, size), bytes.NewReader(frame.Bytes()[head:]))
+	env, err := o.call(ctx, o.UploadTimeout, http.MethodPost, "/api/v1/resources/temp_upload", nil,
+		mw.FormDataContentType(), form, int64(frame.Len())+size)
 	if err != nil {
 		return err
 	}
@@ -181,12 +240,11 @@ func (o *OpenViking) Upload(ctx context.Context, folder, name string, body []byt
 	if err := json.Unmarshal(env.Result, &temp); err != nil || temp.ID == "" {
 		return fmt.Errorf("temp_upload: no temp_file_id in %s", env.Result)
 	}
-	_, err = o.do(ctx, http.MethodPost, "/api/v1/resources", nil, map[string]any{
+	_, err = o.doTimeout(ctx, o.UploadTimeout, http.MethodPost, "/api/v1/resources", nil, map[string]any{
 		"temp_file_id": temp.ID,
 		"to":           folder,
 		"source_name":  name,
 		"wait":         true,
-		"timeout":      120,
 	})
 	return err
 }
