@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "a failed send was acked with no record, so the version was lost",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer.go:175",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "catch-up did not record its own failed sends",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:88",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "ADR 0039 consequences did not match the backoff contract",
+      "anchor": ".okf/decisions/0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "no test covered catch-up resending a present key whose version is pending and due",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer_test.go:1736",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "6a05561d75880a2575a79c323408a6ea60ee5312c4b8f34ea31691fdbadb52a4",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-12-01T09:01:22+00:00",
+  "checklist": {}
+}
