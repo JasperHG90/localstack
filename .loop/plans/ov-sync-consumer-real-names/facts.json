@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-real-names",
-  "plan_hash": "418216677c8531d265b6d846e475accb6357530d3a680423583b3bbeed66173e",
+  "plan_hash": "833a0937dc84395d815f63f862af7aff227b81bb8e3b2087aa77e86ff83edf2c",
   "problems": [
     {
       "id": "P1",
@@ -39,6 +39,10 @@
         "applications/ov-sync-consumer/internal/consumer/consumer.go",
         "applications/ov-sync-consumer/internal/consumer/openviking.go",
         "applications/ov-sync-consumer/internal/consumer/record.go",
+        "applications/ov-sync-consumer/internal/stream/stream.go",
+        "applications/ov-sync-consumer/main.go",
+        "docs/reference/nats.md",
+        ".okf/components/ov-sync-consumer.md",
         "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
         "applications/ov-sync-consumer/internal/consumer/fakes_test.go",
         "new:applications/ov-sync-consumer/internal/consumer/testdata/sanitize_golden.json",
