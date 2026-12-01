@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-catchup-loop",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 2,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -246,8 +246,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "6294aacf2b25d9946e288e9f39d9bd8d0d49679edbc2415df241b22a31bcab2d",
   "intent": {
@@ -309,8 +309,14 @@
       "to": "verifying",
       "at": "2026-12-01T08:41:43+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-01T08:49:03+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-12-01T08:41:45+00:00"
+  "at": "2026-12-01T08:49:03+00:00"
 }
