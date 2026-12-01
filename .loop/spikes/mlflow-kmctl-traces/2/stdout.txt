@@ -1,0 +1,55 @@
+mlflow up after 6s
+seeded admin alice
+
+== setup (admin alice)
+{"create kmctl-audit": [200, {"experiment_id": "1"}]}
+{"create other": [200, {"experiment_id": "2"}]}
+{"sources": [200, [{"id": "internal", "display_name": "Internal (issued access tokens only)", "type": "internal"}, {"id": "vault-workload", "display_name": "vault-workload", "type": "oidc"}]]}
+{"create external service account": [201, {"message": "User kmctl-ci@mlflow.lab (ID: 2) successfully created"}]}
+{"grant EDIT before any CI run": [200, {"message": "Experiment permission has been created."}]}
+== CI run: ci mints the token, as the workflow step will
+{"agent": "ok"}
+{"own": ["SUCCESS"]}
+Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}
+== another Vault entity mints the same role (same email claim, different sub)
+Failed to export spans batch code: 401, reason: Unauthorized
+{"intruder": ["FAILURE"]}
+== a fresh login of the same ci entity (next run)
+{"next-run": ["SUCCESS"]}
+== expired token
+Failed to export spans batch code: 401, reason: Unauthorized
+{"expired": ["FAILURE"]}
+== REST probes with the CI token
+{"probes": {"current user": [200, {"display_name": "kmctl audit CI", "groups": [], "id": 2, "is_admin": false, "is_service_account": true, "username": "kmctl-ci@mlflow.lab"}], "get other experiment": 403, "mint own token": 403, "admin user api": 403, "grant itself on other": 403, "create experiment": 200}}
+{"service accounts after": [200, [{"username": "kmctl-ci@mlflow.lab", "display_name": "kmctl audit CI", "is_admin": false, "is_service_account": true, "active": true, "managed_by": "manual", "service_account_source": "vault-workload"}]]}
+== traces
+{"traces in exp": [3, ["invoke_agent kmctl-spike", "probe-next-run", "probe-own"]]}
+{"traces in other": [0, []]}
+ci entity: e04861e3-57b1-838c-4b88-eab566c3cad1
+PASS GATE admin created external service account kmctl-ci@mlflow.lab (source vault-workload)  [201]
+PASS GATE admin granted EDIT before any CI run  [200]
+PASS GATE bearer export to kmctl-audit succeeds  [{"own": ["SUCCESS"]}]
+PASS GATE kmctl start_tracing run landed traces in kmctl-audit  [3]
+PASS GATE export to an experiment without a grant refused
+PASS GATE same email claim from another Vault entity refused (subject pinned)  [Failed to export spans batch code: 401, reason: Unauthorized
+{"intruder": ["FAILURE"]}]
+PASS GATE next run (new login, same entity) succeeds  [{"next-run": ["SUCCESS"]}]
+PASS GATE expired token refused  [Failed to export spans batch code: 401, reason: Unauthorized
+{"expired": ["FAILURE"]}]
+PASS GATE signed in as kmctl-ci@mlflow.lab, non-admin  [[200, {'display_name': 'kmctl audit CI', 'groups': [], 'id': 2, 'is_admin': False, 'is_service_account': True, 'username': 'kmctl-ci@mlflow.lab'}]]
+PASS GATE token cannot read other experiment, mint tokens, use admin API or grant itself  [{'current user': [200, {'display_name': 'kmctl audit CI', 'groups': [], 'id': 2, 'is_admin': False, 'is_service_account': True, 'username': 'kmctl-ci@mlflow.lab'}], 'get other experiment': 403, 'mint own token': 403, 'admin user api': 403, 'grant itself on other': 403, 'create experiment': 200}]
+INFO create experiment with the CI token: 200
+RESULT: all gates passed
+== server log
+2026-12-01 21:42:27,670 INFO uvicorn: Included MLflow OTel router (/v1/traces)
+2026/12/01 21:42:30 INFO:     Included MLflow OTel router (/v1/traces)
+2026/12/01 21:42:52 INFO:     172.18.0.4:41620 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/01 21:42:55 INFO:     172.18.0.4:39230 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/01 21:42:56 INFO:     172.18.0.4:39240 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/01 21:42:58 INFO:     Authentication denied for service account kmctl-ci@mlflow.lab on /v1/traces: this service account is bound to another subject of its provider
+{"timestamp": "2026-12-01T21:42:58.063053+00:00", "event": "auth.denied_service_account_source", "actor": "kmctl-ci@mlflow.lab", "resource_type": "user", "resource_id": "kmctl-ci@mlflow.lab", "detail": {"reason": "this service account is bound to another subject of its provider"}, "status": "denied"}
+2026/12/01 21:42:58 INFO:     172.18.0.4:54274 - "POST /v1/traces HTTP/1.1" 401 Unauthorized
+2026/12/01 21:43:00 INFO:     172.18.0.4:54288 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/01 21:43:27 INFO:     Authentication failed for /v1/traces: Invalid token
+2026/12/01 21:43:27 INFO:     172.18.0.4:45476 - "POST /v1/traces HTTP/1.1" 401 Unauthorized
