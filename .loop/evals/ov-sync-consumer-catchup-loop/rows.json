@@ -9,8 +9,8 @@
     },
     {
       "id": "r2",
-      "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name with the body streamed, a blank object and junk (.DS_Store, ._*, Thumbs.db, desktop.ini, anything under __pycache__/, .pytest_cache/, .mypy_cache/, .ruff_cache/, node_modules/, .venv/ or .git/, and *.pyc, *.pyo) reach nothing and an existing junk copy in OpenViking is deleted once; the delivery record keeps the handled ETag and outcome per key, so a delivered, refused or dead-lettered version is not sent again, a new ETag is tried once, and the first pass after release records present keys without sending them",
-      "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object or any junk path reaches OpenViking, a junk copy survives a pass, a recorded version is sent again, the first pass resubmits a present key, or an upload reads the whole object into memory",
+      "behavior": "routing by type: text content/write accepts is written, every other non-blank object is uploaded into D/name with the body streamed, a blank object and junk (.DS_Store, ._*, Thumbs.db, desktop.ini, anything under __pycache__/, .pytest_cache/, .mypy_cache/, .ruff_cache/, node_modules/, .venv/ or .git/, and *.pyc, *.pyo) reach nothing and an existing junk copy in OpenViking is deleted once; the delivery record keeps the handled ETag and outcome per key, so a delivered or refused version is not sent again, a new ETag starts afresh, and the first pass after release records present keys without sending them",
+      "fails_when": "a PDF, .html, .csv, .drawio or other non-text object is written or skipped, an accepted text type is uploaded, a blank object or any junk path reaches OpenViking, a junk copy survives a pass, a delivered or refused version is sent again, the first pass resubmits a present key, or an upload reads the whole object into memory",
       "command": "just go_test 'TestRoutesByType|TestBlankObjectSkipped|TestOSJunkFiltered|TestRecordedVersionNotResent|TestFirstPassSeedsRecord|TestUploadStreams'"
     },
     {
@@ -30,6 +30,12 @@
       "behavior": "a NoSuchKey event for an uploaded key deletes D/name recursively once, including a tiled image's folder, and acks",
       "fails_when": "the event path issues a non-recursive delete on D/name, retries, dead-letters, or deletes a ghost again",
       "command": "just go_test 'TestEventDeletesUploadFolder'"
+    },
+    {
+      "id": "r5b",
+      "behavior": "a temporary failure (held lock, connection error, 5xx that stored nothing, a dead-lettered event) leaves the version pending and it is retried no sooner than 15 min, 1 h, 6 h and 24 h after its 1st to 4th failure by whichever of catch-up and the event path reaches it first, catch-up records its own failures, and after the 5th failure the version is failed and not sent again until its ETag changes",
+      "fails_when": "a pending version is sent before it is due, is sent more than five times in total, is given up after the event path's retries alone, catch-up resends a failing key on every pass, or a failed version is sent again on the same ETag",
+      "command": "just go_test 'TestPendingVersionBacksOff|TestCatchUpRecordsOwnFailure|TestDeadLetterLeavesPending|TestFifthFailureIsFinal'"
     },
     {
       "id": "r6",
