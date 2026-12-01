@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan has no migration for the state the old consumer left, and no test starts from it. The record holds the 23 renamed keys as delivered, pending or failed. The intent says catch-up already deleted renamed folders, and removeFile also deletes renamed text files: it maps the stored name back to a key that does not exist, gets NoSuchKey and deletes. After redeploy, catch-up finds those locations missing (absent or a ghost), and repair() skips any key whose record has settled that ETag (delivered, refused, failed). So a deleted PDF or text file never comes back, while the record says delivered. A pending entry whose upload did land (the 500-that-stored case) is due, so seed() sends it again and parses the PDF again. The replay test (r2) starts from an empty fake and record, and r8 checks only call counts, so both pass while the content is gone. That contradicts \"the renamed PDFs stay delivered\". The plan needs a migration step. Either re-check each record entry's predicted location once and reset the entries whose content is gone, or let the operator drop the record entries for the changed keys. It also needs a test that seeds the record and the fake with the production shape: renamed content present, renamed content deleted, ghosts, junk copies. Before choosing, a read-only spike should answer this for each of the 23 changed keys: what does the record hold (outcome, failures), and what does production OpenViking hold at the predicted URI (files, ghost, absent)?",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:87",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The plan says every upload uses the URI OpenViking stores, but it never says what file name the upload sends. upload() calls OV.Upload(ctx, uri, base(uri), ...), so the temp_upload file name and source_name come from the URI. Once the URI is the predicted one, a name cut to 50 characters loses its extension: `[TKT-1946] ... ACME JIRA.pdf` becomes `TKT-1946_Implementing_the_production_gate_-_RITUA`, with no `.pdf`. The spike sent the raw base name with each add (drive.py add(): files name and source_name = base), so only raw names are proven to parse as PDFs. Upload's own comment says OpenViking makes Markdown of the file from what it is sent. A file name with no extension would likely reach the wrong parser, or none, which damages the same PDFs this ticket protects. The fake will not catch this, because it does not parse. The plan must say that `to` is the predicted folder and that the file name and source_name stay the raw key's base name (or prove another choice by spike).",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer.go:489",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "95d068231c600f0ba4dccba39f0121a4dc8965c91430672d33c334b5ad5d5078"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-12-01T21:37:30+00:00",
+  "checklist": null
+}
