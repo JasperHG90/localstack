@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-real-names",
+  "plan_hash": "95d068231c600f0ba4dccba39f0121a4dc8965c91430672d33c334b5ad5d5078",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The consumer addresses files by the raw key name, but OpenViking stores names with whitespace under a rewritten name, so the consumer misses stored uploads, resends them and deletes their renamed folders."
+    },
+    {
+      "id": "P2",
+      "text": "Recursively deleted folders stay listed as empty ghosts, and the text-folder case fails catch-up on every pass."
+    },
+    {
+      "id": "P3",
+      "text": "Files the operator never wants in OpenViking (.claude, .terraform, jsonl, log) are sent."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The consumer acts on the exact URIs OpenViking holds, never destroys delivered content, and a catch-up pass over the real, unchanged bucket costs nothing."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Keys map to OpenViking's stored URI, collisions are refused, and recorded locations are never deleted",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/mapping.go",
+        "applications/ov-sync-consumer/internal/consumer/catchup.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/openviking.go",
+        "applications/ov-sync-consumer/internal/consumer/record.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        "applications/ov-sync-consumer/internal/consumer/fakes_test.go",
+        "new:applications/ov-sync-consumer/internal/consumer/testdata/sanitize_golden.json",
+        "new:applications/ov-sync-consumer/internal/consumer/testdata/real_keys.txt"
+      ],
+      "checked_by": "a golden-table test of the Go port against OpenViking's Python function, a replay test over all real key names requiring zero changing calls on the second and third pass, and a test that catch-up never deletes a recorded location",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Every emptied folder counts as gone",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/catchup.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go"
+      ],
+      "checked_by": "a test that a text folder left as a ghost is neither deleted again nor fails the pass",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": ".claude, .terraform, jsonl and log files are filtered and existing copies removed once",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/mapping.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        ".okf/components/ov-sync-consumer.md",
+        "docs/reference/openviking.md"
+      ],
+      "checked_by": "the junk-filter test extended with these paths",
+      "seen_by": "operator"
+    }
+  ]
+}
