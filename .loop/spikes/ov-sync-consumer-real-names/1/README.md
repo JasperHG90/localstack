@@ -6,7 +6,7 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.4.0
-  at: '2026-12-01T21:32:20+00:00'
+  at: '2026-12-01T21:32:26+00:00'
 slug: ov-sync-consumer-real-names
 n: 1
 outcome_written: true
@@ -29,7 +29,7 @@ Real keys: 23 of 1361 change (16 pdf, 1 jpg, 4 txt, 2 md). `[TKT-1946] Implement
 Collisions are not handled: keys sharing the first 50 sanitized chars, or differing only in spaces/punctuation (`Teams _ Datadog.pdf` and `Teams Datadog.pdf`), map to one folder and the later add replaces the earlier. No real-key collisions exist today (checked over all 1361).
 The response says where: add returns `result.root_uri` = the stored folder, content/write returns `result.uri` = the stored file, both matched the prediction in 52/52. fs/ls, stat and DELETE do NOT normalize: DELETE of the raw spaced URI returns 200 with `estimated_deleted_count: 0` and the sanitized file stays.
 Text-folder ghost reproduced 4/4: after deleting a folder's last text file (only `.abstract.md`/`.overview.md` left) and a recursive DELETE (200, count 2), the folder is still listed in its parent, stat 200, `ls` `[]`, at 0, 5 and 30 s. Same for plain names, two files, and the production folder; v0.5.6 leaves every recursively deleted folder as an empty ghost, text folders included.
-Settles risk 1. Limits: one run, synthetic 1-page bodies with the real names, local stub models; production stdout kept only its last 20 KB (the table and B section).
+Settles risk 1. Limits: one run, synthetic 1-page bodies with the real names, local stub models; stdout.txt kept only its last 20 KB (the result table, collisions and ghost sections; per-key detail was cut).
 
 ## Files
 
