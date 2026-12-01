@@ -54,7 +54,10 @@ Change:
   one thing taken from the old bucket, once, at the first start: its
   `pending` entries whose ETag matches the current object, with their failure
   count and retry time, so a failed update over an older copy (whose event
-  was already acked) is still retried. Nothing else is read from it. The old
+  was already acked) is still retried. A carried entry is honoured only when
+  OpenViking's copy at the predicted location is not newer than the object;
+  a newer copy means that upload landed (the renamed-PDF 500 case), so the
+  key is recorded delivered and not sent. Nothing else is read from it. The old
   bucket is left in place for rollback and deleted in a follow-up once the
   after-redeploy check passes.
 - Collisions: two keys that map to one URI are not both sent; the second is
