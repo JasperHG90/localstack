@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/0.18.0
   at: 2026-11-30T21:49:16Z
-status: draft
+status: stable
 sources:
   - resource: "applications/ov-sync-consumer/internal/consumer/catchup.go"
   - resource: "applications/ov-sync-consumer/internal/consumer/consumer.go"
