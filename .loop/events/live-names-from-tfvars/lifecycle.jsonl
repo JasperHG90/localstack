@@ -15,3 +15,4 @@
 {"at": "2026-12-02T10:54:12+00:00", "binds": "102f1f25fbb331bddcbdb45919992ce48e5280dff21e6b3c8ebf2672ff9dce39", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "52a42b8faa7ce5d618df50dae119de4a414ae7d5"}
 {"at": "2026-12-02T10:58:45+00:00", "dispatched_at": "2026-12-02T10:54:12+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-02T10:58:30+00:00"}}
 {"at": "2026-12-02T11:01:41+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "7febb10df3d86f0a893eebfbc0bfed1ec662e61a"}
+{"at": "2026-12-02T11:04:07+00:00", "branch": "loop/live-names-from-tfvars", "kind": "land", "schema_version": "1.1", "sha": "10bd3d8a5c3d1bccef064272bf444ece3943ef10"}
