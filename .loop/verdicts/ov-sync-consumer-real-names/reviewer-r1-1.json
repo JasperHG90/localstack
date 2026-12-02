@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "This ticket's own committed loop artifacts still hold the real client and ticket names that real_keys.txt was anonymized to hide: the spike's drive.py (11 lines, e.g. a client- prefixed folder and the TDAI ticket PDF names), stdout.txt (21 lines), README.md (2), the events findings.jsonl (1) and plan-reviewer-r1-1.json (1). The commits (e5214d33, 49ccf76c, d0372067, 522829a6) are local only, so a push of main publishes them to the public repository.",
+      "anchor": ".loop/spikes/ov-sync-consumer-real-names/1/files/drive.py:46",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "removeKey deleting at the recorded location instead of the predicted URI is untested: replacing `loc = done.Location` with a no-op passes the whole Go suite. A wrong fix would leave a relocated file behind until catch-up deletes it as unclaimed.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer.go:655",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The component page states the kept class as letters, digits, `_`, `-` and `.`, which leaves out the explicit U+0080-U+02AF, Cyrillic, Arabic, CJK and kana/Hangul ranges. Those ranges keep signs such as U+00D7 that are not letters. docs/reference/openviking.md and the code state the class correctly.",
+      "anchor": ".okf/components/ov-sync-consumer.md",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "081310da2eae8f972547a42f13effcaa7375f95a80e0cbc61b553f7cc9750357",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-12-02T08:29:32+00:00",
+  "checklist": {}
+}
