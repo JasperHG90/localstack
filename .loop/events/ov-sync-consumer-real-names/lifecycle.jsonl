@@ -37,3 +37,4 @@
 {"at": "2026-12-02T11:27:21+00:00", "code": "review-cap", "from": "fixing", "kind": "block", "message": "the review round cap (3) is reached with 1 finding(s) to review again", "notified": false, "schema_version": "1.0"}
 {"at": "2026-12-02T11:27:39+00:00", "by": "delegated:jasperginn@gmail.com/claude", "edge": "blocked->ready", "grant": "g14", "kind": "override", "reason": "only f6 remains: a one-word link label, already fixed; one narrow round to confirm", "schema_version": "1.0", "step": "ticket-override"}
 {"at": "2026-12-02T11:27:39+00:00", "kind": "unblock", "schema_version": "1.0"}
+{"at": "2026-12-02T11:27:45+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}

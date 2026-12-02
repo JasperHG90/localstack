@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-real-names",
-  "stage": "ready",
-  "attempts": 1,
+  "stage": "building",
+  "attempts": 2,
   "plan_rounds": 4,
   "review_rounds": 3,
   "extra_plan_rounds": 1,
@@ -282,8 +282,14 @@
       "to": "ready",
       "at": "2026-12-02T11:27:39+00:00",
       "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-02T11:27:45+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T11:27:39+00:00"
+  "at": "2026-12-02T11:27:45+00:00"
 }
