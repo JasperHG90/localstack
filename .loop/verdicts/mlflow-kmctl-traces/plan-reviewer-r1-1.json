@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The prose folds in a change that fixes no listed problem: moving the Bifrost steps out of docs/reference/github-actions.md into a new how-to, call-bifrost-from-a-github-workflow.md. O2 lists that file in its touches, but O2's change is 'audit traces land in kmctl-audit', and the Bifrost how-to has nothing to do with P1 or G1. It could ship alone, so plan.split would read it as part of an outcome it does not belong to. Either give it its own problem and outcome (a docs behaviour with no needs), or drop it from this ticket.",
+      "anchor": ".loop/plans/mlflow-kmctl-traces/README.md (Intent, 'Knowledge and docs' bullet; O2 touches)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The prose says the ticket writes a decision record that partly reverses ADR 0035 for this caller, and R2 relies on it ('the decision record states it') to carry the accepted residual. No outcome's touches lists a new .okf/decisions/ file, so plan.split loses the record. Add it to the touches of the outcome that ships it (O1 is the one whose change reverses ADR 0035).",
+      "anchor": ".loop/plans/mlflow-kmctl-traces/README.md (Intent, 'Knowledge and docs' bullet; R2; Outcomes)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "e6b94b756f1097ad00be88cff85b93b03078060859864a952d33c33a6ace7e18"
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:24:26+00:00",
+  "checklist": null
+}
