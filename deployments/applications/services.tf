@@ -886,7 +886,7 @@ resource "nomad_job" "bifrost" {
       #   vault kv put secret/default/bifrost/credentials username=... password=...
       #   vault kv put secret/default/bifrost/typesafe        TYPESAFE_API_KEY=...
       ollama_personal_secret     = "${var.secret_mount}/data/default/bifrost/ollama-personal"
-      ollama_work_secret        = "${var.secret_mount}/data/default/bifrost/ollama-work"
+      ollama_work_secret         = "${var.secret_mount}/data/default/bifrost/ollama-work"
       gemini_secret              = "${var.secret_mount}/data/default/bifrost/gemini"
       bifrost_credentials_secret = "${var.secret_mount}/data/default/bifrost/credentials"
       typesafe_secret            = "${var.secret_mount}/data/default/bifrost/typesafe"
