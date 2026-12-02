@@ -6,6 +6,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -137,6 +138,9 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 		return nil
 	}
 	c.Record = consumer.KVRecord{KV: kv}
+	if err := carryOver(ctx, js, c, log); err != nil {
+		return nil
+	}
 
 	interval, err := time.ParseDuration(env("CATCHUP_INTERVAL", "15m"))
 	if err != nil {
@@ -184,6 +188,35 @@ func ensureRecord(ctx context.Context, js jetstream.JetStream, log *slog.Logger)
 		case <-time.After(5 * time.Second):
 		}
 	}
+}
+
+// carryOver runs consumer.CarryOver against the old record bucket, if there
+// is one, trying again until it succeeds, since a pending entry it misses is
+// never retried.
+func carryOver(ctx context.Context, js jetstream.JetStream, c *consumer.Consumer, log *slog.Logger) error {
+	for {
+		err := carryOverOnce(ctx, js, c)
+		if err == nil {
+			return nil
+		}
+		log.Warn("copying pending entries from the old delivery record failed, trying again", "err", err)
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(5 * time.Second):
+		}
+	}
+}
+
+func carryOverOnce(ctx context.Context, js jetstream.JetStream, c *consumer.Consumer) error {
+	kv, err := js.KeyValue(ctx, stream.OldRecordBucket)
+	if errors.Is(err, jetstream.ErrBucketNotFound) {
+		return c.CarryOver(ctx, nil)
+	}
+	if err != nil {
+		return err
+	}
+	return c.CarryOver(ctx, consumer.KVRecord{KV: kv})
 }
 
 func env(name, fallback string) string {

@@ -166,10 +166,29 @@ bucket lands like this:
 | svg | `D/name/STEM.png` |
 | zip | its unpacked tree under `D/name` |
 | empty or whitespace only | nothing, and a copy from before it was emptied stays |
-| `.DS_Store`, `._*`, `Thumbs.db`, `desktop.ini`, `*.pyc`, `*.pyo`, anything under `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `node_modules/`, `.venv/` or `.git/` | nothing, and an earlier copy is deleted |
+| `.DS_Store`, `._*`, `Thumbs.db`, `desktop.ini`, `*.pyc`, `*.pyo`, `*.jsonl`, `*.log`, anything under `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `node_modules/`, `.venv/`, `.git/`, `.claude/` or `.terraform/` | nothing, and an earlier copy is deleted |
 
-Each version of a file is sent once. A deleted upload leaves `D/name` listed
-with no files. How the consumer decides all this is in
+OpenViking 0.5.6 renames any path segment that holds whitespace before it
+stores it, so `D/name` above is the renamed path. In such a segment each
+character other than a letter, a digit, `_`, `-`, `.`, Latin-1 and Latin
+Extended letters and signs (U+0080 to U+02AF) and the CJK, Cyrillic and
+Arabic ranges becomes `_`, runs of
+`_` merge, `_` and `.` go from both ends, and the result is cut to 50
+characters, which can drop the extension. A Windows device name such as
+`con` gets a leading `_`. A segment without whitespace stays as it is, and a
+name holding `?`, a backslash or a `..` segment is refused:
+
+| In the bucket | In OpenViking |
+|---|---|
+| `Week 1- Kickoff.md` | `Week_1-_Kickoff.md` |
+| `sub dir/x.md` | `sub_dir/x.md` |
+| `[ABC-1234] Shipping the quarterly report - TEAM BOARD.pdf` | `ABC-1234_Shipping_the_quarterly_report_-_TEAM_BOAR/` |
+| `odd+[x]&y:z#1,2.png` | unchanged |
+
+Two bucket files that rename to one path are not both sent: the one already
+in OpenViking keeps it, or else the first by name, and the other is logged
+as a collision. Each version of a file is sent once. A deleted folder stays
+listed with no files. How the consumer decides all this is in
 `.okf/components/ov-sync-consumer.md`.
 
 ## Observability

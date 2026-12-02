@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/minio/minio-go/v7"
 	"github.com/nats-io/nats.go/jetstream"
 )
 
@@ -19,6 +20,12 @@ type Delivery struct {
 	Outcome   string    `json:"outcome"`
 	Failures  int       `json:"failures,omitempty"`
 	NotBefore time.Time `json:"not_before,omitzero"`
+	// Location is where OpenViking holds a delivered version, as its
+	// response said, and the contested URI of a collision.
+	Location string `json:"location,omitempty"`
+	// Carried marks a pending entry the first start took from the old
+	// record bucket (see CarryOver).
+	Carried bool `json:"carried,omitempty"`
 }
 
 const (
@@ -27,6 +34,9 @@ const (
 	outcomePending   = "pending"
 	outcomeFailed    = "failed"
 	outcomeSkipped   = "skipped"
+	// outcomeCollision is a key that maps to the URI another key in the
+	// bucket holds, so it is not sent (see owner).
+	outcomeCollision = "collision"
 )
 
 // retryAfter is how long after its 1st to 4th failed send a pending version
@@ -35,9 +45,19 @@ const (
 var retryAfter = []time.Duration{15 * time.Minute, time.Hour, 6 * time.Hour, 24 * time.Hour}
 
 // settled says whether d holds version etag in a state no send may change at
-// now: any outcome but pending, or pending and not yet due.
+// now: any outcome but pending or collision, or pending and not yet due. A
+// collision is judged again each time, so the key is sent once the key that
+// holds its URI leaves the bucket.
 func (d Delivery) settled(etag string, now time.Time) bool {
-	return d.ETag == etag && (d.Outcome != outcomePending || now.Before(d.NotBefore))
+	return d.ETag == etag && d.Outcome != outcomeCollision && (d.Outcome != outcomePending || now.Before(d.NotBefore))
+}
+
+// holds says whether the key with entry d has the claim to its URI: any
+// outcome but collision. A refused, failed or blank later version keeps the
+// claim, so the owner never moves to a colliding key while the owner is in
+// the bucket.
+func (d Delivery) holds() bool {
+	return d.Outcome != outcomeCollision
 }
 
 // afterFailure is the record of version etag once one more send of it failed
@@ -51,6 +71,65 @@ func afterFailure(prev Delivery, hadPrev bool, etag string, now time.Time) Deliv
 		return Delivery{ETag: etag, Outcome: outcomeFailed, Failures: n}
 	}
 	return Delivery{ETag: etag, Outcome: outcomePending, Failures: n, NotBefore: now.Add(retryAfter[n-1])}
+}
+
+// carryOverMark is the record entry that says CarryOver has run. It starts
+// with a NUL byte, which no bucket key holds, so it sits under no prefix and
+// prune never sees it.
+const carryOverMark = "\x00carried-over"
+
+// CarryOver takes, once, from old, the record bucket before
+// OV_SYNC_DELIVERED_V2, each pending entry whose ETag matches the object the
+// bucket holds now, with its failure count and retry time, marked Carried.
+// Nothing else is read from old: the old consumer addressed renamed files by
+// their raw names, so its delivered entries say nothing about what
+// OpenViking holds. A pending entry is the one thing catch-up cannot
+// rebuild, because the event for that version was already acked. old is nil
+// when there is no old bucket.
+func (c *Consumer) CarryOver(ctx context.Context, old Record) error {
+	if _, done, err := c.Record.Get(ctx, carryOverMark); done || err != nil {
+		return err
+	}
+	if old != nil {
+		keys, err := old.Keys(ctx)
+		if err != nil {
+			return fmt.Errorf("old record: %w", err)
+		}
+		for _, key := range keys {
+			if err := c.carry(ctx, old, key); err != nil {
+				return err
+			}
+		}
+	}
+	return c.Record.Put(ctx, carryOverMark, Delivery{Outcome: "carried-over"})
+}
+
+func (c *Consumer) carry(ctx context.Context, old Record, key string) error {
+	d, ok, err := old.Get(ctx, key)
+	if err != nil {
+		return fmt.Errorf("old record %s: %w", key, err)
+	}
+	if !ok || d.Outcome != outcomePending {
+		return nil
+	}
+	if _, _, mapped := c.Map.Resolve(key); !mapped {
+		return nil
+	}
+	if _, has, err := c.Record.Get(ctx, key); has || err != nil {
+		return err
+	}
+	info, err := c.S3.StatObject(ctx, c.Bucket, key, minio.StatObjectOptions{})
+	if isNoSuchKey(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("stat %s: %w", key, err)
+	}
+	if info.ETag != d.ETag {
+		return nil
+	}
+	c.Log.Info("pending entry carried over from the old record", "key", key, "failures", d.Failures, "not_before", d.NotBefore)
+	return c.Record.Put(ctx, key, Delivery{ETag: d.ETag, Outcome: outcomePending, Failures: d.Failures, NotBefore: d.NotBefore, Carried: true})
 }
 
 // Record keeps a Delivery per bucket key.

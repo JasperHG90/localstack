@@ -228,3 +228,4 @@
 ## 2026-12-01
 
 - Accepted `decisions/0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once` (human:JasperHG90).
+- Added `decisions/0041-the-key-already-holding-a-renamed-path-keeps-it` with `kmctl new decision`.

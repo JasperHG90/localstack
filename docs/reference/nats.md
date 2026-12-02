@@ -46,7 +46,7 @@ JetStream's host volume is `nats_data` (2 to 20 GiB on radxa-dragon-q6a).
 - `ovsync.dead` holds the events the consumer gave up on after 20 tries,
   with the last error in the `Ov-Sync-Error` header. Nothing reads it. A
   failed send does not end here: the consumer records it as `pending` in
-  `OV_SYNC_DELIVERED` and acks the event.
+  `OV_SYNC_DELIVERED_V2` and acks the event.
 - The consumer creates the stream when it starts. Until then the receiver's
   publishes fail.
 
@@ -54,16 +54,27 @@ JetStream's host volume is `nats_data` (2 to 20 GiB on radxa-dragon-q6a).
 
 | Bucket | Limits | Written and read by |
 |---|---|---|
-| `OV_SYNC_DELIVERED` | file storage, history 1, 16 MB | the `ov-sync-consumer` job, which creates it when it starts |
+| `OV_SYNC_DELIVERED_V2` | file storage, history 1, 16 MB | the `ov-sync-consumer` job, which creates it when it starts |
+| `OV_SYNC_DELIVERED` | file storage, history 1, 16 MB | read once by `ov-sync-consumer` v0.2.1 and later, never written; kept for a rollback to v0.2.0 |
 
-- `OV_SYNC_DELIVERED` holds one entry per `ov-sync` bucket key: the ETag the
-  consumer last handled and its outcome, `delivered`, `refused`, `pending`,
-  `failed` or `skipped`, as JSON. A `pending` entry also holds `failures`
-  and `not_before`, the earliest time it is sent again. The entry key is the
-  bucket key, base64url-encoded. The consumer sends no version it finds
-  here, except a `pending` one once `not_before` has passed. After 5 failed
-  sends a version is `failed`. Deleting an entry lets the next event for
-  that key send it again.
+- `OV_SYNC_DELIVERED_V2` holds one entry per `ov-sync` bucket key: the ETag
+  the consumer last handled and its outcome, `delivered`, `refused`,
+  `pending`, `failed`, `skipped` or `collision`, as JSON. A `pending` entry
+  also holds `failures` and `not_before`, the earliest time it is sent
+  again. A `delivered` entry holds `location`, where OpenViking said it
+  stored the file, and a `collision` entry the path another key holds. The
+  entry key is the bucket key, base64url-encoded. The consumer sends no
+  version it finds here, except a `pending` one once `not_before` has
+  passed, and a `collision` once the key holding its path has left the
+  bucket. After 5 failed sends a version is `failed`. Deleting an entry lets
+  the next event for that key send it again.
+- On its first start v0.2.1 copies from `OV_SYNC_DELIVERED` only the
+  `pending` entries whose ETag matches the object the bucket holds now, with
+  their `failures` and `not_before`, marked `carried`. A carried entry is
+  sent when due unless OpenViking's copy is newer than the object, which
+  means that upload landed; then it is recorded `delivered`. An entry under
+  a key that starts with a NUL byte marks the copy as done, so it runs once.
+  Everything else is rebuilt from what OpenViking holds.
 
 ## Conventions
 

@@ -24,6 +24,8 @@ sources:
     resource: applications/ov-sync-consumer/internal/consumer/mapping.go
   - id: stream
     resource: applications/ov-sync-consumer/internal/stream/stream.go
+  - id: golden-generator
+    resource: applications/ov-sync-consumer/internal/consumer/testdata/gen_sanitize_golden.py
   - id: justfile
     resource: applications/ov-sync-consumer/justfile
   - id: seaweedfs-jobspec
@@ -118,10 +120,50 @@ events, and maps the key through the prefix map. Keys under `_state/`,
 unmapped prefixes and junk are skipped. Junk is OS files (`.DS_Store`,
 AppleDouble `._*`, `Thumbs.db`, `desktop.ini`), anything under
 `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`,
-`node_modules/`, `.venv/` or `.git/`, and `*.pyc`, `*.pyo`. Then it reads the
-object's current state with one GET, because the webhook delivers out of
-order. The GET's ETag names the version, and the version is sent only when
-the delivery record has not settled it:
+`node_modules/`, `.venv/`, `.git/`, `.claude/` or `.terraform/`, and
+`*.pyc`, `*.pyo`, `*.jsonl`, `*.log` (operator, 2026-12-01: never send the
+last four).
+
+The key's OpenViking URI is the name OpenViking stores, not the raw one.
+OpenViking 0.5.6 passes a write's `uri` and an add's `to` through
+`normalize_storage_target_uri`, which rewrites each path segment holding
+whitespace: characters other than Python word characters, `-`, `.`, U+0080 to
+U+02AF and the Cyrillic, Arabic and CJK ranges become `_`, runs of `_` merge, `_` and `.` go from both ends, the segment is cut to
+50 code points with no hash, and a Win32 device stem gets a leading `_`.
+fs/ls, fs/stat and DELETE take a URI as sent, so a raw name finds nothing
+and deletes nothing (spike:ov-sync-consumer-real-names/1). `StorageURI` in
+`mapping.go` ports that rule, and every write, upload `to`, listing, delete
+and key lock uses its result. 23 of the 1361 real keys change. A golden
+table, `testdata/sanitize_golden.json`, holds what OpenViking's own function
+gives for every real key and for names where Python and Go differ (code
+point length, U+001C to U+001F and other whitespace, letters and numbers
+outside ASCII, device names, cuts that drop an extension).
+`testdata/gen_sanitize_golden.py` makes it inside the OpenViking image
+(`just golden` in the module), and `TestStorageNameMatchesOpenViking` checks
+the port against every row. The repository is public, so the real key names
+are not in it: `testdata/real_keys.txt` is the list `anonymize_keys.py`
+writes from a copy kept outside it (`just anonymize PATH`). Each run of
+letters or digits becomes a pseudo-word of the same length and classes, and
+punctuation, spaces, extensions and junk-filter names stay, so OpenViking
+renames the same 23 keys the same way; the script checks that against
+OpenViking's function before it writes.
+
+Two keys that map to one URI, such as `Team _ Metrics.pdf` and
+`Team Metrics.pdf`, would replace each other, and OpenViking says nothing
+(the spike). So of the keys in the bucket that map to one URI only the owner
+is sent: the first by name whose record entry holds the URI (any outcome
+but `collision`), or the first by name when none does. Both paths list the bucket
+prefix and pick the same owner. Each other key is recorded as a `collision`
+and logged at WARN once per version as `key collides with another`. A key
+already in OpenViking is never replaced by one that arrived later. When a
+colliding key leaves the bucket nothing is deleted. When the owner leaves,
+its file stays, and the next catch-up pass sends the next key over it once.
+No real keys collide today. Why owner and not lexical order alone is
+[decision 0041](/decisions/0041-the-key-already-holding-a-renamed-path-keeps-it.md).
+
+Then it reads the object's current state with one GET, because the webhook
+delivers out of order. The GET's ETag names the version, and the version is
+sent only when the delivery record has not settled it:
 
 - An empty or whitespace-only object is skipped with an INFO
   `blank file skipped` line and no OpenViking call, since OpenViking refuses
@@ -138,13 +180,20 @@ the delivery record has not settled it:
   `POST /api/v1/resources/temp_upload` (multipart field `file`) streams the
   object from SeaweedFS with its exact Content-Length, never held in memory,
   then `POST /api/v1/resources` with `to: D/name`, `source_name: name`,
-  `wait: true`. OpenViking replaces what `D/name` held with what it makes of
+  `wait: true`. `to` is the stored name, but the temp_upload file name and
+  `source_name` are the key's raw base name, so a 50-character cut never
+  strips the extension OpenViking's parser chooses by. OpenViking replaces what `D/name` held with what it makes of
   the file: the image itself, or a preview, a grid and `tiles/` for one over
   4096 px, converted Markdown for pdf, html, csv, sh, docx and files without
   an extension, `NAME.md` for drawio, an unpacked tree for a zip
   (spike:ov-sync-consumer-catchup-loop/1, /4). Before the add, a plain file
   at `D/name` (the damaged copy an old text write left) is deleted, but only
   when `ls D` lists it with `isDir` false.
+- The add's `result.root_uri` and the write's `result.uri` say where
+  OpenViking stored the file. The consumer records that as the entry's
+  `location`. When it differs from the predicted URI it logs a WARN
+  `stored the file somewhere other than predicted` naming both, and the
+  response wins.
 - A temp_upload or add gets a 10-minute client timeout, other requests 150 s.
   OpenViking ignores the add's own `timeout` field and finishes an add after
   the client hangs up (spike:ov-sync-consumer-catchup-loop/3, /4). So when an
@@ -154,25 +203,29 @@ the delivery record has not settled it:
   counts as delivered. An older file is the last version's, so a failed
   update is retried. Because `modTime` is to the second, an add waits for the
   second after the folder's newest file before it starts.
-- The object is gone: a text key's file is deleted with `DELETE /api/v1/fs`,
-  then each folder above it up to the mapped root is removed with
-  `recursive=true`, but only when `fs/ls` with hidden files shows nothing in
-  it but `.abstract.md` and `.overview.md`. Removal is checked by listing the
-  parent, never by `fs/stat`, which answers 200 for a removed folder. An
-  upload key's folder `D/name` is deleted with `recursive=true` once. It
-  stays listed in `ls D` for good with no files (a ghost, and a tiled image's
-  ghost keeps an empty `tiles/`), so a `D/name` with no file at any depth
-  counts as gone and is never deleted again. Either way the key's record
-  entry goes too. A recursive delete holds a lock that keeps every write out
-  until it is done.
+- The object is gone: a text key's file at its recorded location is deleted
+  with `DELETE /api/v1/fs`, then each folder above it up to the mapped root
+  that holds no file at any depth is removed with `recursive=true`. An
+  upload key's folder `D/name` is deleted with `recursive=true` once.
+  OpenViking 0.5.6 leaves every recursively deleted folder listed for good
+  with nothing in it, text folders too (a ghost; a tiled image's ghost keeps
+  an empty `tiles/`). So a folder that lists nothing but empty folders
+  counts as gone and is never deleted again, and a delete is checked by
+  listing the folder again, never by `fs/stat`, which answers 200 for a
+  removed folder. A key recorded as a collision deletes nothing, and while
+  another key in the bucket maps to the same URI the file stays for it.
+  Either way the key's record entry goes too. A recursive delete holds a
+  lock that keeps every write out until it is done.
 
 ### Delivery record
 
-The NATS key-value bucket `OV_SYNC_DELIVERED`, which the consumer creates at
-start the way it creates the stream, holds one entry per bucket key: the
-ETag last handled and its outcome.
+The NATS key-value bucket `OV_SYNC_DELIVERED_V2`, which the consumer creates
+at start the way it creates the stream, holds one entry per bucket key: the
+ETag last handled, its outcome, and for a delivery its `location`.
 
 - `delivered`, or `skipped` (blank, or text that is not UTF-8).
+- `collision`: another key owns the URI. Judged again on every send, so the
+  key goes once the owner leaves.
 - `refused`: a 4xx other than 401, 403, 404, 408, 409 and 429. Final at once.
 - `pending`: any other failed send, such as a held folder lock, a connection
   error or timeout with nothing stored, or a 5xx that stored nothing. The
@@ -189,6 +242,22 @@ so no version is sent more than five times and an outage shorter than the
 Every send reads the record under the key lock, so whichever of catch-up and
 the event path takes the lock second skips the version. Keys are base64url-encoded, since NATS allows few
 characters in its keys.
+
+v0.2.1 moved the record from `OV_SYNC_DELIVERED` to `OV_SYNC_DELIVERED_V2`.
+The old consumer addressed renamed files by their raw names, so its record
+said delivered for renamed folders its own catch-up had deleted, and pending
+for renamed uploads that had landed after a 500. The new record starts from
+what OpenViking holds at the predicted names: a present copy newer than its
+object is recorded delivered without a send, an absent one is sent once. At
+the first start `CarryOver` takes one thing from the old bucket: each
+`pending` entry whose ETag matches the current object, with its failure count
+and retry time, marked `carried`, because the event for that version was
+already acked and nothing else would retry it. A carried entry is sent when
+due, unless OpenViking's copy at the predicted name is newer than the object:
+that is a renamed upload that landed, so it is recorded delivered. An entry
+under a key starting with a NUL byte marks the copy done. The old bucket is
+left in place for a rollback, to be deleted in a follow-up once a redeploy
+shows two quiet catch-up passes.
 
 While an event is handled, including while it waits on the key lock, the
 worker sends JetStream an in-progress ack three times per `AckWait` (5
@@ -219,9 +288,12 @@ one folder at a time and follows `has_more`, because a recursive `fs/ls`
 stops three levels down and at 1000 entries. It compares which keys are
 present, not content:
 
-- A text key is present when its file exists, an upload key when `D/name`
-  holds a file at any depth. Catch-up never looks inside a present upload
-  folder, so tiles, previews and converted files are never touched.
+- A key is looked for at its location: the record's `location`, or else the
+  predicted URI. A text key is present when its file exists, an upload key
+  when its folder holds a file at any depth. Catch-up never looks inside a
+  present upload folder, so tiles, previews and converted files are never
+  touched. Of colliding keys only the owner is looked for, and the rest are
+  recorded as collisions.
 - A missing key is sent through the same path as an event, unless the record
   has settled its version. A present key whose version is pending and due,
   such as a failed update over the old version's files, is sent the same
@@ -230,13 +302,17 @@ present, not content:
   sent, after a check under the key lock that the object is unchanged and
   OpenViking's copy is from a later second than it. That is how the first
   pass after the record arrived fills it. An older copy is left for its event.
-- A folder that is not a wanted upload folder, holds no wanted URI below it
-  and holds a file is deleted once with `recursive=true`, after a check under
-  the tree lock that no key under it arrived since the listing. A folder's
+- Every predicted URI and recorded location of a listed key is claimed, and
+  nothing claimed is deleted. A folder that is not a claimed upload folder,
+  holds no claimed URI below it and holds a file is deleted once with
+  `recursive=true`, after a check under the tree lock, by listing the bucket
+  prefix, that no key mapping under it arrived since the listing. A folder's
   name decides nothing, so `.okf/`, `docs/` and `v1.2/` are folders like any
   other, and a ghost holds no file so it is deleted only once. Any other file
-  no key wants is deleted on its own, after a check under its key lock that
-  its object is still gone. Summaries are never touched.
+  no key claims is deleted on its own, after the same check under its key
+  lock. A renamed name cannot be turned back into a key, so both checks list
+  the bucket. Summaries are never touched. Junk copies already in OpenViking
+  go this way, once.
 - Record entries for keys the bucket no longer holds are dropped, so a key
   deleted while its event was lost and put back with the same bytes is sent
   again.
@@ -271,7 +347,13 @@ the consumer. Push the image before either, with
 | Catch-up repairs both directions | `TestCatchUpRepairs` |
 | Catch-up sees past the recursive ls caps | `TestCatchUpListsWholeTree` |
 | Every non-text object is uploaded into `D/name`, text is written | `TestRoutesByType`, `TestImageUploaded`, `TestImageReplacesOldCopies`, `TestUTF8ObjectWrittenExactly` |
-| Blank objects, junk, and text that is not UTF-8 reach nothing, and junk copies go once | `TestBlankObjectSkipped`, `TestOSJunkFiltered`, `TestNonUTF8TextSkipped` |
+| Blank objects, junk (`.claude/`, `.terraform/`, `*.jsonl` and `*.log` included), and text that is not UTF-8 reach nothing, and junk copies go once | `TestBlankObjectSkipped`, `TestOSJunkFiltered`, `TestNonUTF8TextSkipped` |
+| The Go port of OpenViking's naming rule matches OpenViking's own function on every golden row | `TestStorageNameMatchesOpenViking` |
+| All 1361 real key names are delivered once on the first pass, and two more passes change nothing | `TestReplayRealKeys` |
+| A renamed upload or text file is never deleted, a 500 that stored files under the renamed folder counts, the response's location is recorded, the upload keeps the raw file name | `TestRenamedUploadKept`, `TestRenamedServerErrorAccepted`, `TestResponseLocationRecorded`, `TestUploadKeepsRawName` |
+| Colliding keys are never both sent, and the key holding the URI keeps it | `TestCollidingKeysRefused` |
+| A ghost text folder fails nothing and is not deleted again | `TestTextFolderGhost` |
+| The move to `OV_SYNC_DELIVERED_V2` carries only matching pending entries, keeps landed renamed uploads, restores deleted content once, and settles in one pass | `TestMigrationFromProductionState` |
 | An upload streams, with its exact Content-Length | `TestUploadStreams` |
 | A recorded version is not sent again, and the first pass seeds the record | `TestRecordedVersionNotResent`, `TestFirstPassSeedsRecord`, `TestCatchUpPrunesRecord`, `TestKVRecord` |
 | A catch-up pass over an unchanged bucket sends nothing and never touches an accepted folder | `TestCatchUpSteadyState`, `TestCatchUpImages` |

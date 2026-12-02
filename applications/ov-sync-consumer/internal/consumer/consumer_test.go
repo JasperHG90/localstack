@@ -2,12 +2,15 @@ package consumer
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand/v2"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -225,7 +228,7 @@ func TestConsumerPoolBound(t *testing.T) {
 		return len(ov.calls(http.MethodPost, "/api/v1/content/write")) >= burst
 	})
 	waitFor(t, "catch-up deletes", 30*time.Second, func() bool {
-		return !ov.has(projRoot + "/old")
+		return len(ov.under(projRoot+"/old")) == 0
 	})
 	if peak := ov.peak(); peak > c.Pool {
 		t.Fatalf("%d OpenViking requests in flight, pool is %d", peak, c.Pool)
@@ -246,8 +249,8 @@ func TestConsumerFolderDeleteGuard(t *testing.T) {
 	if err := c.HandleEvent(ctx, eventJSON("delete", "JasperHG90/localstack/docs/a/b.md")); err != nil {
 		t.Fatal(err)
 	}
-	if ov.has(docs + "/a") {
-		t.Fatal("emptied folder docs/a is still there")
+	if left := ov.under(docs + "/a"); len(left) != 0 {
+		t.Fatalf("emptied folder docs/a still holds %v", left)
 	}
 	if !ov.has(docs) {
 		t.Fatal("docs was removed while it still held c/")
@@ -299,10 +302,13 @@ func TestCatchUpRepairs(t *testing.T) {
 	if got := ov.content(docs + "/new.md"); got != "# new\n" {
 		t.Fatalf("new.md in OpenViking holds %q", got)
 	}
-	for _, u := range []string{docs + "/gone.md", docs + "/old/x.md", docs + "/old"} {
+	for _, u := range []string{docs + "/gone.md", docs + "/old/x.md"} {
 		if ov.has(u) {
 			t.Errorf("%s survived the catch-up pass", u)
 		}
+	}
+	if left := ov.under(docs + "/old"); len(left) != 0 {
+		t.Errorf("docs/old still holds %v", left)
 	}
 	if !ov.has(docs + "/kept.md") {
 		t.Fatal("kept.md was removed")
@@ -590,7 +596,7 @@ func TestCatchUpLockConflictIsBusy(t *testing.T) {
 		if err := c.CatchUp(context.Background()); err != nil {
 			t.Fatal(err)
 		}
-		if ov.has(lone) {
+		if len(ov.under(lone)) != 0 {
 			t.Fatal("the stale folder survived the next pass")
 		}
 	})
@@ -1028,6 +1034,13 @@ func TestOSJunkFiltered(t *testing.T) {
 		".git/config":                           "[core]",
 		"docs/a.pyc":                            "\x00 pyc",
 		"docs/b.pyo":                            "\x00 pyo",
+		".claude/settings.json":                 "{}",
+		"docs/.claude/agents/x.md":              "# agent",
+		".terraform/providers/lock.json":        "{}",
+		"infra/.terraform/terraform.tfstate":    "{}",
+		"logs/run.jsonl":                        "{\"a\":1}\n",
+		"docs/trace.JSONL":                      "{}\n",
+		"notes/app.log":                         "started\n",
 	}
 	objects := map[string]string{prefix + "docs/guide.md": "# guide\n"}
 	for k, v := range junk {
@@ -1050,10 +1063,14 @@ func TestOSJunkFiltered(t *testing.T) {
 	ov.seed(projRoot+"/docs/guide.md", projRoot+"/docs/._guide.md", projRoot+"/.git/config",
 		projRoot+"/docs/__pycache__/x.cpython-312.pyc", projRoot+"/.venv/lib/site.py", projRoot+"/docs/a.pyc")
 	ov.seedAdd(projRoot+"/docs/.DS_Store", nul)
+	ov.seed(projRoot+"/.claude/settings.json", projRoot+"/docs/.claude/agents/x.md", projRoot+"/infra/.terraform/terraform.tfstate")
+	ov.seedAdd(projRoot+"/logs/run.jsonl", "{}")
+	ov.seedAdd(projRoot+"/notes/app.log", "started")
 	if err := c.CatchUp(ctx); err != nil {
 		t.Fatal(err)
 	}
-	for _, u := range []string{"/docs/._guide.md", "/.git", "/docs/__pycache__", "/.venv", "/docs/a.pyc", "/docs/.DS_Store"} {
+	for _, u := range []string{"/docs/._guide.md", "/.git", "/docs/__pycache__", "/.venv", "/docs/a.pyc", "/docs/.DS_Store",
+		"/.claude", "/docs/.claude", "/infra/.terraform", "/logs/run.jsonl", "/notes/app.log"} {
 		if ov.isFile(projRoot+u) || len(ov.payload(projRoot+u)) != 0 {
 			t.Errorf("the junk copy %s survived a pass", u)
 		}
@@ -1188,7 +1205,7 @@ func TestFirstPassSeedsRecord(t *testing.T) {
 		t.Fatalf("the first pass resubmitted what OpenViking holds: %v", ch)
 	}
 	for key, body := range objects {
-		if got, _ := rec.get(key); got != (Delivery{ETag: etag(body), Outcome: outcomeDelivered}) {
+		if got, _ := rec.get(key); got != (Delivery{ETag: etag(body), Outcome: outcomeDelivered, Location: projRoot + "/" + strings.TrimPrefix(key, prefix)}) {
 			t.Errorf("%s: record holds %+v", key, got)
 		}
 	}
@@ -1329,7 +1346,7 @@ func TestCatchUpFoldersJudgedByContents(t *testing.T) {
 		}
 	}
 	for _, f := range []string{"/old.pdf", "/archive", "/archive.v2"} {
-		if ov.has(d + f) {
+		if len(ov.under(d+f)) != 0 {
 			t.Errorf("the stale folder %s survived a pass", f)
 		}
 	}
@@ -1563,7 +1580,8 @@ func TestEventDeletesUploadFolder(t *testing.T) {
 	}
 	got := ov.changes()
 	sort.Strings(got)
-	want := []string{"delete " + d + "/big.png recursive=true", "delete " + d + "/doc.pdf recursive=true"}
+	// docs holds no file once both go, so it goes too, and each stays a ghost.
+	want := []string{"delete " + d + " recursive=true", "delete " + d + "/big.png recursive=true", "delete " + d + "/doc.pdf recursive=true"}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Fatalf("two delete events each sent %v, want one recursive delete per folder %v", got, want)
 	}
@@ -1788,7 +1806,7 @@ func TestPendingVersionBacksOff(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if got, _ := c.Record.(*memRecord).get(key); got != (Delivery{ETag: etag(body), Outcome: outcomeDelivered}) {
+		if got, _ := c.Record.(*memRecord).get(key); got != (Delivery{ETag: etag(body), Outcome: outcomeDelivered, Location: uri}) {
 			t.Fatalf("record holds %+v", got)
 		}
 		if n := ov.writesTo(uri); n != 2 {
@@ -1966,4 +1984,629 @@ func TestFifthFailureIsFinal(t *testing.T) {
 		t.Fatalf("a new version after a failed one: %d writes, want 6", n)
 	}
 	wantPending(t, c, key, body+"v2\n", 1, clk.now().Add(15*time.Minute))
+}
+
+// goldenCase is one row of testdata/sanitize_golden.json, which
+// testdata/gen_sanitize_golden.py made by running OpenViking's own
+// normalize_storage_target_uri inside its image.
+type goldenCase struct {
+	URI    string  `json:"uri"`
+	Stored *string `json:"stored"`
+	Error  string  `json:"error"`
+}
+
+func TestStorageNameMatchesOpenViking(t *testing.T) {
+	raw, err := os.ReadFile("testdata/sanitize_golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var table struct {
+		Function string       `json:"function"`
+		Image    string       `json:"image"`
+		Cases    []goldenCase `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &table); err != nil {
+		t.Fatal(err)
+	}
+	if table.Function != "openviking.utils.path_safety.normalize_storage_target_uri" || table.Image != "ghcr.io/jasperhg90/openviking:v0.5.6-2" {
+		t.Fatalf("the table came from %q in %q, not OpenViking 0.5.6's function", table.Function, table.Image)
+	}
+	inTable := map[string]bool{}
+	changed := 0
+	for _, c := range table.Cases {
+		inTable[c.URI] = true
+		got, err := StorageURI(c.URI)
+		switch {
+		case c.Error != "" && err == nil:
+			t.Errorf("%q: OpenViking refuses it (%s), the port gives %q", c.URI, c.Error, got)
+		case c.Error == "" && c.Stored == nil:
+			t.Errorf("%q: row has neither stored nor error", c.URI)
+		case c.Error == "" && err != nil:
+			t.Errorf("%q: OpenViking stores it at %q, the port refuses it: %v", c.URI, *c.Stored, err)
+		case c.Error == "" && got != *c.Stored:
+			t.Errorf("%q: OpenViking stores it at %q, the port says %q", c.URI, *c.Stored, got)
+		}
+		if c.Stored != nil && *c.Stored != c.URI {
+			changed++
+		}
+	}
+	keys := readRealKeys(t)
+	if len(keys) != 1361 {
+		t.Fatalf("testdata/real_keys.txt holds %d keys, want 1361", len(keys))
+	}
+	for _, k := range keys {
+		p := prefixOf(k)
+		if root, ok := prodMapping[p]; !ok || !inTable[root+strings.TrimPrefix(k, p)] {
+			t.Errorf("real key %q is not in the golden table", k)
+		}
+	}
+	t.Logf("%d cases, %d renamed", len(table.Cases), changed)
+}
+
+// replayJunk is what the operator never wants in OpenViking, written out
+// here rather than taken from isJunk, so the replay checks the filter too.
+var replayJunk = regexp.MustCompile(`(^|/)(\.claude|\.terraform|__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|node_modules|\.venv|\.git)/` +
+	`|(^|/)(\.DS_Store|\._[^/]*|(?i:thumbs\.db|desktop\.ini))$|(?i)\.(pyc|pyo|jsonl|log)$|^[^/]+/[^/]+/_state(/|$)`)
+
+// replayBody is what the replay puts in a key: nothing for the files that
+// are blank in a repository, else text or a binary-looking body by type.
+func replayBody(key string) string {
+	switch path.Base(key) {
+	case "__init__.py", ".gitkeep", "py.typed":
+		return ""
+	}
+	if isUpload(key) {
+		return "%PDF-1.7 body of " + key
+	}
+	return "# " + key + "\n"
+}
+
+func TestReplayRealKeys(t *testing.T) {
+	ctx := context.Background()
+	keys := readRealKeys(t)
+	objects := map[string]string{}
+	for _, k := range keys {
+		objects[k] = replayBody(k)
+	}
+	_, s3 := newFakeS3(t, objects)
+	ov, client := newFakeOV(t)
+	c := newConsumer(s3, client)
+	c.Map = prodMapping
+	rec := c.Record.(*memRecord)
+
+	if err := c.CatchUp(ctx); err != nil {
+		t.Fatalf("first pass: %v", err)
+	}
+	sends := 0
+	for _, k := range keys {
+		p := prefixOf(k)
+		loc := stored(t, prodMapping[p]+strings.TrimPrefix(k, p))
+		d, ok := rec.get(k)
+		switch {
+		case replayJunk.MatchString(k):
+			if ok {
+				t.Errorf("junk %s has a record entry %+v", k, d)
+			}
+			if ov.has(loc) {
+				t.Errorf("junk %s reached OpenViking at %s", k, loc)
+			}
+		case objects[k] == "":
+			if d.Outcome != outcomeSkipped || len(ov.payload(loc)) != 0 || ov.isFile(loc) {
+				t.Errorf("blank %s: record %+v, OpenViking holds %v", k, d, ov.under(loc))
+			}
+		default:
+			sends++
+			if d.Outcome != outcomeDelivered {
+				t.Errorf("%s: record %+v, want delivered", k, d)
+			}
+			if isUpload(k) && len(ov.payload(loc)) == 0 {
+				t.Errorf("%s: no upload at %s", k, loc)
+			}
+			if !isUpload(k) && ov.content(loc) != objects[k] {
+				t.Errorf("%s: %s holds %q", k, loc, ov.content(loc))
+			}
+		}
+	}
+	first := ov.changes()
+	var writes, adds int
+	for _, ch := range first {
+		kind, target, _ := strings.Cut(ch, " ")
+		switch kind {
+		case "write", "add":
+			if s, err := StorageURI(target); err != nil || s != target {
+				t.Errorf("%s went to %q, not the name OpenViking stores", kind, target)
+			}
+			if kind == "write" {
+				writes++
+			} else {
+				adds++
+			}
+		case "delete":
+			t.Errorf("the first pass over an empty OpenViking deleted: %s", ch)
+		}
+	}
+	if writes+adds != sends {
+		t.Errorf("first pass sent %d writes and %d adds for %d keys", writes, adds, sends)
+	}
+
+	for pass := 2; pass <= 3; pass++ {
+		before := len(ov.changes())
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatalf("pass %d: %v", pass, err)
+		}
+		if extra := ov.changes()[before:]; len(extra) != 0 {
+			t.Fatalf("pass %d changed OpenViking %d times: %v", pass, len(extra), extra[:min(len(extra), 20)])
+		}
+	}
+	t.Logf("%d keys, %d sent (%d writes, %d adds)", len(keys), sends, writes, adds)
+}
+
+// reportName is a key name whose stored folder is cut to 50 code points,
+// dropping ".pdf".
+const (
+	reportName   = "[ABC-1234] Shipping the quarterly report - TEAM BOARD.pdf"
+	reportStored = "ABC-1234_Shipping_the_quarterly_report_-_TEAM_BOAR"
+)
+
+func TestRenamedUploadKept(t *testing.T) {
+	ctx := context.Background()
+	pdfKey := prefix + "files/" + reportName
+	txtKey := prefix + "notes/Week 1- Kickoff.md"
+	_, s3 := newFakeS3(t, map[string]string{pdfKey: pdfBody, txtKey: "# kickoff\n"})
+	ov, client := newFakeOV(t)
+	c := newConsumer(s3, client)
+	pdfAt := projRoot + "/files/" + reportStored
+	txtAt := projRoot + "/notes/Week_1-_Kickoff.md"
+
+	for _, k := range []string{pdfKey, txtKey} {
+		if err := c.HandleEvent(ctx, eventJSON("create", k)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range 2 {
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(ov.payload(pdfAt)) == 0 {
+		t.Errorf("the renamed upload folder %s was emptied", pdfAt)
+	}
+	if ov.content(txtAt) != "# kickoff\n" {
+		t.Errorf("the renamed text file %s holds %q", txtAt, ov.content(txtAt))
+	}
+	for _, ch := range ov.changes() {
+		if strings.HasPrefix(ch, "delete") {
+			t.Errorf("catch-up deleted delivered content: %s", ch)
+		}
+	}
+	if n, m := ov.addsTo(pdfAt), ov.writesTo(txtAt); n != 1 || m != 1 {
+		t.Errorf("%d adds and %d writes, want one each", n, m)
+	}
+}
+
+func TestRenamedServerErrorAccepted(t *testing.T) {
+	ctx := context.Background()
+	const key = prefix + "files/Design review - Release Gate.pdf"
+	nul := strings.Repeat("\x00", 64) + "%PDF"
+	_, s3 := newFakeS3(t, map[string]string{key: nul})
+	ov, client := newFakeOV(t)
+	c := newConsumer(s3, client)
+	at := projRoot + "/files/Design_review_-_Release_Gate.pdf"
+
+	if err := c.HandleEvent(ctx, eventJSON("create", key)); err != nil {
+		t.Fatalf("a 500 that stored the file under its renamed folder was not acked: %v", err)
+	}
+	if got, _ := c.Record.(*memRecord).get(key); got.Outcome != outcomeDelivered || got.Location != at {
+		t.Fatalf("record holds %+v, want delivered at %s", got, at)
+	}
+	if err := c.CatchUp(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(ov.calls(http.MethodPost, "/api/v1/resources")); n != 1 {
+		t.Fatalf("%d adds, want 1", n)
+	}
+	if len(ov.payload(at)) == 0 {
+		t.Fatal("the stored files are gone")
+	}
+}
+
+func TestResponseLocationRecorded(t *testing.T) {
+	ctx := context.Background()
+	const txtKey = prefix + "docs/plan.md"
+	pdfKey := prefix + "files/" + reportName
+	bucketFake, s3 := newFakeS3(t, map[string]string{txtKey: "# plan\n", pdfKey: pdfBody})
+	ov, client := newFakeOV(t)
+	txtAt := projRoot + "/moved/plan.md"
+	pdfAt := projRoot + "/files/elsewhere"
+	ov.relocate[projRoot+"/docs/plan.md"] = txtAt
+	ov.relocate[projRoot+"/files/"+reportStored] = pdfAt
+	c := newConsumer(s3, client)
+	logs := captureLog(c)
+	rec := c.Record.(*memRecord)
+
+	for _, k := range []string{txtKey, pdfKey} {
+		if err := c.HandleEvent(ctx, eventJSON("create", k)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, _ := rec.get(txtKey); got.Location != txtAt || got.Outcome != outcomeDelivered {
+		t.Errorf("text record %+v, want delivered at %s", got, txtAt)
+	}
+	if got, _ := rec.get(pdfKey); got.Location != pdfAt || got.Outcome != outcomeDelivered {
+		t.Errorf("upload record %+v, want delivered at %s", got, pdfAt)
+	}
+	for _, k := range []string{txtKey, pdfKey} {
+		if lines := logs.lines("predicted"); len(lines) != 2 || !strings.Contains(strings.Join(lines, "\n"), k) {
+			t.Errorf("no mismatch logged for %s: %v", k, lines)
+		}
+	}
+	before := len(ov.changes())
+	for range 2 {
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if extra := ov.changes()[before:]; len(extra) != 0 {
+		t.Fatalf("catch-up touched the recorded locations: %v", extra)
+	}
+	if ov.content(txtAt) != "# plan\n" || len(ov.payload(pdfAt)) == 0 {
+		t.Fatal("a recorded location lost its content")
+	}
+
+	// A record that cannot be read hides the recorded location, so the pass
+	// deletes nothing.
+	rec.failGets[txtKey] = -1
+	if err := c.CatchUp(ctx); err == nil {
+		t.Fatal("a pass with an unreadable record reported no error")
+	}
+	if ov.content(txtAt) != "# plan\n" {
+		t.Fatal("an unreadable record let the pass delete a recorded location")
+	}
+
+	// A key that leaves the bucket is deleted where OpenViking stored it,
+	// not where the rule predicted.
+	delete(rec.failGets, txtKey)
+	for _, k := range []string{txtKey, pdfKey} {
+		bucketFake.del(k)
+		if err := c.HandleEvent(ctx, eventJSON("delete", k)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ov.content(txtAt) != "" || len(ov.payload(pdfAt)) != 0 {
+		t.Fatal("a key that left the bucket was not deleted at its recorded location")
+	}
+}
+
+func TestUploadKeepsRawName(t *testing.T) {
+	ctx := context.Background()
+	key := prefix + "files/" + reportName
+	_, s3 := newFakeS3(t, map[string]string{key: pdfBody})
+	ov, client := newFakeOV(t)
+	c := newConsumer(s3, client)
+
+	if err := c.HandleEvent(ctx, eventJSON("create", key)); err != nil {
+		t.Fatal(err)
+	}
+	uploads := ov.calls(http.MethodPost, "/api/v1/resources/temp_upload")
+	adds := ov.calls(http.MethodPost, "/api/v1/resources")
+	if len(uploads) != 1 || uploads[0].FileName != reportName {
+		t.Fatalf("temp_upload file name %+v, want %q", uploads, reportName)
+	}
+	if len(adds) != 1 || adds[0].Body["source_name"] != reportName || adds[0].Body["to"] != projRoot+"/files/"+reportStored {
+		t.Fatalf("add %+v, want source_name %q and to the stored folder", adds, reportName)
+	}
+}
+
+func TestCollidingKeysRefused(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("both present: the lexically first is sent", func(t *testing.T) {
+		first := prefix + "files/Team Metrics.pdf"
+		second := prefix + "files/Team _ Metrics.pdf"
+		_, s3 := newFakeS3(t, map[string]string{first: pdfBody + " one", second: pdfBody + " two"})
+		ov, client := newFakeOV(t)
+		c := newConsumer(s3, client)
+		logs := captureLog(c)
+		at := projRoot + "/files/Team_Metrics.pdf"
+
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+		uploads := ov.calls(http.MethodPost, "/api/v1/resources/temp_upload")
+		if len(uploads) != 1 || uploads[0].FileName != "Team Metrics.pdf" || ov.addsTo(at) != 1 {
+			t.Fatalf("want one upload of Team Metrics.pdf to %s, got %+v", at, uploads)
+		}
+		if got, _ := c.Record.(*memRecord).get(second); got.Outcome != outcomeCollision {
+			t.Fatalf("second key's record %+v, want a collision", got)
+		}
+		if len(logs.lines("collides")) == 0 {
+			t.Fatal("the collision was not logged")
+		}
+		if err := c.HandleEvent(ctx, eventJSON("create", second)); err != nil {
+			t.Fatal(err)
+		}
+		before := len(ov.changes())
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if extra := ov.changes()[before:]; len(extra) != 0 || ov.addsTo(at) != 1 {
+			t.Fatalf("the colliding key was sent: %v", ov.changes())
+		}
+	})
+
+	t.Run("the key holding the location keeps it", func(t *testing.T) {
+		holder := prefix + "notes/a_b.md"
+		late := prefix + "notes/a b.md"
+		bucketFake, s3 := newFakeS3(t, map[string]string{holder: "holder\n"})
+		ov, client := newFakeOV(t)
+		c := newConsumer(s3, client)
+		rec := c.Record.(*memRecord)
+		at := projRoot + "/notes/a_b.md"
+
+		if err := c.HandleEvent(ctx, eventJSON("create", holder)); err != nil {
+			t.Fatal(err)
+		}
+		bucketFake.set(late, "late\n")
+		if err := c.HandleEvent(ctx, eventJSON("create", late)); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if ov.content(at) != "holder\n" || ov.writesTo(at) != 1 {
+			t.Fatalf("%s holds %q after %d writes, want the holder's one write", at, ov.content(at), ov.writesTo(at))
+		}
+		if got, _ := rec.get(late); got.Outcome != outcomeCollision {
+			t.Fatalf("late key's record %+v, want a collision", got)
+		}
+
+		// A later version of the holder that OpenViking refuses keeps its
+		// claim: the late key, first by name, is still not sent.
+		d, _ := rec.get(holder)
+		rec.set(holder, Delivery{ETag: d.ETag, Outcome: outcomeRefused})
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if ov.content(at) != "holder\n" || ov.writesTo(at) != 1 {
+			t.Fatalf("a refused holder lost %s to the late key", at)
+		}
+		rec.set(holder, d)
+
+		// The colliding key leaves: the holder's file stays.
+		bucketFake.del(late)
+		if err := c.HandleEvent(ctx, eventJSON("delete", late)); err != nil {
+			t.Fatal(err)
+		}
+		if ov.content(at) != "holder\n" {
+			t.Fatal("removing the colliding key removed the holder's file")
+		}
+
+		// The holder leaves while the other key is back: the next pass sends
+		// the other key once, and nothing deletes the file in between.
+		bucketFake.set(late, "late\n")
+		if err := c.HandleEvent(ctx, eventJSON("create", late)); err != nil {
+			t.Fatal(err)
+		}
+		bucketFake.del(holder)
+		if err := c.HandleEvent(ctx, eventJSON("delete", holder)); err != nil {
+			t.Fatal(err)
+		}
+		for _, ch := range ov.changes() {
+			if strings.HasPrefix(ch, "delete") {
+				t.Fatalf("a collision path deleted: %s", ch)
+			}
+		}
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if ov.content(at) != "late\n" || ov.writesTo(at) != 2 {
+			t.Fatalf("%s holds %q after %d writes, want the second key sent once", at, ov.content(at), ov.writesTo(at))
+		}
+		before := len(ov.changes())
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if extra := ov.changes()[before:]; len(extra) != 0 {
+			t.Fatalf("a later pass changed OpenViking: %v", extra)
+		}
+	})
+}
+
+func TestTextFolderGhost(t *testing.T) {
+	ctx := context.Background()
+	d := projRoot + "/docs"
+	const gone = prefix + "docs/old/a.md"
+	bucketFake, s3 := newFakeS3(t, map[string]string{prefix + "docs/keep.md": "keep", prefix + "docs/later/new.md": "new", gone: "a"})
+	ov, client := newFakeOV(t)
+	ov.seed(d+"/keep.md", d+"/old/a.md", d+"/later/stale.md")
+	c := newConsumer(s3, client)
+	clock := newFakeClock()
+	c.Now = clock.now
+	// new.md waits on a failed send, so the pass removes stale.md from a
+	// folder it still wants and empties it.
+	c.Record.(*memRecord).set(prefix+"docs/later/new.md", Delivery{ETag: etag("new"), Outcome: outcomePending, Failures: 1, NotBefore: clock.now().Add(time.Hour)})
+
+	// The last text file in docs/old leaves: its folder stays listed as a
+	// ghost, and that is not a failure.
+	bucketFake.del(gone)
+	for range 2 {
+		if err := c.HandleEvent(ctx, eventJSON("delete", gone)); err != nil {
+			t.Fatalf("emptying a text folder failed: %v", err)
+		}
+	}
+	if !ov.has(d+"/old") || len(ov.under(d+"/old")) != 0 {
+		t.Fatalf("the fake did not leave docs/old as an empty ghost: %v", ov.under(d+"/old"))
+	}
+	if err := c.CatchUp(ctx); err != nil {
+		t.Fatalf("a pass over a ghost text folder failed: %v", err)
+	}
+	if ov.isFile(d + "/later/stale.md") {
+		t.Fatal("stale.md survived")
+	}
+	mid := len(ov.changes())
+	for range 2 {
+		if err := c.CatchUp(ctx); err != nil {
+			t.Fatalf("a later pass failed: %v", err)
+		}
+	}
+	if extra := ov.changes()[mid:]; len(extra) != 0 {
+		t.Fatalf("a ghost was deleted again: %v", extra)
+	}
+	for _, ch := range ov.changes() {
+		if ch == "delete "+d+"/old recursive=true" && strings.Count(strings.Join(ov.changes(), "\n"), ch) > 1 {
+			t.Fatalf("docs/old was deleted more than once: %v", ov.changes())
+		}
+	}
+	if !ov.isFile(d + "/keep.md") {
+		t.Fatal("keep.md was removed")
+	}
+}
+
+func TestMigrationFromProductionState(t *testing.T) {
+	ctx := context.Background()
+	clock := newFakeClock()
+	var (
+		renamedText = prefix + "notes/Week 1- Kickoff.md"
+		renamedPDF  = prefix + "files/Notes-Release gate-101126-123108.pdf"
+		deletedText = prefix + "notes/Garden Path.txt"
+		deletedPDF  = prefix + "files/Design review - Release Gate.pdf"
+		stale       = prefix + "docs/stale.md"
+		staleLater  = prefix + "docs/later.md"
+		landed      = prefix + "files/" + reportName
+		changed     = prefix + "docs/changed.md"
+		plain       = prefix + "docs/plain.md"
+		junkText    = prefix + ".claude/settings.json"
+		junkLog     = prefix + "logs/run.jsonl"
+	)
+	at := func(key string) string { return stored(t, projRoot+"/"+strings.TrimPrefix(key, prefix)) }
+	objects := map[string]string{
+		renamedText: "# kickoff\n", renamedPDF: pdfBody + " gate", deletedText: "path\n", deletedPDF: pdfBody + " review",
+		stale: "# stale v2\n", staleLater: "# later v2\n", landed: pdfBody + " report", changed: "# changed v3\n", plain: "# plain\n",
+		junkText: "{}", junkLog: "{\"a\":1}\n",
+	}
+	_, s3 := newFakeS3(t, objects)
+	ov, client := newFakeOV(t)
+	// What OpenViking holds after the old consumer: renamed copies, newer than
+	// their objects; a renamed folder it deleted, now a ghost; copies of two
+	// keys older than the update that failed; a renamed upload that landed
+	// after a 500; junk; and a ghost of a folder that held a deleted key.
+	ov.seed(at(renamedText), at(changed), at(plain), projRoot+"/.claude/settings.json")
+	ov.seedAdd(at(renamedPDF), pdfBody+" gate")
+	ov.seedAdd(at(landed), pdfBody+" report")
+	ov.seedAdd(projRoot+"/logs/run.jsonl", "{}")
+	ov.seedAdd(at(deletedPDF), pdfBody+" review")
+	ov.seed(at(stale), at(staleLater), projRoot+"/docs/gone/x.md")
+	ov.age(at(stale), 2*time.Hour)
+	ov.age(at(staleLater), 2*time.Hour)
+	for _, u := range []string{at(deletedPDF), projRoot + "/docs/gone"} {
+		if err := client.Delete(ctx, u, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setup := len(ov.changes())
+
+	old := newMemRecord()
+	due, later := clock.now().Add(-time.Minute), clock.now().Add(3*time.Hour)
+	for _, k := range []string{renamedText, renamedPDF, deletedText, deletedPDF, plain} {
+		old.set(k, Delivery{ETag: etag(objects[k]), Outcome: outcomeDelivered})
+	}
+	old.set(stale, Delivery{ETag: etag(objects[stale]), Outcome: outcomePending, Failures: 2, NotBefore: due})
+	old.set(staleLater, Delivery{ETag: etag(objects[staleLater]), Outcome: outcomePending, Failures: 1, NotBefore: later})
+	old.set(landed, Delivery{ETag: etag(objects[landed]), Outcome: outcomePending, Failures: 3, NotBefore: due})
+	old.set(changed, Delivery{ETag: etag("# changed v2\n"), Outcome: outcomePending, Failures: 1, NotBefore: due})
+	old.set(prefix+"docs/removed.md", Delivery{ETag: etag("x"), Outcome: outcomePending, Failures: 1, NotBefore: due})
+	old.set(junkText, Delivery{ETag: etag(objects[junkText]), Outcome: outcomeRefused})
+
+	c := newConsumer(s3, client)
+	c.Now = clock.now
+	rec := c.Record.(*memRecord)
+	if err := c.CarryOver(ctx, old); err != nil {
+		t.Fatal(err)
+	}
+	wantCarried := map[string]Delivery{
+		stale:      {ETag: etag(objects[stale]), Outcome: outcomePending, Failures: 2, NotBefore: due, Carried: true},
+		staleLater: {ETag: etag(objects[staleLater]), Outcome: outcomePending, Failures: 1, NotBefore: later, Carried: true},
+		landed:     {ETag: etag(objects[landed]), Outcome: outcomePending, Failures: 3, NotBefore: due, Carried: true},
+	}
+	carried := func() map[string]Delivery {
+		out := map[string]Delivery{}
+		for k, d := range rec.m {
+			if strings.HasPrefix(k, prefix) {
+				out[k] = d
+			}
+		}
+		return out
+	}
+	if got := carried(); fmt.Sprint(got) != fmt.Sprint(wantCarried) {
+		t.Fatalf("carried %v, want %v", got, wantCarried)
+	}
+	// Only once: a second start takes nothing more.
+	old.set(plain, Delivery{ETag: etag(objects[plain]), Outcome: outcomePending, Failures: 1, NotBefore: due})
+	if err := c.CarryOver(ctx, old); err != nil {
+		t.Fatal(err)
+	}
+	if got := carried(); fmt.Sprint(got) != fmt.Sprint(wantCarried) {
+		t.Fatalf("a second start carried more: %v", got)
+	}
+
+	if err := c.CatchUp(ctx); err != nil {
+		t.Fatalf("first pass: %v", err)
+	}
+	for _, k := range []string{renamedText, changed, plain, stale} {
+		if n := ov.writesTo(at(k)); n != map[bool]int{true: 1, false: 0}[k == stale] {
+			t.Errorf("%s written %d times", k, n)
+		}
+	}
+	for _, k := range []string{renamedPDF, landed} {
+		if n := ov.addsTo(at(k)); n != 0 {
+			t.Errorf("present upload %s sent %d times", k, n)
+		}
+	}
+	if n := ov.writesTo(at(deletedText)); n != 1 || ov.content(at(deletedText)) != "path\n" {
+		t.Errorf("deleted text sent %d times, holds %q", n, ov.content(at(deletedText)))
+	}
+	if n := ov.addsTo(at(deletedPDF)); n != 1 || len(ov.payload(at(deletedPDF))) == 0 {
+		t.Errorf("deleted upload sent %d times", n)
+	}
+	if n := ov.writesTo(at(staleLater)); n != 0 {
+		t.Errorf("later.md sent before its retry time")
+	}
+	for _, k := range []string{renamedText, renamedPDF, deletedText, deletedPDF, stale, landed, changed, plain} {
+		if d, _ := rec.get(k); d.Outcome != outcomeDelivered || d.ETag != etag(objects[k]) {
+			t.Errorf("%s: record %+v, want this version delivered", k, d)
+		}
+	}
+	for _, u := range []string{projRoot + "/.claude", projRoot + "/logs"} {
+		if p := ov.payload(u); len(p) != 0 {
+			t.Errorf("junk survived: %v", p)
+		}
+	}
+	for _, ch := range ov.changes()[setup:] {
+		if strings.Contains(ch, "/docs/gone ") {
+			t.Errorf("the ghost was deleted again: %s", ch)
+		}
+	}
+
+	before := len(ov.changes())
+	if err := c.CatchUp(ctx); err != nil {
+		t.Fatalf("second pass: %v", err)
+	}
+	if extra := ov.changes()[before:]; len(extra) != 0 {
+		t.Fatalf("the second pass changed OpenViking: %v", extra)
+	}
+
+	clock.advance(4 * time.Hour)
+	if err := c.CatchUp(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := ov.writesTo(at(staleLater)); n != 1 || ov.content(at(staleLater)) != "# later v2\n" {
+		t.Fatalf("later.md sent %d times once due, holds %q", n, ov.content(at(staleLater)))
+	}
+	before = len(ov.changes())
+	if err := c.CatchUp(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if extra := ov.changes()[before:]; len(extra) != 0 {
+		t.Fatalf("a pass after the retry changed OpenViking: %v", extra)
+	}
 }
