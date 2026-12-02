@@ -82,8 +82,10 @@ Change:
   carries the step; the operator lands it in kmctl.
 - Knowledge and docs: a decision record that partly reverses ADR 0035 for this
   caller; `.okf/components/mlflow.md`; `docs/reference/github-actions.md` (the
-  `any_ref` and `mlflow_user` fields and the kmctl caller); a how-to for
-  tracing a GitHub workflow in MLflow.
+  `any_ref` and `mlflow_user` fields and the kmctl caller, and its Bifrost
+  steps move out to a how-to, leaving the facts); a how-to for tracing a
+  GitHub workflow in MLflow; a how-to for calling Bifrost from a GitHub
+  workflow; `docs/how-to/send-traces-to-mlflow.md` links the CI how-to.
 
 It worked when an audit run on a pull request branch logs in to Vault, its
 `invoke_agent` trace shows under `kmctl-audit` in MLflow, and the same token
@@ -113,8 +115,8 @@ gets 403 on any other experiment.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `.okf/components/mlflow.md`, `docs/reference/github-actions.md`, `new:docs/how-to/trace-a-github-workflow-in-mlflow.md`
-- checked by: after apply and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; the how-to passes `cli/tests/test_how_to_skeleton.py`
+- touches: `.okf/components/mlflow.md`, `docs/reference/github-actions.md`, `docs/how-to/send-traces-to-mlflow.md`, `new:docs/how-to/trace-a-github-workflow-in-mlflow.md`, `new:docs/how-to/call-bifrost-from-a-github-workflow.md`
+- checked by: after apply and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; both how-tos pass `cli/tests/test_how_to_skeleton.py`
 - seen by: operator
 
 ## Could invalidate this plan
