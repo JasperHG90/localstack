@@ -25,3 +25,4 @@
 {"at": "2026-11-15T22:28:16+00:00", "dispatched_at": "2026-11-15T22:25:41+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-15T22:27:59+00:00"}}
 {"at": "2026-11-15T22:28:32+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "0a054db9e4934ff2722e2a88590e7947f36d9bc1"}
 {"at": "2026-11-15T22:30:19+00:00", "branch": "loop/ci-tailscale-access", "kind": "land", "schema_version": "1.0", "sha": "a4efe1a4a25620a949097d27ccb0313f53a96916"}
+{"at": "2026-12-02T10:12:25+00:00", "by": "reconcile", "kind": "state-write", "schema_version": "1.0", "stage": "done"}

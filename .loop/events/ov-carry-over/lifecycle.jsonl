@@ -25,3 +25,4 @@
 {"at": "2026-10-20T17:05:06+00:00", "dispatched_at": "2026-10-20T17:03:04+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-10-20T17:04:47+00:00"}}
 {"at": "2026-10-20T17:05:18+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "f75ba3cc145cefac90149d01bc046ab7ac972b41"}
 {"at": "2026-10-20T17:12:04+00:00", "branch": "loop/ov-carry-over", "kind": "land", "schema_version": "1.0", "sha": "a3308e7cd0e933884a139a05afbc7db1d7d77f06"}
+{"at": "2026-12-02T10:12:25+00:00", "by": "reconcile", "kind": "state-write", "schema_version": "1.0", "stage": "done"}

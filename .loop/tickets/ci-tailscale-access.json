@@ -139,7 +139,7 @@
   },
   "plan_hash": "c97686107c52bfaa9c6c69e665959d154893a2ae62784283a5494fa401de9b3b",
   "intent": {
-    "epic": null,
+    "epic": "ci-lab-access",
     "depends_on": [],
     "priority": null
   },
@@ -187,6 +187,6 @@
       "by": "done"
     }
   ],
-  "by": "process:loopctl/2.2.2.dev1+gd84319696",
-  "at": "2026-11-15T22:28:32+00:00"
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:12:23+00:00"
 }

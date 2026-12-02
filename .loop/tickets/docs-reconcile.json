@@ -31,9 +31,11 @@
   "round": null,
   "plan_hash": "ad7f540b6c404b51bf3e728fd68ab02a01fc7a0580e6c89259c2788047785104",
   "intent": {
-    "epic": null,
-    "depends_on": [],
-    "priority": null
+    "epic": "knowledge-rebuild",
+    "depends_on": [
+      "okf-reconcile"
+    ],
+    "priority": 2
   },
   "history": [
     {
@@ -43,6 +45,6 @@
       "by": "register"
     }
   ],
-  "by": "process:loopctl/2.2.2.dev1+gd84319696",
-  "at": "2026-10-19T17:48:13+00:00"
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:12:24+00:00"
 }

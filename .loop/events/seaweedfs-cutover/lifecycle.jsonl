@@ -22,3 +22,4 @@
 {"at": "2026-10-20T08:31:00+00:00", "dispatched_at": "2026-10-20T08:25:29+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-10-20T08:30:43+00:00"}}
 {"at": "2026-10-20T08:31:24+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "3c2a7be6ab62f1ecbf46412ed8cf305391b5750a"}
 {"at": "2026-10-20T08:33:04+00:00", "branch": "loop/seaweedfs-cutover", "kind": "land", "schema_version": "1.0", "sha": "4e9ad3d787229a0d9defe7f05661f0a97fc5a10a"}
+{"at": "2026-12-02T10:12:25+00:00", "by": "reconcile", "kind": "state-write", "schema_version": "1.0", "stage": "done"}
