@@ -5,8 +5,8 @@ alias f := format
 alias p := pre_commit
 alias u := unseal_vault
 alias w := worktree_setup
-apm := "uvx --from apm-cli==0.33.0 apm"
-kmctl_ref := "v1.0.0"
+apm := "uvx --from apm-cli==0.39.3 apm"
+kmctl_ref := "v2.0.0"
 kmctl_src := "git+https://github.com/JasperHG90/kmctl@" + kmctl_ref + "#subdirectory=packages/kmctl"
 # kmctl at the pinned release, without touching the kmctl on your PATH.
 kmctl := "uvx --from " + kmctl_src + " kmctl"
@@ -197,15 +197,13 @@ kmctl: _merged
     fi
     kmctl --version
 
-# Install the APM dependencies in apm.yml for its targets, then let kmctl update tidy the install.
+# Install the APM dependencies in apm.yml for its targets.
 kmctl-install: _merged
     {{apm}} install
-    {{kmctl}} update
 
 # Install exactly what apm.lock.yaml records (for a clean clone or CI).
 kmctl-install-frozen: _merged
     {{apm}} install --frozen
-    {{kmctl}} update
 
 # Fail when a frozen install changes a committed file, such as a hand edit to an installed skill.
 # Run it on a clean checkout, as in CI: the install overwrites an uncommitted edit without a word.
@@ -215,7 +213,7 @@ check-install: kmctl-install-frozen
     changed=$(git status --porcelain)
     if [ -n "$changed" ]; then
         printf '%s\n' "$changed"
-        echo "the committed files above differ from what apm.lock.yaml installs; make the change in the package they come from, and commit what just install-frozen writes" >&2
+        echo "the committed files above differ from what apm.lock.yaml installs; make the change in the package they come from, and commit what just kmctl-install-frozen writes" >&2
         exit 1
     fi
 
@@ -237,7 +235,7 @@ kmctl-check:
     {{kmctl}} doctor
 
 # Run `just` again rather than depending on recipes, so the second step reads the rewritten justfile.
-# Move to another kmctl release, such as v0.5.0: rewrite the pinned files, then reinstall at it.
+# Move to another kmctl release, such as v0.5.0: rewrite the pinned files, reinstall at it, then refresh kmctl's block.
 kmctl-upgrade ref:
     uvx copier update --defaults --data kmctl_ref={{ref}}
-    just kmctl-install
+    just kmctl kmctl-install kmctl-init

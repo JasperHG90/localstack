@@ -40,7 +40,7 @@ SUBAGENTS = ["adversarial-reviewer", "feature-planner"]
 # sha256 of the copy aim installed from athola/claude-night-market at b226e39.
 SLOP_SCAN_SHA256 = "ccce6d06e1707ea75cc0c25a3a06f163b4faa778b4d9b6d9833681cabd74c486"
 INSTALLER_PATHS = [
-    ".agents/skills/audit/SKILL.md",
+    ".agents/skills/adhd/SKILL.md",
     ".mcp.json",
     "apm.lock.yaml",
     ".claude/rules/okf-bundle.md",

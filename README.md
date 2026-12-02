@@ -156,9 +156,8 @@ just bootstrap
 ```
 
 That installs the kmctl CLI (`just kmctl`), installs the APM dependencies in
-`apm.yml` and runs `kmctl update` (`just kmctl-install`), and creates `docs/`
-and `.okf/` when they are missing (`just kmctl-init`). `just kmctl-check`
-confirms it worked.
+`apm.yml` (`just kmctl-install`), and creates `docs/` and `.okf/` when they
+are missing (`just kmctl-init`). `just kmctl-check` confirms it worked.
 
 `apm.yml` also carries the rest of the agent tooling: the skills, rules and
 subagents in `.claude/`, each pinned to a commit. APM cannot install two

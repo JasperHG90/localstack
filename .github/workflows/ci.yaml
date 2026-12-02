@@ -53,4 +53,4 @@ jobs:
       # Installs kmctl, runs kmctl check (fails the job on a broken bundle,
       # or on a draft decision a ready pull request adds) and writes it to the
       # job summary.
-      - uses: JasperHG90/kmctl@v1.0.0
+      - uses: JasperHG90/kmctl@v2.0.0
