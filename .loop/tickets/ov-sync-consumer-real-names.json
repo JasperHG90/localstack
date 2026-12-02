@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-real-names",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 4,
   "review_rounds": 4,
@@ -29,7 +29,7 @@
   "split": "j-20261201T213401+0000-5950845b",
   "split_plan_hash": "dccbbbae59005d2836b93e15fc70a2de55ce979e48baa3316bde677574a24b23",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "1690fa458b0ec4985d4bfb826b2872dc9bdcba91",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -294,8 +294,14 @@
       "to": "verifying",
       "at": "2026-12-02T11:31:45+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-02T11:39:46+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T11:39:00+00:00"
+  "at": "2026-12-02T11:39:46+00:00"
 }
