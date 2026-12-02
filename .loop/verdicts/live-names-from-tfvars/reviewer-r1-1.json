@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Two knowledge pages still name the Bifrost Vault secret `ollama-work`, which the scrub wrote and this change makes false, since the applications root now reads the restored pre-scrub path again.",
+      "anchor": ".okf/components/bifrost.md:50",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "6957fcfb342a2bf0fd1340da7b46a3338559348c591d7a4adcf724c8dcc2831f",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:48:59+00:00",
+  "checklist": {}
+}
