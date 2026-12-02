@@ -3,8 +3,8 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "a write, an upload and a delete driven through the consumer each leave exactly one INFO log line that names the operation and the OpenViking URI",
-      "fails_when": "any of the three changes logs no INFO line, logs more than one, or the line does not name the URI it changed",
+      "behavior": "a write, an upload and a delete driven through the consumer each leave exactly one INFO line per OpenViking URI changed, naming the operation and the URI; a delete of a path OpenViking did not hold logs nothing",
+      "fails_when": "a changed URI has no INFO line or more than one, a line does not name its URI, or a delete that hit a 404 logs a line",
       "command": "just go_test 'TestOpenVikingChangesLogged'"
     },
     {
