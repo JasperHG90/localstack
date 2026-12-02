@@ -1,0 +1,1 @@
+{"ask":"terraform fmt: the history scrub shortened ollama-xebia to ollama-work and broke an aligned assignment in deployments/applications/services.tf"}
