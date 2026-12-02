@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "slug": "live-names-from-tfvars",
+  "plan_hash": "24dc9eb361a9f1bf8bda23740f97d74d389fd7ec74f3a427d25ace5b01abf204",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "After the scrub the tracked config names Bifrost and Grafana objects that do not exist, so an apply would break Bifrost and change alerting."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The public repo carries no client or employer name and still plans zero change to the live cluster."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Live names come from untracked tfvars and both roots plan no change to Bifrost or Grafana",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/variables.tf",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/bifrost.hcl",
+        "deployments/applications/vars/prod.tfvars.example",
+        "deployments/infrastructure/variables.tf",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/services/grafana/alert-rules.yaml",
+        "deployments/infrastructure/services/grafana/bifrost.json",
+        "deployments/infrastructure/vars/prod.tfvars.example"
+      ],
+      "checked_by": "`scripts/tf_validate.sh`, the CLI suite, and `terraform plan` in both roots showing no change to nomad_job.bifrost or the Grafana job",
+      "seen_by": "operator"
+    }
+  ]
+}
