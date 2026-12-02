@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -276,6 +277,12 @@ func (c *Consumer) HandleEvent(ctx context.Context, data []byte) error {
 // when the delivery record has not settled it, so catch-up and the event
 // path, whichever takes the lock second, send each version once. A send that
 // fails is recorded as pending and returns errDeferred.
+//
+// A key whose URI another key in the bucket owns is recorded as a collision
+// and not sent (see owner). A pending entry carried from the old record is
+// recorded delivered without a send when OpenViking's copy is newer than the
+// object: that upload landed although the old consumer, looking under the raw
+// name, counted it as failed.
 func (c *Consumer) Apply(ctx context.Context, key string) error {
 	uri, root, ok := c.Map.Resolve(key)
 	if !ok {
@@ -299,10 +306,6 @@ func (c *Consumer) Apply(ctx context.Context, key string) error {
 		return fmt.Errorf("read %s: %w", key, err)
 	}
 	defer func() { _ = obj.Close() }()
-	head, blank, err := leadingBlank(obj)
-	if err != nil {
-		return fmt.Errorf("read %s: %w", key, err)
-	}
 	done, ok, err := c.Record.Get(ctx, key)
 	if err != nil {
 		return fmt.Errorf("delivery record %s: %w", key, err)
@@ -310,13 +313,94 @@ func (c *Consumer) Apply(ctx context.Context, key string) error {
 	if ok && done.settled(info.ETag, c.now()) {
 		return nil
 	}
+	others, err := c.sameURI(ctx, key, uri)
+	if err != nil {
+		return err
+	}
+	if len(others) > 0 {
+		own, err := c.owner(ctx, append(others, key))
+		if err != nil {
+			return err
+		}
+		if own != key {
+			c.markCollision(ctx, key, info.ETag, uri, own, done, ok)
+			return nil
+		}
+	}
+	if ok && done.Carried && done.ETag == info.ETag {
+		landed, err := c.copySince(ctx, key, uri, info.LastModified)
+		if err != nil {
+			return err
+		}
+		if landed {
+			c.Log.Info("carried pending version already landed, recorded without a send", "key", key)
+			c.remember(ctx, key, Delivery{ETag: info.ETag, Outcome: outcomeDelivered, Location: uri})
+			return nil
+		}
+	}
+	head, blank, err := leadingBlank(obj)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", key, err)
+	}
 	body := io.MultiReader(bytes.NewReader(head), obj)
-	outcome, err := c.send(ctx, key, uri, body, blank, info.Size)
+	outcome, loc, err := c.send(ctx, key, uri, body, blank, info.Size)
 	if err != nil {
 		return c.deferSend(ctx, key, uri, info.ETag, err)
 	}
-	c.remember(ctx, key, Delivery{ETag: info.ETag, Outcome: outcome})
+	c.remember(ctx, key, Delivery{ETag: info.ETag, Outcome: outcome, Location: loc})
 	return nil
+}
+
+// sameURI lists the other keys in the bucket that map to uri, the URI of
+// key. Only names OpenViking renames can collide, but a raw name and the
+// renamed one can sit in different folders of the bucket, so it lists the
+// whole prefix.
+func (c *Consumer) sameURI(ctx context.Context, key, uri string) ([]string, error) {
+	var out []string
+	listCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	for obj := range c.S3.ListObjects(listCtx, c.Bucket, minio.ListObjectsOptions{Prefix: prefixOf(key), Recursive: true}) {
+		if obj.Err != nil {
+			return nil, fmt.Errorf("list bucket: %w", obj.Err)
+		}
+		if obj.Key == key {
+			continue
+		}
+		if u, _, ok := c.Map.Resolve(obj.Key); ok && u == uri {
+			out = append(out, obj.Key)
+		}
+	}
+	return out, nil
+}
+
+// owner picks, of keys that all map to one URI, the one that may be sent
+// there: the first in byte order whose record entry holds the URI (any
+// outcome but collision), or, when none does, the first. So a key already in OpenViking is never replaced by
+// one that arrived later, both paths pick the same key, and when the owner
+// leaves the bucket the next catch-up pass sends the next key once.
+func (c *Consumer) owner(ctx context.Context, keys []string) (string, error) {
+	sort.Strings(keys)
+	for _, k := range keys {
+		d, ok, err := c.Record.Get(ctx, k)
+		if err != nil {
+			return "", fmt.Errorf("delivery record %s: %w", k, err)
+		}
+		if ok && d.holds() {
+			return k, nil
+		}
+	}
+	return keys[0], nil
+}
+
+// markCollision records version etag of key as a collision with own at uri
+// and logs it, unless prev, the key's entry, already says so. The caller
+// holds the lock on uri.
+func (c *Consumer) markCollision(ctx context.Context, key, etag, uri, own string, prev Delivery, hadPrev bool) {
+	if hadPrev && prev.Outcome == outcomeCollision && prev.ETag == etag {
+		return
+	}
+	c.Log.Warn("key collides with another at the name OpenViking stores both under, not sent", "key", key, "owner", own, "uri", uri)
+	c.remember(ctx, key, Delivery{ETag: etag, Outcome: outcomeCollision, Location: uri})
 }
 
 func (c *Consumer) now() time.Time {
@@ -359,7 +443,7 @@ func (c *Consumer) recordFailure(ctx context.Context, key, etag string) (Deliver
 	if err != nil {
 		return Delivery{}, err
 	}
-	if ok && prev.ETag == etag && prev.Outcome != outcomePending {
+	if ok && prev.ETag == etag && prev.Outcome != outcomePending && prev.Outcome != outcomeCollision {
 		return prev, nil
 	}
 	d := afterFailure(prev, ok, etag, c.now())
@@ -394,14 +478,14 @@ func (c *Consumer) remember(ctx context.Context, key string, d Delivery) {
 	}
 }
 
-// send hands one version to OpenViking and says how that went. The caller
-// holds the tree lock for reading. A blank
-// object is skipped, since OpenViking refuses it with 400
+// send hands one version to OpenViking and says how that went and, for a
+// delivery, where OpenViking holds it. The caller holds the tree lock for
+// reading. A blank object is skipped, since OpenViking refuses it with 400
 // (spike:ov-sync-consumer-catchup-loop/1).
-func (c *Consumer) send(ctx context.Context, key, uri string, body io.Reader, blank bool, size int64) (outcome string, err error) {
+func (c *Consumer) send(ctx context.Context, key, uri string, body io.Reader, blank bool, size int64) (outcome, loc string, err error) {
 	if blank {
 		c.Log.Info("blank file skipped", "key", key)
-		return outcomeSkipped, nil
+		return outcomeSkipped, "", nil
 	}
 	if isUpload(key) {
 		return c.upload(ctx, key, uri, body, size)
@@ -409,31 +493,48 @@ func (c *Consumer) send(ctx context.Context, key, uri string, body io.Reader, bl
 	return c.write(ctx, key, uri, body)
 }
 
+// located is where OpenViking says it stored key: got, its response, or the
+// predicted uri when the response gave none. A response that differs from
+// the prediction is logged, and the response wins.
+func (c *Consumer) located(key, uri, got string) string {
+	got = strings.TrimSuffix(got, "/")
+	if got == "" {
+		return uri
+	}
+	if got != uri {
+		c.Log.Warn("OpenViking stored the file somewhere other than predicted", "key", key, "predicted", uri, "stored", got)
+	}
+	return got
+}
+
 // write sends a text object through content/write. One that is not valid
 // UTF-8 is skipped, since the JSON write would turn its bytes into U+FFFD.
-func (c *Consumer) write(ctx context.Context, key, uri string, body io.Reader) (string, error) {
+func (c *Consumer) write(ctx context.Context, key, uri string, body io.Reader) (outcome, loc string, err error) {
 	raw, err := io.ReadAll(body)
 	if err != nil {
-		return "", fmt.Errorf("read %s: %w", key, err)
+		return "", "", fmt.Errorf("read %s: %w", key, err)
 	}
 	if !utf8.Valid(raw) {
 		c.Log.Info("binary file skipped", "key", key)
-		return outcomeSkipped, nil
+		return outcomeSkipped, "", nil
 	}
-	err = c.OV.Write(ctx, uri, string(raw))
+	got, err := c.OV.Write(ctx, uri, string(raw))
 	if isRefusal(err) {
 		c.Log.Warn("OpenViking refused the file", "key", key, "err", err)
-		return outcomeRefused, nil
+		return outcomeRefused, "", nil
 	}
 	if err != nil {
-		return "", fmt.Errorf("write %s: %w", uri, err)
+		return "", "", fmt.Errorf("write %s: %w", uri, err)
 	}
-	return outcomeDelivered, nil
+	return outcomeDelivered, c.located(key, uri, got), nil
 }
 
-// upload adds the object into the folder uri, which it owns. A plain file at
-// uri, the damaged copy an old text write left, goes first: only a plain
-// file, since a non-recursive delete of a folder is refused with 412
+// upload adds the object into the folder uri, which it owns. The file name
+// and source_name are the key's own base name, not uri's: OpenViking's
+// 50-character cut can drop the extension its parser chooses by
+// (spike:ov-sync-consumer-real-names/1). A plain file at uri, the damaged
+// copy an old text write left, goes first: only a plain file, since a
+// non-recursive delete of a folder is refused with 412
 // (spike:ov-sync-consumer-binary-upload/8).
 //
 // When the add fails or the client gives up, a file under uri at least as
@@ -442,48 +543,48 @@ func (c *Consumer) write(ctx context.Context, key, uri string, body io.Reader) (
 // (spike:ov-sync-consumer-catchup-loop/3, /4). An older file is the last
 // version's, so a failed update is retried. ls gives times to the second, so
 // an add never starts in the second the folder's newest file was written.
-func (c *Consumer) upload(ctx context.Context, key, uri string, body io.Reader, size int64) (string, error) {
+func (c *Consumer) upload(ctx context.Context, key, uri string, body io.Reader, size int64) (outcome, loc string, err error) {
 	siblings, _, err := c.OV.List(ctx, parent(uri))
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	for _, e := range siblings {
 		if e.URI == uri && !e.IsDir {
 			if err := c.OV.Delete(ctx, uri, false); err != nil {
-				return "", fmt.Errorf("delete old copy %s: %w", uri, err)
+				return "", "", fmt.Errorf("delete old copy %s: %w", uri, err)
 			}
 		}
 	}
 	newest, err := c.newestFile(ctx, uri)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	if next := newest.Add(time.Second); time.Now().Before(next) {
 		select {
 		case <-ctx.Done():
-			return "", ctx.Err()
+			return "", "", ctx.Err()
 		case <-time.After(time.Until(next)):
 		}
 	}
 	start := time.Now()
-	err = c.OV.Upload(ctx, uri, base(uri), body, size)
+	got, err := c.OV.Upload(ctx, uri, base(key), body, size)
 	if err == nil {
-		return outcomeDelivered, nil
+		return outcomeDelivered, c.located(key, uri, got), nil
 	}
 	err = fmt.Errorf("upload %s: %w", uri, err)
 	stored, listErr := c.storedSince(ctx, uri, start)
 	if listErr != nil {
-		return "", errors.Join(err, listErr)
+		return "", "", errors.Join(err, listErr)
 	}
 	if stored {
 		c.Log.Info("add failed but OpenViking stored the file", "key", key, "err", err)
-		return outcomeDelivered, nil
+		return outcomeDelivered, uri, nil
 	}
 	if isRefusal(err) {
 		c.Log.Warn("OpenViking refused the file", "key", key, "err", err)
-		return outcomeRefused, nil
+		return outcomeRefused, "", nil
 	}
-	return "", err
+	return "", "", err
 }
 
 // storedSince says whether folder holds a file modified at or after start.
@@ -535,14 +636,33 @@ func leadingBlank(r io.Reader) (head []byte, blank bool, err error) {
 	return head, false, nil
 }
 
-// removeKey deletes what a key that left the bucket has in OpenViking, then
-// its delivery record entry, so the same bytes put back are sent again.
+// removeKey deletes what a key that left the bucket has in OpenViking, at
+// its recorded location, then its delivery record entry, so the same bytes
+// put back are sent again. A key recorded as a collision holds nothing, and
+// while another key in the bucket maps to uri the file stays for that key:
+// the next catch-up pass sends it over the top (see owner), so nothing is
+// deleted that a key still in the bucket wants.
 func (c *Consumer) removeKey(ctx context.Context, key, uri, root string) error {
-	var err error
-	if isUpload(key) {
-		err = c.removeFolder(ctx, uri, root)
-	} else {
-		err = c.remove(ctx, uri, root)
+	done, ok, err := c.Record.Get(ctx, key)
+	if err != nil {
+		return fmt.Errorf("delivery record %s: %w", key, err)
+	}
+	others, err := c.sameURI(ctx, key, uri)
+	if err != nil {
+		return err
+	}
+	loc := uri
+	if ok && done.Location != "" && strings.HasPrefix(done.Location, root) {
+		loc = done.Location
+	}
+	switch {
+	case ok && done.Outcome == outcomeCollision:
+	case len(others) > 0:
+		c.Log.Info("key left the bucket, its file stays for another key that maps to it", "key", key, "uri", uri, "others", others)
+	case isUpload(key):
+		err = c.removeFolder(ctx, loc, root)
+	default:
+		err = c.remove(ctx, loc, root)
 	}
 	if err != nil {
 		return err
@@ -591,7 +711,7 @@ func (c *Consumer) removeFolder(ctx context.Context, uri, root string) error {
 }
 
 // removeEmptyFrom removes dir and each folder above it, up to the mapped
-// root, while it holds only summaries. The caller holds the tree lock.
+// root, while it holds no file. The caller holds the tree lock.
 func (c *Consumer) removeEmptyFrom(ctx context.Context, dir, root string) error {
 	top := strings.TrimSuffix(root, "/")
 	for ; strings.HasPrefix(dir, top+"/"); dir = parent(dir) {
@@ -620,30 +740,57 @@ func isSummary(dir, uri string) bool {
 	return uri == dir+"/.abstract.md" || uri == dir+"/.overview.md"
 }
 
-// removeIfEmpty deletes dir with recursive=true only when ls shows nothing in
-// it but `.abstract.md` and `.overview.md`, and checks the result by listing
-// the parent. removed is true when dir is gone.
+// removeIfEmpty removes dir when it holds no file at any depth, only
+// OpenViking's summaries and folders with nothing in them. OpenViking 0.5.6
+// leaves every recursively deleted folder listed for good with nothing in it
+// (spike:ov-sync-consumer-real-names/1), text folders too, so a folder that
+// lists nothing but empty folders is a ghost that counts as gone and is not
+// deleted again. Otherwise it deletes dir with recursive=true and checks by
+// listing it again that nothing is left. removed is true when dir is gone.
 func (c *Consumer) removeIfEmpty(ctx context.Context, dir string) (removed bool, err error) {
-	entries, found, err := c.OV.List(ctx, dir)
-	if err != nil || !found {
-		return !found, err
+	file, held, err := c.contents(ctx, dir)
+	if err != nil || file {
+		return false, err
 	}
-	for _, e := range entries {
-		if !isSummary(dir, e.URI) {
-			return false, nil
-		}
+	if !held {
+		return true, nil
 	}
 	if err := c.OV.Delete(ctx, dir, true); err != nil {
 		return false, fmt.Errorf("delete folder %s: %w", dir, err)
 	}
-	siblings, _, err := c.OV.List(ctx, parent(dir))
-	if err != nil {
+	if _, held, err = c.contents(ctx, dir); err != nil {
 		return false, err
 	}
-	for _, e := range siblings {
-		if e.URI == dir {
-			return false, fmt.Errorf("folder %s still listed after its delete", dir)
-		}
+	if held {
+		return false, fmt.Errorf("folder %s still holds entries after its delete", dir)
 	}
 	return true, nil
+}
+
+// contents says whether dir holds a file at any depth, stopping at the first
+// it finds, and whether it holds anything but folders, summaries included.
+func (c *Consumer) contents(ctx context.Context, dir string) (file, held bool, err error) {
+	entries, _, err := c.OV.List(ctx, dir)
+	if err != nil {
+		return false, false, err
+	}
+	var subs []string
+	for _, e := range entries {
+		if e.IsDir {
+			subs = append(subs, e.URI)
+			continue
+		}
+		held = true
+		if !isSummary(dir, e.URI) {
+			return true, true, nil
+		}
+	}
+	for _, sub := range subs {
+		f, a, err := c.contents(ctx, sub)
+		if err != nil || f {
+			return f, true, err
+		}
+		held = held || a
+	}
+	return false, held, nil
 }

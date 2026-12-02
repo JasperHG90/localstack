@@ -204,9 +204,15 @@ type ovRequest struct {
 // Add resource with `to: D/name` follows spike:ov-sync-consumer-catchup-loop/1,
 // /3 and /4: it replaces whatever D/name held with what OpenViking makes of
 // the file (see addedFiles), refuses a blank file with 400 and stores
-// nothing, and answers a NUL-heavy file with 500 after storing its files. A
-// recursive delete of a folder an add made leaves it listed for good with no
-// files, keeping an empty `tiles/` when it had one.
+// nothing, and answers a NUL-heavy file with 500 after storing its files.
+//
+// As OpenViking 0.5.6 does (spike:ov-sync-consumer-real-names/1), a write's
+// `uri` and an add's `to` are stored under StorageURI's name, which the reply
+// reports, and refused with 400 when OpenViking would refuse them. Only those
+// two rename: ls, stat and DELETE take the URI as sent, so a consumer that
+// asks for the raw name finds nothing. Every recursively deleted folder stays
+// listed for good with no files, keeping an empty `tiles/` when an add made
+// it with one.
 type fakeOV struct {
 	mu       sync.Mutex
 	files    map[string]string
@@ -246,6 +252,10 @@ type fakeOV struct {
 	// violations records each recursive delete of a folder that held more
 	// than its two summaries.
 	violations []string
+	// relocate stores a write or add whose stored name is a key here under
+	// the value instead, and reports that, as an OpenViking whose rule the
+	// consumer did not predict would.
+	relocate map[string]string
 
 	inFlight, maxInFlight int
 }
@@ -256,6 +266,7 @@ func newFakeOV(t *testing.T) (*fakeOV, *OpenViking) {
 		files: map[string]string{}, dirs: map[string]bool{}, mod: map[string]time.Time{},
 		temps: map[string][]byte{}, added: map[string]bool{},
 		failWrites: map[string]int{}, busyDeletes: map[string]bool{},
+		relocate: map[string]string{},
 	}
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
@@ -495,11 +506,30 @@ func (f *fakeOV) failure(target string) (status int, message string, fail bool) 
 	return status, message, true
 }
 
+// stored is where OpenViking puts a write to uri or an add to it.
+func (f *fakeOV) stored(uri string) (string, error) {
+	s, err := StorageURI(uri)
+	if err != nil {
+		return "", err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if r, ok := f.relocate[s]; ok {
+		return r, nil
+	}
+	return s, nil
+}
+
 func (f *fakeOV) write(w http.ResponseWriter, req ovRequest) {
 	uri, _ := req.Body["uri"].(string)
 	content, _ := req.Body["content"].(string)
 	if status, message, fail := f.failure(uri); fail {
 		ovReply(w, status, message)
+		return
+	}
+	uri, err := f.stored(uri)
+	if err != nil {
+		ovReply(w, http.StatusBadRequest, "INVALID_ARGUMENT: "+err.Error())
 		return
 	}
 	f.mu.Lock()
@@ -614,6 +644,11 @@ func (f *fakeOV) addResource(w http.ResponseWriter, req ovRequest) {
 		ovReply(w, status, message)
 		return
 	}
+	to, err := f.stored(to)
+	if err != nil {
+		ovReply(w, http.StatusBadRequest, "INVALID_ARGUMENT: "+err.Error())
+		return
+	}
 	if len(bytes.TrimSpace(data)) == 0 {
 		ovReply(w, http.StatusBadRequest, "INVALID_ARGUMENT: "+name+" is empty or contains only whitespace")
 		return
@@ -662,9 +697,6 @@ func (f *fakeOV) delete(w http.ResponseWriter, uri string, recursive bool) {
 	if f.keepFolders {
 		ovReply(w, http.StatusOK, map[string]any{"uri": uri})
 		return
-	}
-	if !f.added[uri] {
-		delete(f.dirs, uri)
 	}
 	for k := range f.files {
 		if strings.HasPrefix(k, uri+"/") {
@@ -914,4 +946,40 @@ func waitFor(t *testing.T, what string, timeout time.Duration, cond func() bool)
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
+}
+
+// prodMapping is the prefix map nomad_job.ov_sync_consumer deploys
+// (deployments/applications/services.tf).
+var prodMapping = Mapping{
+	"JasperHG90/localstack/":               resources + "/projects/localstack/",
+	"JasperHG90/loop-engineering-harness/": resources + "/projects/loop-engineering-harness/",
+	"JasperHG90/local/":                    resources + "/local/",
+}
+
+// readRealKeys reads the ov-sync bucket's key names, one per line, as the
+// delivery record held them on 2026-12-01.
+func readRealKeys(t *testing.T) []string {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/real_keys.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var keys []string
+	for _, line := range strings.Split(string(raw), "\n") {
+		if line != "" {
+			keys = append(keys, line)
+		}
+	}
+	return keys
+}
+
+// stored is where OpenViking stores a write or add to uri, by the port the
+// golden table checks.
+func stored(t *testing.T, uri string) string {
+	t.Helper()
+	s, err := StorageURI(uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
 }

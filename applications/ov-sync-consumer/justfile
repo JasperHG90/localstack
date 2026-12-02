@@ -74,3 +74,13 @@ test-one name:
         echo "!! {{ name }} did not run" >&2
         exit 1
     fi
+
+# Regenerate the golden table of OpenViking's storage name rule from the
+# function itself, run inside the OpenViking image. Needs docker.
+golden:
+    python3 -I internal/consumer/testdata/gen_sanitize_golden.py
+
+# Rewrite testdata/real_keys.txt from the real bucket key list at PATH, which
+# stays outside this public repository, with private words hidden.
+anonymize path:
+    python3 -I internal/consumer/testdata/anonymize_keys.py "{{ path }}"

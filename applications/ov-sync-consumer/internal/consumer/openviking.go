@@ -201,15 +201,24 @@ func (o *OpenViking) send(req *http.Request, timeout time.Duration) (int, []byte
 	return resp.StatusCode, raw, err
 }
 
-// Write creates or replaces one file, creating its missing parent folders.
-func (o *OpenViking) Write(ctx context.Context, uri, content string) error {
-	_, err := o.do(ctx, http.MethodPost, "/api/v1/content/write", nil, map[string]any{
+// Write creates or replaces one file, creating its missing parent folders,
+// and returns where OpenViking stored it, from the response's `result.uri`,
+// or "" when the response does not say.
+func (o *OpenViking) Write(ctx context.Context, uri, content string) (string, error) {
+	env, err := o.do(ctx, http.MethodPost, "/api/v1/content/write", nil, map[string]any{
 		"uri":     uri,
 		"content": content,
 		"wait":    true,
 		"timeout": 120,
 	})
-	return err
+	if err != nil {
+		return "", err
+	}
+	var res struct {
+		URI string `json:"uri"`
+	}
+	_ = json.Unmarshal(env.Result, &res)
+	return res.URI, nil
 }
 
 // Upload hands the size bytes of body to OpenViking as the file name and
@@ -218,35 +227,44 @@ func (o *OpenViking) Write(ctx context.Context, uri, content string) error {
 // folder held with what it makes of the file: the file itself, or converted
 // Markdown, previews and tiles (spike:ov-sync-consumer-catchup-loop/1, /4).
 // body streams straight into the request, which carries its exact length.
-func (o *OpenViking) Upload(ctx context.Context, folder, name string, body io.Reader, size int64) error {
+// It returns the folder OpenViking stored the file in, from the response's
+// `result.root_uri`, or "" when the response does not say.
+func (o *OpenViking) Upload(ctx context.Context, folder, name string, body io.Reader, size int64) (string, error) {
 	var frame bytes.Buffer
 	mw := multipart.NewWriter(&frame)
 	if _, err := mw.CreateFormFile("file", name); err != nil {
-		return err
+		return "", err
 	}
 	head := frame.Len()
 	if err := mw.Close(); err != nil {
-		return err
+		return "", err
 	}
 	form := io.MultiReader(bytes.NewReader(frame.Bytes()[:head]), io.LimitReader(body, size), bytes.NewReader(frame.Bytes()[head:]))
 	env, err := o.call(ctx, o.UploadTimeout, http.MethodPost, "/api/v1/resources/temp_upload", nil,
 		mw.FormDataContentType(), form, int64(frame.Len())+size)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var temp struct {
 		ID string `json:"temp_file_id"`
 	}
 	if err := json.Unmarshal(env.Result, &temp); err != nil || temp.ID == "" {
-		return fmt.Errorf("temp_upload: no temp_file_id in %s", env.Result)
+		return "", fmt.Errorf("temp_upload: no temp_file_id in %s", env.Result)
 	}
-	_, err = o.doTimeout(ctx, o.UploadTimeout, http.MethodPost, "/api/v1/resources", nil, map[string]any{
+	env, err = o.doTimeout(ctx, o.UploadTimeout, http.MethodPost, "/api/v1/resources", nil, map[string]any{
 		"temp_file_id": temp.ID,
 		"to":           folder,
 		"source_name":  name,
 		"wait":         true,
 	})
-	return err
+	if err != nil {
+		return "", err
+	}
+	var res struct {
+		RootURI string `json:"root_uri"`
+	}
+	_ = json.Unmarshal(env.Result, &res)
+	return res.RootURI, nil
 }
 
 // Delete removes uri. A uri that is already gone counts as removed.

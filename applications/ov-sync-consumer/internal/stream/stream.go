@@ -14,8 +14,13 @@ const (
 	EventsSubject = "ovsync.events"
 	DeadSubject   = "ovsync.dead"
 	// RecordBucket is the key-value bucket that holds, per bucket key, the
-	// version the consumer last handled and how that went.
-	RecordBucket = "OV_SYNC_DELIVERED"
+	// version the consumer last handled, how that went and where OpenViking
+	// holds it.
+	RecordBucket = "OV_SYNC_DELIVERED_V2"
+	// OldRecordBucket is the record before v0.2.1, which addressed renamed
+	// files by their raw names. The consumer only reads it, once, for
+	// consumer.CarryOver, and never creates it. It stays for a rollback.
+	OldRecordBucket = "OV_SYNC_DELIVERED"
 )
 
 // Config is the stream the consumer creates. The receiver never creates it,
