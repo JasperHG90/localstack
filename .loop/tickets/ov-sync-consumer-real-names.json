@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/ov-sync-consumer-real-names",
   "branch": "loop/ov-sync-consumer-real-names",
-  "stamps": [],
+  "stamps": [
+    "081310da2eae8f972547a42f13effcaa7375f95a80e0cbc61b553f7cc9750357"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "2d95d7b42e44c5737d08a95dca2ab2f2ad0994cf280d0be45cc8e8a238aed865",
@@ -208,5 +210,5 @@
     }
   ],
   "by": "process:loopctl/2.4.0",
-  "at": "2026-12-01T21:43:20+00:00"
+  "at": "2026-12-02T08:18:03+00:00"
 }
