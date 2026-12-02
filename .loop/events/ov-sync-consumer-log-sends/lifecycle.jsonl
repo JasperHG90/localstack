@@ -6,3 +6,4 @@
 {"at": "2026-12-02T13:23:20+00:00", "diff": {"added": [], "changed": {"r1": ["behavior", "fails_when"]}, "removed": []}, "grant": "g14", "hash": "f39ed116fc352c0c163ef83a048b6af5d372cc206dcc2f8856133dc5e45c18dd", "kind": "signoff", "reason": "r1 now counts lines per URI changed and requires no line for a delete that hit a 404, per plan review round 1", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
 {"at": "2026-12-02T13:24:13+00:00", "dispatched_at": "2026-12-02T13:23:14+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-02T13:24:00+00:00"}}
 {"at": "2026-12-02T13:24:15+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-12-02T13:24:20+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
