@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "live-names-from-tfvars",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -30,7 +30,7 @@
   "split": "j-20261202T103218+0000-fa47106c",
   "split_plan_hash": "24dc9eb361a9f1bf8bda23740f97d74d389fd7ec74f3a427d25ace5b01abf204",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "7febb10df3d86f0a893eebfbc0bfed1ec662e61a",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -152,8 +152,14 @@
       "to": "verifying",
       "at": "2026-12-02T10:54:04+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-02T11:01:41+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:58:45+00:00"
+  "at": "2026-12-02T11:01:41+00:00"
 }
