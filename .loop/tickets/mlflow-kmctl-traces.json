@@ -3,7 +3,7 @@
   "slug": "mlflow-kmctl-traces",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "e6b94b756f1097ad00be88cff85b93b03078060859864a952d33c33a6ace7e18",
-    "started_at": "2026-12-02T10:21:51+00:00",
+    "n": 2,
+    "binds": "305e31e892de4332bf549214820d81e28b03abbcea830daae4114ef1411cbd5a",
+    "started_at": "2026-12-02T10:25:16+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "e6b94b756f1097ad00be88cff85b93b03078060859864a952d33c33a6ace7e18",
+  "plan_hash": "305e31e892de4332bf549214820d81e28b03abbcea830daae4114ef1411cbd5a",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:25:13+00:00"
+  "at": "2026-12-02T10:25:16+00:00"
 }

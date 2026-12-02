@@ -85,7 +85,9 @@ Change:
   `any_ref` and `mlflow_user` fields and the kmctl caller, and its Bifrost
   steps move out to a how-to, leaving the facts); a how-to for tracing a
   GitHub workflow in MLflow; a how-to for calling Bifrost from a GitHub
-  workflow; `docs/how-to/send-traces-to-mlflow.md` links the CI how-to.
+  workflow (O3, which the operator asked for alongside: its own problem, it
+  ships with this ticket because both how-tos describe the same audit job);
+  `docs/how-to/send-traces-to-mlflow.md` links the CI how-to.
 
 It worked when an audit run on a pull request branch logs in to Vault, its
 `invoke_agent` trace shows under `kmctl-audit` in MLflow, and the same token
@@ -94,10 +96,12 @@ gets 403 on any other experiment.
 ## Problems
 
 - P1: kmctl's knowledge audit cannot send traces to MLflow without a hand-rotated, year-long access token, because it has no Vault login on non-main refs.
+- P2: How to call Bifrost from a GitHub workflow is written as steps inside `docs/reference/github-actions.md`, where a reader at work does not look for them and the how-to skeleton does not hold them.
 
 ## Goals
 
 - G1: The audit's traces reach one MLflow experiment with a credential minted per run, and that credential reaches nothing else.
+- G2: A repository owner finds how to call Bifrost and how to trace into MLflow from a workflow as two how-tos, side by side.
 
 ## Outcomes
 
@@ -106,7 +110,7 @@ gets 403 on any other experiment.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/infrastructure/variables.tf`, `deployments/infrastructure/machine_roles.tf`, `deployments/infrastructure/oidc.tf`, `cli/tests/test_lab_auth_action.py`
+- touches: `deployments/infrastructure/variables.tf`, `deployments/infrastructure/machine_roles.tf`, `deployments/infrastructure/oidc.tf`, `cli/tests/test_lab_auth_action.py`, `new:.okf/decisions/`
 - checked by: `cli/tests/test_lab_auth_action.py` on the rendered roles, policy and identity role; `terraform plan` lists only the new role, policy and identity role and the usual `null_resource.firewall` replacements; after apply `vault read auth/jwt-github/role/kmctl-knowledge-audit` shows `bound_claims_type` glob and no `ref`
 - seen by: calling code
 
@@ -115,8 +119,17 @@ gets 403 on any other experiment.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `.okf/components/mlflow.md`, `docs/reference/github-actions.md`, `docs/how-to/send-traces-to-mlflow.md`, `new:docs/how-to/trace-a-github-workflow-in-mlflow.md`, `new:docs/how-to/call-bifrost-from-a-github-workflow.md`
-- checked by: after apply and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; both how-tos pass `cli/tests/test_how_to_skeleton.py`
+- touches: `.okf/components/mlflow.md`, `docs/reference/github-actions.md`, `docs/how-to/send-traces-to-mlflow.md`, `new:docs/how-to/trace-a-github-workflow-in-mlflow.md`
+- checked by: after apply and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; the how-to passes `cli/tests/test_how_to_skeleton.py`; the live check also gets 403 with the token on the `bifrost` gateway endpoint
+- seen by: operator
+
+### O3: Calling Bifrost from a GitHub workflow is a how-to
+- kind: behaviour
+- goal: G2
+- fixes: P2
+- needs: none
+- touches: `docs/reference/github-actions.md`, `new:docs/how-to/call-bifrost-from-a-github-workflow.md`
+- checked by: the how-to passes `cli/tests/test_how_to_skeleton.py`; `docs/reference/github-actions.md` keeps the kmctl-ci key's facts and links the how-to, with no steps left in it
 - seen by: operator
 
 ## Could invalidate this plan
