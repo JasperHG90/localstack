@@ -133,14 +133,20 @@ variable "vault_openviking_workloads" {
 }
 
 variable "vault_ci_callers" {
-  description = "GitHub Actions workflows that may log in to Vault through the lab-auth action (.github/actions/lab-auth), keyed by Vault role name. Each entry mints one `jwt-github` role (machine_roles.tf) bound to all four values, so one repository, one branch, one GitHub Environment and one workflow file. `workflow` is the file name under .github/workflows. Every value is matched exactly: a role bound only on repository and ref would also accept a token from any other workflow on that branch, such as one that runs an agent on issue text. `ov_sync = true` lets the caller write the repository's own `<owner>/<repo>/` prefix of the ov-sync bucket through the openviking-sync action: it mints a Vault identity-token role `ci-<key>` (oidc.tf), a policy that reads only that role's token path (machine_roles.tf), and a SeaweedFS role and policy `ci-<key>` (local.seaweedfs_iam in services.tf)."
+  description = "GitHub Actions workflows that may log in to Vault through the lab-auth action (.github/actions/lab-auth), keyed by Vault role name. Each entry mints one `jwt-github` role (machine_roles.tf) bound to all four values, so one repository, one branch, one GitHub Environment and one workflow file, except an `any_ref` entry (below), which drops the branch. `workflow` is the file name under .github/workflows. Every value is matched exactly: a role bound only on repository and ref would also accept a token from any other workflow on that branch, such as one that runs an agent on issue text. `ov_sync = true` lets the caller write the repository's own `<owner>/<repo>/` prefix of the ov-sync bucket through the openviking-sync action: it mints a Vault identity-token role `ci-<key>` (oidc.tf), a policy that reads only that role's token path (machine_roles.tf), and a SeaweedFS role and policy `ci-<key>` (local.seaweedfs_iam in services.tf). `any_ref = true` replaces `ref`: the role matches by glob and accepts the workflow file on any ref, for a job that runs on pull requests. Give it only to a caller whose role grants something that is safe on an unmerged branch. `mlflow_user` lets the caller mint a one-hour MLflow identity token for that user: it mints an identity-token role `ci-mlflow-<key>` (oidc.tf) and a policy that reads only its path (machine_roles.tf)."
   type = map(object({
     repository  = string
-    ref         = string
+    ref         = optional(string)
+    any_ref     = optional(bool, false)
     environment = string
     workflow    = string
     ov_sync     = optional(bool, false)
+    mlflow_user = optional(string)
   }))
+  validation {
+    condition     = alltrue([for caller in var.vault_ci_callers : caller.any_ref == (caller.ref == null)])
+    error_message = "Each caller sets exactly one of `ref` and `any_ref = true`."
+  }
   default = {
     localstack-lab-auth-check = {
       repository  = "JasperHG90/localstack"
@@ -161,6 +167,15 @@ variable "vault_ci_callers" {
       environment = "lab"
       workflow    = "openviking-sync.yaml"
       ov_sync     = true
+    }
+    # Runs on pull requests, so it cannot bind one ref. Its role grants only
+    # a one-hour MLflow token for its own user (ADR 0040).
+    kmctl-knowledge-audit = {
+      repository  = "JasperHG90/kmctl"
+      any_ref     = true
+      environment = "lab"
+      workflow    = "knowledge-audit.yml"
+      mlflow_user = "kmctl-ci@mlflow.lab"
     }
   }
 }

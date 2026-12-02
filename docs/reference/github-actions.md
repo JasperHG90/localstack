@@ -84,19 +84,38 @@ One `vault_jwt_auth_backend_role` per entry in `var.vault_ci_callers`, in
 | --- | --- |
 | `bound_audiences` | `["vault.io"]` |
 | `bound_claims` (exact match) | `repository`, `ref`, `environment`, and `workflow_ref` = `<repository>/.github/workflows/<workflow>@<ref>` |
+| `bound_claims` (glob, `any_ref` callers) | `repository`, `environment`, and `workflow_ref` = `<repository>/.github/workflows/<workflow>@refs/*`; no `ref` |
 | `user_claim` | `repository` |
 | `token_ttl`, `token_max_ttl` | 300 and 600 seconds |
-| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true |
+| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true, plus `ci-mlflow-<key>` when `mlflow_user` is set |
 
 A `var.vault_ci_callers` entry has these fields:
 
 | Field | Example |
 | --- | --- |
 | `repository` | `JasperHG90/localstack` |
-| `ref` | `refs/heads/main` |
+| `ref` | `refs/heads/main`; leave it out when `any_ref` is true |
+| `any_ref` | optional, default `false`; `true` replaces `ref` and accepts the workflow file on any ref |
 | `environment` | `lab` |
 | `workflow` | `lab-auth-check.yaml`, a file name under `.github/workflows/` |
 | `ov_sync` | optional, default `false`; `true` lets the caller use openviking-sync |
+| `mlflow_user` | optional; `kmctl-ci@mlflow.lab` lets the caller read `identity/oidc/token/ci-mlflow-<key>`, a one-hour MLflow token for that user (key `identity-tokens`, audience `mlflow`, groups `developer`) |
+
+Each caller sets exactly one of `ref` and `any_ref`; Terraform refuses the
+variable otherwise.
+
+#### kmctl's knowledge audit
+
+`kmctl-knowledge-audit` is the one `any_ref` caller: `JasperHG90/kmctl`,
+Environment `lab`, `knowledge-audit.yml`, `mlflow_user`
+`kmctl-ci@mlflow.lab`. Its audit runs on pull request refs, `main` and
+branches, so it cannot bind one ref. The role reads only its MLflow token
+path. The job writes its traces to the `kmctl-audit` experiment, which its
+first run creates. Anyone who can push to kmctl can get that token, as
+[ADR 0040](../../.okf/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)
+records. kmctl's `previous` job refuses a pull request from a fork before the
+audit job runs. The steps are in
+[How to trace a GitHub workflow in MLflow](../how-to/trace-a-github-workflow-in-mlflow.md).
 
 ### What the runner reaches
 
@@ -114,29 +133,15 @@ needs no `var.vault_ci_callers` entry, so it is bound to no branch, and any
 same-repository branch whose job runs in the `lab` Environment joins. Its
 credential for the service it calls is a GitHub secret.
 
-kmctl's knowledge audit calls Bifrost this way, with the `kmctl-ci` virtual
-key (`bifrost_virtual_key.kmctl_ci` in `deployments/applications/services.tf`)
-in its `AUDIT_API_KEY` secret. That key allows only `deepseek-v4.1-flash`,
-`gemma4:31b` and `inkling-2-small` on Ollama. Bifrost names a model by
-provider, so the model carries the `ollama/` prefix. These are the only
-changes to kmctl's audit job; its other steps and the agent's other flags stay
-as they are:
-
-```yaml
-jobs:
-  audit:
-    environment: lab
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      # before "Run the agent"; no vault-role, so no Vault login
-      - uses: JasperHG90/localstack/.github/actions/lab-auth@<commit-sha>
-      # in "Run the agent", replace the model and endpoint:
-      #   --model ollama/deepseek-v4.1-flash
-      #   --base-url https://bifrost.lab.orangecluster.nl/v1
-      # and keep --api-key-env AUDIT_API_KEY, now holding the kmctl-ci key
-```
+kmctl's knowledge audit calls Bifrost with the `kmctl-ci` virtual key
+(`bifrost_virtual_key.kmctl_ci` in `deployments/applications/services.tf`),
+held in its `AUDIT_API_KEY` GitHub secret. That key allows only
+`deepseek-v4.1-flash`, `gemma4:31b` and `inkling-2-small` on Ollama, named
+with the `ollama/` prefix, at `https://bifrost.lab.orangecluster.nl/v1`.
+Since kmctl's audit logs in to Vault for MLflow, it is no longer a
+tailnet-only caller, but the key stays in the GitHub secret. The steps for any
+repository are in
+[How to call Bifrost from a GitHub workflow](../how-to/call-bifrost-from-a-github-workflow.md).
 
 ### lab-auth-check
 

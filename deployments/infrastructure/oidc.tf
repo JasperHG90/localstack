@@ -176,6 +176,25 @@ resource "vault_identity_oidc_role" "ci_ov_sync" {
   template = jsonencode({ ci_repository = each.value.repository })
 }
 
+### One role per `mlflow_user` entry in var.vault_ci_callers, for a workflow
+### that sends traces to MLflow. MLflow's `vault-workload` provider creates
+### the `email` user, non-admin, on its first request and pins it to the
+### calling entity, so another entity with the same claims is refused
+### (spike:mlflow-kmctl-traces/5). `developer` is there because MLflow lets
+### in only tokens in `developer` or `admin`; MLflow stores it as
+### `vault-workload:developer`, which shares nothing with browser users. The
+### ttl outlasts the job, since the exporter reads its header once.
+resource "vault_identity_oidc_role" "ci_mlflow" {
+  for_each = { for name, caller in var.vault_ci_callers : name => caller if caller.mlflow_user != null }
+
+  name      = "ci-mlflow-${each.key}"
+  key       = vault_identity_oidc_key.identity_tokens.name
+  client_id = local.mlflow_audience
+  ttl       = 3600
+
+  template = jsonencode({ email = each.value.mlflow_user, groups = ["developer"] })
+}
+
 ### The operator's own token for SeaweedFS, minted on a laptop by
 ### `localstack token s3 local-ov-sync` for an ovsq run. Only the operator
 ### entity may read it (vault_policy.local_ov_sync, identity.tf), and

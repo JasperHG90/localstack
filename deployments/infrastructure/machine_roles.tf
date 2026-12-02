@@ -466,9 +466,30 @@ resource "vault_policy" "ci_ov_sync" {
   EOT
 }
 
-### token_policies is Vault's default policy, plus the caller's ov-sync token
-### policy when it has one. A caller that needs another path gets its own
-### policy attached here by the ticket that needs it.
+### An `mlflow_user` caller may mint its own MLflow identity token
+### (vault_identity_oidc_role.ci_mlflow, oidc.tf) and nothing else, for the
+### same reason as above: the claims are literals, so this path is the gate.
+resource "vault_policy" "ci_mlflow" {
+  for_each = vault_identity_oidc_role.ci_mlflow
+
+  name = "ci-mlflow-${each.key}"
+
+  policy = <<-EOT
+    path "identity/oidc/token/${each.value.name}" {
+      capabilities = ["read"]
+    }
+  EOT
+}
+
+### token_policies is Vault's default policy, plus the caller's ov-sync and
+### MLflow token policies when it has them. A caller that needs another path
+### gets its own policy attached here by the ticket that needs it.
+###
+### An `any_ref` caller drops `ref` and matches by glob, so `@refs/*` pins
+### the workflow file on every ref while the other values still match whole
+### (spike:mlflow-kmctl-traces/3). It still cannot stop a branch that edits
+### the workflow file itself, so anyone who can push to that repository gets
+### what its policies grant (ADR 0040).
 resource "vault_jwt_auth_backend_role" "github_ci" {
   for_each = var.vault_ci_callers
 
@@ -477,8 +498,12 @@ resource "vault_jwt_auth_backend_role" "github_ci" {
   role_type = "jwt"
 
   bound_audiences   = ["vault.io"]
-  bound_claims_type = "string"
-  bound_claims = {
+  bound_claims_type = each.value.any_ref ? "glob" : "string"
+  bound_claims = each.value.any_ref ? {
+    repository   = each.value.repository
+    environment  = each.value.environment
+    workflow_ref = "${each.value.repository}/.github/workflows/${each.value.workflow}@refs/*"
+    } : {
     repository   = each.value.repository
     ref          = each.value.ref
     environment  = each.value.environment
@@ -487,7 +512,11 @@ resource "vault_jwt_auth_backend_role" "github_ci" {
 
   user_claim = "repository"
 
-  token_policies = concat(["default"], each.value.ov_sync ? [vault_policy.ci_ov_sync[each.key].name] : [])
-  token_ttl      = 300
-  token_max_ttl  = 600
+  token_policies = concat(
+    ["default"],
+    each.value.ov_sync ? [vault_policy.ci_ov_sync[each.key].name] : [],
+    each.value.mlflow_user != null ? [vault_policy.ci_mlflow[each.key].name] : [],
+  )
+  token_ttl     = 300
+  token_max_ttl = 600
 }
