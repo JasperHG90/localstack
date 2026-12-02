@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-kmctl-traces",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -59,7 +59,7 @@
   "split": "j-20261202T102503+0000-1878ee48",
   "split_plan_hash": "305e31e892de4332bf549214820d81e28b03abbcea830daae4114ef1411cbd5a",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "c9cd9cd6dca5d75b1b11282901b04c367bacfa57",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -207,8 +207,14 @@
       "to": "verifying",
       "at": "2026-12-02T10:54:14+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-02T10:58:13+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:57:28+00:00"
+  "at": "2026-12-02T10:58:13+00:00"
 }
