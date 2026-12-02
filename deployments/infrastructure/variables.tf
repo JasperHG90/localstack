@@ -179,3 +179,8 @@ variable "vault_ci_callers" {
     }
   }
 }
+
+variable "bifrost_unmonitored_keys" {
+  description = "Bifrost provider keys the key-health alert and panel skip, as a regex alternation without the ollama- prefix (for example \"a|b\"). Set in vars/prod.tfvars, which git ignores, so the key names stay out of the public repo."
+  type        = string
+}

@@ -47,7 +47,7 @@ because Bifrost authenticates its own callers.
 | embark's key, copied for Bifrost to use | `default/bifrost/embark`, same file |
 | Config store database | `bifrost` role and database in `deployments/applications/database.tf`, credential at `default/bifrost/db` |
 | Prometheus's copy of the admin login | `default/prometheus/bifrost-admin` in `deployments/infrastructure/secrets.tf` |
-| Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-work`, `gemini`, `typesafe`, `credentials` |
+| Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-xebia`, `gemini`, `typesafe`, `credentials` |
 | Firewall | `local.firewall_rules.bifrost` in `deployments/applications/services.tf`: port 8080 open to `192.168.0.0/16` |
 
 ## Auth: native admin login and enforced virtual keys
@@ -136,7 +136,7 @@ that their seeded Vault secrets remain. The config store is Postgres
 so virtual keys survive restarts. The logs store is SQLite on the container's
 anonymous volume and starts empty on each alloc.
 
-Ollama carries two weighted keys (personal and work). Gemini has one, and
+Ollama carries two weighted keys (personal and xebia). Gemini has one, and
 consumers address it by the `gemini/` model prefix. embark is a custom
 provider with `base_provider_type = "openai"`, pointed at
 `http://192.168.2.46:8000`, with only `embedding` and `rerank` allowed so other

@@ -702,11 +702,11 @@ resource "nomad_job" "grafana" {
       seaweedfs_dashboard         = file("${path.module}/services/grafana/seaweedfs.json")
       ingress_dashboard           = file("${path.module}/services/grafana/ingress.json")
       nats_dashboard              = file("${path.module}/services/grafana/nats.json")
-      bifrost_dashboard           = file("${path.module}/services/grafana/bifrost.json")
+      bifrost_dashboard           = replace(file("${path.module}/services/grafana/bifrost.json"), "__BIFROST_UNMONITORED_KEYS__", var.bifrost_unmonitored_keys)
       embark_dashboard            = file("${path.module}/services/grafana/embark.json")
       openviking_dashboard        = file("${path.module}/services/grafana/openviking.json")
       retrieval_quality_dashboard = file("${path.module}/services/grafana/retrieval-quality.json")
-      alert_rules                 = file("${path.module}/services/grafana/alert-rules.yaml")
+      alert_rules                 = replace(file("${path.module}/services/grafana/alert-rules.yaml"), "__BIFROST_UNMONITORED_KEYS__", var.bifrost_unmonitored_keys)
       ### OrangeClusterAlertBot's token, not Hermes's. The two bots are separate
       ### and so are their Vault paths. Hermes reads default/hermes/telegram.
       ### No Terraform resource writes either value, so swapping the alert bot
