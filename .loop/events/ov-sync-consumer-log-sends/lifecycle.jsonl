@@ -15,3 +15,4 @@
 {"at": "2026-12-02T13:45:14+00:00", "dispatched_at": "2026-12-02T13:38:25+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-02T13:45:00+00:00"}}
 {"at": "2026-12-02T13:49:11+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
 {"at": "2026-12-02T13:49:57+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "082b800bc829a0271afd1ca6fc30d32bac421d77"}
+{"at": "2026-12-02T13:52:13+00:00", "branch": "loop/ov-sync-consumer-log-sends", "kind": "land", "schema_version": "1.1", "sha": "f0ecfe0a8f4f9703f2546fc1ed2bc9c87b86fefa"}
