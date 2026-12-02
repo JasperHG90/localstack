@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-log-sends",
+  "plan_hash": "cb2ea54c296f0db384d390ce9a5b7a7c96d28a6a2e9060d559106cae67952070",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "a successful write, upload or delete in OpenViking logs nothing, so the consumer's log cannot show what it changed."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "each change the consumer makes in OpenViking leaves one INFO line naming the operation and the OpenViking URI."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each OpenViking write, upload and delete logs one INFO line",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/openviking.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        "applications/ov-sync-consumer/internal/consumer/fakes_test.go"
+      ],
+      "checked_by": "a test that drives a write, an upload and a delete and counts the INFO lines naming each",
+      "seen_by": "operator"
+    }
+  ]
+}
