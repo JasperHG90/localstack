@@ -1,0 +1,159 @@
+mlflow up after 6s
+
+== Terraform (non-admin terraform@mlflow.lab) sets up, before kmctl ever signs in (SEED=0)
+{"tf current user": [200, {"display_name": "terraform@mlflow.lab", "groups": [{"id": 1, "group_name": "vault-workload:developer"}], "id": 1, "is_admin": false, "is_service_account": false, "username": "terraform@mlflow.lab"}]}
+{"tf create kmctl-audit": [200, {"experiment_id": "1"}]}
+{"tf create again": [400, {"error_code": "RESOURCE_ALREADY_EXISTS", "message": "Experiment(name=kmctl-audit) already exists. Error: (sqlite3.IntegrityError) UNIQUE constraint failed: experiments.workspace, experiments.name\n[SQL: INSERT INTO experiments (name, workspace, artifact_location, lifecycle_stage, creation_time, last_update_time) VALUES (?, ?, ?, ?, ?, ?)]\n[parameters: ('kmctl-audit', 'default', '', 'active', 1796200210385, 1796200210385)]\n(Background on this error at: https://sqlalche.me/e/21/gkpj)", "sqlstate": "KAM00", "error_class": "RESOURCE_ALREADY_EXISTS"}]}
+{"tf get-by-name": 200}
+{"tf grant group EDIT": [404, {"detail": "Group experiment permission not found"}]}
+{"tf grant again": [404, {"detail": "Group experiment permission not found"}]}
+{"tf patch grant": [404, {"detail": "Group experiment permission not found"}]}
+{"tf read grant": [404, {"raw": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"}]}
+{"tf list group experiments": [500, {"detail": "Failed to retrieve group experiment permissions"}]}
+{"INFO tf grant user that does not exist yet": [404, {"detail": "Experiment permission not found"}]}
+== first CI run: kmctl-ci@mlflow.lab does not exist until this request
+Failed to export spans batch code: 403, reason: Forbidden
+{"agent": "ok"}
+Failed to export spans batch code: 403, reason: Forbidden
+{"own": ["FAILURE"]}
+Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}
+== another Vault entity mints the same role (same claims, different sub)
+Failed to export spans batch code: 403, reason: Forbidden
+{"intruder": ["FAILURE"]}
+== next run: fresh login, same entity
+Failed to export spans batch code: 403, reason: Forbidden
+{"next-run": ["FAILURE"]}
+== probes
+{"probes": {"current user": [200, {"display_name": "kmctl-ci@mlflow.lab", "groups": [{"id": 1, "group_name": "vault-workload:developer"}, {"id": 2, "group_name": "vault-workload:kmctl-ci"}], "id": 2, "is_admin": false, "is_service_account": false, "username": "kmctl-ci@mlflow.lab"}], "get kmctl-audit": 403, "get other experiment": 403, "grant itself on other": 403, "raise own grant to MANAGE": 403, "delete kmctl-audit": 403}}
+{"another vault-workload developer reads kmctl-audit": 403}
+{"INFO token with only kmctl-ci signs in": 401}
+{"groups of kmctl-ci@mlflow.lab": ["vault-workload:developer", "vault-workload:kmctl-ci"]}
+{"groups of terraform@mlflow.lab": ["vault-workload:developer"]}
+{"groups of dev@mlflow.lab": ["vault-workload:developer"]}
+{"traces in exp": [0, []]}
+{"traces in other": [0, []]}
+PASS GATE terraform@mlflow.lab is provisioned non-admin  [[200, {'display_name': 'terraform@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}], 'id': 1, 'is_admin': False, 'is_service_account': False, 'username': 'terraform@mlflow.lab'}]]
+PASS GATE Terraform creates kmctl-audit  [200]
+FAIL GATE Terraform grants vault-workload:kmctl-ci EDIT before any member exists  [404]
+FAIL GATE the grant reads back as EDIT  [[[404, {'raw': '<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n'}], [500, {'detail': 'Failed to retrieve group experiment permissions'}]]]
+PASS GATE kmctl's first run provisions kmctl-ci@mlflow.lab, non-admin  [[200, {'display_name': 'kmctl-ci@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}, {'id': 2, 'group_name': 'vault-workload:kmctl-ci'}], 'id': 2, 'is_admin': False, 'is_service_account': False, 'username': 'kmctl-ci@mlflow.lab'}]]
+PASS GATE kmctl-ci@mlflow.lab is in vault-workload:kmctl-ci  [{'kmctl-ci@mlflow.lab': ['vault-workload:developer', 'vault-workload:kmctl-ci'], 'terraform@mlflow.lab': ['vault-workload:developer'], 'dev@mlflow.lab': ['vault-workload:developer']}]
+FAIL GATE first-run export to kmctl-audit succeeds  [Failed to export spans batch code: 403, reason: Forbidden
+{"own": ["FAILURE"]}]
+FAIL GATE kmctl start_tracing run landed in kmctl-audit  [0]
+PASS GATE export to an experiment without a grant refused  [Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}]
+PASS GATE same claims from another Vault entity refused (subject pinned)  [Failed to export spans batch code: 403, reason: Forbidden
+{"intruder": ["FAILURE"]}]
+FAIL GATE next run (new login, same entity) succeeds  [Failed to export spans batch code: 403, reason: Forbidden
+{"next-run": ["FAILURE"]}]
+PASS GATE CI token cannot read other, grant itself, raise its grant or delete kmctl-audit  [{'current user': [200, {'display_name': 'kmctl-ci@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}, {'id': 2, 'group_name': 'vault-workload:kmctl-ci'}], 'id': 2, 'is_admin': False, 'is_service_account': False, 'username': 'kmctl-ci@mlflow.lab'}], 'get kmctl-audit': 403, 'get other experiment': 403, 'grant itself on other': 403, 'raise own grant to MANAGE': 403, 'delete kmctl-audit': 403}]
+PASS GATE another vault-workload developer cannot read kmctl-audit  [403]
+INFO create again: [400, 'RESOURCE_ALREADY_EXISTS']  get-by-name: 200  grant again: 404  patch: 404
+INFO seed: None None None
+INFO token with only kmctl-ci (no developer) signs in: 401
+RESULT: 5 failed: ['Terraform grants vault-workload:kmctl-ci EDIT before any member exists', 'the grant reads back as EDIT', 'first-run export to kmctl-audit succeeds', 'kmctl start_tracing run landed in kmctl-audit', 'next run (new login, same entity) succeeds']
+== server log
+2026-12-02 08:29:57,723 INFO uvicorn: Included MLflow OTel router (/v1/traces)
+2026/12/02 08:30:00 INFO:     Included MLflow OTel router (/v1/traces)
+2026/12/02 08:30:10 INFO:     Provisioned bearer user terraform@mlflow.lab (admin=False, groups=1) on first authentication
+2026/12/02 08:30:10 ERROR:    Error creating group experiment permission: Group with name=vault-workload:kmctl-ci not found
+2026/12/02 08:30:10 INFO:     127.0.0.1:47390 - "POST /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 404 Not Found
+2026/12/02 08:30:10 ERROR:    Error creating group experiment permission: Group with name=vault-workload:kmctl-ci not found
+2026/12/02 08:30:10 INFO:     127.0.0.1:47396 - "POST /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 404 Not Found
+2026/12/02 08:30:10 ERROR:    Error updating group experiment permission: Group with name=vault-workload:kmctl-ci not found
+2026/12/02 08:30:10 INFO:     127.0.0.1:47408 - "PATCH /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 404 Not Found
+2026/12/02 08:30:10 INFO:     127.0.0.1:47410 - "GET /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 404 Not Found
+2026/12/02 08:30:10 ERROR:    Error retrieving group experiment permissions: Group with name=vault-workload:kmctl-ci not found
+2026/12/02 08:30:10 INFO:     127.0.0.1:47414 - "GET /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments HTTP/1.1" 500 Internal Server Error
+2026/12/02 08:30:11 INFO:     Provisioned bearer user kmctl-ci@mlflow.lab (admin=False, groups=2) on first authentication
+2026/12/02 08:30:11 INFO:     172.18.0.4:45504 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:12 INFO:     172.18.0.4:45516 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:13 INFO:     172.18.0.4:45520 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:13 INFO:     172.18.0.4:45534 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:14 INFO:     172.18.0.4:45546 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:14 INFO:     127.0.0.1:47458 - "POST /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/2 HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:14 INFO:     127.0.0.1:47462 - "PATCH /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:14 INFO:     Provisioned bearer user dev@mlflow.lab (admin=False, groups=1) on first authentication
+2026/12/02 08:30:14 INFO:     Bearer user grouponly@mlflow.lab is in no authorized group; not provisioning (parity with interactive login)
+2026/12/02 08:30:14 INFO:     Authentication denied for grouponly@mlflow.lab on /api/2.0/mlflow/users/current (unknown_user)
+{"timestamp": "2026-12-02T08:30:14.942420+00:00", "event": "auth.denied_unknown_user", "actor": "grouponly@mlflow.lab", "resource_type": "user", "resource_id": "grouponly@mlflow.lab", "detail": {}, "status": "denied"}
+== SEED=1
+mlflow up after 6s
+
+== Terraform (non-admin terraform@mlflow.lab) sets up, before kmctl ever signs in (SEED=1)
+{"tf current user": [200, {"display_name": "terraform@mlflow.lab", "groups": [{"id": 1, "group_name": "vault-workload:developer"}], "id": 1, "is_admin": false, "is_service_account": false, "username": "terraform@mlflow.lab"}]}
+{"seed sign-in": [200, {"display_name": "kmctl-ci-seed@mlflow.lab", "groups": [{"id": 1, "group_name": "vault-workload:developer"}, {"id": 2, "group_name": "vault-workload:kmctl-ci"}], "id": 2, "is_admin": false, "is_service_account": false, "username": "kmctl-ci-seed@mlflow.lab"}]}
+{"tf create kmctl-audit": [200, {"experiment_id": "1"}]}
+{"tf create again": [400, {"error_code": "RESOURCE_ALREADY_EXISTS", "message": "Experiment(name=kmctl-audit) already exists. Error: (sqlite3.IntegrityError) UNIQUE constraint failed: experiments.workspace, experiments.name\n[SQL: INSERT INTO experiments (name, workspace, artifact_location, lifecycle_stage, creation_time, last_update_time) VALUES (?, ?, ?, ?, ?, ?)]\n[parameters: ('kmctl-audit', 'default', '', 'active', 1796200238428, 1796200238428)]\n(Background on this error at: https://sqlalche.me/e/21/gkpj)", "sqlstate": "KAM00", "error_class": "RESOURCE_ALREADY_EXISTS"}]}
+{"tf get-by-name": 200}
+{"tf grant group EDIT": [201, {"status": "success", "message": "Experiment permission created for group vault-workload:kmctl-ci on experiment 1"}]}
+{"tf grant again": [409, {"detail": "Group experiment permission already exists"}]}
+{"tf patch grant": [200, {"status": "success", "message": "Experiment permission updated for group vault-workload:kmctl-ci on experiment 1"}]}
+{"tf read grant": [404, {"raw": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"}]}
+{"tf list group experiments": [200, [{"id": "1", "name": "kmctl-audit", "permission": "EDIT", "kind": "group"}]]}
+{"INFO tf grant user that does not exist yet": [404, {"detail": "Experiment permission not found"}]}
+{"seed probes": {"seed get kmctl-audit": 200, "seed get other": 403, "seed grant group on other": 403}}
+== first CI run: kmctl-ci@mlflow.lab does not exist until this request
+{"agent": "ok"}
+{"own": ["SUCCESS"]}
+Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}
+== another Vault entity mints the same role (same claims, different sub)
+{"intruder": ["SUCCESS"]}
+== next run: fresh login, same entity
+{"next-run": ["SUCCESS"]}
+== probes
+{"probes": {"current user": [200, {"display_name": "kmctl-ci@mlflow.lab", "groups": [{"id": 1, "group_name": "vault-workload:developer"}, {"id": 2, "group_name": "vault-workload:kmctl-ci"}], "id": 3, "is_admin": false, "is_service_account": false, "username": "kmctl-ci@mlflow.lab"}], "get kmctl-audit": 200, "get other experiment": 403, "grant itself on other": 403, "raise own grant to MANAGE": 403, "delete kmctl-audit": 403}}
+{"another vault-workload developer reads kmctl-audit": 403}
+{"INFO token with only kmctl-ci signs in": 401}
+{"groups of kmctl-ci@mlflow.lab": ["vault-workload:developer", "vault-workload:kmctl-ci"]}
+{"groups of terraform@mlflow.lab": ["vault-workload:developer"]}
+{"groups of dev@mlflow.lab": ["vault-workload:developer"]}
+{"traces in exp": [4, ["invoke_agent kmctl-spike", "probe-intruder", "probe-next-run", "probe-own"]]}
+{"traces in other": [0, []]}
+PASS GATE terraform@mlflow.lab is provisioned non-admin  [[200, {'display_name': 'terraform@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}], 'id': 1, 'is_admin': False, 'is_service_account': False, 'username': 'terraform@mlflow.lab'}]]
+PASS GATE Terraform creates kmctl-audit  [200]
+PASS GATE Terraform grants vault-workload:kmctl-ci EDIT before any member exists  [201]
+PASS GATE the grant reads back as EDIT  [[[404, {'raw': '<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n'}], [200, [{'id': '1', 'name': 'kmctl-audit', 'permission': 'EDIT', 'kind': 'group'}]]]]
+PASS GATE kmctl's first run provisions kmctl-ci@mlflow.lab, non-admin  [[200, {'display_name': 'kmctl-ci@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}, {'id': 2, 'group_name': 'vault-workload:kmctl-ci'}], 'id': 3, 'is_admin': False, 'is_service_account': False, 'username': 'kmctl-ci@mlflow.lab'}]]
+PASS GATE kmctl-ci@mlflow.lab is in vault-workload:kmctl-ci  [{'kmctl-ci@mlflow.lab': ['vault-workload:developer', 'vault-workload:kmctl-ci'], 'terraform@mlflow.lab': ['vault-workload:developer'], 'dev@mlflow.lab': ['vault-workload:developer']}]
+PASS GATE first-run export to kmctl-audit succeeds  [{"own": ["SUCCESS"]}]
+PASS GATE kmctl start_tracing run landed in kmctl-audit  [4]
+PASS GATE export to an experiment without a grant refused  [Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}]
+FAIL GATE same claims from another Vault entity refused (subject pinned)  [{"intruder": ["SUCCESS"]}]
+PASS GATE next run (new login, same entity) succeeds  [{"next-run": ["SUCCESS"]}]
+PASS GATE CI token cannot read other, grant itself, raise its grant or delete kmctl-audit  [{'current user': [200, {'display_name': 'kmctl-ci@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}, {'id': 2, 'group_name': 'vault-workload:kmctl-ci'}], 'id': 3, 'is_admin': False, 'is_service_account': False, 'username': 'kmctl-ci@mlflow.lab'}], 'get kmctl-audit': 200, 'get other experiment': 403, 'grant itself on other': 403, 'raise own grant to MANAGE': 403, 'delete kmctl-audit': 403}]
+PASS GATE another vault-workload developer cannot read kmctl-audit  [403]
+INFO create again: [400, 'RESOURCE_ALREADY_EXISTS']  get-by-name: 200  grant again: 409  patch: 200
+INFO seed: [200, {'display_name': 'kmctl-ci-seed@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}, {'id': 2, 'group_name': 'vault-workload:kmctl-ci'}], 'id': 2, 'is_admin': False, 'is_service_account': False, 'username': 'kmctl-ci-seed@mlflow.lab'}] 200 {'seed get kmctl-audit': 200, 'seed get other': 403, 'seed grant group on other': 403}
+INFO token with only kmctl-ci (no developer) signs in: 401
+RESULT: 1 failed: ['same claims from another Vault entity refused (subject pinned)']
+== server log
+2026/12/02 08:30:27 INFO:     Included MLflow OTel router (/v1/traces)
+2026/12/02 08:30:38 INFO:     Provisioned bearer user terraform@mlflow.lab (admin=False, groups=1) on first authentication
+2026/12/02 08:30:38 WARNING:  Bearer provisioning of kmctl-ci-seed@mlflow.lab could not bind its identity: MlflowException
+2026/12/02 08:30:38 INFO:     Provisioned bearer user kmctl-ci-seed@mlflow.lab (admin=False, groups=2) on first authentication
+{"timestamp": "2026-12-02T08:30:38.444902+00:00", "event": "permission.create", "actor": "terraform@mlflow.lab", "resource_type": "group_experiment_permission", "resource_id": "1", "detail": {"group_name": "vault-workload:kmctl-ci", "permission": "EDIT"}, "status": "success"}
+2026/12/02 08:30:38 INFO:     127.0.0.1:43802 - "POST /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 201 Created
+2026/12/02 08:30:38 ERROR:    Error creating group experiment permission: Group permission already exists (1, vault-workload:kmctl-ci)
+2026/12/02 08:30:38 INFO:     127.0.0.1:43808 - "POST /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 409 Conflict
+{"timestamp": "2026-12-02T08:30:38.458057+00:00", "event": "permission.update", "actor": "terraform@mlflow.lab", "resource_type": "group_experiment_permission", "resource_id": "1", "detail": {"group_name": "vault-workload:kmctl-ci", "permission": "EDIT"}, "status": "success"}
+2026/12/02 08:30:38 INFO:     127.0.0.1:43820 - "PATCH /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 200 OK
+2026/12/02 08:30:38 INFO:     127.0.0.1:43822 - "GET /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 404 Not Found
+2026/12/02 08:30:38 INFO:     127.0.0.1:43828 - "GET /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments HTTP/1.1" 200 OK
+2026/12/02 08:30:38 INFO:     127.0.0.1:43886 - "POST /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/2 HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:39 INFO:     Provisioned bearer user kmctl-ci@mlflow.lab (admin=False, groups=2) on first authentication
+2026/12/02 08:30:46 INFO:     172.18.0.4:55556 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/02 08:30:47 INFO:     172.18.0.4:47040 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/02 08:30:48 INFO:     172.18.0.4:47054 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:49 INFO:     172.18.0.4:47070 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/02 08:30:50 INFO:     172.18.0.4:47076 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/02 08:30:50 INFO:     127.0.0.1:35834 - "POST /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/2 HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:50 INFO:     127.0.0.1:35836 - "PATCH /api/2.0/mlflow/permissions/groups/vault-workload:kmctl-ci/experiments/1 HTTP/1.1" 403 Forbidden
+2026/12/02 08:30:50 INFO:     Provisioned bearer user dev@mlflow.lab (admin=False, groups=1) on first authentication
+2026/12/02 08:30:50 INFO:     Bearer user grouponly@mlflow.lab is in no authorized group; not provisioning (parity with interactive login)
+2026/12/02 08:30:50 INFO:     Authentication denied for grouponly@mlflow.lab on /api/2.0/mlflow/users/current (unknown_user)
+{"timestamp": "2026-12-02T08:30:50.683783+00:00", "event": "auth.denied_unknown_user", "actor": "grouponly@mlflow.lab", "resource_type": "user", "resource_id": "grouponly@mlflow.lab", "detail": {}, "status": "denied"}
