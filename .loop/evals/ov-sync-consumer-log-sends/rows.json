@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "a write, an upload and a delete driven through the consumer each leave exactly one INFO log line that names the operation and the OpenViking URI",
+      "fails_when": "any of the three changes logs no INFO line, logs more than one, or the line does not name the URI it changed",
+      "command": "just go_test 'TestOpenVikingChangesLogged'"
+    },
+    {
+      "id": "r2",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    }
+  ]
+}
