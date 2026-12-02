@@ -20,10 +20,78 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus-5-5",
+    "hash": "cfe380a46b5009d892724807f51d08059a6bae9def603453c0e63c37c4eb2fe1",
+    "at": "2026-12-02T10:27:10+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "A caller with any_ref = true gets a jwt-github role that matches by glob, binds repository, environment and workflow_ref <repo>/.github/workflows/<file>@refs/*, and binds no ref; every other caller keeps the string role with all four claims.",
+      "fails_when": "an any_ref role is not glob, binds ref, or misses repository, environment or the @refs/* workflow_ref; or a caller without any_ref is glob or drops a claim",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q -k caller_roles_bind_all_four_claims",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "A caller with mlflow_user gets a Vault policy whose only path is read on identity/oidc/token/ci-mlflow-<key>, attached to its role; a caller without mlflow_user gets no such policy.",
+      "fails_when": "the policy has another path or capability, is missing from the mlflow_user caller's token_policies, or is attached to a caller without mlflow_user",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q -k mlflow_policy",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Each mlflow_user caller gets the identity-token role ci-mlflow-<key> on the identity-tokens key, with client_id the mlflow audience, ttl 3600, and literal claims {email: <mlflow_user>, groups: [developer]}.",
+      "fails_when": "the role's key, client_id, ttl or template differs, or a claim in the template comes from the caller's entity instead of a literal",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q -k ci_mlflow_identity_role",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "The default caller list holds kmctl-knowledge-audit: repository JasperHG90/kmctl, environment lab, workflow knowledge-audit.yml, any_ref true, mlflow_user kmctl-ci@mlflow.lab, and no other caller sets any_ref.",
+      "fails_when": "the caller is missing or any of those fields differs, or another default caller sets any_ref",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q -k default_callers",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The new how-tos for tracing a GitHub workflow in MLflow and for calling Bifrost from a GitHub workflow follow the how-to skeleton.",
+      "fails_when": "either page is missing or the skeleton test fails on it",
+      "command": "uv run --directory cli pytest tests/test_how_to_skeleton.py -q && test -f docs/how-to/trace-a-github-workflow-in-mlflow.md && test -f docs/how-to/call-bifrost-from-a-github-workflow.md",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "docs/reference/github-actions.md describes the any_ref and mlflow_user fields and the kmctl caller as a Vault caller, keeps the kmctl-ci Bifrost key's facts, and links both how-tos instead of holding workflow steps.",
+      "fails_when": "the reference still has the kmctl YAML steps, still calls kmctl a tailnet-only caller, or misses either field or either link",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "The MLflow-in-CI how-to's workflow step mints the token within the Vault token's five-minute life, masks it, finds kmctl-audit by name or creates it, writes OTEL_EXPORTER_OTLP_HEADERS with a %20-encoded Bearer and the experiment id, and the agent step unsets VAULT_TOKEN.",
+      "fails_when": "the step leaves the token unmasked, hard-codes an experiment id, writes a raw-space header without saying it is decoded, or leaves VAULT_TOKEN in the agent's environment",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "A decision record explains the any-ref Vault role for kmctl, partly reversing ADR 0035, with the alternatives rejected (an MLflow access token, an admin-made service account) and the residual that anyone who can push to kmctl gets a one-hour token for its own experiment; the knowledge bundle checks clean.",
+      "fails_when": "no new record under .okf/decisions/ names ADR 0035 and the residual, or kmctl check fails",
+      "command": "grep -l '0035' .okf/decisions/*.md | xargs grep -l 'kmctl-ci' | grep -v 0035 && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "After apply and the kmctl workflow change, an audit run on a pull request branch logs in to Vault, its trace shows under kmctl-audit in MLflow, and the same token gets 403 on another experiment and on the bifrost gateway endpoint.",
+      "fails_when": "the run fails to log in, no trace lands in kmctl-audit, or either probe is not refused",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +137,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:26:21+00:00"
+  "at": "2026-12-02T10:27:10+00:00"
 }
