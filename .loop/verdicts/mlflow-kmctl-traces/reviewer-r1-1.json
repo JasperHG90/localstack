@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "ADR 0040 is written as status stable with no verified entry. The okf-bundle rule says an agent writes a decision as a draft and only a person accepts it (kmctl accept), and grant g14 does not cover accepting decisions.",
+      "anchor": ".okf/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md:9",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Three texts overstate or contradict the grant. ADR 0040 Consequences says the kmctl-ci token reaches only the kmctl-audit experiment, and the MLflow how-to step 3 says the run's user can write to nothing else in MLflow. But the token can create and then write any new experiment (plan R1, spike 2). Also the vault_ci_callers description still opens by saying every entry is bound to all four values and matched exactly, which is false for an any_ref caller.",
+      "anchor": "docs/how-to/trace-a-github-workflow-in-mlflow.md:113",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": ".okf/summary.md has edits this ticket does not need, and they lose meaning. \"an applied-looking rule is not proof\" became \"a rule is not proof\", \"A copy and re-index\" dropped the copy that ADR 0022 records, and the MinIO date and lab/jasper detail are gone. The file is still 529 words by wc, so the cuts do not bring it under the limit either.",
+      "anchor": ".okf/summary.md:58",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "Step 5 of the MLflow how-to runs gh workflow run on the example workflow, which works only if that workflow has a workflow_dispatch trigger. Neither the prerequisites nor the step says so.",
+      "anchor": "docs/how-to/trace-a-github-workflow-in-mlflow.md:141",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "4b35bbae29be7f810b1a95650ea9d3e1cc104f7d9568d85e2817f92cb90303c1",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:50:44+00:00",
+  "checklist": null
+}
