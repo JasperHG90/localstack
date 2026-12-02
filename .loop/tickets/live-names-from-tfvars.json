@@ -3,7 +3,7 @@
   "slug": "live-names-from-tfvars",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -54,8 +54,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "051c17353e56501dcac5483bb3c69fe1c7c80502d34c73685f0b808b3e63fa64",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "24dc9eb361a9f1bf8bda23740f97d74d389fd7ec74f3a427d25ace5b01abf204",
+    "started_at": "2026-12-02T10:32:20+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "24dc9eb361a9f1bf8bda23740f97d74d389fd7ec74f3a427d25ace5b01abf204",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -70,5 +89,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:32:18+00:00"
+  "at": "2026-12-02T10:32:20+00:00"
 }
