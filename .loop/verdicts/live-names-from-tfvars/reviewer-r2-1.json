@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "two .okf pages named the scrubbed Vault path for the hand-seeded provider secret",
+      "anchor": ".okf/components/bifrost.md:50",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "102f1f25fbb331bddcbdb45919992ce48e5280dff21e6b3c8ebf2672ff9dce39",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:58:30+00:00",
+  "checklist": {}
+}
