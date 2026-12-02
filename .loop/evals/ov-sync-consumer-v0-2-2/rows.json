@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "both Terraform roots name ov-sync-consumer image v0.2.2 and no file under deployments/ names v0.2.1",
+      "fails_when": "v0.2.2 appears other than twice under deployments/, or v0.2.1 appears at all",
+      "command": "test \"$(grep -rc 'ov-sync-consumer:v0.2.2' deployments/ --include=*.tf | awk -F: '{s+=$2} END {print s}')\" = 2 && ! grep -rq 'ov-sync-consumer:v0.2.1' deployments/"
+    },
+    {
+      "id": "r2",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r3",
+      "behavior": "a terraform plan of each root changes only the job that carries the image: nomad_job.ov_sync_consumer in applications, nomad_job.seaweedfs in infrastructure, besides the firewall rules that replace on every run",
+      "fails_when": "either plan lists another resource to add, change or destroy",
+      "judgment": true
+    }
+  ]
+}

@@ -20,10 +20,36 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "cdfea1deff8b0ea6313778eabc5c47e5d3e5fafe12af9a05507b0d9e9cc8e5e6",
+    "at": "2026-12-02T15:18:44+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "both Terraform roots name ov-sync-consumer image v0.2.2 and no file under deployments/ names v0.2.1",
+      "fails_when": "v0.2.2 appears other than twice under deployments/, or v0.2.1 appears at all",
+      "command": "test \"$(grep -rc 'ov-sync-consumer:v0.2.2' deployments/ --include=*.tf | awk -F: '{s+=$2} END {print s}')\" = 2 && ! grep -rq 'ov-sync-consumer:v0.2.1' deployments/",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "a terraform plan of each root changes only the job that carries the image: nomad_job.ov_sync_consumer in applications, nomad_job.seaweedfs in infrastructure, besides the firewall rules that replace on every run",
+      "fails_when": "either plan lists another resource to add, change or destroy",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -44,5 +70,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T15:18:38+00:00"
+  "at": "2026-12-02T15:18:44+00:00"
 }
