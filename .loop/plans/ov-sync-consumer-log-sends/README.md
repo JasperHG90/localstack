@@ -24,12 +24,17 @@ Every change the ov-sync consumer makes in OpenViking writes one INFO log
 line: a file written, a file uploaded, a path deleted. On 2026-12-02 the
 first pass after v0.2.1 sent about 1,900 OpenViking calls' worth of files
 while the consumer logged only five lines, because a successful send or
-delete logs nothing. The three client methods every change goes through,
-`Write`, `Upload` and `Delete` in
-`applications/ov-sync-consumer/internal/consumer/openviking.go`, log on
-success, so the log counts the changes OpenViking receives. It worked when
-a test that drives a write, an upload and a delete through the consumer
-finds one INFO line for each in the log.
+delete logs nothing. The consumer gets three small methods that wrap the
+client's `Write`, `Upload` and `Delete` and log through the consumer's own
+`Log`, and every call site in
+`applications/ov-sync-consumer/internal/consumer/consumer.go` and
+`applications/ov-sync-consumer/internal/consumer/catchup.go` goes through
+them, so the client in
+`applications/ov-sync-consumer/internal/consumer/openviking.go` and
+`applications/ov-sync-consumer/main.go` need no logger. `Delete` also
+reports whether the path existed, so a delete that changed nothing (a 404)
+logs no line. It worked when a test that drives a write, an upload and a
+delete through the consumer finds one INFO line for each URI changed.
 
 ## Problems
 
@@ -46,8 +51,8 @@ finds one INFO line for each in the log.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/ov-sync-consumer/internal/consumer/openviking.go`, `applications/ov-sync-consumer/internal/consumer/consumer.go`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`, `applications/ov-sync-consumer/internal/consumer/fakes_test.go`
-- checked by: a test that drives a write, an upload and a delete and counts the INFO lines naming each
+- touches: `applications/ov-sync-consumer/internal/consumer/openviking.go`, `applications/ov-sync-consumer/internal/consumer/consumer.go`, `applications/ov-sync-consumer/internal/consumer/catchup.go`, `applications/ov-sync-consumer/internal/consumer/consumer_test.go`, `applications/ov-sync-consumer/internal/consumer/fakes_test.go`
+- checked by: a test that drives a write, an upload and a delete and counts one INFO line per URI changed, and none for a delete of a path that was not there
 - seen by: operator
 
 ## Could invalidate this plan
