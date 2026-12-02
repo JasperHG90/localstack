@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-v0-2-2",
+  "plan_hash": "5bd7fe4c6642a23195fd9fe199ae2c81f6a528b1216dd4329d20c310aea3eaa5",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "both roots still run image v0.2.1, which logs no OpenViking changes."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "both roots name image v0.2.2 and change nothing else."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Both roots name image v0.2.2",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/infrastructure/services.tf"
+      ],
+      "checked_by": "a grep that finds v0.2.2 twice and v0.2.1 nowhere under deployments/, and a terraform plan of each root",
+      "seen_by": "operator"
+    }
+  ]
+}
