@@ -4,3 +4,4 @@
 {"at": "2026-12-02T10:36:05+00:00", "dispatched_at": "2026-12-02T10:32:20+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-02T10:35:36+00:00"}}
 {"at": "2026-12-02T10:36:07+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2026-12-02T10:36:10+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-02T10:37:50+00:00", "diff": {"added": [], "changed": {"r2": ["behavior", "fails_when"]}, "removed": []}, "grant": "g14", "hash": "086dc02f27c399883901b013782f31008264ad0c7b51996ad3701746c5f08abc", "kind": "signoff", "reason": "operator keeps the provider key name public; only the client key names move to tfvars", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}

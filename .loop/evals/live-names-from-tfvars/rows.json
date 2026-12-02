@@ -9,8 +9,8 @@
     },
     {
       "id": "r2",
-      "behavior": "no tracked file names the live provider key suffix or the two excluded key names; the Grafana files hold the placeholder and the Bifrost config builds the key, env var and Vault path from the variable",
-      "fails_when": "a tracked file outside .loop/ holds a scrubbed name, the placeholder is missing, or bifrost.hcl or services.tf hard-code the key name",
+      "behavior": "the Bifrost config and services.tf match their pre-scrub text exactly (the operator keeps the provider key's name public); no tracked file names the two client keys the Grafana rule skips, the Grafana files hold the placeholder, and the rendered files match their pre-scrub text",
+      "fails_when": "bifrost.hcl or the applications services.tf differs from its pre-scrub text, a tracked file outside .loop/ names a client key, or a rendered Grafana file differs from its pre-scrub text",
       "judgment": true
     },
     {

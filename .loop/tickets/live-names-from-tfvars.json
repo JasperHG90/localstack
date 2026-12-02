@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "63891ecbe868bc74133358e27bc6956ec024c70cb686e5360b9f16ccdf647b68",
-    "at": "2026-12-02T10:32:07+00:00"
+    "hash": "086dc02f27c399883901b013782f31008264ad0c7b51996ad3701746c5f08abc",
+    "at": "2026-12-02T10:37:50+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -37,8 +37,8 @@
     },
     {
       "id": "r2",
-      "behavior": "no tracked file names the live provider key suffix or the two excluded key names; the Grafana files hold the placeholder and the Bifrost config builds the key, env var and Vault path from the variable",
-      "fails_when": "a tracked file outside .loop/ holds a scrubbed name, the placeholder is missing, or bifrost.hcl or services.tf hard-code the key name",
+      "behavior": "the Bifrost config and services.tf match their pre-scrub text exactly (the operator keeps the provider key's name public); no tracked file names the two client keys the Grafana rule skips, the Grafana files hold the placeholder, and the rendered files match their pre-scrub text",
+      "fails_when": "bifrost.hcl or the applications services.tf differs from its pre-scrub text, a tracked file outside .loop/ names a client key, or a rendered Grafana file differs from its pre-scrub text",
       "command": null,
       "judgment": true
     },
@@ -50,7 +50,23 @@
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "operator keeps the provider key name public; only the client key names move to tfvars",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r2": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-02T10:37:50+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -101,5 +117,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:36:10+00:00"
+  "at": "2026-12-02T10:37:50+00:00"
 }
