@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-kmctl-traces",
-  "plan_hash": "a3633cb1508dbfea98d7ec795bb576aa0dbad4560cc38bbf3e8c361eae3f0d04",
+  "plan_hash": "e6b94b756f1097ad00be88cff85b93b03078060859864a952d33c33a6ace7e18",
   "problems": [
     {
       "id": "P1",
@@ -51,9 +51,11 @@
       "touches": [
         ".okf/components/mlflow.md",
         "docs/reference/github-actions.md",
-        "new:docs/how-to/trace-a-github-workflow-in-mlflow.md"
+        "docs/how-to/send-traces-to-mlflow.md",
+        "new:docs/how-to/trace-a-github-workflow-in-mlflow.md",
+        "new:docs/how-to/call-bifrost-from-a-github-workflow.md"
       ],
-      "checked_by": "after apply and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; the how-to passes `cli/tests/test_how_to_skeleton.py`",
+      "checked_by": "after apply and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; both how-tos pass `cli/tests/test_how_to_skeleton.py`",
       "seen_by": "operator"
     }
   ]
