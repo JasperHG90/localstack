@@ -1,14 +1,36 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-real-names",
-  "stage": "fixing",
+  "stage": "blocked",
   "attempts": 1,
   "plan_rounds": 4,
   "review_rounds": 3,
   "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
-  "blocker": null,
-  "fix": null,
+  "blocker": {
+    "code": "review-cap",
+    "message": "the review round cap (3) is reached with 1 finding(s) to review again",
+    "plan_hash": "dccbbbae59005d2836b93e15fc70a2de55ce979e48baa3316bde677574a24b23",
+    "at": "2026-12-02T11:27:21+00:00",
+    "resign_eval": false
+  },
+  "fix": {
+    "round": 3,
+    "fingerprint": "7e4d54b18cfea0d38707239098a32549be029badf7fe4a8ec6bdf0095681ff8a",
+    "tree": "9b34179adfcb58085aab977e8fe40a862f71a194",
+    "decisions": [
+      {
+        "finding": "reviewer:f6",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/ov-sync-consumer.md"
+        ]
+      }
+    ],
+    "at": "2026-12-02T11:27:21+00:00"
+  },
   "ask": "j-20261201T211949+0000-43aef591",
   "split": "j-20261201T213401+0000-5950845b",
   "split_plan_hash": "dccbbbae59005d2836b93e15fc70a2de55ce979e48baa3316bde677574a24b23",
@@ -248,8 +270,14 @@
       "to": "fixing",
       "at": "2026-12-02T11:23:13+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "blocked",
+      "at": "2026-12-02T11:27:21+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T11:27:13+00:00"
+  "at": "2026-12-02T11:27:21+00:00"
 }
