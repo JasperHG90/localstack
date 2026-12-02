@@ -8,7 +8,24 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "31b2d7c6b8ee771e1514ae8370a125bf9e972bb19323bf96add46d588a6b753a",
+    "tree": "1402909670721ea36aa639df1d6295dff490d4cf",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261202T134920+0000-74d04b90",
+        "paths": [
+          ".okf/components/ov-sync-consumer.md",
+          "applications/ov-sync-consumer/internal/consumer/consumer.go"
+        ]
+      }
+    ],
+    "at": "2026-12-02T13:49:20+00:00"
+  },
   "ask": "j-20261202T132046+0000-97b09058",
   "split": "j-20261202T132311+0000-e9ecbc1b",
   "split_plan_hash": "b78179f47062dcb6f52d47ea7bfb9da4368206b216ea657c20ae590781a11ccf",
@@ -126,5 +143,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T13:49:11+00:00"
+  "at": "2026-12-02T13:49:20+00:00"
 }
