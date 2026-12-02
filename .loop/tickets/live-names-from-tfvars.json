@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/live-names-from-tfvars",
   "branch": "loop/live-names-from-tfvars",
-  "stamps": [],
+  "stamps": [
+    "6957fcfb342a2bf0fd1340da7b46a3338559348c591d7a4adcf724c8dcc2831f"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "086dc02f27c399883901b013782f31008264ad0c7b51996ad3701746c5f08abc",
@@ -117,5 +119,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:37:50+00:00"
+  "at": "2026-12-02T10:43:06+00:00"
 }
