@@ -153,7 +153,7 @@ only link is a comment beside each:
 
 Apply infrastructure, then applications. A fresh cluster also needs secrets
 seeded by hand. The Bifrost ones are `default/bifrost/credentials`,
-`ollama-personal`, `ollama-work` and `gemini` (the commands are in a comment
+`ollama-personal`, `ollama-xebia` and `gemini` (the commands are in a comment
 inside `nomad_job.bifrost`). The Hermes ones are the paths its jobspec names:
 `default/hermes/github`, `telegram`, `email` and `nomad`.
 

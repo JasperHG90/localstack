@@ -71,8 +71,8 @@ BIFROST_ADMIN_PASSWORD={{ .Data.data.password }}
 {{- with secret "${ollama_personal_secret}" }}
 OLLAMA_KEY_PERSONAL={{ .Data.data.API_KEY }}
 {{- end }}
-{{- with secret "${ollama_work_secret}" }}
-OLLAMA_KEY_WORK={{ .Data.data.API_KEY }}
+{{- with secret "${ollama_xebia_secret}" }}
+OLLAMA_KEY_XEBIA={{ .Data.data.API_KEY }}
 {{- end }}
 {{- with secret "${gemini_secret}" }}
 GEMINI_API_KEY={{ .Data.data.GOOGLE_API_KEY }}
@@ -94,7 +94,7 @@ EOF
       }
 
       # --- gateway routing policy: two weighted Ollama Cloud keys
-      #     (personal + work accounts). Gemini is addressed directly
+      #     (personal + xebia accounts). Gemini is addressed directly
       #     by consumers via the "gemini/" model prefix.
       #
       #     embark is a custom provider, not a built-in one: it speaks the
@@ -170,7 +170,7 @@ EOF
     "ollama": {
       "keys": [
         { "name": "ollama-personal", "value": "env.OLLAMA_KEY_PERSONAL", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } },
-        { "name": "ollama-work", "value": "env.OLLAMA_KEY_WORK", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } }
+        { "name": "ollama-xebia", "value": "env.OLLAMA_KEY_XEBIA", "models": ["*"], "weight": 0.5, "ollama_key_config": { "url": "https://ollama.com" } }
       ],
       "network_config": {
         "base_url": "https://ollama.com",

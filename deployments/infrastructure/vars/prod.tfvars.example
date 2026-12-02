@@ -5,3 +5,7 @@ gcs_backup_bucket = "your-cluster-backup-bucket"
 # Your own numeric Telegram user ID. Grafana's alert bot writes here and
 # nowhere else.
 telegram_alert_chat_id = "0000000000"
+
+# Bifrost provider keys the key-health alert and panel skip, as a regex
+# alternation without the ollama- prefix.
+bifrost_unmonitored_keys = "keya|keyb"
