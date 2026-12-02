@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "ADR 0040 was marked stable without a person accepting it.",
+      "anchor": ".okf/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md:9",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "Docs and the variable description overstated or understated what the token reaches.",
+      "anchor": "deployments/infrastructure/variables.tf:136",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "Summary edits cut meaning the ticket did not need to cut.",
+      "anchor": ".okf/summary.md:66",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "The how-tos did not say step 5 needs a workflow_dispatch trigger.",
+      "anchor": "docs/how-to/trace-a-github-workflow-in-mlflow.md:26",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "425d900305ccdc8ae1da09c7c8f99e8a990e6379dedf04770b3ca7fe34714fb7",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:57:11+00:00",
+  "checklist": null
+}
