@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "live-names-from-tfvars",
-  "plan_hash": "24dc9eb361a9f1bf8bda23740f97d74d389fd7ec74f3a427d25ace5b01abf204",
+  "plan_hash": "d394b6f22084e7583c59051555d9db9a2e59286a2b62ddc2d475c97a4c9cac96",
   "problems": [
     {
       "id": "P1",
@@ -26,10 +26,8 @@
       "needs": [],
       "needs_index": [],
       "touches": [
-        "deployments/applications/variables.tf",
         "deployments/applications/services.tf",
         "deployments/applications/services/bifrost.hcl",
-        "deployments/applications/vars/prod.tfvars.example",
         "deployments/infrastructure/variables.tf",
         "deployments/infrastructure/services.tf",
         "deployments/infrastructure/services/grafana/alert-rules.yaml",
