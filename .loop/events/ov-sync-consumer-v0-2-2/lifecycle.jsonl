@@ -9,3 +9,4 @@
 {"at": "2026-12-02T15:25:32+00:00", "binds": "7daf2151eca2778e216449d46a49dc8393cf3146bbe204a3c9077e692c736f2c", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "1ac77bd4c7cf2c65a60704754ec2266e7c5d649d"}
 {"at": "2026-12-02T15:32:42+00:00", "dispatched_at": "2026-12-02T15:25:32+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-02T15:32:29+00:00"}}
 {"at": "2026-12-02T15:32:58+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "3e57ba8f7c0d60806f3e97c7d266d951cedfc900"}
+{"at": "2026-12-02T15:35:16+00:00", "branch": "loop/ov-sync-consumer-v0-2-2", "kind": "land", "schema_version": "1.1", "sha": "d6ac0b7197d24489c97dde57a5835d4ede82190a"}
