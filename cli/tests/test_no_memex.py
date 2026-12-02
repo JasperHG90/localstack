@@ -6,8 +6,8 @@ Kept on purpose, each for a reason other than "memex still runs":
   `.okf/decisions/index.md` repeats their descriptions.
 - `.okf/components/memex.md` stays as a deprecated page because ADR 0018 links
   to it, and kmctl generates its entry in `.okf/components/index.md`.
-- `.okf/log.md` keeps its past entries; new lines, and kmctl's summary acks
-  in `.okf/.acks/`, may cite ADR 0036 by its file name.
+- `.okf/log.md` keeps its past entries; new lines may cite ADR 0036 by its
+  file name.
 - The terraform-file-layout rule quotes `memex_oidc.tf` as a file that existed
   when it measured the failure it describes.
 """
@@ -49,14 +49,11 @@ def _past_log_lines() -> set[str]:
 
 def _kept_line(name: str, line: str, past_log: set[str]) -> bool:
     if name == ".okf/components/index.md":
-        return line.startswith("* [memex") and "(memex.md)" in line
+        return line.startswith("- [memex") and "(memex.md)" in line
     if name == ".claude/rules/terraform-file-layout.md":
         return "`memex_oidc.tf`" in line
     if name == ".okf/log.md":
         return line in past_log or "0036-remove-memex" in line
-    if name.startswith(".okf/.acks/"):
-        # kmctl writes these, naming each concept the summary was checked against.
-        return "decisions/0036-remove-memex" in line
     return False
 
 

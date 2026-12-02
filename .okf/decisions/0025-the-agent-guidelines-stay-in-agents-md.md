@@ -38,3 +38,9 @@ install recipes.
 The guidelines are now this repository's own text. A change to the upstream
 guidelines no longer reaches `AGENTS.md` on its own. `CLAUDE.md` stays a
 tracked symlink, so nothing has to recreate it after aim goes.
+
+## Correction, 2026-12-02
+
+The repository no longer uses OpenCode. kmctl v1.0.0 dropped it, and the
+upgrade removed `.opencode/` and `opencode.json`. Only Claude Code loads
+`AGENTS.md` now, through the `CLAUDE.md` symlink. The decision still holds.
