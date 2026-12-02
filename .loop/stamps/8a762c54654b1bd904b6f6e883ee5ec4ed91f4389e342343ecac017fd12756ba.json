@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "8a762c54654b1bd904b6f6e883ee5ec4ed91f4389e342343ecac017fd12756ba",
+  "slug": "ov-sync-consumer-log-sends",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "just go_test 'TestOpenVikingChangesLogged'",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 910,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-02T13:29:38+00:00",
+  "commit": null,
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90"
+}

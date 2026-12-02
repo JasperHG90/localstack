@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/ov-sync-consumer-log-sends",
   "branch": "loop/ov-sync-consumer-log-sends",
-  "stamps": [],
+  "stamps": [
+    "8a762c54654b1bd904b6f6e883ee5ec4ed91f4389e342343ecac017fd12756ba"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "f39ed116fc352c0c163ef83a048b6af5d372cc206dcc2f8856133dc5e45c18dd",
@@ -110,5 +112,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T13:24:20+00:00"
+  "at": "2026-12-02T13:29:38+00:00"
 }
