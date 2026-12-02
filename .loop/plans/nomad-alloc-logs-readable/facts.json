@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "slug": "nomad-alloc-logs-readable",
+  "plan_hash": "8a9bb6823d978cec1096676dc2c6f742746a71e361228cdb1c65b3e994ad5927",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The `deploy` Nomad policy that `localstack env` and the `nomad` shim hand to the operator has no `read-logs`, so `nomad alloc logs` is denied for every alloc on every node, shown as a 500 on remote clients"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator reads any alloc's logs with the bare `nomad` CLI from a `localstack login` session"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The deploy policy grants read-logs and the session can read alloc logs",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/machine_roles.tf"
+      ],
+      "checked_by": "`terraform plan` shows only `nomad_acl_policy.deploy` changing; after apply, `nomad alloc logs -tail -n 1` exits 0 for the ov-sync-consumer, openviking and bifrost allocs on radxa and one alloc on another node",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The knowledge pages list read-logs among the deploy token's grants",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/deployer-credentials.md",
+        ".okf/components/localstack-cli.md"
+      ],
+      "checked_by": "`kmctl check` passes and the pages name `read-logs` where they list what `deploy` grants",
+      "seen_by": "nobody"
+    }
+  ]
+}
