@@ -31,12 +31,16 @@ Bifrost keys the Grafana rule and dashboard exclude
 an apply would point Bifrost at a secret that does not exist and stop
 excluding the two keys.
 
-Change: the applications root takes the provider key's suffix from a variable
-`bifrost_work_key` and builds the Vault path, key name and env var from it;
-the infrastructure root swaps a placeholder in the two Grafana files for a
-variable `bifrost_unmonitored_keys` with `replace()`. Both values live only in
-the git-ignored vars/prod.tfvars; the `.example` files show the variables
-with neutral sample values.
+Change (operator, 2026-12-02: the provider key's name is fine to keep public;
+no change to the cluster): the applications root gets the provider key, its
+env var and its Vault path back exactly as they were before the scrub, so
+`deployments/applications/services.tf` and
+`deployments/applications/services/bifrost.hcl` match their pre-scrub text.
+The infrastructure root swaps a placeholder in the two Grafana files for a
+variable `bifrost_unmonitored_keys` with `replace()`, so the rendered files
+match their pre-scrub text while the client names live only in the
+git-ignored vars/prod.tfvars; the `.example` file shows the variable with a
+neutral sample value.
 
 It worked when `terraform plan` in both roots shows no change to
 `nomad_job.bifrost` or the Grafana job, beside the always-run firewall rules.
@@ -56,7 +60,7 @@ It worked when `terraform plan` in both roots shows no change to
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/variables.tf`, `deployments/applications/services.tf`, `deployments/applications/services/bifrost.hcl`, `deployments/applications/vars/prod.tfvars.example`, `deployments/infrastructure/variables.tf`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/grafana/alert-rules.yaml`, `deployments/infrastructure/services/grafana/bifrost.json`, `deployments/infrastructure/vars/prod.tfvars.example`
+- touches: `deployments/applications/services.tf`, `deployments/applications/services/bifrost.hcl`, `deployments/infrastructure/variables.tf`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/grafana/alert-rules.yaml`, `deployments/infrastructure/services/grafana/bifrost.json`, `deployments/infrastructure/vars/prod.tfvars.example`
 - checked by: `scripts/tf_validate.sh`, the CLI suite, and `terraform plan` in both roots showing no change to nomad_job.bifrost or the Grafana job
 - seen by: operator
 
