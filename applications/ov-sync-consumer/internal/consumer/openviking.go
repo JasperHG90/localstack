@@ -267,17 +267,18 @@ func (o *OpenViking) Upload(ctx context.Context, folder, name string, body io.Re
 	return res.RootURI, nil
 }
 
-// Delete removes uri. A uri that is already gone counts as removed.
-func (o *OpenViking) Delete(ctx context.Context, uri string, recursive bool) error {
+// Delete removes uri and says whether OpenViking held it. A uri that is
+// already gone counts as removed, with existed false.
+func (o *OpenViking) Delete(ctx context.Context, uri string, recursive bool) (existed bool, err error) {
 	q := url.Values{"uri": {uri}, "wait": {"true"}}
 	if recursive {
 		q.Set("recursive", "true")
 	}
-	_, err := o.do(ctx, http.MethodDelete, "/api/v1/fs", q, nil)
+	_, err = o.do(ctx, http.MethodDelete, "/api/v1/fs", q, nil)
 	if errors.Is(err, errNotFound) {
-		return nil
+		return false, nil
 	}
-	return err
+	return err == nil, err
 }
 
 // List returns what the folder uri holds directly, hidden files included,

@@ -309,7 +309,7 @@ func (c *Consumer) removeStale(ctx context.Context, prefix, root, dir string) er
 	if err != nil || arrived {
 		return err
 	}
-	if err := c.OV.Delete(ctx, dir, true); err != nil {
+	if err := c.ovDelete(ctx, dir, true); err != nil {
 		return fmt.Errorf("delete folder %s: %w", dir, err)
 	}
 	return c.removeEmptyFrom(ctx, parent(dir), root)
