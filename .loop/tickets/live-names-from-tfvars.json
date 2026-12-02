@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "live-names-from-tfvars",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -116,8 +116,14 @@
       "to": "building",
       "at": "2026-12-02T10:36:10+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-02T10:43:09+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T10:43:06+00:00"
+  "at": "2026-12-02T10:43:09+00:00"
 }
