@@ -1,11 +1,10 @@
 """APM installs every rule, skill and subagent this repository uses; aim is gone.
 
 The installed copies under .claude/ are gitignored, so these tests read what
-is committed: apm.yml, the install recipes, the OpenCode copies and the docs.
+is committed: apm.yml, the install recipes and the docs.
 """
 
 import hashlib
-import json
 import re
 import subprocess
 from pathlib import Path
@@ -37,14 +36,11 @@ APM_RULES = [
     "uv-installer",
     "plain-language",
 ]
-RULES = [*APM_RULES, "slop-scan-for-docs"]
 SUBAGENTS = ["adversarial-reviewer", "feature-planner"]
 # sha256 of the copy aim installed from athola/claude-night-market at b226e39.
 SLOP_SCAN_SHA256 = "ccce6d06e1707ea75cc0c25a3a06f163b4faa778b4d9b6d9833681cabd74c486"
 INSTALLER_PATHS = [
     ".agents/skills/audit/SKILL.md",
-    ".opencode/rules/plain-language.md",
-    "opencode.json",
     ".mcp.json",
     "apm.lock.yaml",
     ".claude/rules/okf-bundle.md",
@@ -117,30 +113,18 @@ def test_slop_scan_is_vendored() -> None:
     assert ignored.returncode == 1, "slop-scan-for-docs.md is gitignored"
 
 
-@pytest.mark.parametrize("rule", RULES)
-def test_opencode_rule_matches_the_claude_rule(rule: str) -> None:
-    """Byte identity needs an installed .claude/rules, which is gitignored. On a
-    checkout with no install, eval row r8's clean-checkout check-install proves it."""
-    opencode = root() / ".opencode" / "rules" / f"{rule}.md"
-    assert opencode.is_file(), f"{opencode} is missing"
-    claude = root() / ".claude" / "rules" / f"{rule}.md"
-    if claude.is_file():
-        assert opencode.read_bytes() == claude.read_bytes()
-
-
-@pytest.mark.parametrize("agent", SUBAGENTS)
-def test_opencode_has_no_claude_only_subagent(agent: str) -> None:
-    assert not (root() / ".opencode" / "agents" / f"{agent}.md").exists()
-
-
-@pytest.mark.parametrize("name", ["kmctl-install", "kmctl-install-frozen"])
-def test_opencode_rules_come_from_both_install_recipes(name: str) -> None:
-    body = recipe(name)
-    copied = re.findall(r"\.claude/rules/([^\s/]+?)\.md", body)
-    assert sorted(set(copied)) == sorted(RULES), f"{name} copies {sorted(set(copied))}"
-    assert ".claude/rules/*" not in body, f"{name} copies rules by glob"
-    for agent in SUBAGENTS:
-        assert f".opencode/agents/{agent}.md" in body, f"{name} does not remove {agent}"
+def test_opencode_is_gone() -> None:
+    """kmctl v1.0.0 dropped OpenCode, so nothing installs or copies files for it."""
+    tracked = subprocess.run(
+        ["git", "ls-files", ".opencode", "opencode.json"],
+        cwd=root(),
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert tracked == ""
+    for name in ["kmctl-install", "kmctl-install-frozen"]:
+        assert "opencode" not in recipe(name), f"{name} still writes OpenCode files"
 
 
 @pytest.mark.parametrize("path", INSTALLER_PATHS)
@@ -174,7 +158,9 @@ def test_readme_names_the_real_recipes() -> None:
         assert name in recipes, f"README names just {name}, which the justfile does not define"
 
 
-def test_opencode_json_still_loads_the_rules() -> None:
-    assert (
-        ".opencode/rules/*.md" in json.loads((root() / "opencode.json").read_text())["instructions"]
-    )
+def test_ci_runs_the_pinned_kmctl() -> None:
+    """copier writes ci.yml, not this repo's ci.yaml, so an upgrade never bumps this pin."""
+    ref = re.search(r'^kmctl_ref := "([^"]+)"', (root() / "justfile").read_text(), re.MULTILINE)
+    assert ref is not None
+    ci = (root() / ".github" / "workflows" / "ci.yaml").read_text()
+    assert re.findall(r"uses: JasperHG90/kmctl@(\S+)", ci) == [ref.group(1)]

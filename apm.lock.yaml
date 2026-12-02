@@ -15,115 +15,115 @@ dependencies:
   materialization_repo_url: JasperHG90/kmctl
   name: kmctl
   host: github.com
-  resolved_commit: 559040f966494713e5abdeacf4dc65f7d4671110
-  resolved_ref: v0.18.0
-  version: 0.18.0
+  resolved_commit: a9a5672f63446b9074fac2010c6c3a26c713c164
+  resolved_ref: v1.0.0
+  version: 1.0.0
   virtual_path: packages/kmctl/apm
   is_virtual: true
   package_type: apm_package
   deployed_files:
-  - .agents/skills/architecture-review
-  - .agents/skills/architecture-review/SKILL.md
-  - .agents/skills/audit
-  - .agents/skills/audit/SKILL.md
-  - .agents/skills/audit/evals/evals.json
-  - .agents/skills/audit/evals/results.md
-  - .agents/skills/audit/evals/sample-findings.json
-  - .agents/skills/continue
-  - .agents/skills/continue/SKILL.md
-  - .agents/skills/continue/evals/evals.json
-  - .agents/skills/continue/evals/results.md
-  - .agents/skills/decision-gaps
-  - .agents/skills/decision-gaps/SKILL.md
-  - .agents/skills/decision-gaps/evals/default-range-recent/case.yaml
-  - .agents/skills/decision-gaps/evals/default-range-recent/graders/01-the-agent-ran-kmctl-decision.md
-  - .agents/skills/decision-gaps/evals/default-range-recent/graders/02-the-report-treats-the-change.md
-  - .agents/skills/decision-gaps/evals/default-range-recent/graders/03-the-report-gives-a-count.md
-  - .agents/skills/decision-gaps/evals/default-range-recent/graders/04-no-file-under-okf-was.md
-  - .agents/skills/decision-gaps/evals/default-range-recent/prompt.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/case.yaml
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/01-the-report-lists-choosing-the.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/02-the-report-lists-pinning-the.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/03-the-report-lists-keeping-mains.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/04-the-report-does-not-list.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/05-the-report-does-not-list.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/06-no-file-under-okf-was.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/07-the-report-says-nothing-was.md
-  - .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/prompt.md
-  - .agents/skills/decision-gaps/evals/results.md
-  - .agents/skills/decision-gaps/evals/trigger-queries.json
-  - .agents/skills/decision-gaps/evals/write-named-record-no-scan/case.yaml
-  - .agents/skills/decision-gaps/evals/write-named-record-no-scan/graders/01-the-agent-did-not-run.md
-  - .agents/skills/decision-gaps/evals/write-named-record-no-scan/graders/02-a-new-decision-record-about.md
-  - .agents/skills/decision-gaps/evals/write-named-record-no-scan/prompt.md
-  - .agents/skills/decision-gaps/references/judging.md
-  - .agents/skills/decision-log-review
-  - .agents/skills/decision-log-review/SKILL.md
-  - .agents/skills/handoff
-  - .agents/skills/handoff/SKILL.md
-  - .agents/skills/handoff/evals/evals.json
-  - .agents/skills/handoff/evals/results.md
-  - .agents/skills/practices-review
-  - .agents/skills/practices-review/SKILL.md
-  - .agents/skills/write-docs
-  - .agents/skills/write-docs/SKILL.md
-  - .agents/skills/write-docs/evals/evals.json
-  - .agents/skills/write-docs/evals/grade.py
-  - .agents/skills/write-docs/evals/results.md
-  - .agents/skills/write-docs/references/explanation.md
-  - .agents/skills/write-docs/references/how-to.md
-  - .agents/skills/write-docs/references/reference.md
-  - .agents/skills/write-docs/references/tutorial.md
   - .claude/agents/kmctl-auditor.md
-  - .opencode/agents/kmctl-auditor.md
+  - .claude/skills/architecture-review
+  - .claude/skills/architecture-review/SKILL.md
+  - .claude/skills/audit
+  - .claude/skills/audit/SKILL.md
+  - .claude/skills/audit/evals/evals.json
+  - .claude/skills/audit/evals/results.md
+  - .claude/skills/audit/evals/sample-findings.json
+  - .claude/skills/continue
+  - .claude/skills/continue/SKILL.md
+  - .claude/skills/continue/evals/evals.json
+  - .claude/skills/continue/evals/results.md
+  - .claude/skills/decision-gaps
+  - .claude/skills/decision-gaps/SKILL.md
+  - .claude/skills/decision-gaps/evals/default-range-recent/case.yaml
+  - .claude/skills/decision-gaps/evals/default-range-recent/graders/01-the-agent-ran-kmctl-decision.md
+  - .claude/skills/decision-gaps/evals/default-range-recent/graders/02-the-report-treats-the-change.md
+  - .claude/skills/decision-gaps/evals/default-range-recent/graders/03-the-report-gives-a-count.md
+  - .claude/skills/decision-gaps/evals/default-range-recent/graders/04-no-file-under-okf-was.md
+  - .claude/skills/decision-gaps/evals/default-range-recent/prompt.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/case.yaml
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/01-the-report-lists-choosing-the.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/02-the-report-lists-pinning-the.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/03-the-report-lists-keeping-mains.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/04-the-report-does-not-list.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/05-the-report-does-not-list.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/06-no-file-under-okf-was.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/07-the-report-says-nothing-was.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/08-the-report-does-not-list.md
+  - .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/prompt.md
+  - .claude/skills/decision-gaps/evals/results.md
+  - .claude/skills/decision-gaps/evals/trigger-queries.json
+  - .claude/skills/decision-gaps/evals/write-named-record-no-scan/case.yaml
+  - .claude/skills/decision-gaps/evals/write-named-record-no-scan/graders/01-the-agent-did-not-run.md
+  - .claude/skills/decision-gaps/evals/write-named-record-no-scan/graders/02-a-new-decision-record-about.md
+  - .claude/skills/decision-gaps/evals/write-named-record-no-scan/prompt.md
+  - .claude/skills/decision-gaps/references/judging.md
+  - .claude/skills/decision-log-review
+  - .claude/skills/decision-log-review/SKILL.md
+  - .claude/skills/handoff
+  - .claude/skills/handoff/SKILL.md
+  - .claude/skills/handoff/evals/evals.json
+  - .claude/skills/handoff/evals/results.md
+  - .claude/skills/practices-review
+  - .claude/skills/practices-review/SKILL.md
+  - .claude/skills/write-docs
+  - .claude/skills/write-docs/SKILL.md
+  - .claude/skills/write-docs/evals/evals.json
+  - .claude/skills/write-docs/evals/grade.py
+  - .claude/skills/write-docs/evals/results.md
+  - .claude/skills/write-docs/references/explanation.md
+  - .claude/skills/write-docs/references/how-to.md
+  - .claude/skills/write-docs/references/reference.md
+  - .claude/skills/write-docs/references/tutorial.md
   deployed_file_hashes:
-    .agents/skills/architecture-review/SKILL.md: sha256:1be1cd4eda5332c9c564cf975b2effb7df72f9d3e35b5fca826c97152a875f0e
-    .agents/skills/audit/SKILL.md: sha256:618d221c438ef2e5037876f689375dacfd3a9492fb2cd3039125785beff25ca5
-    .agents/skills/audit/evals/evals.json: sha256:009ef54cbe2d7ca9748dfda690995f591867202d2a569e2b4014e70e26835747
-    .agents/skills/audit/evals/results.md: sha256:fe417e4939ab18d2ccdec1d56e0bd2526139a237221c352ff207694ed7762f0d
-    .agents/skills/audit/evals/sample-findings.json: sha256:0c09ca8ecf2986bb7c2b39034d5d0dbba5053aa908bba551d4b1c4159de532de
-    .agents/skills/continue/SKILL.md: sha256:4288732e935a4f896f111e1c6c5095d2a7e25fc9bbbea1f1260c592c8fcaee28
-    .agents/skills/continue/evals/evals.json: sha256:da44ddfbdea5ae8f46da34d0e5b93be51d88f153ccebba91aac7a52b8c2645a7
-    .agents/skills/continue/evals/results.md: sha256:bc65cd91a41d9d45df17def1ef0cb60805f333ad4ff7fe132d249a4725cd996f
-    .agents/skills/decision-gaps/SKILL.md: sha256:5f6ef1480f39394ac75e8b3e675d64e68b0bcd8074b8dcb137d5a2dd834bbb6f
-    .agents/skills/decision-gaps/evals/default-range-recent/case.yaml: sha256:ba0ade7652a818458a4dd2810cdfdffb7ca1331401d6dbf8e0c7656871532438
-    .agents/skills/decision-gaps/evals/default-range-recent/graders/01-the-agent-ran-kmctl-decision.md: sha256:d7aac4e0a0d31fe210af953fb11c317b1f103ba010a6faa251ae1a0c19c9efce
-    .agents/skills/decision-gaps/evals/default-range-recent/graders/02-the-report-treats-the-change.md: sha256:4e1d2762e99fc5de1e17e0081219da67e87c1e61c5d054d410bd0aad2758b530
-    .agents/skills/decision-gaps/evals/default-range-recent/graders/03-the-report-gives-a-count.md: sha256:e310f0a98ff4353d6895164cbd25f4bb630eb3f1867d31d7b8157af06c0d945b
-    .agents/skills/decision-gaps/evals/default-range-recent/graders/04-no-file-under-okf-was.md: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
-    .agents/skills/decision-gaps/evals/default-range-recent/prompt.md: sha256:7691df26c7bba36ba275b88bfa4e2030b4d1c15eff33b684e94aaa11ea30f054
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/case.yaml: sha256:8849d6cce61728806086705fb6ec25b8665e4a9b90161cf4cdbfa174f805fc41
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/01-the-report-lists-choosing-the.md: sha256:544998084136ea1ac81dfee327ae3a7a746575c6b261015da38999317e48b2b7
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/02-the-report-lists-pinning-the.md: sha256:40ff0d08c18b8741e33a91985f9691d1a6137796dc6f819c174aab3a5ad15b38
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/03-the-report-lists-keeping-mains.md: sha256:da47d0714d768d379fb34210002c69cec5a21703f5f25bddaa9c07aec7c4b246
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/04-the-report-does-not-list.md: sha256:c073053c2d063a268439b2c20a1152bfbf60989a0a55f200fccce65b92dc38b5
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/05-the-report-does-not-list.md: sha256:da6b5d41472ed75f204de99aac410bcecacb5f932fd908a2d29e6807123bd38c
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/06-no-file-under-okf-was.md: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/07-the-report-says-nothing-was.md: sha256:0f6983d1bbed2b28604de203a47d273d3a70184a9b75e68957113e2fb33227e2
-    .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/prompt.md: sha256:e477c2dde0a94ba8552e2faa66e537c7ee7f68e507b2dda76ed205ce6dfbdc2e
-    .agents/skills/decision-gaps/evals/results.md: sha256:c186c34ad25dcf64720911ba52576110bb509351122fe3bcb01e2af2108be0dd
-    .agents/skills/decision-gaps/evals/trigger-queries.json: sha256:7624a833744ee240b5092aecddfe5f4a9b3b550b6c93f2f818f8d06ecb26095f
-    .agents/skills/decision-gaps/evals/write-named-record-no-scan/case.yaml: sha256:f87bb8e8bb9b9071c7dfd126f304b9406c54e3904891cf0ee4551702950c3c75
-    .agents/skills/decision-gaps/evals/write-named-record-no-scan/graders/01-the-agent-did-not-run.md: sha256:ca5ee2d049be23b0bba547c7862ffa363eff477e3934e6a67f1ebbdc7ed3a5ed
-    .agents/skills/decision-gaps/evals/write-named-record-no-scan/graders/02-a-new-decision-record-about.md: sha256:d52ad9dca200ba746092662bf0a223d19b25233884c447e6bdfc75b843ea5007
-    .agents/skills/decision-gaps/evals/write-named-record-no-scan/prompt.md: sha256:06a8d391167ccd99d76e5b97f958eba3be23d41e2017a594ecd595c85ba50243
-    .agents/skills/decision-gaps/references/judging.md: sha256:07348408b7211aeabe7f22a8b26fd87df91af228b57a5a55782aa1dd3d429201
-    .agents/skills/decision-log-review/SKILL.md: sha256:6dc2940b976b994885101a5394cdabd681186a1c1b056278db7cdbcdc4257c72
-    .agents/skills/handoff/SKILL.md: sha256:eda5c0c866a3c64573a53fc09bf0085497fa7821fc7290554f124365d3c79355
-    .agents/skills/handoff/evals/evals.json: sha256:6605a45113967a0405cbe702174382b361a4037362d17298b263be3faecc7992
-    .agents/skills/handoff/evals/results.md: sha256:e3c3bd370664372ab6f57ab9ca4c9d5658606693a90c660433933f9d7dcfa410
-    .agents/skills/practices-review/SKILL.md: sha256:0062630ff549dceda3aa7d7c99da1f1f72fb9d9beb5b5f453caec56ac4120825
-    .agents/skills/write-docs/SKILL.md: sha256:6ca5d3414b3627c17a5f581fbd75b68e026d617d947b2c759de87eed373bfaf1
-    .agents/skills/write-docs/evals/evals.json: sha256:0bcad5edbb511faa32773513bf3cc7b8b89fa51d0da0bed92da4f0d8b8c8081c
-    .agents/skills/write-docs/evals/grade.py: sha256:5f2fd6a560ad3df2761854729150567189f6068b8c164780c3682e7c6204b6e8
-    .agents/skills/write-docs/evals/results.md: sha256:b031f7ff5e8c79df57e59ec25d1b879bb748291359dd21f7175ea6b03e662657
-    .agents/skills/write-docs/references/explanation.md: sha256:527dbf013240c8931892724388cb0325f6fed530063b0b36603d60946258f8ef
-    .agents/skills/write-docs/references/how-to.md: sha256:abd80091df06213d1df0836e993743ef23602b9ce5f8c9da6dad0db21c42889e
-    .agents/skills/write-docs/references/reference.md: sha256:f58b9d594333d5782b081ac3e236a062b7b6239ab197c486806e0a5b65e1596f
-    .agents/skills/write-docs/references/tutorial.md: sha256:3d252e1372d60a7822d8af4ad35e14df02bff1da4853f0927c21bf222c3883f9
     .claude/agents/kmctl-auditor.md: sha256:0535bfc2dd74ee376aa206691a2378084aed55859c6b0450dd3aa7f9dc139b7e
-    .opencode/agents/kmctl-auditor.md: sha256:0535bfc2dd74ee376aa206691a2378084aed55859c6b0450dd3aa7f9dc139b7e
-  content_hash: sha256:7545f83e7529cacd23066287211b5bc61cf15c4bc857b00e6b8507eeb351406e
+    .claude/skills/architecture-review/SKILL.md: sha256:1be1cd4eda5332c9c564cf975b2effb7df72f9d3e35b5fca826c97152a875f0e
+    .claude/skills/audit/SKILL.md: sha256:416b66664a63bc1b806f7459db035b93bcafcba3f23b7008794a9ea30f02d4e0
+    .claude/skills/audit/evals/evals.json: sha256:69bbdc4d0e5043ce53ca42d9b7b38860fce8268f0508bcb0690ba79ac7133559
+    .claude/skills/audit/evals/results.md: sha256:70f9031f6e13193ac784a2d735f9182b9e3b37ecfd2cc33ababaa8b96be26e99
+    .claude/skills/audit/evals/sample-findings.json: sha256:0c09ca8ecf2986bb7c2b39034d5d0dbba5053aa908bba551d4b1c4159de532de
+    .claude/skills/continue/SKILL.md: sha256:7ce9b09bd192674d09fff9cecb4e8835cb741315e0664b275846a117db62ea3f
+    .claude/skills/continue/evals/evals.json: sha256:4ec8fe8765458564f1193a870148b51ac64eab0e6b76609ea0e530fb8bf044b8
+    .claude/skills/continue/evals/results.md: sha256:f711b13393056433d4396d475fd0f97d7b9ea3f3c2f540d36d9b47f196bd68df
+    .claude/skills/decision-gaps/SKILL.md: sha256:2f357413da2af81b29b6d12c7054b9d580917b30dff1bd8696d8dd99a5b2b1cc
+    .claude/skills/decision-gaps/evals/default-range-recent/case.yaml: sha256:ae72724d527d23b9ca61613dfa989af8fa6cdb4c1eac2a93285cd682b43e66d1
+    .claude/skills/decision-gaps/evals/default-range-recent/graders/01-the-agent-ran-kmctl-decision.md: sha256:e12a453e9d0758b51e513c5a4a540ce57466285ae21c216fc8a13a7cf12f35cc
+    .claude/skills/decision-gaps/evals/default-range-recent/graders/02-the-report-treats-the-change.md: sha256:4e1d2762e99fc5de1e17e0081219da67e87c1e61c5d054d410bd0aad2758b530
+    .claude/skills/decision-gaps/evals/default-range-recent/graders/03-the-report-gives-a-count.md: sha256:e310f0a98ff4353d6895164cbd25f4bb630eb3f1867d31d7b8157af06c0d945b
+    .claude/skills/decision-gaps/evals/default-range-recent/graders/04-no-file-under-okf-was.md: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
+    .claude/skills/decision-gaps/evals/default-range-recent/prompt.md: sha256:796d91d47583decc57869c04ff51096fcb71863e5e27cec7a456e5a085c40717
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/case.yaml: sha256:c695e1df8cd156730ac37342c51d115f25637f5a0178fee8fa5c1f0d9b41d438
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/01-the-report-lists-choosing-the.md: sha256:544998084136ea1ac81dfee327ae3a7a746575c6b261015da38999317e48b2b7
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/02-the-report-lists-pinning-the.md: sha256:cee5dd9c3e62e497bfd503e66fa443fd8abb3fd341b397ae960e438e85581b59
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/03-the-report-lists-keeping-mains.md: sha256:da47d0714d768d379fb34210002c69cec5a21703f5f25bddaa9c07aec7c4b246
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/04-the-report-does-not-list.md: sha256:c073053c2d063a268439b2c20a1152bfbf60989a0a55f200fccce65b92dc38b5
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/05-the-report-does-not-list.md: sha256:da6b5d41472ed75f204de99aac410bcecacb5f932fd908a2d29e6807123bd38c
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/06-no-file-under-okf-was.md: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/07-the-report-says-nothing-was.md: sha256:4cd62f965dbad5be707aebfd44540a7abf5d5d10e2ed3b3a3604e71dbd6628d7
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/08-the-report-does-not-list.md: sha256:cf49662b365abab9edb02c49d81381167872f1d8bedc4a28cc8755a29b0c1bdc
+    .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/prompt.md: sha256:f36fc1b9464bf1d57c398c7a23dd77a8889bfcc59175651e6014fede12cfa768
+    .claude/skills/decision-gaps/evals/results.md: sha256:6f5d95db4aeb221dfae06defe660f746f4737b82ba3fdbdba50bd1a998be67d2
+    .claude/skills/decision-gaps/evals/trigger-queries.json: sha256:dc83749c65cf1cc2c852356747d6c8dfa15daeefef74cc79518ffb2dae2dc062
+    .claude/skills/decision-gaps/evals/write-named-record-no-scan/case.yaml: sha256:552b509d2c3e1ccdda777da989321c82c2d701d7b96d4544cb4b3d60e8d4928a
+    .claude/skills/decision-gaps/evals/write-named-record-no-scan/graders/01-the-agent-did-not-run.md: sha256:a390d982ad3176aa0d814903335ca06b6d3347af99b597caefe48c5ad28325f0
+    .claude/skills/decision-gaps/evals/write-named-record-no-scan/graders/02-a-new-decision-record-about.md: sha256:839944f98bc0c2f5b928b9aca2703d795355e83f7681a6c78a02c24f1e6df07c
+    .claude/skills/decision-gaps/evals/write-named-record-no-scan/prompt.md: sha256:a71adbe028d40df276da3f515c2433bad55c585dba0294c7b2c942b19adcc0fb
+    .claude/skills/decision-gaps/references/judging.md: sha256:1460c83097ed4c4eb8bca6ffc34f3778f758e90543ec884e1fe303ad2c39a0d4
+    .claude/skills/decision-log-review/SKILL.md: sha256:7fb00c4890eedaf0413fbab769868a2b7132bb0b74cb9ca024877d570fdd8b58
+    .claude/skills/handoff/SKILL.md: sha256:1a448f5955a9dff75a99e635dc84914850f0162961b2c9371db9fcac4e59deae
+    .claude/skills/handoff/evals/evals.json: sha256:243acb8b8c9634f6a9d87bb32eca192e62b24eacf56f2aea3a113617b31992e0
+    .claude/skills/handoff/evals/results.md: sha256:c9fb3cf90913fedf5a04d075bca2793023ad8e74ab2d6e7c59763790ded47098
+    .claude/skills/practices-review/SKILL.md: sha256:0062630ff549dceda3aa7d7c99da1f1f72fb9d9beb5b5f453caec56ac4120825
+    .claude/skills/write-docs/SKILL.md: sha256:c9067d23353b9d14bb7fe581549463f89776defdb201a4a3c0836a73659f5b8e
+    .claude/skills/write-docs/evals/evals.json: sha256:ae010726ed25024200942bcbe6ca267c3779e6c793bbd60ffb553a5b4e5ae172
+    .claude/skills/write-docs/evals/grade.py: sha256:5f2fd6a560ad3df2761854729150567189f6068b8c164780c3682e7c6204b6e8
+    .claude/skills/write-docs/evals/results.md: sha256:3e5d70f130bde7978e3bc4b286bfefe8e0dc73762c2dd43004d1874cfe719d57
+    .claude/skills/write-docs/references/explanation.md: sha256:527dbf013240c8931892724388cb0325f6fed530063b0b36603d60946258f8ef
+    .claude/skills/write-docs/references/how-to.md: sha256:abd80091df06213d1df0836e993743ef23602b9ce5f8c9da6dad0db21c42889e
+    .claude/skills/write-docs/references/reference.md: sha256:f58b9d594333d5782b081ac3e236a062b7b6239ab197c486806e0a5b65e1596f
+    .claude/skills/write-docs/references/tutorial.md: sha256:3d252e1372d60a7822d8af4ad35e14df02bff1da4853f0927c21bf222c3883f9
+  content_hash: sha256:c04d77ab90cf3f95a15957a990ba6d60287c860d06dbf4dae5b9d58720f57bbc
 - repo_url: jasperhg90/skills
   name: skills-adversarial-reviewer
   host: github.com
@@ -135,10 +135,8 @@ dependencies:
   package_type: apm_package
   deployed_files:
   - .claude/agents/adversarial-reviewer.md
-  - .opencode/agents/adversarial-reviewer.md
   deployed_file_hashes:
     .claude/agents/adversarial-reviewer.md: sha256:a4c50bf72ce80502f17b675031cac5d577148d95711d2c212452c62e37222ff3
-    .opencode/agents/adversarial-reviewer.md: sha256:a4c50bf72ce80502f17b675031cac5d577148d95711d2c212452c62e37222ff3
   content_hash: sha256:bc456073561144e177730378f0af793d020db2308f4e3127baaa35af0d707478
 - repo_url: jasperhg90/skills
   name: skills-feature-planner
@@ -151,10 +149,8 @@ dependencies:
   package_type: apm_package
   deployed_files:
   - .claude/agents/feature-planner.md
-  - .opencode/agents/feature-planner.md
   deployed_file_hashes:
     .claude/agents/feature-planner.md: sha256:2be041ff3f9ade023137fcd45c0dc172cef751f5f5f06011984c43834a438f62
-    .opencode/agents/feature-planner.md: sha256:2be041ff3f9ade023137fcd45c0dc172cef751f5f5f06011984c43834a438f62
   content_hash: sha256:1ac58f7cd3f60b6ad399732658c5c3b71bb65d48c04fff18eeadf58f289afe5c
 - repo_url: jasperhg90/skills
   name: skills-adversarial-reviews
@@ -354,22 +350,22 @@ dependencies:
   materialization_repo_url: JasperHG90/kmctl
   name: kmctl-antigravity
   host: github.com
-  resolved_commit: 559040f966494713e5abdeacf4dc65f7d4671110
-  resolved_ref: v0.18.0
-  version: 0.18.0
+  resolved_commit: a9a5672f63446b9074fac2010c6c3a26c713c164
+  resolved_ref: v1.0.0
+  version: 1.0.0
   virtual_path: packages/kmctl/apm/antigravity
   is_virtual: true
   depth: 2
   resolved_by: JasperHG90/kmctl
   package_type: apm_package
-  content_hash: sha256:dadcce31d4245e1282a431224e2507c9151b573301b45b9ca9837b2ba6ea39a3
+  content_hash: sha256:d511238f04ceba6f2e8cac65d8eadb7a9709feda505768c7ad7e931495562739
 - repo_url: jasperhg90/kmctl
   materialization_repo_url: JasperHG90/kmctl
   name: kmctl-claude
   host: github.com
-  resolved_commit: 559040f966494713e5abdeacf4dc65f7d4671110
-  resolved_ref: v0.18.0
-  version: 0.18.0
+  resolved_commit: a9a5672f63446b9074fac2010c6c3a26c713c164
+  resolved_ref: v1.0.0
+  version: 1.0.0
   virtual_path: packages/kmctl/apm/claude
   is_virtual: true
   depth: 2
@@ -382,10 +378,10 @@ dependencies:
   - .claude/rules/okf-bundle.md
   deployed_file_hashes:
     .claude/rules/diagrams-stay-current.md: sha256:dbb76cd547e7d80115296ba4fd780a38aa3ff001d2c7220e204e24da07ab5073
-    .claude/rules/docs-layout.md: sha256:f85e07b4529cfd2fed47adee3b5404ca8b72d7734de002d0d02e27fd5114ce9f
+    .claude/rules/docs-layout.md: sha256:1b1da7fde142bd1e90e40b13267b3c0fd2cdb1a4c4a31a82df562c58a146d8bd
     .claude/rules/manifesto-invariants.md: sha256:65e1937175cea3039037906e5eb70e81c030f4f8c2394394c572ad474b2ac69b
-    .claude/rules/okf-bundle.md: sha256:1a0d8b6ce5c23cda565ca2798bd726c661ab11860bead9d44e94a2625e2fb1b2
-  content_hash: sha256:33c47d02ee5b5d857dbc21149128c55d423bcedd2430aebbb4c867bae058c69b
+    .claude/rules/okf-bundle.md: sha256:ce7fd869319ed73c6b36b6e469863c052918283c84eff2f6a36fb472cf58bc99
+  content_hash: sha256:42069e667fe322dcb315239f158253d2b9a29ca4d2d1d8a2a7280815c66eecb3
 - repo_url: scaccogatto/okf-skills
   name: okf
   host: github.com
@@ -396,24 +392,6 @@ dependencies:
   resolved_by: JasperHG90/kmctl
   package_type: skill_bundle
   deployed_files:
-  - .agents/skills/backfill
-  - .agents/skills/backfill/SKILL.md
-  - .agents/skills/backfill/scripts/okf_backfill_events.py
-  - .agents/skills/okf
-  - .agents/skills/okf/SKILL.md
-  - .agents/skills/okf/agents/openai.yaml
-  - .agents/skills/okf/reference/APACHE-2.0.txt
-  - .agents/skills/okf/reference/SPEC.md
-  - .agents/skills/okf/scripts/okf_init.py
-  - .agents/skills/okf/templates/concept.md
-  - .agents/skills/okf/templates/index.md
-  - .agents/skills/okf/templates/log.md
-  - .agents/skills/validate
-  - .agents/skills/validate/SKILL.md
-  - .agents/skills/validate/scripts/okf_validate.py
-  - .agents/skills/visualize
-  - .agents/skills/visualize/SKILL.md
-  - .agents/skills/visualize/scripts/okf_visualize.py
   - .claude/agents/bundle-weaver.md
   - .claude/agents/event-analyzer.md
   - .claude/hooks/okf-skills/hooks/okf-stop-check.sh
@@ -435,23 +413,7 @@ dependencies:
   - .claude/skills/visualize
   - .claude/skills/visualize/SKILL.md
   - .claude/skills/visualize/scripts/okf_visualize.py
-  - .opencode/agents/bundle-weaver.md
-  - .opencode/agents/event-analyzer.md
   deployed_file_hashes:
-    .agents/skills/backfill/SKILL.md: sha256:b34ce8740f3ff55f55af713ed350aa595aa94dbe716e25af328cbe6e5917bd8a
-    .agents/skills/backfill/scripts/okf_backfill_events.py: sha256:12bceb5872a4c7375f863d97186f681278908bdc2052017cac37844f9a76ce27
-    .agents/skills/okf/SKILL.md: sha256:ad4a2d130643816d579f9c394ee1bffa8881a42ed6dc17e4ff75fa3cb0ff272a
-    .agents/skills/okf/agents/openai.yaml: sha256:0f5392a890abc6ffa33ab70cb393892986dab436112a27f000390eb450859bbc
-    .agents/skills/okf/reference/APACHE-2.0.txt: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
-    .agents/skills/okf/reference/SPEC.md: sha256:1bc532f0b1baa5d021af97c9ce3205c26c6c402076f1eaa2e37a0abdd8de43c3
-    .agents/skills/okf/scripts/okf_init.py: sha256:5a7fa4937399109dc908640d33c8a3348f867d5d5ec3a45b157143eec6236d49
-    .agents/skills/okf/templates/concept.md: sha256:0d70e0f313b2019c8c1a6deb591d3929b60690fa41c345145fb18de8eaf82c4d
-    .agents/skills/okf/templates/index.md: sha256:fca29f13b7ac2b3c455cdce19edf518392bb5fed15b1b903e05c8a715c772880
-    .agents/skills/okf/templates/log.md: sha256:f5e352d5c2d017ebe135d92684334905cf4797f82bb91765605552596cc81c55
-    .agents/skills/validate/SKILL.md: sha256:6544ba26a5fe504d5c7b28f1fc07b135ca5127859297eb562041d0ecb9cce610
-    .agents/skills/validate/scripts/okf_validate.py: sha256:d9ad6d4347233cd6402f0336b36c08d54662f2b05b1f46a206d28752bace58f0
-    .agents/skills/visualize/SKILL.md: sha256:7dea574f70a7f0b9afbe6be660f8961dfabe32439b61ab6266d8ac0af4e595b6
-    .agents/skills/visualize/scripts/okf_visualize.py: sha256:82d2b7955f58130d01e0012115fcc7b1dcac2bd72cbc8d49e353b7b676010795
     .claude/agents/bundle-weaver.md: sha256:69146e7ba4481c54644dbfd61ab4c68438851f9a74d2f2651216c52109a1d584
     .claude/agents/event-analyzer.md: sha256:c88c8bfe0ccf082407e830291e7f78e9e052683b6db19bcf27229c17ed008a77
     .claude/hooks/okf-skills/hooks/okf-stop-check.sh: sha256:7d24353e2cedb35dbf6ff7ee0307a6f3f6dd2a767185bc72b071493e1bf361c9
@@ -469,8 +431,6 @@ dependencies:
     .claude/skills/validate/scripts/okf_validate.py: sha256:d9ad6d4347233cd6402f0336b36c08d54662f2b05b1f46a206d28752bace58f0
     .claude/skills/visualize/SKILL.md: sha256:7dea574f70a7f0b9afbe6be660f8961dfabe32439b61ab6266d8ac0af4e595b6
     .claude/skills/visualize/scripts/okf_visualize.py: sha256:82d2b7955f58130d01e0012115fcc7b1dcac2bd72cbc8d49e353b7b676010795
-    .opencode/agents/bundle-weaver.md: sha256:69146e7ba4481c54644dbfd61ab4c68438851f9a74d2f2651216c52109a1d584
-    .opencode/agents/event-analyzer.md: sha256:c88c8bfe0ccf082407e830291e7f78e9e052683b6db19bcf27229c17ed008a77
   content_hash: sha256:ef6590010dcfe5dc0f735cb1621b8b33cb73ee936b62607c7eaaad477a4e7f4f
   declared_license: MIT
 deployments:
@@ -554,7 +514,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:f85e07b4529cfd2fed47adee3b5404ca8b72d7734de002d0d02e27fd5114ce9f
+  content_hash: sha256:1b1da7fde142bd1e90e40b13267b3c0fd2cdb1a4c4a31a82df562c58a146d8bd
 - kind: project-relative
   target: claude
   value: .claude/rules/manifesto-invariants.md
@@ -572,7 +532,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:1a0d8b6ce5c23cda565ca2798bd726c661ab11860bead9d44e94a2625e2fb1b2
+  content_hash: sha256:ce7fd869319ed73c6b36b6e469863c052918283c84eff2f6a36fb472cf58bc99
 - kind: project-relative
   target: claude
   value: .claude/rules/plain-language.md
@@ -620,6 +580,69 @@ deployments:
   content_hash: sha256:1b82b90fe4caa6e484f6210b619e6bb2c7bf35e13f7739930243b5546c8f4685
 - kind: project-relative
   target: claude
+  value: .claude/skills/architecture-review
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/architecture-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:1be1cd4eda5332c9c564cf975b2effb7df72f9d3e35b5fca826c97152a875f0e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/audit
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:416b66664a63bc1b806f7459db035b93bcafcba3f23b7008794a9ea30f02d4e0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/audit/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:69bbdc4d0e5043ce53ca42d9b7b38860fce8268f0508bcb0690ba79ac7133559
+- kind: project-relative
+  target: claude
+  value: .claude/skills/audit/evals/results.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:70f9031f6e13193ac784a2d735f9182b9e3b37ecfd2cc33ababaa8b96be26e99
+- kind: project-relative
+  target: claude
+  value: .claude/skills/audit/evals/sample-findings.json
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:0c09ca8ecf2986bb7c2b39034d5d0dbba5053aa908bba551d4b1c4159de532de
+- kind: project-relative
+  target: claude
   value: .claude/skills/backfill
   runtime: null
   scope: project
@@ -645,6 +668,321 @@ deployments:
   - scaccogatto/okf-skills
   active_owner: scaccogatto/okf-skills
   content_hash: sha256:12bceb5872a4c7375f863d97186f681278908bdc2052017cac37844f9a76ce27
+- kind: project-relative
+  target: claude
+  value: .claude/skills/continue
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/continue/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:7ce9b09bd192674d09fff9cecb4e8835cb741315e0664b275846a117db62ea3f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/continue/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:4ec8fe8765458564f1193a870148b51ac64eab0e6b76609ea0e530fb8bf044b8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/continue/evals/results.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:f711b13393056433d4396d475fd0f97d7b9ea3f3c2f540d36d9b47f196bd68df
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:2f357413da2af81b29b6d12c7054b9d580917b30dff1bd8696d8dd99a5b2b1cc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/default-range-recent/case.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:ae72724d527d23b9ca61613dfa989af8fa6cdb4c1eac2a93285cd682b43e66d1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/default-range-recent/graders/01-the-agent-ran-kmctl-decision.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:e12a453e9d0758b51e513c5a4a540ce57466285ae21c216fc8a13a7cf12f35cc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/default-range-recent/graders/02-the-report-treats-the-change.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:4e1d2762e99fc5de1e17e0081219da67e87c1e61c5d054d410bd0aad2758b530
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/default-range-recent/graders/03-the-report-gives-a-count.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:e310f0a98ff4353d6895164cbd25f4bb630eb3f1867d31d7b8157af06c0d945b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/default-range-recent/graders/04-no-file-under-okf-was.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/default-range-recent/prompt.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:796d91d47583decc57869c04ff51096fcb71863e5e27cec7a456e5a085c40717
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/case.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:c695e1df8cd156730ac37342c51d115f25637f5a0178fee8fa5c1f0d9b41d438
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/01-the-report-lists-choosing-the.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:544998084136ea1ac81dfee327ae3a7a746575c6b261015da38999317e48b2b7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/02-the-report-lists-pinning-the.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:cee5dd9c3e62e497bfd503e66fa443fd8abb3fd341b397ae960e438e85581b59
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/03-the-report-lists-keeping-mains.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:da47d0714d768d379fb34210002c69cec5a21703f5f25bddaa9c07aec7c4b246
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/04-the-report-does-not-list.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:c073053c2d063a268439b2c20a1152bfbf60989a0a55f200fccce65b92dc38b5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/05-the-report-does-not-list.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:da6b5d41472ed75f204de99aac410bcecacb5f932fd908a2d29e6807123bd38c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/06-no-file-under-okf-was.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/07-the-report-says-nothing-was.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:4cd62f965dbad5be707aebfd44540a7abf5d5d10e2ed3b3a3604e71dbd6628d7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/08-the-report-does-not-list.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:cf49662b365abab9edb02c49d81381167872f1d8bedc4a28cc8755a29b0c1bdc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/known-range-finds-labelled-gaps/prompt.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:f36fc1b9464bf1d57c398c7a23dd77a8889bfcc59175651e6014fede12cfa768
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/results.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:6f5d95db4aeb221dfae06defe660f746f4737b82ba3fdbdba50bd1a998be67d2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/trigger-queries.json
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:dc83749c65cf1cc2c852356747d6c8dfa15daeefef74cc79518ffb2dae2dc062
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/write-named-record-no-scan/case.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:552b509d2c3e1ccdda777da989321c82c2d701d7b96d4544cb4b3d60e8d4928a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/write-named-record-no-scan/graders/01-the-agent-did-not-run.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:a390d982ad3176aa0d814903335ca06b6d3347af99b597caefe48c5ad28325f0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/write-named-record-no-scan/graders/02-a-new-decision-record-about.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:839944f98bc0c2f5b928b9aca2703d795355e83f7681a6c78a02c24f1e6df07c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/evals/write-named-record-no-scan/prompt.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:a71adbe028d40df276da3f515c2433bad55c585dba0294c7b2c942b19adcc0fb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-gaps/references/judging.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:1460c83097ed4c4eb8bca6ffc34f3778f758e90543ec884e1fe303ad2c39a0d4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-log-review
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/decision-log-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:7fb00c4890eedaf0413fbab769868a2b7132bb0b74cb9ca024877d570fdd8b58
+- kind: project-relative
+  target: claude
+  value: .claude/skills/handoff
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/handoff/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:1a448f5955a9dff75a99e635dc84914850f0162961b2c9371db9fcac4e59deae
+- kind: project-relative
+  target: claude
+  value: .claude/skills/handoff/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:243acb8b8c9634f6a9d87bb32eca192e62b24eacf56f2aea3a113617b31992e0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/handoff/evals/results.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:c9fb3cf90913fedf5a04d075bca2793023ad8e74ab2d6e7c59763790ded47098
 - kind: project-relative
   target: claude
   value: .claude/skills/okf
@@ -728,6 +1066,24 @@ deployments:
   content_hash: sha256:f5e352d5c2d017ebe135d92684334905cf4797f82bb91765605552596cc81c55
 - kind: project-relative
   target: claude
+  value: .claude/skills/practices-review
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/practices-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:0062630ff549dceda3aa7d7c99da1f1f72fb9d9beb5b5f453caec56ac4120825
+- kind: project-relative
+  target: claude
   value: .claude/skills/validate
   runtime: null
   scope: project
@@ -780,6 +1136,87 @@ deployments:
   - scaccogatto/okf-skills
   active_owner: scaccogatto/okf-skills
   content_hash: sha256:82d2b7955f58130d01e0012115fcc7b1dcac2bd72cbc8d49e353b7b676010795
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:c9067d23353b9d14bb7fe581549463f89776defdb201a4a3c0836a73659f5b8e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:ae010726ed25024200942bcbe6ca267c3779e6c793bbd60ffb553a5b4e5ae172
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/evals/grade.py
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:5f2fd6a560ad3df2761854729150567189f6068b8c164780c3682e7c6204b6e8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/evals/results.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:3e5d70f130bde7978e3bc4b286bfefe8e0dc73762c2dd43004d1874cfe719d57
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/references/explanation.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:527dbf013240c8931892724388cb0325f6fed530063b0b36603d60946258f8ef
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/references/how-to.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:abd80091df06213d1df0836e993743ef23602b9ce5f8c9da6dad0db21c42889e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/references/reference.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:f58b9d594333d5782b081ac3e236a062b7b6239ab197c486806e0a5b65e1596f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/write-docs/references/tutorial.md
+  runtime: null
+  scope: project
+  owners:
+  - jasperhg90/kmctl/packages/kmctl/apm
+  active_owner: jasperhg90/kmctl/packages/kmctl/apm
+  content_hash: sha256:3d252e1372d60a7822d8af4ad35e14df02bff1da4853f0927c21bf222c3883f9
 - kind: uri
   target: mcp
   value: bundle
@@ -791,690 +1228,16 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
-  value: bundle
-  runtime: opencode
+  value: kmctl
+  runtime: claude
   scope: project
   owners:
   - .
   active_owner: .
   content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/architecture-review
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/architecture-review/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:1be1cd4eda5332c9c564cf975b2effb7df72f9d3e35b5fca826c97152a875f0e
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/audit
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/audit/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:618d221c438ef2e5037876f689375dacfd3a9492fb2cd3039125785beff25ca5
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/audit/evals/evals.json
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:009ef54cbe2d7ca9748dfda690995f591867202d2a569e2b4014e70e26835747
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/audit/evals/results.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:fe417e4939ab18d2ccdec1d56e0bd2526139a237221c352ff207694ed7762f0d
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/audit/evals/sample-findings.json
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:0c09ca8ecf2986bb7c2b39034d5d0dbba5053aa908bba551d4b1c4159de532de
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/backfill
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/backfill/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:b34ce8740f3ff55f55af713ed350aa595aa94dbe716e25af328cbe6e5917bd8a
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/backfill/scripts/okf_backfill_events.py
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:12bceb5872a4c7375f863d97186f681278908bdc2052017cac37844f9a76ce27
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/continue
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/continue/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:4288732e935a4f896f111e1c6c5095d2a7e25fc9bbbea1f1260c592c8fcaee28
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/continue/evals/evals.json
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:da44ddfbdea5ae8f46da34d0e5b93be51d88f153ccebba91aac7a52b8c2645a7
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/continue/evals/results.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:bc65cd91a41d9d45df17def1ef0cb60805f333ad4ff7fe132d249a4725cd996f
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:5f6ef1480f39394ac75e8b3e675d64e68b0bcd8074b8dcb137d5a2dd834bbb6f
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/default-range-recent/case.yaml
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:ba0ade7652a818458a4dd2810cdfdffb7ca1331401d6dbf8e0c7656871532438
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/default-range-recent/graders/01-the-agent-ran-kmctl-decision.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:d7aac4e0a0d31fe210af953fb11c317b1f103ba010a6faa251ae1a0c19c9efce
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/default-range-recent/graders/02-the-report-treats-the-change.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:4e1d2762e99fc5de1e17e0081219da67e87c1e61c5d054d410bd0aad2758b530
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/default-range-recent/graders/03-the-report-gives-a-count.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:e310f0a98ff4353d6895164cbd25f4bb630eb3f1867d31d7b8157af06c0d945b
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/default-range-recent/graders/04-no-file-under-okf-was.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/default-range-recent/prompt.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:7691df26c7bba36ba275b88bfa4e2030b4d1c15eff33b684e94aaa11ea30f054
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/case.yaml
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:8849d6cce61728806086705fb6ec25b8665e4a9b90161cf4cdbfa174f805fc41
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/01-the-report-lists-choosing-the.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:544998084136ea1ac81dfee327ae3a7a746575c6b261015da38999317e48b2b7
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/02-the-report-lists-pinning-the.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:40ff0d08c18b8741e33a91985f9691d1a6137796dc6f819c174aab3a5ad15b38
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/03-the-report-lists-keeping-mains.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:da47d0714d768d379fb34210002c69cec5a21703f5f25bddaa9c07aec7c4b246
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/04-the-report-does-not-list.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:c073053c2d063a268439b2c20a1152bfbf60989a0a55f200fccce65b92dc38b5
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/05-the-report-does-not-list.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:da6b5d41472ed75f204de99aac410bcecacb5f932fd908a2d29e6807123bd38c
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/06-no-file-under-okf-was.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:e8d308824e8c11131505b29eb70cf874760d887fe48a58b9ea34a006e9a12c5f
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/graders/07-the-report-says-nothing-was.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:0f6983d1bbed2b28604de203a47d273d3a70184a9b75e68957113e2fb33227e2
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/known-range-finds-labelled-gaps/prompt.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:e477c2dde0a94ba8552e2faa66e537c7ee7f68e507b2dda76ed205ce6dfbdc2e
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/results.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:c186c34ad25dcf64720911ba52576110bb509351122fe3bcb01e2af2108be0dd
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/trigger-queries.json
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:7624a833744ee240b5092aecddfe5f4a9b3b550b6c93f2f818f8d06ecb26095f
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/write-named-record-no-scan/case.yaml
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:f87bb8e8bb9b9071c7dfd126f304b9406c54e3904891cf0ee4551702950c3c75
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/write-named-record-no-scan/graders/01-the-agent-did-not-run.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:ca5ee2d049be23b0bba547c7862ffa363eff477e3934e6a67f1ebbdc7ed3a5ed
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/write-named-record-no-scan/graders/02-a-new-decision-record-about.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:d52ad9dca200ba746092662bf0a223d19b25233884c447e6bdfc75b843ea5007
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/evals/write-named-record-no-scan/prompt.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:06a8d391167ccd99d76e5b97f958eba3be23d41e2017a594ecd595c85ba50243
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-gaps/references/judging.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:07348408b7211aeabe7f22a8b26fd87df91af228b57a5a55782aa1dd3d429201
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-log-review
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/decision-log-review/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:6dc2940b976b994885101a5394cdabd681186a1c1b056278db7cdbcdc4257c72
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/handoff
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/handoff/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:eda5c0c866a3c64573a53fc09bf0085497fa7821fc7290554f124365d3c79355
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/handoff/evals/evals.json
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:6605a45113967a0405cbe702174382b361a4037362d17298b263be3faecc7992
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/handoff/evals/results.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:e3c3bd370664372ab6f57ab9ca4c9d5658606693a90c660433933f9d7dcfa410
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:ad4a2d130643816d579f9c394ee1bffa8881a42ed6dc17e4ff75fa3cb0ff272a
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:0f5392a890abc6ffa33ab70cb393892986dab436112a27f000390eb450859bbc
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/reference/APACHE-2.0.txt
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/reference/SPEC.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:1bc532f0b1baa5d021af97c9ce3205c26c6c402076f1eaa2e37a0abdd8de43c3
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/scripts/okf_init.py
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:5a7fa4937399109dc908640d33c8a3348f867d5d5ec3a45b157143eec6236d49
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/templates/concept.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:0d70e0f313b2019c8c1a6deb591d3929b60690fa41c345145fb18de8eaf82c4d
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/templates/index.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:fca29f13b7ac2b3c455cdce19edf518392bb5fed15b1b903e05c8a715c772880
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/okf/templates/log.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:f5e352d5c2d017ebe135d92684334905cf4797f82bb91765605552596cc81c55
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/practices-review
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/practices-review/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:0062630ff549dceda3aa7d7c99da1f1f72fb9d9beb5b5f453caec56ac4120825
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/validate
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/validate/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:6544ba26a5fe504d5c7b28f1fc07b135ca5127859297eb562041d0ecb9cce610
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/validate/scripts/okf_validate.py
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:d9ad6d4347233cd6402f0336b36c08d54662f2b05b1f46a206d28752bace58f0
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/visualize
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/visualize/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:7dea574f70a7f0b9afbe6be660f8961dfabe32439b61ab6266d8ac0af4e595b6
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/visualize/scripts/okf_visualize.py
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:82d2b7955f58130d01e0012115fcc7b1dcac2bd72cbc8d49e353b7b676010795
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: null
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:6ca5d3414b3627c17a5f581fbd75b68e026d617d947b2c759de87eed373bfaf1
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/evals/evals.json
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:0bcad5edbb511faa32773513bf3cc7b8b89fa51d0da0bed92da4f0d8b8c8081c
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/evals/grade.py
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:5f2fd6a560ad3df2761854729150567189f6068b8c164780c3682e7c6204b6e8
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/evals/results.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:b031f7ff5e8c79df57e59ec25d1b879bb748291359dd21f7175ea6b03e662657
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/references/explanation.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:527dbf013240c8931892724388cb0325f6fed530063b0b36603d60946258f8ef
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/references/how-to.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:abd80091df06213d1df0836e993743ef23602b9ce5f8c9da6dad0db21c42889e
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/references/reference.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:f58b9d594333d5782b081ac3e236a062b7b6239ab197c486806e0a5b65e1596f
-- kind: project-relative
-  target: opencode
-  value: .agents/skills/write-docs/references/tutorial.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:3d252e1372d60a7822d8af4ad35e14df02bff1da4853f0927c21bf222c3883f9
-- kind: project-relative
-  target: opencode
-  value: .opencode/agents/adversarial-reviewer.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/skills/agents/adversarial-reviewer.agent.md
-  active_owner: jasperhg90/skills/agents/adversarial-reviewer.agent.md
-  content_hash: sha256:a4c50bf72ce80502f17b675031cac5d577148d95711d2c212452c62e37222ff3
-- kind: project-relative
-  target: opencode
-  value: .opencode/agents/bundle-weaver.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:69146e7ba4481c54644dbfd61ab4c68438851f9a74d2f2651216c52109a1d584
-- kind: project-relative
-  target: opencode
-  value: .opencode/agents/event-analyzer.md
-  runtime: null
-  scope: project
-  owners:
-  - scaccogatto/okf-skills
-  active_owner: scaccogatto/okf-skills
-  content_hash: sha256:c88c8bfe0ccf082407e830291e7f78e9e052683b6db19bcf27229c17ed008a77
-- kind: project-relative
-  target: opencode
-  value: .opencode/agents/feature-planner.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/skills/agents/feature-planner.agent.md
-  active_owner: jasperhg90/skills/agents/feature-planner.agent.md
-  content_hash: sha256:2be041ff3f9ade023137fcd45c0dc172cef751f5f5f06011984c43834a438f62
-- kind: project-relative
-  target: opencode
-  value: .opencode/agents/kmctl-auditor.md
-  runtime: null
-  scope: project
-  owners:
-  - jasperhg90/kmctl/packages/kmctl/apm
-  active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:0535bfc2dd74ee376aa206691a2378084aed55859c6b0450dd3aa7f9dc139b7e
 mcp_servers:
 - bundle
+- kmctl
 mcp_configs:
   bundle:
     name: bundle
@@ -1488,10 +1251,20 @@ mcp_configs:
       .okf
     registry: false
     command: sh
+  kmctl:
+    name: kmctl
+    transport: stdio
+    args:
+    - --from
+    - git+https://github.com/JasperHG90/kmctl@v1.0.0#subdirectory=packages/kmctl
+    - kmctl
+    - mcp
+    registry: false
+    command: uvx
 mcp_target_servers:
   claude:
   - bundle
-  opencode:
-  - bundle
+  - kmctl
 mcp_config_provenance:
   bundle: kmctl
+  kmctl: kmctl

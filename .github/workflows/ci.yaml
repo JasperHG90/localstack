@@ -2,6 +2,9 @@ name: ci
 
 on:
   pull_request:
+    # ready_for_review reruns kmctl check, which fails a ready pull request
+    # on the draft decisions it adds.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -47,6 +50,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # Installs kmctl, runs kmctl check (fails the job on a broken bundle)
-      # and kmctl review due, and writes both to the job summary.
-      - uses: JasperHG90/kmctl@v0.10.0
+      # Installs kmctl, runs kmctl check (fails the job on a broken bundle,
+      # or on a draft decision a ready pull request adds) and writes it to the
+      # job summary.
+      - uses: JasperHG90/kmctl@v1.0.0

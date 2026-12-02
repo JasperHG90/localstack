@@ -8,7 +8,10 @@ dependencies:
     # MCP server. Keep the ref the same as the kmctl CLI (`just kmctl`).
     - git: https://github.com/JasperHG90/kmctl.git
       path: packages/kmctl/apm
-      ref: v0.18.0
+      ref: v1.0.0
+    # Add your own dependencies, and an mcp: block, below this line. just
+    # upgrade rewrites the kmctl ref above, and content added directly below it
+    # would conflict.
     # Skills, each at the commit aim installed it from, so their content does
     # not change in the move from aim.
     - jasperhg90/skills/skills/architecture/manifesto#7e0ee1b4260c1bbe9b4c917ccc6a6aa5e169609c
@@ -37,4 +40,3 @@ dependencies:
     - jasperhg90/skills/agents/feature-planner.agent.md#1c3dd312537694aeea9710c0cc545d0e07d5422c
 targets:
   - claude
-  - opencode
