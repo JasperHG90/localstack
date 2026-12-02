@@ -1,0 +1,1 @@
+{"ask":"Log each successful send and delete in ov-sync-consumer at INFO, so its log matches what Bifrost shows"}
