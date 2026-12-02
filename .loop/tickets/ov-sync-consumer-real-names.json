@@ -24,7 +24,8 @@
     "a00000a14578f8bc3127efbe3f0dcc617da0c1584e7d22717df30c4d4af12c48",
     "0c9390ea4655e0f54c7627b37077965049ec7b3685e39a8b737710a0829cc2ee",
     "3f8c35b1a7943fd1f9a942dafb4b54bdbcebed65d3d7e19f6e145febd706e823",
-    "dc5ba740a11e90def069e515a04acc9ae47e48ee27bf16559ad53d64786d9051"
+    "dc5ba740a11e90def069e515a04acc9ae47e48ee27bf16559ad53d64786d9051",
+    "7e4d54b18cfea0d38707239098a32549be029badf7fe4a8ec6bdf0095681ff8a"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -250,5 +251,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T11:23:13+00:00"
+  "at": "2026-12-02T11:27:13+00:00"
 }
