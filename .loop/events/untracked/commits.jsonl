@@ -43,3 +43,4 @@
 {"at": "2026-12-02T09:14:04+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "052f52b6c976be63e6937b5b1c961c682c16da68", "subject": "operator: commit plans"}
 {"ask": "j-20261202T101730+0000-e4238030", "at": "2026-12-02T10:19:46+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "874584c430861cae75a61492afa99e9f717ce366", "subject": "style(terraform): realign an assignment the history scrub shortened"}
 {"at": "2026-12-02T10:26:32+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "1ea68b2aafa1a68201d7230e58f1d243f002e293", "subject": "docs(okf): drop what kmctl v1.0.0 no longer uses"}
+{"at": "2026-12-02T15:22:55+00:00", "branch": "chore/kmctl-v2.0.0", "kind": "commit", "schema_version": "1.0", "sha": "ba40a02b171add6fa04da1d1198fae96e9712ef2", "subject": "chore: uninstall kmctl's package with APM 0.33.0"}
