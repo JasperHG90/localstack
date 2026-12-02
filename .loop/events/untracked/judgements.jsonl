@@ -182,3 +182,4 @@
 {"at": "2026-12-02T13:20:51+00:00", "evidence": "the operator said so", "judgement": "j-20261202T132051+0000-93cfcbec", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "relayed"}
 {"at": "2026-12-02T13:21:03+00:00", "judgement": "j-20261202T132046+0000-97b09058", "kind": "judgement-link", "schema_version": "1.0", "ticket": "ov-sync-consumer-log-sends"}
 {"at": "2026-12-02T13:21:03+00:00", "evidence": "brought back as ov-sync-consumer-log-sends", "judgement": "j-20261202T132046+0000-97b09058", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "outcome"}
+{"at": "2026-12-02T13:24:06+00:00", "judgement": "j-20261202T132051+0000-93cfcbec", "kind": "judgement-link", "schema_version": "1.0", "ticket": "nomad-alloc-logs-readable"}
