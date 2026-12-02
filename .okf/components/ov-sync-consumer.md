@@ -194,6 +194,12 @@ sent only when the delivery record has not settled it:
   `location`. When it differs from the predicted URI it logs a WARN
   `stored the file somewhere other than predicted` naming both, and the
   response wins.
+- Every change that reaches OpenViking logs one INFO line with its `uri`:
+  `OpenViking file written`, `OpenViking file uploaded`,
+  `OpenViking path deleted`, or, for an add that errored or timed out but
+  left the file stored, `add failed but OpenViking stored the file`. A delete
+  of a path OpenViking did not hold logs nothing. Counting these lines counts
+  what the consumer sent.
 - A temp_upload or add gets a 10-minute client timeout, other requests 150 s.
   OpenViking ignores the add's own `timeout` field and finishes an add after
   the client hangs up (spike:ov-sync-consumer-catchup-loop/3, /4). So when an

@@ -518,7 +518,7 @@ func (c *Consumer) write(ctx context.Context, key, uri string, body io.Reader) (
 		c.Log.Info("binary file skipped", "key", key)
 		return outcomeSkipped, "", nil
 	}
-	got, err := c.OV.Write(ctx, uri, string(raw))
+	got, err := c.ovWrite(ctx, uri, string(raw))
 	if isRefusal(err) {
 		c.Log.Warn("OpenViking refused the file", "key", key, "err", err)
 		return outcomeRefused, "", nil
@@ -550,7 +550,7 @@ func (c *Consumer) upload(ctx context.Context, key, uri string, body io.Reader, 
 	}
 	for _, e := range siblings {
 		if e.URI == uri && !e.IsDir {
-			if err := c.OV.Delete(ctx, uri, false); err != nil {
+			if err := c.ovDelete(ctx, uri, false); err != nil {
 				return "", "", fmt.Errorf("delete old copy %s: %w", uri, err)
 			}
 		}
@@ -567,7 +567,7 @@ func (c *Consumer) upload(ctx context.Context, key, uri string, body io.Reader, 
 		}
 	}
 	start := time.Now()
-	got, err := c.OV.Upload(ctx, uri, base(key), body, size)
+	got, err := c.ovUpload(ctx, uri, base(key), body, size)
 	if err == nil {
 		return outcomeDelivered, c.located(key, uri, got), nil
 	}
@@ -577,7 +577,7 @@ func (c *Consumer) upload(ctx context.Context, key, uri string, body io.Reader, 
 		return "", "", errors.Join(err, listErr)
 	}
 	if stored {
-		c.Log.Info("add failed but OpenViking stored the file", "key", key, "err", err)
+		c.Log.Info("add failed but OpenViking stored the file", "key", key, "uri", uri, "err", err)
 		return outcomeDelivered, uri, nil
 	}
 	if isRefusal(err) {
@@ -681,7 +681,7 @@ func isNoSuchKey(err error) bool {
 // mapped root, that the delete left holding only OpenViking's own summaries.
 func (c *Consumer) remove(ctx context.Context, uri, root string) error {
 	c.tree.RLock()
-	err := c.OV.Delete(ctx, uri, false)
+	err := c.ovDelete(ctx, uri, false)
 	c.tree.RUnlock()
 	if err != nil {
 		return fmt.Errorf("delete %s: %w", uri, err)
@@ -699,7 +699,7 @@ func (c *Consumer) removeFolder(ctx context.Context, uri, root string) error {
 	c.tree.RLock()
 	entries, err := c.OV.Walk(ctx, uri)
 	if err == nil && len(files(entries)) > 0 {
-		err = c.OV.Delete(ctx, uri, true)
+		err = c.ovDelete(ctx, uri, true)
 	}
 	c.tree.RUnlock()
 	if err != nil {
@@ -755,7 +755,7 @@ func (c *Consumer) removeIfEmpty(ctx context.Context, dir string) (removed bool,
 	if !held {
 		return true, nil
 	}
-	if err := c.OV.Delete(ctx, dir, true); err != nil {
+	if err := c.ovDelete(ctx, dir, true); err != nil {
 		return false, fmt.Errorf("delete folder %s: %w", dir, err)
 	}
 	if _, held, err = c.contents(ctx, dir); err != nil {
@@ -793,4 +793,31 @@ func (c *Consumer) contents(ctx context.Context, dir string) (file, held bool, e
 		held = held || a
 	}
 	return false, held, nil
+}
+
+// ovWrite, ovUpload and ovDelete make every change the consumer makes in
+// OpenViking, and each logs the change once it succeeds, so the log counts
+// what OpenViking received.
+func (c *Consumer) ovWrite(ctx context.Context, uri, content string) (string, error) {
+	got, err := c.OV.Write(ctx, uri, content)
+	if err == nil {
+		c.Log.Info("OpenViking file written", "uri", uri)
+	}
+	return got, err
+}
+
+func (c *Consumer) ovUpload(ctx context.Context, folder, name string, body io.Reader, size int64) (string, error) {
+	got, err := c.OV.Upload(ctx, folder, name, body, size)
+	if err == nil {
+		c.Log.Info("OpenViking file uploaded", "uri", folder)
+	}
+	return got, err
+}
+
+func (c *Consumer) ovDelete(ctx context.Context, uri string, recursive bool) error {
+	existed, err := c.OV.Delete(ctx, uri, recursive)
+	if existed {
+		c.Log.Info("OpenViking path deleted", "uri", uri, "recursive", recursive)
+	}
+	return err
 }

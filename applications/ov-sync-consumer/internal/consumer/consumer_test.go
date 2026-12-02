@@ -11,6 +11,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -1274,7 +1275,7 @@ func TestCatchUpGhostDeletedOnce(t *testing.T) {
 	ov.seedAdd(d+"/gone.png", pngV1)
 	ov.seedAdd(d+"/big.png", bigPNG)
 	ov.seedAdd(d+"/old.pdf", pdfBody)
-	if err := client.Delete(ctx, d+"/old.pdf", true); err != nil {
+	if _, err := client.Delete(ctx, d+"/old.pdf", true); err != nil {
 		t.Fatal(err)
 	}
 	c := newConsumer(s3, client)
@@ -2499,7 +2500,7 @@ func TestMigrationFromProductionState(t *testing.T) {
 	ov.age(at(stale), 2*time.Hour)
 	ov.age(at(staleLater), 2*time.Hour)
 	for _, u := range []string{at(deletedPDF), projRoot + "/docs/gone"} {
-		if err := client.Delete(ctx, u, true); err != nil {
+		if _, err := client.Delete(ctx, u, true); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -2608,5 +2609,55 @@ func TestMigrationFromProductionState(t *testing.T) {
 	}
 	if extra := ov.changes()[before:]; len(extra) != 0 {
 		t.Fatalf("a pass after the retry changed OpenViking: %v", extra)
+	}
+}
+
+// TestOpenVikingChangesLogged checks that each write, upload and delete the
+// consumer makes in OpenViking leaves one INFO line naming its URI, and that a
+// delete of a path OpenViking did not hold leaves none.
+func TestOpenVikingChangesLogged(t *testing.T) {
+	ctx := context.Background()
+	d := projRoot + "/docs"
+	_, s3 := newFakeS3(t, map[string]string{
+		prefix + "docs/note.md": "# note\n",
+		prefix + "docs/pic.png": pngV1,
+	})
+	ov, client := newFakeOV(t)
+	ov.seed(d + "/old.md")
+	c := newConsumer(s3, client)
+	logs := captureLog(c)
+
+	for _, ev := range [][2]string{
+		{"create", prefix + "docs/note.md"},
+		{"create", prefix + "docs/pic.png"},
+		{"delete", prefix + "docs/old.md"},
+		{"delete", prefix + "docs/never.md"},
+	} {
+		if err := c.HandleEvent(ctx, eventJSON(ev[0], ev[1])); err != nil {
+			t.Fatalf("%s %s: %v", ev[0], ev[1], err)
+		}
+	}
+
+	for _, want := range []struct {
+		msg, uri string
+		n        int
+	}{
+		{"OpenViking file written", d + "/note.md", 1},
+		{"OpenViking file uploaded", d + "/pic.png", 1},
+		{"OpenViking path deleted", d + "/old.md", 1},
+		{"OpenViking path deleted", d + "/never.md", 0},
+	} {
+		var got int
+		for _, line := range logs.lines(want.msg) {
+			if !strings.Contains(line, "level=INFO") {
+				t.Errorf("%q logged at the wrong level: %s", want.msg, line)
+			}
+			if slices.Contains(strings.Fields(line), "uri="+want.uri) {
+				got++
+			}
+		}
+		if got != want.n {
+			t.Errorf("%q for %s: %d lines, want %d", want.msg, want.uri, got, want.n)
+		}
 	}
 }
