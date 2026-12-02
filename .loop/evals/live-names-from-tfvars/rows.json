@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "both roots format and validate, and the repo hooks and CLI suite pass",
+      "fails_when": "just pre_commit or the CLI suite fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "no tracked file names the live provider key suffix or the two excluded key names; the Grafana files hold the placeholder and the Bifrost config builds the key, env var and Vault path from the variable",
+      "fails_when": "a tracked file outside .loop/ holds a scrubbed name, the placeholder is missing, or bifrost.hcl or services.tf hard-code the key name",
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "terraform plan in the applications and infrastructure roots, with the operator's prod.tfvars, shows no change to nomad_job.bifrost or the Grafana job; only the always-run firewall replacements and changes from other landed tickets appear",
+      "fails_when": "either plan updates nomad_job.bifrost or the Grafana job",
+      "judgment": true
+    }
+  ]
+}
