@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-kmctl-traces",
-  "plan_hash": "4a8a41e8d701cd52ca0f81a5f9ae5f357d77bdf9bbf86ce98f19040be8b4019a",
+  "plan_hash": "45d1422fdac3b4f1b6950c159481e4c0908c60b01e3ff9d2aa2b9cb2fb89e52f",
   "problems": [
     {
       "id": "P1",
@@ -53,7 +53,7 @@
         "docs/reference/github-actions.md",
         "new:docs/how-to/trace-a-github-workflow-in-mlflow.md"
       ],
-      "checked_by": "after apply, the operator's one-time MLflow setup and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; the how-to passes `cli/tests/test_how_to_skeleton.py`",
+      "checked_by": "after apply and the kmctl workflow change, an audit run on a PR branch shows its trace under `kmctl-audit`; the how-to passes `cli/tests/test_how_to_skeleton.py`",
       "seen_by": "operator"
     }
   ]
