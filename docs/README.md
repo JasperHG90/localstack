@@ -32,6 +32,7 @@ Each folder also has an index of its own pages:
 - [Add an app-user tier](how-to/add-an-app-user-tier.md)
 - [Add a service that logs people in through Vault](how-to/add-a-vault-oidc-client.md)
 - [Authenticate a GitHub workflow to the lab](how-to/authenticate-a-github-workflow-to-the-lab.md)
+- [Call Bifrost from a GitHub workflow](how-to/call-bifrost-from-a-github-workflow.md)
 - [Sync repository folders to the ov-sync bucket](how-to/sync-repository-folders-to-the-ov-sync-bucket.md)
 - [Sync a local folder to OpenViking with ovsq](how-to/sync-a-local-folder-to-openviking-with-ovsq.md)
 
@@ -69,6 +70,7 @@ Each folder also has an index of its own pages:
 - [Ship Python logs to Loki](how-to/ship-python-logs-to-loki.md)
 - [Send Python traces to Tempo](how-to/send-python-traces-to-tempo.md)
 - [Send LLM traces to MLflow](how-to/send-traces-to-mlflow.md)
+- [Trace a GitHub workflow in MLflow](how-to/trace-a-github-workflow-in-mlflow.md)
 - [Find issues in MLflow traces](how-to/find-issues-in-mlflow-traces.md)
 - [Respond to a retrieval-quality alert](how-to/respond-to-a-retrieval-quality-alert.md)
 - [Re-seed the driftwatch baseline](how-to/reseed-the-driftwatch-baseline.md)

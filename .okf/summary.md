@@ -63,8 +63,7 @@ measured.
 
 ## Where it stands
 
-The cluster runs, and Login MFA is built. All eleven of the manifesto's
-invariants have a passing test. Open gaps:
+All eleven manifesto invariants have a passing test. Open gaps:
 
 - [SeaweedFS](/components/seaweedfs.md) replaced
   [MinIO](/components/minio.md) on 2026-10-20, moving through the
@@ -82,8 +81,10 @@ invariants have a passing test. Open gaps:
   A [JetStream queue](/components/ov-sync-consumer.md) carries files into
   OpenViking
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
-- kmctl's CI calls Bifrost through a tailnet-only lab-auth join
-  ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
+- kmctl's CI calls Bifrost with a GitHub secret
+  ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md))
+  and traces to MLflow with a Vault token
+  ([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)).
 - [MLflow](/components/mlflow.md) keeps LLM traces behind Vault
   ([ADR 0037](/decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth.md))
   and judges them on Bifrost

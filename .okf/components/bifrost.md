@@ -91,9 +91,11 @@ because `"*"` admits only catalog models, and allows every Jev model on
 `bifrost_virtual_key.kmctl_ci` (`kmctl-ci`) names `deepseek-v4.1-flash`,
 `gemma4:31b` and `inkling-2-small` on `ollama` and nothing else
 (spike:kmctl-ci-bifrost/1 measured all three in the catalog). kmctl's knowledge
-audit holds it in a GitHub secret and reaches the edge through a tailnet-only
-lab-auth join ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)),
-so its value is not in Vault either; read it from the admin UI.
+audit holds it in a GitHub secret
+([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)),
+so its value is not in Vault either; read it from the admin UI. The audit now
+logs in to Vault, but only for its MLflow token
+([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)).
 
 `bifrost_virtual_key.mlflow` (`mlflow`) allows every model on `ollama` and
 nothing else. MLflow holds it in the secret behind its `bifrost` gateway

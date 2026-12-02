@@ -6,6 +6,7 @@
 - [How to add an app-user tier](add-an-app-user-tier.md): Give a service its own access tier as a Vault group its OIDC client can admit, and put people in it.
 - [How to apply a backup infrastructure change](apply-a-backup-infrastructure-change.md): Apply a Terraform change to the GCS backup bucket, its service account, IAM or key.
 - [How to authenticate a GitHub workflow to the lab](authenticate-a-github-workflow-to-the-lab.md): Let a workflow in one of your repositories join the tailnet and get a short-lived Vault token through the lab-auth action.
+- [How to call Bifrost from a GitHub workflow](call-bifrost-from-a-github-workflow.md): Let a GitHub workflow call models through the lab's Bifrost gateway with its own virtual key, joining the tailnet through lab-auth.
 - [How to call OpenViking from the CLI](call-openviking-from-the-cli.md): Make an authenticated call to the OpenViking API from a shell with a Vault identity token.
 - [How to add, remove, or reorder a dash tile](change-a-dash-tile.md): Add, remove or reorder the tiles and headings https://dash.lab.orangecluster.nl shows.
 - [How to check JetStream disk usage](check-jetstream-disk-usage.md): See how much disk each JetStream stream uses and how much room is left on radxa-dragon-q6a.
@@ -52,6 +53,7 @@
 - [How to sync a local folder to OpenViking with ovsq](sync-a-local-folder-to-openviking-with-ovsq.md): Mint 15-minute S3 credentials from your Vault session and sync a local folder into viking://user/jasper/resources/local/ with ovsq.
 - [How to sync repository folders to the ov-sync bucket](sync-repository-folders-to-the-ov-sync-bucket.md): Mirror a repository's docs/ and .okf/ into its own prefix of the ov-sync bucket on every push to main, so ov-sync-consumer writes them to OpenViking.
 - [How to test ACME job changes on staging](test-acme-job-changes-on-staging.md): Test a change to the acme job against Let's Encrypt staging, prove it does not re-issue, and switch back to production.
+- [How to trace a GitHub workflow in MLflow](trace-a-github-workflow-in-mlflow.md): Send a GitHub workflow's OpenTelemetry traces to MLflow with a one-hour Vault identity token it mints on each run, with no stored secret.
 - [How to turn off Vault login MFA](turn-off-vault-login-mfa.md): Stop Vault asking for a TOTP code by deleting the login enforcement, even when you cannot log in.
 - [How to use NATS from Python](use-nats-from-python.md): Publish, subscribe and consume JetStream streams on the cluster's NATS broker from Python with nats-py.
 - [How to verify an OpenViking deployment](verify-an-openviking-deployment.md): Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through Bifrost.

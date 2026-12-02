@@ -22,6 +22,8 @@ sources:
     resource: deployments/infrastructure/oidc.tf
   - id: infra-secrets
     resource: deployments/infrastructure/secrets.tf
+  - id: infra-machine-roles
+    resource: deployments/infrastructure/machine_roles.tf
   - id: haproxy
     resource: deployments/infrastructure/services/haproxy.hcl
   - id: backup-s3
@@ -66,7 +68,7 @@ which MLflow does not serve here:
 |---|---|---|
 | Browser session | A person who signed in through Vault's `lab` provider | The plugin's `vault` provider. The session row is in `mlflow_auth`. |
 | Plugin access token, sent as basic auth | SDK clients. The username is the person's email | The plugin's own token store in `mlflow_auth` |
-| Vault identity token as a bearer | A workload, audience `mlflow`. The one role that mints it is `mlflow-terraform`, for Terraform's gateway set-up | The `vault-workload` provider |
+| Vault identity token as a bearer | A workload, audience `mlflow`. `mlflow-terraform` mints it for Terraform's gateway set-up, and `ci-mlflow-<key>` for each `vault_ci_callers` entry with `mlflow_user`, such as kmctl's knowledge audit | The `vault-workload` provider |
 | Basic auth with the internal gateway token, on `/gateway/` only | MLflow's own judge and Detect Issues jobs, as `terraform@mlflow.lab` | The plugin patch |
 
 Sign-in admits the `operators` assignment (`developer` and `admin`) at
@@ -115,6 +117,8 @@ Infrastructure root: `vault_identity_oidc_client.mlflow` and its
 `vault_identity_oidc_role.mlflow_terraform`, with `mlflow` in the
 `identity_tokens` key's allowed client ids (`oidc.tf`), its read policy and
 group of one, the operator (`identity.tf`),
+`vault_identity_oidc_role.ci_mlflow` (`oidc.tf`) and `vault_policy.ci_mlflow`
+(`machine_roles.tf`), one per CI caller with `mlflow_user`,
 `vault_kv_secret_v2.mlflow_oidc_client` (`secrets.tf`), the `mlflow` host
 rule and backend in `services/haproxy.hcl`, and the `mlflow` lines in
 `services/backup-s3.hcl` and `services/restore-s3.hcl`.
@@ -151,6 +155,19 @@ user, the jobs get 401 and nothing crashes.
 A judge can still name `openai:/ollama/<model>`: `OPENAI_BASE_URL` is
 Bifrost's `/v1` and `OPENAI_API_KEY` is the same `mlflow` key
 (spike:mlflow-bifrost/1).
+
+## CI workflows trace with their own users
+
+A `vault_ci_callers` entry with `mlflow_user` gets a one-hour identity token
+whose claims are literals: that email and the group `developer`. The run's
+first request makes the plugin create the user, non-admin, and bind it to
+the calling Vault entity, so the same claims from another entity get 401.
+The run finds its experiment by name or creates it, and the creator owns it.
+Nobody sets anything up in MLflow (spike:mlflow-kmctl-traces/5). An admin
+cannot grant a group ahead of time either: the plugin refuses a grant on a
+group that does not exist yet, and only an admin or a member's first sign-in
+creates one (spike:mlflow-kmctl-traces/4). kmctl's knowledge audit is the
+first such caller ([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)).
 
 ## Traps
 
@@ -190,6 +207,14 @@ Bifrost's `/v1` and `OPENAI_API_KEY` is the same `mlflow` key
   refuses an http or private-address `api_base` unless
   `MLFLOW_GATEWAY_API_BASE_ALLOWED_SCHEMES` and
   `MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS` allow it.
+- **The identity pin needs two providers.** With one provider in
+  `auth-providers.json` the plugin skips the identity check and accepts any
+  bearer whose email claim names a user (spike:mlflow-kmctl-traces/4). Keep
+  `vault` beside `vault-workload`.
+- **A bearer must carry `developer` or `admin`.** Bearer provisioning applies
+  `OIDC_GROUP_NAME` too, so a token with neither group gets 401. The plugin
+  stores a `vault-workload` group as `vault-workload:<group>`, so it shares
+  no grant with browser users.
 - **A gateway get by a missing name answers 403**, not 404, so the script
   finds objects by listing them.
 - **The image is ours.** `deployments/applications/services/mlflow/`
@@ -200,7 +225,8 @@ Bifrost's `/v1` and `OPENAI_API_KEY` is the same `mlflow` key
   applied after a dry run, so a plugin bump that moves its code fails the
   build.
 
-How to send traces: `docs/how-to/send-traces-to-mlflow.md`. Node:
+How to send traces: `docs/how-to/send-traces-to-mlflow.md`, and from a
+GitHub workflow `docs/how-to/trace-a-github-workflow-in-mlflow.md`. Node:
 [orangepi4a](/nodes/orangepi4a.md).
 
 ## Evidence
@@ -214,3 +240,7 @@ How to send traces: `docs/how-to/send-traces-to-mlflow.md`. Node:
   (the patch lets the jobs through and keeps outside calls at 401) and `/2`
   (the Terraform-provisioned user creates the endpoint and is the jobs'
   identity); `spike:mlflow-bifrost/3` (the gateway REST API)
+- loop ticket `mlflow-kmctl-traces`: `spike:mlflow-kmctl-traces/2` (a Vault
+  bearer on `/v1/traces`), `/3` (the glob role), `/4` (no group grant before
+  the group exists, and one provider skips the pin) and `/5` (a CI run creates and
+  owns its experiment, pinned to its entity)

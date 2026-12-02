@@ -90,6 +90,8 @@ and token counts.
 
 ## Additional resources
 
+- [How to trace a GitHub workflow in MLflow](trace-a-github-workflow-in-mlflow.md):
+  the same from CI, with a Vault token instead of an access token.
 - [How to find issues in MLflow traces](find-issues-in-mlflow-traces.md):
   Detect Issues and judges on the traces you sent.
 - [Edge routes](../reference/edge-routes.md): who may reach
