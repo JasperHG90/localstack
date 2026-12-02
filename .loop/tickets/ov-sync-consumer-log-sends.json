@@ -21,7 +21,8 @@
   "branch": "loop/ov-sync-consumer-log-sends",
   "stamps": [
     "8a762c54654b1bd904b6f6e883ee5ec4ed91f4389e342343ecac017fd12756ba",
-    "6943c54ce623ae34835249de8df5f2c6e14e6ee9b1673752b1b1bde44324f46d"
+    "6943c54ce623ae34835249de8df5f2c6e14e6ee9b1673752b1b1bde44324f46d",
+    "31b2d7c6b8ee771e1514ae8370a125bf9e972bb19323bf96add46d588a6b753a"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -125,5 +126,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-02T13:45:14+00:00"
+  "at": "2026-12-02T13:49:11+00:00"
 }
