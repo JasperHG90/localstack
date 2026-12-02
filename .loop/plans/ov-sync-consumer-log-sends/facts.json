@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-sync-consumer-log-sends",
-  "plan_hash": "cb2ea54c296f0db384d390ce9a5b7a7c96d28a6a2e9060d559106cae67952070",
+  "plan_hash": "b78179f47062dcb6f52d47ea7bfb9da4368206b216ea657c20ae590781a11ccf",
   "problems": [
     {
       "id": "P1",
@@ -28,10 +28,11 @@
       "touches": [
         "applications/ov-sync-consumer/internal/consumer/openviking.go",
         "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/catchup.go",
         "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
         "applications/ov-sync-consumer/internal/consumer/fakes_test.go"
       ],
-      "checked_by": "a test that drives a write, an upload and a delete and counts the INFO lines naming each",
+      "checked_by": "a test that drives a write, an upload and a delete and counts one INFO line per URI changed, and none for a delete of a path that was not there",
       "seen_by": "operator"
     }
   ]
