@@ -1,0 +1,29 @@
+== (c) env={'MLFLOW_SERVER_JOB_EXECUTION_ENGINE': 'executor', 'MLFLOW_SERVER_JOB_ENABLE_PERIODIC_TASKS': 'false', 'MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS': '1'} container=712.8MiB / 2.441GiB
+  pid=1    rss= 219MB pss= 196MB  /usr/local/bin/python3.11 /usr/local/bin/mlflow server --host 0.0.0.0 --port 5050 --workers 1 --backend-store-
+  pid=20   rss= 209MB pss= 187MB  /usr/local/bin/python3.11 -m uvicorn --log-config /usr/local/lib/python3.11/site-packages/mlflow/server/uvicor
+  pid=21   rss= 196MB pss= 174MB  /usr/local/bin/python3.11 -m mlflow.server.jobs._executor_runner 
+  pid=47   rss= 199MB pss= 177MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._periodic_tasks_consumer.huey_instance 
+  python procs=4 job-runner procs=2 total pss=734MB job-runner pss=351MB (47%) total rss=823MB
+  log: 2026/12/03 11:46:12 INFO mlflow.server.jobs.executor_registry: Available backends after discovery: docker, local
+  log: 2026/12/03 11:46:12 INFO mlflow.server.jobs.executor_registry: Job executor backend 'local' passed requirements check
+  log: 2026/12/03 11:46:13 INFO mlflow.server.jobs.executor_registry: Available backends after discovery: docker, local
+  log: 2026/12/03 11:46:13 INFO mlflow.server.jobs.executor_registry: Job executor backend 'local' passed requirements check
+  log: 2026/12/03 11:46:13 INFO mlflow.server.jobs._executor_runner: Started executor-backed job runner (default backend=local, backends=['local'])
+  log: 2026/12/03 11:46:14 INFO mlflow.server.jobs.executor_registry: Available backends after discovery: docker, local
+  log: 2026/12/03 11:46:14 INFO mlflow.server.jobs.executor_registry: Job executor backend 'local' passed requirements check
+  log: 2026/12/03 11:46:15 INFO mlflow.server.jobs.utils: Registered online_scoring_scheduler periodic task (runs every 1 minute)
+  log: 2026/12/03 11:46:15 INFO mlflow.server.jobs.utils: Registered trace_archival_scheduler periodic task (polls every 1 minute and no-ops when trace archival is disabled or unconfigured)
+  log: 2026/12/03 11:46:15 INFO mlflow.server.jobs.utils: Registered issue_detection_scheduler periodic task (polls every 15 minutes and no-ops when no experiment has a detection schedule)
+  log: 2026/12/03 11:46:15 INFO mlflow.server.jobs.utils: SQL trace rollup scheduler was not registered because rollups are disabled
+  log: 2026/12/03 11:46:15 INFO mlflow.server.jobs.executor_registry: Available backends after discovery: docker, local
+  log: 2026/12/03 11:46:15 INFO mlflow.server.jobs.executor_registry: Job executor backend 'local' passed requirements check
+  job submitted: 273d04fc-9342-41b2-9069-c03d902c428e PENDING
+  job final status: FAILED error: MlflowException("Failed to validate scorer: Failed to parse serialized scorer data: SerializedScorer.__init__() missing 1 required positional argument: 'name'")
+  new python procs during job: ['/usr/local/bin/python3.11 -m mlflow.server.jobs._job_subproc_entry ']
+  peak PSS of new job process(es): 202 MB
+
+== (d) env={'MLFLOW_SERVER_ENABLE_JOB_EXECUTION': 'false'} container=369MiB / 2.441GiB
+  pid=1    rss= 189MB pss= 188MB  /usr/local/bin/python3.11 /usr/local/bin/mlflow server --host 0.0.0.0 --port 5050 --workers 1 --backend-store-
+  pid=21   rss= 179MB pss= 178MB  /usr/local/bin/python3.11 -m uvicorn --log-config /usr/local/lib/python3.11/site-packages/mlflow/server/uvicor
+  python procs=2 job-runner procs=0 total pss=366MB job-runner pss=0MB (0%) total rss=368MB
+(c) under 1000 MB: True; log clean: True; job claimed: True
