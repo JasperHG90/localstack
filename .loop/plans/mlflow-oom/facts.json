@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-oom",
-  "plan_hash": "60fa7aad7db6bc56b17b122995f26cd15d0331a3239fe7d7788b6b217ac5e405",
+  "plan_hash": "39f8bae5d8ecf60eaed1403dc49f0e48188e7166a9d22c675ed8cc387d5feda6",
   "problems": [
     {
       "id": "P1",
@@ -25,7 +25,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "MLflow runs jobs on the executor engine, one judge job at a time, under 1536 MB",
+      "change": "MLflow runs jobs on the executor engine, one job of each type at a time, under 1536 MB",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -36,7 +36,9 @@
       "touches": [
         "deployments/applications/services/mlflow.hcl",
         "MLFLOW_SERVER_JOB_EXECUTION_ENGINE",
-        "MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS"
+        "MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS",
+        "MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS",
+        "MLFLOW_SERVER_SCHEDULED_ISSUE_DETECTION_MAX_WORKERS"
       ],
       "checked_by": "`nomad alloc status` of the new alloc shows no OOM event 24 h after apply, memory use below 1536 MiB, and a judge run from the UI completes",
       "seen_by": "operator"

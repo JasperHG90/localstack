@@ -1,0 +1,26 @@
+bash scripts/pre_commit.sh
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Failed
+- hook id: ov-sync-consumer-go
+- files were modified by this hook
+
+  ?   	github.com/JasperHG90/localstack/applications/ov-sync-consumer	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/consumer	36.172s
+  ?   	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/natstest	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/receiver	5.321s
+  ?   	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/stream	[no test files]
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1

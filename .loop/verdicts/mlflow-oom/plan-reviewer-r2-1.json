@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Round 1: MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS capped only three of seven job types. The revision also sets MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS (read by both online trace and session scorer @job decorators, genai/scorers/job.py:120,167) and MLFLOW_SERVER_SCHEDULED_ISSUE_DETECTION_MAX_WORKERS (genai/discovery/job.py:257) to 1, in the prose, O1 touches and eval row r1. Only optimize_prompts (fixed 2) is left, and nothing here starts it. Cross-type overlap is stated and sized (about three jobs beside the boot), and r3 measures it in production.",
+      "anchor": ".loop/plans/mlflow-oom/README.md (Intent, O1)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r1"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "39f8bae5d8ecf60eaed1403dc49f0e48188e7166a9d22c675ed8cc387d5feda6"
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-03T13:53:32+00:00",
+  "checklist": null
+}

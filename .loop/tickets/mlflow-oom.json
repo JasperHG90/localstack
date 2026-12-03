@@ -1,17 +1,17 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-oom",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
   "fix": null,
   "ask": "j-20261203T113257+0000-2e77f3de",
-  "split": "j-20261203T134947+0000-7fef5064",
-  "split_plan_hash": "60fa7aad7db6bc56b17b122995f26cd15d0331a3239fe7d7788b6b217ac5e405",
+  "split": "j-20261203T135231+0000-aeec1a81",
+  "split_plan_hash": "39f8bae5d8ecf60eaed1403dc49f0e48188e7166a9d22c675ed8cc387d5feda6",
   "split_hold": false,
   "commit_sha": null,
   "closed_outside": false,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "2bd3878fb5c5f63f70ad5d721f644cffcde9eb7f1ab28a37053e008257b5e744",
+  "round": {
+    "kind": "plan",
+    "n": 2,
+    "binds": "39f8bae5d8ecf60eaed1403dc49f0e48188e7166a9d22c675ed8cc387d5feda6",
+    "started_at": "2026-12-03T13:52:40+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "39f8bae5d8ecf60eaed1403dc49f0e48188e7166a9d22c675ed8cc387d5feda6",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -41,8 +60,14 @@
       "to": "planning",
       "at": "2026-12-03T11:33:24+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-03T13:53:53+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-03T13:49:47+00:00"
+  "at": "2026-12-03T13:53:53+00:00"
 }
