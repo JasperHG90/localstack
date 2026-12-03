@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-oom",
-  "plan_hash": "b53eb78087c5c369ea5c008fea33eb1515e1ee6f073e805cd26c9f6ad8f5cb9e",
+  "plan_hash": "60fa7aad7db6bc56b17b122995f26cd15d0331a3239fe7d7788b6b217ac5e405",
   "problems": [
     {
       "id": "P1",
@@ -25,7 +25,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "MLflow runs one judge job at a time, with no periodic tasks, under 1536 MB",
+      "change": "MLflow runs jobs on the executor engine, one judge job at a time, under 1536 MB",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -35,10 +35,10 @@
       "needs_index": [],
       "touches": [
         "deployments/applications/services/mlflow.hcl",
-        "MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS",
-        "MLFLOW_SERVER_JOB_ENABLE_PERIODIC_TASKS"
+        "MLFLOW_SERVER_JOB_EXECUTION_ENGINE",
+        "MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS"
       ],
-      "checked_by": "`nomad alloc status` of the new alloc shows no OOM event 24 h after apply, and memory use below 1536 MiB",
+      "checked_by": "`nomad alloc status` of the new alloc shows no OOM event 24 h after apply, memory use below 1536 MiB, and a judge run from the UI completes",
       "seen_by": "operator"
     },
     {
