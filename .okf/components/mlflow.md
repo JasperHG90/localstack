@@ -193,6 +193,15 @@ first such caller ([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-
 - **`vault-workload` logs a warning at start.** The plugin tries to register
   an OAuth client for every provider and cannot for one that is not
   interactive. It still validates that provider's bearer tokens.
+- **Jobs run on the executor engine, one of each type at a time.** MLflow's
+  default Huey engine starts a consumer process per job type, 1.64 GiB before
+  any job runs, and OOM-looped the task at 768 MB on 2026-12-03. The executor
+  engine boots at about 730 MB and each job is a subprocess of about 200 MB
+  (spike:mlflow-oom/3, /4). `MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS`,
+  `MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS` and
+  `MLFLOW_SERVER_SCHEDULED_ISSUE_DETECTION_MAX_WORKERS` hold each type to one,
+  but types can overlap, so 1536 MB holds about three jobs at once. Unfinished
+  jobs run again at every boot, so a job that OOMs the task loops it.
 - **One worker.** The plugin migrates `mlflow_auth` in each worker as it
   starts, with no lock, so more than one can race on a fresh database.
 - **Access tokens outlive group membership.** Taking a person out of
@@ -236,6 +245,9 @@ GitHub workflow `docs/how-to/trace-a-github-workflow-in-mlflow.md`. Node:
 - `spike:mlflow-tracing/2` and `/3`: unauthenticated `/v1/traces` gets 401
   under basic-auth and under the plugin
 - `spike:mlflow-tracing/5`: orangepi4a had 2024 MB and 9128 MHz unreserved
+- loop ticket `mlflow-oom`: `spike:mlflow-oom/1` (orangepi4a has room for
+  1536 MB), `/3` (the Huey job runner holds 83% of boot memory) and `/4` (the
+  executor engine boots at about 730 MB and runs a job in a subprocess)
 - loop ticket `mlflow-gateway-endpoint`: `spike:mlflow-gateway-endpoint/1`
   (the patch lets the jobs through and keeps outside calls at 401) and `/2`
   (the Terraform-provisioned user creates the endpoint and is the jobs'

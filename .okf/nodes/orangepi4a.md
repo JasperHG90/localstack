@@ -60,7 +60,7 @@ cutover. MinIO ran here until `minio-removal` removed it the same day
 |---|---|---|
 | `seaweedfs` (1000 MHz, 512 MB) | 8333 S3, 9327 metrics | Literal `value = "orangepi4a"` in `seaweedfs.hcl`, held by the `seaweedfs_data` volume. Replaced MinIO on 2026-10-20. See [SeaweedFS](/components/seaweedfs.md). Its `receiver` sidecar (100 MHz, 96 MB) owns the network namespace and the ports, and listens on loopback 20500 for the filer webhook ([ov-sync-consumer](/components/ov-sync-consumer.md)). |
 | `ov-dash` (200 MHz, 512 MB, one alloc) | 4182 | `ov_dash_hostname = "orangepi4a"` in `deployments/applications/services.tf`. It would otherwise run next to OpenViking, but radxa had 598 MB free and its stateful neighbors there are pinned by volumes. ov-dash holds nothing on disk, so it moved, at the cost of a LAN hop to 1933 (`ov-dash.hcl` header, commit `30292e2`). See [ov-dash](/components/ov-dash.md). |
-| `mlflow` (500 MHz, 768 MB, one worker) | 5050 | Literal `value = "orangepi4a"` in `mlflow.hcl`. The operator picked the node with the most unreserved memory, 2024 MB and 9128 MHz before MLflow (`spike:mlflow-tracing/5`). It holds nothing on disk: Postgres, the `mlflow` bucket and Vault KV keep its state. See [MLflow](/components/mlflow.md). |
+| `mlflow` (1000 MHz, 1536 MB, one worker) | 5050 | Literal `value = "orangepi4a"` in `mlflow.hcl`. The operator picked the node with the most unreserved memory, 2024 MB and 9128 MHz before MLflow (`spike:mlflow-tracing/5`). Raised from 768 MB on 2026-12-03 after OOM kills, leaving 488 MB unreserved (`spike:mlflow-oom/1`). It holds nothing on disk: Postgres, the `mlflow` bucket and Vault KV keep its state. See [MLflow](/components/mlflow.md). |
 
 The system jobs `node-exporter` and `alloy` run here too.
 
