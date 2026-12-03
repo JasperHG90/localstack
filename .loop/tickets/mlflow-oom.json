@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-oom",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261203T135231+0000-aeec1a81",
   "split_plan_hash": "39f8bae5d8ecf60eaed1403dc49f0e48188e7166a9d22c675ed8cc387d5feda6",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "79d1018e33e175c91fad30e20cad6bbac6c5da68",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -106,8 +106,14 @@
       "to": "verifying",
       "at": "2026-12-03T19:11:14+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-03T19:14:58+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-03T19:14:40+00:00"
+  "at": "2026-12-03T19:14:58+00:00"
 }
