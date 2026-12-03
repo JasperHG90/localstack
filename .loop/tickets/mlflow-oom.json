@@ -20,10 +20,36 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/implementer",
+    "hash": "e03e5a23dcf5767700da6afd7cbcd8067776ec2843f60e607a14da505fad8d08",
+    "at": "2026-12-03T19:05:26+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the mlflow jobspec sets MLFLOW_SERVER_JOB_EXECUTION_ENGINE to executor and MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS, MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS and MLFLOW_SERVER_SCHEDULED_ISSUE_DETECTION_MAX_WORKERS to 1, and its resources ask 1000 MHz cpu and 1536 MB memory",
+      "fails_when": "any of the four variables is missing or holds another value, or cpu is not 1000 or memory is not 1536",
+      "command": "uv run --directory cli pytest tests/test_mlflow_tracing.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "repo hooks, the CLI suite and the knowledge bundle pass",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "24 h after the apply, the mlflow alloc is running with no OOM-killer event, memory below 1536 MiB, and a judge run started from the UI completes",
+      "fails_when": "the alloc shows a 'killed by OOM killer' event, memory sits at the cap, or the judge run does not complete",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +95,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-03T13:53:53+00:00"
+  "at": "2026-12-03T19:05:26+00:00"
 }
