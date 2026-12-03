@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/2.5.2.dev2+g72ca47a90
-  at: '2026-12-03T11:38:14+00:00'
+  at: '2026-12-03T11:38:39+00:00'
 slug: mlflow-oom
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mlflow-oom/2
@@ -24,7 +24,8 @@ uv run python /tmp/claude-1000/s/348648203568/scratchpad/spike-r2/measure.py
 
 ## Outcome
 
-Not written yet: `loopctl plan spike-note mlflow-oom 2`.
+Broken run: the /proc probe matched its own `sh -c` process, whose multi-line cmdline split output lines, so the script crashed parsing before printing any numbers.
+Shows nothing about risk 2. Superseded by the next run with the probe fixed.
 
 ## Files
 
