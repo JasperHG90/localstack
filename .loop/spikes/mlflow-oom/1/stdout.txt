@@ -1,0 +1,8 @@
+ov-dash/ov-dash	running	8bc24183	512 MB
+alloy/alloy	running	8bc24183	128 MB
+node-exporter/node-exporter	running	8bc24183	64 MB
+seaweedfs/seaweedfs	running	8bc24183	608 MB
+mlflow/mlflow	running	8bc24183	768 MB
+allocated now on orangepi4a: 2080 MB (was 1312 MB at mlflow-tracing/5)
+unreserved 3336 MB - allocated 2080 MB = free 1256 MB; need +768 MB
+RESULT: fits
