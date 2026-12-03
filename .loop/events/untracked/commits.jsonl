@@ -48,3 +48,4 @@
 {"at": "2026-12-02T21:17:10+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "dfc71bbb14ce954b85b822f88540dff75d4228e8", "subject": "Merge branch 'chore/kmctl-v2.0.0'"}
 {"at": "2026-12-03T08:23:05+00:00", "branch": "chore/kmctl-v1.0.0", "kind": "commit", "schema_version": "1.0", "sha": "a736629a58c232f96dc5afc17c0856829e289780", "subject": "chore(okf): drop the handoffs section"}
 {"at": "2026-12-03T08:26:11+00:00", "branch": "chore/kmctl-v1.0.0", "kind": "commit", "schema_version": "1.0", "sha": "10ed5d0060caa161c87d803a0a9b31e4117f08bd", "subject": "wip: point copier at the commit v2.0.0 named"}
+{"at": "2026-12-03T08:43:06+00:00", "branch": "chore/kmctl-v1.0.0", "kind": "commit", "schema_version": "1.0", "sha": "d72601763465201b2238bf335bb9d6bf58979532", "subject": "chore: move kmctl to the re-released v1.0.0, add the suggest CI job"}
