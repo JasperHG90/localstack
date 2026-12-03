@@ -28,9 +28,9 @@ dependencies:
   materialization_repo_url: JasperHG90/kmctl
   name: kmctl
   host: github.com
-  resolved_commit: edb7585fdeccfb3ec45dcdb8f1665e42686139fe
-  resolved_ref: v2.0.0
-  version: 2.0.0
+  resolved_commit: 9a358e20b5766da15a4883887aca0ac7b7b2a399
+  resolved_ref: v1.0.0
+  version: 1.0.0
   virtual_path: packages/kmctl/apm
   is_virtual: true
   package_type: apm_package
@@ -102,7 +102,7 @@ dependencies:
     .claude/skills/decision-gaps/evals/write-named-record-no-scan/prompt.md: sha256:a71adbe028d40df276da3f515c2433bad55c585dba0294c7b2c942b19adcc0fb
     .claude/skills/decision-gaps/references/judging.md: sha256:1460c83097ed4c4eb8bca6ffc34f3778f758e90543ec884e1fe303ad2c39a0d4
     .claude/skills/write-docs/LICENSE: sha256:a380864ce219f165281de4ef3624ed98df595458b8222cf9d20c665a7736ff44
-    .claude/skills/write-docs/SKILL.md: sha256:c9067d23353b9d14bb7fe581549463f89776defdb201a4a3c0836a73659f5b8e
+    .claude/skills/write-docs/SKILL.md: sha256:4333724700f345b24fed577f5da53241fdfc3968c3f89bd098d830088b8f741f
     .claude/skills/write-docs/evals/evals.json: sha256:ae010726ed25024200942bcbe6ca267c3779e6c793bbd60ffb553a5b4e5ae172
     .claude/skills/write-docs/evals/grade.py: sha256:5f2fd6a560ad3df2761854729150567189f6068b8c164780c3682e7c6204b6e8
     .claude/skills/write-docs/evals/results.md: sha256:3e5d70f130bde7978e3bc4b286bfefe8e0dc73762c2dd43004d1874cfe719d57
@@ -110,7 +110,7 @@ dependencies:
     .claude/skills/write-docs/references/how-to.md: sha256:abd80091df06213d1df0836e993743ef23602b9ce5f8c9da6dad0db21c42889e
     .claude/skills/write-docs/references/reference.md: sha256:f58b9d594333d5782b081ac3e236a062b7b6239ab197c486806e0a5b65e1596f
     .claude/skills/write-docs/references/tutorial.md: sha256:3d252e1372d60a7822d8af4ad35e14df02bff1da4853f0927c21bf222c3883f9
-  content_hash: sha256:4fd4ccca9840b1c95f770c8db2c0f6592d9f74cad7f6af97e6aee8a8b2ec8fb5
+  content_hash: sha256:25b27010bad1b592519aedf5581c3a8fc3c812b3282e1a882583459d71093236
 - repo_url: jasperhg90/skills
   name: skills-adversarial-reviewer
   host: github.com
@@ -440,32 +440,38 @@ dependencies:
   package_type: claude_skill
   deployed_files:
   - .claude/skills/adhd
+  - .claude/skills/adhd/LICENSE
   - .claude/skills/adhd/SKILL.md
   deployed_file_hashes:
+    .claude/skills/adhd/LICENSE: sha256:3f08d24b5561fc516b262351cb8e0302d30e7d9139f01b4a637e4bf3b5ab0938
     .claude/skills/adhd/SKILL.md: sha256:06debe68a370206acd93e0b2ee54d6395bc367fdfbc079f2348e3ce2966dac0a
   content_hash: sha256:3a0a2ffe2d1e4669ba2aab6405e12ccdce0b38635b2d4b4b4db136030bf3473b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:3f08d24b5561fc516b262351cb8e0302d30e7d9139f01b4a637e4bf3b5ab0938
 - repo_url: jasperhg90/kmctl
   materialization_repo_url: JasperHG90/kmctl
   name: kmctl-antigravity
   host: github.com
-  resolved_commit: edb7585fdeccfb3ec45dcdb8f1665e42686139fe
-  resolved_ref: edb7585fdeccfb3ec45dcdb8f1665e42686139fe
-  version: 2.0.0
+  resolved_commit: 9a358e20b5766da15a4883887aca0ac7b7b2a399
+  resolved_ref: 9a358e20b5766da15a4883887aca0ac7b7b2a399
+  version: 1.0.0
   virtual_path: packages/kmctl/apm/antigravity
   is_virtual: true
   depth: 2
   resolved_by: jasperhg90/kmctl
   package_type: apm_package
-  content_hash: sha256:61576722d17496f935d41768ef92b1d7c51cadaa78b859482458c6b496d706e8
+  content_hash: sha256:a02e4afb8150b65cf78b0fd070bff5b0babb6e432a3c23cd7d66a47243b73e16
   package_targets:
   - antigravity
 - repo_url: jasperhg90/kmctl
   materialization_repo_url: JasperHG90/kmctl
   name: kmctl-claude
   host: github.com
-  resolved_commit: edb7585fdeccfb3ec45dcdb8f1665e42686139fe
-  resolved_ref: edb7585fdeccfb3ec45dcdb8f1665e42686139fe
-  version: 2.0.0
+  resolved_commit: 9a358e20b5766da15a4883887aca0ac7b7b2a399
+  resolved_ref: 9a358e20b5766da15a4883887aca0ac7b7b2a399
+  version: 1.0.0
   virtual_path: packages/kmctl/apm/claude
   is_virtual: true
   depth: 2
@@ -485,17 +491,17 @@ dependencies:
   - .claude/rules/okf-bundle.md
   deployed_file_hashes:
     .claude/hooks/claude/.apm/instructions/diagrams-stay-current.instructions.md: sha256:a2986f49c151a9a612ebafe5836a87c5279ccf6473d9c5d5092988eda7558594
-    .claude/hooks/claude/.apm/instructions/docs-layout.instructions.md: sha256:8598102ef1b9983b8c74e2fee2d33af95c08ae0cdd0c1be535db940ec494530c
+    .claude/hooks/claude/.apm/instructions/docs-layout.instructions.md: sha256:d49dcc84e973b9d4dc5864897b6c677e0ec4bbee8227ace758c57771df9acbe9
     .claude/hooks/claude/.apm/instructions/manifesto-invariants.instructions.md: sha256:2af631751aa1b0e759b652f1d99a7d088605a23a7bba0a2c395dad7259bf424f
-    .claude/hooks/claude/.apm/instructions/okf-bundle.instructions.md: sha256:32572776815879094ca72c248e32a922dafd8bd9d89b0bab92689d0b11d25e85
+    .claude/hooks/claude/.apm/instructions/okf-bundle.instructions.md: sha256:152af70fe6750e7775b1b2cb04231f3cc0502c964ff7cf744063f4e8b65e527a
     .claude/hooks/claude/LICENSE: sha256:a380864ce219f165281de4ef3624ed98df595458b8222cf9d20c665a7736ff44
-    .claude/hooks/claude/apm.yml: sha256:0a35decdc543e39ae80292cdedddb0c12c10b3872ac7a8b4234e5725011ec23a
-    .claude/hooks/claude/kmctl-briefing.sh: sha256:507e370a8a49c1c3ba9733b00804d90f08601502183196cfb9357469567a83fe
+    .claude/hooks/claude/apm.yml: sha256:15a13d4ea5b5158d6efaf937026ca76c1eaa857c8c0f3a8443a56d5148ea7a9f
+    .claude/hooks/claude/kmctl-briefing.sh: sha256:d091c52bef68172f70c3d65b95946b4894533a58de9e1e62dcb13a5e2d433d0b
     .claude/rules/diagrams-stay-current.md: sha256:dbb76cd547e7d80115296ba4fd780a38aa3ff001d2c7220e204e24da07ab5073
-    .claude/rules/docs-layout.md: sha256:1b1da7fde142bd1e90e40b13267b3c0fd2cdb1a4c4a31a82df562c58a146d8bd
+    .claude/rules/docs-layout.md: sha256:e2afa0393cf2f2ae14ba78d5c2eabb95d11009d742950e77d5a002e67ad66a19
     .claude/rules/manifesto-invariants.md: sha256:65e1937175cea3039037906e5eb70e81c030f4f8c2394394c572ad474b2ac69b
-    .claude/rules/okf-bundle.md: sha256:1ec42d267711bb8734982fe01c59151dbf25135f41c1b636a529107a995b9625
-  content_hash: sha256:719a10a039059dce5784537d463be55514b9cef9255de090f6b1e408de71924a
+    .claude/rules/okf-bundle.md: sha256:d01eb65b747c748fddfecdd168790dff3f259e85418877f3b001ea2e7055aa41
+  content_hash: sha256:2d30268d9ec52404e99b22fc539bdc5433676a6e734a34ef215627adf417edb1
   package_targets:
   - claude
 - repo_url: scaccogatto/okf-skills
@@ -664,7 +670,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:8598102ef1b9983b8c74e2fee2d33af95c08ae0cdd0c1be535db940ec494530c
+  content_hash: sha256:d49dcc84e973b9d4dc5864897b6c677e0ec4bbee8227ace758c57771df9acbe9
 - kind: project-relative
   target: claude
   value: .claude/hooks/claude/.apm/instructions/manifesto-invariants.instructions.md
@@ -682,7 +688,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:32572776815879094ca72c248e32a922dafd8bd9d89b0bab92689d0b11d25e85
+  content_hash: sha256:152af70fe6750e7775b1b2cb04231f3cc0502c964ff7cf744063f4e8b65e527a
 - kind: project-relative
   target: claude
   value: .claude/hooks/claude/LICENSE
@@ -700,7 +706,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:0a35decdc543e39ae80292cdedddb0c12c10b3872ac7a8b4234e5725011ec23a
+  content_hash: sha256:15a13d4ea5b5158d6efaf937026ca76c1eaa857c8c0f3a8443a56d5148ea7a9f
 - kind: project-relative
   target: claude
   value: .claude/hooks/claude/kmctl-briefing.sh
@@ -709,7 +715,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:507e370a8a49c1c3ba9733b00804d90f08601502183196cfb9357469567a83fe
+  content_hash: sha256:d091c52bef68172f70c3d65b95946b4894533a58de9e1e62dcb13a5e2d433d0b
 - kind: project-relative
   target: claude
   value: .claude/rules/adversarial-reviews.md
@@ -736,7 +742,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:1b1da7fde142bd1e90e40b13267b3c0fd2cdb1a4c4a31a82df562c58a146d8bd
+  content_hash: sha256:e2afa0393cf2f2ae14ba78d5c2eabb95d11009d742950e77d5a002e67ad66a19
 - kind: project-relative
   target: claude
   value: .claude/rules/manifesto-invariants.md
@@ -754,7 +760,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm/claude
   active_owner: jasperhg90/kmctl/packages/kmctl/apm/claude
-  content_hash: sha256:1ec42d267711bb8734982fe01c59151dbf25135f41c1b636a529107a995b9625
+  content_hash: sha256:d01eb65b747c748fddfecdd168790dff3f259e85418877f3b001ea2e7055aa41
 - kind: project-relative
   target: claude
   value: .claude/rules/plain-language.md
@@ -809,6 +815,15 @@ deployments:
   - uditakhourii/adhd/skills/adhd
   active_owner: uditakhourii/adhd/skills/adhd
   content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/adhd/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - uditakhourii/adhd/skills/adhd
+  active_owner: uditakhourii/adhd/skills/adhd
+  content_hash: sha256:3f08d24b5561fc516b262351cb8e0302d30e7d9139f01b4a637e4bf3b5ab0938
 - kind: project-relative
   target: claude
   value: .claude/skills/adhd/SKILL.md
@@ -1753,7 +1768,7 @@ deployments:
   owners:
   - jasperhg90/kmctl/packages/kmctl/apm
   active_owner: jasperhg90/kmctl/packages/kmctl/apm
-  content_hash: sha256:c9067d23353b9d14bb7fe581549463f89776defdb201a4a3c0836a73659f5b8e
+  content_hash: sha256:4333724700f345b24fed577f5da53241fdfc3968c3f89bd098d830088b8f741f
 - kind: project-relative
   target: claude
   value: .claude/skills/write-docs/evals/evals.json
@@ -1825,7 +1840,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:5ded8203574e9eff34ad016151180a86b8f9b05ad170ae259eb74acf1ec707d8
+  content_hash: sha256:8f61624c2084069b492ff8832e351a66a096855ac8a629e3d0f770ccefc8e89e
 mcp_servers:
 - bundle
 - kmctl
@@ -1847,7 +1862,7 @@ mcp_configs:
     transport: stdio
     args:
     - --from
-    - git+https://github.com/JasperHG90/kmctl@v2.0.0#subdirectory=packages/kmctl
+    - git+https://github.com/JasperHG90/kmctl@v1.0.0#subdirectory=packages/kmctl
     - kmctl
     - mcp
     registry: false

@@ -4,7 +4,6 @@ Kept on purpose, each for a reason other than "the carry-over still runs":
 - `.loop/` is the loop harness's ledger, never edited by hand.
 - Decision records are kept as written; ADR 0022 records why the carry-over
   ran, and `.okf/decisions/index.md` repeats its title and file name.
-- `.okf/handoffs/` are notes from past sessions, kept as written.
 - `.okf/log.md` keeps the lines it held before the removal.
 - A live page may still link to ADR 0022, whose file name says carry-over.
 """
@@ -18,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 THIS_FILE = "cli/tests/test_no_ov_carry_over.py"
 # The last commit before the removal: log lines it held are history.
 BASE = "08957d0a"
-KEPT_PREFIXES = (".loop/", ".okf/decisions/", ".okf/handoffs/")
+KEPT_PREFIXES = (".loop/", ".okf/decisions/")
 ADR_0022 = "decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md"
 TERM = re.compile(r"carry[-_ ]over", re.IGNORECASE)
 DELETED = (
