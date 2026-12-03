@@ -6,11 +6,14 @@ tags: [decision]
 generated:
   by: process:kmctl/1.0.0
   at: 2026-12-02T10:33:46Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/machine_roles.tf"
   - resource: "deployments/infrastructure/oidc.tf"
   - resource: "deployments/infrastructure/variables.tf"
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-03T08:16:41Z
 ---
 
 # ADR 0040: kmctl's audit logs in to Vault on any ref to mint its own MLflow token
