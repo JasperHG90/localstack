@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-oom",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/mlflow-oom",
+  "branch": "loop/mlflow-oom",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/implementer",
@@ -92,8 +92,14 @@
       "to": "ready",
       "at": "2026-12-03T13:53:53+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-03T19:05:34+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-03T19:05:26+00:00"
+  "at": "2026-12-03T19:05:34+00:00"
 }
