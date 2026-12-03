@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/348648203568/scratchpad/spike-r2/measure.py", line 60, in <module>
+    a_tot, a_job = run("a", {})
+                   ^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/348648203568/scratchpad/spike-r2/measure.py", line 45, in run
+    pid, rss, pss, c = line.split("|", 3)
+    ^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 4, got 1)
