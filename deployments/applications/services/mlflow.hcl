@@ -124,6 +124,18 @@ job "mlflow" {
         MLFLOW_GATEWAY_URI                        = "http://127.0.0.1:5050"
         MLFLOW_GATEWAY_API_BASE_ALLOWED_SCHEMES   = "http,https"
         MLFLOW_GATEWAY_API_BASE_ALLOW_PRIVATE_IPS = "true"
+
+        ### The default Huey engine starts one consumer process per job type,
+        ### 1.64 GiB before any job runs, and OOM-looped this task at 768 MB.
+        ### The executor engine runs every type from one process, about 730 MB
+        ### (spike:mlflow-oom/3, spike:mlflow-oom/4). Each job is a subprocess
+        ### of about 200 MB, and each type defaults to 5 or 10 at once, so all
+        ### three caps hold each type to one. It still starts the Huey
+        ### periodic consumer: it ignores MLFLOW_SERVER_JOB_ENABLE_PERIODIC_TASKS.
+        MLFLOW_SERVER_JOB_EXECUTION_ENGINE                  = "executor"
+        MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS              = "1"
+        MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS            = "1"
+        MLFLOW_SERVER_SCHEDULED_ISSUE_DETECTION_MAX_WORKERS = "1"
       }
 
       template {
@@ -213,8 +225,8 @@ job "mlflow" {
       ### `memory` is the enforced cap: oversubscription is off, see
       ### services/embark.hcl.
       resources {
-        cpu    = 500
-        memory = 768
+        cpu    = 1000
+        memory = 1536
       }
     }
   }

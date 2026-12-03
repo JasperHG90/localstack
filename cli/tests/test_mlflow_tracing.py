@@ -504,3 +504,29 @@ def test_browser_provider_may_grant_admin(jobspec: str) -> None:
     providers = _providers(jobspec)
     assert providers["vault"].get("admin_source") == "claims"
     assert providers["vault-workload"].get("admin_source", "none") == "none"
+
+
+JOB_CAPS = {
+    "MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS": "1",
+    "MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS": "1",
+    "MLFLOW_SERVER_SCHEDULED_ISSUE_DETECTION_MAX_WORKERS": "1",
+}
+
+
+def test_jobs_run_on_the_executor_engine(jobspec: str) -> None:
+    # The default Huey engine starts one consumer process per job type, 1.64 GiB
+    # at boot on arm64; the executor engine boots at about 730 MB
+    # (spike:mlflow-oom/3, spike:mlflow-oom/4).
+    assert _env_block(jobspec).get("MLFLOW_SERVER_JOB_EXECUTION_ENGINE") == "executor"
+
+
+@pytest.mark.parametrize("name", JOB_CAPS)
+def test_each_job_type_runs_one_at_a_time(jobspec: str, name: str) -> None:
+    # Each defaults to 5 or 10 parallel job subprocesses of about 200 MB each.
+    assert _env_block(jobspec).get(name) == JOB_CAPS[name]
+
+
+def test_resources_fit_the_executor_engine(jobspec: str) -> None:
+    resources = _block(jobspec, r"^\s*resources\s*\{")
+    asks = dict(re.findall(r"^\s*(cpu|memory)\s*=\s*(\d+)", resources, re.M))
+    assert asks == {"cpu": "1000", "memory": "1536"}
