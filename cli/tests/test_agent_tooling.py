@@ -163,4 +163,6 @@ def test_ci_runs_the_pinned_kmctl() -> None:
     ref = re.search(r'^kmctl_ref := "([^"]+)"', (root() / "justfile").read_text(), re.MULTILINE)
     assert ref is not None
     ci = (root() / ".github" / "workflows" / "ci.yaml").read_text()
-    assert re.findall(r"uses: JasperHG90/kmctl@(\S+)", ci) == [ref.group(1)]
+    # The knowledge job and the suggest job.
+    assert re.findall(r"uses: JasperHG90/kmctl@(\S+)", ci) == [ref.group(1)] * 2
+    assert "mode: suggest" in ci

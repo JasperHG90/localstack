@@ -3,7 +3,8 @@ name: ci
 on:
   pull_request:
     # ready_for_review reruns kmctl check, which fails a ready pull request
-    # on the draft decisions it adds.
+    # on the draft decisions it adds, and starts the suggest job, which skips
+    # draft pull requests.
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
@@ -53,4 +54,21 @@ jobs:
       # Installs kmctl, runs kmctl check (fails the job on a broken bundle,
       # or on a draft decision a ready pull request adds) and writes it to the
       # job summary.
-      - uses: JasperHG90/kmctl@v2.0.0
+      - uses: JasperHG90/kmctl@v1.0.0
+
+  # Posts a Commit suggestion that accepts each draft decision a pull request
+  # adds, and a comment on a decision whose number the base already took.
+  suggest:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: JasperHG90/kmctl@v1.0.0
+        with:
+          mode: suggest
