@@ -1,7 +1,7 @@
 ---
 type: plan
 title: 'Plan: mlflow-oom'
-description: Stop MLflow's OOM restart loop by moving its jobs to MLflow's executor engine with one judge job at a time, and raising its memory to 1536 MB and cpu to 1000 MHz.
+description: Stop MLflow's OOM restart loop by moving its jobs to MLflow's executor engine with one job of each type at a time, and raising its memory to 1536 MB and cpu to 1000 MHz.
 tags:
 - plan
 generated:
