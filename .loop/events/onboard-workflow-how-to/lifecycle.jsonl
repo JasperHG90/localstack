@@ -5,3 +5,4 @@
 {"at": "2026-12-05T08:21:57+00:00", "grant": "g16", "hash": "2383b30dcf98490f344624841c99b5f6b69c4533c81129081f2ef9306be0323a", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/agent", "step": "eval-sign"}
 {"at": "2026-12-05T08:27:59+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
 {"at": "2026-12-05T08:36:18+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-05T08:36:25+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
