@@ -3,7 +3,7 @@
   "slug": "move-openviking-to-applications",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "b59f037bc182437ae1e188b0641a1fd37d0d53969888041a65af4b8ad798b9f6",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "c01eb17b0906c112793d3652e8f2efe32ee0c8720d3e690af72acbaed49bc924",
+    "started_at": "2026-12-05T20:35:09+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "c01eb17b0906c112793d3652e8f2efe32ee0c8720d3e690af72acbaed49bc924",
   "intent": {
     "epic": "apps-to-applications",
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:33:38+00:00"
+  "at": "2026-12-05T20:35:09+00:00"
 }
