@@ -11,3 +11,4 @@
 {"at": "2026-12-05T21:21:18+00:00", "binds": "a4cb3a1f4e9ec921b0c7041d9ebb51303f0e7460e670461b8ef23e2fd5c877c5", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "ca51987839f1623b453349bc6c56074866b6108d"}
 {"at": "2026-12-05T21:26:03+00:00", "dispatched_at": "2026-12-05T21:21:18+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-05T21:25:06+00:00"}}
 {"at": "2026-12-05T21:29:25+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "582cd72876e02dd8a5f59944f8468343f2909955"}
+{"at": "2026-12-05T21:31:47+00:00", "branch": "loop/move-openviking-to-applications", "kind": "land", "schema_version": "1.1", "sha": "2ef3e52d26a46916d9addabc35a8cd9f50afc6ea"}

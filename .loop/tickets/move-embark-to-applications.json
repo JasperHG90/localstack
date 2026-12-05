@@ -8,7 +8,33 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "3205400968ac6f81465af6db22593f477fb45abd4e1f73c0f0c9b1aad32fa123",
+    "tree": "9ddae618540485bd9190677757df08bd363106f6",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261205T213144+0000-6fbc923e",
+        "paths": [
+          "applications/embark/justfile"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261205T213144+0000-957d4164",
+        "paths": [
+          "applications/embark/Dockerfile.embark",
+          "applications/embark/README.md"
+        ]
+      }
+    ],
+    "at": "2026-12-05T21:31:44+00:00"
+  },
   "ask": "j-20261205T202959+0000-ff8b6d68",
   "split": "j-20261205T204114+0000-7150dc85",
   "split_plan_hash": "82cd5f928837337b01371a37ecdd551e852230356ad883d1301c92c46aa04339",
@@ -20,7 +46,8 @@
   "worktree": "/home/vscode/workspace.worktrees/move-embark-to-applications",
   "branch": "loop/move-embark-to-applications",
   "stamps": [
-    "947654465ae5178f2041aceebf90c04dfb1a52f7c085e14b9088670ed1740d5d"
+    "947654465ae5178f2041aceebf90c04dfb1a52f7c085e14b9088670ed1740d5d",
+    "3205400968ac6f81465af6db22593f477fb45abd4e1f73c0f0c9b1aad32fa123"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
@@ -122,5 +149,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:29:21+00:00"
+  "at": "2026-12-05T21:31:44+00:00"
 }

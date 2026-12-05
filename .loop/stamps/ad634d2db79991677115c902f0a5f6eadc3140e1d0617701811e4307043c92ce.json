@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "ad634d2db79991677115c902f0a5f6eadc3140e1d0617701811e4307043c92ce",
+  "slug": "move-hermes-to-applications",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "just --justfile applications/hermes/justfile --list | grep -q build && test -d applications/hermes/openviking_tools && test -f deployments/applications/services/hermes/SOUL.md && test -f deployments/applications/services/hermes/ov_auth_proxy.py && test -d deployments/applications/services/hermes/skills && test ! -e deployments/applications/services/hermes/Dockerfile && uv run --directory cli pytest -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 916,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "test -f applications/hermes/README.md && just --justfile applications/hermes/justfile show | grep -qE 'ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "scripts/tf_validate.sh",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T21:29:29+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}
