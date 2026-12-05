@@ -13,7 +13,7 @@ sources:
   - id: ov-conf
     resource: deployments/applications/services/openviking/ov.conf.json
   - id: openviking-readme
-    resource: deployments/applications/services/openviking/README.md
+    resource: applications/openviking/README.md
 ---
 
 # The OpenViking database

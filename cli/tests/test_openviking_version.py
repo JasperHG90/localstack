@@ -12,7 +12,7 @@ from pathlib import Path
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
-DOCKERFILE = APPS / "services" / "openviking" / "Dockerfile.openviking"
+DOCKERFILE = REPO_ROOT / "applications" / "openviking" / "Dockerfile.openviking"
 
 
 def _pin(name: str) -> list[str]:

@@ -462,10 +462,10 @@ locals {
 ### psycopg, and storage.vectordb.backend names a dotted import path that
 ### OpenViking resolves at startup, so against the upstream image the backend
 ### does not exist. Both tags are pinned HERE and read by
-### services/openviking/justfile, so what is built and what is deployed cannot
+### applications/openviking/justfile, so what is built and what is deployed cannot
 ### drift. `:latest` is not a pin: it moves with every upstream release.
 ###
-### Built and pushed by hand; see services/openviking/README.md.
+### Built and pushed by hand; see applications/openviking/README.md.
 resource "nomad_job" "openviking" {
   # Registration is not readiness: the default (detach = true) returns as
   # soon as Nomad accepts the job. The provisioner below polls /ready too,

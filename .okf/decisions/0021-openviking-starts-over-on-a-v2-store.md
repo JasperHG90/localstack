@@ -65,3 +65,7 @@ in `ov.conf.json` would write into the backup.
 - veerle has no OpenViking login. The per-person API keys under
   `default/openviking-users/` still name `jasper` and `veerle`. Nothing reads
   them under OIDC, and this change leaves them alone.
+
+## Corrections
+
+- 2026-12-05: The README with the cutover order moved to `applications/openviking/README.md`.

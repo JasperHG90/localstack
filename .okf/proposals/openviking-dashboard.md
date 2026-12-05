@@ -13,7 +13,7 @@ sources:
   - id: ov-dash-jobspec
     resource: deployments/applications/services/ov-dash.hcl
   - id: openviking-dockerfile
-    resource: deployments/applications/services/openviking/Dockerfile.openviking
+    resource: applications/openviking/Dockerfile.openviking
 ---
 
 # Building our own OpenViking dashboard
@@ -345,7 +345,7 @@ Read from the installed copies, not from upstream documentation:
 | Thing | Version | Where |
 |---|---|---|
 | OpenViking | 0.4.17.1 | the tag `deployments/applications/services.tf` pins as `openviking_base_image` |
-| ov-postgres | 0.3.0 | pinned by git tag in `deployments/applications/services/openviking/Dockerfile.openviking`, from our own `openviking_extensions` repo |
+| ov-postgres | 0.3.0 | pinned by git tag in `applications/openviking/Dockerfile.openviking`, from our own `openviking_extensions` repo |
 | ov-retrieval | 0.1.0 | pinned in the same file, same repo, same commit as ov-postgres 0.3.0 |
 
 Those rows matter for the search plan, and it has since been carried out. We
