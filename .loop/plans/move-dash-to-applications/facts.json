@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-dash-to-applications",
-  "plan_hash": "a85a378825daf5e49095e9c70d7ed5c2e21fa5d3969873c4fd785b1750d62861",
+  "plan_hash": "7fa7c3284660b9db93e6593ae1a458fc143c6048a8267a174f374adc46e320b5",
   "problems": [
     {
       "id": "P1",
@@ -34,6 +34,23 @@
         "README.md"
       ],
       "checked_by": "`uv run --directory applications/dash/backend pytest -q` passes, and `just --justfile applications/dash/justfile --list` shows the build recipes",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A draft decision record and the README Layout table describe the new layout",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        ".okf/decisions/",
+        "README.md"
+      ],
+      "checked_by": "`kmctl check` passes and `README.md`'s Layout table names `applications/` for app code",
       "seen_by": "operator"
     }
   ]
