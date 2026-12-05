@@ -3,7 +3,7 @@
   "slug": "move-registry-ui-to-applications",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,7 +28,26 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "86b481c050c56ee81dca2462e3876e6a048be7b161207578dbdaaa8d7801d08c",
+    "started_at": "2026-12-05T20:34:43+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
   "plan_hash": "86b481c050c56ee81dca2462e3876e6a048be7b161207578dbdaaa8d7801d08c",
   "intent": {
     "epic": "apps-to-applications",
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:31:55+00:00"
+  "at": "2026-12-05T20:34:43+00:00"
 }
