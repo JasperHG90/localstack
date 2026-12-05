@@ -3,7 +3,7 @@
   "slug": "move-mlflow-to-applications",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "f816ffd8eaf3d62b2747ff1484302d3236e9a84fef3084fbf6f1dde92685075c",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "e1694a33d5ac9bb6927559d2020a29cf9b3a3a43a3d74409a9435400386d3040",
+    "started_at": "2026-12-05T20:35:03+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "e1694a33d5ac9bb6927559d2020a29cf9b3a3a43a3d74409a9435400386d3040",
   "intent": {
     "epic": "apps-to-applications",
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:33:29+00:00"
+  "at": "2026-12-05T20:35:03+00:00"
 }
