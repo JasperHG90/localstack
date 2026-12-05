@@ -110,7 +110,7 @@ each an nginx container serving one hand-written `index.html` plus a Python
 container talking to an upstream API, both behind their own oauth2-proxy. The
 dashboard is that again with a different upstream.
 
-Measured from `deployments/applications/services/dash`:
+Measured from `deployments/applications/services/dash` (the code now lives in `applications/dash`):
 
 | Part | Lines |
 |---|---|

@@ -41,7 +41,7 @@ The repo is three deploy layers, plus a CLI and some supporting code:
 | Infrastructure | `deployments/infrastructure/` | Terraform: Vault mounts, identity, the OIDC provider and brokered machine roles, host volumes, PostgreSQL, SeaweedFS, the HAProxy edge, Prometheus, Grafana, Alloy, NATS, Redis, oauth2-proxy, ACME and the backup jobs |
 | Applications | `deployments/applications/` | Terraform: databases and roles, SeaweedFS buckets, Vault KV secrets, the registry, Loki, Tempo and the application jobs |
 | CLI | `cli/` | Python: the `localstack` cockpit. `login`, `logout`, `whoami`, `env`, `token`, `config`, `breakglass`, `deps`, `monitor`, `status`, `service`, `secret` and `vault grants` |
-| Application code | `applications/` | The Go source of `ov-sync-consumer`, database migrations, and two small experiments |
+| Application code | `applications/` | One folder per app with its source, tests, Dockerfile, README and justfile (such as dash and `ov-sync-consumer`), database migrations, and two small experiments. Jobspecs and the files Terraform reads stay in `deployments/` |
 | CI | `.github/` | The `lab-auth` and `openviking-sync` actions and the workflows that use them |
 | Scripts | `scripts/` | Checks and one-off tools the recipes and hooks call |
 

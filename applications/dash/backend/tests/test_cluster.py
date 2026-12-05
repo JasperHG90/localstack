@@ -2,7 +2,7 @@
 
 Marked `cluster` and excluded from the default run. Run on purpose:
 
-    uv run --project deployments/applications/services/dash/backend pytest -m cluster
+    uv run --project applications/dash/backend pytest -m cluster
 
 Talks to the backend task's own port directly (not through oauth2-proxy's
 edge gate, which needs an authenticated browser session and is L1's

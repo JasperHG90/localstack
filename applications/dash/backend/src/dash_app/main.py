@@ -6,7 +6,7 @@ fake data without an env var in sight. `main()` is the only place that
 reads the environment and starts a server.
 
 The frontend's static files are served by a separate task
-(`deployments/applications/services/dash/frontend/`) -- this app no longer
+(`applications/dash/frontend/`) -- this app no longer
 mounts them; see `dash.hcl` for the two-task split.
 """
 

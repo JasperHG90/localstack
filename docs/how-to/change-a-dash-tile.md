@@ -35,7 +35,7 @@ splices this config into a Nomad heredoc
 An expression-shaped `${...}` fails `terraform apply`. `%{ ... }` is worse:
 it parses cleanly and rewrites the text on its way to the job. A bare `$` is
 fine and already ships. The backend suite
-(`deployments/applications/services/dash/backend/tests/test_tiles.py`)
+(`applications/dash/backend/tests/test_tiles.py`)
 asserts both openers are absent.
 
 ### Step 2: Apply the change

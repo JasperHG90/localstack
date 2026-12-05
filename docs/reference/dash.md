@@ -4,8 +4,8 @@ stale_after: 2027-01-19
 sources:
   - resource: deployments/applications/services/dash.hcl
   - resource: deployments/applications/services/dash/tiles.json
-  - resource: deployments/applications/services/dash/backend/src/dash_app/tiles.py
-  - resource: deployments/applications/services/dash/backend/src/dash_app/status.py
+  - resource: applications/dash/backend/src/dash_app/tiles.py
+  - resource: applications/dash/backend/src/dash_app/status.py
   - resource: deployments/infrastructure/machine_roles.tf
   - resource: deployments/infrastructure/oidc.tf
 ---
@@ -41,10 +41,10 @@ and a `backend` task (status computation). The backend carries its own
 copies of the narrow health/join/consul logic it needs, copied down from
 `cli/src/localstack_cli/api/` rather than imported:
 
-- `deployments/applications/services/dash/backend/src/dash_app/health.py`
-- `deployments/applications/services/dash/backend/src/dash_app/nomad_client.py`
-- `deployments/applications/services/dash/backend/src/dash_app/consul_client.py`
-- `deployments/applications/services/dash/backend/src/dash_app/services.py`
+- `applications/dash/backend/src/dash_app/health.py`
+- `applications/dash/backend/src/dash_app/nomad_client.py`
+- `applications/dash/backend/src/dash_app/consul_client.py`
+- `applications/dash/backend/src/dash_app/services.py`
 
 The backend does not depend on `cli` at all, by design, and drift between the
 two copies is an accepted tradeoff.
@@ -111,7 +111,7 @@ spec, which has carried a plaintext credential before and could again, so
 tile-to-job matching comes entirely from each tile's own `jobs` array, not
 from HAProxy's routing table. The frontend task holds no credential, no Vault
 role, and no Nomad token at all. It serves
-`deployments/applications/services/dash/frontend/index.html` and nothing else.
+`applications/dash/frontend/index.html` and nothing else.
 
 ## Related pages
 
