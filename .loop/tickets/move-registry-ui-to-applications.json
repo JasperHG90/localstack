@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-registry-ui-to-applications",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261205T204033+0000-aa9c7b07",
   "split_plan_hash": "c1f0dc653a7d0aff518dfaa5702ed3259ab5419b05a42d213216fb9cd1835e7c",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "0ccac2b33cdfcac3beff5d6089012fbd4fc22e7c",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -113,8 +113,14 @@
       "to": "verifying",
       "at": "2026-12-05T21:17:46+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T21:22:54+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:22:17+00:00"
+  "at": "2026-12-05T21:22:54+00:00"
 }
