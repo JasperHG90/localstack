@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "slug": "move-hermes-to-applications",
+  "plan_hash": "cfc06339dec02eb32f1f11086113d20ef85938cab76725c6b854a6f882f7c8a4",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "hermes's application code lives under deployments/applications/services/ instead of applications/hermes/, without a README and justfile of its own."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Each app's code, build and docs live in one folder under applications/, apart from what Terraform deploys."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "hermes's code builds and tests from applications/hermes/ and no reference points at the old path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/Dockerfile",
+        "deployments/applications/services/hermes/openviking_tools/",
+        "new:applications/hermes/justfile",
+        "new:applications/hermes/README.md",
+        "deployments/applications/justfile"
+      ],
+      "checked_by": "`docker build` context check: `just --justfile applications/hermes/justfile --list` shows the build recipe, and every `COPY` source in the moved Dockerfile exists under `applications/hermes/`",
+      "seen_by": "operator"
+    }
+  ]
+}
