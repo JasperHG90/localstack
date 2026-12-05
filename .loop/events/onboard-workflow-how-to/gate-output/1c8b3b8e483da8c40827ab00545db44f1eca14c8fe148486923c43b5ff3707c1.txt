@@ -1,0 +1,19 @@
+uvx --from git+https://github.com/JasperHG90/kmctl@v1.0.0#subdirectory=packages/kmctl kmctl check
+all checks passed
+uvx --from git+https://github.com/JasperHG90/kmctl@v1.0.0#subdirectory=packages/kmctl kmctl doctor
+ok   kmctl.version: kmctl 1.0.0
+ok   dep.uv: /home/vscode/.local/bin/uv
+ok   dep.git: /usr/local/bin/git
+ok   dep.apm: APM runs from uv's cache: Agent Package Manager (APM) CLI version 0.39.3
+ok   dep.claude: /home/vscode/.local/bin/claude
+ok   init.okf: .okf/index.md exists
+ok   init.docs: docs/README.md exists
+ok   kmctl.harness: installed for claude
+ok   claude.lock: apm.lock.yaml has kmctl's package at v1.0.0
+fail claude.files: .claude/agents/bundle-weaver.md is missing, .claude/agents/event-analyzer.md is missing, .claude/skills/decision-gaps is missing, .claude/skills/decision-gaps/LICENSE is missing, .claude/skills/decision-gaps/SKILL.md is missing, and 42 more; run apm install --target claude (kmctl's package must be in apm.yml)
+fail claude.okf-skills: .claude/skills/backfill is missing, .claude/skills/backfill/LICENSE is missing, .claude/skills/backfill/SKILL.md is missing, .claude/skills/backfill/scripts/okf_backfill_events.py is missing, .claude/skills/okf is missing, and 17 more; run apm install --target claude (kmctl's package must be in apm.yml)
+fail claude.hook: the kmctl SessionStart hook is missing from .claude/settings.json; run apm install --target claude (kmctl's package must be in apm.yml)
+fail claude.okf-agents: okf's agent bundle-weaver, event-analyzer is missing for Claude Code; run apm install --target claude (kmctl's package must be in apm.yml)
+ok   claude.okf-mcp: .mcp.json declares okf's MCP server bundle
+ok   claude.kmctl-mcp: .mcp.json runs kmctl mcp at v1.0.0
+error: recipe `kmctl-check` failed on line 235 with exit code 1
