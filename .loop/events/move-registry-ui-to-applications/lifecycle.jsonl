@@ -4,3 +4,4 @@
 {"at": "2026-12-05T20:41:37+00:00", "binds": "c1f0dc653a7d0aff518dfaa5702ed3259ab5419b05a42d213216fb9cd1835e7c", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-05T20:45:53+00:00", "dispatched_at": "2026-12-05T20:41:37+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-05T20:44:58+00:00"}}
 {"at": "2026-12-05T20:45:56+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-12-05T20:45:59+00:00", "grant": "g16", "hash": "d8720d167a4467e1d18d0a7860ecde674d3e73f25ba786d5c1f046d8ab0a1ac4", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/agent", "step": "eval-sign"}
