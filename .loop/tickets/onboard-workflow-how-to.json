@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "onboard-workflow-how-to",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/onboard-workflow-how-to",
+  "branch": "loop/onboard-workflow-how-to",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
@@ -99,8 +99,14 @@
       "to": "ready",
       "at": "2026-12-05T08:17:55+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-05T08:27:59+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:21:57+00:00"
+  "at": "2026-12-05T08:27:59+00:00"
 }
