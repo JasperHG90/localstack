@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-registry-ui-to-applications",
-  "plan_hash": "86b481c050c56ee81dca2462e3876e6a048be7b161207578dbdaaa8d7801d08c",
+  "plan_hash": "a103164cad42b3740dc9a05e96f166c96d86f2af7586ba8b2a60efba2f67bb77",
   "problems": [
     {
       "id": "P1",
