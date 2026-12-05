@@ -25,14 +25,20 @@ MLflow runs as `nomad_job.mlflow` on `orangepi4a` behind
 `https://dash.lab.orangecluster.nl` has no tile for it. This ticket adds one
 to the `agentic` group in `deployments/applications/services/dash/tiles.json`,
 after `ov-dash`: key and name `mlflow`, job `mlflow` on `orangepi4a`, `fe` at
-`https://mlflow.lab.orangecluster.nl`, following
+`https://mlflow.lab.orangecluster.nl`, and a `connect` block for its REST API
+and OTLP traces at `/v1/traces`: address `https://mlflow.lab.orangecluster.nl`,
+auth by a plugin access token from the Tokens tab sent as basic auth with the
+email address as username (or a `vault-workload` identity token as a bearer),
+and an example with placeholders, never a credential, as
+`docs/how-to/send-traces-to-mlflow.md` shows. `docs/reference/dash.md` asks
+for both blocks on a service with a UI and an API. This follows
 `docs/how-to/change-a-dash-tile.md`. `EXPECTED_TILES` in
 `deployments/applications/services/dash/backend/tests/test_tiles.py` gains it.
 Then the applications root is applied from a saved plan holding only
 `nomad_job.dash`.
 
-Outcome: the dash shows an `mlflow` tile with MLflow's job status and an open
-button.
+Outcome: the dash shows an `mlflow` tile with MLflow's job status, an open
+button and how to call its API.
 
 ## Problems
 
@@ -44,7 +50,7 @@ button.
 
 ## Outcomes
 
-### O1: tiles.json has an mlflow tile and the tile test pins it
+### O1: tiles.json has an mlflow tile with fe and connect, and the tile test pins it
 - kind: support
 - goal: G1
 - fixes: P1

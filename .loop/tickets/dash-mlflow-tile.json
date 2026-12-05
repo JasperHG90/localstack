@@ -3,7 +3,7 @@
   "slug": "dash-mlflow-tile",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "3603bc7a68d1bd4abbf96bab28c67d9bbb5aeadbc0e5615d000c678d143be131",
-    "started_at": "2026-12-05T19:44:46+00:00",
+    "n": 2,
+    "binds": "55057c4bd1d6ed8a6d1d4e46c3113d9c53d49caf88ccc3ffe02a68c6f0172fd6",
+    "started_at": "2026-12-05T19:47:54+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "3603bc7a68d1bd4abbf96bab28c67d9bbb5aeadbc0e5615d000c678d143be131",
+  "plan_hash": "55057c4bd1d6ed8a6d1d4e46c3113d9c53d49caf88ccc3ffe02a68c6f0172fd6",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T19:47:40+00:00"
+  "at": "2026-12-05T19:47:54+00:00"
 }
