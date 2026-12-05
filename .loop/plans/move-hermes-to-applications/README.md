@@ -4,7 +4,7 @@ title: 'Plan: move-hermes-to-applications'
 description: Move hermes's application code from deployments/applications/services/hermes/ to applications/hermes/ with its own README and justfile, leaving the files Terraform reads beside the jobspec.
 slug: move-hermes-to-applications
 epic: apps-to-applications
-depends_on: []
+depends_on: [move-dash-to-applications]
 priority: null
 schema_version: '2.0'
 tags:
@@ -28,7 +28,7 @@ justfile. The jobspecs and every file Terraform reads at apply time stay in
 
 This ticket moves `deployments/applications/services/hermes/Dockerfile` and `openviking_tools/`, the plugin the image builds in, to `applications/hermes/`. What stays: `SOUL.md`, `skills/` and `ov_auth_proxy.py`, which `nomad_job.hermes` reads through `file()` and `fileset()`, and any other file the jobspec or Terraform reads.
 
-The `rebuild_hermes` recipe moves from `deployments/applications/justfile` into `new:applications/hermes/justfile`, building from the new folder.
+The `rebuild_hermes` recipe moves from `deployments/applications/justfile` into `new:applications/hermes/justfile`, building from the new folder, with a `show` recipe printing the image tag. `register-cron.sh`, a hand-run script no Terraform file reads, moves too. The tests stay in `cli/tests/`: `cli/tests/test_hermes_version.py`, `cli/tests/test_hermes_openviking_tools.py` and `cli/tests/test_hermes_save_skill.py` build their paths from `Path` pieces, so each gets one constant for the moved build folder and one for the staying `SOUL.md` and `skills/`. Mentions of `just rebuild_hermes` in `.okf/components/hermes.md`, decision 0019 (a Corrections line), and comments in `deployments/applications/justfile` and embark's justfile change to the new recipe.
 
 Every reference to the old paths is updated: `.okf/components/hermes.md`, `docs/how-to/save-something-to-openviking-through-hermes.md`; accepted decision records 0019, 0020 and 0023 keep their text and get a dated line under `## Corrections` where a path moved. Text inside a
 heredoc or a jobspec is not edited (`.claude/rules/terraform-file-layout.md`),
@@ -55,7 +55,7 @@ heredocs or jobspecs.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/hermes/Dockerfile`, `deployments/applications/services/hermes/openviking_tools/`, `new:applications/hermes/justfile`, `new:applications/hermes/README.md`, `deployments/applications/justfile`
+- touches: `cli/tests/test_hermes_version.py`, `cli/tests/test_hermes_openviking_tools.py`, `cli/tests/test_hermes_save_skill.py`, `deployments/applications/services/hermes/register-cron.sh`, `deployments/applications/services/hermes/Dockerfile`, `deployments/applications/services/hermes/openviking_tools/`, `new:applications/hermes/justfile`, `new:applications/hermes/README.md`, `deployments/applications/justfile`
 - checked by: `docker build` context check: `just --justfile applications/hermes/justfile --list` shows the build recipe, and every `COPY` source in the moved Dockerfile exists under `applications/hermes/`
 - seen by: operator
 

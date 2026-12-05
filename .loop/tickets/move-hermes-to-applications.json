@@ -3,7 +3,7 @@
   "slug": "move-hermes-to-applications",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "cfc06339dec02eb32f1f11086113d20ef85938cab76725c6b854a6f882f7c8a4",
-    "started_at": "2026-12-05T20:34:57+00:00",
+    "n": 2,
+    "binds": "d7863d2cab281ea1b7c16e15552b97d06c2ede8083d4a49524ccd4e316f57a71",
+    "started_at": "2026-12-05T20:41:43+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "cfc06339dec02eb32f1f11086113d20ef85938cab76725c6b854a6f882f7c8a4",
+  "plan_hash": "d7863d2cab281ea1b7c16e15552b97d06c2ede8083d4a49524ccd4e316f57a71",
   "intent": {
     "epic": "apps-to-applications",
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:41:25+00:00"
+  "at": "2026-12-05T20:41:43+00:00"
 }
