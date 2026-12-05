@@ -11,7 +11,7 @@ sources:
   - id: registry-ui-jobspec
     resource: deployments/applications/services/registry-ui.hcl
   - id: registry-ui-main
-    resource: deployments/applications/services/registry-ui/backend/src/registry_ui/main.py
+    resource: applications/registry-ui/backend/src/registry_ui/main.py
   - id: app-services
     resource: deployments/applications/services.tf
   - id: app-secrets
@@ -52,22 +52,25 @@ depends on, so a new backend route needs its own upstream entry.
 
 ## The pieces
 
+**Application code** (`applications/registry-ui/`):
+
+- `frontend/`: `index.html` and an `nginx.conf` that
+  listens on 8002.
+- `backend/`: its own uv project (`registry_ui`:
+  `main.py`, `config.py`, `registry_client.py`, `registry_store.py`,
+  `registry.py`, `_http.py`) and its tests.
+- `justfile`: `rebuild-frontend` and `rebuild-backend`, which read the tags
+  from `deployments/applications/services.tf`.
+
 **Applications root** (`deployments/applications/`):
 
 - `services/registry-ui.hcl`: group on radxa-dragon-q6a, static ports 8002
   and 8003, tasks `frontend` and `backend`, and the `registry_ui_data`
   volume mounted at `/var/lib/registry-ui`.
-- `services/registry-ui/frontend/`: `index.html` and an `nginx.conf` that
-  listens on 8002.
-- `services/registry-ui/backend/`: its own uv project (`registry_ui`:
-  `main.py`, `config.py`, `registry_client.py`, `registry_store.py`,
-  `registry.py`, `_http.py`) and its tests.
 - `services.tf`: `nomad_job.registry_ui`, with both image tags pinned
   separately and `registry_addr` built from `local.embark_registry`.
 - `secrets.tf`: `vault_kv_secret_v2.registry_ui_credentials` at
   `default/registry-ui/registry`.
-- `justfile`: `rebuild_registry_ui_frontend` and `rebuild_registry_ui_backend`,
-  which read the tags from `services.tf`.
 
 **Infrastructure root** (`deployments/infrastructure/`):
 
