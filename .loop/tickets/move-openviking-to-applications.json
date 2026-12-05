@@ -20,10 +20,43 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "20146d7f597461a0a09239da9373c657c4affcda175adde9923a2189acc4f767",
+    "at": "2026-12-05T20:46:37+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "openviking's code and build files live in applications/openviking/, its tests (wherever they live) pass against the new paths, and every file Terraform reads stays in deployments/applications/services/",
+      "fails_when": "the tests or the justfile fail from the new folder, a moved file is still at the old path, or a file Terraform reads has moved",
+      "command": "just --justfile applications/openviking/justfile --list >/dev/null && test -f applications/openviking/Dockerfile.openviking && test -f applications/openviking/keep-paid-results.patch && test -f deployments/applications/services/openviking/ov.conf.json && test ! -e deployments/applications/services/openviking/Dockerfile.openviking && uv run --directory cli pytest -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "applications/openviking/ has a README (what it is, its recipes, where it runs) and a justfile whose `show` recipe prints the image tag read from deployments/applications/services.tf, so its relative paths resolve",
+      "fails_when": "the README or justfile is missing, `show` is missing, or it prints an empty or non-ghcr.io tag",
+      "command": "test -f applications/openviking/README.md && just --justfile applications/openviking/justfile show | grep -qE 'ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "both Terraform roots still validate, so every file()/templatefile() path resolves",
+      "fails_when": "scripts/tf_validate.sh exits nonzero",
+      "command": "scripts/tf_validate.sh",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "no reference outside heredocs and jobspecs points at a moved openviking path; accepted decision records keep their text and get a dated Corrections line instead; no Nomad jobspec or heredoc text changed",
+      "fails_when": "git grep finds a stale services/openviking/ path to a moved file outside heredocs, jobspecs and .loop/, an accepted record's body was rewritten, or a jobspec or heredoc changed",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +102,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:46:34+00:00"
+  "at": "2026-12-05T20:46:37+00:00"
 }
