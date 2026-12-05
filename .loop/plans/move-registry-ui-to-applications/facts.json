@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "slug": "move-registry-ui-to-applications",
+  "plan_hash": "86b481c050c56ee81dca2462e3876e6a048be7b161207578dbdaaa8d7801d08c",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "registry-ui's application code lives under deployments/applications/services/ instead of applications/registry-ui/, without a README and justfile of its own."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Each app's code, build and docs live in one folder under applications/, apart from what Terraform deploys."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "registry-ui's code builds and tests from applications/registry-ui/ and no reference points at the old path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/registry-ui/backend/",
+        "deployments/applications/services/registry-ui/frontend/",
+        "new:applications/registry-ui/justfile",
+        "new:applications/registry-ui/README.md",
+        "deployments/applications/justfile"
+      ],
+      "checked_by": "`uv run --directory applications/registry-ui/backend pytest -q` passes, and `just --justfile applications/registry-ui/justfile --list` shows the build recipes",
+      "seen_by": "operator"
+    }
+  ]
+}
