@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "onboard-kmctl-ov-sync",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261205T081612+0000-014fa0ce",
   "split_plan_hash": "8d1a3667fae8e996261a099f6ff8ff36d2cc97c0e985837b3278d4f318d80b81",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "f1cf39f8f8b27b8cb7585b1e6ed68e515a7f2279",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -106,8 +106,14 @@
       "to": "verifying",
       "at": "2026-12-05T08:27:42+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T08:31:27+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:30:57+00:00"
+  "at": "2026-12-05T08:31:27+00:00"
 }
