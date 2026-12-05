@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "onboard-workflow-how-to",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261205T081627+0000-dc29de2b",
   "split_plan_hash": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "a254df6ca57568a6cc6842e1afafe5455baa20c8",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -143,8 +143,14 @@
       "to": "verifying",
       "at": "2026-12-05T08:41:47+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T08:45:12+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:44:58+00:00"
+  "at": "2026-12-05T08:45:12+00:00"
 }
