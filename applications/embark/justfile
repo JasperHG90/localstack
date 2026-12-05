@@ -1,6 +1,6 @@
 set shell := ["bash", "-uc"]
 
-set dotenv-filename := "../../../../.devcontainer/.env"
+set dotenv-filename := "../../.devcontainer/.env"
 
 alias b := build
 alias p := push
@@ -8,12 +8,12 @@ alias r := release
 
 # Both tags come from the ONE `embark_image` line in services.tf, so the image
 # this builds and the image Terraform deploys cannot drift -- the same lockstep
-# rebuild_hermes and applications/dash/justfile use.
+# the hermes and dash image recipes use.
 #
 # The grep tolerates a leading `#` so the image can still be built while the
 # job is commented out in services.tf.
 _tag := ```
-    grep -E '^\s*#?\s*embark_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    grep -E '^\s*#?\s*embark_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
     ```
 
 # The image this layers onto. Derived, never written down twice, so the base
@@ -25,7 +25,7 @@ _tag := ```
 # strip a trailing build revision: the jetson tag may carry one the base does
 # not, so `v0.1.0-1` means "base v0.1.0 plus our first set of layers".
 _base := ```
-    tag=$(grep -E '^\s*#?\s*embark_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+    tag=$(grep -E '^\s*#?\s*embark_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
     base="${tag/-jetson/}"
     if [ "${base}" = "${tag}" ]; then echo "SELF"; else echo "${base%-[0-9]*}"; fi
     ```

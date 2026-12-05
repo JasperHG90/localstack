@@ -1,12 +1,15 @@
-# embark deployment files
+# embark image
 
-What each file here is, and the one thing this repo cannot do for you.
+The Jetson image for embark, the files the job reads, and the one thing this
+repo cannot do for you. The image build is in this folder. The files the job
+reads stay in `deployments/applications/services/embark/`, because Terraform
+reads them at apply time.
 
 | File | Role |
 |---|---|
-| `models.json` | Served name to ModelKit reference. The single source of truth for which models exist. |
-| `config.toml` | embark's settings. Rendered into the job and named by `EMBARK_CONFIG_FILE`. |
-| `pull.sh` | Prestart script: unpacks each ModelKit from the cluster registry. |
+| `deployments/applications/services/embark/models.json` | Served name to ModelKit reference. The single source of truth for which models exist. |
+| `deployments/applications/services/embark/config.toml` | embark's settings. Rendered into the job and named by `EMBARK_CONFIG_FILE`. |
+| `deployments/applications/services/embark/pull.sh` | Prestart script: unpacks each ModelKit from the cluster registry. |
 | `Dockerfile.embark` | The Jetson image: the published portable image plus the GPU wheel. |
 | `justfile` | Builds and pushes that image. |
 
@@ -44,7 +47,7 @@ deploys cannot drift. Change the version there, not here.
 
 A trailing `-<number>` on the Jetson tag is a build revision of the base, not
 an upstream version: `v0.1.0-1` means "base `v0.1.0` plus the layers here".
-The justfile strips it to find the base, so bump it whenever this directory
+The justfile strips it to find the base, so bump it whenever this folder
 changes without the base moving.
 
 Nodes already authenticate to `ghcr.io` via
@@ -53,8 +56,8 @@ needed.
 
 ### How the GPU reaches the container
 
-Three things in `services/embark.hcl`, and the job serves from CPU if any one
-is missing:
+Three things in `deployments/applications/services/embark.hcl`, and the job
+serves from CPU if any one is missing:
 
 | What | Supplies |
 |---|---|
@@ -86,7 +89,8 @@ assumption is what broke, and the l4t-jetpack base is the fallback.
 
 ## Adding or changing a model
 
-Edit `models.json`. One entry per served name:
+Edit `deployments/applications/services/embark/models.json`. One entry per
+served name:
 
 ```json
 {
@@ -117,3 +121,11 @@ It is injected into a Nomad jobspec heredoc, which is parsed by Nomad's HCL
 first and consul-template second. Neither a dollar sign followed by a brace nor
 a doubled brace may appear anywhere in the file, comments included. Both are
 template actions to those parsers. Plain `$name` and `$(command)` are fine.
+
+## Where it runs
+
+| Part | Defined in |
+|---|---|
+| Job | `deployments/applications/services/embark.hcl`, `nomad_job.embark` in `deployments/applications/services.tf` |
+| Image tag | `embark_image` in `nomad_job.embark` |
+| Model and cache volume | `nomad_dynamic_host_volume.embark_data` in `deployments/infrastructure/services.tf` |
