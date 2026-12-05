@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "the new how-to has the how-to skeleton: How to title, four H2 sections in order, numbered steps",
+      "fails_when": "test_how_to_skeleton fails",
+      "command": "uv run --directory cli pytest tests/test_how_to_skeleton.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "kmctl check passes with the new page in the how-to index",
+      "fails_when": "kmctl check exits nonzero",
+      "command": "just kmctl-check"
+    },
+    {
+      "id": "r3",
+      "behavior": "the page is written for an agent in another repository: what to send the operator (repo, workflow file, sync docs, folders), the role key it gets back, the caller workflow pinned to a localstack SHA, and the first-run errors; every path, input, action name and error string it names exists in this repository",
+      "fails_when": "the page tells the reader to edit this repository's Terraform, or names a path, input or error string that does not exist",
+      "judgment": true
+    },
+    {
+      "id": "r4",
+      "behavior": "the authenticate and ov-sync how-tos link to the new page",
+      "fails_when": "either page lacks a link to the new page",
+      "command": "grep -q request-lab-access-for-a-workflow-in-another-repository docs/how-to/authenticate-a-github-workflow-to-the-lab.md && grep -q request-lab-access-for-a-workflow-in-another-repository docs/how-to/sync-repository-folders-to-the-ov-sync-bucket.md"
+    }
+  ]
+}

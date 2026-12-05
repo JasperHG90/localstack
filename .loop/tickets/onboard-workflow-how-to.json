@@ -20,10 +20,43 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "2383b30dcf98490f344624841c99b5f6b69c4533c81129081f2ef9306be0323a",
+    "at": "2026-12-05T08:21:57+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the new how-to has the how-to skeleton: How to title, four H2 sections in order, numbered steps",
+      "fails_when": "test_how_to_skeleton fails",
+      "command": "uv run --directory cli pytest tests/test_how_to_skeleton.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "kmctl check passes with the new page in the how-to index",
+      "fails_when": "kmctl check exits nonzero",
+      "command": "just kmctl-check",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the page is written for an agent in another repository: what to send the operator (repo, workflow file, sync docs, folders), the role key it gets back, the caller workflow pinned to a localstack SHA, and the first-run errors; every path, input, action name and error string it names exists in this repository",
+      "fails_when": "the page tells the reader to edit this repository's Terraform, or names a path, input or error string that does not exist",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r4",
+      "behavior": "the authenticate and ov-sync how-tos link to the new page",
+      "fails_when": "either page lacks a link to the new page",
+      "command": "grep -q request-lab-access-for-a-workflow-in-another-repository docs/how-to/authenticate-a-github-workflow-to-the-lab.md && grep -q request-lab-access-for-a-workflow-in-another-repository docs/how-to/sync-repository-folders-to-the-ov-sync-bucket.md",
+      "judgment": false
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +102,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:17:55+00:00"
+  "at": "2026-12-05T08:21:57+00:00"
 }
