@@ -4,7 +4,7 @@ title: 'Plan: move-driftwatch-to-applications'
 description: Move driftwatch's application code from deployments/applications/services/driftwatch/ to applications/driftwatch/ with its own README and justfile, leaving the files Terraform reads beside the jobspec.
 slug: move-driftwatch-to-applications
 epic: apps-to-applications
-depends_on: []
+depends_on: [move-dash-to-applications]
 priority: null
 schema_version: '2.0'
 tags:
@@ -28,7 +28,7 @@ justfile. The jobspecs and every file Terraform reads at apply time stay in
 
 This ticket moves `deployments/applications/services/driftwatch/` (src, tests, pyproject, lock, Dockerfile, justfile, README, `build_rerank_goldset.py`) to `applications/driftwatch/`. What stays: `goldset.jsonl` and `rerank-goldset.jsonl`, which `nomad_job.driftwatch` reads through `file()`.
 
-Its justfile's `dotenv-filename` and the services.tf tag lookup get new relative paths. `build_rerank_goldset.py` writes the goldset that stays behind, so its output path points there. Its existing README moves and gains what the new layout needs.
+Its justfile's `dotenv-filename` and the services.tf tag lookup get new relative paths. `build_rerank_goldset.py` writes the goldset that stays behind, so its output path points there. Its existing README moves and gains what the new layout needs. `deployments/applications/services/driftwatch/tests/test_goldset.py` reads both shipped goldsets through `Path(__file__).resolve().parents[1]`; it must point at their home under `deployments/`. The `#` comment above `nomad_job.driftwatch` in `deployments/applications/services.tf` (outside any heredoc) names driftwatch's README and the justfile beside it by their old folder, so it is updated to the new folder.
 
 Every reference to the old paths is updated: `.okf/components/driftwatch.md`, `docs/how-to/reseed-the-driftwatch-baseline.md`, `docs/reference/retrieval-quality.md`, `docs/explanation/retrieval-quality-canary.md`. Text inside a
 heredoc or a jobspec is not edited (`.claude/rules/terraform-file-layout.md`),
@@ -55,7 +55,7 @@ heredocs or jobspecs.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/driftwatch/`, `applications/driftwatch/`
+- touches: `deployments/applications/services/driftwatch/`, `applications/driftwatch/`, `deployments/applications/services.tf`
 - checked by: `uv run --directory applications/driftwatch pytest -q` passes, and `just --justfile applications/driftwatch/justfile show` (or its listing) prints the tag read from `deployments/applications/services.tf`
 - seen by: operator
 
