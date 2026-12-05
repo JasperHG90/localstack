@@ -3,7 +3,7 @@
   "slug": "move-dash-to-applications",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "a85a378825daf5e49095e9c70d7ed5c2e21fa5d3969873c4fd785b1750d62861",
-    "started_at": "2026-12-05T20:34:35+00:00",
+    "n": 2,
+    "binds": "2a6882de15c88f29afe54725f567e6b60ca1e8f5dc75622fa61506d0bd03c6ad",
+    "started_at": "2026-12-05T20:41:34+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "a85a378825daf5e49095e9c70d7ed5c2e21fa5d3969873c4fd785b1750d62861",
+  "plan_hash": "2a6882de15c88f29afe54725f567e6b60ca1e8f5dc75622fa61506d0bd03c6ad",
   "intent": {
     "epic": "apps-to-applications",
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:40:23+00:00"
+  "at": "2026-12-05T20:41:34+00:00"
 }
