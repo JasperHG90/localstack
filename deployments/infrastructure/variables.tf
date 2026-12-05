@@ -177,6 +177,13 @@ variable "vault_ci_callers" {
       workflow    = "knowledge-audit.yml"
       mlflow_user = "kmctl-ci@mlflow.lab"
     }
+    kmctl-openviking-sync = {
+      repository  = "JasperHG90/kmctl"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
   }
 }
 
