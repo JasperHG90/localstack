@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-openviking-to-applications",
-  "plan_hash": "c01eb17b0906c112793d3652e8f2efe32ee0c8720d3e690af72acbaed49bc924",
+  "plan_hash": "1e47d9dd1a96a666bb15ea28003fbef76ebd93f7fbb7759885bf2fe2ce3d352f",
   "problems": [
     {
       "id": "P1",
@@ -27,7 +27,12 @@
       "needs_index": [],
       "touches": [
         "deployments/applications/services/openviking/",
-        "applications/openviking/"
+        "applications/openviking/",
+        "cli/tests/test_openviking_version.py",
+        "cli/tests/test_openviking_keep_paid_results.py",
+        "cli/tests/test_ov_fresh_instance.py",
+        "deployments/applications/services.tf",
+        "deployments/infrastructure/oidc.tf"
       ],
       "checked_by": "`just --justfile applications/openviking/justfile` prints both tags from `deployments/applications/services.tf`, every `COPY` source exists under `applications/openviking/`, and the `openviking-config` prek hook still passes",
       "seen_by": "operator"
