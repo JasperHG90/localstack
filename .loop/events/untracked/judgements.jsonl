@@ -207,3 +207,4 @@
 {"at": "2026-12-05T20:31:25+00:00", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-link", "schema_version": "1.0", "ticket": "move-dash-to-applications"}
 {"at": "2026-12-05T20:31:48+00:00", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-link", "schema_version": "1.0", "ticket": "move-registry-ui-to-applications"}
 {"at": "2026-12-05T20:32:06+00:00", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-link", "schema_version": "1.0", "ticket": "move-driftwatch-to-applications"}
+{"at": "2026-12-05T20:32:19+00:00", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-link", "schema_version": "1.0", "ticket": "move-hermes-to-applications"}
