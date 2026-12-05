@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Resolved. eval r2 now runs the `show` recipe and greps a non-empty `ghcr.io/jasperhg90/...:tag`. The backtick tag lookups run under `bash -uc` without pipefail, so a broken relative path yields an empty tag rather than an error; the grep for a non-empty tag after the colon is the check that catches that. r2 greps the `jetson image :` line, so the `_base` line cannot satisfy it.",
+      "anchor": "## Outcomes",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "82cd5f928837337b01371a37ecdd551e852230356ad883d1301c92c46aa04339"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T20:45:17+00:00",
+  "checklist": null
+}
