@@ -1,14 +1,30 @@
 {
   "schema_version": "1.0",
   "slug": "move-driftwatch-to-applications",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
-  "review_rounds": 1,
+  "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "11b6695d268d0cffc3a81fed0aeab7de1141a5458749be2cc9e3f709dd89b013",
+    "tree": "34485d0def4a90b5cd461d3eb0a6bd777c6f6a86",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261205T212009+0000-d7be4419",
+        "paths": [
+          "applications/driftwatch/build_rerank_goldset.py"
+        ]
+      }
+    ],
+    "at": "2026-12-05T21:20:09+00:00"
+  },
   "ask": "j-20261205T202959+0000-ff8b6d68",
   "split": "j-20261205T204043+0000-08a531dc",
   "split_plan_hash": "dc31e188a2983475e2f2930d95d5b287fa0a26cd58e419994d6a287f62d91bda",
@@ -20,7 +36,8 @@
   "worktree": "/home/vscode/workspace.worktrees/move-driftwatch-to-applications",
   "branch": "loop/move-driftwatch-to-applications",
   "stamps": [
-    "79e6bfb1b7c03a2fbd42b654ec59d0edc9d11909774067054841fafeccba06e6"
+    "79e6bfb1b7c03a2fbd42b654ec59d0edc9d11909774067054841fafeccba06e6",
+    "11b6695d268d0cffc3a81fed0aeab7de1141a5458749be2cc9e3f709dd89b013"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
@@ -65,13 +82,13 @@
   "overrides": [],
   "round": {
     "kind": "review",
-    "n": 1,
-    "binds": "79e6bfb1b7c03a2fbd42b654ec59d0edc9d11909774067054841fafeccba06e6",
-    "started_at": "2026-12-05T21:14:17+00:00",
+    "n": 2,
+    "binds": "11b6695d268d0cffc3a81fed0aeab7de1141a5458749be2cc9e3f709dd89b013",
+    "started_at": "2026-12-05T21:20:12+00:00",
     "passes": [
       "reviewer"
     ],
-    "tree": "03d8438b69149617dfe69dd0e732663e8d77c2be",
+    "tree": "34485d0def4a90b5cd461d3eb0a6bd777c6f6a86",
     "plan_hash": "dc31e188a2983475e2f2930d95d5b287fa0a26cd58e419994d6a287f62d91bda",
     "eval_hash": "6d773bda905c3c2715654600ccf4305a959b16107e30ebd7f8005b2c1a36a4fd",
     "scope": "full",
@@ -80,8 +97,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
   "plan_hash": "dc31e188a2983475e2f2930d95d5b287fa0a26cd58e419994d6a287f62d91bda",
   "intent": {
@@ -119,8 +136,14 @@
       "to": "fixing",
       "at": "2026-12-05T21:16:36+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-05T21:20:09+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:16:36+00:00"
+  "at": "2026-12-05T21:20:12+00:00"
 }

@@ -11,3 +11,4 @@
 {"at": "2026-12-05T21:15:26+00:00", "binds": "e34c82a271cb0d63e4e3432631f5da2a85c6017b0107e7d5b1cd8977972e4c62", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "610a43faccb627000a4e66a5abb773b259b1af60"}
 {"at": "2026-12-05T21:17:54+00:00", "dispatched_at": "2026-12-05T21:15:25+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-05T21:16:50+00:00"}}
 {"at": "2026-12-05T21:18:17+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "56409ab5e5d1a9a158fc0b84968811cc130fbd5e"}
+{"at": "2026-12-05T21:22:06+00:00", "branch": "loop/move-mlflow-to-applications", "kind": "land", "schema_version": "1.1", "sha": "deaee31e5d51ac7d5ef6b1acdf4a4facdc206bc4"}

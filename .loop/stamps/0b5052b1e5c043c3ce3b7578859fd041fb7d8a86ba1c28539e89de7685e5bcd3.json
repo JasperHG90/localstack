@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "0b5052b1e5c043c3ce3b7578859fd041fb7d8a86ba1c28539e89de7685e5bcd3",
+  "slug": null,
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T21:22:03+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}
