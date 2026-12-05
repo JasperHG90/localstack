@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "992ae3cf455b8e0759d1746e9ad0ab1851edc9ff041a963ecdbe7308b28850eb",
+  "slug": "ov-sync-consumer-readme",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "f=applications/ov-sync-consumer/README.md; test -f $f && grep -q '^C4Context' $f && grep -q '^C4Container' $f",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T20:00:59+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}
