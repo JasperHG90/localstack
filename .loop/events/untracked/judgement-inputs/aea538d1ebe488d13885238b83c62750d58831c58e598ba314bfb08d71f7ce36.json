@@ -1,0 +1,1 @@
+{"ask":"deployments/applications/services: the services in this folder are fine, but application code should be migrated to applications/, just like the ov sync one. I also want each one to have their own readme, justfile etc."}
