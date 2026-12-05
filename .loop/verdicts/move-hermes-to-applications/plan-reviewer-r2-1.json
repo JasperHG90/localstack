@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Resolved. The three cli tests stay in cli/tests with one constant for the moved build folder and one for the staying SOUL.md and skills/, all three are in `touches`, and r1 now runs `uv run --directory cli pytest -q`.",
+      "anchor": "cli/tests/test_hermes_version.py:16",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r1"
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Resolved. eval r2 now runs the `show` recipe and greps a non-empty `ghcr.io/jasperhg90/...:tag`. The backtick tag lookups run under `bash -uc` without pipefail, so a broken relative path yields an empty tag rather than an error; the grep for a non-empty tag after the colon is the check that catches that. Hermes's show can build the name from `hermes_version` (services.tf:259).",
+      "anchor": "## Outcomes",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Resolved. register-cron.sh moves with the app code, and `just rebuild_hermes` mentions in hermes.md, 0019 (Corrections line), the root justfile and embark's justfile are named.",
+      "anchor": "deployments/applications/services/hermes/register-cron.sh",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "d7863d2cab281ea1b7c16e15552b97d06c2ede8083d4a49524ccd4e316f57a71"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T20:45:05+00:00",
+  "checklist": null
+}
