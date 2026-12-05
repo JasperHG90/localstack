@@ -307,6 +307,14 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "any_ref": True,
             "mlflow_user": "kmctl-ci@mlflow.lab",
         },
+        "kmctl-openviking-sync": {
+            "repository": "JasperHG90/kmctl",
+            "ref": "refs/heads/main",
+            "environment": "lab",
+            "workflow": "openviking-sync.yaml",
+            "ov_sync": True,
+            **plain,
+        },
     }
 
 
@@ -531,4 +539,5 @@ def test_ov_sync_prefix_map() -> None:
             "viking://user/jasper/resources/projects/loop-engineering-harness/"
         ),
         "JasperHG90/local/": "viking://user/jasper/resources/local/",
+        "JasperHG90/kmctl/": "viking://user/jasper/resources/projects/kmctl/",
     }
