@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/onboard-workflow-how-to",
   "branch": "loop/onboard-workflow-how-to",
   "stamps": [
-    "f8e0fc5dfb4604f9255ceaed0f5ac2c2117d79c362314aaf6f4037c13bb99d37"
+    "f8e0fc5dfb4604f9255ceaed0f5ac2c2117d79c362314aaf6f4037c13bb99d37",
+    "95289c80bfb9c6ccf502d235555cd6a5590a578d763a461a214f3bef85ed0baf"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
@@ -110,5 +111,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:31:25+00:00"
+  "at": "2026-12-05T08:36:18+00:00"
 }
