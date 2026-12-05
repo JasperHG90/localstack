@@ -184,6 +184,15 @@ variable "vault_ci_callers" {
       workflow    = "openviking-sync.yaml"
       ov_sync     = true
     }
+    # Lowercase key for JasperHG90/Leo: Vault lowercases policy names, so a
+    # capital here would leave ci-ov-sync-<key> drifting on every plan.
+    leo-openviking-sync = {
+      repository  = "JasperHG90/Leo"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
   }
 }
 
