@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "index line for ADR 0042 regenerated; matches front matter",
+      "anchor": ".okf/decisions/index.md:46",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "README Layout row now says 'such as dash and ov-sync-consumer'",
+      "anchor": "README.md:44",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "proposal now notes the code lives in applications/dash",
+      "anchor": ".okf/proposals/openviking-dashboard.md:113",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "dbfbeacb4844264013b1a1773c1e32a6eb596d23e0dc23774eabb037cf411bd3",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T21:03:17+00:00",
+  "checklist": null
+}
