@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-openviking-to-applications",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261205T204107+0000-d96ef165",
   "split_plan_hash": "1e47d9dd1a96a666bb15ea28003fbef76ebd93f7fbb7759885bf2fe2ce3d352f",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "582cd72876e02dd8a5f59944f8468343f2909955",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -80,8 +80,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "pass"
   },
   "plan_hash": "1e47d9dd1a96a666bb15ea28003fbef76ebd93f7fbb7759885bf2fe2ce3d352f",
   "intent": {
@@ -113,8 +113,14 @@
       "to": "verifying",
       "at": "2026-12-05T21:21:15+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T21:29:25+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:21:18+00:00"
+  "at": "2026-12-05T21:29:25+00:00"
 }

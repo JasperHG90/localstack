@@ -3,9 +3,9 @@ description: Why the registry-ui walk of the cluster registry stays cheap, and a
 stale_after: 2027-01-19
 sources:
   - resource: deployments/applications/services/registry-ui.hcl
-  - resource: deployments/applications/services/registry-ui/backend/src/registry_ui/registry_client.py
-  - resource: deployments/applications/services/registry-ui/backend/src/registry_ui/registry_store.py
-  - resource: deployments/applications/services/registry-ui/frontend/index.html
+  - resource: applications/registry-ui/backend/src/registry_ui/registry_client.py
+  - resource: applications/registry-ui/backend/src/registry_ui/registry_store.py
+  - resource: applications/registry-ui/frontend/index.html
 ---
 
 # Why registry-ui stays cheap, and where it stops scaling

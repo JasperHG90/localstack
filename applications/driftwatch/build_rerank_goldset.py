@@ -69,8 +69,13 @@ def main() -> None:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path(__file__).parent / "rerank-goldset.jsonl",
-        help="where to write (default: beside this script)",
+        default=Path(__file__).resolve().parents[2]
+        / "deployments"
+        / "applications"
+        / "services"
+        / "driftwatch"
+        / "rerank-goldset.jsonl",
+        help="where to write (default: deployments/applications/services/driftwatch/)",
     )
     args = parser.parse_args()
 

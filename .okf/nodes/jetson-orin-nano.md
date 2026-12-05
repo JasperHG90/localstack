@@ -15,7 +15,7 @@ sources:
   - id: embark-jobspec
     resource: deployments/applications/services/embark.hcl
   - id: embark-readme
-    resource: deployments/applications/services/embark/README.md
+    resource: applications/embark/README.md
   - id: apps-services
     resource: deployments/applications/services.tf
   - id: infra-services
@@ -56,7 +56,7 @@ as root), and sets `no-cgroups = true`, which Jetson/Tegra requires.
 
 The runtime injects the driver but not the toolkit. A job that wants the GPU
 needs three things, all measured on this node (`embark.hcl`, commit
-`db51630`, and `deployments/applications/services/embark/README.md`):
+`db51630`, and `applications/embark/README.md`):
 
 1. `NVIDIA_VISIBLE_DEVICES=all` and
    `NVIDIA_DRIVER_CAPABILITIES=compute,utility`.

@@ -20,7 +20,7 @@ FROM ${BASE_IMAGE}
 
 # The venv at /app/.venv ships no pip and the image has no uv, so the system
 # interpreter installs into the venv's site-packages with --target. Same shape
-# as services/embark/Dockerfile.embark.
+# as applications/embark/Dockerfile.embark.
 #
 # Neither package is on PyPI; both install only from a git URL. The tags are
 # pinned: `main` would make the image non-reproducible.

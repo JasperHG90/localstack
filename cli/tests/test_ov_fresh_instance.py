@@ -20,7 +20,7 @@ CONFIG = APPS / "services" / "openviking" / "ov.conf.json"
 JOBSPEC = APPS / "services" / "openviking.hcl"
 STORAGE = APPS / "storage.tf"
 BACKUP = INFRA / "services" / "backup-s3.hcl"
-README = APPS / "services" / "openviking" / "README.md"
+README = REPO_ROOT / "applications" / "openviking" / "README.md"
 
 SYNC_LINE = re.compile(
     r"^\s*rclone sync seaweedfs:(\S+) gcs:\$\{gcs_bucket\}/minio/([^/\s]+)/ .*$", re.M

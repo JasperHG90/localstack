@@ -5,7 +5,7 @@ environment itself, so tests build a real Starlette app without an env var
 in sight. `main()` is the only place that reads the environment.
 
 The frontend's static files are served by a separate task
-(`deployments/applications/services/registry-ui/frontend/`), the same
+(`applications/registry-ui/frontend/`), the same
 two-task split `dash` uses.
 """
 

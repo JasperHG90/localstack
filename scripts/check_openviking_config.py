@@ -205,7 +205,7 @@ ALLOWED_CUSTOM_PARAMS = frozenset(
 # that already exists, and `ensure_indexes` is a manual call, so the drift shows
 # up as keyword search seq-scanning rather than as an error.
 #
-# Five is the documented intent (services/openviking/README.md, docs/reference/openviking.md,
+# Five is the documented intent (applications/openviking/README.md, docs/reference/openviking.md,
 # which also spell out the manual re-key a sixth column needs) and `content`
 # arrived without that re-key. The live index expression has NOT been read back
 # to confirm it. To close that, against the openviking database:

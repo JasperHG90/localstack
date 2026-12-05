@@ -1,6 +1,6 @@
 set shell := ["bash", "-uc"]
 
-set dotenv-filename := "../../../../.devcontainer/.env"
+set dotenv-filename := "../../.devcontainer/.env"
 
 alias b := build
 alias p := push
@@ -12,7 +12,7 @@ alias r := release
 # The grep tolerates a leading `#` so the image can still be built while the
 # job is commented out.
 _tag := ```
-    grep -E '^\s*#?\s*openviking_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    grep -E '^\s*#?\s*openviking_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
     ```
 
 # The base is READ, not derived. embark computes its base by stripping
@@ -21,7 +21,7 @@ _tag := ```
 # string surgery relates them. services.tf pins it on its own line and this
 # reads that line, which is what makes the pin the artifact binding.
 _base := ```
-    grep -E '^\s*#?\s*openviking_base_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    grep -E '^\s*#?\s*openviking_base_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
     ```
 
 # Show what the recipes below would act on, without building anything.

@@ -404,7 +404,7 @@ resource "nomad_job" "embark" {
       embark_host     = "192.168.2.46"
       # NOT the image embark's release workflow publishes. That one is the
       # portable build and carries the CPU onnxruntime wheel, and config.toml
-      # asks for CUDA. Built and pushed by hand; see services/embark/README.md.
+      # asks for CUDA. Built and pushed by hand; see applications/embark/README.md.
       # The `-1` is a build revision on top of base v0.1.0, not an upstream
       # version: nothing publishes embark:v0.1.0-1.
       embark_image = "ghcr.io/jasperhg90/embark-jetson:v0.2.4"
@@ -462,10 +462,10 @@ locals {
 ### psycopg, and storage.vectordb.backend names a dotted import path that
 ### OpenViking resolves at startup, so against the upstream image the backend
 ### does not exist. Both tags are pinned HERE and read by
-### services/openviking/justfile, so what is built and what is deployed cannot
+### applications/openviking/justfile, so what is built and what is deployed cannot
 ### drift. `:latest` is not a pin: it moves with every upstream release.
 ###
-### Built and pushed by hand; see services/openviking/README.md.
+### Built and pushed by hand; see applications/openviking/README.md.
 resource "nomad_job" "openviking" {
   # Registration is not readiness: the default (detach = true) returns as
   # soon as Nomad accepts the job. The provisioner below polls /ready too,
@@ -772,7 +772,7 @@ resource "nomad_job" "driftwatch" {
       driftwatch_hostname = "radxa-dragon-q6a"
       driftwatch_host     = "192.168.2.50"
 
-      # Built and pushed by hand; see services/driftwatch/README.md. The
+      # Built and pushed by hand; see applications/driftwatch/README.md. The
       # justfile beside it reads THIS line, so what is built and what is
       # deployed cannot drift.
       driftwatch_image = "ghcr.io/jasperhg90/driftwatch:v0.1.0"
