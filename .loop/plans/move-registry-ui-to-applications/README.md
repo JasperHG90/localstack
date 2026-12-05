@@ -4,7 +4,7 @@ title: 'Plan: move-registry-ui-to-applications'
 description: Move registry-ui's application code from deployments/applications/services/registry-ui/ to applications/registry-ui/ with its own README and justfile, leaving the files Terraform reads beside the jobspec.
 slug: move-registry-ui-to-applications
 epic: apps-to-applications
-depends_on: []
+depends_on: [move-dash-to-applications]
 priority: null
 schema_version: '2.0'
 tags:
@@ -28,7 +28,7 @@ justfile. The jobspecs and every file Terraform reads at apply time stay in
 
 This ticket moves `deployments/applications/services/registry-ui/backend/` and `deployments/applications/services/registry-ui/frontend/` to `applications/registry-ui/`. What stays: nothing: Terraform reads no file from this folder, so it goes away.
 
-The `rebuild_registry_ui_backend` and `rebuild_registry_ui_frontend` recipes move from `deployments/applications/justfile` into `new:applications/registry-ui/justfile`.
+The `rebuild_registry_ui_backend` and `rebuild_registry_ui_frontend` recipes move from `deployments/applications/justfile` into `new:applications/registry-ui/justfile`, which also gets a `show` recipe printing the image tags it reads from `deployments/applications/services.tf`.
 
 Every reference to the old paths is updated: `.okf/components/registry-ui.md`, `docs/how-to/rebuild-the-registry-ui-images.md`, `docs/reference/registry-ui.md`, `docs/explanation/registry-ui-cost.md`. Text inside a
 heredoc or a jobspec is not edited (`.claude/rules/terraform-file-layout.md`),
