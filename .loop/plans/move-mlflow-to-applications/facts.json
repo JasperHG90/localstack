@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "move-mlflow-to-applications",
+  "plan_hash": "e1694a33d5ac9bb6927559d2020a29cf9b3a3a43a3d74409a9435400386d3040",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "mlflow's application code lives under deployments/applications/services/ instead of applications/mlflow/, without a README and justfile of its own."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Each app's code, build and docs live in one folder under applications/, apart from what Terraform deploys."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "mlflow's code builds and tests from applications/mlflow/ and no reference points at the old path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/mlflow/",
+        "applications/mlflow/"
+      ],
+      "checked_by": "`just --justfile applications/mlflow/justfile` lists its recipes and its tag lookup prints both tags from `deployments/applications/services.tf`, and every `COPY` source exists under `applications/mlflow/`",
+      "seen_by": "operator"
+    }
+  ]
+}
