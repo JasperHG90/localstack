@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "embark's code and build files live in applications/embark/, its tests (wherever they live) pass against the new paths, and every file Terraform reads stays in deployments/applications/services/",
+      "fails_when": "the tests or the justfile fail from the new folder, a moved file is still at the old path, or a file Terraform reads has moved",
+      "command": "just --justfile applications/embark/justfile --list >/dev/null && test -f applications/embark/Dockerfile.embark && test -f deployments/applications/services/embark/config.toml && test -f deployments/applications/services/embark/models.json && test -f deployments/applications/services/embark/pull.sh && test ! -e deployments/applications/services/embark/Dockerfile.embark"
+    },
+    {
+      "id": "r2",
+      "behavior": "applications/embark/ has a README (what it is, its recipes, where it runs) and a justfile whose `show` recipe prints the image tag read from deployments/applications/services.tf, so its relative paths resolve",
+      "fails_when": "the README or justfile is missing, `show` is missing, or it prints an empty or non-ghcr.io tag",
+      "command": "test -f applications/embark/README.md && out=$(just --justfile applications/embark/justfile show) && echo \"$out\" | grep -qE 'jetson image : ghcr.io/jasperhg90/[^ ]+:[^ ]+'"
+    },
+    {
+      "id": "r3",
+      "behavior": "both Terraform roots still validate, so every file()/templatefile() path resolves",
+      "fails_when": "scripts/tf_validate.sh exits nonzero",
+      "command": "scripts/tf_validate.sh"
+    },
+    {
+      "id": "r4",
+      "behavior": "no reference outside heredocs and jobspecs points at a moved embark path; accepted decision records keep their text and get a dated Corrections line instead; no Nomad jobspec or heredoc text changed",
+      "fails_when": "git grep finds a stale services/embark/ path to a moved file outside heredocs, jobspecs and .loop/, an accepted record's body was rewritten, or a jobspec or heredoc changed",
+      "judgment": true
+    }
+  ]
+}
