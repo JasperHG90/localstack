@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-readme",
+  "plan_hash": "d501b126a24433398d83a8a6c1c46f8abe47b1c49a0b44045be7fb66fc62a36b",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "applications/ov-sync-consumer has no README, so its purpose, recipes and architecture are not visible where the code is."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A reader opening the module folder learns what it is, how to work on it, and how its parts connect."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The module folder has a README with C4 Context and Container diagrams",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/ov-sync-consumer/README.md"
+      ],
+      "checked_by": "the README's mermaid blocks parse with mermaid-cli, and a reviewer checks every name against the code and each diagram against the c4-diagrams review checklist",
+      "seen_by": "operator"
+    }
+  ]
+}
