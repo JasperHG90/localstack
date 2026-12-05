@@ -2,7 +2,7 @@
 description: Build, push and deploy new dash-backend and dash-frontend images.
 stale_after: 2027-01-19
 sources:
-  - resource: deployments/applications/justfile
+  - resource: applications/dash/justfile
   - resource: deployments/applications/services.tf
 ---
 
@@ -12,8 +12,8 @@ sources:
 
 This builds new `dash-backend` and `dash-frontend` images, pushes them, and
 deploys them. Each image builds from its own single-directory context
-(`deployments/applications/services/dash/backend/` and
-`deployments/applications/services/dash/frontend/`), and neither depends
+(`applications/dash/backend/` and
+`applications/dash/frontend/`), and neither depends
 on `cli/`.
 
 ## Prerequisites
@@ -34,25 +34,26 @@ them there before rebuilding. They are `dash_backend_version` and
 ### Step 2: Rebuild the backend image
 
 ```
-cd deployments/applications
-just rebuild_dash_backend
+cd applications/dash
+just rebuild-backend
 ```
 
-`rebuild_dash_backend` builds and pushes
+`rebuild-backend` builds and pushes
 `ghcr.io/jasperhg90/dash-backend:<dash_backend_version>`.
 
 ### Step 3: Rebuild the frontend image
 
 ```
-just rebuild_dash_frontend
+just rebuild-frontend
 ```
 
-`rebuild_dash_frontend` builds and pushes
+`rebuild-frontend` builds and pushes
 `ghcr.io/jasperhg90/dash-frontend:<dash_frontend_version>`.
 
 ### Step 4: Deploy the new images
 
 ```
+cd ../../deployments/applications
 just apply
 ```
 

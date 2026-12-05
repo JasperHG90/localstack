@@ -197,7 +197,9 @@ def test_rejects_syntactically_invalid_json(tmp_path: Path) -> None:
         load_tiles(path)
 
 
-SHIPPED_TILES = Path(__file__).resolve().parents[2] / "tiles.json"
+# tiles.json stays beside the jobspec, because Terraform reads it at apply time.
+REPO = Path(__file__).resolve().parents[4]
+SHIPPED_TILES = REPO / "deployments" / "applications" / "services" / "dash" / "tiles.json"
 
 EXPECTED_GROUPS = ["platform", "storage", "telemetry", "events", "agentic", "artifacts"]
 

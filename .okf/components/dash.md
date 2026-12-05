@@ -11,9 +11,9 @@ sources:
   - id: dash-jobspec
     resource: deployments/applications/services/dash.hcl
   - id: dash-backend
-    resource: deployments/applications/services/dash/backend/src/dash_app/health.py
+    resource: applications/dash/backend/src/dash_app/health.py
   - id: dash-tiles-test
-    resource: deployments/applications/services/dash/backend/tests/test_tiles.py
+    resource: applications/dash/backend/tests/test_tiles.py
   - id: app-services
     resource: deployments/applications/services.tf
   - id: infra-machine-roles
@@ -48,20 +48,23 @@ infrastructure root, or it falls through to the frontend.
 
 ## The pieces
 
+**Application code** (`applications/dash/`):
+
+- `frontend/`: `index.html`, and an `nginx.conf` that listens
+  on 8000 because host networking makes the container port the host port.
+- `backend/`: its own uv project (`dash_app`: `main.py`,
+  `tiles.py`, `status.py`, `live.py`, `config.py`, and the copied `health.py`,
+  `nomad_client.py`, `consul_client.py`, `services.py` and `_http.py`).
+- `justfile`: `rebuild-frontend` and `rebuild-backend` read
+  the tags from `services.tf`.
+
 **Applications root** (`deployments/applications/`):
 
 - `services/dash.hcl`: group pinned to radxa, static ports 8000 and 8001,
   tasks `frontend` and `backend`.
-- `services/dash/frontend/`: `index.html`, and an `nginx.conf` that listens
-  on 8000 because host networking makes the container port the host port.
-- `services/dash/backend/`: its own uv project (`dash_app`: `main.py`,
-  `tiles.py`, `status.py`, `live.py`, `config.py`, and the copied `health.py`,
-  `nomad_client.py`, `consul_client.py`, `services.py` and `_http.py`).
 - `services/dash/tiles.json`: the groups and tiles.
 - `services.tf`: `local.dash_tiles_json` and `nomad_job.dash`, with the two
   image tags pinned separately and the Nomad and Consul addresses as literals.
-- `justfile`: `rebuild_dash_frontend` and `rebuild_dash_backend` read the tags
-  from `services.tf`.
 
 **Infrastructure root** (`deployments/infrastructure/`):
 
@@ -138,7 +141,7 @@ instead (`docs/reference/dash.md`). No test compares the copies with
   pytest hook. The loop's gates are `just pre_commit` and
   `uv run --directory cli pytest` (`.loop/config.toml`), so cli's tests run
   again, but dash's suite runs only when someone runs `uv run pytest` in
-  `services/dash/backend/` by hand. It passed (75 tests) on 2026-10-19.
+  `applications/dash/backend/` by hand. It passed (75 tests) on 2026-10-19.
 
 ## History
 

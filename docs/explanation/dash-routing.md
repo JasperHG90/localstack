@@ -5,7 +5,7 @@ sources:
   - resource: deployments/infrastructure/services/oauth2-proxy.hcl
   - resource: deployments/infrastructure/services.tf
   - resource: deployments/applications/services/dash.hcl
-  - resource: deployments/applications/services/dash/frontend/index.html
+  - resource: applications/dash/frontend/index.html
 ---
 
 # How dash reaches two tasks through one route
@@ -14,7 +14,7 @@ sources:
 hostname, described in [dash](../reference/dash.md). This is how one route
 serves both.
 
-`deployments/applications/services/dash/frontend/index.html` makes one
+`applications/dash/frontend/index.html` makes one
 same-origin call, `fetch('/api/status')`. Since the frontend is
 static-file-only, oauth2-proxy itself splits the traffic
 (`OAUTH2_PROXY_UPSTREAMS` in
