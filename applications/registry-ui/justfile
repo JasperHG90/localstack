@@ -1,0 +1,43 @@
+set shell := ["bash", "-uc"]
+
+set dotenv-filename := "../../.devcontainer/.env"
+
+# Both tags come from deployments/applications/services.tf, so the images this
+# builds are the ones nomad_job.registry_ui runs.
+_services := "../../deployments/applications/services.tf"
+_backend := ```
+    grep -E '^\s*registry_ui_backend_version\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    ```
+_frontend := ```
+    grep -E '^\s*registry_ui_frontend_version\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    ```
+
+# Show the images the recipes below would build, without building anything.
+show:
+    @echo "backend  : ghcr.io/jasperhg90/registry-ui-backend:{{ _backend }}"
+    @echo "frontend : ghcr.io/jasperhg90/registry-ui-frontend:{{ _frontend }}"
+
+_check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -z "{{ _backend }}" ] || [ -z "{{ _frontend }}" ]; then
+        echo "!! registry_ui_backend_version or registry_ui_frontend_version is missing from {{ _services }}" >&2
+        exit 1
+    fi
+
+_login:
+    @echo "${GITHUB_WRITE_PAT}" | docker login ghcr.io -u "${GITHUB_USER}" --password-stdin
+
+# Run the backend's tests.
+test:
+    uv run --directory backend pytest -q
+
+# Build and push the backend image. The build context is backend/ alone.
+rebuild-backend: _check _login
+    docker build --pull --platform linux/arm64 -t "ghcr.io/jasperhg90/registry-ui-backend:{{ _backend }}" -f backend/Dockerfile backend
+    docker push "ghcr.io/jasperhg90/registry-ui-backend:{{ _backend }}"
+
+# Build and push the frontend image (static files only).
+rebuild-frontend: _check _login
+    docker build --pull --platform linux/arm64 -t "ghcr.io/jasperhg90/registry-ui-frontend:{{ _frontend }}" -f frontend/Dockerfile frontend
+    docker push "ghcr.io/jasperhg90/registry-ui-frontend:{{ _frontend }}"

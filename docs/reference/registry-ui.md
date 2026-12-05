@@ -3,8 +3,8 @@ description: What registry-ui shows, who may sign in to it, how it reads the reg
 stale_after: 2027-01-19
 sources:
   - resource: deployments/applications/services/registry-ui.hcl
-  - resource: deployments/applications/services/registry-ui/backend/src/registry_ui/registry.py
-  - resource: deployments/applications/services/registry-ui/frontend/nginx.conf
+  - resource: applications/registry-ui/backend/src/registry_ui/registry.py
+  - resource: applications/registry-ui/frontend/nginx.conf
   - resource: deployments/infrastructure/services/oauth2-proxy-registry-ui.hcl
   - resource: deployments/infrastructure/oidc.tf
   - resource: scripts/check_oauth2_proxy_guard.py
@@ -99,14 +99,14 @@ trailing slash falls through to the frontend.
 ## The frontend port
 
 The frontend's
-`deployments/applications/services/registry-ui/frontend/nginx.conf` listens on
+`applications/registry-ui/frontend/nginx.conf` listens on
 8002, the group-level `http` port, because the job runs with `network_mode =
 "host"` and its proxy dials 8002 on loopback. Copying this file to a new service
 means changing that number.
 
 ## Tests
 
-`deployments/applications/services/registry-ui/backend` is its own uv project.
+`applications/registry-ui/backend` is its own uv project.
 No pre-commit hook covers it, so run its suite from that directory. `uv run
 pytest` runs the offline suite. The one test that touches the live registry
 carries the `cluster` marker and is excluded by default:

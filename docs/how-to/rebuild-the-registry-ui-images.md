@@ -2,7 +2,7 @@
 description: Build, push and deploy new registry-ui backend and frontend images.
 stale_after: 2027-01-19
 sources:
-  - resource: deployments/applications/justfile
+  - resource: applications/registry-ui/justfile
   - resource: deployments/applications/services.tf
   - resource: deployments/infrastructure/services.tf
 ---
@@ -13,8 +13,8 @@ sources:
 
 This builds new `registry-ui` backend and frontend images, pushes them, and
 deploys them. Each image builds from its own single-directory context
-(`deployments/applications/services/registry-ui/backend/` and
-`deployments/applications/services/registry-ui/frontend/`).
+(`applications/registry-ui/backend/` and
+`applications/registry-ui/frontend/`).
 
 ## Prerequisites
 
@@ -40,14 +40,15 @@ The `registry_ui_data` volume and the oauth2-proxy instance live in
 ### Step 3: Rebuild the images
 
 ```
-cd deployments/applications
-just rebuild_registry_ui_backend
-just rebuild_registry_ui_frontend
+cd applications/registry-ui
+just rebuild-backend
+just rebuild-frontend
 ```
 
 ### Step 4: Deploy the new images
 
 ```
+cd ../../deployments/applications
 just apply
 ```
 
