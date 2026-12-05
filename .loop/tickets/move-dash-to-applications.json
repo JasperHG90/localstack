@@ -21,7 +21,8 @@
   "branch": "loop/move-dash-to-applications",
   "stamps": [
     "304005e0ed3e29644b6b1354e6e4e361cd88c0d914c27eedaecd8b5406967625",
-    "a7e8f0145937f8e50f56cbc4df0f6dbb0ec722410a89f19c83404cd10ffdb7b9"
+    "a7e8f0145937f8e50f56cbc4df0f6dbb0ec722410a89f19c83404cd10ffdb7b9",
+    "dbfbeacb4844264013b1a1773c1e32a6eb596d23e0dc23774eabb037cf411bd3"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
@@ -123,5 +124,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:59:11+00:00"
+  "at": "2026-12-05T21:02:00+00:00"
 }
