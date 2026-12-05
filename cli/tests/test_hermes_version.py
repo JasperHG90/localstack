@@ -13,7 +13,7 @@ from pathlib import Path
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
-DOCKERFILE = APPS / "services" / "hermes" / "Dockerfile"
+DOCKERFILE = REPO_ROOT / "applications" / "hermes" / "Dockerfile"
 PLUGIN_SHA = "9f150ece247ad683494ab172d738023bd6dc6170"
 UV = "/opt/hermes/tools/uv-0.13.5-linux-arm64/uv"
 WHISPER_RUN = (

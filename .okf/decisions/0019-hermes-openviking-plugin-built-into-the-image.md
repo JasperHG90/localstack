@@ -8,7 +8,7 @@ generated:
   at: 2026-10-20T00:00:00Z
 status: stable
 sources:
-  - resource: "deployments/applications/services/hermes/Dockerfile"
+  - resource: "applications/hermes/Dockerfile"
   - resource: "cli/tests/test_hermes_version.py"
 ---
 
@@ -56,3 +56,7 @@ pulls PyAV 19.0.1 and breaks every transcription (spike:ov-save-skill/8). The
 `base` model downloads on first use to the data volume. `config.yaml` pins
 `stt.provider: local` and `stt.local.model: base`, and
 `cli/tests/test_hermes_version.py` pins the line and the keys.
+
+## Corrections
+
+- 2026-12-05: The Dockerfile moved to `applications/hermes/Dockerfile`, and `just rebuild_hermes` is now `just rebuild` in `applications/hermes/` (ADR 0042).

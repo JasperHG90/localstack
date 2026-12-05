@@ -13,9 +13,9 @@ sources:
   - id: ov-auth-proxy
     resource: deployments/applications/services/hermes/ov_auth_proxy.py
   - id: hermes-dockerfile
-    resource: deployments/applications/services/hermes/Dockerfile
+    resource: applications/hermes/Dockerfile
   - id: openviking-tools
-    resource: deployments/applications/services/hermes/openviking_tools/__init__.py
+    resource: applications/hermes/openviking_tools/__init__.py
   - id: hermes-soul
     resource: deployments/applications/services/hermes/SOUL.md
   - id: save-to-openviking-skill
@@ -54,12 +54,12 @@ radxa itself.
 | `hermes` | main | Runs `start-hermes.sh`, which prunes clashing bundled skills and then `exec hermes gateway run`. s6 supervises the dashboard beside the gateway because `HERMES_DASHBOARD=1` |
 
 **The image** is `ghcr.io/jasperhg90/hermes:<hermes_version>`, built from
-`deployments/applications/services/hermes/Dockerfile`: the
+`applications/hermes/Dockerfile`: the
 `nousresearch/hermes-agent:v0.23.4` base plus `jq`, faster-whisper for voice
 notes (installed with the base's own uv 0.13.5), the OpenViking memory-provider plugin and the
 `openviking_tools` wrapper around it. The tag (`0.23.4-2`) is set once, in `nomad_job.hermes` in
-`deployments/applications/services.tf`, and `just rebuild_hermes` in
-`deployments/applications/justfile` reads it from there. Build and push
+`deployments/applications/services.tf`, and `just rebuild` in
+`applications/hermes/justfile` reads it from there. Build and push
 before applying a tag change. `force_pull = true` re-pulls on every alloc.
 
 **The applications root** holds the job, its inputs and its secrets:
@@ -145,7 +145,7 @@ catalog plugin 2.1.1, pinned by commit, into
 
 **OpenViking is reached through tools only.** `memory.provider:
 "openviking_tools"` selects a wrapper in
-`deployments/applications/services/hermes/openviking_tools/`, which the
+`applications/hermes/openviking_tools/`, which the
 Dockerfile copies to `/opt/hermes/plugins/memory/openviking_tools` beside the
 upstream plugin. It subclasses the upstream provider, imported as
 `plugins.memory.openviking`, keeps its six `viking_*` tools and adds a
@@ -245,7 +245,7 @@ for this virtual key". The `bifrost_virtual_key` blocks must list
 `provider_configs` alphabetically, or the post-apply consistency check fails
 after the write lands (`services.tf`).
 
-**Cron is registered by hand.** `services/hermes/register-cron.sh` posts
+**Cron is registered by hand.** `applications/hermes/register-cron.sh` posts
 `/cron add` commands to the chat API. The jobs persist on the volume, so run
 it once, and again only when a schedule changes.
 

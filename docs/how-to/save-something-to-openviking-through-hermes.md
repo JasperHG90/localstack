@@ -4,7 +4,7 @@ stale_after: 2027-01-20
 sources:
   - resource: deployments/applications/services/hermes/skills/productivity/save-to-openviking/SKILL.md
   - resource: deployments/applications/services/hermes/SOUL.md
-  - resource: deployments/applications/services/hermes/openviking_tools/__init__.py
+  - resource: applications/hermes/openviking_tools/__init__.py
   - resource: deployments/applications/services/hermes.hcl
 ---
 
