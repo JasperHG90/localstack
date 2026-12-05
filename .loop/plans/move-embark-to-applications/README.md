@@ -4,7 +4,7 @@ title: 'Plan: move-embark-to-applications'
 description: Move embark's application code from deployments/applications/services/embark/ to applications/embark/ with its own README and justfile, leaving the files Terraform reads beside the jobspec.
 slug: move-embark-to-applications
 epic: apps-to-applications
-depends_on: []
+depends_on: [move-dash-to-applications]
 priority: null
 schema_version: '2.0'
 tags:
@@ -30,7 +30,7 @@ This ticket moves `deployments/applications/services/embark/` image build (Docke
 
 Its justfile's `dotenv-filename` and services.tf tag lookup get new relative paths.
 
-Every reference to the old paths is updated: `.okf/components/embark.md`, `.okf/components/container-registry.md`, `.okf/nodes/jetson-orin-nano.md`, `docs/how-to/respond-to-a-retrieval-quality-alert.md`, and the comment in the moved `Dockerfile.openviking` if that ticket has landed. Text inside a
+Every reference to the old paths is updated: `.okf/components/embark.md`, `.okf/components/container-registry.md`, `.okf/nodes/jetson-orin-nano.md`, `docs/how-to/respond-to-a-retrieval-quality-alert.md`, the comment above `nomad_job.embark` in `deployments/applications/services.tf` that names the moved README, the "same directory" wording in `.okf/components/embark.md`, and the comment in the moved `Dockerfile.openviking` if that ticket has landed. Text inside a
 heredoc or a jobspec is not edited (`.claude/rules/terraform-file-layout.md`),
 so no Nomad job changes and nothing is applied. `git mv` keeps history.
 The app gets a README in the shape of `applications/ov-sync-consumer/README.md`
@@ -55,7 +55,7 @@ heredocs or jobspecs.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/embark/Dockerfile.embark`, `deployments/applications/services/embark/justfile`, `deployments/applications/services/embark/README.md`, `applications/embark/`
+- touches: `deployments/applications/services/embark/Dockerfile.embark`, `deployments/applications/services/embark/justfile`, `deployments/applications/services/embark/README.md`, `applications/embark/`, `deployments/applications/services.tf`
 - checked by: `just --justfile applications/embark/justfile` prints its tag from `deployments/applications/services.tf`, and every `COPY` source exists under `applications/embark/`
 - seen by: operator
 

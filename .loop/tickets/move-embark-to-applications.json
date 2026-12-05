@@ -3,7 +3,7 @@
   "slug": "move-embark-to-applications",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "07959a825e8a4ae95f91817b09bf4173c1969e67e5c485c4353a0e17dffaca9b",
-    "started_at": "2026-12-05T20:35:15+00:00",
+    "n": 2,
+    "binds": "82cd5f928837337b01371a37ecdd551e852230356ad883d1301c92c46aa04339",
+    "started_at": "2026-12-05T20:41:54+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -48,7 +48,7 @@
     "closed": false,
     "outcome": null
   },
-  "plan_hash": "07959a825e8a4ae95f91817b09bf4173c1969e67e5c485c4353a0e17dffaca9b",
+  "plan_hash": "82cd5f928837337b01371a37ecdd551e852230356ad883d1301c92c46aa04339",
   "intent": {
     "epic": "apps-to-applications",
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:41:14+00:00"
+  "at": "2026-12-05T20:41:54+00:00"
 }
