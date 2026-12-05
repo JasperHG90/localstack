@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-hermes-to-applications",
-  "plan_hash": "cfc06339dec02eb32f1f11086113d20ef85938cab76725c6b854a6f882f7c8a4",
+  "plan_hash": "d7863d2cab281ea1b7c16e15552b97d06c2ede8083d4a49524ccd4e316f57a71",
   "problems": [
     {
       "id": "P1",
@@ -26,6 +26,10 @@
       "needs": [],
       "needs_index": [],
       "touches": [
+        "cli/tests/test_hermes_version.py",
+        "cli/tests/test_hermes_openviking_tools.py",
+        "cli/tests/test_hermes_save_skill.py",
+        "deployments/applications/services/hermes/register-cron.sh",
         "deployments/applications/services/hermes/Dockerfile",
         "deployments/applications/services/hermes/openviking_tools/",
         "new:applications/hermes/justfile",
