@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "slug": "move-dash-to-applications",
+  "plan_hash": "a85a378825daf5e49095e9c70d7ed5c2e21fa5d3969873c4fd785b1750d62861",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "dash's application code lives under deployments/applications/services/ instead of applications/dash/, without a README and justfile of its own."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Each app's code, build and docs live in one folder under applications/, apart from what Terraform deploys."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "dash's code builds and tests from applications/dash/ and no reference points at the old path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/dash/backend/",
+        "deployments/applications/services/dash/frontend/",
+        "new:applications/dash/justfile",
+        "new:applications/dash/README.md",
+        "deployments/applications/justfile",
+        "README.md"
+      ],
+      "checked_by": "`uv run --directory applications/dash/backend pytest -q` passes, and `just --justfile applications/dash/justfile --list` shows the build recipes",
+      "seen_by": "operator"
+    }
+  ]
+}
