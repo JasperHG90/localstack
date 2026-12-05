@@ -10,8 +10,8 @@ What each file here is, and the one step this repo cannot do for you.
 | `requirements.txt` | The full set, with hashes, compiled from `requirements.in` by `just lock`. |
 | `justfile` | Locks, builds, verifies and pushes the image. |
 
-The jobspec is `../mlflow.hcl`. How the service works, and its traps, is
-`.okf/components/mlflow.md`.
+How the service works, and its traps, is in
+[the component page](../../.okf/components/mlflow.md).
 
 ## You build and push the image
 
@@ -58,3 +58,11 @@ drop it if the plugin now accepts MLflow's internal gateway token itself.
 - Keep the image arm64. It runs on orangepi4a.
 - Never add a start-time `pip install` to the jobspec. A restart would then
   install whatever PyPI serves that day.
+
+## Where it runs
+
+| Part | Defined in |
+|---|---|
+| Job | `deployments/applications/services/mlflow.hcl`, `nomad_job.mlflow` in `deployments/applications/services.tf` |
+| Image tags | `mlflow_base_image` and `mlflow_image` in `nomad_job.mlflow` |
+| Internal gateway token | `random_password.mlflow_internal_gateway_token`, `deployments/applications/secrets.tf` |

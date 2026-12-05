@@ -8,8 +8,8 @@ generated:
   at: 2026-11-30T14:31:03Z
 status: draft
 sources:
-  - resource: "deployments/applications/services/mlflow/oidc-internal-gateway-token.patch"
-  - resource: "deployments/applications/services/mlflow/Dockerfile.mlflow"
+  - resource: "applications/mlflow/oidc-internal-gateway-token.patch"
+  - resource: "applications/mlflow/Dockerfile.mlflow"
   - resource: "deployments/applications/services/mlflow.hcl"
   - resource: "deployments/applications/services.tf"
   - resource: "scripts/mlflow_gateway_endpoint.sh"

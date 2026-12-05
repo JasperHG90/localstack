@@ -1,6 +1,6 @@
 set shell := ["bash", "-uc"]
 
-set dotenv-filename := "../../../../.devcontainer/.env"
+set dotenv-filename := "../../.devcontainer/.env"
 
 alias b := build
 alias p := push
@@ -9,10 +9,10 @@ alias r := release
 # Both tags come from services.tf, so the image this builds and the image
 # Terraform deploys cannot drift.
 _tag := ```
-    grep -E '^\s*mlflow_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    grep -E '^\s*mlflow_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
     ```
 _base := ```
-    grep -E '^\s*mlflow_base_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    grep -E '^\s*mlflow_base_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
     ```
 
 # Show what the recipes below would act on, without building anything.
