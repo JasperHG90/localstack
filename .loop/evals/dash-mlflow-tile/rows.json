@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "tiles.json parses and its agentic group lists bifrost, hermes, openviking, ov-dash, mlflow, with mlflow pointing at job mlflow on orangepi4a, fe https://mlflow.lab.orangecluster.nl, and a connect block whose address is https://mlflow.lab.orangecluster.nl",
+      "fails_when": "test_tiles.py fails, or the mlflow tile is missing, in another group, has another job, node or url, or lacks connect",
+      "command": "uv run --directory deployments/applications/services/dash/backend pytest tests/test_tiles.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "the applications root was applied from a saved plan that changed only nomad_job.dash, and the live dash shows the mlflow tile",
+      "fails_when": "the plan held any other change, or the dash does not show an mlflow tile after the apply",
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "the mlflow connect block says how to authenticate (plugin access token as basic auth with the email as username, or a vault-workload identity token as a bearer) and its example uses placeholders, never a credential value",
+      "fails_when": "auth is missing or wrong against docs/how-to/send-traces-to-mlflow.md, or the example holds a real token",
+      "judgment": true
+    }
+  ]
+}
