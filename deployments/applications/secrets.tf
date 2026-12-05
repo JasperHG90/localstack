@@ -396,7 +396,7 @@ resource "vault_kv_secret_v2" "mlflow_bifrost" {
 
 ### The password MLflow's own judge and Detect Issues jobs send, as Basic
 ### auth, when they call the server's AI Gateway. The patched plugin accepts it
-### on /gateway/ only (services/mlflow/oidc-internal-gateway-token.patch).
+### on /gateway/ only (applications/mlflow/oidc-internal-gateway-token.patch).
 resource "random_password" "mlflow_internal_gateway_token" {
   length  = 48
   special = false

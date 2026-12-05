@@ -31,9 +31,9 @@ sources:
   - id: tests
     resource: cli/tests/test_mlflow_tracing.py
   - id: image
-    resource: deployments/applications/services/mlflow/Dockerfile.mlflow
+    resource: applications/mlflow/Dockerfile.mlflow
   - id: plugin-patch
-    resource: deployments/applications/services/mlflow/oidc-internal-gateway-token.patch
+    resource: applications/mlflow/oidc-internal-gateway-token.patch
   - id: gateway-script
     resource: scripts/mlflow_gateway_endpoint.sh
   - id: infra-identity
@@ -226,7 +226,7 @@ first such caller ([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-
   no grant with browser users.
 - **A gateway get by a missing name answers 403**, not 404, so the script
   finds objects by listing them.
-- **The image is ours.** `deployments/applications/services/mlflow/`
+- **The image is ours.** `applications/mlflow/`
   builds it from a hash-locked `requirements.txt`. The justfile pushes the
   tag `services.tf` names, so a bump goes in this order: change
   `mlflow_base_image` and `requirements.in`, set a new `mlflow_image` tag,

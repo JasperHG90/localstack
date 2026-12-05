@@ -611,7 +611,7 @@ resource "nomad_job" "mlflow" {
   jobspec = templatefile(
     "${path.module}/services/mlflow.hcl",
     {
-      # Built for arm64 by services/mlflow/justfile, which reads both lines.
+      # Built for arm64 by applications/mlflow/justfile, which reads both lines.
       # mlflow_base_image is not used by the jobspec.
       mlflow_base_image = "ghcr.io/mlflow/mlflow:v3.18.0"
       mlflow_image      = "ghcr.io/jasperhg90/mlflow:v3.18.0-2"
