@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-hermes-to-applications",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261205T204055+0000-ab718703",
   "split_plan_hash": "d7863d2cab281ea1b7c16e15552b97d06c2ede8083d4a49524ccd4e316f57a71",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "b6a53e99bf18d3d44bb82447419665de9d996b93",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -113,8 +113,14 @@
       "to": "verifying",
       "at": "2026-12-05T21:29:39+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T21:34:52+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:34:42+00:00"
+  "at": "2026-12-05T21:34:52+00:00"
 }
