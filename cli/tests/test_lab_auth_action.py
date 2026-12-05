@@ -315,6 +315,14 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "ov_sync": True,
             **plain,
         },
+        "leo-openviking-sync": {
+            "repository": "JasperHG90/Leo",
+            "ref": "refs/heads/main",
+            "environment": "lab",
+            "workflow": "openviking-sync.yaml",
+            "ov_sync": True,
+            **plain,
+        },
     }
 
 
@@ -540,4 +548,5 @@ def test_ov_sync_prefix_map() -> None:
         ),
         "JasperHG90/local/": "viking://user/jasper/resources/local/",
         "JasperHG90/kmctl/": "viking://user/jasper/resources/projects/kmctl/",
+        "JasperHG90/Leo/": "viking://user/jasper/resources/projects/leo/",
     }
