@@ -1,1 +1,2 @@
 {"at": "2026-12-05T20:32:06+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
+{"at": "2026-12-05T20:34:50+00:00", "binds": "dbcae7013c7efde7440cab1e9a1f1087cca10ef359656af31b6b34ee71a6d10c", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
