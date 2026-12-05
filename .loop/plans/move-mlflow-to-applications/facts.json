@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-mlflow-to-applications",
-  "plan_hash": "e1694a33d5ac9bb6927559d2020a29cf9b3a3a43a3d74409a9435400386d3040",
+  "plan_hash": "a45c9aae46adedd36489910bc10bddfded5662d246b52ba1432ec6716429be6b",
   "problems": [
     {
       "id": "P1",
@@ -27,7 +27,11 @@
       "needs_index": [],
       "touches": [
         "deployments/applications/services/mlflow/",
-        "applications/mlflow/"
+        "applications/mlflow/",
+        "cli/tests/test_mlflow_tracing.py",
+        "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/storage.tf"
       ],
       "checked_by": "`just --justfile applications/mlflow/justfile` lists its recipes and its tag lookup prints both tags from `deployments/applications/services.tf`, and every `COPY` source exists under `applications/mlflow/`",
       "seen_by": "operator"
