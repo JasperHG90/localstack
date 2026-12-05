@@ -35,7 +35,7 @@ Vault identity token.
 | Query planning | Bifrost, as `ollama/gemma4:31b` |
 
 The image is derived, and building it is an operator step. See
-`deployments/applications/services/openviking/README.md`.
+`applications/openviking/README.md`.
 
 ## Content from the old store
 
@@ -68,7 +68,7 @@ search without both features.
 
 Bodies are stored but not indexed: `store_content` is on, `keyword_fields` names
 the five default columns, and the reasoning for that gap is in
-`deployments/applications/services/openviking/README.md`.
+`applications/openviking/README.md`.
 
 The wrapper also runs reflection, an LLM pass over the `lab`/`jasper` scope with
 `ollama/deepseek-v4.1-flash`, once an hour. Its `OV_REFLECT_*` settings are in

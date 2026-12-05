@@ -12,10 +12,10 @@ import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-IMAGE_DIR = REPO_ROOT / "deployments" / "applications" / "services" / "openviking"
+IMAGE_DIR = REPO_ROOT / "applications" / "openviking"
 PATCH = IMAGE_DIR / "keep-paid-results.patch"
 DOCKERFILE = IMAGE_DIR / "Dockerfile.openviking"
-CONFIG = IMAGE_DIR / "ov.conf.json"
+CONFIG = REPO_ROOT / "deployments" / "applications" / "services" / "openviking" / "ov.conf.json"
 SERVICES = REPO_ROOT / "deployments" / "applications" / "services.tf"
 SITE_PACKAGES = "/app/.venv/lib/python3.13/site-packages"
 

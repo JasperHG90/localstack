@@ -13,11 +13,11 @@ sources:
   - id: ov-conf
     resource: deployments/applications/services/openviking/ov.conf.json
   - id: openviking-dockerfile
-    resource: deployments/applications/services/openviking/Dockerfile.openviking
+    resource: applications/openviking/Dockerfile.openviking
   - id: openviking-justfile
-    resource: deployments/applications/services/openviking/justfile
+    resource: applications/openviking/justfile
   - id: openviking-readme
-    resource: deployments/applications/services/openviking/README.md
+    resource: applications/openviking/README.md
   - id: config-guard
     resource: scripts/check_openviking_config.py
   - id: app-services
@@ -49,7 +49,7 @@ page says where that commit changed what came before.
 |---|---|---|
 | Jobspec | `deployments/applications/services/openviking.hcl` | applications |
 | Config document | `deployments/applications/services/openviking/ov.conf.json` | applications |
-| Image build | `Dockerfile.openviking`, `justfile`, `README.md` beside it | none, an operator step |
+| Image build | `applications/openviking/`: `Dockerfile.openviking`, `keep-paid-results.patch`, `justfile`, `README.md` | none, an operator step |
 | `nomad_job.openviking`, `local.openviking_ov_conf` | `deployments/applications/services.tf` | applications |
 | Secrets it reads: `default/openviking/{db,seaweedfs,bifrost,root}` | `deployments/applications/secrets.tf` | applications |
 | Bifrost virtual key | `bifrost_virtual_key.openviking`, see [Bifrost](/components/bifrost.md) | applications |
@@ -276,7 +276,7 @@ moved to the new bucket, so the same key cannot read or write the old one.
 The old bucket, schema and volume stay as a read-only backup, and veerle's
 consumer entry is gone. No account is created first, and schema
 `openviking_v2` is created by hand before the first boot. The cutover order
-is in `services/openviking/README.md`, and the why in
+is in `applications/openviking/README.md`, and the why in
 [ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md).
 
 ## Related

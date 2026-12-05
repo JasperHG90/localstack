@@ -1,13 +1,15 @@
-# OpenViking deployment files
+# OpenViking image
 
-What each file here is, and the one thing this repo cannot do for you.
+What each file here is, and the one thing this repo cannot do for you. The
+jobspec and the config Terraform reads stay in
+`deployments/applications/services/`.
 
 | File | Role |
 |---|---|
 | `Dockerfile.openviking` | The derived image: upstream OpenViking plus `ov-postgres`, `ov-retrieval` and `psycopg[binary,pool]`. |
 | `justfile` | Builds and pushes that image. |
 | `keep-paid-results.patch` | Gives OpenViking's two sidecar locks a 30 s wait, so a busy lock no longer throws away a paid model result. |
-| `ov.conf.json` | The service config, substituted by Terraform and rendered by Nomad. |
+| `deployments/applications/services/openviking/ov.conf.json` | The service config, substituted by Terraform and rendered by Nomad. It stays beside the jobspec because Terraform reads it at apply time. |
 
 ## You build and push the image
 
@@ -44,7 +46,7 @@ needed.
 ## The job does not run `openviking-server`
 
 It runs `python -m ov_retrieval`, named by `command` and `args` in
-`services/openviking.hcl`. That wrapper patches OpenViking's retriever to add a
+`deployments/applications/services/openviking.hcl`. That wrapper patches OpenViking's retriever to add a
 keyword leg and a diversity pass, then starts the ordinary server. OpenViking
 has no plugin hook, so a wrapper process is the only way in that does not fork
 it.
@@ -55,13 +57,14 @@ why `scripts/check_openviking_config.py` asserts them.
 
 ## The config
 
-`ov.conf.json` is the document OpenViking reads. Terraform substitutes the two
+`deployments/applications/services/openviking/ov.conf.json` is the document
+OpenViking reads. Terraform substitutes the two
 addresses it discovers at plan time and hands the result to the jobspec, which
 wraps it in the Vault lookups that fill in the credentials. Nothing here holds
 a secret.
 
 `scripts/check_openviking_config.py` asserts the settings in it that fail
-silently, and runs in pre-commit against this file. Its allowlist of
+silently, and runs in pre-commit against that file. Its allowlist of
 `custom_params` keys is read off `PgVectorParams` at the ov-postgres tag the
 Dockerfile pins, so moving that pin means re-deriving the list.
 
