@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The prose says 'This first ticket also records the layout as a draft decision record ... and updates the Layout table of README.md', but nothing makes it first: every ticket in epic apps-to-applications has `depends_on: []`, and no other plan in the epic needs this one. If move-registry-ui, move-driftwatch or any other move lands first, it puts code under a layout that no record or README row describes, and if this ticket stalls, the epic ships with no record at all. The 2.0 facts also leave this work out. O1 is one behaviour outcome about dash's code, the new `.okf/decisions/` record is not in `touches`, and no outcome lists the epic-wide record and README row that the other six tickets depend on. Either split it into a `support` outcome (or its own ticket) that the other move tickets `need` or `depends_on`, or drop the word 'first' and let each ticket keep the README Layout row current.",
+      "anchor": "## Intent",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "a85a378825daf5e49095e9c70d7ed5c2e21fa5d3969873c4fd785b1750d62861"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T20:37:56+00:00",
+  "checklist": null
+}
