@@ -17,9 +17,9 @@ sources:
   - id: embark-pull
     resource: deployments/applications/services/embark/pull.sh
   - id: embark-readme
-    resource: deployments/applications/services/embark/README.md
+    resource: applications/embark/README.md
   - id: embark-dockerfile
-    resource: deployments/applications/services/embark/Dockerfile.embark
+    resource: applications/embark/Dockerfile.embark
   - id: app-services
     resource: deployments/applications/services.tf
   - id: app-secrets
@@ -47,7 +47,7 @@ caller.
 | Which models are served | `deployments/applications/services/embark/models.json` |
 | embark's own settings | `deployments/applications/services/embark/config.toml` |
 | The prestart pull script | `deployments/applications/services/embark/pull.sh` |
-| The Jetson image and its build | `Dockerfile.embark` and `justfile` in the same directory |
+| The Jetson image and its build | `applications/embark/`: `Dockerfile.embark`, `justfile` and `README.md` |
 | Terraform wiring | `local.embark_*` and `nomad_job.embark` in `deployments/applications/services.tf` |
 | API key and its copies | `deployments/applications/secrets.tf` |
 | Model and cache volume | `nomad_dynamic_host_volume.embark_data`, `deployments/infrastructure/services.tf` |

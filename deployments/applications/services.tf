@@ -404,7 +404,7 @@ resource "nomad_job" "embark" {
       embark_host     = "192.168.2.46"
       # NOT the image embark's release workflow publishes. That one is the
       # portable build and carries the CPU onnxruntime wheel, and config.toml
-      # asks for CUDA. Built and pushed by hand; see services/embark/README.md.
+      # asks for CUDA. Built and pushed by hand; see applications/embark/README.md.
       # The `-1` is a build revision on top of base v0.1.0, not an upstream
       # version: nothing publishes embark:v0.1.0-1.
       embark_image = "ghcr.io/jasperhg90/embark-jetson:v0.2.4"
