@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-embark-to-applications",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -80,8 +80,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "82cd5f928837337b01371a37ecdd551e852230356ad883d1301c92c46aa04339",
   "intent": {
@@ -113,8 +113,14 @@
       "to": "verifying",
       "at": "2026-12-05T21:26:33+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-05T21:29:21+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:26:40+00:00"
+  "at": "2026-12-05T21:29:21+00:00"
 }
