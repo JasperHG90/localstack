@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/onboard-kmctl-ov-sync",
   "branch": "loop/onboard-kmctl-ov-sync",
-  "stamps": [],
+  "stamps": [
+    "4fc9ae4cda414659e671d3eb079b7e4a5f52d78049e5747e5741d5c297a7212f"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
     "hash": "cb56318ca29027ce44f08f34ba9e9537bf3731ded12ad6318ad31e91451d6390",
@@ -101,5 +103,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:22:14+00:00"
+  "at": "2026-12-05T08:27:23+00:00"
 }
