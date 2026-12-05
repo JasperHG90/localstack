@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/move-embark-to-applications",
   "branch": "loop/move-embark-to-applications",
-  "stamps": [],
+  "stamps": [
+    "947654465ae5178f2041aceebf90c04dfb1a52f7c085e14b9088670ed1740d5d"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
     "hash": "efde12410d1358600e4a6dc2801591007402a548f075e619ebb6b2fba8fda5a3",
@@ -108,5 +110,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:22:50+00:00"
+  "at": "2026-12-05T21:26:13+00:00"
 }
