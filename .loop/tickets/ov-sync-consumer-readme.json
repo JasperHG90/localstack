@@ -3,7 +3,7 @@
   "slug": "ov-sync-consumer-readme",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,7 +28,26 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "d501b126a24433398d83a8a6c1c46f8abe47b1c49a0b44045be7fb66fc62a36b",
+    "started_at": "2026-12-05T19:46:04+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
   "plan_hash": "d501b126a24433398d83a8a6c1c46f8abe47b1c49a0b44045be7fb66fc62a36b",
   "intent": {
     "epic": null,
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T19:45:55+00:00"
+  "at": "2026-12-05T19:46:04+00:00"
 }
