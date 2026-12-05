@@ -51,3 +51,4 @@
 {"at": "2026-12-03T08:43:06+00:00", "branch": "chore/kmctl-v1.0.0", "kind": "commit", "schema_version": "1.0", "sha": "d72601763465201b2238bf335bb9d6bf58979532", "subject": "chore: move kmctl to the re-released v1.0.0, add the suggest CI job"}
 {"at": "2026-12-03T14:02:42+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "be39868835486bdb8546e1e78f23789584a15031", "subject": "Merge branch 'chore/kmctl-v1.0.0'"}
 {"at": "2026-12-03T14:04:54+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "706b4aa40384053e3f9a647a59f79208b898d6b7", "subject": "docs(okf): accept ADR 0040"}
+{"at": "2026-12-04T07:25:51+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "92cc297a39e4737323022727c1698b68212de264", "subject": "docs(loop): say one job of each type in the mlflow-oom plan description"}

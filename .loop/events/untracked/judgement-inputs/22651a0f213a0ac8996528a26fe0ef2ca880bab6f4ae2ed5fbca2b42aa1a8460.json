@@ -1,0 +1,1 @@
+{"ask":"kmctl repository wants to be able to sync to ov: needs a Vault role named kmctl-openviking-sync in localstack's Terraform (var.vault_ci_callers, with ov_sync = true), plus an applied plan. Right now only kmctl-knowledge-audit exists for kmctl. How should I handle the localstack side?"}
