@@ -100,6 +100,8 @@ details. A run from another branch or workflow file fails at the login with
 
 - [The `onboard-repo` skill](../../.claude/skills/onboard-repo/SKILL.md):
   ask an agent to "onboard <repo>" and it runs these steps for you.
+- [How to request lab access for a workflow in another repository](request-lab-access-for-a-workflow-in-another-repository.md):
+  the page to hand an agent working in the other repository.
 - [GitHub Actions reference](../reference/github-actions.md): inputs,
   outputs and the Vault role.
 - [ADR 0027](../../.okf/decisions/0027-ci-reaches-the-lab-through-a-public-lab-auth-action-and-per-caller-vault-roles.md):
