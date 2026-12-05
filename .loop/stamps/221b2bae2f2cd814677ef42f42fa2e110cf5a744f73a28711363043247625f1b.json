@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "221b2bae2f2cd814677ef42f42fa2e110cf5a744f73a28711363043247625f1b",
+  "slug": "dash-mlflow-tile",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory deployments/applications/services/dash/backend pytest tests/test_tiles.py -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 29,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T19:59:05+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}
