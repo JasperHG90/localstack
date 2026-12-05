@@ -4,7 +4,7 @@ title: 'Plan: move-mlflow-to-applications'
 description: Move mlflow's application code from deployments/applications/services/mlflow/ to applications/mlflow/ with its own README and justfile, leaving the files Terraform reads beside the jobspec.
 slug: move-mlflow-to-applications
 epic: apps-to-applications
-depends_on: []
+depends_on: [move-dash-to-applications]
 priority: null
 schema_version: '2.0'
 tags:
@@ -28,9 +28,9 @@ justfile. The jobspecs and every file Terraform reads at apply time stay in
 
 This ticket moves `deployments/applications/services/mlflow/` (Dockerfile.mlflow, requirements.in and .txt, the gateway-token patch, justfile, README) to `applications/mlflow/`. What stays: nothing that Terraform reads; the folder goes away if nothing remains.
 
-Its justfile's `dotenv-filename` and services.tf tag lookup get new relative paths.
+Its justfile's `dotenv-filename` and services.tf tag lookup get new relative paths. The tests stay in `cli/tests/`: `cli/tests/test_mlflow_tracing.py` sets `IMAGE_DIR` to the old folder and reads the moved files through it, so it points at `applications/mlflow/`.
 
-Every reference to the old paths is updated: `.okf/components/mlflow.md`, comments in `deployments/applications/services.tf` and `deployments/applications/secrets.tf` outside heredocs; accepted decision record 0038 gets a dated line under `## Corrections`. Text inside a
+Every reference to the old paths is updated: `.okf/components/mlflow.md`, comments in `deployments/applications/services.tf` and `deployments/applications/secrets.tf` outside heredocs; decision record 0038, a draft, is edited in place. Text inside a
 heredoc or a jobspec is not edited (`.claude/rules/terraform-file-layout.md`),
 so no Nomad job changes and nothing is applied. `git mv` keeps history.
 The app gets a README in the shape of `applications/ov-sync-consumer/README.md`
@@ -55,7 +55,7 @@ heredocs or jobspecs.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/mlflow/`, `applications/mlflow/`
+- touches: `deployments/applications/services/mlflow/`, `applications/mlflow/`, `cli/tests/test_mlflow_tracing.py`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `deployments/applications/storage.tf`
 - checked by: `just --justfile applications/mlflow/justfile` lists its recipes and its tag lookup prints both tags from `deployments/applications/services.tf`, and every `COPY` source exists under `applications/mlflow/`
 - seen by: operator
 
