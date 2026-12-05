@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/move-openviking-to-applications",
   "branch": "loop/move-openviking-to-applications",
-  "stamps": [],
+  "stamps": [
+    "a4cb3a1f4e9ec921b0c7041d9ebb51303f0e7460e670461b8ef23e2fd5c877c5"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
     "hash": "20146d7f597461a0a09239da9373c657c4affcda175adde9923a2189acc4f767",
@@ -108,5 +110,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:09:48+00:00"
+  "at": "2026-12-05T21:17:39+00:00"
 }
