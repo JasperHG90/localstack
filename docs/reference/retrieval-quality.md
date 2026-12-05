@@ -126,5 +126,5 @@ SeaweedFS. Traces cover the last few hours, and Prometheus keeps the 30-day tren
 - [The retrieval-quality canary](../explanation/retrieval-quality-canary.md)
   for why driftwatch dials embark directly and what a canary cannot tell you.
 - [Monitoring stack](monitoring.md) for the stack itself, and
-  `deployments/applications/services/driftwatch/README.md` for how the canary set
+  `applications/driftwatch/README.md` for how the canary set
   is built and how the image is pushed.

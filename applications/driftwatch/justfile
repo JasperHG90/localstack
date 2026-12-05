@@ -1,6 +1,6 @@
 set shell := ["bash", "-uc"]
 
-set dotenv-filename := "../../../../.devcontainer/.env"
+set dotenv-filename := "../../.devcontainer/.env"
 
 alias b := build
 alias p := push
@@ -12,7 +12,7 @@ alias r := release
 # The grep tolerates a leading `#` so the image can still be built while the
 # job is commented out.
 _tag := ```
-    grep -E '^\s*#?\s*driftwatch_image\s*=' ../../services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    grep -E '^\s*#?\s*driftwatch_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
     ```
 
 # Show what the recipes below would act on, without building anything.

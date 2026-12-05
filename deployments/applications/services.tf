@@ -772,7 +772,7 @@ resource "nomad_job" "driftwatch" {
       driftwatch_hostname = "radxa-dragon-q6a"
       driftwatch_host     = "192.168.2.50"
 
-      # Built and pushed by hand; see services/driftwatch/README.md. The
+      # Built and pushed by hand; see applications/driftwatch/README.md. The
       # justfile beside it reads THIS line, so what is built and what is
       # deployed cannot drift.
       driftwatch_image = "ghcr.io/jasperhg90/driftwatch:v0.1.0"

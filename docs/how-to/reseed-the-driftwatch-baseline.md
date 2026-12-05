@@ -3,7 +3,7 @@ description: Re-seed the driftwatch baseline after a deliberate embedding model 
 stale_after: 2027-01-19
 sources:
   - resource: deployments/applications/services/driftwatch.hcl
-  - resource: deployments/applications/services/driftwatch/src/driftwatch/runner.py
+  - resource: applications/driftwatch/src/driftwatch/runner.py
 ---
 
 # How to re-seed the driftwatch baseline

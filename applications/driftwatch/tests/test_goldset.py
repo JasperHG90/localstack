@@ -7,6 +7,9 @@ import pytest
 
 from driftwatch import goldset
 
+# The goldsets stay beside the jobspec, because Terraform reads them at apply time.
+SHIPPED = Path(__file__).resolve().parents[3] / "deployments" / "applications" / "services" / "driftwatch"
+
 
 def write_rows(path: Path, rows: list[dict[str, str]]) -> Path:
     path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
@@ -73,7 +76,7 @@ def test_a_missing_file_is_refused(tmp_path: Path) -> None:
 
 def test_the_shipped_goldset_loads() -> None:
     """The file services.tf renders into the job has to be one this can read."""
-    shipped = Path(__file__).resolve().parents[1] / "goldset.jsonl"
+    shipped = SHIPPED / "goldset.jsonl"
 
     loaded = goldset.load(shipped)
 
@@ -90,7 +93,7 @@ def test_the_shipped_goldset_carries_no_template_syntax() -> None:
     something other than itself -- or fail the job at deploy time, long after
     this file was edited.
     """
-    shipped = (Path(__file__).resolve().parents[1] / "goldset.jsonl").read_text(encoding="utf-8")
+    shipped = (SHIPPED / "goldset.jsonl").read_text(encoding="utf-8")
 
     for token in ("{{", "${", "%{"):
         assert token not in shipped, f"goldset.jsonl carries {token!r}"
@@ -142,7 +145,7 @@ def test_an_empty_rerank_file_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_shipped_rerank_goldset_loads() -> None:
-    shipped = Path(__file__).resolve().parents[1] / "rerank-goldset.jsonl"
+    shipped = SHIPPED / "rerank-goldset.jsonl"
 
     cases = goldset.load_rerank(shipped)
 
@@ -158,7 +161,7 @@ def test_the_rerank_pool_holds_the_hard_negative_for_its_query() -> None:
     """Each pool carries the adjacent, plausible, wrong answer embark's gold set
     hand-authored for that query. That is the input a cross-encoder exists to
     reject, and what a pool of other rows' answers does not supply."""
-    root = Path(__file__).resolve().parents[1]
+    root = SHIPPED
     triplets = {
         json.loads(line)["query"]: json.loads(line)
         for line in (root / "goldset.jsonl").read_text(encoding="utf-8").splitlines()
@@ -175,7 +178,7 @@ def test_the_rerank_pool_holds_the_hard_negative_for_its_query() -> None:
 def test_the_shipped_rerank_goldset_carries_no_template_syntax() -> None:
     """services.tf folds this file into a Nomad template heredoc, same as the
     embedding gold set."""
-    shipped = (Path(__file__).resolve().parents[1] / "rerank-goldset.jsonl").read_text(
+    shipped = (SHIPPED / "rerank-goldset.jsonl").read_text(
         encoding="utf-8"
     )
 
