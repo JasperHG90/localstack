@@ -132,3 +132,5 @@ was not applied.
 - The `onboard-repo` skill in `.claude/skills/onboard-repo/` runs these
   steps for an agent: the caller entry, the prefix, both applies and the
   caller workflow.
+- [How to request lab access for a workflow in another repository](request-lab-access-for-a-workflow-in-another-repository.md):
+  the page to hand an agent working in the other repository.

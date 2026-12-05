@@ -34,6 +34,7 @@
 - [How to recover a failed certificate renewal](recover-a-failed-certificate-renewal.md): Find out why an ACME certificate renewal for the edge failed before the 30-day margin runs out.
 - [How to remove a JetStream stream](remove-a-jetstream-stream.md): Delete a JetStream stream and the messages it holds.
 - [How to remove Vault login MFA completely](remove-vault-login-mfa.md): Remove Vault login MFA completely, enforcement first and then the TOTP method, without locking everyone out.
+- [How to request lab access for a workflow in another repository](request-lab-access-for-a-workflow-in-another-repository.md): For an agent working in another of the operator's repositories: get one of its GitHub workflows a Vault role, and an OpenViking sync if it needs one, by asking the operator for the right thing.
 - [How to re-seed the driftwatch baseline](reseed-the-driftwatch-baseline.md): Re-seed the driftwatch baseline after a deliberate embedding model change, so EmbeddingModelDrift stops firing.
 - [How to reset a JetStream consumer](reset-a-jetstream-consumer.md): Reset a misbehaving JetStream consumer by deleting it so the next subscriber re-creates it.
 - [How to respond to a retrieval-quality alert](respond-to-a-retrieval-quality-alert.md): Find the part of the retrieval stack behind a retrieval-quality alert and check it, rule by rule.
