@@ -20,10 +20,43 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "6d773bda905c3c2715654600ccf4305a959b16107e30ebd7f8005b2c1a36a4fd",
+    "at": "2026-12-05T20:46:07+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "driftwatch's code and build files live in applications/driftwatch/, its tests (wherever they live) pass against the new paths, and every file Terraform reads stays in deployments/applications/services/",
+      "fails_when": "the tests or the justfile fail from the new folder, a moved file is still at the old path, or a file Terraform reads has moved",
+      "command": "uv run --directory applications/driftwatch pytest -q && just --justfile applications/driftwatch/justfile --list >/dev/null && test -f deployments/applications/services/driftwatch/goldset.jsonl && test -f deployments/applications/services/driftwatch/rerank-goldset.jsonl && test ! -e deployments/applications/services/driftwatch/src",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "applications/driftwatch/ has a README (what it is, its recipes, where it runs) and a justfile whose `show` recipe prints the image tag read from deployments/applications/services.tf, so its relative paths resolve",
+      "fails_when": "the README or justfile is missing, `show` is missing, or it prints an empty or non-ghcr.io tag",
+      "command": "test -f applications/driftwatch/README.md && just --justfile applications/driftwatch/justfile show | grep -qE 'ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "both Terraform roots still validate, so every file()/templatefile() path resolves",
+      "fails_when": "scripts/tf_validate.sh exits nonzero",
+      "command": "scripts/tf_validate.sh",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "no reference outside heredocs and jobspecs points at a moved driftwatch path; accepted decision records keep their text and get a dated Corrections line instead; no Nomad jobspec or heredoc text changed",
+      "fails_when": "git grep finds a stale services/driftwatch/ path to a moved file outside heredocs, jobspecs and .loop/, an accepted record's body was rewritten, or a jobspec or heredoc changed",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +102,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:46:04+00:00"
+  "at": "2026-12-05T20:46:07+00:00"
 }
