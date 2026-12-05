@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "slug": "dash-mlflow-tile",
+  "plan_hash": "3603bc7a68d1bd4abbf96bab28c67d9bbb5aeadbc0e5615d000c678d143be131",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The dash has no tile for MLflow, so its status and link are missing."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every web service the lab runs shows on the dash."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "tiles.json has an mlflow tile and the tile test pins it",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/dash/tiles.json",
+        "deployments/applications/services/dash/backend/tests/test_tiles.py"
+      ],
+      "checked_by": "`uv run --directory deployments/applications/services/dash/backend pytest tests/test_tiles.py -q`",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O2",
+      "change": "The applications root is applied and the dash shows the tile",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/applications/services/dash/tiles.json"
+      ],
+      "checked_by": "the dash status API lists an mlflow tile after apply",
+      "seen_by": "operator"
+    }
+  ]
+}
