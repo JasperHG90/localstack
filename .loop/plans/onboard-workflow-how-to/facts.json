@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-workflow-how-to",
+  "plan_hash": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "An agent in another repository has no page saying how to get a workflow onboarded to the lab."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The next repository's agent asks the operator for the right thing the first time."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A how-to tells an agent in another repository how to get a workflow onboarded",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:docs/how-to/request-lab-access-for-a-workflow-in-another-repository.md",
+        "docs/how-to/authenticate-a-github-workflow-to-the-lab.md",
+        "docs/how-to/sync-repository-folders-to-the-ov-sync-bucket.md"
+      ],
+      "checked_by": "`uv run --directory cli pytest tests/test_how_to_skeleton.py -q` and `kmctl check`",
+      "seen_by": "operator"
+    }
+  ]
+}
