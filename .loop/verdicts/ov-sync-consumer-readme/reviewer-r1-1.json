@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The anonymize recipe row names testdata/real_keys.txt, which does not exist under the module folder. The file is internal/consumer/testdata/real_keys.txt.",
+      "anchor": "applications/ov-sync-consumer/README.md:93",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The Container diagram says SeaweedFS is a filer and S3 gateway on port 8333. Only S3 is on 8333, and the filer, which sends the webhook, binds to loopback.",
+      "anchor": "applications/ov-sync-consumer/README.md:55",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The Context diagram draws NATS JetStream as an external system, but the Container diagram puts the OV_SYNC stream and OV_SYNC_DELIVERED_V2 inside the system boundary as owned containers. The levels are inconsistent.",
+      "anchor": "applications/ov-sync-consumer/README.md:33",
+      "category": "design",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "Both diagram captions use the British spelling Grey. The slop rules ask for American spelling.",
+      "anchor": "applications/ov-sync-consumer/README.md:48",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f26a248e923ed463e625ee4db3c986c9439339b6dd855626be06e985b23e6687",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T19:57:36+00:00",
+  "checklist": null
+}
