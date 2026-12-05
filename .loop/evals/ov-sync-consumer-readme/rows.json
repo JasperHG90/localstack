@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "applications/ov-sync-consumer/README.md exists and holds a C4Context and a C4Container mermaid block",
+      "fails_when": "the file is missing or lacks either block",
+      "command": "f=applications/ov-sync-consumer/README.md; test -f $f && grep -q '^C4Context' $f && grep -q '^C4Container' $f"
+    },
+    {
+      "id": "r2",
+      "behavior": "every path, justfile recipe, NATS subject, stream, key-value bucket, port and endpoint the README names exists in the code or Terraform, and it links to .okf/components/ov-sync-consumer.md rather than repeating it",
+      "fails_when": "a named thing does not exist or differs from the code, or the README copies the component page's design detail",
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "both diagrams pass every item of the c4-diagrams review checklist and parse with mermaid-cli",
+      "fails_when": "a checklist item fails without a stated reason, or mermaid-cli reports a parse error",
+      "judgment": true
+    }
+  ]
+}
