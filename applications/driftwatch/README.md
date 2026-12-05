@@ -68,6 +68,10 @@ re-seeded automatically.
 
 ## The canary sets
 
+Both sets live in `deployments/applications/services/driftwatch/`, beside the
+jobspec, because Terraform reads them at apply time. The code that loads and
+builds them lives here.
+
 `goldset.jsonl`, one `{"query", "positive", "negative"}` object per line. That
 is the format `embark_forge.goldset` already reads, so this file and the one
 embark's own quantization gate uses are the same artifact in the same shape.
@@ -151,3 +155,11 @@ That root also carries the `ScrapeJobMissing` alert, which now asserts a
 where the volume is there and the service is not, and the alert fires. It
 clears about one evaluation cycle after the job registers in Consul, so keep
 the second apply prompt rather than reordering around it.
+
+## Where it runs
+
+| Part | Defined in |
+|---|---|
+| Job | `deployments/applications/services/driftwatch.hcl`, `nomad_job.driftwatch` in `deployments/applications/services.tf` |
+| Canary sets | `goldset.jsonl` and `rerank-goldset.jsonl` in `deployments/applications/services/driftwatch/` |
+| Baseline volume | `nomad_dynamic_host_volume.driftwatch_data` in `deployments/infrastructure/services.tf` |

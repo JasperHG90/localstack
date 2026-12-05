@@ -11,11 +11,11 @@ sources:
   - id: driftwatch-jobspec
     resource: deployments/applications/services/driftwatch.hcl
   - id: driftwatch-readme
-    resource: deployments/applications/services/driftwatch/README.md
+    resource: applications/driftwatch/README.md
   - id: driftwatch-baseline
-    resource: deployments/applications/services/driftwatch/src/driftwatch/baseline.py
+    resource: applications/driftwatch/src/driftwatch/baseline.py
   - id: driftwatch-runner
-    resource: deployments/applications/services/driftwatch/src/driftwatch/runner.py
+    resource: applications/driftwatch/src/driftwatch/runner.py
   - id: app-services
     resource: deployments/applications/services.tf
   - id: app-secrets
@@ -43,10 +43,10 @@ and has not been ticketed through `.loop`.
 | Piece | Where |
 |---|---|
 | Jobspec | `deployments/applications/services/driftwatch.hcl` |
-| Source, tests, `pyproject.toml`, `uv.lock` | `deployments/applications/services/driftwatch/` |
-| Gold sets | `goldset.jsonl` and `rerank-goldset.jsonl` in the same directory |
-| Rerank set builder | `build_rerank_goldset.py`, run by `just rerank-goldset` |
-| Image build | the `Dockerfile` and `justfile` there, tag read from `driftwatch_image` in `services.tf` |
+| Source, tests, `pyproject.toml`, `uv.lock` | `applications/driftwatch/` |
+| Gold sets | `goldset.jsonl` and `rerank-goldset.jsonl` in `deployments/applications/services/driftwatch/`, because Terraform reads them |
+| Rerank set builder | `applications/driftwatch/build_rerank_goldset.py`, run by `just rerank-goldset` |
+| Image build | the `Dockerfile` and `justfile` in `applications/driftwatch/`, tag read from `driftwatch_image` in `services.tf` |
 | Terraform wiring | `local.driftwatch_*` and `nomad_job.driftwatch` in `deployments/applications/services.tf` |
 | embark key copy | `default/driftwatch/embark` in `deployments/applications/secrets.tf` |
 | Baseline volume | `nomad_dynamic_host_volume.driftwatch_data` in `deployments/infrastructure/services.tf` |

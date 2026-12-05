@@ -3,7 +3,7 @@ description: Why driftwatch dials embark directly, and what a canary over a fixe
 stale_after: 2027-01-19
 sources:
   - resource: deployments/applications/services/driftwatch.hcl
-  - resource: deployments/applications/services/driftwatch/src/driftwatch/client.py
+  - resource: applications/driftwatch/src/driftwatch/client.py
   - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - resource: deployments/infrastructure/services/grafana/openviking.json
 ---
