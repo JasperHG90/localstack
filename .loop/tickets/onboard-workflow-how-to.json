@@ -3,7 +3,7 @@
   "slug": "onboard-workflow-how-to",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,7 +28,26 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
+    "started_at": "2026-12-05T08:16:42+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
   "plan_hash": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
   "intent": {
     "epic": null,
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:16:27+00:00"
+  "at": "2026-12-05T08:16:42+00:00"
 }
