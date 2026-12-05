@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-embark-to-applications",
-  "stage": "fixing",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -39,7 +39,7 @@
   "split": "j-20261205T204114+0000-7150dc85",
   "split_plan_hash": "82cd5f928837337b01371a37ecdd551e852230356ad883d1301c92c46aa04339",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "257df4cc9707f432d04ed9337c3e121bc50769fa",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -146,8 +146,14 @@
       "to": "fixing",
       "at": "2026-12-05T21:29:21+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "done",
+      "at": "2026-12-05T21:32:08+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:31:44+00:00"
+  "at": "2026-12-05T21:32:08+00:00"
 }
