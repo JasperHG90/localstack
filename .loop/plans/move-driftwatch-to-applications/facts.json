@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "move-driftwatch-to-applications",
+  "plan_hash": "dbcae7013c7efde7440cab1e9a1f1087cca10ef359656af31b6b34ee71a6d10c",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "driftwatch's application code lives under deployments/applications/services/ instead of applications/driftwatch/, without a README and justfile of its own."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Each app's code, build and docs live in one folder under applications/, apart from what Terraform deploys."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "driftwatch's code builds and tests from applications/driftwatch/ and no reference points at the old path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/driftwatch/",
+        "applications/driftwatch/"
+      ],
+      "checked_by": "`uv run --directory applications/driftwatch pytest -q` passes, and `just --justfile applications/driftwatch/justfile show` (or its listing) prints the tag read from `deployments/applications/services.tf`",
+      "seen_by": "operator"
+    }
+  ]
+}
