@@ -4,7 +4,7 @@ title: 'Plan: move-openviking-to-applications'
 description: Move openviking's application code from deployments/applications/services/openviking/ to applications/openviking/ with its own README and justfile, leaving the files Terraform reads beside the jobspec.
 slug: move-openviking-to-applications
 epic: apps-to-applications
-depends_on: []
+depends_on: [move-dash-to-applications]
 priority: null
 schema_version: '2.0'
 tags:
@@ -28,9 +28,9 @@ justfile. The jobspecs and every file Terraform reads at apply time stay in
 
 This ticket moves `deployments/applications/services/openviking/` image build (Dockerfile.openviking, keep-paid-results.patch, justfile, README) to `applications/openviking/`. What stays: `ov.conf.json`, which `deployments/applications/services.tf` reads through `templatefile()` and `scripts/check_openviking_config.py` checks.
 
-Its justfile's `dotenv-filename` and services.tf tag lookup get new relative paths.
+Its justfile's `dotenv-filename` and services.tf tag lookup get new relative paths. The tests stay in `cli/tests/`: `cli/tests/test_openviking_version.py`, `cli/tests/test_openviking_keep_paid_results.py` and the README path in `cli/tests/test_ov_fresh_instance.py` point at `applications/openviking/`; the `ov.conf.json` paths in `cli/tests/test_ov_fresh_instance.py` and `cli/tests/test_restore_s3.py` stay.
 
-Every reference to the old paths is updated: `.okf/components/openviking-service.md`, `.okf/components/openviking-database.md`, `.okf/components/ov-dash.md`, `.okf/practices/openviking-vision-models.md`, `docs/reference/openviking.md`, `docs/explanation/openviking-identity.md`, comments in `deployments/applications/services.tf` and `deployments/infrastructure/oidc.tf` outside heredocs, and `scripts/check_openviking_config.py`'s README mention; accepted decision records 0008 and 0021 get dated Corrections lines where a path moved. Text inside a
+Every reference to the old paths is updated: `.okf/components/openviking-service.md`, `.okf/components/openviking-database.md`, `.okf/components/ov-dash.md`, `.okf/practices/openviking-vision-models.md`, `docs/reference/openviking.md`, `docs/explanation/openviking-identity.md`, comments in `deployments/applications/services.tf` and `deployments/infrastructure/oidc.tf` outside heredocs, and `scripts/check_openviking_config.py`'s README mention; `.okf/proposals/openviking-dashboard.md`, and accepted decision record 0021 gets a dated Corrections line where a moved path appears. Text inside a
 heredoc or a jobspec is not edited (`.claude/rules/terraform-file-layout.md`),
 so no Nomad job changes and nothing is applied. `git mv` keeps history.
 The app gets a README in the shape of `applications/ov-sync-consumer/README.md`
@@ -55,7 +55,7 @@ heredocs or jobspecs.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/openviking/`, `applications/openviking/`
+- touches: `deployments/applications/services/openviking/`, `applications/openviking/`, `cli/tests/test_openviking_version.py`, `cli/tests/test_openviking_keep_paid_results.py`, `cli/tests/test_ov_fresh_instance.py`, `deployments/applications/services.tf`, `deployments/infrastructure/oidc.tf`
 - checked by: `just --justfile applications/openviking/justfile` prints both tags from `deployments/applications/services.tf`, every `COPY` source exists under `applications/openviking/`, and the `openviking-config` prek hook still passes
 - seen by: operator
 
