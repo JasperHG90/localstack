@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Resolved. `cli/tests/test_mlflow_tracing.py` (IMAGE_DIR) is in prose and `touches`, and r1 runs `uv run --directory cli pytest -q`.",
+      "anchor": "cli/tests/test_mlflow_tracing.py:25",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r1"
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Resolved. eval r2 now runs the `show` recipe and greps a non-empty `ghcr.io/jasperhg90/...:tag`. The backtick tag lookups run under `bash -uc` without pipefail, so a broken relative path yields an empty tag rather than an error; the grep for a non-empty tag after the colon is the check that catches that. mlflow's show prints the derived `ghcr.io/jasperhg90/mlflow` tag; the base (`ghcr.io/mlflow`) does not match the pattern, so the derived lookup is the one checked.",
+      "anchor": "## Outcomes",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "a45c9aae46adedd36489910bc10bddfded5662d246b52ba1432ec6716429be6b"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T20:45:09+00:00",
+  "checklist": null
+}
