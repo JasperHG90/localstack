@@ -211,3 +211,4 @@
 {"at": "2026-12-05T20:32:35+00:00", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-link", "schema_version": "1.0", "ticket": "move-mlflow-to-applications"}
 {"at": "2026-12-05T20:32:48+00:00", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-link", "schema_version": "1.0", "ticket": "move-openviking-to-applications"}
 {"at": "2026-12-05T20:33:01+00:00", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-link", "schema_version": "1.0", "ticket": "move-embark-to-applications"}
+{"at": "2026-12-05T21:04:43+00:00", "evidence": "2 review round(s), 0 block(s), 225 changed line(s)", "judgement": "j-20261205T202959+0000-ff8b6d68", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "outcome"}

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "move-dash-to-applications",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -47,7 +47,7 @@
   "split": "j-20261205T204023+0000-3de25d1e",
   "split_plan_hash": "2a6882de15c88f29afe54725f567e6b60ca1e8f5dc75622fa61506d0bd03c6ad",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "4bab85675539c79ce5bca8cd5959515b0c1f34ba",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -161,8 +161,14 @@
       "to": "verifying",
       "at": "2026-12-05T21:02:18+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T21:04:43+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:03:38+00:00"
+  "at": "2026-12-05T21:04:43+00:00"
 }
