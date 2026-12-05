@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-leo-ov-sync",
+  "plan_hash": "81c98a8e6390d6ef5b4a8b9a6e374ff01c431107a09ae81b71795cd8399711fd",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Leo's openviking-sync workflow has no Vault role or ov-sync prefix, so its Vault login fails."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Leo's docs and knowledge reach OpenViking on each push to main."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The caller and prefix are in Terraform and the tests",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/variables.tf",
+        "deployments/applications/services.tf",
+        "cli/tests/test_lab_auth_action.py"
+      ],
+      "checked_by": "`uv run --directory cli pytest tests/test_lab_auth_action.py -q`",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O2",
+      "change": "Both roots are applied and the role exists in Vault",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/variables.tf",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "`vault read auth/jwt-github/role/leo-openviking-sync` and `vault read identity/oidc/role/ci-leo-openviking-sync`",
+      "seen_by": "operator"
+    }
+  ]
+}
