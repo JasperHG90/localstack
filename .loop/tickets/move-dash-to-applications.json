@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/move-dash-to-applications",
   "branch": "loop/move-dash-to-applications",
-  "stamps": [],
+  "stamps": [
+    "304005e0ed3e29644b6b1354e6e4e361cd88c0d914c27eedaecd8b5406967625"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
     "hash": "b9b8209bf0f21de6ac3e618785628193dbefaacd558ed12c437acf354ae1bcd0",
@@ -108,5 +110,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T20:46:54+00:00"
+  "at": "2026-12-05T20:51:56+00:00"
 }
