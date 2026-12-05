@@ -1,0 +1,33 @@
+set shell := ["bash", "-uc"]
+
+set dotenv-filename := "../../.devcontainer/.env"
+
+# The tag comes from deployments/applications/services.tf, so the image this
+# builds is the one nomad_job.hermes runs.
+_services := "../../deployments/applications/services.tf"
+_tag := ```
+    grep -E '^\s*hermes_version\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
+    ```
+
+# Show the image the rebuild recipe would build, without building anything.
+show:
+    @echo "image : ghcr.io/jasperhg90/hermes:{{ _tag }}"
+
+_check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -z "{{ _tag }}" ]; then
+        echo "!! hermes_version is missing from {{ _services }}" >&2
+        exit 1
+    fi
+
+# Build and push the Hermes image (Hermes base, jq, faster-whisper, the
+# OpenViking plugin and the openviking_tools wrapper). Build context: this folder.
+rebuild: _check
+    #!/usr/bin/env bash
+    set -euo pipefail
+    image="ghcr.io/jasperhg90/hermes:{{ _tag }}"
+    echo ">> building ${image}"
+    echo "${GITHUB_WRITE_PAT}" | docker login ghcr.io -u "${GITHUB_USER}" --password-stdin
+    docker build --pull --platform linux/arm64 -t "${image}" -f Dockerfile .
+    docker push "${image}"

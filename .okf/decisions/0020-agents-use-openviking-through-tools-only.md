@@ -8,7 +8,7 @@ generated:
   at: 2026-10-20T14:31:56Z
 status: stable
 sources:
-  - resource: "deployments/applications/services/hermes/openviking_tools/__init__.py"
+  - resource: "applications/hermes/openviking_tools/__init__.py"
   - resource: "deployments/applications/services/hermes.hcl"
   - resource: "deployments/applications/services/hermes/SOUL.md"
   - resource: "docs/how-to/connect-claude-code-to-openviking.md"
@@ -80,3 +80,7 @@ URI, which the six cannot. And `_add_create_parent` patches the plugin's
 client so that a `viking_add_resource` that names a parent sends
 `create_parent: true`, which plugin 2.1.1 never sends. Upstream's six tools
 and their handlers are still upstream's.
+
+## Corrections
+
+- 2026-12-05: The wrapper moved to `applications/hermes/openviking_tools/` (ADR 0042).

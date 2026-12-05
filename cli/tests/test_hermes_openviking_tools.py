@@ -22,7 +22,8 @@ import pytest
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HERMES = REPO_ROOT / "deployments" / "applications" / "services" / "hermes"
-WRAPPER = HERMES / "openviking_tools" / "__init__.py"
+HERMES_IMAGE = REPO_ROOT / "applications" / "hermes"
+WRAPPER = HERMES_IMAGE / "openviking_tools" / "__init__.py"
 
 TOOL_NAMES = [
     "viking_search",
