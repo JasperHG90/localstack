@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "135361c45cdc4fea16ec489e5f6cd723dc607217cae2e1f95978df5d7bbaf209",
+  "slug": "move-registry-ui-to-applications",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory applications/registry-ui/backend pytest -q && just --justfile applications/registry-ui/justfile --list | grep -q rebuild && test ! -e deployments/applications/services/registry-ui",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 55,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "test -f applications/registry-ui/README.md && just --justfile applications/registry-ui/justfile show | grep -qE 'ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "scripts/tf_validate.sh",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T21:17:32+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}

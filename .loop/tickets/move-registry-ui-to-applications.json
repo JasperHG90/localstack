@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/move-registry-ui-to-applications",
   "branch": "loop/move-registry-ui-to-applications",
-  "stamps": [],
+  "stamps": [
+    "135361c45cdc4fea16ec489e5f6cd723dc607217cae2e1f95978df5d7bbaf209"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/agent",
     "hash": "d8720d167a4467e1d18d0a7860ecde674d3e73f25ba786d5c1f046d8ab0a1ac4",
@@ -108,5 +110,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T21:09:57+00:00"
+  "at": "2026-12-05T21:17:32+00:00"
 }
