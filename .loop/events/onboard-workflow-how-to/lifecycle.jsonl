@@ -14,3 +14,4 @@
 {"at": "2026-12-05T08:41:52+00:00", "binds": "28e10fa5e87a83ee5e4210730e6a90b00d2fc57571e1d38e653bc824ab9a52de", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "642b0500c878c123cbe1a0431e91226041cc0146"}
 {"at": "2026-12-05T08:44:58+00:00", "dispatched_at": "2026-12-05T08:41:52+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-05T08:44:45+00:00"}}
 {"at": "2026-12-05T08:45:12+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "a254df6ca57568a6cc6842e1afafe5455baa20c8"}
+{"at": "2026-12-05T08:47:35+00:00", "branch": "loop/onboard-workflow-how-to", "kind": "land", "schema_version": "1.1", "sha": "219a19b405472ac3ba3b27a6b3785679ca66babe"}
