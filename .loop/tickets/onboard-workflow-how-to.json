@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "onboard-workflow-how-to",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -81,8 +81,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
   "intent": {
@@ -114,8 +114,14 @@
       "to": "verifying",
       "at": "2026-12-05T08:36:25+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-05T08:39:37+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
-  "at": "2026-12-05T08:36:27+00:00"
+  "at": "2026-12-05T08:39:37+00:00"
 }
