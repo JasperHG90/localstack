@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "onboard-leo-ov-sync",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261205T192410+0000-ed8764d6",
   "split_plan_hash": "81c98a8e6390d6ef5b4a8b9a6e374ff01c431107a09ae81b71795cd8399711fd",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "eec90323286a1b65f4a033bf1990fb524ef3d8a4",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -106,8 +106,14 @@
       "to": "verifying",
       "at": "2026-12-05T19:37:27+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T19:39:38+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-05T19:39:09+00:00"
+  "at": "2026-12-05T19:39:38+00:00"
 }
