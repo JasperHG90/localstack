@@ -144,6 +144,10 @@ should match what you applied.
 
 ## 6. Hand over the caller workflow
 
+With sync docs, run the `setup-ov-sync-ci` skill
+(`.claude/skills/setup-ov-sync-ci/SKILL.md`) instead: it opens this workflow
+as a pull request in the repo and watches its first run.
+
 After the push, take the SHA with `git rev-parse origin/main` and give the
 operator this file for the repo's `.github/workflows/<workflow>`:
 

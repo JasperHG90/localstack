@@ -132,5 +132,8 @@ was not applied.
 - The `onboard-repo` skill in `.claude/skills/onboard-repo/` runs these
   steps for an agent: the caller entry, the prefix, both applies and the
   caller workflow.
+- The `setup-ov-sync-ci` skill in `.claude/skills/setup-ov-sync-ci/` does
+  Steps 3 and 4 for an agent: it opens the workflow as a pull request in the
+  repository and watches the first run.
 - [How to request lab access for a workflow in another repository](request-lab-access-for-a-workflow-in-another-repository.md):
   the page to hand an agent working in the other repository.
