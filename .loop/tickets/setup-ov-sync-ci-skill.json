@@ -3,7 +3,7 @@
   "slug": "setup-ov-sync-ci-skill",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -54,8 +54,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "59bd413163d2831849f1eb3f86c64fa4c3e9b0ce00f1ec3def6439a910a2d6f9",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "8cadda906444ca5117465ba414b26e18a5c44fa9f08fc42b0d750b6e2cebcff5",
+    "started_at": "2026-12-06T16:21:25+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "8cadda906444ca5117465ba414b26e18a5c44fa9f08fc42b0d750b6e2cebcff5",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -70,5 +89,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-06T16:21:20+00:00"
+  "at": "2026-12-06T16:21:25+00:00"
 }
