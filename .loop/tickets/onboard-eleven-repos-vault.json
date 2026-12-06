@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-eleven-repos-vault",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261206T101538+0000-cb419d80",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "9eda97bb4ee0795f0400aae99760c5ecb5e328b98278483769c6865dc3692374",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-06T10:16:01+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-06T10:16:01+00:00"
+}
