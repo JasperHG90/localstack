@@ -193,6 +193,79 @@ variable "vault_ci_callers" {
       workflow    = "openviking-sync.yaml"
       ov_sync     = true
     }
+    openviking_extensions-openviking-sync = {
+      repository  = "JasperHG90/openviking_extensions"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
+    skills-openviking-sync = {
+      repository  = "JasperHG90/skills"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+    }
+    pytest-linemap-openviking-sync = {
+      repository  = "JasperHG90/pytest-linemap"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
+    arreios-openviking-sync = {
+      repository  = "JasperHG90/arreios"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
+    toiminnot-openviking-sync = {
+      repository  = "JasperHG90/toiminnot"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+    }
+    devcontainers-openviking-sync = {
+      repository  = "JasperHG90/devcontainers"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+    }
+    shakedown-openviking-sync = {
+      repository  = "JasperHG90/shakedown"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
+    embark-openviking-sync = {
+      repository  = "JasperHG90/embark"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
+    convert-openviking-sync = {
+      repository  = "JasperHG90/convert"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
+    clx-openviking-sync = {
+      repository  = "JasperHG90/clx"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+    }
+    data-platform-serious-game-openviking-sync = {
+      repository  = "JasperHG90/data-platform-serious-game"
+      ref         = "refs/heads/main"
+      environment = "lab"
+      workflow    = "openviking-sync.yaml"
+      ov_sync     = true
+    }
   }
 }
 
