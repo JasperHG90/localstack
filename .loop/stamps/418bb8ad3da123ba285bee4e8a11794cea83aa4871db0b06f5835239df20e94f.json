@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "418bb8ad3da123ba285bee4e8a11794cea83aa4871db0b06f5835239df20e94f",
+  "slug": "onboard-eleven-repos-vault",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 15,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-06T12:49:17+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}
