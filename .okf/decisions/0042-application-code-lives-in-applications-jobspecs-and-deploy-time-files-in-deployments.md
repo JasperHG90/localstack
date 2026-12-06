@@ -6,10 +6,13 @@ tags: [decision]
 generated:
   by: process:kmctl/1.0.0
   at: 2026-12-05T20:48:15Z
-status: draft
+status: stable
 sources:
   - resource: "applications/"
   - resource: "deployments/applications/services/"
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-06T07:11:44Z
 ---
 
 # ADR 0042: Application code lives in applications, jobspecs and deploy-time files in deployments
