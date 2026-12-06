@@ -722,10 +722,17 @@ resource "nomad_job" "ov_sync_consumer" {
       # Bucket prefix <owner>/<repo>/ to the OpenViking folder its files land
       # in. A prefix not listed here is skipped.
       prefixes = jsonencode({
-        "JasperHG90/localstack/"               = "viking://user/jasper/resources/projects/localstack/"
-        "JasperHG90/loop-engineering-harness/" = "viking://user/jasper/resources/projects/loop-engineering-harness/"
-        "JasperHG90/kmctl/"                    = "viking://user/jasper/resources/projects/kmctl/"
-        "JasperHG90/Leo/"                      = "viking://user/jasper/resources/projects/leo/"
+        "JasperHG90/localstack/"                 = "viking://user/jasper/resources/projects/localstack/"
+        "JasperHG90/loop-engineering-harness/"   = "viking://user/jasper/resources/projects/loop-engineering-harness/"
+        "JasperHG90/kmctl/"                      = "viking://user/jasper/resources/projects/kmctl/"
+        "JasperHG90/Leo/"                        = "viking://user/jasper/resources/projects/leo/"
+        "JasperHG90/openviking_extensions/"      = "viking://user/jasper/resources/projects/openviking_extensions/"
+        "JasperHG90/pytest-linemap/"             = "viking://user/jasper/resources/projects/pytest-linemap/"
+        "JasperHG90/arreios/"                    = "viking://user/jasper/resources/projects/arreios/"
+        "JasperHG90/shakedown/"                  = "viking://user/jasper/resources/projects/shakedown/"
+        "JasperHG90/embark/"                     = "viking://user/jasper/resources/projects/embark/"
+        "JasperHG90/convert/"                    = "viking://user/jasper/resources/projects/convert/"
+        "JasperHG90/data-platform-serious-game/" = "viking://user/jasper/resources/projects/data-platform-serious-game/"
         # The operator's local ovsq folders, each under its own subdir. Never
         # map a folder that holds another: catch-up deletes what it lacks.
         "JasperHG90/local/" = "viking://user/jasper/resources/local/"
