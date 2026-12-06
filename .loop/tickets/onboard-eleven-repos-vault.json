@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "onboard-eleven-repos-vault",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261206T101618+0000-9cbdc0db",
   "split_plan_hash": "007758b0f3dcff644423b271c957ed4debbe7a3daf6231c1d80ca42730742ffe",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "f342c373597d1e21d7a6096c3eedbc0ab675e709",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -107,8 +107,14 @@
       "to": "verifying",
       "at": "2026-12-06T12:49:22+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-06T12:51:48+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-06T12:51:15+00:00"
+  "at": "2026-12-06T12:51:48+00:00"
 }
