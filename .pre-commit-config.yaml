@@ -1,5 +1,17 @@
 exclude: '^(\.(claude|loop|agents)/|\.mcp\.json$|apm\.lock\.yaml$)'
 repos:
+  # >>> kmctl's hook
+  # kmctl check at the pinned release: with --fix it rewrites the generated
+  # docs/ and .okf/ indexes, so stage what it changed and commit again.
+  - repo: https://github.com/JasperHG90/kmctl
+    rev: v1.2.0
+    hooks:
+      - id: kmctl-check
+        args: [--fix]
+  # Add your own hooks below this line, after the generic hooks. just
+  # upgrade rewrites the kmctl rev above, and content added directly below it
+  # would conflict.
+  # <<< kmctl's hook
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:

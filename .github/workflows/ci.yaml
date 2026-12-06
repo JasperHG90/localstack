@@ -54,7 +54,7 @@ jobs:
       # Installs kmctl, runs kmctl check (fails the job on a broken bundle,
       # or on a draft decision a ready pull request adds) and writes it to the
       # job summary.
-      - uses: JasperHG90/kmctl@v1.0.0
+      - uses: JasperHG90/kmctl@v1.2.0
 
   # Posts a Commit suggestion that accepts each draft decision a pull request
   # adds, and a comment on a decision whose number the base already took.
@@ -69,6 +69,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JasperHG90/kmctl@v1.0.0
+      - uses: JasperHG90/kmctl@v1.2.0
         with:
           mode: suggest

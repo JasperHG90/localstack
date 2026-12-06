@@ -6,7 +6,7 @@ alias p := pre_commit
 alias u := unseal_vault
 alias w := worktree_setup
 apm := "uvx --from apm-cli==0.39.3 apm"
-kmctl_ref := "v1.0.0"
+kmctl_ref := "v1.2.0"
 kmctl_src := "git+https://github.com/JasperHG90/kmctl@" + kmctl_ref + "#subdirectory=packages/kmctl"
 # kmctl at the pinned release, without touching the kmctl on your PATH.
 kmctl := "uvx --from " + kmctl_src + " kmctl"

@@ -109,9 +109,12 @@ not. Procedure goes into a skill, and a code-level rule (such as "use arrow
 functions") into a lint.
 
 A decision gets its record at the moment it is made, in the same change that
-acts on it. The record carries Context, Decision (with the rejected
-alternative) and Consequences, then, only when needed, `## Supersedes` and
-`## Corrections`, in that order. `status` is `draft`, `stable` or
+acts on it. The record carries Context with Who this affects, Decision (with the rejected
+alternatives), Consequences and Revisit when, then, only when needed,
+`## Supersedes` and `## Corrections`, in that order. Its front matter's
+`related` lists the ADRs, proposals and prototypes it relates to, each a
+path from `.okf/` with a leading `/`, such as `/decisions/0012-slug.md`;
+`kmctl check` fails one that does not exist. `status` is `draft`, `stable` or
 `deprecated`. A `draft` record holds a choice written down but not yet
 accepted; a proposal in `proposals/` weighs options before there is a
 choice. `kmctl accept` makes a draft `stable` and adds a
@@ -135,22 +138,35 @@ origin/main` warns when a branch changes an accepted record's existing
 lines.
 </constraint>
 
-<constraint name="records-are-short-and-plain">
-WHY: in a repository that used kmctl, the median record ran 516 words and
-49 of 65 passed 400, so few people read them.
+<constraint name="records-follow-the-template">
+WHY: records cut to 200 words lost context a later reader needed, and
+requirements written in loose words could not be told from suggestions.
 
-Write for a teammate who has 30 seconds. Use short words and the active
+Write for a teammate who has a few minutes. Use short words and the active
 voice. Use a plain word where one works, not jargon. Do not hedge. Put one
 idea in each sentence.
 
-The title is the decision as a sentence. Context holds at most three
-sentences. Decision is one sentence, "We chose X over Y because Z", and may
-add one line, "Also rejected: A, because ...; B, because ...", with a short
-reason for each. Consequences holds at most three bullets. Detail goes in a
-linked prototype or the pull request. `kmctl check` warns when a record a
-change adds has a body over 200 words or a `description` over 25, and again
-over 400 or 40, failing only with `--strict`; an edit to an existing record
-is never checked.
+The title is the decision as a sentence. Context, about 100 words, says
+the problem and what forced a choice, and its `### Who this affects` names
+the people and teams who build, run or use what changes. Decision, about
+150 words, says what we decided, why, and why we prefer it over the
+alternatives, one or two sentences each, then each requirement as its own
+bullet. Consequences, about 200 words, holds three subsections:
+`### What becomes easier`, `### What becomes harder` and
+`### Risks we accept`. Revisit when holds one to three bullets, about 50
+words, on what would make the team reopen the choice. Detail goes in a
+linked prototype or the pull request.
+
+Write each requirement with an RFC 2119 key word in bold capitals: **MUST**,
+**MUST NOT**, **SHOULD**, **SHOULD NOT** or **MAY**. As RFC 8174 says, the
+words carry that meaning only in capitals; use other words, such as can,
+where you mean no requirement.
+
+Aim for 500 words in the body, a target and not a limit, and keep it as short
+as the decision allows; `## Supersedes` and `## Corrections` do not count.
+`kmctl check` warns when a record a change adds has a body over 500 words or
+a `description` over 25, and again over 700 or 40,
+failing only with `--strict`; an edit to an existing record is never checked.
 </constraint>
 
 <constraint name="drafts-are-settled-before-review">
@@ -158,20 +174,26 @@ WHY: in a repository that used kmctl, 29 of the 44 decision records that
 merged pull requests added were still drafts when they merged, so nobody had
 said yes to them.
 
-Write a decision you record for a person as a draft (kmctl's `new` tool
-with `draft` set). Before the pull request is marked ready for
-review, list the drafts it adds with
-kmctl's `decisions` tool with `status` set to `draft`, or
-`kmctl check --no-drafts --base origin/main`,
-and explain each one to its author in a sentence or two. The author says
-accept, change or drop. To accept, call kmctl's `accept` tool: it asks the
-author in a dialog and writes only when they press Accept. Never run
-`kmctl accept` for them. Where no dialog shows (Antigravity, or a
-cancelled dialog), the author runs `kmctl accept <number>` in a
-terminal or clicks Commit suggestion on the comment kmctl's CI action posts.
-To drop one, delete its file and its line in `.okf/decisions/index.md`.
-Never accept a draft the author did not say yes to. kmctl's CI action fails a
-pull request that is ready for review while a draft it adds is left.
+Write a decision you record for a person as a draft: kmctl's `new` tool
+writes a decision as one unless told `draft: false`. You may push a draft
+and open the pull request: kmctl's CI action fails only once the pull
+request is ready for review with a draft it adds still in it, and it posts
+a Commit suggestion on each one that accepts it. Never set `status` by
+hand: `kmctl check --no-drafts` also fails a record the change adds whose
+`verified` names no person, whatever its status says.
+
+Before the pull request is marked ready for review, list the drafts it
+adds with kmctl's `decisions` tool with `status` set to `draft`, or
+`kmctl check --no-drafts --base origin/main`, and explain each one to its
+author in a sentence or two. The author says accept, change or drop. To
+accept, call kmctl's `accept` tool: it asks the author in a dialog and
+writes only when they press Accept. Where no dialog shows (a client
+without elicitation, such as Antigravity or Claude Code in VS Code, or a
+cancelled dialog), run `kmctl accept <number>` yourself, but only once
+the author has said accept in chat, or leave it to them to click Commit
+suggestion on the pull request. To drop one, delete its file and its line
+in `.okf/decisions/index.md`. Never accept a draft the author did not say
+yes to.
 </constraint>
 
 <constraint name="okf-changes-are-validated">
