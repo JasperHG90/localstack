@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "setup-ov-sync-ci-skill",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/setup-ov-sync-ci-skill",
+  "branch": "loop/setup-ov-sync-ci-skill",
   "stamps": [],
   "signoff": {
     "signer": "human:jasperginn@gmail.com",
@@ -92,8 +92,14 @@
       "to": "ready",
       "at": "2026-12-06T16:22:32+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-06T16:22:36+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-06T16:22:32+00:00"
+  "at": "2026-12-06T16:22:36+00:00"
 }
