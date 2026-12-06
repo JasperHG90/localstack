@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "setup-ov-sync-ci-skill",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -75,8 +75,8 @@
     },
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "8cadda906444ca5117465ba414b26e18a5c44fa9f08fc42b0d750b6e2cebcff5",
   "intent": {
@@ -108,8 +108,14 @@
       "to": "verifying",
       "at": "2026-12-06T16:26:15+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-06T16:31:26+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-06T16:30:20+00:00"
+  "at": "2026-12-06T16:31:26+00:00"
 }
