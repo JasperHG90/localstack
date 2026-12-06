@@ -53,3 +53,4 @@
 {"at": "2026-12-03T14:04:54+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "706b4aa40384053e3f9a647a59f79208b898d6b7", "subject": "docs(okf): accept ADR 0040"}
 {"at": "2026-12-04T07:25:51+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "92cc297a39e4737323022727c1698b68212de264", "subject": "docs(loop): say one job of each type in the mlflow-oom plan description"}
 {"at": "2026-12-05T21:37:13+00:00", "branch": "loop/move-hermes-to-applications", "kind": "commit", "schema_version": "1.0", "sha": "d72a120149bdd7c412b018ba4687019721be3e19", "subject": "Merge branch 'main' into loop/move-hermes-to-applications"}
+{"ask": "j-20261206T070326+0000-928107e0", "at": "2026-12-06T07:10:12+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "fd0ab153ae5383a2bd5d9fb4c0133462b77be981", "subject": "Add a deploy README to each Terraform root"}
