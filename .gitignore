@@ -36,6 +36,7 @@ tmp
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/onboard-repo/
+!/.claude/skills/setup-ov-sync-ci/
 
 # APM dependencies
 apm_modules/
