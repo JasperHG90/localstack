@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "onboard-eleven-repos-vault",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -101,8 +101,14 @@
       "to": "building",
       "at": "2026-12-06T12:35:36+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-06T12:49:22+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-06T12:49:17+00:00"
+  "at": "2026-12-06T12:49:22+00:00"
 }
