@@ -96,7 +96,9 @@ just init && just apply
 ```
 
 On a cluster that is already provisioned, skip step 2: log in (step 3) and
-use `just init && just apply` in either root.
+deploy each root as its README says:
+[infrastructure](./deployments/infrastructure/README.md) first, then
+[applications](./deployments/applications/README.md).
 
 See [How to install the localstack CLI](./docs/how-to/install-the-localstack-cli.md)
 for the details.
