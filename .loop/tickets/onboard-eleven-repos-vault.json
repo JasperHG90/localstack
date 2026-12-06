@@ -3,7 +3,7 @@
   "slug": "onboard-eleven-repos-vault",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -54,8 +54,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "9eda97bb4ee0795f0400aae99760c5ecb5e328b98278483769c6865dc3692374",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "007758b0f3dcff644423b271c957ed4debbe7a3daf6231c1d80ca42730742ffe",
+    "started_at": "2026-12-06T12:33:42+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "007758b0f3dcff644423b271c957ed4debbe7a3daf6231c1d80ca42730742ffe",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -70,5 +89,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-06T12:33:31+00:00"
+  "at": "2026-12-06T12:33:42+00:00"
 }
