@@ -3,7 +3,7 @@
   "slug": "mlflow-removal",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -96,9 +96,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "4241ee012d3e95136d30b6f5402ddbbb60ea25a2c0cd1f20ac4016d401decc6c",
-    "started_at": "2026-12-08T15:00:33+00:00",
+    "n": 2,
+    "binds": "5d5070ceecdb6034cc3e0974e30a3bf0255fff4bbc5aad021fb3f45814325e01",
+    "started_at": "2026-12-08T15:03:48+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -111,10 +111,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "4241ee012d3e95136d30b6f5402ddbbb60ea25a2c0cd1f20ac4016d401decc6c",
+  "plan_hash": "5d5070ceecdb6034cc3e0974e30a3bf0255fff4bbc5aad021fb3f45814325e01",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -129,5 +129,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-08T15:03:44+00:00"
+  "at": "2026-12-08T15:03:48+00:00"
 }
