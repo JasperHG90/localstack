@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ci-ingest",
-  "plan_hash": "a0275ad1af840d3943a3fe64e1dc1b5081f2b24e04ab76fca27a7581b08d3fb7",
+  "plan_hash": "465c3efc1495d7f70db67bb851c8f22bc9243de1d0a412608abfc13a4b397a0a",
   "problems": [
     {
       "id": "P1",
