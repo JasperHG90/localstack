@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "slug": "tempo-removal",
+  "plan_hash": "fd17da3ed569b442a7303323526dd157499134116b5f3ad82c881b7e15abd405",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Tempo still runs as a second trace store beside OpenObserve, holding 768 MB on ubuntu, a bucket, a role, a host volume, firewall rules and three alerts"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "OpenObserve is the cluster's only trace store, reached only after both stores agreed for 7 days"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The soak gate passes: 7 days of embark and openviking trace ids matching in both stores",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/tempo.hcl"
+      ],
+      "checked_by": "daily counts from Tempo's `/api/search` and OpenObserve's traces search recorded in the verdict, meeting the thresholds in the Intent for 7 consecutive days",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Tempo and everything that exists only for it is removed from both roots, the tests and the docs",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/services/tempo.hcl",
+        "deployments/applications/storage.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services/embark.hcl",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/services/alloy.hcl",
+        "deployments/infrastructure/services/prometheus.hcl",
+        "deployments/infrastructure/services/grafana.hcl",
+        "deployments/infrastructure/services/grafana/alert-rules.yaml",
+        "deployments/infrastructure/services/grafana/cluster-overview.json",
+        "deployments/infrastructure/services/backup-s3.hcl",
+        "cli/tests/test_observability_s3_clients.py",
+        "cli/tests/test_seaweedfs_buckets.py",
+        "cli/tests/test_seaweedfs_iam_config.py",
+        "cli/tests/test_no_minio.py",
+        "cli/tests/test_backup_coverage.py",
+        "docs/reference/monitoring.md",
+        "docs/reference/edge-routes.md",
+        "docs/how-to/send-python-traces-to-tempo.md",
+        "docs/how-to/narrow-the-monitoring-firewall-rules.md",
+        ".okf/components/observability-pipeline.md",
+        ".okf/components/monitoring-stack.md",
+        ".okf/nodes/ubuntu.md",
+        ".okf/nodes/placement.md",
+        ".okf/architecture/cluster-c4.md",
+        ".okf/architecture/cluster-c4/observability.drawio",
+        ".okf/architecture/cluster-c4/observability.drawio.png"
+      ],
+      "checked_by": "`terraform plan` in both roots listing only Tempo resources as destroyed, `uv run --directory cli pytest` (including `cli/tests/test_cluster_c4.py`), `just pre_commit`, `kmctl check`, and `grep -ril tempo` over the tree finding only history",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "A draft decision record says OpenObserve replaces Tempo, with the Grafana-plugin choice and the soak gate",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        ".okf/decisions/index.md",
+        ".okf/summary.md"
+      ],
+      "checked_by": "`kmctl check` passing with the new draft record listed in `.okf/decisions/index.md`",
+      "seen_by": "operator"
+    }
+  ]
+}
