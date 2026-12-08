@@ -1,8 +1,8 @@
 ---
 type: node
 title: orangepi4a, the storage node
-description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume and runs ov-dash in the room the retired phoenix job left, and MLflow beside it. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket, so Loki and Tempo cannot flush and the registry cannot serve a blob."
-tags: [node, orangepi4a, orange-pi, arm64, minio, ov-dash, mlflow, storage, nvme]
+description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume and runs ov-dash in the room the retired phoenix job left. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket, so Loki and Tempo cannot flush and the registry cannot serve a blob."
+tags: [node, orangepi4a, orange-pi, arm64, minio, ov-dash, storage, nvme]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -30,8 +30,6 @@ sources:
     resource: deployments/applications/services.tf
   - id: ov-dash-deployed
     resource: deployments/applications/services/ov-dash.hcl
-  - id: mlflow-jobspec
-    resource: deployments/applications/services/mlflow.hcl
   - id: nvme-howto
     resource: docs/how-to/move-orange-pi-os-to-nvme.md
 ---
@@ -60,7 +58,6 @@ cutover. MinIO ran here until `minio-removal` removed it the same day
 |---|---|---|
 | `seaweedfs` (1000 MHz, 512 MB) | 8333 S3, 9327 metrics | Literal `value = "orangepi4a"` in `seaweedfs.hcl`, held by the `seaweedfs_data` volume. Replaced MinIO on 2026-10-20. See [SeaweedFS](/components/seaweedfs.md). Its `receiver` sidecar (100 MHz, 96 MB) owns the network namespace and the ports, and listens on loopback 20500 for the filer webhook ([ov-sync-consumer](/components/ov-sync-consumer.md)). |
 | `ov-dash` (200 MHz, 512 MB, one alloc) | 4182 | `ov_dash_hostname = "orangepi4a"` in `deployments/applications/services.tf`. It would otherwise run next to OpenViking, but radxa had 598 MB free and its stateful neighbors there are pinned by volumes. ov-dash holds nothing on disk, so it moved, at the cost of a LAN hop to 1933 (`ov-dash.hcl` header, commit `30292e2`). See [ov-dash](/components/ov-dash.md). |
-| `mlflow` (1000 MHz, 1536 MB, one worker) | 5050 | Literal `value = "orangepi4a"` in `mlflow.hcl`. The operator picked the node with the most unreserved memory, 2024 MB and 9128 MHz before MLflow (`spike:mlflow-tracing/5`). Raised from 768 MB on 2026-12-03 after OOM kills, leaving 488 MB unreserved (`spike:mlflow-oom/1`). It holds nothing on disk: Postgres, the `mlflow` bucket and Vault KV keep its state. See [MLflow](/components/mlflow.md). |
 
 The system jobs `node-exporter` and `alloy` run here too.
 
@@ -69,6 +66,12 @@ Host volume: `seaweedfs_data`, 1.0 to 3.5 TiB, the largest in the cluster.
 History: MinIO (5000 MHz, 2560 MB) ran here until `minio-removal` on
 2026-10-20. Its `minio_data` volume and the data on it were deleted the same
 day in `minio-volume-destroy`.
+
+History: MLflow (1000 MHz, 1536 MB) ran here from 2026-11-30 until
+`mlflow-removal` removed it and dropped its data. That frees 1536 MB and
+1000 MHz for OpenObserve, which `mlflow-to-openobserve` places here
+([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md),
+[MLflow](/components/mlflow.md)).
 
 History: the `phoenix` tracing job ran here until `74fc590` retired it on
 2026-09-09. ov-dash took its place the same day.
@@ -80,7 +83,6 @@ History: the `phoenix` tracing job ran here until `74fc590` retired it on
 | Worker base ports (SSH, Consul, Nomad, `20000:32000`) from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `seaweedfs` 8333 and 9327 from the LAN, `node_exporter_orangepi4a` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `ov_dash` 4182 from `.30` only | `deployments/applications/services.tf` |
-| `mlflow` 5050 from `.30` only | `deployments/applications/services.tf` |
 
 As a caller, `192.168.2.29` is admitted by Loki (3100) and Tempo (4317, 4318)
 on ubuntu, for this node's Alloy, and by OpenViking (1933) on radxa, for
@@ -98,10 +100,8 @@ out by hand, so a move does not follow the lookup:
   hand.
 - `backup-s3`'s and `restore-s3`'s `seaweedfs_host`, and the `seaweedfs`
   firewall entry in `deployments/infrastructure/services.tf`.
-- HAProxy's `s3` (SeaweedFS, 8333), `ovdash` and `mlflow` backends, and
+- HAProxy's `s3` (SeaweedFS, 8333) and `ovdash` backends, and
   Prometheus's scrape targets.
-- `mlflow.hcl`'s constraint and service address. Its S3 endpoint follows the
-  Consul lookup.
 
 OpenViking also takes its S3 address from `data.consul_service.seaweedfs`
 and names no literal.
@@ -153,10 +153,8 @@ and names no literal.
 - Every bucket is gone: Loki and Tempo cannot flush to object storage,
   the registry cannot serve a blob, so embark cannot pull a model on its next
   start, OpenViking loses its blob store, and `backup-s3` fails.
-- `s3.lab` (SeaweedFS), `openviking.lab` (ov-dash) and `mlflow.lab` stop
-  answering. MLflow's runs and traces stay in Postgres on firebat, and its
-  artifacts have the nightly GCS copy.
-- `seaweedfs_data` is on this node only. The nightly backup copies the six
+- `s3.lab` (SeaweedFS) and `openviking.lab` (ov-dash) stop answering.
+- `seaweedfs_data` is on this node only. The nightly backup copies the five
   durable buckets from SeaweedFS to GCS
   ([GCS backups](/components/gcs-backups.md)), so a restore loses at most a
   day. `loki` and `tempo` have no copy.

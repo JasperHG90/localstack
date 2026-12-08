@@ -1,7 +1,7 @@
 ---
 type: component
 title: GCS backups
-description: "Two periodic jobs on radxa copy Postgres (pg_dumpall, as the root user) and the six durable SeaweedFS buckets (openviking, openviking-v2, registry, models, datalake, mlflow, with a read-only key) to a GCS bucket, both reading the same GCS key. A dispatched restore-s3 job writes one bucket back into SeaweedFS, proven on openviking and registry. Drift tests pin the bucket set, the restore's checks and the reference page's facts and run in the loop's pytest gate, not in pre-commit. No alert watches the jobs, and the Postgres dump has never been restored."
+description: "Two periodic jobs on radxa copy Postgres (pg_dumpall, as the root user) and the five durable SeaweedFS buckets (openviking, openviking-v2, registry, models, datalake, with a read-only key) to a GCS bucket, both reading the same GCS key. A dispatched restore-s3 job writes one bucket back into SeaweedFS, proven on openviking and registry. Drift tests pin the bucket set, the restore's checks and the reference page's facts and run in the loop's pytest gate, not in pre-commit. No alert watches the jobs, and the Postgres dump has never been restored."
 tags: [backup, gcs, postgres, minio, seaweedfs, nomad, vault, component]
 status: stable
 generated:
@@ -62,8 +62,8 @@ per subsystem:
 
 The SeaweedFS keys come from the applications root, where the IAM provider
 is. `storage.tf` creates the user `backup`, with `s3:GetBucketLocation`,
-`s3:GetObject` and `s3:ListBucket` on the six durable buckets, and the user
-`restore`, with `s3:*` on the same six. `secrets.tf` writes their keys to
+`s3:GetObject` and `s3:ListBucket` on the five durable buckets, and the user
+`restore`, with `s3:*` on the same five. `secrets.tf` writes their keys to
 `default/backup-s3/seaweedfs` and `default/restore-s3/seaweedfs`. The
 infrastructure root applies first, so each job names its path as a string
 rather than a resource. On a rebuild from scratch the backup and any dispatch
@@ -99,10 +99,12 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
 
 - `pg_dumpall` copies every database on the server, so a new database is
   covered with no edit. That is how `openviking` got covered.
-- `rclone sync` copies six buckets: `openviking`, `openviking-v2`,
+- `rclone sync` copies five buckets: `openviking`, `openviking-v2`,
   `registry`, `models` and `datalake` (backup-durable-buckets, the first step
-  of the SeaweedFS migration, which restores from this copy), and `mlflow`,
-  MLflow's artifacts, added with MLflow (mlflow-tracing). Each sync runs
+  of the SeaweedFS migration, which restores from this copy). A sixth,
+  `mlflow`, was synced from `mlflow-tracing` until `mlflow-removal` dropped
+  the bucket. Its last copy stays under `minio/mlflow/` until the 180-day
+  rule deletes it. Each sync runs
   even if an earlier one failed, and any failure fails the task. Before this
   change the sync ran with no flags, which drops OpenViking's zero-byte
   directory keys, so copies made before 2026-10-20 have no empty directories.

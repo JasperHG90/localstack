@@ -1,7 +1,7 @@
 """A rendered `haproxy.cfg` in the live shape, with a fake credential in it.
 
 Copied structurally from the running job's `local/haproxy.cfg` template on
-2026-08-03: ten routes, the same ACL and backend layout, the same
+2026-08-03: nine of its routes, the same ACL and backend layout, the same
 `userlist` block. The password here is obviously fake. The real one is a
 24-character value that the running jobspec carries in plaintext, so any
 command that fetches the haproxy job holds a live credential in memory, and
@@ -36,7 +36,6 @@ frontend https_in
     acl is_phoenix    hdr(host) -i phoenix.lab.example
     acl is_dash       hdr(host) -i dash.lab.example
     acl is_grafana    hdr(host) -i grafana.lab.example
-    acl is_mlflow     hdr(host) -i mlflow.lab.example
     acl is_bifrost    hdr(host) -i bifrost.lab.example
 
     use_backend minio      if is_minio
@@ -47,7 +46,6 @@ frontend https_in
     use_backend phoenix    if is_phoenix
     use_backend dash       if is_dash
     use_backend grafana    if is_grafana
-    use_backend mlflow     if is_mlflow
     use_backend bifrost    if is_bifrost
 
 frontend stats
@@ -78,10 +76,6 @@ backend dash
 
 backend grafana
     server grafana1 10.0.0.30:3000 check
-
-backend mlflow
-    http-request auth unless {{ http_auth(openfang_users) }}
-    server mlflow1 10.0.0.29:5000 check
 
 backend bifrost
     server bifrost1 10.0.0.30:8081 check

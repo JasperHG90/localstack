@@ -18,7 +18,6 @@
 - [How to delete a Nomad dynamic host volume](delete-a-nomad-dynamic-host-volume.md): Delete a Nomad dynamic host volume that Terraform does not manage, through the Nomad HTTP API.
 - [How to exchange a workload JWT for SeaweedFS credentials](exchange-a-workload-jwt-for-seaweedfs-credentials.md): Trade a Nomad job's workload JWT for short-lived SeaweedFS credentials by hand, to prove a keyless job's role works.
 - [How to expose Python metrics to Prometheus](expose-python-metrics-to-prometheus.md): Expose a Python service's metrics and register them in Consul so Prometheus scrapes them with no config change.
-- [How to find issues in MLflow traces](find-issues-in-mlflow-traces.md): Run MLflow's Detect Issues and judges on your traces, with the model calls going through Bifrost to Ollama.
 - [How to get the operator password](get-the-operator-password.md): Read the Vault operator password out of band once, so localstack login can prompt for it.
 - [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with tempo as the example.
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as loki and the registry do.
@@ -44,7 +43,6 @@
 - [How to run a backup job on demand](run-a-backup-job-on-demand.md): Force the nightly Postgres or object storage backup job to run now, and check its logs and what landed in GCS.
 - [How to save something to OpenViking through Hermes](save-something-to-openviking-through-hermes.md): Ask Hermes on Telegram to save a link, a note or a voice note into the right folder of your OpenViking resources.
 - [How to send Python traces to Tempo](send-python-traces-to-tempo.md): Send a Python service's OpenTelemetry traces to Tempo through the node-local Alloy receiver.
-- [How to send traces to MLflow](send-traces-to-mlflow.md): Send LLM traces from a Python app to MLflow with a personal access token, and read them in the MLflow UI.
 - [How to set up the nats CLI](set-up-the-nats-cli.md): Install the nats CLI, point a context at the cluster's broker, and check the connection.
 - [How to ship Python logs to Loki](ship-python-logs-to-loki.md): Get a Python service's logs into Loki as JSON by writing them to stdout for Alloy to ship.
 - [How to sign in to Grafana without Vault](sign-in-to-grafana-without-vault.md): Sign in to Grafana with the local admin account when Vault is down.
@@ -54,7 +52,6 @@
 - [How to sync a local folder to OpenViking with ovsq](sync-a-local-folder-to-openviking-with-ovsq.md): Mint 15-minute S3 credentials from your Vault session and sync a local folder into viking://user/jasper/resources/local/ with ovsq.
 - [How to sync repository folders to the ov-sync bucket](sync-repository-folders-to-the-ov-sync-bucket.md): Mirror a repository's docs/ and .okf/ into its own prefix of the ov-sync bucket on every push to main, so ov-sync-consumer writes them to OpenViking.
 - [How to test ACME job changes on staging](test-acme-job-changes-on-staging.md): Test a change to the acme job against Let's Encrypt staging, prove it does not re-issue, and switch back to production.
-- [How to trace a GitHub workflow in MLflow](trace-a-github-workflow-in-mlflow.md): Send a GitHub workflow's OpenTelemetry traces to MLflow with a one-hour Vault identity token it mints on each run, with no stored secret.
 - [How to turn off Vault login MFA](turn-off-vault-login-mfa.md): Stop Vault asking for a TOTP code by deleting the login enforcement, even when you cannot log in.
 - [How to use NATS from Python](use-nats-from-python.md): Publish, subscribe and consume JetStream streams on the cluster's NATS broker from Python with nats-py.
 - [How to verify an OpenViking deployment](verify-an-openviking-deployment.md): Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through Bifrost.

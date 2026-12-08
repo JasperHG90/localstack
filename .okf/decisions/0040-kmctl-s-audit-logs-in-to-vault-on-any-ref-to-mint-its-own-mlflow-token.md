@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.0.0
   at: 2026-12-02T10:33:46Z
-status: stable
+status: deprecated
 sources:
   - resource: "deployments/infrastructure/machine_roles.tf"
   - resource: "deployments/infrastructure/oidc.tf"
@@ -45,3 +45,7 @@ to exist (spike:mlflow-kmctl-traces/4).
   creates, such as `kmctl-audit`, and no one else's
   (spike:mlflow-kmctl-traces/5).
 - Bifrost stays as ADR 0035 set it: the `kmctl-ci` key in a GitHub secret.
+
+## Corrections
+
+- 2026-12-08: superseded by [ADR 0043](0043-retire-mlflow-openobserve-becomes-the-trace-store.md).

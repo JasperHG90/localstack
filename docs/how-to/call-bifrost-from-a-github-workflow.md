@@ -115,8 +115,6 @@ error, and a job outside the `lab` Environment fails at lab-auth.
 
 ## Additional resources
 
-- [How to trace a GitHub workflow in MLflow](trace-a-github-workflow-in-mlflow.md):
-  send the same job's traces to MLflow.
 - [GitHub Actions reference](../reference/github-actions.md): lab-auth's
   inputs and the kmctl caller.
 - [ADR 0035](../../.okf/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md):

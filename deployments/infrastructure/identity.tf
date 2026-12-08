@@ -239,27 +239,6 @@ resource "vault_identity_group" "local_ov_sync" {
   member_entity_ids = [vault_identity_entity.operator.id]
 }
 
-### The token Terraform sets up MLflow's gateway endpoint with (oidc.tf). A
-### group of one, as for local_ov_sync above: the role's claims are literals,
-### so whoever reads this path acts as MLflow's internal user.
-resource "vault_policy" "mlflow_terraform" {
-  name = "mlflow-terraform"
-
-  policy = <<-EOT
-    path "identity/oidc/token/${vault_identity_oidc_role.mlflow_terraform.name}" {
-      capabilities = ["read"]
-    }
-  EOT
-}
-
-resource "vault_identity_group" "mlflow_terraform" {
-  name     = "mlflow-terraform"
-  type     = "internal"
-  policies = [vault_policy.mlflow_terraform.name]
-
-  member_entity_ids = [vault_identity_entity.operator.id]
-}
-
 ### --- jwt-lab: ID tokens from the lab provider ----------------------------
 
 ### A second human auth mount that holds no credential of its own. ov-dash

@@ -14,7 +14,7 @@ LEAK_MARKERS = (FAKE_PASSWORD, "insecure-password", "openfang_users")
 def test_every_live_route_is_parsed() -> None:
     routes = parse_routes(LIVE_SHAPE)
 
-    assert len(routes) == 10
+    assert len(routes) == 9
     assert {route.name for route in routes} == {
         "minio",
         "s3",
@@ -24,7 +24,6 @@ def test_every_live_route_is_parsed() -> None:
         "phoenix",
         "dash",
         "grafana",
-        "mlflow",
         "bifrost",
     }
 
@@ -39,11 +38,10 @@ def test_a_route_carries_its_hostname_and_backend() -> None:
 
 
 def test_an_authenticated_backend_still_parses() -> None:
-    """`phoenix` and `mlflow` carry an `http-request auth` line first."""
+    """`phoenix` carries an `http-request auth` line first."""
     routes = {route.name: route for route in parse_routes(LIVE_SHAPE)}
 
     assert routes["phoenix"].backend_port == 6006
-    assert routes["mlflow"].backend_port == 5000
 
 
 def test_the_stats_frontend_is_not_a_route() -> None:
@@ -103,7 +101,7 @@ def test_a_route_without_a_backend_is_dropped_not_half_rendered() -> None:
     routes = {route.name for route in parse_routes(config)}
 
     assert "s3" not in routes
-    assert len(routes) == 9
+    assert len(routes) == 8
 
 
 def test_the_parser_returns_nothing_that_holds_the_input() -> None:

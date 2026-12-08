@@ -179,10 +179,7 @@
         <mxCell id="bifrost" value="&lt;b&gt;Bifrost&lt;/b&gt;&lt;br&gt;&lt;i&gt;LLM gateway&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="820" y="560" width="140" height="60" />
         </mxCell>
-        <mxCell id="mlflow" value="&lt;b&gt;MLflow&lt;/b&gt;&lt;br&gt;&lt;i&gt;experiments&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
-          <mxGeometry as="geometry" x="980" y="560" width="140" height="60" />
-        </mxCell>
-        <mxCell id="haproxy_note" value="&lt;i&gt;ingress for all web UIs/APIs:&lt;br&gt;Vault · Nomad · Consul · MinIO · Prometheus · Grafana · Loki · Hermes · Phoenix · MLflow&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;" parent="1" vertex="1">
+        <mxCell id="haproxy_note" value="&lt;i&gt;ingress for all web UIs/APIs:&lt;br&gt;Vault · Nomad · Consul · MinIO · Prometheus · Grafana · Loki · Hermes · Phoenix&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="850" y="490" width="280" height="55" />
         </mxCell>
       </root>
@@ -300,9 +297,6 @@
         <mxCell id="c2_bifrost" value="&lt;b&gt;Bifrost&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Container]&lt;/i&gt;&lt;br&gt;LLM gateway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#23A2D9;fontColor=#ffffff;strokeColor=none;fontSize=14;arcSize=6;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="850" y="540" width="150" height="80" />
         </mxCell>
-        <mxCell id="c2_mlflow" value="&lt;b&gt;MLflow&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Container]&lt;/i&gt;&lt;br&gt;experiment tracking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#23A2D9;fontColor=#ffffff;strokeColor=none;fontSize=14;arcSize=6;" parent="1" vertex="1">
-          <mxGeometry as="geometry" x="1020" y="540" width="150" height="80" />
-        </mxCell>
         <mxCell id="c2_note" value="&lt;i&gt;Platform relationships (not drawn to avoid clutter): Nomad schedules every container · Vault injects secrets into all jobs · Consul provides service discovery · Podman pulls images from the Docker Registry · Prometheus scrapes all services · Promtail ships logs to Loki&lt;/i&gt;" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="340" y="640" width="830" height="60" />
         </mxCell>
@@ -328,21 +322,6 @@
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
               <mxPoint x="280" y="740" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="6" value="SQL · db mlflow" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=0.0;exitY=0.15;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.8499999999999999;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_mlflow" target="c2_postgres">
-          <mxGeometry as="geometry" relative="1">
-            <Array as="points">
-              <mxPoint x="1220" y="740" />
-              <mxPoint x="280" y="740" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="7" value="S3 · mlflow-artifacts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;exitX=0.0;exitY=0.85;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.85;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c2_mlflow" target="c2_minio">
-          <mxGeometry as="geometry" relative="1">
-            <Array as="points">
-              <mxPoint x="1220" y="740" />
             </Array>
           </mxGeometry>
         </mxCell>

@@ -238,7 +238,7 @@ async def test_one_dead_source_leaves_the_others_alone() -> None:
     assert "unreachable" in vault_text
     assert "firebat" in nodes_text
     assert "openviking" in jobs_text
-    assert "0 failing of 41" in consul_text
+    assert "0 failing of 40" in consul_text
 
 
 async def test_the_panel_shows_exactly_four_widgets() -> None:
@@ -281,7 +281,7 @@ async def test_the_healthy_cluster_renders_every_job_healthy() -> None:
         rendered = str(application.query_one("#jobs-panel").render())
 
     assert MARKS_DEGRADED not in rendered
-    assert rendered.count("ok") >= 19
+    assert rendered.count("ok") >= 18
 
 
 MARKS_DEGRADED = "DEGRADED"
@@ -345,7 +345,7 @@ async def test_a_slow_source_does_not_delay_the_others() -> None:
 
             # The slow one is still waiting while the others are done.
             assert "unsealed" in vault_text
-            assert "0 failing of 41" in consul_text
+            assert "0 failing of 40" in consul_text
             assert "firebat" not in nodes_text
 
             release.set()

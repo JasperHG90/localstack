@@ -28,8 +28,6 @@ MOUNT = "jwt-github"
 ROLE_HEADER = 'resource "vault_jwt_auth_backend_role" "github_ci" {'
 VARIABLE_HEADER = 'variable "vault_ci_callers" {'
 OV_SYNC_POLICY_HEADER = 'resource "vault_policy" "ci_ov_sync" {'
-MLFLOW_POLICY_HEADER = 'resource "vault_policy" "ci_mlflow" {'
-MLFLOW_ROLE_HEADER = 'resource "vault_identity_oidc_role" "ci_mlflow" {'
 CLAIMS = ("repository", "ref", "environment", "workflow_ref")
 LEGACY_CLIENT_ID = "T4Y1pq366F11CNTRL-kcbC29ubym11CNTRL"
 IMMUTABLE_CLIENT_ID = "T4Y1pq366F11CNTRL-kysCUqvnvH11CNTRL"
@@ -84,47 +82,16 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     body = body.replace(
         "vault_policy.ci_ov_sync[key].name", policy_name.group(1).replace("each.key", "key")
     )
-    machine_roles = (INFRA / "machine_roles.tf").read_text()
-    mlflow_policy = _block(machine_roles, MLFLOW_POLICY_HEADER)
-    mlflow_policy_name = re.search(r'^\s*name\s*=\s*("[^"\n]*")', mlflow_policy, re.M)
-    if not mlflow_policy_name:
-        pytest.fail("vault_policy.ci_mlflow has no literal name")
-    body = body.replace(
-        "vault_policy.ci_mlflow[key].name",
-        mlflow_policy_name.group(1).replace("each.key", "key"),
-    )
-    # The MLflow identity-token role, one per mlflow_user caller, rendered with
-    # the key and audience its references name.
-    mlflow_role = _block((INFRA / "oidc.tf").read_text(), MLFLOW_ROLE_HEADER)
-    mlflow_for_each = re.search(r"^\s*for_each\s*=\s*(.+)$", mlflow_role, re.M)
-    if not mlflow_for_each:
-        pytest.fail("vault_identity_oidc_role.ci_mlflow has no for_each")
-    mlflow_body = re.sub(
-        r"^\s*for_each\s*=.*$", "", mlflow_role[len(MLFLOW_ROLE_HEADER) : -1], flags=re.M
-    )
-    mlflow_body = (
-        mlflow_body.replace("vault_identity_oidc_key.identity_tokens.name", '"identity-tokens"')
-        .replace("local.mlflow_audience", '"mlflow"')
-        .replace("each.key", "key")
-        .replace("each.value", "value")
-    )
     workdir = tmp_path_factory.mktemp("lab-auth")
     (workdir / "main.tf").write_text(
         variable
         + "\nlocals {\n  roles = { for key, value in var.vault_ci_callers : key => {"
         + body
-        + "} }\n"
-        + "  mlflow_for_each = "
-        + mlflow_for_each.group(1)
-        + "\n  mlflow_roles = { for key, value in local.mlflow_for_each : key => {"
-        + mlflow_body
         + "} }\n}\n"
     )
     return {
         "callers": _console(workdir, "var.vault_ci_callers"),
         "roles": _console(workdir, "local.roles"),
-        "mlflow_roles": _console(workdir, "local.mlflow_roles"),
-        "mlflow_policy": mlflow_policy,
     }
 
 
@@ -169,7 +136,7 @@ def test_caller_roles_bind_all_four_claims(rendered: dict[str, Any]) -> None:
         assert role["role_type"] == "jwt"
         assert role["bound_audiences"] == ["vault.io"], name
         if caller["any_ref"]:
-            # The one exception (spike:mlflow-kmctl-traces/3): no ref, and the
+            # The one exception (ADR 0040): no ref, and the
             # workflow file pinned on every ref by glob. Nothing else in the
             # values may carry a glob character, or it would widen the match.
             assert role["bound_claims_type"] == "glob", name
@@ -195,8 +162,7 @@ def test_caller_roles_bind_all_four_claims(rendered: dict[str, Any]) -> None:
                 "workflow_ref": workflow_ref,
             }
         ov_sync = [f"ci-ov-sync-{name}"] if caller["ov_sync"] else []
-        mlflow = [f"ci-mlflow-{name}"] if caller["mlflow_user"] else []
-        assert role["token_policies"] == ["default", *ov_sync, *mlflow], name
+        assert role["token_policies"] == ["default", *ov_sync], name
         # 0 would fall back to the mount's default, which is Vault's 32 days.
         assert 0 < role["token_ttl"] < 3600, f"{name} token_ttl is not minutes"
         assert 0 < role["token_max_ttl"] < 3600, f"{name} token_max_ttl is not minutes"
@@ -272,7 +238,7 @@ def test_action_shape() -> None:
 
 
 def test_default_callers(rendered: dict[str, Any]) -> None:
-    plain = {"any_ref": False, "mlflow_user": None}
+    plain = {"any_ref": False}
     assert rendered["callers"] == {
         "localstack-lab-auth-check": {
             "repository": "JasperHG90/localstack",
@@ -305,7 +271,6 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "workflow": "knowledge-audit.yml",
             "ov_sync": False,
             "any_ref": True,
-            "mlflow_user": "kmctl-ci@mlflow.lab",
         },
         "kmctl-openviking-sync": {
             "repository": "JasperHG90/kmctl",
@@ -412,38 +377,6 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             **plain,
         },
     }
-
-
-def test_ci_mlflow_identity_role(rendered: dict[str, Any]) -> None:
-    mlflow_callers = {n: c for n, c in rendered["callers"].items() if c["mlflow_user"]}
-    assert set(rendered["mlflow_roles"]) == set(mlflow_callers)
-    for name, role in rendered["mlflow_roles"].items():
-        assert role["name"] == f"ci-mlflow-{name}"
-        assert role["key"] == "identity-tokens"
-        assert role["client_id"] == "mlflow"
-        assert role["ttl"] == 3600
-        # Literal claims only: a `{{identity...}}` template would let the
-        # entity's own metadata choose the MLflow user.
-        assert json.loads(role["template"]) == {
-            "email": mlflow_callers[name]["mlflow_user"],
-            "groups": ["developer"],
-        }
-        assert "{{" not in role["template"]
-
-
-def test_mlflow_policy(rendered: dict[str, Any]) -> None:
-    policy = rendered["mlflow_policy"]
-    assert re.search(r"^\s*for_each\s*=\s*vault_identity_oidc_role\.ci_mlflow\s*$", policy, re.M)
-    assert re.search(r'^\s*name\s*=\s*"ci-mlflow-\$\{each\.key\}"\s*$', policy, re.M)
-    heredoc = re.search(r"<<-EOT\n(.*?)\n\s*EOT", policy, re.S)
-    assert heredoc, "vault_policy.ci_mlflow has no heredoc policy"
-    paths = re.findall(
-        r'path\s+"([^"]+)"\s*\{\s*capabilities\s*=\s*(\[[^\]]*\])\s*\}', heredoc.group(1)
-    )
-    assert paths == [("identity/oidc/token/${each.value.name}", '["read"]')]
-    for name, role in rendered["roles"].items():
-        attached = f"ci-mlflow-{name}" in role["token_policies"]
-        assert attached == bool(rendered["callers"][name]["mlflow_user"]), name
 
 
 def test_check_workflow_logs_in_with_its_caller_role(rendered: dict[str, Any]) -> None:

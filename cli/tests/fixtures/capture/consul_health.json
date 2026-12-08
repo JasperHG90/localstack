@@ -505,25 +505,6 @@
     "Type": "http"
   },
   {
-    "CheckID": "_nomad-check-a1a72c559b7e350fc79e813ef84161dad3250148",
-    "CreateIndex": 1000,
-    "ExposedPort": 0,
-    "Interval": "30s",
-    "ModifyIndex": 1000,
-    "Name": "service: \"mlflow\" check",
-    "Node": "radxa",
-    "ServiceID": "_nomad-task-951b6f02-8098-dea9-cc86-388a5d0af0f4-mlflow-mlflow-http",
-    "ServiceName": "mlflow",
-    "ServiceTags": [
-      "http",
-      "ml",
-      "tracking"
-    ],
-    "Status": "passing",
-    "Timeout": "3s",
-    "Type": "http"
-  },
-  {
     "CheckID": "_nomad-check-c3077919ae5201de269059b34ba04fa51c49a598",
     "CreateIndex": 1000,
     "ExposedPort": 0,

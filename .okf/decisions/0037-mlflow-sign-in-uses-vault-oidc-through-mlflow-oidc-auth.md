@@ -6,7 +6,7 @@ tags: [adr, decision, mlflow, oidc, vault, tracing]
 generated:
   by: process:kmctl/0.18.0
   at: 2026-11-30T07:00:02Z
-status: stable
+status: deprecated
 sources:
   - resource: "deployments/applications/services/mlflow.hcl"
   - resource: "deployments/applications/services.tf"
@@ -78,3 +78,7 @@ login of its own for this route, so that would reopen ROADMAP N4.
 - No identity-token role mints the `mlflow` audience yet. The first workload
   that sends traces with its own Vault identity adds that role and allows the
   audience on the `identity-tokens` key in `deployments/infrastructure/oidc.tf`.
+
+## Corrections
+
+- 2026-12-08: superseded by [ADR 0043](0043-retire-mlflow-openobserve-becomes-the-trace-store.md).

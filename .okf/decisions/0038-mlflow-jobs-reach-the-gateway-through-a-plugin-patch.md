@@ -6,7 +6,7 @@ tags: [adr, decision, mlflow, bifrost, oidc, vault]
 generated:
   by: process:kmctl/0.18.0
   at: 2026-11-30T14:31:03Z
-status: draft
+status: deprecated
 sources:
   - resource: "applications/mlflow/oidc-internal-gateway-token.patch"
   - resource: "applications/mlflow/Dockerfile.mlflow"
@@ -73,3 +73,7 @@ the token in state, and `vault read` in a script does not.
   Issues until `terraform@mlflow.lab` is granted USE on it.
 - ADR 0037's note that no identity-token role mints the `mlflow` audience no
   longer holds: `mlflow-terraform` does.
+
+## Corrections
+
+- 2026-12-08: superseded by [ADR 0043](0043-retire-mlflow-openobserve-becomes-the-trace-store.md).

@@ -36,11 +36,6 @@
   "minio-console": [
     "http"
   ],
-  "mlflow": [
-    "http",
-    "ml",
-    "tracking"
-  ],
   "nats": [
     "nats",
     "messaging",

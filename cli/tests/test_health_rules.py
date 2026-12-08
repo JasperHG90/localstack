@@ -1,6 +1,6 @@
 """The rules that decide whether a job is healthy.
 
-This is the table the whole panel rests on. The fixture is the full 19-job
+This is the table the whole panel rests on. The fixture is the 18-job
 capture from the live cluster, so it carries the same shapes that made the
 first health model wrong rather than a tidied-up copy.
 """
@@ -43,7 +43,7 @@ def nodes() -> list[Node]:
 
 def test_the_capture_is_the_whole_cluster() -> None:
     """A hand-picked subset would encode a tidier world than the real one."""
-    assert len(raw_jobs()) == 19
+    assert len(raw_jobs()) == 18
 
 
 def test_jobs_come_from_the_api_not_the_repo() -> None:
@@ -198,7 +198,7 @@ def test_the_whole_healthy_cluster_reads_healthy() -> None:
 
     unhealthy = [v.name for v in verdicts if v.health is not Health.HEALTHY]
     assert unhealthy == []
-    assert len(verdicts) == 19
+    assert len(verdicts) == 18
 
 
 def test_degraded_jobs_sort_first() -> None:

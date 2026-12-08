@@ -26,7 +26,7 @@ def test_the_live_capture_parses() -> None:
 
     checks = list_checks(ADDRESS)
 
-    assert len(checks) == 41
+    assert len(checks) == 40
 
 
 @respx.mock
@@ -48,7 +48,7 @@ def test_a_healthy_cluster_has_nothing_to_show() -> None:
 
 @respx.mock
 def test_only_the_failing_checks_come_back() -> None:
-    """Never the wall of 41 passing ones: that buries the two that matter."""
+    """Never the wall of 40 passing ones: that buries the two that matter."""
     raw = payload()
     raw[0]["Status"] = "critical"
     raw[1]["Status"] = "warning"

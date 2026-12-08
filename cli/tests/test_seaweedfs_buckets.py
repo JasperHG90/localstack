@@ -24,9 +24,8 @@ SEAWEEDFS_BUCKETS = {
     "loki",
     "tempo",
     "ov-sync",
-    "mlflow",
 }
-DURABLE_BUCKETS = {"openviking", "openviking-v2", "registry", "models", "datalake", "mlflow"}
+DURABLE_BUCKETS = {"openviking", "openviking-v2", "registry", "models", "datalake"}
 WRITE_ACTION = re.compile(r"s3:(\*|Put|Delete|Create|Abort|Restore|Replicate)")
 
 

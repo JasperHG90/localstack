@@ -57,14 +57,6 @@ locals {
       ]
       readers = []
     }
-    # MLflow's artifacts. Only the server holds this key: it serves artifacts
-    # to clients itself (--serve-artifacts in services/mlflow.hcl).
-    mlflow = {
-      writers = [
-        { "name" = "mlflow", generate_access_key = true }
-      ]
-      readers = []
-    }
     # Repo docs CI uploads for ov-sync-consumer to sync into OpenViking.
     # ov-sync-consumer reads it keylessly (local.seaweedfs_keyless_jobs in
     # the infrastructure root). CI's keys belong to ci-openviking-sync.
@@ -82,7 +74,7 @@ locals {
 ### cannot list, the grants carried over from the previous store. Only the
 ### backup user adds s3:ListBucket, because rclone lists to sync.
 locals {
-  seaweedfs_durable_buckets = ["openviking", "openviking-v2", "registry", "models", "datalake", "mlflow"]
+  seaweedfs_durable_buckets = ["openviking", "openviking-v2", "registry", "models", "datalake"]
   seaweedfs_read_actions    = ["s3:GetBucketLocation", "s3:GetObject"]
   seaweedfs_write_actions   = ["s3:*"]
   seaweedfs_backup_actions  = concat(local.seaweedfs_read_actions, ["s3:ListBucket"])
