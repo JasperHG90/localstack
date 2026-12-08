@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-ci-ingest",
+  "plan_hash": "a0275ad1af840d3943a3fe64e1dc1b5081f2b24e04ab76fca27a7581b08d3fb7",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A CI caller cannot send traces to OpenObserve without a long-lived ingest key"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "CI workflows send traces with no long-lived credential reaching CI"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "HAProxy verifies the CI token and adds the ingest header",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/haproxy.hcl",
+        "deployments/infrastructure/oidc.tf",
+        "deployments/infrastructure/machine_roles.tf",
+        "deployments/infrastructure/variables.tf",
+        "cli/tests/api/test_haproxy.py",
+        "cli/tests/fixtures/haproxy_cfg.py"
+      ],
+      "checked_by": "tests on the rendered HAProxy config, and live requests: a right-audience token is accepted, while a missing, expired, wrong-audience or forged token gets 401 and never reaches OpenObserve",
+      "seen_by": "calling code"
+    }
+  ]
+}
