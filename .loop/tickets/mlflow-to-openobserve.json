@@ -20,10 +20,50 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/coordinator",
+    "hash": "1cbfe64441f5f42a1b576626991677634d049aad5d26a2dd4880502b5ad8cf71",
+    "at": "2026-12-08T15:02:49+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the openobserve jobspec runs openobserve/openobserve:v1.2.0 on orangepi4a in local mode with S3 storage, sets ZO_COMPACT_DATA_RETENTION_DAYS, mounts a host volume for ZO_DATA_DIR, reads its SeaweedFS credentials only through AWS_WEB_IDENTITY_TOKEN_FILE, AWS_ROLE_ARN and an https AWS_ENDPOINT_URL_STS, and its SeaweedFS role trusts only its own job",
+      "fails_when": "the image tag differs, the node constraint is not orangepi4a, retention is unset, ZO_S3_ACCESS_KEY or ZO_S3_SECRET_KEY is set to anything, the STS endpoint is not https, the host volume and its node constraint disagree, or the role in local.seaweedfs_iam trusts another job",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "OpenObserve's UI host routes through its own oauth2-proxy with Vault sign-in, and the guard script and HAProxy tests cover it",
+      "fails_when": "HAProxy sends the UI host straight to OpenObserve, the guard script does not cover the new oauth2-proxy jobspec, or the HAProxy tests fail",
+      "command": "python3 scripts/check_oauth2_proxy_guard.py && uv run --directory cli pytest tests/api/test_haproxy.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the root password is a random_password written to Vault KV and rendered from Vault into the job, never a literal",
+      "fails_when": "ZO_ROOT_USER_PASSWORD appears as a literal in any jobspec or .tf file, or is not read from Vault in the template",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q -k password",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the knowledge bundle, C4 diagrams and the new how-to describe OpenObserve, and repo hooks, the CLI suite and the dash tile tests pass",
+      "fails_when": "kmctl check, the C4 test, the how-to skeleton test, just pre_commit, the CLI suite or the dash tile tests fail",
+      "command": "just pre_commit && uv run --directory cli pytest -q && uv run --directory applications/dash/backend pytest tests/test_tiles.py -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "after both applies: an unauthenticated browser request to the OpenObserve host redirects to Vault sign-in; after sign-in and OpenObserve's login, an OTLP span with gen_ai attributes posted to OpenObserve shows in its UI and LLM Insights; OpenObserve's data objects appear in its SeaweedFS bucket; the alloc's memory stays below its reservation for 24 hours; and the build records reservation and measured memory beside MLflow's 1536 MB",
+      "fails_when": "the host serves OpenObserve without Vault sign-in, the span is missing, the bucket stays empty, the alloc OOMs or sits at its cap, or the memory figures are not recorded",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -44,5 +84,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-08T15:02:40+00:00"
+  "at": "2026-12-08T15:02:49+00:00"
 }
