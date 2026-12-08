@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-to-openobserve",
-  "plan_hash": "a1d351f8552d64b0ddaec041dd4393bbd96e48bbf14528abe8ebaa0abb312181",
+  "plan_hash": "12fda4449799f7548fba497e10bfb221e2d4d2ac8fbcf1672fcd5d6bb231dbae",
   "problems": [
     {
       "id": "P1",
@@ -54,7 +54,10 @@
       "needs_index": [],
       "touches": [
         "deployments/infrastructure/services/grafana.hcl",
-        "deployments/infrastructure/services/grafana/openviking.json"
+        "deployments/infrastructure/services/grafana/openviking.json",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/secrets.tf",
+        "deployments/applications/services.tf"
       ],
       "checked_by": "each of the five panels returning data for the last 24 hours in Grafana, and `just pre_commit` passing on the dashboard JSON",
       "seen_by": "operator"
@@ -72,7 +75,7 @@
       "touches": [
         "deployments/infrastructure/services/grafana.hcl"
       ],
-      "checked_by": "opening a log line carrying a trace_id in Grafana Explore and following the link to the trace in OpenObserve",
+      "checked_by": "a hand-built log line pushed to Loki with the trace_id of a real OpenObserve trace, opened in Grafana Explore, whose link opens that trace in OpenObserve",
       "seen_by": "operator"
     },
     {
