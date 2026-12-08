@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-removal",
-  "plan_hash": "7de84c37a77d5024c9f65919900a32570a9235e4605f6af492878bd9c3c7062f",
+  "plan_hash": "4241ee012d3e95136d30b6f5402ddbbb60ea25a2c0cd1f20ac4016d401decc6c",
   "problems": [
     {
       "id": "P1",
@@ -59,9 +59,44 @@
         "docs/how-to/call-bifrost-from-a-github-workflow.md",
         "docs/how-to/run-a-backup-job-on-demand.md",
         "docs/reference/gcs-backups.md",
-        "docs/reference/github-actions.md"
+        "docs/reference/github-actions.md",
+        "docs/reference/edge-routes.md",
+        "docs/README.md",
+        "ROADMAP.md",
+        "applications/dash/backend/tests/test_tiles.py"
       ],
       "checked_by": "`terraform plan` in both roots naming no `mlflow` resource after apply, the databases and bucket gone, `uv run --directory cli pytest` green, `kmctl check`, and no `mlflow` match under the named folders",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A decision record retires MLflow for OpenObserve, and the knowledge bundle stops naming MLflow",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "kmctl new",
+        "kmctl supersede",
+        ".okf/architecture/cluster-c4.md",
+        ".okf/architecture/cluster-c4/ai.drawio",
+        "cli/tests/test_cluster_c4.py",
+        ".okf/nodes/placement.md",
+        ".okf/nodes/orangepi4a.md",
+        ".okf/nodes/index.md",
+        ".okf/components/bifrost.md",
+        ".okf/components/vault-oidc-provider.md",
+        ".okf/summary.md",
+        ".okf/manifesto.md"
+      ],
+      "checked_by": "`kmctl check`, `cli/tests/test_cluster_c4.py` and `just pre_commit`; the draft record supersedes ADR 0037, 0038 and 0040 and records the operator's choices: data dropped, removal before OpenObserve is up, and no LLM or CI trace store until `mlflow-to-openobserve` and `openobserve-ci-ingest` land",
       "seen_by": "operator"
     }
   ]
