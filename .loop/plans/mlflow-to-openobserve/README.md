@@ -67,6 +67,14 @@ What changes:
   following `deployments/infrastructure/services/oauth2-proxy-registry-ui.hcl`,
   with Vault sign-in through the `lab` provider and OpenObserve's own login
   behind it (two logins, accepted by the operator). That satisfies ADR 0009.
+  The existing proxies run on radxa and reach their upstreams on loopback;
+  OpenObserve is on orangepi4a, so this proxy reaches it at its LAN address
+  (or runs on orangepi4a). oauth2-proxy replaces the browser's
+  `Authorization` header by default, which would break OpenObserve's own
+  login, so `OAUTH2_PROXY_PASS_BASIC_AUTH=false`. The C4 diagrams gain both
+  jobs in O1, because `cli/tests/test_cluster_c4.py` fails for a job with no
+  box, and `cli/tests/test_seaweedfs_iam_config.py` lists the new keyless
+  job.
   `scripts/check_oauth2_proxy_guard.py` covers the new jobspec. The dash
   gets an OpenObserve tile in
   `deployments/applications/services/dash/tiles.json`.
@@ -98,17 +106,17 @@ key anywhere in its job.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `new:deployments/applications/services/openobserve.hcl`, `new:deployments/infrastructure/services/oauth2-proxy-openobserve.hcl`, `deployments/applications/services.tf`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/oidc.tf`, `deployments/infrastructure/secrets.tf`, `deployments/infrastructure/services/haproxy.hcl`, `deployments/infrastructure/services/backup-s3.hcl`, `deployments/applications/services/dash/tiles.json`, `applications/dash/backend/tests/test_tiles.py`, `scripts/check_oauth2_proxy_guard.py`, `new:cli/tests/test_openobserve.py`, `cli/tests/api/test_haproxy.py`, `cli/tests/fixtures/haproxy_cfg.py`
+- touches: `new:deployments/applications/services/openobserve.hcl`, `new:deployments/infrastructure/services/oauth2-proxy-openobserve.hcl`, `deployments/applications/services.tf`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/oidc.tf`, `deployments/infrastructure/secrets.tf`, `deployments/infrastructure/services/haproxy.hcl`, `deployments/infrastructure/services/backup-s3.hcl`, `deployments/applications/services/dash/tiles.json`, `applications/dash/backend/tests/test_tiles.py`, `scripts/check_oauth2_proxy_guard.py`, `new:cli/tests/test_openobserve.py`, `cli/tests/api/test_haproxy.py`, `cli/tests/fixtures/haproxy_cfg.py`, `cli/tests/test_seaweedfs_iam_config.py`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/observability.drawio`, `.okf/architecture/cluster-c4/observability.drawio.png`, `.okf/architecture/cluster-c4/edge.drawio`, `.okf/architecture/cluster-c4/edge.drawio.png`, `cli/tests/test_cluster_c4.py`
 - checked by: `new:cli/tests/test_openobserve.py` (no static S3 key, retention set, HTTPS STS endpoint, host volume and placement match), the oauth2-proxy guard, an unauthenticated request to the UI host redirected to Vault, and an OTLP span posted to OpenObserve showing in its UI
 - seen by: operator
 
-### O2: okf pages, a how-to and C4 diagrams describe OpenObserve
+### O2: okf pages and a how-to describe OpenObserve
 - kind: support
 - goal: G2
 - fixes: P2
 - needs: O1
-- touches: `new:.okf/components/openobserve.md`, `.okf/components/observability-pipeline.md`, `.okf/nodes/placement.md`, `.okf/nodes/orangepi4a.md`, `.okf/summary.md`, `.okf/architecture/cluster-c4.md`, `cli/tests/test_cluster_c4.py`, `new:docs/how-to/send-traces-to-openobserve.md`, `docs/reference/edge-routes.md`
-- checked by: `kmctl check`, `cli/tests/test_cluster_c4.py`, `cli/tests/test_how_to_skeleton.py` and `just pre_commit`
+- touches: `new:.okf/components/openobserve.md`, `.okf/components/observability-pipeline.md`, `.okf/nodes/placement.md`, `.okf/nodes/orangepi4a.md`, `.okf/summary.md`, `new:docs/how-to/send-traces-to-openobserve.md`, `docs/reference/edge-routes.md`
+- checked by: `kmctl check`, `cli/tests/test_how_to_skeleton.py` and `just pre_commit`
 - seen by: operator
 
 ## Could invalidate this plan

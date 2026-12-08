@@ -3,7 +3,7 @@
   "slug": "mlflow-to-openobserve",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -70,9 +70,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "b140bc9087e7da5814ec683fc4903a7e7ed9c50512524e03751d43697ca2ee4a",
-    "started_at": "2026-12-08T15:02:52+00:00",
+    "n": 2,
+    "binds": "164d666c4c4c5f417677b35f5f771adff912bb939c9f137db79f18c43ba7be4f",
+    "started_at": "2026-12-08T15:06:15+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -85,10 +85,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "b140bc9087e7da5814ec683fc4903a7e7ed9c50512524e03751d43697ca2ee4a",
+  "plan_hash": "164d666c4c4c5f417677b35f5f771adff912bb939c9f137db79f18c43ba7be4f",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -103,5 +103,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-08T15:06:09+00:00"
+  "at": "2026-12-08T15:06:15+00:00"
 }
