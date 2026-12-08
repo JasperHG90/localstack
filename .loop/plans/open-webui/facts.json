@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "open-webui",
+  "plan_hash": "d40905974390ca471b302c052387d897c9510860572a9142abcff94e329e2265",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The household has no chat app on the lab's models; only Hermes over Telegram and the operator's own tools reach them."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Vault users chat with the lab's models in a web app that signs them in through Vault and holds no provider key of its own."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A Vault user signs in and chats with a Bifrost model",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/infrastructure/oidc.tf",
+        "deployments/infrastructure/services/haproxy.hcl"
+      ],
+      "checked_by": "a sign-in and one chat as a Vault user, and a refused sign-up",
+      "seen_by": "operator"
+    }
+  ]
+}
