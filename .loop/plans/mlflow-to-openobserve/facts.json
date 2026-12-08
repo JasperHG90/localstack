@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-to-openobserve",
-  "plan_hash": "b140bc9087e7da5814ec683fc4903a7e7ed9c50512524e03751d43697ca2ee4a",
+  "plan_hash": "164d666c4c4c5f417677b35f5f771adff912bb939c9f137db79f18c43ba7be4f",
   "problems": [
     {
       "id": "P1",
@@ -49,14 +49,21 @@
         "scripts/check_oauth2_proxy_guard.py",
         "new:cli/tests/test_openobserve.py",
         "cli/tests/api/test_haproxy.py",
-        "cli/tests/fixtures/haproxy_cfg.py"
+        "cli/tests/fixtures/haproxy_cfg.py",
+        "cli/tests/test_seaweedfs_iam_config.py",
+        ".okf/architecture/cluster-c4.md",
+        ".okf/architecture/cluster-c4/observability.drawio",
+        ".okf/architecture/cluster-c4/observability.drawio.png",
+        ".okf/architecture/cluster-c4/edge.drawio",
+        ".okf/architecture/cluster-c4/edge.drawio.png",
+        "cli/tests/test_cluster_c4.py"
       ],
       "checked_by": "`new:cli/tests/test_openobserve.py` (no static S3 key, retention set, HTTPS STS endpoint, host volume and placement match), the oauth2-proxy guard, an unauthenticated request to the UI host redirected to Vault, and an OTLP span posted to OpenObserve showing in its UI",
       "seen_by": "operator"
     },
     {
       "id": "O2",
-      "change": "okf pages, a how-to and C4 diagrams describe OpenObserve",
+      "change": "okf pages and a how-to describe OpenObserve",
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
@@ -74,12 +81,10 @@
         ".okf/nodes/placement.md",
         ".okf/nodes/orangepi4a.md",
         ".okf/summary.md",
-        ".okf/architecture/cluster-c4.md",
-        "cli/tests/test_cluster_c4.py",
         "new:docs/how-to/send-traces-to-openobserve.md",
         "docs/reference/edge-routes.md"
       ],
-      "checked_by": "`kmctl check`, `cli/tests/test_cluster_c4.py`, `cli/tests/test_how_to_skeleton.py` and `just pre_commit`",
+      "checked_by": "`kmctl check`, `cli/tests/test_how_to_skeleton.py` and `just pre_commit`",
       "seen_by": "operator"
     }
   ]
