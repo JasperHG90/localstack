@@ -1,17 +1,29 @@
 ---
 type: eval
 title: 'Eval: mlflow-removal'
-description: 'Definition of done for mlflow-removal: 0 row(s).'
+description: 'Definition of done for mlflow-removal: 5 row(s).'
 tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-08T12:48:58+00:00'
+  at: '2026-12-08T15:00:28+00:00'
 slug: mlflow-removal
-signoff: null
+signoff:
+  signer: delegated:jasperginn@gmail.com/coordinator
+  hash: 0de1d21895631044c5e1347881287fcbb914a181abbaacc04316cc3a22034daa
+  at: '2026-12-08T15:00:28+00:00'
 verified: null
 ---
 
 Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 
-No rows yet.
+- r1: no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone
+  Fails when: a case-insensitive grep for mlflow under those folders finds a match, or either path still exists
+- r2: the mlflow bucket is gone from the bucket list, the durable buckets, backup-s3 and restore-s3, and the backup coverage tests agree
+  Fails when: any of those still names mlflow, or the bucket and backup tests fail
+- r3: the C4 diagrams and the knowledge bundle match the cluster without MLflow, and a draft decision record supersedes ADR 0037, 0038 and 0040
+  Fails when: the C4 test fails, kmctl check fails, or no draft record supersedes those three ADRs
+- r4: repo hooks, the CLI suite and the dash tile tests pass
+  Fails when: just pre_commit, the CLI suite or the dash backend tile tests fail
+- r5 (judgment): after applying the infrastructure root and then the applications root, terraform plan in both roots shows no changes and names no mlflow resource, the mlflow and mlflow_auth databases and the mlflow bucket no longer exist, no default/mlflow/ KV path remains, mlflow.lab.orangecluster.nl no longer routes to a backend, and orangepi4a shows MLflow's 1536 MB unallocated again
+  Fails when: either plan shows changes or an mlflow resource, a database, the bucket or a KV path remains, the hostname still reaches MLflow, or orangepi4a's unallocated memory did not rise by about 1536 MB

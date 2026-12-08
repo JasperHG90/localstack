@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone",
+      "fails_when": "a case-insensitive grep for mlflow under those folders finds a match, or either path still exists",
+      "command": "! grep -rniI mlflow deployments cli scripts applications docs && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh"
+    },
+    {
+      "id": "r2",
+      "behavior": "the mlflow bucket is gone from the bucket list, the durable buckets, backup-s3 and restore-s3, and the backup coverage tests agree",
+      "fails_when": "any of those still names mlflow, or the bucket and backup tests fail",
+      "command": "uv run --directory cli pytest tests/test_seaweedfs_buckets.py tests/test_backup_coverage.py tests/test_restore_s3.py -q"
+    },
+    {
+      "id": "r3",
+      "behavior": "the C4 diagrams and the knowledge bundle match the cluster without MLflow, and a draft decision record supersedes ADR 0037, 0038 and 0040",
+      "fails_when": "the C4 test fails, kmctl check fails, or no draft record supersedes those three ADRs",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q && kmctl check"
+    },
+    {
+      "id": "r4",
+      "behavior": "repo hooks, the CLI suite and the dash tile tests pass",
+      "fails_when": "just pre_commit, the CLI suite or the dash backend tile tests fail",
+      "command": "just pre_commit && uv run --directory cli pytest -q && uv run --directory applications/dash/backend pytest tests/test_tiles.py -q"
+    },
+    {
+      "id": "r5",
+      "behavior": "after applying the infrastructure root and then the applications root, terraform plan in both roots shows no changes and names no mlflow resource, the mlflow and mlflow_auth databases and the mlflow bucket no longer exist, no default/mlflow/ KV path remains, mlflow.lab.orangecluster.nl no longer routes to a backend, and orangepi4a shows MLflow's 1536 MB unallocated again",
+      "fails_when": "either plan shows changes or an mlflow resource, a database, the bucket or a KV path remains, the hostname still reaches MLflow, or orangepi4a's unallocated memory did not rise by about 1536 MB",
+      "judgment": true
+    }
+  ]
+}
