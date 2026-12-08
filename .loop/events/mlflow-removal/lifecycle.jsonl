@@ -1,1 +1,2 @@
 {"at": "2026-12-08T12:48:58+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-08T14:59:29+00:00", "by": "promote", "from": "stub", "grant": "g18", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/coordinator", "step": "ticket-promote", "to": "planning"}
