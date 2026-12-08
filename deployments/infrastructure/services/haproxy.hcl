@@ -104,7 +104,6 @@ frontend https_in
     acl is_ovapi      hdr(host) -i openviking-api.lab.orangecluster.nl
     acl is_ovdash     hdr(host) -i openviking.lab.orangecluster.nl
     acl is_hermesgw   hdr(host) -i hermes-gateway.lab.orangecluster.nl
-    acl is_mlflow     hdr(host) -i mlflow.lab.orangecluster.nl
 
     use_backend s3         if is_s3
     use_backend vault      if is_vault
@@ -118,7 +117,6 @@ frontend https_in
     use_backend ovapi      if is_ovapi
     use_backend ovdash     if is_ovdash
     use_backend hermesgw   if is_hermesgw
-    use_backend mlflow     if is_mlflow
 
 frontend stats
     bind *:8404
@@ -210,16 +208,6 @@ backend hermesgw
     http-request set-header X-Forwarded-Proto https
     http-request set-header X-Forwarded-For %[src]
     server hermesgw1 192.168.2.50:9119 check
-
-# mlflow: MLflow behind its own Vault OIDC sign-in (mlflow-oidc-auth), so no
-# `http-request auth`, like hermesgw above. The plugin builds its callback URL
-# from X-Forwarded-Proto and trusts it from this node only (TRUSTED_PROXIES in
-# services/mlflow.hcl in the applications root). X-Forwarded-For is set, not
-# appended, for the reason hermesgw gives.
-backend mlflow
-    http-request set-header X-Forwarded-Proto https
-    http-request set-header X-Forwarded-For %[src]
-    server mlflow1 192.168.2.29:5050 check
         EOH
         destination = "local/haproxy.cfg"
       }

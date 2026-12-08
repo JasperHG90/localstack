@@ -82,7 +82,7 @@ resource "vault_identity_oidc_key" "identity_tokens" {
   rotation_period  = 604800  # 7d
   verification_ttl = 2592000 # 30d; >= the longest role ttl, and 4.3x the rotation
 
-  allowed_client_ids = [local.openviking_audience, local.seaweedfs_audience, local.mlflow_audience]
+  allowed_client_ids = [local.openviking_audience, local.seaweedfs_audience]
 }
 
 ### The role OpenViking trusts.
@@ -176,25 +176,6 @@ resource "vault_identity_oidc_role" "ci_ov_sync" {
   template = jsonencode({ ci_repository = each.value.repository })
 }
 
-### One role per `mlflow_user` entry in var.vault_ci_callers, for a workflow
-### that sends traces to MLflow. MLflow's `vault-workload` provider creates
-### the `email` user, non-admin, on its first request and pins it to the
-### calling entity, so another entity with the same claims is refused
-### (spike:mlflow-kmctl-traces/5). `developer` is there because MLflow lets
-### in only tokens in `developer` or `admin`; MLflow stores it as
-### `vault-workload:developer`, which shares nothing with browser users. The
-### ttl outlasts the job, since the exporter reads its header once.
-resource "vault_identity_oidc_role" "ci_mlflow" {
-  for_each = { for name, caller in var.vault_ci_callers : name => caller if caller.mlflow_user != null }
-
-  name      = "ci-mlflow-${each.key}"
-  key       = vault_identity_oidc_key.identity_tokens.name
-  client_id = local.mlflow_audience
-  ttl       = 3600
-
-  template = jsonencode({ email = each.value.mlflow_user, groups = ["developer"] })
-}
-
 ### The operator's own token for SeaweedFS, minted on a laptop by
 ### `localstack token s3 local-ov-sync` for an ovsq run. Only the operator
 ### entity may read it (vault_policy.local_ov_sync, identity.tf), and
@@ -210,24 +191,6 @@ resource "vault_identity_oidc_role" "local_ov_sync" {
   template = jsonencode({ local_ov_sync = local.local_ov_sync_prefix })
 }
 
-### The token the applications root mints, with `vault read`, to set up
-### MLflow's `bifrost` gateway endpoint (scripts/mlflow_gateway_endpoint.sh).
-### MLflow's `vault-workload` provider provisions `email` as a non-admin user
-### on first use, and that user is also the one MLflow's own judge and Detect
-### Issues jobs run as: `MLFLOW_TRACKING_USERNAME` in
-### applications/services/mlflow.hcl must equal it
-### (spike:mlflow-gateway-endpoint/2). The claims are literals, so the ACL is
-### the gate: only the operator entity may read this path
-### (vault_policy.mlflow_terraform, identity.tf).
-resource "vault_identity_oidc_role" "mlflow_terraform" {
-  name      = "mlflow-terraform"
-  key       = vault_identity_oidc_key.identity_tokens.name
-  client_id = local.mlflow_audience
-  ttl       = 900
-
-  template = jsonencode({ email = "terraform@mlflow.lab", groups = ["developer"] })
-}
-
 locals {
   # The identity-token role's client_id, which is also `server.oidc.audience`
   # in ov.conf.json. One literal, asserted on both sides by
@@ -236,10 +199,6 @@ locals {
 
   # The `clientId` of SeaweedFS's `vault` provider in local.seaweedfs_iam.
   seaweedfs_audience = "seaweedfs"
-
-  # The `audience` of MLflow's `vault-workload` provider
-  # (applications/services/mlflow.hcl).
-  mlflow_audience = "mlflow"
 }
 
 ### The shared claim contract. Emits the entity's Vault group names as a
@@ -300,7 +259,6 @@ locals {
     vault_identity_oidc_client.grafana.client_id,
     vault_identity_oidc_client.ov_dash.client_id,
     vault_identity_oidc_client.hermes_dashboard.client_id,
-    vault_identity_oidc_client.mlflow.client_id,
   ]
 }
 
@@ -770,45 +728,4 @@ resource "vault_identity_oidc_client" "hermes_dashboard" {
 resource "vault_identity_oidc_key_allowed_client_id" "hermes_dashboard" {
   key_name          = vault_identity_oidc_key.hermes_dashboard.name
   allowed_client_id = vault_identity_oidc_client.hermes_dashboard.client_id
-}
-
-### --- MLflow: browser sign-in through mlflow-oidc-auth ----------------------
-### The plugin speaks OIDC itself, so nothing proxies it. Operators only,
-### through the `operators` assignment: the plugin's own group gate in
-### services/mlflow.hcl (applications root) names the same two groups.
-###
-### Must equal the plugin's callback for its `vault` provider. A provider other
-### than `default` gets /callback/<id>, built from the forwarded host, and
-### Vault refuses a callback it does not hold.
-locals {
-  mlflow_redirect_url = "https://mlflow.lab.orangecluster.nl/callback/vault"
-}
-
-### Confidential: the plugin authenticates the code exchange with the secret.
-###
-### `access_token_ttl` is the session length. The plugin ends a session at the
-### token response's `expires_in`, which is the access token's lifetime, and
-### Vault issues no refresh token to extend it (`_extract_session_expiry` in
-### mlflow-oidc-auth 11.5.0). Eight hours is a working day.
-###
-### `id_token_ttl` matches it, because the ID token is accepted as a bearer
-### credential too and should not outlive the session. It must stay under the
-### `lab` key's 24h verification_ttl.
-resource "vault_identity_oidc_client" "mlflow" {
-  name = "mlflow"
-  key  = vault_identity_oidc_key.lab.name
-
-  redirect_uris = [
-    local.mlflow_redirect_url,
-  ]
-
-  assignments      = [vault_identity_oidc_assignment.operators.name]
-  client_type      = "confidential"
-  id_token_ttl     = 28800
-  access_token_ttl = 28800
-}
-
-resource "vault_identity_oidc_key_allowed_client_id" "mlflow" {
-  key_name          = vault_identity_oidc_key.lab.name
-  allowed_client_id = vault_identity_oidc_client.mlflow.client_id
 }

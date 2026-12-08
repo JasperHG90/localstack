@@ -88,7 +88,7 @@ G2 with them. Two are left, and neither is waiting on a re-review.
 
 | Ticket | What it does |
 |---|---|
-| **N4-netsec-edge-only-service-access** | Closes direct LAN access so the edge is the only route in. Also closes a live auth bypass: mlflow and phoenix answer 200 with no credentials. Needs N3 first |
+| **N4-netsec-edge-only-service-access** | Closes direct LAN access so the edge is the only route in. Also closes a live auth bypass: phoenix answers 200 with no credentials. The mlflow half is **`retired`**: MLflow is removed ([ADR 0043](.okf/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)). Needs N3 first |
 | **F8-foundation-deployer-provider-cutover** | Points Terraform's providers at brokered tokens, drops the static ones. Blocked on an unresolved design fork |
 
 ## The critical path
@@ -139,7 +139,7 @@ The operator's taxonomy, and where each part lives:
 
 | Role | What it is | Ticket |
 | --- | --- | --- |
-| **Application user** | Uses MinIO, MLflow. No Vault or Nomad access at all | scaffold in `F14`; the groups themselves come with each app |
+| **Application user** | Uses MinIO. No Vault or Nomad access at all | scaffold in `F14`; the groups themselves come with each app |
 | **Developer** | Everything: infra and apps, Nomad jobs, Vault user and group management, and deploying the Terraform | `F11` |
 | **Admin** | Full control, via a breakglass procedure rather than a daily credential | group in `F14`, procedure in `D5` |
 | **Service account** | A workload reaching another service, e.g. a job to a MinIO bucket | `F1`, `M1`, `R3` |

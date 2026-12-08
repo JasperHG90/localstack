@@ -87,7 +87,7 @@ One `vault_jwt_auth_backend_role` per entry in `var.vault_ci_callers`, in
 | `bound_claims` (glob, `any_ref` callers) | `repository`, `environment`, and `workflow_ref` = `<repository>/.github/workflows/<workflow>@refs/*`; no `ref` |
 | `user_claim` | `repository` |
 | `token_ttl`, `token_max_ttl` | 300 and 600 seconds |
-| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true, plus `ci-mlflow-<key>` when `mlflow_user` is set |
+| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true |
 
 A `var.vault_ci_callers` entry has these fields:
 
@@ -99,7 +99,6 @@ A `var.vault_ci_callers` entry has these fields:
 | `environment` | `lab` |
 | `workflow` | `lab-auth-check.yaml`, a file name under `.github/workflows/` |
 | `ov_sync` | optional, default `false`; `true` lets the caller use openviking-sync |
-| `mlflow_user` | optional; `kmctl-ci@mlflow.lab` lets the caller read `identity/oidc/token/ci-mlflow-<key>`, a one-hour MLflow token for that user (key `identity-tokens`, audience `mlflow`, groups `developer`) |
 
 Each caller sets exactly one of `ref` and `any_ref`; Terraform refuses the
 variable otherwise.
@@ -107,15 +106,12 @@ variable otherwise.
 #### kmctl's knowledge audit
 
 `kmctl-knowledge-audit` is the one `any_ref` caller: `JasperHG90/kmctl`,
-Environment `lab`, `knowledge-audit.yml`, `mlflow_user`
-`kmctl-ci@mlflow.lab`. Its audit runs on pull request refs, `main` and
-branches, so it cannot bind one ref. The role reads only its MLflow token
-path. The job writes its traces to the `kmctl-audit` experiment, which its
-first run creates. Anyone who can push to kmctl can get that token, as
-[ADR 0040](../../.okf/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)
-records. kmctl's `previous` job refuses a pull request from a fork before the
-audit job runs. The steps are in
-[How to trace a GitHub workflow in MLflow](../how-to/trace-a-github-workflow-in-mlflow.md).
+Environment `lab`, `knowledge-audit.yml`. Its audit runs on pull request
+refs, `main` and branches, so it cannot bind one ref. Its role carries only
+the `default` policy. It stays because kmctl's workflow still passes it as
+`vault-role`, and lab-auth fails the job if Vault refuses the role. The
+tailnet join does not depend on it. kmctl's `previous` job refuses a
+pull request from a fork before the audit job runs.
 
 ### What the runner reaches
 
@@ -138,9 +134,9 @@ kmctl's knowledge audit calls Bifrost with the `kmctl-ci` virtual key
 held in its `AUDIT_API_KEY` GitHub secret. That key allows only
 `deepseek-v4.1-flash`, `gemma4:31b` and `inkling-2-small` on Ollama, named
 with the `ollama/` prefix, at `https://bifrost.lab.orangecluster.nl/v1`.
-Since kmctl's audit logs in to Vault for MLflow, it is no longer a
-tailnet-only caller, but the key stays in the GitHub secret. The steps for any
-repository are in
+kmctl's audit still passes a `vault-role`, so it is not a tailnet-only
+caller, but the key stays in the GitHub secret. The steps for any repository
+are in
 [How to call Bifrost from a GitHub workflow](../how-to/call-bifrost-from-a-github-workflow.md).
 
 ### lab-auth-check

@@ -50,7 +50,7 @@ job "restore-s3" {
           set -u
           b="$NOMAD_META_bucket"
           case "$b" in
-            openviking|openviking-v2|registry|models|datalake|mlflow) ;;
+            openviking|openviking-v2|registry|models|datalake) ;;
             *) echo "$b is not a durable bucket"; exit 5 ;;
           esac
           src="gcs:${gcs_bucket}/minio/$b/"

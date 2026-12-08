@@ -43,8 +43,8 @@ def test_a_healthy_cluster_fills_every_section() -> None:
     assert result.failed == []
     assert result.vault.value is not None and not result.vault.value.sealed
     assert result.nodes.value is not None and len(result.nodes.value) == 5
-    assert result.jobs.value is not None and len(result.jobs.value) == 19
-    assert result.checks.value is not None and len(result.checks.value) == 41
+    assert result.jobs.value is not None and len(result.jobs.value) == 18
+    assert result.checks.value is not None and len(result.checks.value) == 40
 
 
 @respx.mock

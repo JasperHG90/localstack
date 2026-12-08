@@ -70,9 +70,6 @@ Each folder also has an index of its own pages:
 - [Expose Python metrics to Prometheus](how-to/expose-python-metrics-to-prometheus.md)
 - [Ship Python logs to Loki](how-to/ship-python-logs-to-loki.md)
 - [Send Python traces to Tempo](how-to/send-python-traces-to-tempo.md)
-- [Send LLM traces to MLflow](how-to/send-traces-to-mlflow.md)
-- [Trace a GitHub workflow in MLflow](how-to/trace-a-github-workflow-in-mlflow.md)
-- [Find issues in MLflow traces](how-to/find-issues-in-mlflow-traces.md)
 - [Respond to a retrieval-quality alert](how-to/respond-to-a-retrieval-quality-alert.md)
 - [Re-seed the driftwatch baseline](how-to/reseed-the-driftwatch-baseline.md)
 

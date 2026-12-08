@@ -229,3 +229,9 @@
 
 - Accepted `decisions/0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once` (human:JasperHG90).
 - Added `decisions/0041-the-key-already-holding-a-renamed-path-keeps-it` with `kmctl new decision`.
+
+## 2026-12-08
+
+- Added `decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store` with `kmctl new decision`.
+- Superseded `decisions/0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth`, `decisions/0038-mlflow-jobs-reach-the-gateway-through-a-plugin-patch` and `decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token` with `decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store`.
+- Deprecated `components/mlflow`, now history: `decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store` removed MLflow from both Terraform roots and dropped its data.

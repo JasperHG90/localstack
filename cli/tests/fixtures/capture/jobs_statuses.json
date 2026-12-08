@@ -116,42 +116,6 @@
           "Healthy": true
         },
         "FollowupEvalID": "",
-        "Group": "mlflow",
-        "HasPausedTask": false,
-        "ID": "id-05",
-        "JobVersion": 0,
-        "NodeID": "id-06"
-      }
-    ],
-    "ChildStatuses": null,
-    "Datacenters": [
-      "localstack"
-    ],
-    "GroupCountSum": 1,
-    "ID": "mlflow",
-    "IsPack": false,
-    "LatestDeployment": null,
-    "ModifyIndex": 1000,
-    "Name": "mlflow",
-    "Namespace": "default",
-    "NodePool": "default",
-    "ParentID": "",
-    "Priority": 50,
-    "Status": "running",
-    "Stop": false,
-    "SubmitTime": 1750000000000000000,
-    "Type": "service",
-    "Version": 0
-  },
-  {
-    "Allocs": [
-      {
-        "ClientStatus": "running",
-        "DeploymentStatus": {
-          "Canary": false,
-          "Healthy": true
-        },
-        "FollowupEvalID": "",
         "Group": "hermes",
         "HasPausedTask": false,
         "ID": "id-07",

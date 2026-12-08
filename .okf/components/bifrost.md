@@ -93,15 +93,10 @@ because `"*"` admits only catalog models, and allows every Jev model on
 (spike:kmctl-ci-bifrost/1 measured all three in the catalog). kmctl's knowledge
 audit holds it in a GitHub secret
 ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)),
-so its value is not in Vault either; read it from the admin UI. The audit now
-logs in to Vault, but only for its MLflow token
-([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)).
-
-`bifrost_virtual_key.mlflow` (`mlflow`) allows every model on `ollama` and
-nothing else. MLflow holds it in the secret behind its `bifrost` gateway
-endpoint, which its judges and Detect Issues use, and reads it from
-`default/mlflow/bifrost` as `OPENAI_API_KEY` for a judge that names
-`openai:/ollama/<model>` ([MLflow](/components/mlflow.md)).
+so its value is not in Vault either; read it from the admin UI. The audit
+also logs in to Vault, because its workflow still names a Vault role, but
+that role carries only the `default` policy
+([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)).
 
 Two more live keys, `Leo` and `jasper-laptop-cc`, were made by hand and are not
 Terraform resources. Nothing would recreate them, and `terraform plan` cannot
@@ -155,12 +150,7 @@ SIMPLE, MEDIUM and COMPLEX to `gpt-oss:120b`, `deepseek-v4.1-flash` and
 `mistral-large-4`. Only the `router` key is rerouted: a passthrough rule at
 priority 10 lets every other key through before any rule names
 `complexity_tier`, so they make no classifier call. The tier rules sit at 11
-to 13. MLflow's judges and Detect Issues send real `ollama/<model>` names on
-the `mlflow` key, through MLflow's `bifrost` gateway endpoint
-([MLflow](/components/mlflow.md)), so no rule renames their model. Removing
-the old `mlflow-detect-issues` rule from config.json may leave it in the
-Postgres store, where it is inert: nothing on that key asks for
-`gpt-5-mini` any more. The store also holds four global rules made by hand
+to 13. The store also holds four global rules made by hand
 in the admin UI at
 priorities 0 to 3, which send Claude Code's `haiku-model`, `sonnet-model`,
 `opus-model` and `fable-model` to Ollama models. They run first, they are not

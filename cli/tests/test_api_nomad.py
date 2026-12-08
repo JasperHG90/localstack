@@ -29,7 +29,7 @@ def test_job_statuses_parses_the_live_capture() -> None:
 
     jobs = job_statuses(ADDRESS, TOKEN)
 
-    assert len(jobs) == 19
+    assert len(jobs) == 18
     assert {job.name for job in jobs} >= {"talat-shim", "acme", "node-exporter"}
 
 
@@ -56,7 +56,7 @@ def test_pagination_is_followed() -> None:
 
     jobs = job_statuses(ADDRESS, TOKEN)
 
-    assert len(jobs) == 19
+    assert len(jobs) == 18
 
 
 @respx.mock
@@ -150,7 +150,7 @@ def test_the_job_widget_is_one_call_with_no_per_job_fan_out() -> None:
     """Eval row 5, asserted rather than assumed.
 
     `/v1/jobs` carries no desired count, so a panel built on it needs a
-    `/v1/job/<id>` read per job: 19 extra calls every 5 seconds here, which
+    `/v1/job/<id>` read per job: 18 extra calls every 5 seconds here, which
     also falsifies the "negligible load" claim behind the refresh interval.
     """
     respx.get(STATUSES).mock(return_value=httpx.Response(200, json=payload("jobs_statuses")))

@@ -208,7 +208,7 @@ EXPECTED_TILES = {
     "storage": ["postgres", "redis", "seaweedfs"],
     "telemetry": ["grafana", "tempo", "prometheus", "alerting"],
     "events": ["nats"],
-    "agentic": ["bifrost", "hermes", "openviking", "ov-dash", "mlflow"],
+    "agentic": ["bifrost", "hermes", "openviking", "ov-dash"],
     "artifacts": ["registry"],
 }
 
@@ -243,16 +243,6 @@ def test_the_shipped_openviking_tile_carries_connect_and_no_frontend() -> None:
     assert tile.fe is None
     assert tile.connect is not None
     assert "openviking-api.lab.orangecluster.nl" in tile.connect.address
-
-
-def test_the_shipped_mlflow_tile_links_the_ui_and_says_how_to_call_the_api() -> None:
-    tile = next(t for g in load_tiles(SHIPPED_TILES) for t in g.tiles if t.key == "mlflow")
-
-    assert [(j.name, j.node) for j in tile.jobs] == [("mlflow", "orangepi4a")]
-    assert tile.fe is not None
-    assert tile.fe.url == "https://mlflow.lab.orangecluster.nl"
-    assert tile.connect is not None
-    assert tile.connect.address.startswith("https://mlflow.lab.orangecluster.nl")
 
 
 def test_the_shipped_registry_tile_names_both_of_its_jobs() -> None:

@@ -23,10 +23,6 @@ locals {
   ### Vault advertises and to the issuer in the human's client config, or
   ### provider selection by `iss` fails.
   vault_oidc_issuer = "https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab"
-
-  ### Vault's identity-token issuer, for WORKLOAD tokens. The same string
-  ### services/openviking/ov.conf.json pins.
-  vault_identity_issuer = "https://vault.lab.orangecluster.nl/v1/identity/oidc"
 }
 
 ### The cross-root channel: the Hermes dashboard's public client is created in
@@ -53,13 +49,6 @@ locals {
       host     = "192.168.2.29"
       ssh_user = "orangepi"
       rules    = ["allow from 192.168.2.30 to any port 4182 proto tcp"]
-    }
-    # MLflow on orangepi4a, beside ov-dash and in the same shape: HAProxy is
-    # the only caller, and the Consul check reaches it over lo.
-    mlflow = {
-      host     = "192.168.2.29"
-      ssh_user = "orangepi"
-      rules    = ["allow from 192.168.2.30 to any port 5050 proto tcp"]
     }
     # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
     # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
@@ -596,107 +585,6 @@ resource "nomad_job" "ov_dash" {
   depends_on = [vault_kv_secret_v2.ov_dash_config]
 }
 
-### MLflow, for LLM traces, at mlflow.lab.orangecluster.nl. Sign-in is Vault
-### OIDC through the mlflow-oidc-auth plugin, and the jobspec header says what
-### each credential is.
-###
-### `mlflow_oidc_client` is the KV path the INFRASTRUCTURE root writes when
-### Vault mints the client, linked by static name like ov-dash's. Apply that
-### root first, or the template never renders and the task never starts.
-resource "nomad_job" "mlflow" {
-  # Wait for the new allocation, so terraform_data.mlflow_gateway_endpoint
-  # talks to a server that has the gateway env, not the one being replaced.
-  detach = false
-
-  jobspec = templatefile(
-    "${path.module}/services/mlflow.hcl",
-    {
-      # Built for arm64 by applications/mlflow/justfile, which reads both lines.
-      # mlflow_base_image is not used by the jobspec.
-      mlflow_base_image = "ghcr.io/mlflow/mlflow:v3.18.0"
-      mlflow_image      = "ghcr.io/jasperhg90/mlflow:v3.18.0-2"
-      public_host       = "mlflow.lab.orangecluster.nl"
-
-      postgres_host  = data.consul_service.postgres.service[0].node_address
-      seaweedfs_host = data.consul_service.seaweedfs.service[0].node_address
-
-      mlflow_db_secret      = vault_kv_secret_v2.mlflow_db_credentials.path
-      mlflow_config_secret  = vault_kv_secret_v2.mlflow_config.path
-      mlflow_bifrost_secret = vault_kv_secret_v2.mlflow_bifrost.path
-      mlflow_s3_secret      = vault_kv_secret_v2.seaweedfs_credentials["mlflow"].path
-      mlflow_oidc_client    = "${var.secret_mount}/data/default/mlflow/oidc"
-
-      vault_oidc_issuer     = local.vault_oidc_issuer
-      vault_identity_issuer = local.vault_identity_issuer
-
-      # The job reads the passphrase by KV path, so a new one would reach the
-      # task minutes later, after the endpoint was rewritten under the old
-      # one. Its hash in the jobspec makes the new allocation come first.
-      kek_sha256 = nonsensitive(sha256(random_password.mlflow_kek_passphrase.result))
-    }
-  )
-
-  depends_on = [
-    postgresql_database.database,
-    aws_s3_bucket.seaweedfs,
-    aws_iam_user_policy.seaweedfs,
-  ]
-}
-
-### MLflow's AI Gateway endpoint `bifrost`, which the judge form and the
-### Detect Issues dialog list: a secret holding the `mlflow` Bifrost key, a
-### model definition and the endpoint, made over MLflow's REST API by
-### scripts/mlflow_gateway_endpoint.sh. No provider manages these objects.
-###
-### The script mints its bearer with `vault read` from the infrastructure
-### root's `mlflow-terraform` role, readable by the operator only, so the token
-### never lands in state. Its first use provisions the MLflow user the jobs
-### run as, and that user gets MANAGE on what it creates.
-###
-### A destroy provisioner sees only `self`, so everything both scripts need is
-### in triggers_replace. Any change there, a new Bifrost key or KEK passphrase
-### included, deletes the three objects and makes them again under the same
-### names. A grant made by hand on the endpoint goes with them.
-###
-### The Bifrost key is sensitive, so Terraform hides the create script's
-### output. When it fails, run the script by hand to see the HTTP error.
-resource "terraform_data" "mlflow_gateway_endpoint" {
-  triggers_replace = {
-    script     = "${path.module}/../../scripts/mlflow_gateway_endpoint.sh"
-    mlflow_url = "https://mlflow.lab.orangecluster.nl"
-    token_role = "mlflow-terraform"
-    name       = "bifrost"
-    model      = "ollama/deepseek-v4.1-flash"
-    api_base   = "http://192.168.2.50:8080/v1"
-    key_sha256 = nonsensitive(sha256(bifrost_virtual_key.mlflow.value))
-    kek_sha256 = nonsensitive(sha256(random_password.mlflow_kek_passphrase.result))
-  }
-
-  provisioner "local-exec" {
-    command = "${self.triggers_replace.script} create"
-    environment = {
-      MLFLOW_URL       = self.triggers_replace.mlflow_url
-      TOKEN_ROLE       = self.triggers_replace.token_role
-      GATEWAY_NAME     = self.triggers_replace.name
-      GATEWAY_MODEL    = self.triggers_replace.model
-      GATEWAY_API_BASE = self.triggers_replace.api_base
-      BIFROST_API_KEY  = bifrost_virtual_key.mlflow.value
-    }
-  }
-
-  provisioner "local-exec" {
-    when    = destroy
-    command = "${self.triggers_replace.script} destroy"
-    environment = {
-      MLFLOW_URL   = self.triggers_replace.mlflow_url
-      TOKEN_ROLE   = self.triggers_replace.token_role
-      GATEWAY_NAME = self.triggers_replace.name
-    }
-  }
-
-  depends_on = [nomad_job.mlflow]
-}
-
 ### ov-sync-consumer: applies filer events on the ov-sync bucket to
 ### OpenViking. The receiver half runs inside the seaweedfs job in the
 ### infrastructure root and publishes to NATS; this half reads the stream on
@@ -1018,19 +906,6 @@ resource "bifrost_virtual_key" "router" {
   provider_configs = [
     { provider = "ollama", allowed_models = ["clef:27b", "deepseek-v4.1-flash", "gpt-oss:120b", "mistral-large-4"], key_ids = ["*"], weight = 1 },
     { provider = "typesafe", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
-}
-
-# MLflow virtual key: the MLflow server's judges and Detect Issues, from
-# default/mlflow/bifrost and the `bifrost` gateway endpoint
-# (terraform_data.mlflow_gateway_endpoint). Ollama only (operator, 2026-11-30).
-resource "bifrost_virtual_key" "mlflow" {
-  name = "mlflow"
-
-  provider_configs = [
-    { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
   ]
 
   depends_on = [null_resource.bifrost_ready]
