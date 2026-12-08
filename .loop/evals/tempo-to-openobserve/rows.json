@@ -9,8 +9,8 @@
     },
     {
       "id": "r2",
-      "behavior": "the grafana job installs yesoreyeram-infinity-datasource 3.7.1 and provisions an OpenObserve traces datasource with basic auth from Vault in secureJsonData and OpenObserve's address in jsonData.allowedHosts, and the five Tempo panels in openviking.json now use that datasource with SQL against _search?type=traces",
-      "fails_when": "the plugin or its version is missing, the password is a literal in the jobspec, allowedHosts is missing, or any of the five panels still names the tempo datasource or a TraceQL query",
+      "behavior": "the grafana job installs yesoreyeram-infinity-datasource 3.7.1 and provisions an OpenObserve traces datasource that logs in as the non-root OpenObserve user grafana, whose password the infrastructure root writes at default/grafana/openobserve and the jobspec reads from Vault into secureJsonData, with jsonData.allowedHosts naming only the _search path prefix; the five Tempo panels in openviking.json use that datasource with SQL against _search?type=traces",
+      "fails_when": "the plugin or its version is missing, the password is a literal or not under default/grafana/, the datasource logs in as root, allowedHosts names a bare host, or any of the five panels still names the tempo datasource or a TraceQL query",
       "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q"
     },
     {
@@ -33,8 +33,8 @@
     },
     {
       "id": "r6",
-      "behavior": "after the apply, all five OpenViking trace panels show data for the last 24 hours, a log line's trace_id link opens the trace in OpenObserve, OpenViking spans arrive in both Tempo and OpenObserve, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port",
-      "fails_when": "a panel is empty or errors, the link does not open the trace, OpenViking spans are missing from either store, or no Telegram message arrives",
+      "behavior": "after the apply, all five OpenViking trace panels show data for the last 24 hours, a hand-built Loki log line carrying a real OpenObserve trace_id links to that trace in OpenObserve, OpenViking spans arrive in both Tempo and OpenObserve, an Infinity query to an OpenObserve path outside _search is refused, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port",
+      "fails_when": "a panel is empty or errors, the link does not open the trace, OpenViking spans are missing from either store, a non-search path is reachable through Grafana, or no Telegram message arrives",
       "judgment": true
     }
   ]

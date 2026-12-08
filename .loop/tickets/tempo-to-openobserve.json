@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/coordinator",
-    "hash": "3f2d34cee02ba964852377e290d28fd633c712642f5da8f8f95d379a394624f1",
-    "at": "2026-12-08T13:01:49+00:00"
+    "hash": "7acacb102f248dd795ea2c11e64c267200ef0e7a6f5b83bb723b4526298cb519",
+    "at": "2026-12-08T13:04:52+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -37,8 +37,8 @@
     },
     {
       "id": "r2",
-      "behavior": "the grafana job installs yesoreyeram-infinity-datasource 3.7.1 and provisions an OpenObserve traces datasource with basic auth from Vault in secureJsonData and OpenObserve's address in jsonData.allowedHosts, and the five Tempo panels in openviking.json now use that datasource with SQL against _search?type=traces",
-      "fails_when": "the plugin or its version is missing, the password is a literal in the jobspec, allowedHosts is missing, or any of the five panels still names the tempo datasource or a TraceQL query",
+      "behavior": "the grafana job installs yesoreyeram-infinity-datasource 3.7.1 and provisions an OpenObserve traces datasource that logs in as the non-root OpenObserve user grafana, whose password the infrastructure root writes at default/grafana/openobserve and the jobspec reads from Vault into secureJsonData, with jsonData.allowedHosts naming only the _search path prefix; the five Tempo panels in openviking.json use that datasource with SQL against _search?type=traces",
+      "fails_when": "the plugin or its version is missing, the password is a literal or not under default/grafana/, the datasource logs in as root, allowedHosts names a bare host, or any of the five panels still names the tempo datasource or a TraceQL query",
       "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q",
       "judgment": false
     },
@@ -65,13 +65,33 @@
     },
     {
       "id": "r6",
-      "behavior": "after the apply, all five OpenViking trace panels show data for the last 24 hours, a log line's trace_id link opens the trace in OpenObserve, OpenViking spans arrive in both Tempo and OpenObserve, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port",
-      "fails_when": "a panel is empty or errors, the link does not open the trace, OpenViking spans are missing from either store, or no Telegram message arrives",
+      "behavior": "after the apply, all five OpenViking trace panels show data for the last 24 hours, a hand-built Loki log line carrying a real OpenObserve trace_id links to that trace in OpenObserve, OpenViking spans arrive in both Tempo and OpenObserve, an Infinity query to an OpenObserve path outside _search is refused, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port",
+      "fails_when": "a panel is empty or errors, the link does not open the trace, OpenViking spans are missing from either store, a non-search path is reachable through Grafana, or no Telegram message arrives",
       "command": null,
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/coordinator",
+      "reason": "Plan review round 1: r2 now requires a non-root OpenObserve user for Grafana with its password under default/grafana/ and allowedHosts limited to the _search prefix; r6 checks the log-to-trace link with a hand-built log line, because no service logs trace ids yet.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r2": [
+            "behavior",
+            "fails_when"
+          ],
+          "r6": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-08T13:04:52+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -110,5 +130,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-08T13:04:48+00:00"
+  "at": "2026-12-08T13:04:52+00:00"
 }
