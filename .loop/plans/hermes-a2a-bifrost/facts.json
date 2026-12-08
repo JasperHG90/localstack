@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-a2a-bifrost",
+  "plan_hash": "a02d4f9fa17392582a71bdbd4eb25713f47e3a8719c5ed38a407915beca85677",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "An agent off the cluster cannot hand Hermes a task; the only ways in are Telegram and the Hermes CLI inside the job."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "An agent with a granted Bifrost virtual key sends Hermes an A2A task through Bifrost and gets its reply."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A task sent to Hermes through Bifrost's Agent Gateway returns a reply for a granted key only",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/bifrost.hcl",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "an A2A client sending one task with a granted and an ungranted key",
+      "seen_by": "operator"
+    }
+  ]
+}
