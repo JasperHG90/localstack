@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-to-openobserve",
-  "plan_hash": "e582ee6bff1a24a7a1900923467fd6470ae091faa01b0d2283b659e5c86f5b20",
+  "plan_hash": "54e7b453df211688bd4b4d3405fd7d8d6a665360f307adb747b9806219d2d2af",
   "problems": [
     {
       "id": "P1",
@@ -44,7 +44,7 @@
     },
     {
       "id": "O2",
-      "change": "The five OpenViking trace panels query OpenObserve through its Grafana datasource plugin",
+      "change": "The five OpenViking trace panels query OpenObserve through the Infinity datasource",
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
