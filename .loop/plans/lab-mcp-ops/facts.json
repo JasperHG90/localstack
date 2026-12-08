@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "lab-mcp-ops",
+  "plan_hash": "97f79f650442d4fc97a3561f5b3cca4194f9f3554849d7c50d375b632c97a896",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "An agent that finds a stuck allocation through `lab-mcp-read` cannot act on it without a human."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Named agents run a fixed set of operational actions through MCP, each capped by a Nomad policy that grants nothing else."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A granted key restarts an allocation and the server's token cannot submit a job",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/infrastructure/machine_roles.tf"
+      ],
+      "checked_by": "a restart through Bifrost and a denied submit-job with the server's token",
+      "seen_by": "operator"
+    }
+  ]
+}
