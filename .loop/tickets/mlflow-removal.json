@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-removal",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/mlflow-removal",
+  "branch": "loop/mlflow-removal",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/coordinator",
@@ -132,8 +132,14 @@
       "to": "ready",
       "at": "2026-12-08T15:04:54+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-08T15:05:03+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-08T15:04:54+00:00"
+  "at": "2026-12-08T15:05:03+00:00"
 }
