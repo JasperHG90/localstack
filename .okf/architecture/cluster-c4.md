@@ -50,6 +50,8 @@ not run.
 
 Purple boxes are outside services. The S3, Grafana, Bifrost and OpenViking
 routes on HAProxy are drawn on the diagrams that hold their backends.
+OpenObserve appears twice: here behind its oauth2-proxy, and on the
+observability diagram with its bucket.
 
 ## Containers: data and the ov-sync path
 
@@ -69,7 +71,9 @@ PostgreSQL, drawn on the data diagram.
 
 ![Container diagram: observability](cluster-c4/observability.drawio.png)
 
-Purple boxes are outside services. Prometheus also scrapes Nomad, Consul,
+Purple boxes are outside services. OpenObserve stores traces next to Tempo
+until `tempo-to-openobserve` retires Tempo; nothing ships traces to it yet.
+Prometheus also scrapes Nomad, Consul,
 HAProxy, PostgreSQL, SeaweedFS, Tempo, Bifrost and OpenViking. Those arrows
 are left out to keep the diagram readable.
 

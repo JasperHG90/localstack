@@ -25,7 +25,7 @@
         <mxCell id="grafana" value="&lt;b&gt;Grafana&lt;/b&gt;&lt;br&gt;[Container: Grafana 11.5]&lt;br&gt;Dashboards and alert rules" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="380" y="640" width="200" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="seaweedfs" value="&lt;b&gt;SeaweedFS&lt;/b&gt;&lt;br&gt;[Container: SeaweedFS 4.48]&lt;br&gt;Object store behind Loki and Tempo" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+        <mxCell id="seaweedfs" value="&lt;b&gt;SeaweedFS&lt;/b&gt;&lt;br&gt;[Container: SeaweedFS 4.48]&lt;br&gt;Object store behind Loki, Tempo and OpenObserve" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="780" y="640" width="200" height="130" as="geometry" />
         </mxCell>
         <mxCell id="alloy" value="&lt;b&gt;Alloy&lt;/b&gt;&lt;br&gt;[Container: system job on every node]&lt;br&gt;Ships allocation logs, journal logs and traces" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
@@ -85,6 +85,17 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1280" y="985" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="openobserve" value="&lt;b&gt;OpenObserve&lt;/b&gt;&lt;br&gt;[Container: OpenObserve 1.2]&lt;br&gt;Stores traces in SeaweedFS" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="1200" width="200" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="e_oo_s3" value="Stores traces in&lt;br&gt;[S3, keyless]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="openobserve" target="seaweedfs">
+          <mxGeometry relative="1" as="geometry" x="-0.5">
+            <Array as="points">
+              <mxPoint x="1080" y="1265" />
+              <mxPoint x="1080" y="705" />
             </Array>
           </mxGeometry>
         </mxCell>

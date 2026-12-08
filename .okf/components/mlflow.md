@@ -44,9 +44,9 @@ policy and group, and each `ci-mlflow-<key>` role and policy. Two things a
 destroy does not undo:
 
 - A destroyed `vault_kv_secret_v2` only soft-deletes its latest version, so
-  `vault kv metadata delete` purges the five paths under `default/mlflow/`
-  (`db`, `config`, `bifrost`, `seaweedfs`, `oidc`), as ADR 0036 did for
-  the job it removed.
+  `vault kv metadata delete` purges the six paths under `default/mlflow/`
+  (`db`, `config`, `bifrost`, `seaweedfs`, `oidc`, `postgres`), as ADR 0036
+  did for the job it removed. All six were purged on 2026-12-08.
 - `null_resource.firewall["mlflow"]` has no destroy step, so
   `sudo ufw delete allow from 192.168.2.30 to any port 5050 proto tcp` runs
   on orangepi4a.

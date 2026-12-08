@@ -64,6 +64,13 @@ locals {
       writers = []
       readers = []
     }
+    # OpenObserve's traces, read and written keylessly through its role in
+    # local.seaweedfs_keyless_jobs (infrastructure root). Kept 30 days and,
+    # like loki and tempo, not in the durable list below.
+    openobserve = {
+      writers = []
+      readers = []
+    }
   }
 }
 

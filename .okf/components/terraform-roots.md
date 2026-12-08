@@ -50,7 +50,7 @@ How the `.tf` files inside a root are split is the local rule
 - every Nomad dynamic host volume, including those mounted by application
   jobs (`services.tf`)
 - the platform jobs: postgres, seaweedfs, haproxy, prometheus, grafana,
-  alloy, node-exporter, the two oauth2-proxy instances, nats, redis, acme,
+  alloy, node-exporter, the three oauth2-proxy instances, nats, redis, acme,
   the two backup jobs and `restore-s3`
 - Vault identity, the OIDC provider and every OIDC client (`identity.tf`,
   `oidc.tf`), and the machine roles Vault brokers (`machine_roles.tf`)
@@ -142,9 +142,9 @@ only link is a comment beside each:
   the `hermes` entry of infrastructure's `var.vault_openviking_workloads`.
 - `hermes_dashboard_public_url` must equal infrastructure's
   `hermes_dashboard_redirect_url` minus `/auth/callback`.
-- The upstreams of the two oauth2-proxy jobs in
-  `deployments/infrastructure/services.tf` are loopback addresses for dash and
-  registry-ui in applications, colocated on the same node.
+- The upstreams of the three oauth2-proxy jobs in
+  `deployments/infrastructure/services.tf` are loopback addresses for dash,
+  registry-ui and OpenObserve in applications, each colocated with its proxy.
 - Apart from SeaweedFS and Postgres, which come from the Consul catalog, every
   node address is a literal (`*_host = "192.168.2.50"`). The node map is
   [node placement](/nodes/placement.md).

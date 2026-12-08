@@ -28,7 +28,7 @@ All of it is in `deployments/infrastructure/`:
 | --- | --- |
 | `deployments/infrastructure/identity.tf` | The `userpass` auth mount, the operator user, the identity entity and alias that bind a login to an identity, the TOTP login MFA, the OpenViking consumer users and their `openviking-user` group, the `jwt-lab` mount ov-dash signs people in through, the `developer`, `admin` and app-user groups, and the `local-ov-sync` policy and group that let the operator mint a SeaweedFS token for ovsq. The entity's `email` metadata is what the `email` scope reads |
 | `deployments/infrastructure/oidc.tf` | The OIDC signing key, the shared `groups`, `email` and `openviking` scopes, the provider, one throwaway smoke-test client, the consumer clients (nomad, oauth2-proxy, grafana, ov-dash, hermes-dashboard), the identity-token roles OpenViking verifies, and the `ci-<key>` and `local-ov-sync` identity-token roles SeaweedFS verifies (audience `seaweedfs`, 900-second TTL) |
-| `deployments/infrastructure/secrets.tf` | Among its KV2 writes, the human-login ones: the operator password, each OpenViking consumer's password, the smoke client's credentials, and the OIDC client secrets for Grafana, oauth2-proxy (and its registry-ui copy) and ov-dash |
+| `deployments/infrastructure/secrets.tf` | Among its KV2 writes, the human-login ones: the operator password, each OpenViking consumer's password, the smoke client's credentials, and the OIDC client secrets for Grafana, oauth2-proxy (and its registry-ui and openobserve copies) and ov-dash |
 
 These secrets land in KV2:
 
@@ -113,7 +113,7 @@ takes, is [Cluster roles](../explanation/cluster-roles.md). Ending one is
 ## The claims, and which one your service reads
 
 The shared `groups` scope emits the entity's Vault group names. No current
-client reads it: both oauth2-proxy jobs ask only for `openid` and admit
+client reads it: every oauth2-proxy job asks only for `openid` and admits
 whoever the client's assignment lets log in.
 
 The `email` scope emits the entity's `email` metadata key. Grafana requires

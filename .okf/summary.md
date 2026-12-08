@@ -83,8 +83,9 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
 - kmctl's CI calls Bifrost with a GitHub secret
   ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
-- LLM traces have no store: [MLflow](/components/mlflow.md) is removed and
-  OpenObserve is to take its place
+- [OpenObserve](/components/openobserve.md) took MLflow's place as the LLM
+  trace store, keyless on SeaweedFS behind Vault sign-in, but nothing sends
+  it traces yet
   ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never

@@ -483,6 +483,7 @@ resource "nomad_acl_binding_rule" "developer" {
 locals {
   oauth2_proxy_redirect_url = "https://dash.lab.orangecluster.nl/oauth2/callback"
   registry_ui_redirect_url  = "https://registry-ui.lab.orangecluster.nl/oauth2/callback"
+  openobserve_redirect_url  = "https://openobserve.lab.orangecluster.nl/oauth2/callback"
 }
 
 ### Who reaches the operator-facing single sign-on surfaces.
@@ -514,6 +515,7 @@ resource "vault_identity_oidc_client" "oauth2_proxy" {
   redirect_uris = [
     local.oauth2_proxy_redirect_url,
     local.registry_ui_redirect_url,
+    local.openobserve_redirect_url,
   ]
 
   assignments      = [vault_identity_oidc_assignment.operators.name]

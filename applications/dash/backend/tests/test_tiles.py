@@ -206,7 +206,7 @@ EXPECTED_GROUPS = ["platform", "storage", "telemetry", "events", "agentic", "art
 EXPECTED_TILES = {
     "platform": ["nomad", "consul", "vault"],
     "storage": ["postgres", "redis", "seaweedfs"],
-    "telemetry": ["grafana", "tempo", "prometheus", "alerting"],
+    "telemetry": ["grafana", "tempo", "openobserve", "prometheus", "alerting"],
     "events": ["nats"],
     "agentic": ["bifrost", "hermes", "openviking", "ov-dash"],
     "artifacts": ["registry"],
@@ -257,6 +257,19 @@ def test_the_shipped_registry_tile_names_both_of_its_jobs() -> None:
     assert tile.connect is not None
     assert "podman login" in tile.connect.example
     assert "kit login" in tile.connect.example
+
+
+def test_the_shipped_openobserve_tile_links_the_gated_ui_and_names_both_jobs() -> None:
+    tile = next(t for g in load_tiles(SHIPPED_TILES) for t in g.tiles if t.key == "openobserve")
+
+    assert [(j.name, j.node) for j in tile.jobs] == [
+        ("openobserve", "orangepi4a"),
+        ("oauth2-proxy-openobserve", "orangepi4a"),
+    ]
+    assert tile.fe is not None
+    assert tile.fe.url == "https://openobserve.lab.orangecluster.nl"
+    assert tile.connect is not None
+    assert "/api/default/v1/traces" in tile.connect.protocol
 
 
 def test_the_shipped_prometheus_tile_documents_the_consul_tag() -> None:

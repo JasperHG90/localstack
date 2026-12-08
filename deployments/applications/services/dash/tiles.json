@@ -163,6 +163,32 @@
         }
       },
       {
+        "key": "openobserve",
+        "name": "openobserve",
+        "desc": "traces & llm insights",
+        "color": "#6b5fd3",
+        "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 22 22\" fill=\"none\"><circle cx=\"11\" cy=\"11\" r=\"8.2\" stroke=\"currentColor\" stroke-width=\"1.6\"/><circle cx=\"11\" cy=\"11\" r=\"3.4\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg>",
+        "jobs": [
+          {
+            "name": "openobserve",
+            "node": "orangepi4a"
+          },
+          {
+            "name": "oauth2-proxy-openobserve",
+            "node": "orangepi4a"
+          }
+        ],
+        "fe": {
+          "url": "https://openobserve.lab.orangecluster.nl"
+        },
+        "connect": {
+          "protocol": "OTLP over HTTP at /api/default/v1/traces.",
+          "address": "http://192.168.2.29:5080, from HAProxy's node only for now.",
+          "auth": "Sign in to the UI through Vault, then with OpenObserve's own root user. Ingest takes the root user as basic auth; the credentials are in Vault at default/openobserve/root.",
+          "example": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://192.168.2.29:5080/api/default/v1/traces OTEL_EXPORTER_OTLP_HEADERS=\"Authorization=Basic <base64 email:password>\""
+        }
+      },
+      {
         "key": "prometheus",
         "name": "prometheus",
         "desc": "metrics store",

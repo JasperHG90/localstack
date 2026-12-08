@@ -19,6 +19,7 @@ KEYLESS_JOBS = {
     "loki": "loki",
     "registry": "registry",
     "ov-sync-consumer": "ov-sync",
+    "openobserve": "openobserve",
 }
 ISSUER = "https://nomad.lab.orangecluster.nl"
 

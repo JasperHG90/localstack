@@ -195,6 +195,29 @@ resource "nomad_dynamic_host_volume" "registry_ui_data" {
   }
 }
 
+### OpenObserve's SQLite metadata, WAL and disk cache. Its data goes to the
+### `openobserve` bucket, so this holds what has not been flushed yet plus a
+### cache the job bounds with ZO_DISK_CACHE_MAX_SIZE.
+resource "nomad_dynamic_host_volume" "openobserve_data" {
+  name      = "openobserve_data"
+  namespace = "default"
+  plugin_id = "mkdir"
+  node_pool = "default"
+
+  capacity_max = "10 GiB"
+  capacity_min = "1 GiB"
+
+  constraint {
+    attribute = "$${attr.unique.hostname}"
+    value     = "orangepi4a"
+  }
+
+  capability {
+    access_mode     = "single-node-writer"
+    attachment_mode = "file-system"
+  }
+}
+
 ### OpenViking's workspace and RAGFS's local scratch.
 ### The vectors live in Postgres and the blobs in SeaweedFS, so this is working
 ### state rather than the store itself.
@@ -456,6 +479,13 @@ locals {
         "allow from 192.168.2.30 to any port 4181 proto tcp",
       ]
     }
+    # The third proxy runs on orangepi4a beside OpenObserve, and admits
+    # HAProxy alone for the same reason.
+    oauth2_proxy_openobserve = {
+      host     = "192.168.2.29"
+      ssh_user = "orangepi"
+      rules    = ["allow from 192.168.2.30 to any port 4183 proto tcp"]
+    }
   }
 }
 
@@ -521,6 +551,7 @@ locals {
     loki               = "loki"
     registry           = "registry"
     "ov-sync-consumer" = "ov-sync"
+    openobserve        = "openobserve"
   }
 
   seaweedfs_ci_callers = {
@@ -775,6 +806,22 @@ resource "nomad_job" "oauth2_proxy_registry_ui" {
       # EXACTLY rather than as a prefix.
       frontend_upstream = "http://127.0.0.1:8002"
       backend_upstream  = "http://127.0.0.1:8003/api/registry"
+    }
+  )
+}
+
+### A third oauth2-proxy, gating OpenObserve. Same OIDC client and cookie
+### secret as the two above, with its own redirect URI and port. It runs on
+### orangepi4a beside OpenObserve rather than on radxa, which has no memory to
+### spare, so the upstream is loopback like the others.
+resource "nomad_job" "oauth2_proxy_openobserve" {
+  jobspec = templatefile(
+    "${path.module}/services/oauth2-proxy-openobserve.hcl",
+    {
+      oidc_secret   = vault_kv_secret_v2.oauth2_proxy_openobserve_oidc_client.path
+      cookie_secret = vault_kv_secret_v2.oauth2_proxy_openobserve_cookie_secret.path
+      redirect_url  = local.openobserve_redirect_url
+      upstream      = "http://127.0.0.1:5080"
     }
   )
 }

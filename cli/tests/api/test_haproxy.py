@@ -1,7 +1,9 @@
 """The edge routing parser, and the credential it must never let out."""
 
 import json
+import re
 from dataclasses import asdict
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +11,10 @@ from localstack_cli.api.haproxy import HaproxyParseError, parse_routes
 from tests.fixtures.haproxy_cfg import FAKE_PASSWORD, LIVE_SHAPE, MALFORMED
 
 LEAK_MARKERS = (FAKE_PASSWORD, "insecure-password", "openfang_users")
+
+# cli/tests/api/<this file> -> repo root is three up.
+INFRA = Path(__file__).resolve().parents[3] / "deployments" / "infrastructure"
+OPENOBSERVE_PROXY = INFRA / "services" / "oauth2-proxy-openobserve.hcl"
 
 
 def test_every_live_route_is_parsed() -> None:
@@ -126,3 +132,23 @@ def test_tracebacks_never_render_local_variables() -> None:
     from localstack_cli.main import app as cli
 
     assert cli.pretty_exceptions_show_locals is False
+
+
+def test_the_openobserve_host_routes_through_its_oauth2_proxy() -> None:
+    """The edge must send the UI host to the proxy, never to OpenObserve's 5080."""
+    routes = {r.hostname: r for r in parse_routes((INFRA / "services" / "haproxy.hcl").read_text())}
+    route = routes["openobserve.lab.orangecluster.nl"]
+    proxy = OPENOBSERVE_PROXY.read_text()
+
+    listen = re.search(r'OAUTH2_PROXY_HTTP_ADDRESS="0\.0\.0\.0:(\d+)"', proxy)
+    assert listen, "the proxy names no listen port"
+    assert route.backend_port == int(listen.group(1))
+    assert route.backend_port != 5080
+    node = re.search(r'value\s*=\s*"([^"]+)"', proxy)
+    assert node and node.group(1) == "orangepi4a"
+    assert route.backend_host == "192.168.2.29"
+
+
+def test_the_openobserve_proxy_keeps_the_browsers_own_authorization() -> None:
+    """oauth2-proxy replaces Authorization by default, which breaks OpenObserve's login."""
+    assert 'OAUTH2_PROXY_PASS_BASIC_AUTH="false"' in OPENOBSERVE_PROXY.read_text()

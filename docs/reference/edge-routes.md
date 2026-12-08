@@ -33,14 +33,16 @@ to the HTTPS URL.
 | `openviking-api.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 1933 |
 | `openviking.lab.orangecluster.nl` | orangepi4a (192.168.2.29) | 4182 |
 | `hermes-gateway.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 9119 |
+| `openobserve.lab.orangecluster.nl` | orangepi4a (192.168.2.29) | 4183 (oauth2-proxy in front of OpenObserve) |
 
 `bifrost` authenticates with its own native `governance.auth_config` (admin
-creds from Vault), so HAProxy no longer gates it. `dash` and `registry-ui` each
-sit behind their own oauth2-proxy instance, on 4180 and 4181, both gated by
-Vault SSO. Vault admits only members of `developer` or `admin`, through the
-`operators` assignment in `deployments/infrastructure/oidc.tf`. Both proxies are
-network gates and forward no Vault ID token: each service decides for itself who
-the caller is. `openviking-api` skips the proxy for the same reason `bifrost`
+creds from Vault), so HAProxy no longer gates it. `dash`, `registry-ui` and
+`openobserve` each sit behind their own oauth2-proxy instance, on 4180, 4181
+and 4183, all gated by Vault SSO. OpenObserve then asks for its own login, so a
+person signs in twice. Vault admits only members of `developer` or `admin`,
+through the `operators` assignment in `deployments/infrastructure/oidc.tf`. The
+proxies are network gates and forward no Vault ID token: each service decides
+for itself who the caller is. `openviking-api` skips the proxy for the same reason `bifrost`
 does, and answers 401 without a Vault identity token. `openviking` is ov-dash,
 the browser face of that same service: it signs a person into Vault itself,
 mints their identity token server-side and never gives the browser one, so a

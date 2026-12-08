@@ -1,0 +1,135 @@
+### OpenObserve: the trace store, in the orangepi4a slot MLflow left (ADR 0043).
+### One process in local mode: SQLite metadata and the WAL on the host volume,
+### data in the `openobserve` SeaweedFS bucket.
+###
+### The UI and OTLP/HTTP ingest share port 5080. Browsers reach it only through
+### oauth2-proxy-openobserve (infrastructure root); OpenObserve's own login sits
+### behind that.
+job "openobserve" {
+  datacenters = ["localstack"]
+  type        = "service"
+  namespace   = "default"
+
+  group "openobserve" {
+    count = 1
+
+    constraint {
+      attribute = "$${attr.unique.hostname}"
+      value     = "orangepi4a"
+    }
+
+    network {
+      port "http" {
+        static = 5080
+      }
+      # OpenObserve binds its gRPC listener whether or not anything uses it,
+      # so the port is declared to keep Nomad from handing it to another job.
+      port "grpc" {
+        static = 5081
+      }
+    }
+
+    volume "openobserve_data" {
+      type            = "host"
+      source          = "openobserve_data"
+      access_mode     = "single-node-writer"
+      attachment_mode = "file-system"
+    }
+
+    task "openobserve" {
+      driver = "podman"
+
+      vault {}
+
+      ### Keyless SeaweedFS access. Field-by-field rationale is in
+      ### docs/explanation/workload-identity.md; only what is specific to
+      ### openobserve is here. The image runs as root, so Nomad leaves the JWT readable.
+      identity {
+        name        = "seaweedfs"
+        aud         = ["seaweedfs"]
+        file        = true
+        filepath    = "secrets/nomad_seaweedfs.jwt"
+        ttl         = "1h"
+        change_mode = "noop"
+      }
+
+      ### No S3 key is set, so object_store's from_env() takes the web
+      ### identity path (spike:mlflow-to-openobserve/3). The `openobserve`
+      ### role's trust policy requires this job's nomad_job_id and sub
+      ### (ADR 0017).
+      ###
+      ### AWS_ENDPOINT_URL_STS must be HTTPS: object_store refuses a plain-http
+      ### STS call, so it goes through the s3.lab edge route. S3 data goes
+      ### straight to SeaweedFS on port 8333 (object_store allows http there),
+      ### so trace traffic never crosses HAProxy on firebat.
+      ###
+      ### ZO_DISK_CACHE_MAX_SIZE is in MB. Unset, the cache may take half the
+      ### free space of the disk under the host volume, which is the disk
+      ### SeaweedFS stores every bucket on.
+      env {
+        ZO_LOCAL_MODE                    = "true"
+        ZO_LOCAL_MODE_STORAGE            = "s3"
+        ZO_DATA_DIR                      = "/data/"
+        ZO_S3_PROVIDER                   = "s3"
+        ZO_S3_SERVER_URL                 = "http://${s3_host}:8333"
+        ZO_S3_REGION_NAME                = "us-east-1"
+        ZO_S3_BUCKET_NAME                = "openobserve"
+        ZO_S3_FEATURE_FORCE_HOSTED_STYLE = "false"
+        ZO_COMPACT_DATA_RETENTION_DAYS   = "30"
+        ZO_DISK_CACHE_MAX_SIZE           = "4096"
+        ZO_WEB_URL                       = "https://openobserve.lab.orangecluster.nl"
+        ZO_TELEMETRY                     = "false"
+        AWS_WEB_IDENTITY_TOKEN_FILE      = "/secrets/nomad_seaweedfs.jwt"
+        AWS_ROLE_ARN                     = "arn:aws:iam::role/openobserve"
+        AWS_ROLE_SESSION_NAME            = "openobserve"
+        AWS_ENDPOINT_URL_STS             = "https://s3.lab.orangecluster.nl"
+      }
+
+      ### OpenObserve creates the root user from these on its first start
+      ### only. Rotating the secret afterwards changes nothing until the user
+      ### is changed in OpenObserve too.
+      template {
+        data        = <<-EOH
+        ZO_ROOT_USER_EMAIL="{{ with secret "${root_secret}" }}{{ .Data.data.email }}{{ end }}"
+        ZO_ROOT_USER_PASSWORD="{{ with secret "${root_secret}" }}{{ .Data.data.password }}{{ end }}"
+        EOH
+        destination = "secrets/root.env"
+        env         = true
+      }
+
+      service {
+        name = "openobserve"
+        port = "http"
+        tags = ["http", "monitoring"]
+
+        check {
+          name     = "openobserve health"
+          type     = "http"
+          port     = "http"
+          path     = "/healthz"
+          method   = "GET"
+          interval = "15s"
+          timeout  = "3s"
+        }
+      }
+
+      config {
+        image        = "docker.io/openobserve/openobserve:v1.2.0"
+        ports        = ["http", "grpc"]
+        network_mode = "host"
+      }
+
+      volume_mount {
+        volume      = "openobserve_data"
+        destination = "/data"
+      }
+
+      ### 1024 MB against a measured peak of 475 MiB on a near-empty instance
+      ### (spike:mlflow-to-openobserve/1). MLflow held 1536 MB in this slot.
+      resources {
+        cpu    = 500
+        memory = 1024
+      }
+    }
+  }
+}
