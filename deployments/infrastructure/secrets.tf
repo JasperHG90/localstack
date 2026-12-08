@@ -335,8 +335,8 @@ resource "vault_kv_secret_v2" "oauth2_proxy_cookie_secret" {
 ### task never registers — which is exactly how it failed the first time.
 ### Same copy-under-the-consumer shape embark and registry-ui already use.
 ###
-### The values are shared deliberately: one OIDC client carrying both
-### redirect URIs, and one cookie secret. The two proxies gate different
+### The values are shared deliberately: one OIDC client carrying every
+### proxy's redirect URI, and one cookie secret. The proxies gate different
 ### hostnames, so their cookies never collide.
 resource "vault_kv_secret_v2" "oauth2_proxy_registry_ui_oidc_client" {
   mount = vault_mount.kvv2.path
@@ -358,6 +358,39 @@ resource "vault_kv_secret_v2" "oauth2_proxy_registry_ui_oidc_client" {
 resource "vault_kv_secret_v2" "oauth2_proxy_registry_ui_cookie_secret" {
   mount = vault_mount.kvv2.path
   name  = "default/oauth2-proxy-registry-ui/cookie"
+  data_json = jsonencode({
+    secret = random_password.oauth2_proxy_cookie_secret.result
+  })
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+}
+
+### And again under oauth2-proxy-openobserve's own prefix, for the same reason.
+resource "vault_kv_secret_v2" "oauth2_proxy_openobserve_oidc_client" {
+  mount = vault_mount.kvv2.path
+  name  = "default/oauth2-proxy-openobserve/oidc"
+  data_json = jsonencode({
+    client_id     = vault_identity_oidc_client.oauth2_proxy.client_id
+    client_secret = vault_identity_oidc_client.oauth2_proxy.client_secret
+    issuer        = "https://${var.vault_issuer_host}/v1/identity/oidc/provider/${vault_identity_oidc_provider.lab.name}"
+  })
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+}
+
+resource "vault_kv_secret_v2" "oauth2_proxy_openobserve_cookie_secret" {
+  mount = vault_mount.kvv2.path
+  name  = "default/oauth2-proxy-openobserve/cookie"
   data_json = jsonencode({
     secret = random_password.oauth2_proxy_cookie_secret.result
   })

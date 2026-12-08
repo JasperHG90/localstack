@@ -50,6 +50,16 @@ locals {
       ssh_user = "orangepi"
       rules    = ["allow from 192.168.2.30 to any port 4182 proto tcp"]
     }
+    # OpenObserve on orangepi4a: UI and OTLP/HTTP ingest on one port. Its
+    # oauth2-proxy runs on this node and dials it over lo, which ufw never
+    # filters. .30 is HAProxy's node, where the operator posts a span by
+    # hand through an SSH tunnel. A node that ships traces here gets its own
+    # line when it starts to.
+    openobserve = {
+      host     = "192.168.2.29"
+      ssh_user = "orangepi"
+      rules    = ["allow from 192.168.2.30 to any port 5080 proto tcp"]
+    }
     # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
     # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
     # only add, so removing that line here left the ufw rule on radxa: delete
@@ -318,6 +328,24 @@ resource "nomad_job" "tempo" {
     "${path.module}/services/tempo.hcl",
     { s3_host = data.consul_service.seaweedfs.service[0].node_address }
   )
+}
+
+### OpenObserve — trace store on orangepi4a, SeaweedFS-backed.
+###
+### Takes no S3 key: it exchanges its Workload Identity JWT for SeaweedFS
+### credentials through its `openobserve` role (infrastructure root,
+### local.seaweedfs_iam). Apply that root first, for the role, the host
+### volume and the oauth2-proxy in front of it.
+resource "nomad_job" "openobserve" {
+  jobspec = templatefile(
+    "${path.module}/services/openobserve.hcl",
+    {
+      root_secret = vault_kv_secret_v2.openobserve_root.path
+      s3_host     = data.consul_service.seaweedfs.service[0].node_address
+    }
+  )
+
+  depends_on = [aws_s3_bucket.seaweedfs]
 }
 
 ### OCI registry — container images and, via KitOps ModelKits, model

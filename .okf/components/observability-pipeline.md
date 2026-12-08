@@ -1,8 +1,8 @@
 ---
 type: component
 title: The observability pipeline
-description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Grafana, Loki, Tempo, Alloy and node-exporter, why they split across both roots, and the traps that shaped Tempo's memory, the keyless SeaweedFS access and the alert rules."
-tags: [monitoring, prometheus, grafana, loki, tempo, alloy, alerting, observability]
+description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Grafana, Loki, Tempo, OpenObserve, Alloy and node-exporter, why they split across both roots, and the traps that shaped Tempo's memory, the keyless SeaweedFS access and the alert rules."
+tags: [monitoring, prometheus, grafana, loki, tempo, openobserve, alloy, alerting, observability]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -20,6 +20,8 @@ sources:
     resource: deployments/applications/services/loki.hcl
   - id: tempo-jobspec
     resource: deployments/applications/services/tempo.hcl
+  - id: openobserve-jobspec
+    resource: deployments/applications/services/openobserve.hcl
   - id: infra-services
     resource: deployments/infrastructure/services.tf
   - id: app-services
@@ -30,8 +32,8 @@ sources:
 
 # The observability pipeline
 
-Six Nomad jobs collect and show what the cluster does. Four of them are in the
-infrastructure root and two in the applications root. Apart from the host
+Seven Nomad jobs collect and show what the cluster does. Four of them are in
+the infrastructure root and three in the applications root. Apart from the host
 volumes, no Terraform reference connects the two halves: every other link
 between them is a literal node address.
 What each service exposes to a user is in `docs/reference/monitoring.md`. The
@@ -48,12 +50,13 @@ original build plan, kept as history, is
 | `grafana` | infrastructure | `ubuntu` | 3000 | `grafana_data` host volume |
 | `loki` | applications | `ubuntu` | 3100, gRPC 9095 | `loki` SeaweedFS bucket, WAL on `loki_data` |
 | `tempo` | applications | `ubuntu` | 3200, gRPC 9096, OTLP 4317/4318 | `tempo` SeaweedFS bucket, WAL on `tempo_data` |
+| `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, behind oauth2-proxy on 4183 | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
 
 The jobspecs are under `deployments/infrastructure/services/` and
-`deployments/applications/services/`. All four host volumes are
+`deployments/applications/services/`. All five host volumes are
 `nomad_dynamic_host_volume` resources in
-`deployments/infrastructure/services.tf`, including the two that Loki and Tempo
-mount.
+`deployments/infrastructure/services.tf`, including the three that Loki, Tempo
+and OpenObserve mount.
 
 ## Why the stack spans two roots
 
@@ -105,6 +108,11 @@ and forwards it to Tempo (`9767488`). embark does this. OpenViking exports
 straight to `192.168.2.47:4317` from its own `ov.conf.json`. Alloy's receiver
 binds loopback on purpose: producers never learn where Tempo is, and no
 firewall rule is needed.
+
+OpenObserve, the store that replaces MLflow for LLM traces, receives nothing
+yet. `openobserve-alloy-traces` adds it as a second Alloy export, and
+`tempo-to-openobserve` retires Tempo. How it is built is
+[OpenObserve](/components/openobserve.md).
 
 Grafana links logs to traces with two derived fields on the Loki datasource:
 a regex over the JSON body for tailed Nomad logs, and a structured-metadata
@@ -223,8 +231,9 @@ Why none of these services is behind the edge is
 
 ## Not built
 
-O1 (stub) would route opted-in spans to an LLM trace backend as a second leg
-out of Alloy. T5 (blocked) would alert on edge certificate expiry and needs a
+`openobserve-alloy-traces` (stub) would send in-cluster traces to OpenObserve
+as a second leg out of Alloy. T5 (blocked) would alert on edge certificate
+expiry and needs a
 blackbox exporter first.
 
 ## Related

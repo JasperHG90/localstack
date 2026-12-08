@@ -1,7 +1,7 @@
 ---
 type: component
 title: The HAProxy edge and the oauth2-proxy gates behind it
-description: "One HAProxy job on firebat terminates TLS for every lab hostname, reads its certificate from Vault KV at runtime with no Terraform link to the job that writes it, and routes by Host header to literal node addresses. Two oauth2-proxy jobs on radxa gate dash and registry-ui with one shared Vault OIDC client."
+description: "One HAProxy job on firebat terminates TLS for every lab hostname, reads its certificate from Vault KV at runtime with no Terraform link to the job that writes it, and routes by Host header to literal node addresses. Three oauth2-proxy jobs gate dash and registry-ui (on radxa) and OpenObserve (on orangepi4a) with one shared Vault OIDC client."
 tags: [haproxy, edge, tls, oauth2-proxy, oidc, vault, dns]
 status: stable
 generated:
@@ -35,8 +35,8 @@ sources:
 Every `https://<name>.lab.orangecluster.nl` request lands on one HAProxy job
 on firebat (`192.168.2.30`). It terminates TLS with a certificate it reads
 from Vault, picks a backend by Host header, and dials a literal node address.
-Two of those backends are oauth2-proxy jobs that add a Vault login in front
-of dash and registry-ui. The route table and ports are
+Three of those backends are oauth2-proxy jobs that add a Vault login in front
+of dash, registry-ui and OpenObserve. The route table and ports are
 `docs/reference/edge-routes.md`. This page is how the pieces connect and what
 breaks when you change them.
 
@@ -48,8 +48,8 @@ breaks when you change them.
 | `nomad_job.haproxy`, passes only `tls_secret` | `deployments/infrastructure/services.tf` |
 | Certificate in KV2 | `secret/data/default/haproxy/tls`, written by the [ACME job](/components/acme-certificate-job.md) |
 | Firewall on firebat: 80, 443, 8404 from LAN and tailnet | `local.firewall_rules.haproxy` in `deployments/infrastructure/services.tf`, see [host firewall](/components/host-firewall.md) |
-| oauth2-proxy for dash (4180) and registry-ui (4181) | `deployments/infrastructure/services/oauth2-proxy.hcl`, `oauth2-proxy-registry-ui.hcl` |
-| Their OIDC client and redirect URIs | `vault_identity_oidc_client.oauth2_proxy`, `local.oauth2_proxy_redirect_url` and `local.registry_ui_redirect_url` in `deployments/infrastructure/oidc.tf` |
+| oauth2-proxy for dash (4180) and registry-ui (4181) on radxa, OpenObserve (4183) on orangepi4a | `deployments/infrastructure/services/oauth2-proxy.hcl`, `oauth2-proxy-registry-ui.hcl`, `oauth2-proxy-openobserve.hcl` |
+| Their OIDC client and redirect URIs | `vault_identity_oidc_client.oauth2_proxy`, `local.oauth2_proxy_redirect_url`, `local.registry_ui_redirect_url` and `local.openobserve_redirect_url` in `deployments/infrastructure/oidc.tf` |
 | Their client and cookie secrets, one copy per job | `deployments/infrastructure/secrets.tf` |
 | Firewall rules on each backend host admitting `.30` | whichever root owns the service, e.g. `deployments/applications/services.tf` |
 
@@ -139,13 +139,18 @@ why OpenViking lost its proxy, and port 4182 now belongs to ov-dash.
   them ([Terraform roots](/components/terraform-roots.md)). A path-scoped
   upstream matches exactly, not as a prefix
   (`docs/explanation/dash-routing.md`, [dash](/components/dash.md)).
-- **One client, two jobs.** `vault_identity_oidc_client.oauth2_proxy` holds
-  both redirect URIs and both jobs use its credentials. The secrets are
-  written twice, under `default/oauth2-proxy/*` and
-  `default/oauth2-proxy-registry-ui/*`, because `nomad-workloads` scopes a
+- **OpenObserve's proxy is on orangepi4a.** radxa has no memory to spare,
+  so it runs beside OpenObserve and dials 5080 on loopback. It sets
+  `OAUTH2_PROXY_PASS_BASIC_AUTH=false`, because OpenObserve keeps a login of
+  its own ([OpenObserve](/components/openobserve.md)).
+- **One client, three jobs.** `vault_identity_oidc_client.oauth2_proxy` holds
+  every redirect URI and every proxy uses its credentials. The secrets are
+  written once per job, under `default/oauth2-proxy/*`,
+  `default/oauth2-proxy-registry-ui/*` and
+  `default/oauth2-proxy-openobserve/*`, because `nomad-workloads` scopes a
   read to the job's own ID. The registry-ui proxy's first deploy failed on
   exactly that 403.
-- **Who gets in is decided at Vault.** Neither proxy filters
+- **Who gets in is decided at Vault.** No proxy filters
   (`EMAIL_DOMAINS="*"`, no allowed group). The client names the `operators`
   assignment, so a person in neither operator group fails at Vault's
   authorize step. It was `allow_all` until OpenViking consumers got Vault

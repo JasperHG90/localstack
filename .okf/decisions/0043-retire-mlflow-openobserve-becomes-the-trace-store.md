@@ -48,7 +48,7 @@ has room, and rejected migrating MLflow's traces, since nothing reads them.
   `mlflow_auth` and their role, the `mlflow` bucket and its backup entries,
   every `default/mlflow/` KV path, the OIDC client, the `mlflow-terraform` and
   `ci-mlflow-*` roles and policies, the HAProxy route and the job.
-- After the applies, `vault kv metadata delete` **MUST** purge the five
+- After the applies, `vault kv metadata delete` **MUST** purge the six
   `default/mlflow/` paths, because a destroy only soft-deletes their latest
   version, and the ufw rule for port 5050 on orangepi4a **MUST** be deleted
   by hand, because `null_resource.firewall` has no destroy step.

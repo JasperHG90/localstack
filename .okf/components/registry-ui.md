@@ -127,7 +127,7 @@ a new password by itself.
 ## The auth-exemption guard
 
 `scripts/check_oauth2_proxy_guard.py` refuses `OAUTH2_PROXY_SKIP_AUTH_ROUTES`,
-`_SKIP_AUTH_REGEX` and `_SKIP_AUTH_PREFLIGHT` in both oauth2-proxy jobspecs.
+`_SKIP_AUTH_REGEX` and `_SKIP_AUTH_PREFLIGHT` in every oauth2-proxy jobspec.
 Before L5 it checked only dash's jobspec, so an exemption on this proxy
 passed every hook. The fix is in `7e93194`. The registry's notification
 webhook, one of the scaling fixes the cost page describes, would need such an

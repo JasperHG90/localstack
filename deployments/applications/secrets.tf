@@ -363,6 +363,28 @@ resource "vault_kv_secret_v2" "ov_dash_config" {
   })
 }
 
+### OpenObserve's root user, rendered into the job from Vault. OpenObserve
+### refuses a password without a lowercase letter, an uppercase letter, a digit
+### and a symbol. The symbols are limited to two that an env file and a basic
+### auth header pass through unchanged.
+resource "random_password" "openobserve_root" {
+  length           = 32
+  min_upper        = 1
+  min_lower        = 1
+  min_numeric      = 1
+  min_special      = 1
+  override_special = "-_"
+}
+
+resource "vault_kv_secret_v2" "openobserve_root" {
+  mount = var.secret_mount
+  name  = "default/openobserve/root"
+  data_json = jsonencode({
+    email    = "root@lab.orangecluster.nl"
+    password = random_password.openobserve_root.result
+  })
+}
+
 ### SeaweedFS keys, one per job that holds one. A job with
 ### a bare `vault {}` reads only `default/<job id>/*`, so each key sits under
 ### its job's own prefix.

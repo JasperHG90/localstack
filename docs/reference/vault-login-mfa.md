@@ -34,7 +34,8 @@ factor, so putting it in state files both factors in one place.
 ## What a second factor on the Vault login actually reaches
 
 Covered, because they redirect to the `lab` provider and the prompt happens at
-Vault: nomad, dash, registry-ui (it reuses the `oauth2_proxy` client),
+Vault: nomad, dash, registry-ui and OpenObserve (both reuse the
+`oauth2_proxy` client),
 Grafana's Vault sign-in button, the Hermes dashboard and ov-dash. The factor is
 asked once per VAULT session, not once per app, so every SSO redirect after
 that passes on the browser's existing Vault session.

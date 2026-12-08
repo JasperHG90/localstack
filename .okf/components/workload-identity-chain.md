@@ -131,7 +131,7 @@ explanation page. Two traps from that ticket:
 ## Verifiers other than Vault
 
 SeaweedFS trusts the same issuer with `aud = seaweedfs`. loki, tempo, the
-registry and ov-sync-consumer carry a `seaweedfs` identity block, with its JWT at
+registry, ov-sync-consumer and openobserve carry a `seaweedfs` identity block, with its JWT at
 `secrets/nomad_seaweedfs.jwt`, and trade it at SeaweedFS's STS. SeaweedFS
 does not use claim mode. Each keyless job
 has its own role, whose trust policy requires that job's `nomad_job_id` and

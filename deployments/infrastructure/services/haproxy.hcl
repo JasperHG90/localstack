@@ -104,6 +104,7 @@ frontend https_in
     acl is_ovapi      hdr(host) -i openviking-api.lab.orangecluster.nl
     acl is_ovdash     hdr(host) -i openviking.lab.orangecluster.nl
     acl is_hermesgw   hdr(host) -i hermes-gateway.lab.orangecluster.nl
+    acl is_openobserve hdr(host) -i openobserve.lab.orangecluster.nl
 
     use_backend s3         if is_s3
     use_backend vault      if is_vault
@@ -117,6 +118,7 @@ frontend https_in
     use_backend ovapi      if is_ovapi
     use_backend ovdash     if is_ovdash
     use_backend hermesgw   if is_hermesgw
+    use_backend openobserve if is_openobserve
 
 frontend stats
     bind *:8404
@@ -208,6 +210,11 @@ backend hermesgw
     http-request set-header X-Forwarded-Proto https
     http-request set-header X-Forwarded-For %[src]
     server hermesgw1 192.168.2.50:9119 check
+
+# openobserve: its own oauth2-proxy on orangepi4a (4183), never OpenObserve's
+# 5080 directly. OpenObserve has a login of its own behind the proxy.
+backend openobserve
+    server openobserve1 192.168.2.29:4183 check
         EOH
         destination = "local/haproxy.cfg"
       }
