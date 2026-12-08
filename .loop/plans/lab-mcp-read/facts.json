@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "lab-mcp-read",
+  "plan_hash": "e3d56e8832ede63659fb436c6934baa7b3ea437fecacca2f49f191c356f51289",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Agents can only read cluster state by running the `localstack` CLI with a human's session, which Hermes and CI do not have."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Agents read cluster state through MCP tools gated per agent by a Bifrost virtual key, from a server whose Vault role only reads."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "An agent's virtual key lists and calls only its read tools at Bifrost's /mcp",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/services/bifrost.hcl",
+        "deployments/infrastructure/machine_roles.tf"
+      ],
+      "checked_by": "an MCP client listing tools with two keys and calling status",
+      "seen_by": "calling code"
+    }
+  ]
+}
