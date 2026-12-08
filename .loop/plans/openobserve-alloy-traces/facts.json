@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-alloy-traces",
-  "plan_hash": "85eebb816be4477035dd4871f6da9cf8e663e951ad162c021f133169405a3973",
+  "plan_hash": "6b6a1bb43f3f1117fe76b442c7b1264cfdd93ac028448481560dcb3ebe3a8109",
   "problems": [
     {
       "id": "P1",
