@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "OpenViking's ov.conf.json sends traces to Alloy at 127.0.0.1:4319, and check_openviking_config.py refuses a config that names 192.168.2.47:4317 or any other non-loopback trace endpoint",
+      "fails_when": "ov.conf.json names an endpoint other than 127.0.0.1:4319, or the config check accepts 192.168.2.47:4317",
+      "command": "uv run --directory cli pytest tests/test_check_openviking_config.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "the grafana job installs yesoreyeram-infinity-datasource 3.7.1 and provisions an OpenObserve traces datasource with basic auth from Vault in secureJsonData and OpenObserve's address in jsonData.allowedHosts, and the five Tempo panels in openviking.json now use that datasource with SQL against _search?type=traces",
+      "fails_when": "the plugin or its version is missing, the password is a literal in the jobspec, allowedHosts is missing, or any of the five panels still names the tempo datasource or a TraceQL query",
+      "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q"
+    },
+    {
+      "id": "r3",
+      "behavior": "the Loki datasource's trace_id derived fields link to the trace in OpenObserve's UI instead of the Tempo datasource",
+      "fails_when": "a derived field still points at datasourceUid tempo, or its URL does not open OpenObserve's trace view for the trace id",
+      "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q -k derived"
+    },
+    {
+      "id": "r4",
+      "behavior": "Prometheus scrapes OpenObserve's /metrics, and a Grafana alert rule sends to telegram-default when OpenObserve stops ingesting traces or reports ingestion errors; TempoTracesDropped stays",
+      "fails_when": "the scrape job or the new rule is missing, the rule names another contact point, or TempoTracesDropped is removed",
+      "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q -k alert"
+    },
+    {
+      "id": "r5",
+      "behavior": "repo hooks, the CLI suite and the knowledge bundle pass",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r6",
+      "behavior": "after the apply, all five OpenViking trace panels show data for the last 24 hours, a log line's trace_id link opens the trace in OpenObserve, OpenViking spans arrive in both Tempo and OpenObserve, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port",
+      "fails_when": "a panel is empty or errors, the link does not open the trace, OpenViking spans are missing from either store, or no Telegram message arrives",
+      "judgment": true
+    }
+  ]
+}

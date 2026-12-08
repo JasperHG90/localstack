@@ -1,17 +1,31 @@
 ---
 type: eval
 title: 'Eval: tempo-to-openobserve'
-description: 'Definition of done for tempo-to-openobserve: 0 row(s).'
+description: 'Definition of done for tempo-to-openobserve: 6 row(s).'
 tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-08T11:49:50+00:00'
+  at: '2026-12-08T13:01:49+00:00'
 slug: tempo-to-openobserve
-signoff: null
+signoff:
+  signer: delegated:jasperginn@gmail.com/coordinator
+  hash: 3f2d34cee02ba964852377e290d28fd633c712642f5da8f8f95d379a394624f1
+  at: '2026-12-08T13:01:49+00:00'
 verified: null
 ---
 
 Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 
-No rows yet.
+- r1: OpenViking's ov.conf.json sends traces to Alloy at 127.0.0.1:4319, and check_openviking_config.py refuses a config that names 192.168.2.47:4317 or any other non-loopback trace endpoint
+  Fails when: ov.conf.json names an endpoint other than 127.0.0.1:4319, or the config check accepts 192.168.2.47:4317
+- r2: the grafana job installs yesoreyeram-infinity-datasource 3.7.1 and provisions an OpenObserve traces datasource with basic auth from Vault in secureJsonData and OpenObserve's address in jsonData.allowedHosts, and the five Tempo panels in openviking.json now use that datasource with SQL against _search?type=traces
+  Fails when: the plugin or its version is missing, the password is a literal in the jobspec, allowedHosts is missing, or any of the five panels still names the tempo datasource or a TraceQL query
+- r3: the Loki datasource's trace_id derived fields link to the trace in OpenObserve's UI instead of the Tempo datasource
+  Fails when: a derived field still points at datasourceUid tempo, or its URL does not open OpenObserve's trace view for the trace id
+- r4: Prometheus scrapes OpenObserve's /metrics, and a Grafana alert rule sends to telegram-default when OpenObserve stops ingesting traces or reports ingestion errors; TempoTracesDropped stays
+  Fails when: the scrape job or the new rule is missing, the rule names another contact point, or TempoTracesDropped is removed
+- r5: repo hooks, the CLI suite and the knowledge bundle pass
+  Fails when: just pre_commit, the CLI suite or kmctl check fails
+- r6 (judgment): after the apply, all five OpenViking trace panels show data for the last 24 hours, a log line's trace_id link opens the trace in OpenObserve, OpenViking spans arrive in both Tempo and OpenObserve, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port
+  Fails when: a panel is empty or errors, the link does not open the trace, OpenViking spans are missing from either store, or no Telegram message arrives
