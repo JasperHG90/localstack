@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-to-openobserve",
+  "plan_hash": "994504f5656192e53c7264e7dc5fade2fc102ee24c85425fb6643c0fe51a5de6",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "MLflow is too slow and heavy for a trace store on small nodes: 1536 MB reserved on orangepi4a, about 730 MB at boot, and an OOM loop on 2026-12-03"
+    },
+    {
+      "id": "P2",
+      "text": "ADR 0037, 0038 and 0040, the C4 diagrams and the placement pages name MLflow as the trace store, and nothing describes OpenObserve"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Traces land in a fast, light store fit for edge nodes, readable only after a Vault sign-in"
+    },
+    {
+      "id": "G2",
+      "text": "The decision record, docs and knowledge describe the trace store as it runs"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "OpenObserve runs keyless on SeaweedFS behind oauth2-proxy and Vault sign-in",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/applications/services/openobserve.hcl",
+        "new:deployments/infrastructure/services/oauth2-proxy-openobserve.hcl",
+        "deployments/applications/services.tf",
+        "deployments/applications/storage.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/oidc.tf",
+        "deployments/infrastructure/secrets.tf",
+        "deployments/infrastructure/services/haproxy.hcl",
+        "deployments/infrastructure/services/backup-s3.hcl",
+        "deployments/applications/services/dash/tiles.json",
+        "applications/dash/backend/tests/test_tiles.py",
+        "scripts/check_oauth2_proxy_guard.py",
+        "new:cli/tests/test_openobserve.py",
+        "cli/tests/api/test_haproxy.py",
+        "cli/tests/fixtures/haproxy_cfg.py"
+      ],
+      "checked_by": "`new:cli/tests/test_openobserve.py` (no static S3 key, retention set, HTTPS STS endpoint, host volume and placement match), the oauth2-proxy guard, an unauthenticated request to the UI host redirected to Vault, and an OTLP span posted to OpenObserve showing in its UI",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A decision record retires MLflow, and okf pages, a how-to and C4 diagrams describe OpenObserve",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "kmctl new",
+        "kmctl supersede",
+        "new:.okf/components/openobserve.md",
+        ".okf/components/observability-pipeline.md",
+        ".okf/nodes/placement.md",
+        ".okf/nodes/orangepi4a.md",
+        ".okf/summary.md",
+        ".okf/architecture/cluster-c4.md",
+        "cli/tests/test_cluster_c4.py",
+        "new:docs/how-to/send-traces-to-openobserve.md",
+        "docs/reference/edge-routes.md"
+      ],
+      "checked_by": "`kmctl check`, `cli/tests/test_cluster_c4.py`, `cli/tests/test_how_to_skeleton.py` and `just pre_commit`",
+      "seen_by": "operator"
+    }
+  ]
+}
