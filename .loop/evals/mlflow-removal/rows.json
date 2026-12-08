@@ -3,9 +3,15 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone",
-      "fails_when": "a case-insensitive grep for mlflow under those folders finds a match, or either path still exists",
-      "command": "! grep -rniI mlflow deployments cli scripts applications docs && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh"
+      "behavior": "no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, apart from the history comments in the two oauth2-proxy jobspecs, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone",
+      "fails_when": "a case-insensitive grep for mlflow under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists",
+      "command": "! grep -rniI mlflow deployments cli scripts applications docs --exclude=oauth2-proxy.hcl --exclude=oauth2-proxy-registry-ui.hcl && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh"
+    },
+    {
+      "id": "r6",
+      "behavior": "the kmctl-knowledge-audit entry stays in vault_ci_callers with its repository, any_ref, environment and workflow, and no mlflow_user",
+      "fails_when": "the entry is gone, any of those four fields changed, or it still carries mlflow_user",
+      "command": "python3 -c \"import re,sys;t=open('deployments/infrastructure/variables.tf').read();m=re.search(r'kmctl-knowledge-audit = \\{(.*?)\\n    \\}',t,re.S);b=m.group(1) if m else sys.exit(1);need=['\\\"JasperHG90/kmctl\\\"','any_ref     = true','\\\"lab\\\"','\\\"knowledge-audit.yml\\\"'];sys.exit(0 if all(n in b for n in need) and 'mlflow' not in b.lower() else 1)\""
     },
     {
       "id": "r2",

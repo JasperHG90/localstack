@@ -22,17 +22,24 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/coordinator",
-    "hash": "0de1d21895631044c5e1347881287fcbb914a181abbaacc04316cc3a22034daa",
-    "at": "2026-12-08T15:00:28+00:00"
+    "hash": "fa10e6450c22d6a4768855badbe2dd50ceef1b4ecea3f76328c85a4cd91159bd",
+    "at": "2026-12-08T15:03:44+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone",
-      "fails_when": "a case-insensitive grep for mlflow under those folders finds a match, or either path still exists",
-      "command": "! grep -rniI mlflow deployments cli scripts applications docs && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh",
+      "behavior": "no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, apart from the history comments in the two oauth2-proxy jobspecs, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone",
+      "fails_when": "a case-insensitive grep for mlflow under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists",
+      "command": "! grep -rniI mlflow deployments cli scripts applications docs --exclude=oauth2-proxy.hcl --exclude=oauth2-proxy-registry-ui.hcl && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "the kmctl-knowledge-audit entry stays in vault_ci_callers with its repository, any_ref, environment and workflow, and no mlflow_user",
+      "fails_when": "the entry is gone, any of those four fields changed, or it still carries mlflow_user",
+      "command": "python3 -c \"import re,sys;t=open('deployments/infrastructure/variables.tf').read();m=re.search(r'kmctl-knowledge-audit = \\{(.*?)\\n    \\}',t,re.S);b=m.group(1) if m else sys.exit(1);need=['\\\"JasperHG90/kmctl\\\"','any_ref     = true','\\\"lab\\\"','\\\"knowledge-audit.yml\\\"'];sys.exit(0 if all(n in b for n in need) and 'mlflow' not in b.lower() else 1)\"",
       "judgment": false
     },
     {
@@ -64,7 +71,26 @@
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/coordinator",
+      "reason": "Plan review round 1: r1 excludes the two oauth2-proxy jobspecs whose history comments stay (editing them re-registers the jobs); new r6 keeps the kmctl-knowledge-audit Vault caller without mlflow_user so kmctl's audit still reaches Bifrost and runs untraced, not failed.",
+      "diff": {
+        "added": [
+          "r6"
+        ],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2026-12-08T15:03:44+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -103,5 +129,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-08T15:03:40+00:00"
+  "at": "2026-12-08T15:03:44+00:00"
 }

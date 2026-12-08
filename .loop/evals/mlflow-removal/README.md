@@ -1,24 +1,26 @@
 ---
 type: eval
 title: 'Eval: mlflow-removal'
-description: 'Definition of done for mlflow-removal: 5 row(s).'
+description: 'Definition of done for mlflow-removal: 6 row(s).'
 tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-08T15:00:28+00:00'
+  at: '2026-12-08T15:03:44+00:00'
 slug: mlflow-removal
 signoff:
   signer: delegated:jasperginn@gmail.com/coordinator
-  hash: 0de1d21895631044c5e1347881287fcbb914a181abbaacc04316cc3a22034daa
-  at: '2026-12-08T15:00:28+00:00'
+  hash: fa10e6450c22d6a4768855badbe2dd50ceef1b4ecea3f76328c85a4cd91159bd
+  at: '2026-12-08T15:03:44+00:00'
 verified: null
 ---
 
 Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 
-- r1: no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone
-  Fails when: a case-insensitive grep for mlflow under those folders finds a match, or either path still exists
+- r1: no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, apart from the history comments in the two oauth2-proxy jobspecs, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone
+  Fails when: a case-insensitive grep for mlflow under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists
+- r6: the kmctl-knowledge-audit entry stays in vault_ci_callers with its repository, any_ref, environment and workflow, and no mlflow_user
+  Fails when: the entry is gone, any of those four fields changed, or it still carries mlflow_user
 - r2: the mlflow bucket is gone from the bucket list, the durable buckets, backup-s3 and restore-s3, and the backup coverage tests agree
   Fails when: any of those still names mlflow, or the bucket and backup tests fail
 - r3: the C4 diagrams and the knowledge bundle match the cluster without MLflow, and a draft decision record supersedes ADR 0037, 0038 and 0040
