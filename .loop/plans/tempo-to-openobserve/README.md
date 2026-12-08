@@ -81,6 +81,26 @@ Tempo keeps receiving: the soak and Tempo's removal are the draft stub
    stopped, or OpenObserve reports ingestion errors. Prometheus scrapes
    OpenObserve's `/metrics` for it
    (`deployments/infrastructure/services/prometheus.hcl`).
+3. **Grafana's own OpenObserve login.** Grafana's Vault policy reads only
+   `secret/data/default/grafana/*` (`deployments/infrastructure/machine_roles.tf`),
+   and the infrastructure root applies before the applications root. So the
+   infrastructure root owns the credential: a `random_password` written to
+   `default/grafana/openobserve` in `deployments/infrastructure/secrets.tf`,
+   passed to the grafana jobspec from `deployments/infrastructure/services.tf`.
+   The applications root reads that path by its fixed name and creates a
+   non-root OpenObserve user `grafana` with it through OpenObserve's users API
+   (`deployments/applications/services.tf`, beside the OpenObserve job), with
+   the lowest role the open-source build offers. Grafana never holds the root
+   login. Every Grafana user is an Editor and an Infinity query can call any
+   path under an allowed host, so `jsonData.allowedHosts` names the search
+   path prefix (`http://<openobserve>:5080/api/default/_search`), not the bare
+   host. On a fresh build the panels error until the applications root has
+   made the user; the grafana job itself starts, because its secret exists.
+4. **The log-to-trace link is armed, not live.** No service writes a
+   `trace_id` into its logs yet (`grafana.hcl` comment,
+   `.okf/components/observability-pipeline.md`), so O3 is checked with a
+   hand-built log line pushed to Loki carrying the id of a real OpenObserve
+   trace. Making a service log trace ids is out of scope.
 
 The outcome that shows it worked: with OpenViking redeployed, the five
 OpenViking panels in Grafana draw from OpenObserve with data from the last 24
@@ -112,7 +132,7 @@ hours, including OpenViking spans that now arrive through Alloy.
 - goal: G2
 - fixes: P2
 - needs: none
-- touches: `deployments/infrastructure/services/grafana.hcl`, `deployments/infrastructure/services/grafana/openviking.json`
+- touches: `deployments/infrastructure/services/grafana.hcl`, `deployments/infrastructure/services/grafana/openviking.json`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/secrets.tf`, `deployments/applications/services.tf`
 - checked by: each of the five panels returning data for the last 24 hours in Grafana, and `just pre_commit` passing on the dashboard JSON
 - seen by: operator
 
@@ -122,7 +142,7 @@ hours, including OpenViking spans that now arrive through Alloy.
 - fixes: P2
 - needs: none
 - touches: `deployments/infrastructure/services/grafana.hcl`
-- checked by: opening a log line carrying a trace_id in Grafana Explore and following the link to the trace in OpenObserve
+- checked by: a hand-built log line pushed to Loki with the trace_id of a real OpenObserve trace, opened in Grafana Explore, whose link opens that trace in OpenObserve
 - seen by: operator
 
 ### O4: Grafana alerts to Telegram when OpenObserve stops ingesting traces or reports ingestion errors
