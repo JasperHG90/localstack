@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-alloy-traces",
+  "plan_hash": "85eebb816be4477035dd4871f6da9cf8e663e951ad162c021f133169405a3973",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "In-cluster OTLP traces go only to Tempo, so OpenObserve sees no app spans"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "App traces reach OpenObserve with no app change and no loss in Tempo"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Alloy exports traces to OpenObserve beside Tempo",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/alloy.hcl",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/secrets.tf"
+      ],
+      "checked_by": "a test that Alloy's config keeps the Tempo exporter and adds an OpenObserve exporter on the same batch processor, and a live span seen in both stores",
+      "seen_by": "operator"
+    }
+  ]
+}
