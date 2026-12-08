@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mlflow-removal",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -126,8 +126,14 @@
       "to": "planning",
       "at": "2026-12-08T14:59:29+00:00",
       "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-08T15:04:54+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-08T15:04:50+00:00"
+  "at": "2026-12-08T15:04:54+00:00"
 }
