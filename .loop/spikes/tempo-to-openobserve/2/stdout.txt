@@ -1,0 +1,16 @@
+ingest 200 {}
+traces columns ['_o2_ingest_ts', '_timestamp', 'duration', 'end_time', 'events', 'flags', 'links', 'operation_name', 'ov_postgres_rows', 'service_name', 'span_id', 'span_kind', 'span_status', 'start_time', 'trace_id']
+OO direct type=traces 200 hits: [{'zo_sql_key': '2026-12-08T12:25:00', 'zo_sql_num': 2, 'avg_rows': 0.5, 'p95': 30000.0}, {'zo_sql_key': '2026-12-08T12:30:00', 'zo_sql_num': 5, 'avg_rows': 4.0, 'p95': 28000.0}, {'zo_sql_key': '2026-12-08T12:35:00', 'zo_sql_num': 5, 'avg_rows': 3.2, 'p95': 23000.0}]
+OO direct type=logs 400 hits: {'code': 20002, 'message': 'Search stream not found: default', 'error_detail': '', 'trace_id': '01a255bb2e94733080ff5d9ecf8b8966'}
+plugin.json backend/alerting/executable: None None None
+grafana plugin settings 200 {'id': 'openobserve', 'signature': 'unsigned', 'backend': None, 'alerting': None, 'info': {'author': {'name': 'OpenObserve', 'url': ''}, 'description': 'OpenObserve', 'links': [], 'logos': {'small': 'public/plugins/openobserve/img/logo.png', 'large': 'public/plugins/openobserve/img/logo.png'}, 'build': {}, 'screenshots': [], 'version': '1.0.0', 'updated': '2025-12-10', 'keywords': ['OpenObserve']}}
+provisioned datasource 200 {'type': 'openobserve', 'basicAuth': True, 'readOnly': True}
+plugin stream list (type=logs) 200 []
+traces streams via proxy 200 ['default']
+via grafana proxy type=logs (plugin hardcodes logs) 400 hits: {'code': 20002, 'message': 'Search stream not found: default', 'error_detail': '', 'trace_id': '01a255bb54417d229d01fd36c5418367'}
+via grafana proxy type=traces (plugin hardcodes logs) 200 hits: {'took': 5, 'took_detail': {'total': 5, 'cache_took': 0, 'file_list_took': 0, 'wait_in_queue': 0, 'idx_took': 0, 'search_took': 4}, 'hits': [], 'total': 7, 'from': 0, 'size': 0, 'cached_ratio': 0, 'scan_size': 0, 'idx_scan_size': 0, 'scan_records': 30, 'trace_id': '01a255bb54467801804b0ff863b4bfd5', 'is_partial': False, 'histogram_interval': 300, 'result_cache_ratio': 85, 'order_by': 'asc', 'order_by_metadata': [['zo_sql_key', 'asc']], 'is_histogram_eligible': True, 'peak_memory_usage': 0.0}
+/api/ds/query (server-side, as alerting would) 500 {"statusCode": 500, "messageId": "plugin.unavailable", "message": "Plugin unavailable"}
+GF_INSTALL_PLUGINS with tar.gz URL:
+  Error: ✗ zip: not a valid zip file
+container state: exited
+RESULTS {"direct_traces": true, "direct_logs": false, "plugin_loaded": true, "ds_provisioned": true, "proxy_logs": false, "proxy_traces": false, "server_side_query": false}

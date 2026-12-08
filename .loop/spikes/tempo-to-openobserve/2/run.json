@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "tempo-to-openobserve",
+  "n": 2,
+  "command": "uv run python -I /tmp/claude-1000/s/257606435861/scratchpad/spike-grafana/spike_grafana_oo.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-grafana/spike_grafana_oo.py",
+      "copy": "files/spike_grafana_oo.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "bd8a61e63f896dbf54d7028de27f41db14d36f0f",
+  "fingerprint": "76b2cb1a1fa501fa6d7edb0301a2796c8a28be5bf9770e52d4de9de1c37b0c34",
+  "started_at": "2026-12-08T12:57:36+00:00",
+  "finished_at": "2026-12-08T12:58:11+00:00",
+  "duration_seconds": 34.149,
+  "timeout_seconds": 240.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
