@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "bifrost-genai-traces",
+  "plan_hash": "4d7a850525ac439059186e5bfe6fc2810b85452864ec37979a25350578b86357",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "LLM calls through Bifrost leave no trace"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every LLM call through Bifrost is traced without app changes"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Bifrost emits gen_ai spans to Alloy for every proxied call",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/bifrost.hcl",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "a test that Bifrost's config enables the OTel plugin pointed at Alloy's loopback receiver, and a smoke call seen in OpenObserve's LLM view",
+      "seen_by": "operator"
+    }
+  ]
+}
