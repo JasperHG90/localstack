@@ -1,0 +1,26 @@
+image: public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0
+template body sent: {"chat_id": "-1001", "parse_mode": "HTML", "text": "<b>[{alert_status}] {alert_name}</b>\n{rows}"}
+POST template (200, '{"code":200,"message":"Template saved","id":"3NFSuDuXvZznL3hwdaOIorsuJ5p","name":"tg_html"}')
+POST destination (200, '{"code":200,"message":"Destination saved","id":"3NFSuBcs1OozjJCRh0c8HtOGwtq","name":"telegram"}')
+ingest (200, '{"code":200,"status":[{"name":"applogs","successful":2,"failed":0}]}')
+POST alert (200, '{"code":200,"message":"Alert saved","id":"3NFSuEEgsAPCja9PmVYz4HwpdN8","name":"disk_full_inv"}')
+first POST after 12s
+--- POST 0: path=/bot123456:INVENTED-not-a-token/sendMessage content-type=application/json
+raw body: {"chat_id": "-1001", "parse_mode": "HTML", "text": "<b>[firing] disk_full_inv</b>\nnode-qb: amp & lt <tag>\nnode-qa: disk \\\"sdz\\\" full\\nsecond line"}
+parsed text repr: '<b>[firing] disk_full_inv</b>\nnode-qb: amp & lt <tag>\nnode-qa: disk \\"sdz\\" full\\nsecond line'
+  quote arrives as bare " : False | as \" : True
+  newline arrives as real newline: False | as literal \n: True
+  HTML-unsafe '<tag>' passed raw (Telegram HTML parser would reject): True | '&' raw: True
+--- POST 1: path=/bot123456:INVENTED-not-a-token/sendMessage content-type=application/json
+raw body: {"chat_id": "-1001", "parse_mode": "HTML", "text": "<b>[firing] disk_full_inv</b>\nnode-qb: amp & lt <tag>\nnode-qa: disk \\\"sdz\\\" full\\nsecond line"}
+parsed text repr: '<b>[firing] disk_full_inv</b>\nnode-qb: amp & lt <tag>\nnode-qa: disk \\"sdz\\" full\\nsecond line'
+  quote arrives as bare " : False | as \" : True
+  newline arrives as real newline: False | as literal \n: True
+  HTML-unsafe '<tag>' passed raw (Telegram HTML parser would reject): True | '&' raw: True
+--- POST 2: path=/bot123456:INVENTED-not-a-token/sendMessage content-type=application/json
+raw body: {"chat_id": "-1001", "parse_mode": "HTML", "text": "<b>[resolved] disk_full_inv</b>\n"}
+parsed text repr: '<b>[resolved] disk_full_inv</b>\n'
+statuses seen: ['<b>[firing', '<b>[firing', '<b>[resolved']
+recovered message sent: True
+alert list: {"list":[{"alert_id":"3NFSuEEgsAPCja9PmVYz4HwpdN8","folder_id":"default","folder_name":"default","name":"disk_full_inv","owner":"root@example.com","description":"invented","alert_type":"scheduled","stream_name":"applogs","stream_type":"logs","condition":{"type":"sql","conditions":null,"sql":"SELECT host, msg FROM \"applogs\" WHERE level = 'error'","promql":null,"promql_condition":null,"aggregation":null,"vrl_function":null,"search_event_type":null,"multi_time_range":null},"trigger_condition":{"period":1,"operator":">=","threshold":1,"frequency":1,"cron":"","frequency_type":"minutes","silence":
+RESULT valid_json_to_fake=True labels_in_text=True
