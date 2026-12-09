@@ -3,7 +3,7 @@
   "slug": "openobserve-logs",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "ae795aa2ba2762044f7965a38e129c39339910066f683e3cea75927df1291e0c",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "01bd0f889e52b3e6564d266096af2f334fe4b146382e5960cc5a9584f9e448f8",
+    "started_at": "2026-12-09T19:20:25+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "01bd0f889e52b3e6564d266096af2f334fe4b146382e5960cc5a9584f9e448f8",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T19:19:55+00:00"
+  "at": "2026-12-09T19:20:25+00:00"
 }
