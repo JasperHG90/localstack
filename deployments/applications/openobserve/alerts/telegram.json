@@ -1,0 +1,19 @@
+{
+  "template": {
+    "name": "telegram",
+    "type": "http",
+    "title": "",
+    "body": "{\"chat_id\":\"__TELEGRAM_CHAT_ID__\",\"text\":\"[OpenObserve] [{alert_status}] {alert_name}\\n{alert_description}\"}"
+  },
+  "destination": {
+    "name": "telegram",
+    "type": "http",
+    "method": "post",
+    "url": "https://api.telegram.org/bot__TELEGRAM_BOT_TOKEN__/sendMessage",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "skip_tls_verify": false,
+    "template": "telegram"
+  }
+}

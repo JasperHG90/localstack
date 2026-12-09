@@ -5,5 +5,8 @@ hermes_email_address   = "you@example.com"
 hermes_digest_email    = "you@example.com"
 telegram_allowed_users = "0000000000"
 
+# Telegram chat for OpenObserve alerts (same value as the infrastructure root)
+telegram_alert_chat_id = "0000000000"
+
 # Bifrost provider keys the key-health panel skips (same value as the infrastructure root)
 bifrost_unmonitored_keys = "keya|keyb"

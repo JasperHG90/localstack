@@ -26,6 +26,7 @@ from tests.fixtures.promql import metric_names
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
 DASHBOARDS = APPS / "openobserve" / "dashboards"
+ALERTS = APPS / "openobserve" / "alerts"
 DASHBOARD = DASHBOARDS / "openviking-traces.json"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_dashboards.sh"
 
@@ -780,9 +781,9 @@ def test_le_drop_leaves_other_histograms_whole() -> None:
         assert not re.fullmatch(regex, f"http_request_duration_seconds_bucket;{le}"), le
 
 
-def test_keep_list_equals_the_metrics_the_dashboards_chart() -> None:
-    """A name kept but never charted costs storage. A name charted but not kept
-    draws an empty panel."""
+def test_keep_list_equals_the_metrics_dashboards_and_alerts_query() -> None:
+    """A name kept but never queried costs storage. A name charted but not kept
+    draws an empty panel, and one an alert reads but not kept never fires."""
     charted = {
         metric
         for path in DASHBOARDS.glob("*.json")
@@ -790,9 +791,17 @@ def test_keep_list_equals_the_metrics_the_dashboards_chart() -> None:
         for query in panel["queries"]
         for metric in metric_names(query["query"])
     }
+    alerted = {
+        metric
+        for path in ALERTS.glob("*.json")
+        if path.name != "telegram.json"
+        for alert in json.loads(path.read_text())
+        for metric in metric_names(alert["query_condition"]["promql"])
+    }
+    assert alerted, "no alert file was read"
     kept = [n.lower() for n in _keep_list()]
     assert len(kept) == len(set(kept)), "the keep list names a metric twice"
-    assert set(kept) == charted
+    assert set(kept) == charted | alerted
 
 
 @pytest.mark.parametrize("name", METRICS_DASHBOARDS)

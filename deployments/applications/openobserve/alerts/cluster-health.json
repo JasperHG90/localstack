@@ -1,0 +1,674 @@
+[
+  {
+    "name": "NodeDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [node] Node {instance} is DOWN. node-exporter on {instance} unreachable for 5m. Check power, network, ufw, systemd unit.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"node\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "NomadBlockedEvaluations",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [nomad] Nomad has blocked evaluations. Scheduler can't place allocs (resource exhaustion, constraints, missing host volumes). Run `nomad eval list -status=blocked`.",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "sum(nomad_client_allocations_blocked) > 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "NomadServerDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [nomad] Nomad server on firebat unreachable. Cluster control plane is down. Inspect `systemctl status nomad` on firebat.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"nomad\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "ConsulDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [consul] Consul on firebat unreachable. Service discovery + Vault auth depend on this. Check the consul agent.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"consul\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "PostgresDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [postgres] Postgres on firebat is unreachable. postgres_exporter pg_up=0 for 5m. Check postgres alloc, port 5432, disk on firebat.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "pg_up == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "PostgresScrapeDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [postgres] Postgres exporter scrape is failing. Prometheus cannot scrape postgres-exporter on firebat:9187 for 5m (up=0). This fires when the scrape itself times out or the exporter is down - PostgresDown (pg_up) stays silent in that case because pg_up is absent without a successful scrape. Check the exporter sidecar alloc, the listen binding on 192.168.2.30:9187, and firebat ufw (allow 192.168.2.47 to 9187, known to drift after a ufw apply).",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"postgres\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "SeaweedFSDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [seaweedfs] SeaweedFS is unreachable on orangepi4a. Prometheus cannot scrape SeaweedFS metrics on 192.168.2.29:9327 for 5m. Every bucket is then down: Loki and Tempo cannot flush, OpenViking loses its blob store and the registry cannot serve a blob. Check the seaweedfs alloc and the seaweedfs_data host volume.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"seaweedfs\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "SeaweedFSDiskError",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [seaweedfs] SeaweedFS reports a disk error. The volume server marks a disk in error, so writes to its volumes fail. Check the seaweedfs alloc and the seaweedfs_data volume on orangepi4a.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "max(seaweedfs_volumeserver_disk_error_status) > 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "HAProxyDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [haproxy] HAProxy on firebat appears down. Stats endpoint (8404) unreachable for 6m while Prometheus is up. Ingress is broken.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "absent_over_time(haproxy_process_start_time_seconds[6m]) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "PrometheusDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [prometheus] Prometheus is not scraping itself, or its samples stopped arriving. OpenObserve has no up sample from job prometheus in the last 5m, so Prometheus is down or remote_write stopped delivering. If you see this, alerting is also at risk. Check Prometheus alloc on ubuntu.",
+    "pending_period_sec": 180,
+    "query_condition": {
+      "type": "promql",
+      "promql": "absent_over_time(up{job=\"prometheus\"}[5m])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "NodeCPUHigh",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [node] {instance} CPU > 90% (sustained). 5m avg CPU on {instance} above 90% for 15m.",
+    "pending_period_sec": 900,
+    "query_condition": {
+      "type": "promql",
+      "promql": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\",job=\"node\"}[5m]))) > 90",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "NodeMemoryHigh",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [node] {instance} memory > 95%. Available memory below 5% on {instance} for 10m. (Jetson runs at 90% by design, so only fire above 95.)",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "100 * (1 - node_memory_memavailable_bytes{job=\"node\"} / node_memory_memtotal_bytes{job=\"node\"}) > 95",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "NodeDiskLow",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [node] {instance} {mountpoint} under 10% free. Filesystem {mountpoint} on {instance} has under 10% free.",
+    "pending_period_sec": 900,
+    "query_condition": {
+      "type": "promql",
+      "promql": "100 * (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|overlay|squashfs\"} / node_filesystem_size_bytes{job=\"node\",fstype!~\"tmpfs|overlay|squashfs\"}) < 10",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "BifrostGatewayDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [bifrost] Bifrost LLM gateway is unreachable. Prometheus can't scrape Bifrost on 192.168.2.50:8080 for 5m. All LLM traffic routed through the gateway (e.g. hermes) is failing. Check the bifrost alloc on radxa-dragon-q6a.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"bifrost\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "BifrostProviderDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [bifrost] Bifrost provider {provider} has no healthy keys. Every API key for provider {provider} reports down for 5m - that provider is fully unavailable and requests to it will fail. Check the upstream provider status and the account keys.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "sum by (provider) (bifrost_provider_key_up) == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "BifrostProviderKeyDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [bifrost] Bifrost key {key_name} ({provider}) is down. Bifrost reports key {key_name} for provider {provider} unhealthy for 10m. Weighted fallback keys still cover traffic, so this is degraded-not-down. Check the upstream account/API key.",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "bifrost_provider_key_up{key_name!~\"ollama-(__BIFROST_UNMONITORED_KEYS__)\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "BifrostMemoryHigh",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [bifrost] Bifrost alloc memory > 80% of limit. Peak RSS on the bifrost alloc is above 80% of its 512 MiB limit for 10m. Raise resources.memory in bifrost.hcl before it OOMs (exit 137).",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "nomad_client_allocs_memory_max_usage{exported_job=\"bifrost\"} / (512 * 1024 * 1024) * 100 > 80",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenObserveTraceIngestFailing",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [openobserve] OpenObserve is not ingesting traces. OpenViking served retrievals in the last 30m but OpenObserve stored no spans, or OpenObserve counted ingest errors in the last 15m. Trace views in OpenObserve are now missing data. Check the openobserve alloc, then Alloy's otlphttp.openobserve exporter logs: a 401 there means its ingest token in default/alloy/openobserve is stale, and an apply of the applications root mints a fresh one.",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "((sum(increase(openviking_retrieval_requests_total[30m])) > 0) unless on() (sum(increase(zo_ingest_records{stream_type=\"traces\"}[30m])) > 0)) or on() (sum(increase(zo_ingest_errors[15m])) > 0)",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "ScrapeJobMissing",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [prometheus] Scrape job {job} has zero targets. The {job} Prometheus scrape job sent no up sample for 6m while Prometheus is up (no targets, or all dropped before scrape). This silently disables all per-target down-alerts for that job. Inspect http://192.168.2.47:9090/targets.",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "(absent_over_time(up{job=\"node\"}[6m]) or absent_over_time(up{job=\"nomad\"}[6m]) or absent_over_time(up{job=\"consul\"}[6m]) or absent_over_time(up{job=\"haproxy\"}[6m]) or absent_over_time(up{job=\"postgres\"}[6m]) or absent_over_time(up{job=\"seaweedfs\"}[6m]) or absent_over_time(up{job=\"bifrost\"}[6m]) or absent_over_time(up{job=\"openviking\"}[6m]) or absent_over_time(up{job=\"driftwatch\"}[6m]) or absent_over_time(up{job=\"openobserve\"}[6m])) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [openviking] OpenViking is unreachable. Prometheus cannot scrape OpenViking on 192.168.2.50:1933 and has not for 50m. This covers a dead or wedged process and the no-data case OpenVikingNotReady cannot see, because a stale readiness gauge leaves that rule's min() with an empty vector. Check the openviking alloc on radxa-dragon-q6a.",
+    "pending_period_sec": 3000,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"openviking\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingNotReady",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [openviking] An OpenViking readiness gauge has read 0 for ten minutes. OpenViking is up and scraping but one of its backends is not answering, so searches against it return nothing and Hermes' 08:00 and 10:00 crons fail quietly. Nothing restarts the task for this on purpose -- the readiness probes cover SeaweedFS, Postgres and embark as well as OpenViking itself, and cycling the task reaches none of them (services/openviking.hcl). Read which probe is down: curl -s http://192.168.2.50:1933/ready. This rule covers only a reachable OpenViking with a sick backend. A dead or wedged process reads as no data here and is covered by OpenVikingDown; ScrapeJobMissing fires when the scrape block is deleted, not when the target it names is down, so it does not cover this either.",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "(min(openviking_service_readiness) < 1) or (min(openviking_storage_readiness) < 1) or (min(openviking_model_provider_readiness) < 1) or (min(openviking_retrieval_backend_readiness) < 1)",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  }
+]

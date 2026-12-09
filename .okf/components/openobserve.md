@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and Prometheus sends metrics with, and the dashboards pushed from git. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and Prometheus sends metrics with, and the dashboards and alerts pushed from git. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -43,6 +43,10 @@ sources:
     resource: deployments/infrastructure/services/otel-hostmetrics.hcl
   - id: push-dashboards
     resource: scripts/openobserve_push_dashboards.sh
+  - id: push-alerts
+    resource: scripts/openobserve_push_alerts.sh
+  - id: alerts
+    resource: deployments/applications/openobserve/alerts
   - id: dashboards
     resource: deployments/applications/openobserve/dashboards
   - id: prometheus-jobspec
@@ -66,8 +70,8 @@ It runs with no license key. It took the orangepi4a slot MLflow left
 [MLflow](/components/mlflow.md)). It runs next to Tempo until `tempo-removal`:
 every producer sends to Alloy, and Alloy sends every span to both
 ([the observability pipeline](/components/observability-pipeline.md)).
-It also holds a copy of the metrics its dashboards chart, which Prometheus
-remote-writes.
+It also holds a copy of the metrics its dashboards and alerts query, which
+Prometheus remote-writes.
 
 It serves LLM Insights (latency, tokens, cost) and Sessions for spans with
 `gen_ai_*` attributes (spike:mlflow-to-openobserve/1).
@@ -324,9 +328,11 @@ apply on 2026-12-09, the rule kept 78 names and 2,033 series
 OpenObserve stores each metric name as its own stream and lowercases the name
 on ingest. PromQL does not lowercase a query
 (spike:openobserve-metrics-dashboards/2). So the keep list is in Prometheus's
-case (`SeaweedFS_*`, `node_memory_MemTotal_bytes`) and every panel writes the
-lowercased name. To chart a new metric, add it to both, or
-`cli/tests/test_openobserve_dashboards.py` fails.
+case (`SeaweedFS_*`, `node_memory_MemTotal_bytes`) and every panel and alert
+writes the lowercased name. To chart or alert on a new metric, add it to both,
+or `cli/tests/test_openobserve_dashboards.py` fails. The alerts added 11
+names. A recount late on 2026-12-09 came to 1,589 series, 54 more than the
+rule before them counted at the same moment.
 
 Remote_write metadata skips the keep rule. Sent, it made OpenObserve create
 an empty stream for every metric Prometheus knows: 2,033 streams, 2,026 of
@@ -389,6 +395,45 @@ no value stops the push.
 `default` traces stream. Dotted span attributes become underscored columns,
 and integer attributes arrive as strings, so the averages `CAST` them
 (spike:tempo-to-openobserve/1). `duration` is in microseconds.
+
+## Alerts
+
+Cluster alerts are OpenObserve PromQL alerts, JSON files in
+`deployments/applications/openobserve/alerts/`
+([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
+`cluster-health.json` evaluates every minute and `retrieval-quality.json`
+every five, 32 alerts in all: every Grafana rule but Tempo's three, with the
+same names. `terraform_data.openobserve_alerts` runs
+`scripts/openobserve_push_alerts.sh` on every apply. It pushes the `telegram`
+template and destination from `telegram.json`, then each alert. The
+destination POSTs JSON to the Telegram Bot API through OrangeClusterAlertBot,
+with the token read from Vault at `default/grafana/telegram` and the chat from
+`var.telegram_alert_chat_id`. Each message reads
+`[OpenObserve] [firing] NodeDown` and then the alert's `description`, which
+holds its severity, component and Grafana's text, with each series' labels
+filled in.
+
+The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
+
+- Alert names are not unique, so the push finds each by exact name among
+  `?alert_name_substring=` results and fails on two.
+- A PUT of an unchanged alert resets its silence window and a firing alert
+  notifies again, so the push PUTs only when the stored alert differs.
+- `trigger_condition.frequency` counts minutes, and `silence: 0` notifies on
+  every evaluation; critical alerts repeat after 30 minutes, warnings after
+  240.
+- Creating an alert on a stream that does not exist returns 404, so every
+  alert names `stream_name: up` whatever its query reads.
+- A label a series lacks prints as the literal `{label}`, and
+  `context_attributes` are not expanded.
+- A dead Prometheus cannot remote-write `up = 0`. `PrometheusDown` fires on
+  the absence of `up{job="prometheus"}` for 5 minutes, and `ScrapeJobMissing`
+  and `HAProxyDown` stay quiet while it is absent.
+
+Grafana's rules keep running until `grafana-loki-removal`, so both send to
+the same chat, and the `[OpenObserve]` prefix tells them apart. When
+OpenObserve is down every alert in it stops; Grafana covers that until it
+goes.
 
 ## Disk
 
