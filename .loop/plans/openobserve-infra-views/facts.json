@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-infra-views",
-  "plan_hash": "a74a39bec4b35cf71c80e82abd154095e94be93fb7f1f41d2690cbd2ddd35a2c",
+  "plan_hash": "c86d3f9b8cc7a481d1dcdcbcfa4e4befa9c1691c6940cceef4b16ca9e4ebb37d",
   "problems": [
     {
       "id": "P1",
@@ -38,7 +38,7 @@
         "deployments/applications/secrets.tf",
         ".okf/components/openobserve.md"
       ],
-      "checked_by": "tests that the infrastructure root writes a non-empty placeholder at `default/otel-hostmetrics/openobserve` with `ignore_changes` and `disable_read`, and that a second `terraform_data` runs the mint script with that path and token name `alloy`; after the applications apply, the KV value equals `default/alloy/openobserve` and OpenObserve lists still one `alloy` token",
+      "checked_by": "tests that the infrastructure root writes a non-empty placeholder at `default/otel-hostmetrics/openobserve` with `ignore_changes` and `disable_read`, and that a second `terraform_data` runs the mint script with that path and token name `alloy` and `depends_on` `terraform_data.openobserve_alloy_token`; after the applications apply, the KV value equals `default/alloy/openobserve` and OpenObserve lists still one `alloy` token",
       "seen_by": "nobody"
     },
     {
@@ -59,9 +59,10 @@
         "new:deployments/infrastructure/services/otel-hostmetrics.hcl",
         "deployments/infrastructure/services.tf",
         "new:cli/tests/test_otel_hostmetrics.py",
-        ".okf/components/observability-pipeline.md"
+        ".okf/components/observability-pipeline.md",
+        "nomad node status"
       ],
-      "checked_by": "tests that the image is the pinned digest alone, the job is a system job with host networking, `/` bound read-only at `/hostfs` and `memory = 96`, `memory_max = 256`, the only receiver is `host_metrics` with `root_path` `/hostfs`, exactly the six enabled metrics and the filesystem filters, `host.name` comes from the Nomad node name, and the token is read from `secrets/` into `basic_auth` on `otlp_http`; after both applies, Infra > Hosts lists all five nodes, each node's memory total matches `free -b` on that node, its `/` size matches `df`, and OpenObserve holds six `system_*` streams",
+      "checked_by": "tests that the image is the pinned digest alone, the job is a system job with host networking, `/` bound read-only at `/hostfs`, `memory = 128` with no `memory_max`, env `GOMEMLIMIT=100MiB`, and a `memory_limiter` processor (`check_interval` 1s, `limit_mib` 100, `spike_limit_mib` 20) first in the metrics pipeline, the only receiver is `host_metrics` with `root_path` `/hostfs`, exactly the six enabled metrics and the filesystem filters, `host.name` comes from the Nomad node name, and the token is read from `secrets/` into `basic_auth` on `otlp_http`; after both applies, Infra > Hosts lists all five nodes, each node's memory total matches `free -b` on that node, its `/` size matches `df`, OpenObserve holds six `system_*` streams, and no allocation of the job shows an OOM kill or restart a day later; radxa's and orangepi4a's unreserved memory recorded before the apply",
       "seen_by": "operator"
     }
   ]
