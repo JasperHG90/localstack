@@ -53,10 +53,23 @@ no `otelcol.receiver.hostmetrics` at any stability level
    `linux`. The one exporter is OTLP/HTTP to
    `http://192.168.2.29:5080/api/default` with Basic auth. It opens no port
    and needs no firewall rule: OpenObserve already admits all five nodes on
-   5080. Memory: the collector settled at 48 to 62 MiB RSS (median 52) and
-   peaked at 198 MiB in its first 90 seconds (spike:openobserve-infra-views/6),
-   so the job reserves `memory = 96` with `memory_max = 256`, which fits the
-   tightest node the way Alloy's 128 does.
+   5080. Memory: memory oversubscription is off on this cluster, so the
+   scheduler drops `memory_max` and `memory` is the hard cgroup limit
+   (`.okf/nodes/orangepi4a.md`). Uncapped, the collector peaked at 198 MiB in
+   its first 90 seconds because Go's GC put off collecting
+   (spike:openobserve-infra-views/6). So the job sets `memory = 128` with no
+   `memory_max`, the env `GOMEMLIMIT=100MiB`, and a `memory_limiter`
+   processor first in the pipeline (`check_interval: 1s`, `limit_mib: 100`,
+   `spike_limit_mib: 20`; pipeline `[memory_limiter, resource/host, batch]`).
+   Under a hard 128 MiB cap in that shape it ran 10 minutes with no OOM kill
+   and no restart, peaked at 55 MiB, and still sent the six streams
+   (spike:openobserve-infra-views/9). These 128 MB add to Alloy's 128 on every
+   node. Before the apply the builder reads unreserved memory on radxa and
+   orangepi4a, the tightest nodes, from Nomad node stats
+   (`nomad node status -verbose`, allocated against total) and records both
+   numbers in `.okf/components/observability-pipeline.md`. If either node has
+   less than 128 MB unreserved, the builder stops and reports instead of
+   applying.
 2. **Only what the page reads.** The scrapers are cpu, load, memory,
    filesystem and network, each with every metric disabled except the ones
    the page reads: `system_cpu_time`, `system_cpu_load_average_15m`,
@@ -87,7 +100,11 @@ no `otelcol.receiver.hostmetrics` at any stability level
    `deployments/applications/secrets.tf` that runs
    `scripts/openobserve_mint_ingest_token.sh` with token name `alloy`. The
    script finds the existing token and patches the same value into the new
-   path, minting nothing. The job renders it into `secrets/` with
+   path, minting nothing. The new block `depends_on`
+   `terraform_data.openobserve_alloy_token`: after a wipe of
+   `openobserve_data`, two blocks running in parallel would both find no
+   token and both POST, and the second would get 400 and fail the apply. The
+   job renders it into `secrets/` with
    `change_mode = "restart"`. Until the applications apply, OpenObserve
    answers 401 and only this job's batches drop. Rotating Alloy's token now
    means renaming the token in both `terraform_data` blocks;
@@ -125,7 +142,7 @@ load filled, and OpenObserve holds six `system_*` metrics streams.
 - fixes: P2
 - needs: none
 - touches: `deployments/infrastructure/secrets.tf`, `deployments/applications/secrets.tf`, `.okf/components/openobserve.md`
-- checked by: tests that the infrastructure root writes a non-empty placeholder at `default/otel-hostmetrics/openobserve` with `ignore_changes` and `disable_read`, and that a second `terraform_data` runs the mint script with that path and token name `alloy`; after the applications apply, the KV value equals `default/alloy/openobserve` and OpenObserve lists still one `alloy` token
+- checked by: tests that the infrastructure root writes a non-empty placeholder at `default/otel-hostmetrics/openobserve` with `ignore_changes` and `disable_read`, and that a second `terraform_data` runs the mint script with that path and token name `alloy` and `depends_on` `terraform_data.openobserve_alloy_token`; after the applications apply, the KV value equals `default/alloy/openobserve` and OpenObserve lists still one `alloy` token
 - seen by: nobody
 
 ### O2: A system job on every node sends six host metrics to OpenObserve and fills Infra > Hosts
@@ -133,8 +150,8 @@ load filled, and OpenObserve holds six `system_*` metrics streams.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `new:deployments/infrastructure/services/otel-hostmetrics.hcl`, `deployments/infrastructure/services.tf`, `new:cli/tests/test_otel_hostmetrics.py`, `.okf/components/observability-pipeline.md`
-- checked by: tests that the image is the pinned digest alone, the job is a system job with host networking, `/` bound read-only at `/hostfs` and `memory = 96`, `memory_max = 256`, the only receiver is `host_metrics` with `root_path` `/hostfs`, exactly the six enabled metrics and the filesystem filters, `host.name` comes from the Nomad node name, and the token is read from `secrets/` into `basic_auth` on `otlp_http`; after both applies, Infra > Hosts lists all five nodes, each node's memory total matches `free -b` on that node, its `/` size matches `df`, and OpenObserve holds six `system_*` streams
+- touches: `new:deployments/infrastructure/services/otel-hostmetrics.hcl`, `deployments/infrastructure/services.tf`, `new:cli/tests/test_otel_hostmetrics.py`, `.okf/components/observability-pipeline.md`, `nomad node status`
+- checked by: tests that the image is the pinned digest alone, the job is a system job with host networking, `/` bound read-only at `/hostfs`, `memory = 128` with no `memory_max`, env `GOMEMLIMIT=100MiB`, and a `memory_limiter` processor (`check_interval` 1s, `limit_mib` 100, `spike_limit_mib` 20) first in the metrics pipeline, the only receiver is `host_metrics` with `root_path` `/hostfs`, exactly the six enabled metrics and the filesystem filters, `host.name` comes from the Nomad node name, and the token is read from `secrets/` into `basic_auth` on `otlp_http`; after both applies, Infra > Hosts lists all five nodes, each node's memory total matches `free -b` on that node, its `/` size matches `df`, OpenObserve holds six `system_*` streams, and no allocation of the job shows an OOM kill or restart a day later; radxa's and orangepi4a's unreserved memory recorded before the apply
 - seen by: operator
 
 ## Could invalidate this plan
@@ -142,5 +159,5 @@ load filled, and OpenObserve holds six `system_*` metrics streams.
 - R1: Alloy v1.19.2 cannot produce the `system_*` metrics the Hosts page reads. Settled as real by spike:openobserve-infra-views/1 (no `otelcol.receiver.hostmetrics` at any stability level) and absorbed: the operator chose a separate OpenTelemetry Collector contrib job. Settled for the changed plan by spike:openobserve-infra-views/8 (exit 0, 9/9 under docker: six streams, Hosts list with os_type linux, page memory 53.93% vs host 53.70% from MemAvailable, page total equal to MemTotal, filesystems and interfaces equal to the host, RSS median 54 MiB with a 199 MiB startup peak). Podman is checked after the apply by O2's row.
 - R2: The Hosts page needs more than hostmetrics. Settled for Hosts by spike:openobserve-infra-views/2: the list and columns read `system_cpu_load_average_15m`, `system_cpu_time`, `system_memory_usage`/`utilization`, `system_filesystem_usage` and `system_network_io` with `host.name` and `os.type`, and only the optional Dependencies view needs eBPF. Databases needs traces, so the operator moved it out of scope. Settled for the changed plan by spike:openobserve-infra-views/8 (exit 0, 9/9 under docker: six streams, Hosts list with os_type linux, page memory 53.93% vs host 53.70% from MemAvailable, page total equal to MemTotal, filesystems and interfaces equal to the host, RSS median 54 MiB with a 199 MiB startup peak). Podman is checked after the apply by O2's row.
 - R3: Under Nomad's rootful podman driver the collector sees the host as it did under docker in spike 6 (interfaces, filesystems, node name and memory totals of the host, not of its container). The spikes ran docker only, because podman is not installed where they run, and spike 6's memory-total check compared nothing because its PromQL returned no series. A rerun with that check fixed is planned; podman equivalence is checked after apply by O2's row: Infra > Hosts lists five hosts whose memory totals match `free` on each node. Settled for the changed plan by spike:openobserve-infra-views/8 (exit 0, 9/9 under docker: six streams, Hosts list with os_type linux, page memory 53.93% vs host 53.70% from MemAvailable, page total equal to MemTotal, filesystems and interfaces equal to the host, RSS median 54 MiB with a 199 MiB startup peak). Podman is checked after the apply by O2's row.
-- R4: The contrib image's index digest does not carry both linux/amd64 and linux/arm64, or the collector needs more memory than the tightest node has unreserved. Settled by spike:openobserve-infra-views/6: index `sha256:3e18fe04...41ad7f` (0.166.0) lists linux/amd64 and linux/arm64, and RSS was 48 to 62 MiB steady (median 52) with a 198 MiB peak in the first 90 s, so the job reserves 96 MB with `memory_max = 256`, less than Alloy's 128 MB that already places on every node. Settled for the changed plan by spike:openobserve-infra-views/8 (exit 0, 9/9 under docker: six streams, Hosts list with os_type linux, page memory 53.93% vs host 53.70% from MemAvailable, page total equal to MemTotal, filesystems and interfaces equal to the host, RSS median 54 MiB with a 199 MiB startup peak). Podman is checked after the apply by O2's row.
+- R4: The contrib image's index digest does not carry both linux/amd64 and linux/arm64, or the collector does not fit a hard memory limit small enough to place on every node next to Alloy. The image is settled by spike:openobserve-infra-views/6: index `sha256:3e18fe04...41ad7f` (0.166.0) lists linux/amd64 and linux/arm64. Memory is settled by spike:openobserve-infra-views/9 (exit 0, 12/12): under a hard 128 MiB cap with `GOMEMLIMIT=100MiB` and `memory_limiter` first in the pipeline, the collector ran 10 minutes with no OOM kill or restart, peaked at 55 MiB against 199 MiB uncapped (spike:openobserve-infra-views/8), and still sent the six streams. Oversubscription is off, so this job's `memory = 128` adds to Alloy's 128 on every node; whether radxa and orangepi4a have 128 MB unreserved is read from Nomad node stats before the apply and recorded, and the builder stops if either does not. Spike 9 ran once under docker on amd64, not podman or arm64; a restart loop would show in O2's after-apply check.
 - R5: The hostmetrics receiver cannot disable the unread metrics per metric, or OpenObserve creates streams beyond the six. Settled by spike:openobserve-infra-views/6: per-metric `enabled: false` left exactly the six streams the page reads, with no resource or scope streams, once the filesystem scraper had `include_virtual_filesystems: true` (an earlier run, cited in the intent, sent nothing without it). Settled for the changed plan by spike:openobserve-infra-views/8 (exit 0, 9/9 under docker: six streams, Hosts list with os_type linux, page memory 53.93% vs host 53.70% from MemAvailable, page total equal to MemTotal, filesystems and interfaces equal to the host, RSS median 54 MiB with a 199 MiB startup peak). Podman is checked after the apply by O2's row.
