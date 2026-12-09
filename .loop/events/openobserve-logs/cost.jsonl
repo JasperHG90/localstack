@@ -2,3 +2,4 @@
 {"at": "2026-12-09T19:07:36+00:00", "command": "uv run python /tmp/claude-1000/spike-logs-r23/r2_steady.py", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
 {"at": "2026-12-09T19:08:39+00:00", "command": "uv run python /tmp/claude-1000/spike-logs-r23/r3_burst.py", "exit": 0, "kind": "spike", "n": 3, "schema_version": "1.0"}
 {"at": "2026-12-09T19:18:45+00:00", "command": "uv run --no-project python -u /tmp/claude-1000/spike-logs-r3/spike.py", "exit": 1, "kind": "spike", "n": 4, "schema_version": "1.0"}
+{"at": "2026-12-09T20:13:05+00:00", "command": "uv run python /tmp/claude-1000/spike-logs-r24/r4_replay.py", "exit": 1, "kind": "spike", "n": 5, "schema_version": "1.0"}
