@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Three passages still say OpenObserve gets only the metrics its dashboards chart or query, which this change makes false now that 11 alert-only names join the keep list: docs/reference/monitoring.md:202 ('only the metric names these dashboards query', and 'To chart a new metric' gives no alert path), .okf/components/openobserve.md:73 ('a copy of the metrics its dashboards chart') and .okf/architecture/cluster-c4.md:77 ('only the metrics its dashboards chart'). monitoring.md:61-63 also points the retrieval-quality alerts only at Grafana's alert-rules.yaml, though retrieval-quality.json now holds them too.",
+      "anchor": "docs/reference/monitoring.md:202",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "No spike ran `unless`, `or on()` or `unless on()` in OpenObserve's PromQL engine, yet ScrapeJobMissing, HAProxyDown and OpenObserveTraceIngestFailing depend on them. If the engine rejects them, those alerts never fire, and r12's Prometheus-stop check ('no ScrapeJobMissing or HAProxyDown') would still pass. Spike 3 also proved the stored-vs-file diff only on SQL log alerts, so a PromQL-only field (promql_condition, pending_period_sec) that comes back changed would PUT every apply and re-notify firing alerts. Before or at the apply, run each of the 32 queries through OpenObserve's /api/default/prometheus/api/v1/query and record status success, and check that the second apply logs no 'updating alert' line.",
+      "anchor": "deployments/applications/openobserve/alerts/cluster-health.json",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "5b7ccbdf7b509b1dc2a3caf4ab72f9c5f043e19bae7d3486ea5e1c08f7da9a5a",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T21:55:41+00:00",
+  "checklist": null
+}

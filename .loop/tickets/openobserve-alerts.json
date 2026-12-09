@@ -134,7 +134,9 @@
     "scope": "full",
     "sent_back": [],
     "since": null,
-    "returned": {},
+    "returned": {
+      "reviewer": "j-20261209T215542+0000-091d1b76"
+    },
     "chosen": {},
     "skipped": [],
     "closed": false,
@@ -173,5 +175,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T21:47:01+00:00"
+  "at": "2026-12-09T21:55:42+00:00"
 }
