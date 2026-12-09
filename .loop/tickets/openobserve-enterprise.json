@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-enterprise",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261209T090309+0000-3aea93ff",
   "split_plan_hash": "0b0e081038eb51205ed4aedaae20d7605b48de5e1cdcc7177896c6a97ab62ff1",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "c7f611bd119ee4bddc7e5a6a58fda11824fe3c9b",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -152,8 +152,14 @@
       "to": "verifying",
       "at": "2026-12-09T09:29:43+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T09:30:50+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T09:30:26+00:00"
+  "at": "2026-12-09T09:30:50+00:00"
 }
