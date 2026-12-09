@@ -250,11 +250,10 @@
       "type": "timeseries",
       "title": "Allocation memory & OOM kills",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 32},
-      "description": "The Orin Nano has unified memory, so every CUDA arena is charged to this cgroup. The task is capped at 5632 MB with no memory_max.",
+      "description": "The Orin Nano has unified memory, so every CUDA arena is charged to this cgroup. The task is capped at 5632 MB with no memory_max. No cache line: Nomad emits no nomad_client_allocs_memory_cache.",
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "max(nomad_client_allocs_memory_rss_value{exported_job=\"embark\", task=\"embark\"})", "legendFormat": "rss", "refId": "A"},
-        {"expr": "max(nomad_client_allocs_memory_cache_value{exported_job=\"embark\", task=\"embark\"})", "legendFormat": "cache", "refId": "B"},
+        {"expr": "max(nomad_client_allocs_memory_rss{exported_job=\"embark\", task=\"embark\"})", "legendFormat": "rss", "refId": "A"},
         {"expr": "sum(increase(nomad_client_allocs_oom_killed{exported_job=\"embark\"}[1h]))", "legendFormat": "oom kills (1h)", "refId": "C"}
       ],
       "fieldConfig": {

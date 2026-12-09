@@ -22,10 +22,10 @@
       "gridPos": {"h": 9, "w": 24, "x": 0, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "max by (exported_job) (nomad_client_allocs_running{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "A", "instant": true, "format": "table", "legendFormat": "running"},
+        {"expr": "count by (exported_job) (count by (exported_job, alloc_id) (nomad_client_allocs_memory_rss{exported_job=~\"vault|registry|hermes|redis\"}))", "refId": "A", "instant": true, "format": "table", "legendFormat": "running"},
         {"expr": "max by (exported_job) (increase(nomad_client_allocs_restart{exported_job=~\"vault|registry|hermes|redis\"}[24h]))", "refId": "B", "instant": true, "format": "table"},
-        {"expr": "max by (exported_job) (nomad_client_allocs_memory_rss_value{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "C", "instant": true, "format": "table"},
-        {"expr": "max by (exported_job) (nomad_client_allocs_cpu_total_percent_value{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "D", "instant": true, "format": "table"}
+        {"expr": "max by (exported_job) (nomad_client_allocs_memory_rss{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "C", "instant": true, "format": "table"},
+        {"expr": "max by (exported_job) (nomad_client_allocs_cpu_total_percent{exported_job=~\"vault|registry|hermes|redis\"})", "refId": "D", "instant": true, "format": "table"}
       ],
       "transformations": [
         {"id": "joinByField", "options": {"byField": "exported_job", "mode": "outer"}},
@@ -119,7 +119,7 @@
       "title": "hermes memory RSS",
       "gridPos": {"h": 5, "w": 8, "x": 16, "y": 24},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "max(nomad_client_allocs_memory_rss_value{exported_job=\"hermes\"})", "refId": "A"}],
+      "targets": [{"expr": "max(nomad_client_allocs_memory_rss{exported_job=\"hermes\"})", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "bytes"}},
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "area", "colorMode": "value"}
     },
@@ -157,7 +157,7 @@
       "title": "redis memory RSS",
       "gridPos": {"h": 5, "w": 8, "x": 16, "y": 35},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "max(nomad_client_allocs_memory_rss_value{exported_job=\"redis\"})", "refId": "A"}],
+      "targets": [{"expr": "max(nomad_client_allocs_memory_rss{exported_job=\"redis\"})", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "bytes"}},
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "area", "colorMode": "value"}
     },

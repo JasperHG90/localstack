@@ -1,7 +1,7 @@
 ---
 type: component
-title: OpenObserve, the trace store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, and the ingest-only token Alloy sends traces with. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+title: OpenObserve, the trace and dashboard-metrics store
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and Prometheus sends metrics with, and the dashboards pushed from git. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -42,12 +42,14 @@ sources:
   - id: push-dashboards
     resource: scripts/openobserve_push_dashboards.sh
   - id: dashboards
-    resource: deployments/applications/openobserve/dashboards/openviking-traces.json
+    resource: deployments/applications/openobserve/dashboards
+  - id: prometheus-jobspec
+    resource: deployments/infrastructure/services/prometheus.hcl
   - id: dashboards-test
     resource: cli/tests/test_openobserve_dashboards.py
 ---
 
-# OpenObserve, the trace store
+# OpenObserve, the trace and dashboard-metrics store
 
 OpenObserve v1.2.0, the Enterprise build, is the cluster's store for LLM and
 app traces. Enterprise is free under 50 GB of ingest a day, under a
@@ -58,6 +60,8 @@ It runs with no license key. It took the orangepi4a slot MLflow left
 [MLflow](/components/mlflow.md)). It runs next to Tempo until `tempo-removal`:
 every producer sends to Alloy, and Alloy sends every span to both
 ([the observability pipeline](/components/observability-pipeline.md)).
+It also holds a copy of the metrics its dashboards chart, which Prometheus
+remote-writes.
 
 It serves LLM Insights (latency, tokens, cost) and Sessions for spans with
 `gen_ai_*` attributes (spike:mlflow-to-openobserve/1).
@@ -98,6 +102,8 @@ working across the swap from the open-source build
 | `random_password.openobserve_root`, KV `default/openobserve/root` | applications | Vault | |
 | KV `default/alloy/openobserve`, placeholder token | infrastructure | Vault | |
 | `terraform_data.openobserve_alloy_token`, mints and patches that token | applications | runs `scripts/openobserve_mint_ingest_token.sh` on every apply | |
+| KV `default/prometheus/openobserve`, placeholder token | infrastructure | Vault | |
+| `terraform_data.openobserve_prometheus_token`, mints and patches that token as `prometheus` | applications | same script, on every apply | |
 | HAProxy `openobserve.lab.orangecluster.nl` to `192.168.2.29:4183` | infrastructure | firebat | 443 |
 
 Apply the infrastructure root first: it holds the role, the host volume and
@@ -225,6 +231,33 @@ OpenObserve has no rotate and no delete for ingestion tokens (DELETE gets
        http://127.0.0.1:5080/api/default/ingestion-tokens/alloy
    ```
 
+## Prometheus's remote_write
+
+Prometheus on ubuntu keeps scraping and stores everything itself. It also
+remote-writes to `http://192.168.2.29:5080/api/default/prometheus/api/v1/write`
+with Basic auth: username `prometheus`, which OpenObserve ignores, and an
+ingestion token named `prometheus` as the password. The token takes the same
+road as Alloy's: a placeholder at `default/prometheus/openobserve` from the
+infrastructure root, minted and patched in by the applications root, rendered
+into `secrets/openobserve_token` and read as `password_file`. Prometheus's job
+already read `default/prometheus/*` for Bifrost's credentials. The token gets
+401 on PromQL queries, series, label values, search and the stream list
+(spike:openobserve-metrics-dashboards/1).
+
+A `write_relabel_configs` keep rule sends only the metric names the
+OpenObserve dashboards query
+([ADR 0047](/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md)).
+OpenObserve stores each metric name as its own stream and lowercases the name
+on ingest. PromQL does not lowercase a query
+(spike:openobserve-metrics-dashboards/2). So the keep list is in Prometheus's
+case (`SeaweedFS_*`, `node_memory_MemTotal_bytes`) and every panel writes the
+lowercased name. To chart a new metric, add it to both, or
+`cli/tests/test_openobserve_dashboards.py` fails.
+
+While OpenObserve is down, Prometheus queues and retries, and scraping goes
+on (spike:openobserve-metrics-dashboards/3). While the placeholder stands,
+OpenObserve answers 401 and Prometheus drops those batches.
+
 ## Firewall
 
 `openobserve` in the applications root admits all five node addresses to
@@ -252,6 +285,13 @@ otherwise PUTs with the current `hash`. Every PUT changes the hash, so it does
 not PUT an unchanged one. Two dashboards with one title stop the apply.
 A UI edit lasts until the next apply.
 
+`Cluster Overview`, `Nomad` and `SeaweedFS` rebuild their Grafana twins with
+PromQL panels (`queryType: "promql"`, `stream_type: "metrics"`, the metric as
+`stream`). Each dashboard's description names the Grafana panels it leaves
+out: the Loki panels, since logs are not here, and the Nomad panels for which
+Nomad emits no series. They have no template variables, so they show every
+job and node.
+
 `OpenViking traces` rebuilds Tempo's five TraceQL panels in SQL on the
 `default` traces stream. Dotted span attributes become underscored columns,
 and integer attributes arrive as strings, so the averages `CAST` them
@@ -276,7 +316,12 @@ absent, the health wait gives up, and no secret reaches a command line.
 `cli/tests/test_openfga.py` pins OpenFGA's loopback listeners, the playground
 off, the Postgres datastore from Vault, the prestart migrate and the order
 of the two jobs.
-`cli/tests/test_openobserve_dashboards.py` pins the five panels' SQL, the push
+`cli/tests/test_openobserve.py` also pins Prometheus's remote_write, its
+token's path through Vault and the keep rule's case.
+`cli/tests/test_openobserve_dashboards.py` pins the metrics dashboards'
+PromQL shape, a twin or a named reason for every Grafana metrics panel,
+lowercase metric names, and the keep list equal to the names they chart. It
+also pins the five trace panels' SQL, the push
 on every apply, and runs the push script against a fake API: create, leave
 alone, replace with the current hash, and refuse a duplicate title.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the

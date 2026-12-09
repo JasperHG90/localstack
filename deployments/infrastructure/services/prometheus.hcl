@@ -61,7 +61,8 @@ job "prometheus" {
       }
 
       # Reads the synced bifrost admin creds (default/prometheus/bifrost-admin)
-      # for the dedicated bifrost /metrics scrape job's basic_auth.
+      # for the dedicated bifrost /metrics scrape job's basic_auth, and the
+      # OpenObserve token (default/prometheus/openobserve) for remote_write.
       vault {}
 
       template {
@@ -71,6 +72,21 @@ job "prometheus" {
           evaluation_interval: 30s
           external_labels:
             cluster: localstack
+
+        # OpenObserve gets only the metrics its dashboards chart: each name is
+        # a stream there, and all of them would not fit its memory limit. The
+        # names are in Prometheus's case, because OpenObserve lowercases them
+        # only after this rule runs. test_openobserve_dashboards.py keeps this
+        # list equal to the names the dashboards query.
+        remote_write:
+          - url: http://192.168.2.29:5080/api/default/prometheus/api/v1/write
+            basic_auth:
+              username: prometheus
+              password_file: /secrets/openobserve_token
+            write_relabel_configs:
+              - source_labels: [__name__]
+                regex: "up|node_cpu_seconds_total|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_filesystem_avail_bytes|node_filesystem_size_bytes|nomad_client_allocations_running|nomad_client_allocations_pending|nomad_client_allocations_blocked|nomad_client_allocations_migrating|nomad_client_allocations_terminal|nomad_client_allocs_memory_rss|nomad_client_allocs_cpu_total_percent|nomad_client_allocs_restart|nomad_client_allocs_oom_killed|nomad_nomad_blocked_evals_total_blocked|nomad_nomad_broker_total_waiting|SeaweedFS_volumeServer_disk_error_status|SeaweedFS_volumeServer_volumes|SeaweedFS_s3_bucket_size_bytes|SeaweedFS_s3_bucket_object_count|SeaweedFS_s3_in_flight_requests|SeaweedFS_s3_request_total|SeaweedFS_s3_request_seconds_bucket|SeaweedFS_s3_bucket_traffic_received_bytes_total|SeaweedFS_s3_bucket_traffic_sent_bytes_total"
+                action: keep
 
         scrape_configs:
           - job_name: prometheus
@@ -188,6 +204,15 @@ job "prometheus" {
         EOF
 
         destination   = "local/prometheus.yml"
+        change_mode   = "signal"
+        change_signal = "SIGHUP"
+      }
+
+      # OpenObserve's ingest-only token, in secrets/ where `nomad alloc fs`
+      # cannot read it. One line, so no trailing newline joins the password.
+      template {
+        data          = "{{ with secret \"${openobserve_token_secret}\" }}{{ .Data.data.token }}{{ end }}"
+        destination   = "secrets/openobserve_token"
         change_mode   = "signal"
         change_signal = "SIGHUP"
       }

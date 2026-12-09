@@ -73,8 +73,10 @@ PostgreSQL, drawn on the data diagram.
 
 Purple boxes are outside services. OpenObserve stores traces next to Tempo
 until `tempo-removal` retires Tempo. Every producer sends spans to Alloy on
-its own node, and Alloy forwards each span to both. The operator reads trace
-dashboards in OpenObserve and everything else in Grafana.
+its own node, and Alloy forwards each span to both. Prometheus remote-writes
+to OpenObserve only the metrics its dashboards chart. The operator reads trace
+dashboards and the Cluster Overview, Nomad and SeaweedFS dashboards in
+OpenObserve, and everything in Grafana.
 OpenFGA, on loopback beside OpenObserve, holds its role bindings in the
 PostgreSQL drawn on the data diagram.
 Prometheus also scrapes Nomad, Consul,

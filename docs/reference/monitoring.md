@@ -7,6 +7,8 @@ sources:
   - resource: deployments/infrastructure/services/grafana.hcl
   - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - resource: deployments/infrastructure/services/alloy.hcl
+  - resource: deployments/infrastructure/services/prometheus.hcl
+  - resource: deployments/infrastructure/services/grafana/nomad.json
   - resource: deployments/applications/services/tempo.hcl
   - resource: deployments/applications/openobserve/dashboards
   - resource: scripts/openobserve_push_dashboards.sh
@@ -163,6 +165,29 @@ be unique, or the apply fails.
 the last 30 minutes but OpenObserve stored no spans, or when OpenObserve
 counted ingest errors. Prometheus scrapes OpenObserve's `/metrics` for it, as
 the `openobserve` job. `TempoTracesDropped` still watches Tempo.
+
+## Metrics dashboards in OpenObserve
+
+"Cluster Overview", "Nomad" and "SeaweedFS" are also in OpenObserve's `lab`
+folder, rebuilt from their Grafana twins. Grafana keeps its copies. Each
+dashboard's description names the Grafana panels it leaves out: the log
+panels, since logs are not in OpenObserve, and Nomad panels with no data. The
+OpenObserve copies have no Job, Task group or Node filters.
+
+Prometheus remote-writes to OpenObserve only the metric names these
+dashboards query, listed in the keep rule in
+`deployments/infrastructure/services/prometheus.hcl`. Any other metric is in
+Prometheus only, so query it through Grafana. OpenObserve stores metric names
+in lowercase, so a PromQL query there writes `node_memory_memtotal_bytes`,
+not `node_memory_MemTotal_bytes`. To chart a new metric, add its name to the
+keep rule in Prometheus's spelling and its panel to the dashboard file, then
+apply both roots. Data starts at that apply.
+
+Grafana's Nomad dashboard has no "Raft leader last contact", "Failed allocs
+(last)" or "Memory cache per task" panels, because Nomad emits none of those
+metrics. "Allocations by status" counts every node, not the jobs the Job
+filter picks. "Restarts" and "OOM kills" stay empty until a task restarts or
+is OOM-killed.
 
 ## `localstack monitor`, and what it is not
 

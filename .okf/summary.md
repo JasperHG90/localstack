@@ -70,7 +70,7 @@ All eleven manifesto invariants have a passing test. Open gaps:
   [GCS backups](/components/gcs-backups.md)
   ([ADR 0018](/decisions/0018-remove-minio.md)).
 - OpenViking started over on a new bucket, schema and volume as
-  `lab`/`jasper`, keeping the old store as a read-only backup
+  `lab`/`jasper`, keeping the old store read-only
   ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)).
   A copy and re-index carried the kept trees over
   ([ADR 0022](/decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md)).
@@ -83,13 +83,15 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
 - kmctl's CI calls Bifrost with a GitHub secret
   ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
-- [OpenObserve](/components/openobserve.md) replaced MLflow as trace store,
+- [OpenObserve](/components/openobserve.md) replaced MLflow for traces,
   beside Tempo
   ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)),
-  on the Enterprise build under a telemetry EULA
+  on Enterprise under its telemetry EULA
   ([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
   Dashboards: JSON in git
-  ([ADR 0046](/decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md)).
+  ([ADR 0046](/decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md)),
+  fed only charted metrics
+  ([ADR 0047](/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
   rolled out.

@@ -18,6 +18,8 @@ from typing import Any
 
 import pytest
 
+from tests.fixtures.promql import metric_names
+
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
@@ -483,3 +485,97 @@ def test_push_closes_the_tunnel(tmp_path: Path) -> None:
         if call[0] == "ssh"
     ]
     assert any("-O" in call and "exit" in call for call in ssh), "the tunnel is left open"
+
+
+# ---- metrics dashboards (eval row r2 of loop ticket openobserve-metrics-dashboards) ----
+
+GRAFANA = REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana"
+PROMETHEUS = REPO_ROOT / "deployments" / "infrastructure" / "services" / "prometheus.hcl"
+METRICS_DASHBOARDS = ["cluster-overview", "nomad", "seaweedfs"]
+
+
+def _load(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        pytest.fail(f"{path.relative_to(REPO_ROOT)} does not exist")
+    loaded: dict[str, Any] = json.loads(path.read_text())
+    return loaded
+
+
+def _promql_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
+    return [p for p in _panels(dashboard) if p.get("queryType") == "promql"]
+
+
+def _grafana_metrics_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
+    flat = [p for top in dashboard["panels"] for p in [top, *top.get("panels", [])]]
+    return [p for p in flat if (p.get("datasource") or {}).get("type") == "prometheus"]
+
+
+@pytest.mark.parametrize("name", METRICS_DASHBOARDS)
+def test_metrics_dashboard_is_v8_with_promql_panels_only(name: str) -> None:
+    dashboard = _load(DASHBOARDS / f"{name}.json")
+    assert dashboard["version"] == 8
+    panels = _panels(dashboard)
+    assert panels, name
+    for panel in panels:
+        assert panel["queryType"] == "promql", panel["title"]
+        assert panel["queries"], panel["title"]
+        for query in panel["queries"]:
+            assert query["customQuery"] is True, panel["title"]
+            assert query["fields"]["stream_type"] == "metrics", panel["title"]
+            assert query["fields"]["stream"] in metric_names(query["query"]), panel["title"]
+
+
+@pytest.mark.parametrize("name", METRICS_DASHBOARDS)
+def test_metrics_dashboard_has_a_twin_or_a_reason_for_every_grafana_panel(name: str) -> None:
+    ours = _load(DASHBOARDS / f"{name}.json")
+    titles = {p["title"] for p in _panels(ours)}
+    for panel in _grafana_metrics_panels(_load(GRAFANA / f"{name}.json")):
+        title = panel["title"]
+        assert title in titles or f'"{title}"' in ours["description"], (name, title)
+
+
+@pytest.mark.parametrize("name", METRICS_DASHBOARDS)
+def test_metrics_dashboard_writes_metric_names_in_lowercase(name: str) -> None:
+    """OpenObserve lowercases names on ingest and PromQL does not
+    (spike:openobserve-metrics-dashboards/2)."""
+    for panel in _promql_panels(_load(DASHBOARDS / f"{name}.json")):
+        for query in panel["queries"]:
+            for metric in metric_names(query["query"]):
+                assert metric == metric.lower(), (panel["title"], metric)
+
+
+def _keep_list() -> list[str]:
+    text = PROMETHEUS.read_text()
+    rule = re.search(
+        r"write_relabel_configs:\s*\n\s*-\s*source_labels:\s*\[__name__\]\s*\n"
+        r"\s*regex:\s*\"([^\"]+)\"\s*\n\s*action:\s*keep",
+        text,
+    )
+    if not rule:
+        pytest.fail("prometheus.hcl has no keep rule on __name__")
+    return rule.group(1).split("|")
+
+
+def test_keep_list_equals_the_metrics_the_dashboards_chart() -> None:
+    """A name kept but never charted costs storage. A name charted but not kept
+    draws an empty panel."""
+    charted = {
+        metric
+        for path in DASHBOARDS.glob("*.json")
+        for panel in _promql_panels(_load(path))
+        for query in panel["queries"]
+        for metric in metric_names(query["query"])
+    }
+    kept = [n.lower() for n in _keep_list()]
+    assert len(kept) == len(set(kept)), "the keep list names a metric twice"
+    assert set(kept) == charted
+
+
+@pytest.mark.parametrize("name", METRICS_DASHBOARDS)
+def test_metrics_dashboard_tables_show_one_row_per_series(name: str) -> None:
+    """OpenObserve's "single" mode is a time series picker: one series at a
+    time, a row per timestamp. "all" is one row per series, like Grafana's."""
+    for panel in _promql_panels(_load(DASHBOARDS / f"{name}.json")):
+        if panel["type"] == "table":
+            assert panel["config"]["promql_table_mode"] == "all", panel["title"]
+            assert panel["config"]["table_aggregations"] == ["last"], panel["title"]
