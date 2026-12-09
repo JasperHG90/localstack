@@ -118,7 +118,7 @@ re-ships.
 **Traces.** A workload that follows the cluster convention sends OTLP to
 `127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch
 to two stores: Tempo over gRPC (`9767488`) and OpenObserve over OTLP/HTTP.
-embark and OpenViking do this, and `scripts/check_openviking_config.py`
+embark, OpenViking and Bifrost do this, and `scripts/check_openviking_config.py`
 refuses any other trace endpoint in OpenViking's `ov.conf.json`. Alloy's
 receiver binds
 loopback on purpose: producers never learn where the stores are, and no

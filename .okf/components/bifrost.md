@@ -22,6 +22,8 @@ sources:
     resource: deployments/infrastructure/secrets.tf
   - id: bifrost-smoke
     resource: scripts/bifrost_smoke.py
+  - id: bifrost-otel-test
+    resource: cli/tests/test_bifrost_otel.py
 ---
 
 # Bifrost, the model gateway
@@ -49,6 +51,7 @@ because Bifrost authenticates its own callers.
 | Prometheus's copy of the admin login | `default/prometheus/bifrost-admin` in `deployments/infrastructure/secrets.tf` |
 | Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-xebia`, `gemini`, `typesafe`, `credentials` |
 | Firewall | `local.firewall_rules.bifrost` in `deployments/applications/services.tf`: port 8080 open to `192.168.0.0/16` |
+| LLM traces | the `otel` entry in config.json's `plugins`, sending to Alloy on `127.0.0.1:4319`; see [OpenObserve](/components/openobserve.md#bifrosts-llm-spans) |
 
 ## Auth: native admin login and enforced virtual keys
 
@@ -238,6 +241,7 @@ dashboard read lower than before.
 | A removed provider key stops routing | nothing, so delete it through the API |
 | Auth, metrics auth and embark reach hold across upgrades | `scripts/bifrost_smoke.py`, run by hand |
 | The hand-made virtual keys still exist | `scripts/bifrost_smoke.py` only |
+| The otel plugin stays on and points at Alloy; turning it off takes `"enabled": false`, not deleting the entry | `cli/tests/test_bifrost_otel.py` |
 
 ## Not built
 

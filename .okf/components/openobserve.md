@@ -47,6 +47,10 @@ sources:
     resource: deployments/infrastructure/services/prometheus.hcl
   - id: dashboards-test
     resource: cli/tests/test_openobserve_dashboards.py
+  - id: bifrost-jobspec
+    resource: deployments/applications/services/bifrost.hcl
+  - id: bifrost-otel-test
+    resource: cli/tests/test_bifrost_otel.py
 ---
 
 # OpenObserve, the trace and dashboard-metrics store
@@ -65,6 +69,39 @@ remote-writes.
 
 It serves LLM Insights (latency, tokens, cost) and Sessions for spans with
 `gen_ai_*` attributes (spike:mlflow-to-openobserve/1).
+
+## Bifrost's LLM spans
+
+Bifrost 2.7.0 traces every call it proxies with its `otel` plugin, set in the
+`plugins` array of the config.json that
+`deployments/applications/services/bifrost.hcl` renders. It sends OTLP gRPC to
+Alloy on `127.0.0.1:4319`, so Bifrost stays on host networking, with
+`service_name` `bifrost` and `trace_type` `genai_extension`
+(spike:bifrost-genai-traces/1). No app changes.
+
+Bifrost stores plugin state in its Postgres config store. An entry added to
+config.json turns the plugin on against a store that already holds data, but
+deleting the entry later does not turn it off: the stored row keeps it
+running. To turn the plugin off, set `"enabled": false` in the entry and
+re-apply (spike:bifrost-genai-traces/4). `cli/tests/test_bifrost_otel.py`
+pins the entry as present with `enabled: true`.
+
+Each call made 26 spans: 24 `plugin.*` hook spans, the root
+`/v1/chat/completions` span and the `chat <model>` generation span.
+`plugin_span_filter` `{"mode": "include", "plugins": []}` drops the hook
+spans, leaving 2. LLM Insights still counts each call twice. Bifrost puts
+`gen_ai.operation.name` and token usage on the generation span only, but
+OpenObserve adds `gen_ai_operation_name` and its own token estimate to the
+root span when it ingests it. Spike 1 read the spans back from OpenObserve,
+which is why it found those fields on both spans, the root at 16 tokens
+against the generation span's 18. An OTel collector's debug exporter, placed
+where OpenObserve would be, shows them on the generation span alone.
+`disable_root_span_content` strips the messages
+from the root span, so OpenObserve estimates 0 tokens for it and token totals
+are right, but the root span still counts as a call. This was measured on a
+local OpenObserve Enterprise v1.2.0 with a fake upstream, on 2026-12-09.
+`export_overhead_spans` is off by default and stays unset. Sessions stays
+empty, because callers send no session id.
 
 ## Roles
 
