@@ -385,6 +385,33 @@ resource "vault_kv_secret_v2" "openobserve_root" {
   })
 }
 
+### Alloy's ingest-only OpenObserve token, patched into the KV path the
+### infrastructure root writes with a placeholder. The script mints the token
+### once and finds it on every later run, so running on every apply is safe,
+### and it puts a fresh token back after a wipe of the openobserve_data volume,
+### which changes nothing Terraform can see. The value goes from OpenObserve
+### into `vault kv patch` through a pipe: it never reaches state, output or a
+### command line. To rotate, change "alloy" to a new name, apply, wait for
+### every Alloy to restart, then disable the old token (docs in
+### .okf/components/openobserve.md).
+resource "terraform_data" "openobserve_alloy_token" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve, null_resource.firewall]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_ingest_token.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "default/alloy/openobserve",
+      "alloy",
+    ])
+  }
+}
+
 ### SeaweedFS keys, one per job that holds one. A job with
 ### a bare `vault {}` reads only `default/<job id>/*`, so each key sits under
 ### its job's own prefix.

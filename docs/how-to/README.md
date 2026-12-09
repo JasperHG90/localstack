@@ -43,7 +43,7 @@
 - [How to run a backup job on demand](run-a-backup-job-on-demand.md): Force the nightly Postgres or object storage backup job to run now, and check its logs and what landed in GCS.
 - [How to save something to OpenViking through Hermes](save-something-to-openviking-through-hermes.md): Ask Hermes on Telegram to save a link, a note or a voice note into the right folder of your OpenViking resources.
 - [How to send Python traces to Tempo](send-python-traces-to-tempo.md): Send a Python service's OpenTelemetry traces to Tempo through the node-local Alloy receiver.
-- [How to send traces to OpenObserve](send-traces-to-openobserve.md): Post an OTLP span to OpenObserve with its root user and find it in the UI after the Vault and OpenObserve sign-ins.
+- [How to send traces to OpenObserve](send-traces-to-openobserve.md): Post an OTLP span to Alloy's loopback receiver on a node, the way an app does, and find it in OpenObserve's UI.
 - [How to set up the nats CLI](set-up-the-nats-cli.md): Install the nats CLI, point a context at the cluster's broker, and check the connection.
 - [How to ship Python logs to Loki](ship-python-logs-to-loki.md): Get a Python service's logs into Loki as JSON by writing them to stdout for Alloy to ship.
 - [How to sign in to Grafana without Vault](sign-in-to-grafana-without-vault.md): Sign in to Grafana with the local admin account when Vault is down.

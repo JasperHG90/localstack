@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace store
-description: "How OpenObserve v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, and a root user from Vault. Lists the resources in each root, the firewall callers, and the settings that fail quietly."
+description: "How OpenObserve v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, and the ingest-only token Alloy sends traces with. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a]
 status: stable
 generated:
@@ -29,6 +29,12 @@ sources:
     resource: deployments/infrastructure/services/haproxy.hcl
   - id: test
     resource: cli/tests/test_openobserve.py
+  - id: alloy-jobspec
+    resource: deployments/infrastructure/services/alloy.hcl
+  - id: mint-script
+    resource: scripts/openobserve_mint_ingest_token.sh
+  - id: alloy-test
+    resource: cli/tests/test_alloy.py
 ---
 
 # OpenObserve, the trace store
@@ -36,9 +42,10 @@ sources:
 OpenObserve v1.2.0, the open-source AGPL build, is the cluster's store for LLM
 and app traces. It took the orangepi4a slot MLflow left
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md),
-[MLflow](/components/mlflow.md)). It runs next to Tempo for now: nothing ships
-traces to it yet, and Tempo stays the target of Alloy and OpenViking until
-the later tickets move them ([the observability pipeline](/components/observability-pipeline.md)).
+[MLflow](/components/mlflow.md)). It runs next to Tempo for now: Alloy sends
+every span it receives to both, and OpenViking still sends only to Tempo
+until `tempo-to-openobserve` moves it
+([the observability pipeline](/components/observability-pipeline.md)).
 
 The open-source build serves LLM Insights (latency, tokens, cost) and
 Sessions for spans with `gen_ai_*` attributes, with no enterprise gate.
@@ -55,6 +62,8 @@ Evals, prompts and the playground are enterprise-only
 | role `openobserve` in `local.seaweedfs_keyless_jobs` | infrastructure | SeaweedFS IAM config | |
 | bucket `openobserve` in `local.buckets` | applications | SeaweedFS | |
 | `random_password.openobserve_root`, KV `default/openobserve/root` | applications | Vault | |
+| KV `default/alloy/openobserve`, placeholder token | infrastructure | Vault | |
+| `terraform_data.openobserve_alloy_token`, mints and patches that token | applications | runs `scripts/openobserve_mint_ingest_token.sh` on every apply | |
 | HAProxy `openobserve.lab.orangecluster.nl` to `192.168.2.29:4183` | infrastructure | firebat | 443 |
 
 Apply the infrastructure root first: it holds the role, the host volume and
@@ -117,18 +126,79 @@ OpenObserve. The password is 32 characters with each class OpenObserve
 requires, and its symbols are limited to `-` and `_` so an env file and a
 basic-auth header pass it unchanged.
 
+## Alloy's ingestion token
+
+Alloy on every node exports traces to `http://192.168.2.29:5080/api/default`
+with Basic auth: username `alloy`, which OpenObserve ignores, and an org
+ingestion token as the password. The open-source build has one role, admin,
+so any user login would be a full admin (spike:openobserve-alloy-traces/1). A
+named ingestion token (`o2oi_...`) may only ingest: it gets 401 on search, the
+users API, stream deletion and login (spike:openobserve-alloy-traces/3).
+
+The token crosses both roots:
+
+1. The infrastructure root writes KV `default/alloy/openobserve` with
+   `token = "unset"` and `ignore_changes = [data_json]`, and passes the path
+   into Alloy's jobspec. Alloy renders the token into `secrets/openobserve_token`
+   and reads it with `local.file` (`is_secret = true`). Until the token is
+   minted OpenObserve answers 401 and only Alloy's OpenObserve leg drops its
+   batches. Tempo and Loki keep receiving.
+2. The applications root's `terraform_data.openobserve_alloy_token` runs
+   `scripts/openobserve_mint_ingest_token.sh` on every apply. It opens an SSH
+   tunnel to `127.0.0.1:5080` on orangepi4a, waits up to two minutes for
+   `/healthz`, lists `GET /api/default/ingestion-tokens`, POSTs
+   `{"name":"alloy"}` only if no token has that name, and pipes the value into
+   `vault kv patch ... token=-`. The root login reaches curl as a config on
+   stdin. Neither secret is on a command line, in an output or in the
+   applications state.
+3. Alloy's template has `change_mode = "restart"`. Nomad re-reads the KV path
+   about every five minutes, so Alloy restarts with the real token within
+   that time of the applications apply.
+
+Running on every apply covers a wiped `openobserve_data` volume, which deletes
+the token without changing anything Terraform sees. `nomad_job.openobserve`
+sets `detach = false`, so the mint does not reach the old allocation while it
+stops.
+
+`vault_kv_secret_v2.alloy_openobserve` sets `disable_read = true`, so the
+infrastructure root's refresh never copies the patched token into its state.
+`ignore_changes` alone would stop the write-back but not that read.
+
+The cost: Alloy now has a `vault {}` block, so an Alloy allocation cannot
+start while Vault is sealed or down, and that node's logs stop reaching Loki
+until it can. After a power cut, unseal Vault (`just unseal_vault`) before
+expecting logs. Before this, log shipping did not depend on Vault.
+
+### Rotating the token
+
+OpenObserve has no rotate and no delete for ingestion tokens (DELETE gets
+405), so a rotation is a new name:
+
+1. Change `"alloy"` to a new name, such as `"alloy-2"`, in
+   `terraform_data.openobserve_alloy_token` and apply the applications root.
+   It creates the new token and patches it into KV.
+2. Wait until every Alloy has restarted: `nomad alloc status` for each Alloy
+   allocation shows a restart after the patch, and Alloy's logs show no 401.
+3. Disable the old token from orangepi4a, with the root login on stdin:
+
+   ```bash
+   printf 'user = "root@lab.orangecluster.nl:%s"\n' \
+     "$(vault kv get -mount=secret -field=password default/openobserve/root)" |
+     ssh orangepi@192.168.2.29 curl -K - -fsS -X PATCH \
+       -H "Content-Type:application/json" --data '{\"enabled\":false}' \
+       http://127.0.0.1:5080/api/default/ingestion-tokens/alloy
+   ```
+
 ## Firewall
 
-`openobserve` in the applications root admits `192.168.2.30` to 5080:
-HAProxy's node, where `openobserve-ci-ingest` will route CI ingest, and where
-the operator can post a span through an SSH tunnel
-(`docs/how-to/send-traces-to-openobserve.md`). The proxy dials OpenObserve on
-loopback, which ufw does not filter. `oauth2_proxy_openobserve` in the
-infrastructure root admits `192.168.2.30` to 4183.
-
-Not opened yet, for the tickets that need them: each node's Alloy
-(`openobserve-alloy-traces`) and Grafana on `192.168.2.47`
-(`tempo-to-openobserve`).
+`openobserve` in the applications root admits all five node addresses to
+5080, because Alloy runs on every node and exports from each. A node missing
+from the list drops its spans with no error, and
+`cli/tests/test_openobserve.py` fails if one goes missing. `192.168.2.30` is
+also HAProxy's node, where `openobserve-ci-ingest` will route CI ingest, and
+`192.168.2.47` covers Grafana for `tempo-to-openobserve`. The proxy dials
+OpenObserve on loopback, which ufw does not filter. `oauth2_proxy_openobserve`
+in the infrastructure root admits `192.168.2.30` to 4183.
 
 ## Disk
 
@@ -142,6 +212,11 @@ every bucket on.
 `cli/tests/test_openobserve.py` pins the image, the node, local mode, the
 retention, the absence of any static key, the HTTPS STS endpoint, the host
 volume's node, the role's trust and the root password's path through Vault.
+It also pins the firewall's five callers and runs the mint script against
+stand-ins for `vault`, `ssh` and `curl`: the token is created only when
+absent, the health wait gives up, and no secret reaches a command line.
+`cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
+restart on change and the unchanged Tempo exporter.
 `cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the
 proxy, never to 5080.
 

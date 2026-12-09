@@ -96,7 +96,7 @@ History: the `phoenix` tracing job ran here until `74fc590` retired it on
 | Worker base ports (SSH, Consul, Nomad, `20000:32000`) from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `seaweedfs` 8333 and 9327 from the LAN, `node_exporter_orangepi4a` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `ov_dash` 4182 from `.30` only | `deployments/applications/services.tf` |
-| `openobserve` 5080 from `.30` only | `deployments/applications/services.tf` |
+| `openobserve` 5080 from all five node addresses, for Alloy | `deployments/applications/services.tf` |
 | `oauth2_proxy_openobserve` 4183 from `.30` only | `deployments/infrastructure/services.tf` |
 
 As a caller, `192.168.2.29` is admitted by Loki (3100) and Tempo (4317, 4318)

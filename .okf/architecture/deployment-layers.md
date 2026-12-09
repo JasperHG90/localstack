@@ -44,6 +44,8 @@ sources:
     resource: deployments/infrastructure/database.tf
   - id: infra-justfile
     resource: deployments/infrastructure/justfile
+  - id: apps-secrets
+    resource: deployments/applications/secrets.tf
 ---
 
 # The three deployment layers
@@ -70,13 +72,15 @@ flowchart LR
   A -->|"engine mounts, ACL policies by name"| I
   A -->|"nomad-workloads role, Consul deploy policy"| P
   I -->|"Consul catalog, KV paths, OIDC client names,<br/>JWT roles, host volumes"| P
-  P -.->|"literal addresses in infrastructure jobspecs,<br/>SeaweedFS roles bound to application job ids"| I
+  P -.->|"literal addresses in infrastructure jobspecs,<br/>SeaweedFS roles bound to application job ids,<br/>Alloy's OpenObserve token patched into infrastructure KV"| I
 ```
 
 Solid arrows run in apply order: the later layer reads a name the earlier one
 wrote. Dotted arrows run the other way: the infrastructure root's jobs name an
-application by address, or SeaweedFS, an infrastructure job, binds a role to
-an application's job id. Nothing checks either kind.
+application by address, SeaweedFS, an infrastructure job, binds a role to
+an application's job id, or the applications root fills a KV value the
+infrastructure root wrote as a placeholder. Nothing checks the first two
+kinds.
 
 This page is the map of the boundaries. The inside of each layer is in
 [the Ansible bootstrap](/components/bootstrap.md) and [the two Terraform
@@ -104,7 +108,7 @@ Four placements surprise a first reader:
   `nomad_job.alloy` in `deployments/infrastructure/services.tf`).
   Grafana and Alloy then reach Loki and Tempo by literal address
   (`deployments/infrastructure/services/grafana.hcl:139,171`,
-  `deployments/infrastructure/services/alloy.hcl:75`).
+  `deployments/infrastructure/services/alloy.hcl:77`).
 - **The edge routes to applications from infrastructure.** HAProxy's backends
   are literals in `deployments/infrastructure/services/haproxy.hcl`, so
   putting an application behind the edge is an infrastructure change.
@@ -203,6 +207,7 @@ Ansible's output. Every handoff is a name.
 | SeaweedFS access by workload identity (loki, tempo, registry, ov-sync-consumer) | infrastructure `local.seaweedfs_iam` in `services.tf`, applications jobs | each job asks for the role `arn:aws:iam::role/<job id>`, whose trust policy requires that job's `nomad_job_id` and `sub`. The job's `identity` block must carry `aud = ["seaweedfs"]`, the provider `clientId` in `local.seaweedfs_iam` |
 | SeaweedFS access by Vault identity token (`ci-<caller>`, `local-ov-sync`) | infrastructure `oidc.tf`, `identity.tf`, `machine_roles.tf`, `local.seaweedfs_iam` in `services.tf`; the openviking-sync action and `localstack token s3 local-ov-sync` | the role name is both the Vault identity-token role and the SeaweedFS role. `ci-*` trusts `ci_repository`; `local-ov-sync` trusts `local_ov_sync` and the operator entity's `sub`. `JasperHG90/local/` in the consumer's `prefixes` (applications `services.tf`) must match `local.local_ov_sync_prefix` |
 | Loki, Tempo, dash, registry-ui, every edge backend | applications, infrastructure jobs | literal addresses in infrastructure jobspecs |
+| Alloy's OpenObserve ingestion token | applications `secrets.tf`, the infrastructure `alloy` job | infrastructure `secrets.tf` writes KV `default/alloy/openobserve` with the placeholder `unset` and ignores later changes. Applications' `terraform_data.openobserve_alloy_token` mints the token in OpenObserve and patches it in with `vault kv patch`. The path is a literal in both roots, and `cli/tests/test_alloy.py` and `cli/tests/test_openobserve.py` pin both sides |
 
 The literals kept equal by hand, each guarded only by a comment beside it, are
 listed in [the two Terraform

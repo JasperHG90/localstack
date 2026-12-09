@@ -52,13 +52,19 @@ locals {
     }
     # OpenObserve on orangepi4a: UI and OTLP/HTTP ingest on one port. Its
     # oauth2-proxy runs on this node and dials it over lo, which ufw never
-    # filters. .30 is HAProxy's node, where the operator posts a span by
-    # hand through an SSH tunnel. A node that ships traces here gets its own
-    # line when it starts to.
+    # filters. Alloy is a system job that exports traces here from every
+    # node, so, as with the loki rule below, each node address must stay on
+    # this list. .30 is also HAProxy's node.
     openobserve = {
       host     = "192.168.2.29"
       ssh_user = "orangepi"
-      rules    = ["allow from 192.168.2.30 to any port 5080 proto tcp"]
+      rules = [
+        "allow from 192.168.2.30 to any port 5080 proto tcp",
+        "allow from 192.168.2.29 to any port 5080 proto tcp",
+        "allow from 192.168.2.46 to any port 5080 proto tcp",
+        "allow from 192.168.2.47 to any port 5080 proto tcp",
+        "allow from 192.168.2.50 to any port 5080 proto tcp",
+      ]
     }
     # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
     # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
@@ -337,6 +343,11 @@ resource "nomad_job" "tempo" {
 ### local.seaweedfs_iam). Apply that root first, for the role, the host
 ### volume and the oauth2-proxy in front of it.
 resource "nomad_job" "openobserve" {
+  # Registration is not readiness: the default (detach = true) returns as
+  # soon as Nomad accepts the job, so terraform_data.openobserve_alloy_token
+  # (secrets.tf) could mint against the old allocation while it stops.
+  detach = false
+
   jobspec = templatefile(
     "${path.module}/services/openobserve.hcl",
     {

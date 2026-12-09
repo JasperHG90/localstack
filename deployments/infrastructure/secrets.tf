@@ -403,6 +403,34 @@ resource "vault_kv_secret_v2" "oauth2_proxy_openobserve_cookie_secret" {
   }
 }
 
+### Alloy's OpenObserve ingestion token. This root writes the path so Alloy's
+### template has something to render. The applications root mints the real
+### token and patches it in (terraform_data.openobserve_alloy_token), so this
+### resource ignores the value after the first write, and never reads it back
+### (disable_read), so the real token stays out of this root's state. The
+### placeholder must stay non-empty: OpenObserve answers it with 401 and only
+### the OpenObserve leg drops its batches, where a config Alloy refuses would
+### stop log shipping on every node.
+resource "vault_kv_secret_v2" "alloy_openobserve" {
+  mount = vault_mount.kvv2.path
+  name  = "default/alloy/openobserve"
+  data_json = jsonencode({
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
 ### --- backup job credentials -----------------------------------------------
 
 resource "vault_kv_secret_v2" "backup_postgres_db_credentials" {

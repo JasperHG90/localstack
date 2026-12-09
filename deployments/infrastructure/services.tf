@@ -757,9 +757,14 @@ resource "nomad_job" "grafana" {
 ### Alloy (system job, all nodes) — ships journald and Nomad task logs to Loki.
 ### Replaced Promtail, which reached end of life on 2 March 2026. Loki itself
 ### lives in the applications layer because it depends on the Loki bucket
-### and role (provisioned there and in local.seaweedfs_iam).
+### and role (provisioned there and in local.seaweedfs_iam). It also forwards
+### loopback OTLP traces to Tempo and OpenObserve, with the OpenObserve token
+### read from the KV path passed in here.
 resource "nomad_job" "alloy" {
-  jobspec = templatefile("${path.module}/services/alloy.hcl", {})
+  jobspec = templatefile(
+    "${path.module}/services/alloy.hcl",
+    { openobserve_token_secret = vault_kv_secret_v2.alloy_openobserve.path }
+  )
 }
 
 ### oauth2-proxy — OIDC forward-gate for the landing page (dash). Reusable
