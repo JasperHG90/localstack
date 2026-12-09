@@ -1,14 +1,49 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-to-openobserve",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 4,
   "review_rounds": 1,
   "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "d8fbc9b6251637fa480974e595e3c7c76882cb3856814d61bc715efaeb45a030",
+    "tree": "df4c63bfacfc21692d081961c6690930da0790af",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          ".okf/components/observability-pipeline.md",
+          "deployments/infrastructure/services/grafana.hcl"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "cli/tests/test_grafana_openobserve_links.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/send-python-traces-to-tempo.md"
+        ]
+      }
+    ],
+    "at": "2026-12-09T14:40:06+00:00"
+  },
   "ask": "j-20261208T114928+0000-a671c426",
   "split": "j-20261209T140217+0000-d7968029",
   "split_plan_hash": "0ac954fa3c72748ad08adf9c527309dcf35f55ef0babedc1a2bf3ad24d2ec8d7",
@@ -200,8 +235,14 @@
       "to": "fixing",
       "at": "2026-12-09T14:34:42+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-09T14:40:06+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:39:56+00:00"
+  "at": "2026-12-09T14:40:06+00:00"
 }
