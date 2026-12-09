@@ -246,3 +246,4 @@
 {"at": "2026-12-09T18:31:30+00:00", "judgement": "j-20261209T182912+0000-6a58b48a", "kind": "judgement-link", "schema_version": "1.0", "ticket": "openobserve-infra-views"}
 {"at": "2026-12-09T18:31:52+00:00", "judgement": "j-20261209T182912+0000-6a58b48a", "kind": "judgement-link", "schema_version": "1.0", "ticket": "openobserve-service-dashboards"}
 {"at": "2026-12-09T18:31:54+00:00", "judgement": "j-20261209T182912+0000-6a58b48a", "kind": "judgement-link", "schema_version": "1.0", "ticket": "openobserve-logs"}
+{"at": "2026-12-09T18:33:31+00:00", "judgement": "j-20261209T182912+0000-6a58b48a", "kind": "judgement-link", "schema_version": "1.0", "ticket": "openobserve-alerts"}
