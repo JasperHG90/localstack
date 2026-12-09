@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-alerts",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
   "extra_plan_rounds": 0,
-  "extra_review_rounds": 0,
-  "blocker": {
-    "code": "review-cap",
-    "message": "the review round cap (3) is reached with 1 finding(s) to review again",
-    "plan_hash": "64a8227bf7b0ff998560278ea9b0cc32217bcf8f3235a21109141aee2f4fc35d",
-    "at": "2026-12-09T22:24:04+00:00",
-    "resign_eval": false
-  },
+  "extra_review_rounds": 1,
+  "blocker": null,
   "fix": {
     "round": 3,
     "fingerprint": "fb788a39ef39e223ff34a418bbecf12a3a7e93eda7ab1dc0274912496d3a3465",
@@ -145,7 +139,14 @@
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
-  "overrides": [],
+  "overrides": [
+    {
+      "edge": "blocked->ready",
+      "reason": "The only open finding is reviewer:f3, a non-blocking docs nit (one line in docs/reference/monitoring.md over 80 columns). The paragraph is rewrapped, every line is under 80 columns, and the stamp is green. One more narrow round confirms it.",
+      "by": "delegated:jasperginn@gmail.com/implement-ticket",
+      "at": "2026-12-09T22:24:35+00:00"
+    }
+  ],
   "round": {
     "kind": "review",
     "n": 3,
@@ -232,8 +233,14 @@
       "to": "blocked",
       "at": "2026-12-09T22:24:04+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-09T22:24:35+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T22:24:04+00:00"
+  "at": "2026-12-09T22:24:35+00:00"
 }
