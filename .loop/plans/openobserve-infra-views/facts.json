@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-infra-views",
-  "plan_hash": "a0c765f39fe9c5faaef89fba4a334549a9af506045b71421223fd4f5fe367c7e",
+  "plan_hash": "a74a39bec4b35cf71c80e82abd154095e94be93fb7f1f41d2690cbd2ddd35a2c",
   "problems": [
     {
       "id": "P1",
