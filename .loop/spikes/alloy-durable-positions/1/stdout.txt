@@ -1,0 +1,77 @@
+nomad version: Nomad v2.0.4
+BuildDate 2026-07-07T17:20:59Z
+Revision 5b83b133998a1f514beb81019930fb673b5ed669
+ready nodes: ['adp-n1', 'adp-n2', 'adp-n3']
+volume create on adp-n1: rc=0
+==> Created host volume alloy_data with ID 94d4bbda-4101-9a93-b38e-557522844b55
+==> 2026-12-09T20:24:33Z: Monitoring volume "94d4bbda"...
+==> 2026-12-09T20:24:40Z: Volume "alloy_da" ready
+
+volume create on adp-n2: rc=0
+==> Created host volume alloy_data with ID 98608530-498d-62cb-716f-498ff0ac42e9
+==> 2026-12-09T20:24:40Z: Monitoring volume "98608530"...
+==> 2026-12-09T20:24:48Z: Volume "alloy_da" ready
+
+volumes: [
+ {
+  "ID": "94d4bbda-4101-9a93-b38e-557522844b55",
+  "Name": "alloy_data",
+  "NodeID": "6c698e41-c3b4-6a35-5c96-71bd8b7de0c4",
+  "State": "ready",
+  "HostPath": null
+ },
+ {
+  "ID": "98608530-498d-62cb-716f-498ff0ac42e9",
+  "Name": "alloy_data",
+  "NodeID": "69ad6a0e-a1db-a775-3cfa-cb44afa5c74d",
+  "State": "ready",
+  "HostPath": null
+ }
+]
+host dir on adp-n1: drwx------    1 root     root             0 Dec  9 20:24 /nomad/data/host_volumes/94d4bbda-4101-9a93-b38e-557522844b55
+host dir on adp-n2: drwx------    1 root     root             0 Dec  9 20:24 /nomad/data/host_volumes/98608530-498d-62cb-716f-498ff0ac42e9
+job run: rc=0
+Job registration successful
+Evaluation ID: 42d1f7b7-63d5-9501-a6f2-5d10af505aa7
+
+
+==> View this job in the Web UI: http://127.0.0.1:4646/ui/jobs/alloy@default
+
+ID            = alloy
+Name          = alloy
+Submit Date   = 2026-12-09T20:24:49Z
+Type          = system
+Priority      = 50
+Datacenters   = *
+Namespace     = default
+Node Pool     = default
+Status        = running
+Periodic      = false
+Parameterized = false
+
+Summary
+Task Group  Queued  Starting  Running  Failed  Complete  Lost  Unknown
+alloy       0       0         2        0       0         0     0
+
+Latest Deployment
+ID          = 97687936
+Status      = successful
+Description = Deployment completed successfully
+
+Deployed
+Task Group  Desired  Placed  Healthy  Unhealthy  Progress Deadline
+alloy       2        2       2        0          2026-12-09T20:34:59Z
+
+Allocations
+ID        Node ID   Task Group  Version  Desired  Status   Created  Modified
+95a10cd3  6c698e41  alloy       0        run      running  15s ago  4s ago
+c739fd8d  69ad6a0e  alloy       0        run      running  15s ago  4s ago
+
+alloc on adp-n1: client=running
+alloc on adp-n2: client=running
+eval complete FailedTGAllocs: null
+eval complete FailedTGAllocs: null
+volume on adp-n1 claimed by allocs on: ['adp-n1']
+volume on adp-n2 claimed by allocs on: ['adp-n2']
+probe (single-node-single-writer volume, no access_mode in job): allocs = 0 filtered = [{'missing compatible host volumes': 3}]
+RESULT: PASS
