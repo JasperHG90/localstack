@@ -39,6 +39,8 @@ sources:
     resource: scripts/openobserve_mint_ingest_token.sh
   - id: alloy-test
     resource: cli/tests/test_alloy.py
+  - id: otel-hostmetrics-jobspec
+    resource: deployments/infrastructure/services/otel-hostmetrics.hcl
   - id: push-dashboards
     resource: scripts/openobserve_push_dashboards.sh
   - id: dashboards
@@ -144,6 +146,8 @@ working across the swap from the open-source build
 | `random_password.openobserve_root`, KV `default/openobserve/root` | applications | Vault | |
 | KV `default/alloy/openobserve`, placeholder token | infrastructure | Vault | |
 | `terraform_data.openobserve_alloy_token`, mints and patches that token | applications | runs `scripts/openobserve_mint_ingest_token.sh` on every apply | |
+| KV `default/otel-hostmetrics/openobserve`, placeholder token | infrastructure | Vault | |
+| `terraform_data.openobserve_otel_hostmetrics_token`, patches the same `alloy` token there, after Alloy's | applications | same script, on every apply | |
 | KV `default/prometheus/openobserve`, placeholder token | infrastructure | Vault | |
 | `terraform_data.openobserve_prometheus_token`, mints and patches that token as `prometheus` | applications | same script, on every apply | |
 | HAProxy `openobserve.lab.orangecluster.nl` to `192.168.2.29:4183` | infrastructure | firebat | 443 |
@@ -239,6 +243,19 @@ The token crosses both roots:
    about every five minutes, so Alloy restarts with the real token within
    that time of the applications apply.
 
+The host metrics collector, `nomad_job.otel_hostmetrics`, sends with the same
+token. Nomad's Vault policy lets a job read only its own KV prefix, so the
+infrastructure root writes a second placeholder at
+`default/otel-hostmetrics/openobserve` and
+`terraform_data.openobserve_otel_hostmetrics_token` runs the script with the
+name `alloy` again. The script finds the token and mints nothing. That block
+depends on `terraform_data.openobserve_alloy_token`: after a wipe, two runs in
+parallel would both find no token and both POST, and the second gets 400. The
+collector renders its whole config, token included, into
+`secrets/config.yaml` with `change_mode = "restart"`. Its job, its six metrics
+and its 128 MB are in
+[The observability pipeline](/components/observability-pipeline.md).
+
 Running on every apply covers a wiped `openobserve_data` volume, which deletes
 the token without changing anything Terraform sees. `nomad_job.openobserve`
 sets `detach = false`, so the mint does not reach the old allocation while it
@@ -258,11 +275,14 @@ expecting logs. Before this, log shipping did not depend on Vault.
 OpenObserve has no rotate and no delete for ingestion tokens (DELETE gets
 405), so a rotation is a new name:
 
-1. Change `"alloy"` to a new name, such as `"alloy-2"`, in
-   `terraform_data.openobserve_alloy_token` and apply the applications root.
-   It creates the new token and patches it into KV.
-2. Wait until every Alloy has restarted: `nomad alloc status` for each Alloy
-   allocation shows a restart after the patch, and Alloy's logs show no 401.
+1. Change `"alloy"` to a new name, such as `"alloy-2"`, in both
+   `terraform_data.openobserve_alloy_token` and
+   `terraform_data.openobserve_otel_hostmetrics_token`, and apply the
+   applications root. It creates the new token and patches it into both KV
+   paths.
+2. Wait until every Alloy and every `otel-hostmetrics` allocation has
+   restarted: `nomad alloc status` shows a restart after the patch, and their
+   logs show no 401.
 3. Disable the old token from orangepi4a, with the root login on stdin:
 
    ```bash

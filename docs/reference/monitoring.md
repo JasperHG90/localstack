@@ -7,6 +7,7 @@ sources:
   - resource: deployments/infrastructure/services/grafana.hcl
   - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - resource: deployments/infrastructure/services/alloy.hcl
+  - resource: deployments/infrastructure/services/otel-hostmetrics.hcl
   - resource: deployments/infrastructure/services/prometheus.hcl
   - resource: deployments/infrastructure/services/grafana/nomad.json
   - resource: deployments/applications/services/tempo.hcl
@@ -199,6 +200,14 @@ Grafana's Nomad dashboard has no "Raft leader last contact", "Failed allocs
 metrics. "Allocations by status" counts every node, not the jobs the Job
 filter picks. "Restarts" and "OOM kills" stay empty until a task restarts or
 is OOM-killed.
+
+## Infra > Hosts in OpenObserve
+
+OpenObserve's Infra > Hosts page lists every node by its Nomad name with CPU,
+memory, disk, load and network. The `otel-hostmetrics` system job sends six
+metrics for it: `system_cpu_time`, `system_cpu_load_average_15m`,
+`system_memory_usage`, `system_memory_utilization`, `system_filesystem_usage`
+and `system_network_io`, and nothing else. Infra > Databases stays empty.
 
 ## `localstack monitor`, and what it is not
 

@@ -431,6 +431,31 @@ resource "vault_kv_secret_v2" "alloy_openobserve" {
   }
 }
 
+### The host metrics collector's copy of Alloy's ingestion token. Nomad's
+### Vault policy lets a job read only its own KV prefix, so it cannot read
+### default/alloy/openobserve. Same shape and reasons as alloy_openobserve
+### above: the applications root patches the token in
+### (terraform_data.openobserve_otel_hostmetrics_token).
+resource "vault_kv_secret_v2" "otel_hostmetrics_openobserve" {
+  mount = vault_mount.kvv2.path
+  name  = "default/otel-hostmetrics/openobserve"
+  data_json = jsonencode({
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
 ### Prometheus's OpenObserve ingestion token for remote_write. Same shape and
 ### reasons as alloy_openobserve above: the applications root mints the token
 ### (terraform_data.openobserve_prometheus_token), and until it does,
