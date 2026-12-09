@@ -3,3 +3,4 @@
 {"at": "2026-12-09T19:54:30+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "one last replay into Loki, as every Alloy apply today", "risk": 3, "schema_version": "1.0"}
 {"at": "2026-12-09T20:25:33+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-09T20:31:14+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T20:39:57+00:00", "binds": "ab152a7c668d175c74934c7d2705fb7b31b365de34b3a730997a53ace863d3ef", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}

@@ -3,7 +3,7 @@
   "slug": "alloy-durable-positions",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -35,8 +35,27 @@
   ],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "b49f298edab8b9f2573d45b618437c8a4f76da8b16db84d678a909cdb74d6b63",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "ab152a7c668d175c74934c7d2705fb7b31b365de34b3a730997a53ace863d3ef",
+    "started_at": "2026-12-09T20:39:57+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "ab152a7c668d175c74934c7d2705fb7b31b365de34b3a730997a53ace863d3ef",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -51,5 +70,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T20:39:47+00:00"
+  "at": "2026-12-09T20:39:57+00:00"
 }
