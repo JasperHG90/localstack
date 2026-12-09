@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The how-to's Step 3 blamed retention (30 days) for rejected spans instead of ZO_INGEST_ALLOWED_UPTO (5 hours).",
+      "anchor": "docs/how-to/send-traces-to-openobserve.md:55",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "'every oauth2-proxy job ... admit' should read 'admits'.",
+      "anchor": "docs/reference/vault-human-auth.md:116",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "612d71a09d8af86ff0873ec8e4fcee27b26ce32b2af5ca9cf896f0d67f194dff",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T19:07:26+00:00",
+  "checklist": null
+}

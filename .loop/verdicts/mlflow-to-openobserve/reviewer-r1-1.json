@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The how-to's Step 3 says a span must start within the last 30 days because of retention. OpenObserve v1.2.0 actually rejects trace spans older than ZO_INGEST_ALLOWED_UPTO, which defaults to 5 hours (src/core/src/traces/mod.rs:824 and :1028, src/config/src/config.rs:2836). Retention is not the limit. The command itself uses the current clock, so the steps work, but the trap they describe is wrong.",
+      "anchor": "docs/how-to/send-traces-to-openobserve.md:55",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The subject changed from 'both oauth2-proxy jobs' to 'every oauth2-proxy job' but the verb did not: 'every oauth2-proxy job asks only for openid and admit whoever' should say 'admits'.",
+      "anchor": "docs/reference/vault-human-auth.md:116",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "689a2b769b3c397c1a174e8b54e9992be34e97afef315b05a7537e1a2ff9fc68",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T18:58:28+00:00",
+  "checklist": null
+}

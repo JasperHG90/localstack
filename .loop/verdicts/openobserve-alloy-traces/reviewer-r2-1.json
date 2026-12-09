@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The mint script turns off host key checking and then sends OpenObserve's root login through that tunnel. loopctl deferred this to the stub ticket openobserve-alloy-traces-reviewer-f1, and this tree does not change it.",
+      "anchor": "scripts/openobserve_mint_ingest_token.sh:43",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "find_token ignores `enabled`, so a disabled `alloy` token gets patched back into KV without any error. loopctl deferred this to the stub ticket openobserve-alloy-traces-reviewer-f2, and this tree does not change it.",
+      "anchor": "scripts/openobserve_mint_ingest_token.sh:83",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "The edited prose line in docs/reference/monitoring.md was longer than 80 characters.",
+      "anchor": "docs/reference/monitoring.md:123",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "07e17992f742c115ea656b0d4e32ac694472abfca2796d4c0437ef70f84dcf76",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T05:26:35+00:00",
+  "checklist": null
+}

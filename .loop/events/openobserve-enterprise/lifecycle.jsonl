@@ -1,0 +1,13 @@
+{"at": "2026-12-08T21:25:30+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-08T21:33:07+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-08T21:34:01+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-08T21:37:34+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-08T21:37:37+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-08T21:37:39+00:00", "kind": "spike-note", "n": 5, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T05:02:58+00:00", "by": "promote", "from": "stub", "grant": "g18", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/coordinator", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-12-09T05:31:27+00:00", "kind": "spike-note", "n": 6, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T05:33:34+00:00", "kind": "spike-note", "n": 8, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T05:34:58+00:00", "kind": "spike-note", "n": 7, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T05:35:00+00:00", "kind": "spike-note", "n": 9, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T05:36:40+00:00", "kind": "spike-note", "n": 10, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T05:48:19+00:00", "kind": "spike-note", "n": 11, "replaced": false, "schema_version": "1.0"}

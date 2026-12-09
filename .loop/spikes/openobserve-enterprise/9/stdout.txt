@@ -1,0 +1,85 @@
+
+######## ent-quiet (public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0)
+healthz 200
+create user (200, '{"code":200,"message":"User saved successfully"}')
+otlp traces (200, '{}')
+otlp logs (200, '{}')
+json logs (200, '{"code":200,"status":[{"name":"zzsecret_stream_fake","successful":5,"failed":0}]}')
+search logs (200, '{"took":34,"took_detail":{"total":34,"cache_took":3,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":27},"hits":[{"_timestamp":1796794386217625,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794386217624,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794386217624')
+search traces (200, '{"took":4,"took_detail":{"total":4,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":4},"hits":[{"_o2_ingest_ts":1796794386190361,"_timestamp":1796794386184397,"duration":5000,"end_time":1796794386189397672,"events":"[]","flags":1,"links":"[]","operation_name":"zzspan-fa')
+license (200, '{"key":null,"license":null,"installation_id":"7536301873628708864","expired":false,"ingestion_used":0.0,"ingestion_exceeded":0,"waivers":[],"decision":{"search_allowed":true,"blocks":[],"exceeded_days":0,"allowed_days":3,"limit_today_gb":50.0,"used_today_gb":0.0,"waiver_ids_applied":[]},"base":{"sea')
+search logs after wait (200, '{"took":33,"took_detail":{"total":33,"cache_took":12,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":14},"hits":[{"_timestamp":1796794386217625,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794386217624,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":179679438621762')
+search traces after wait (200, '{"took":3,"took_detail":{"total":3,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":2},"hits":[{"_o2_ingest_ts":1796794386190361,"_timestamp":1796794386184397,"duration":5000,"end_time":1796794386189397672,"events":"[]","flags":1,"links":"[]","operation_name":"zzspan-fa')
+license after wait (200, '{"key":null,"license":null,"installation_id":"7536301873628708864","expired":false,"ingestion_used":0.0,"ingestion_exceeded":0,"waivers":[],"decision":{"search_allowed":true,"blocks":[],"exceeded_days":0,"allowed_days":3,"limit_today_gb":50.0,"used_today_gb":0.0,"waiver_ids_applied":[]},"base":{"sea')
+config (200, '{"build_type":"enterprise","commit_hash":"511456cd4a3169fc131b18ff3d8f59206df0ec5a","telemetry_enabled":false,"sso_enabled":false,"native_login_enabled":true,"custom_logo_text":"","custom_logo_img":null,"custom_logo_dark_img":null,"custom_hide_self_logo":false,"editor_suggest_mode":"automatic"}')
+
+==== ent-quiet: DNS names queried
+    10x raw.githubusercontent.com
+==== ent-quiet: TLS ClientHello SNI on 443
+     5x raw.githubusercontent.com  at ['05:33:05', '05:33:05', '05:33:05', '05:33:05', '05:33:05']
+==== ent-quiet: HTTP requests
+==== ent-quiet: fake values seen in any payload: none
+==== ent-quiet: payload fields outside ingestion/cluster-id/contact: none
+==== ent-quiet: 68 matching log lines (first 60, deduped)
+    sea_orm_migration::migrator: Applying migration 'm20250611_000001_create_reports_table'
+    sea_orm_migration::migrator: Migration 'm20250611_000001_create_reports_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20250611_000002_populate_reports_table'
+    sea_orm_migration::migrator: Migration 'm20250611_000002_populate_reports_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20250611_000003_populate_reports_scheduled_jobs'
+    sea_orm_migration::migrator: Migration 'm20250611_000003_populate_reports_scheduled_jobs' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260305_000001_create_trial_quota_usage_table'
+    sea_orm_migration::migrator: Migration 'm20260305_000001_create_trial_quota_usage_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260402_000001_reports_add_image_fields'
+    sea_orm_migration::migrator: Migration 'm20260402_000001_reports_add_image_fields' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260415_000001_create_model_pricing_table'
+    sea_orm_migration::migrator: Migration 'm20260415_000001_create_model_pricing_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260415_000002_add_source_to_model_pricing'
+    sea_orm_migration::migrator: Migration 'm20260415_000002_add_source_to_model_pricing' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260918_000001_create_oncall_response_reports'
+    sea_orm_migration::migrator: Migration 'm20260918_000001_create_oncall_response_reports' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20261015_000001_reports_add_last_run_columns'
+    sea_orm_migration::migrator: Migration 'm20261015_000001_reports_add_last_run_columns' has been applied
+    db::model_pricing: [model_pricing] start watching
+    o2_enterprise::enterprise::common::gen_ai_mappings_config: Fetching Gen-AI agent mappings from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/gen_ai_agent_mappings.json
+    o2_enterprise::enterprise::common::gen_ai_mappings_config: Could not fetch Gen-AI agent mappings from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/gen_ai_agent_mappings.json: io: unexpected end of file
+    o2_enterprise::enterprise::common::semantic_config: Fetching default semantic groups from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/default_semantic_groups.json
+    o2_enterprise::enterprise::common::semantic_config: Could not fetch semantic groups from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/default_semantic_groups.json: io: unexpected end of file
+    o2_enterprise::enterprise::common::semantic_config: Fetching UI field config from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/ui_key_display_fields.json
+    o2_enterprise::enterprise::common::semantic_config: Could not fetch UI field config from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/ui_key_display_fields.json: io: unexpected end of file
+    o2_enterprise::enterprise::common::agent_signals_config: Fetching agent-signals taxonomy from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/agent_signals_taxonomy.json
+    o2_enterprise::enterprise::common::agent_signals_config: Could not fetch agent-signals taxonomy from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/agent_signals_taxonomy.json: io: unexpected end of file
+    o2_enterprise::enterprise::log_patterns::masking: Fetching log pattern masking rules from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/log_pattern_masking.json
+    o2_enterprise::enterprise::log_patterns::masking: Could not fetch log pattern masking rules from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/log_pattern_masking.json: io: unexpected end of file
+    o2_enterprise::enterprise::anomaly_detection::query_executor: anomaly detection training reporter registered
+    openobserve_synthetics::callback_endpoint: [synthetics] callback endpoint is localhost; a Lambda probe can report only if this endpoint is reachable from the Lambda function's network (a VPC-connected function can reach 
+    o2_enterprise::enterprise::license: [O2::ENT] error getting usage reporting response from db : DbError# key /license/usage does not exist
+    db::license: Start watching license keys
+    o2_enterprise::enterprise::license::limits: [O2::ENT] received cluster lock for checking usage, checking usage
+    o2_enterprise::enterprise::license::limits: [O2::ENT] doing local license limit checks
+    o2_enterprise::enterprise::license::limits: [O2::ENT] usage check successfully finished
+    search::datafusion::peak_memory_pool: [trace_id 01a2594aa66e77f1b1c855ad8249961e-i7v20q4] DataFusion peak memory usage: 566929 bytes (0.54 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a2594aa66e77f1b1c855ad8249961e] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id ] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a2594aa69272138b0de061cafa17e8-ar6TV7b] DataFusion peak memory usage: 1836511 bytes (1.75 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a2594aa69272138b0de061cafa17e8] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    config::axum::middlewares::access_log: 172.31.99.10 "GET /api/license HTTP/1.1" 200 - "-" "-" "Python-urllib/3.12" 0.000
+    openobserve_core::self_reporting::triggers_schema: [SELF-REPORTING] Creating triggers stream schema for _meta/triggers via reflection
+    o2_enterprise::enterprise::recommendations::service: Stage 2: Getting query data from usage for all streams under the org
+    openobserve_core::self_reporting::triggers_schema: [SELF-REPORTING] Successfully created triggers stream schema for _meta/triggers with 44 fields
+    search_service::cluster::flight: [trace_id 01a2594b6f797fa2990a8b71b587479a] flight->search: start sql: SELECT request_body, COUNT(request_body) AS r_count, MAX(response_time) AS m_rs FROM "usage" WHERE _timestamp >= 179
+    openobserve_core::self_reporting::triggers_schema: [SELF-REPORTING] Creating triggers stream schema for default/triggers via reflection
+    openobserve_core::self_reporting::triggers_schema: [SELF-REPORTING] Successfully created triggers stream schema for default/triggers with 44 fields
+    search_service::cluster::flight: [trace_id 01a2594b6f797fa2990a8b71b587479a] \nRemoteScanExec: input_partitions=output_partitions=1\n  SortPreservingMergeExec: [m_rs@2 DESC], fetch=1005\n    ProjectionExec: expr=[request
+    search_service::grpc::flight::plan: [trace_id 01a2594b6f797fa2990a8b71b587479a-h64HRXp] flight->search: part_id: 0, stream: _meta/logs/usage
+    openobserve_api_grpc::handler::grpc::flight: [trace_id 01a2594b6f797fa2990a8b71b587479a-h64HRXp] \nSortPreservingMergeExec: [m_rs@2 DESC], fetch=1005\n  ProjectionExec: expr=[request_body@0 as request_body, count(usage.r
+    search::datafusion::peak_memory_pool: [trace_id 01a2594b6f797fa2990a8b71b587479a-h64HRXp] DataFusion peak memory usage: 533464 bytes (0.51 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a2594b6f797fa2990a8b71b587479a] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search_service::cluster::flight: [trace_id 01a2594b6fcf7350a2433673fba70ce2] flight->search: start sql: SELECT request_body, COUNT(request_body) AS r_count, MAX(response_time) AS m_rs FROM "usage" WHERE _timestamp >= 179
+    search_service::cluster::flight: [trace_id 01a2594b6fcf7350a2433673fba70ce2] \nRemoteScanExec: input_partitions=output_partitions=1\n  SortPreservingMergeExec: [m_rs@2 DESC], fetch=1005\n    ProjectionExec: expr=[request
+    search_service::grpc::flight::plan: [trace_id 01a2594b6fcf7350a2433673fba70ce2-NJdvQKI] flight->search: part_id: 0, stream: _meta/logs/usage
+    openobserve_api_grpc::handler::grpc::flight: [trace_id 01a2594b6fcf7350a2433673fba70ce2-NJdvQKI] \nSortPreservingMergeExec: [m_rs@2 DESC], fetch=1005\n  ProjectionExec: expr=[request_body@0 as request_body, count(usage.r
+    search::datafusion::peak_memory_pool: [trace_id 01a2594b6fcf7350a2433673fba70ce2-NJdvQKI] DataFusion peak memory usage: 304 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a2594b6fcf7350a2433673fba70ce2] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a2594be6ee7962b681478ef0a271b0-r8niuJm] DataFusion peak memory usage: 566929 bytes (0.54 MB)
+
+#### verdict: names queried ['raw.githubusercontent.com'] http hits 0

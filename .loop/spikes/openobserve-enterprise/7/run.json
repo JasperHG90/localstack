@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-enterprise",
+  "n": 7,
+  "command": "uv run python /tmp/claude-1000/s/257606435861/scratchpad/spike-ent-telemetry/spike.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-ent-telemetry/spike.py",
+      "copy": "files/spike.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-ent-telemetry/client.py",
+      "copy": "files/client.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-ent-telemetry/catcher.py",
+      "copy": "files/catcher.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "f1e53dbe64b9e8fd2f1ee25e48661780cb5d5695",
+  "fingerprint": "44f5cf693bd5927a5613ddc0651fe4cfa42a1f63cbe73d2496f68a5d09a0d14e",
+  "started_at": "2026-12-09T05:25:09+00:00",
+  "finished_at": "2026-12-09T05:32:32+00:00",
+  "duration_seconds": 442.782,
+  "timeout_seconds": 1200.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": true,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

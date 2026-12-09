@@ -1,0 +1,102 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T05:30:29.427Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T05:30:29.427Z	[34mINFO[0m	running all migrations
+2026-12-09T05:30:29.468Z	[34mINFO[0m	migration done
+openfga stores before OpenObserve: []
+o2 env: {'ZO_ROOT_USER_EMAIL': 'root@example.com', 'ZO_ROOT_USER_PASSWORD': '<redacted>', 'ZO_DATA_DIR': '/data', 'ZO_TELEMETRY': 'false', 'O2_OPENFGA_ENABLED': 'true', 'O2_OPENFGA_BASE_URL': 'http://spk1fga-fga:8080'}
+openfga stores after first OpenObserve start: [{'id': '01M9CMGD706D8B28X0SX0SBK2T', 'name': 'openobserve', 'models': 1, 'latest_model': '01M9CMGD7X8QPP498WN6P4SZ7T', 'tuples': 239}]
+[ok] root ingests a span: 200 {}
+[ok] create custom role reader: 200 {"code":200,"message":"Role created successfully"}
+[ok] grant reader read on traces: 200 {"code":200,"message":"Role updated successfully"}
+[ok] create user bound to reader: 200 {"code":200,"message":"User saved successfully"}
+[ok] create built-in viewer user: 200 {"code":200,"message":"User saved successfully"}
+--- checks: fresh
+[ok] fresh: role reader still lists its user: 200 ["reader@example.com"]
+[ok] fresh: role reader keeps its permissions: 200 [{"object":"traces:default","permission":"AllowGet"},{"object":"stream:_all_default","permission":"AllowList"}]
+   users: {'view@example.com': ('viewer', None), 'reader@example.com': ('user', None), 'root@example.com': ('root', None)}
+[ok] fresh: view search traces 200: 200 hits=1 {"took":77,"took_detail":{"total":77,"cache_took":21,"file_list_took":3,"wait_in_queue":1,"idx_took":0,"search_took":37}
+[ok] fresh: view DELETE stream 403: 403 Unauthorized Access
+[ok] fresh: view POST users 403: 403 Unauthorized Access
+[ok] fresh: view PUT role 403: 403 Unauthorized Access
+[ok] fresh: reader search traces 200: 200 hits=1 {"took":18,"took_detail":{"total":18,"cache_took":0,"file_list_took":0,"wait_in_queue":1,"idx_took":0,"search_took":4},"
+[ok] fresh: reader DELETE stream 403: 403 Unauthorized Access
+[ok] fresh: reader POST users 403: 403 Unauthorized Access
+[ok] fresh: reader PUT role 403: 403 Unauthorized Access
+[ok] fresh: root still lists streams: 200
+   openfga stores: [{'id': '01M9CMGD706D8B28X0SX0SBK2T', 'name': 'openobserve', 'models': 1, 'latest_model': '01M9CMGD7X8QPP498WN6P4SZ7T', 'tuples': 248}]
+--- checks: after OpenObserve restart
+[ok] after OpenObserve restart: role reader still lists its user: 200 ["reader@example.com"]
+[ok] after OpenObserve restart: role reader keeps its permissions: 200 [{"object":"traces:default","permission":"AllowGet"},{"object":"stream:_all_default","permission":"AllowList"}]
+   users: {'view@example.com': ('viewer', None), 'reader@example.com': ('user', None), 'root@example.com': ('root', None)}
+[ok] after OpenObserve restart: view search traces 200: 200 hits=1 {"took":52,"took_detail":{"total":52,"cache_took":2,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":28},
+[ok] after OpenObserve restart: view DELETE stream 403: 403 Unauthorized Access
+[ok] after OpenObserve restart: view POST users 403: 403 Unauthorized Access
+[ok] after OpenObserve restart: view PUT role 403: 403 Unauthorized Access
+[ok] after OpenObserve restart: reader search traces 200: 200 hits=1 {"took":29,"took_detail":{"total":29,"cache_took":0,"file_list_took":0,"wait_in_queue":1,"idx_took":0,"search_took":20},
+[ok] after OpenObserve restart: reader DELETE stream 403: 403 Unauthorized Access
+[ok] after OpenObserve restart: reader POST users 403: 403 Unauthorized Access
+[ok] after OpenObserve restart: reader PUT role 403: 403 Unauthorized Access
+[ok] after OpenObserve restart: root still lists streams: 200
+   openfga stores: [{'id': '01M9CMGD706D8B28X0SX0SBK2T', 'name': 'openobserve', 'models': 1, 'latest_model': '01M9CMGD7X8QPP498WN6P4SZ7T', 'tuples': 250}]
+--- checks: after OpenFGA restart (OpenObserve kept running)
+[ok] after OpenFGA restart (OpenObserve kept running): role reader still lists its user: 200 ["reader@example.com"]
+[ok] after OpenFGA restart (OpenObserve kept running): role reader keeps its permissions: 200 [{"object":"traces:default","permission":"AllowGet"},{"object":"stream:_all_default","permission":"AllowList"}]
+   users: {'view@example.com': ('viewer', None), 'reader@example.com': ('user', None), 'root@example.com': ('root', None)}
+[ok] after OpenFGA restart (OpenObserve kept running): view search traces 200: 200 hits=1 {"took":57,"took_detail":{"total":57,"cache_took":4,"file_list_took":0,"wait_in_queue":2,"idx_took":0,"search_took":25},
+[ok] after OpenFGA restart (OpenObserve kept running): view DELETE stream 403: 403 Unauthorized Access
+[ok] after OpenFGA restart (OpenObserve kept running): view POST users 403: 403 Unauthorized Access
+[ok] after OpenFGA restart (OpenObserve kept running): view PUT role 403: 403 Unauthorized Access
+[ok] after OpenFGA restart (OpenObserve kept running): reader search traces 200: 200 hits=1 {"took":13,"took_detail":{"total":13,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":3},"
+[ok] after OpenFGA restart (OpenObserve kept running): reader DELETE stream 403: 403 Unauthorized Access
+[ok] after OpenFGA restart (OpenObserve kept running): reader POST users 403: 403 Unauthorized Access
+[ok] after OpenFGA restart (OpenObserve kept running): reader PUT role 403: 403 Unauthorized Access
+[ok] after OpenFGA restart (OpenObserve kept running): root still lists streams: 200
+   openfga stores: [{'id': '01M9CMGD706D8B28X0SX0SBK2T', 'name': 'openobserve', 'models': 1, 'latest_model': '01M9CMGD7X8QPP498WN6P4SZ7T', 'tuples': 250}]
+--- checks: after both stopped and started
+[ok] after both stopped and started: role reader still lists its user: 200 ["reader@example.com"]
+[ok] after both stopped and started: role reader keeps its permissions: 200 [{"object":"stream:_all_default","permission":"AllowList"},{"object":"traces:default","permission":"AllowGet"}]
+   users: {'view@example.com': ('viewer', None), 'reader@example.com': ('user', None), 'root@example.com': ('root', None)}
+[ok] after both stopped and started: view search traces 200: 200 hits=1 {"took":24,"took_detail":{"total":24,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":14},
+[ok] after both stopped and started: view DELETE stream 403: 403 Unauthorized Access
+[ok] after both stopped and started: view POST users 403: 403 Unauthorized Access
+[ok] after both stopped and started: view PUT role 403: 403 Unauthorized Access
+[ok] after both stopped and started: reader search traces 200: 200 hits=1 {"took":17,"took_detail":{"total":17,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":6},"
+[ok] after both stopped and started: reader DELETE stream 403: 403 Unauthorized Access
+[ok] after both stopped and started: reader POST users 403: 403 Unauthorized Access
+[ok] after both stopped and started: reader PUT role 403: 403 Unauthorized Access
+[ok] after both stopped and started: root still lists streams: 200
+   openfga stores: [{'id': '01M9CMGD706D8B28X0SX0SBK2T', 'name': 'openobserve', 'models': 1, 'latest_model': '01M9CMGD7X8QPP498WN6P4SZ7T', 'tuples': 251}]
+[ok] one store, same id in every phase: [['01M9CMGD706D8B28X0SX0SBK2T'], ['01M9CMGD706D8B28X0SX0SBK2T'], ['01M9CMGD706D8B28X0SX0SBK2T'], ['01M9CMGD706D8B28X0SX0SBK2T']]
+models per phase: [[1], [1], [1], [1]]
+tuples per phase: [[248], [250], [250], [251]]
+log 'panicked' in spk1fga-o2: 0
+log 'store id is' in spk1fga-o2: 1
+    2026-12-09T05:30:34.085353192+00:00 INFO o2_openfga::model: store id is 01M9CMGD706D8B28X0SX0SBK2T
+log 'write_auth_models' in spk1fga-o2: 3
+    2026-12-09T05:30:34.087637339+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] writing model version: 0.0.63 to store_id: 01M9CMGD706D8B28X0SX0SBK2T, schema_version: 1.1
+    2026-12-09T05:30:34.088235208+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] model has 79 type_definitions
+    2026-12-09T05:30:34.140057175+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] success, authorization_model_id: 01M9CMGD7X8QPP498WN6P4SZ7T
+log 'OFGA' in spk1fga-o2: 8
+    2026-12-09T05:30:34.073954541+00:00 WARN openobserve_core::ofga: [OFGA] Error getting OFGA model from local: DbError# key /ofga/model does not exist
+    2026-12-09T05:30:34.087637339+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] writing model version: 0.0.63 to store_id: 01M9CMGD706D8B28X0SX0SBK2T, schema_version: 1.1
+    2026-12-09T05:30:34.088235208+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] model has 79 type_definitions
+    2026-12-09T05:30:34.140057175+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] success, authorization_model_id: 01M9CMGD7X8QPP498WN6P4SZ7T
+    2026-12-09T05:30:34.141885575+00:00 INFO openobserve_core::ofga: [OFGA:Local] Migrating native objects
+    2026-12-09T05:30:34.205225942+00:00 INFO openobserve_core::ofga: [OFGA:Local] Data migrated to openfga
+    2026-12-09T05:30:45.495009680+00:00 INFO openobserve_core::ofga: [OFGA:Local] model already exists & no changes required
+    2026-12-09T05:31:06.056688563+00:00 INFO openobserve_core::ofga: [OFGA:Local] model already exists & no changes required
+log 'ERROR' in spk1fga-o2: 13
+    2026-12-09T05:30:34.541059315+00:00 ERROR search_service::cache: Error parsing sql: ErrorCode# {"code":20002,"message":"Search stream not found: triggers","inner":"triggers"}
+    2026-12-09T05:30:34.543408170+00:00 ERROR search_service::grpc_search: [trace_id: 7536301245078700032] search->grpc: node: http://172.18.0.4:5081, search err: Status { code: Internal, message: "search failed: ErrorCode# {\"code\":20002,\"me
+    2026-12-09T05:30:34.543571710+00:00 ERROR openobserve_core::alerts::scheduler::calibration: [alert_calibration] pass failed for config 3NDv0qg1AguuBoCCKYFBmozBuaN org=_meta: the alert_calibration scheduler lag read failed: ErrorCode# {"code
+    2026-12-09T05:30:34.552186469+00:00 ERROR search_service::cache: Error parsing sql: ErrorCode# {"code":20002,"message":"Search stream not found: triggers","inner":"triggers"}
+    2026-12-09T05:30:34.568983864+00:00 ERROR search_service::grpc_search: [trace_id: 7536301245078700033] search->grpc: node: http://172.18.0.4:5081, search err: Status { code: Internal, message: "search failed: ErrorCode# {\"code\":20002,\"me
+    2026-12-09T05:30:42.852007436+00:00 ERROR ingester::writer: [INGESTER:MEM:0] close writer error: channel closed
+    2026-12-09T05:30:42.854124584+00:00 ERROR ingester::writer: [INGESTER:MEM:0] close writer error: channel closed
+    2026-12-09T05:30:45.544408875+00:00 INFO openobserve_jobs::job::pipeline_error_cleanup: [PIPELINE_ERROR_CLEANUP] Job initialized on ingester node
+    2026-12-09T05:30:45.549176084+00:00 ERROR infra::client::grpc: gRPC node: http://172.18.0.4:5081, connect err: tonic::transport::Error(Transport, ConnectError(ConnectError("tcp connect error", 172.18.0.4:5081, Os { code: 111, kind: Connecti
+    2026-12-09T05:30:45.549245042+00:00 ERROR infra::client::grpc: [trace_id 3NDv2aJw6ZGyMb7mId1DKh8TAbo] search->grpc: node: http://172.18.0.4:5081, connect err: Status { code: Internal, message: "connect to gRPC node error", source: None }
+    2026-12-09T05:31:02.040738291+00:00 ERROR ingester::writer: [INGESTER:MEM:0] close writer error: channel closed
+    2026-12-09T05:31:06.091764300+00:00 INFO openobserve_jobs::job::pipeline_error_cleanup: [PIPELINE_ERROR_CLEANUP] Job initialized on ingester node
+images: public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0 openfga/openfga:v1.23.0 PostgreSQL 16 from alpine:3.20 apk postgresql16
+RESULT: 50/50 checks passed

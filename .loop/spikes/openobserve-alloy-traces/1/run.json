@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-alloy-traces",
+  "n": 1,
+  "command": "uv run python -I /tmp/claude-1000/s/257606435861/scratchpad/spike-oo-r1/check_roles.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-oo-r1/check_roles.py",
+      "copy": "files/check_roles.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "f1e53dbe64b9e8fd2f1ee25e48661780cb5d5695",
+  "fingerprint": "44f5cf693bd5927a5613ddc0651fe4cfa42a1f63cbe73d2496f68a5d09a0d14e",
+  "started_at": "2026-12-08T20:57:28+00:00",
+  "finished_at": "2026-12-08T20:57:31+00:00",
+  "duration_seconds": 3.551,
+  "timeout_seconds": 240.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

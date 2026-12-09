@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The mint script turns off host key checking (StrictHostKeyChecking=no, UserKnownHostsFile=/dev/null) and then sends OpenObserve's root login through that tunnel. A host that answers as 192.168.2.29 on the LAN would get the admin password. The firewall's remote-exec has the same lack of checking, but it sends no secret.",
+      "anchor": "scripts/openobserve_mint_ingest_token.sh:43",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "find_token picks the token by name only and ignores `enabled`. If the `alloy` token is disabled while the name stays the same (for example after a leak), every apply quietly patches a dead token back into KV, and the OpenObserve leg gets 401 with no error from the apply.",
+      "anchor": "scripts/openobserve_mint_ingest_token.sh:83",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The edited prose line in docs/reference/monitoring.md is about 95 characters long, against the repo's 80-character wrap for markdown prose.",
+      "anchor": "docs/reference/monitoring.md:128",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "43f2011ab7952ca3b5dec86b93885088120779073cf33e1e26fa58d616c489ea",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T05:16:36+00:00",
+  "checklist": null
+}

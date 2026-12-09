@@ -1,0 +1,81 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T05:36:17.032Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T05:36:17.032Z	[34mINFO[0m	running all migrations
+2026-12-09T05:36:17.113Z	[34mINFO[0m	migration done
+o2 env:
+  O2_CALLBACK_URL=http://localhost:15293/web/cb
+  O2_DEX_BASE_URL=http://dex:5556/dex
+  O2_DEX_CLIENT_ID=openobserve
+  O2_DEX_CLIENT_SECRET=<redacted>
+  O2_DEX_DEFAULT_ORG=default
+  O2_DEX_DEFAULT_ROLE=viewer
+  O2_DEX_ENABLED=true
+  O2_DEX_GROUP_CLAIM=groups
+  O2_DEX_NATIVE_LOGIN_ENABLED=true
+  O2_DEX_REDIRECT_URL=http://localhost:15293/config/redirect
+  O2_DEX_SCOPES=openid profile email groups offline_access
+  O2_MAP_GROUP_TO_ROLE=true
+  O2_OPENFGA_BASE_URL=http://spk3fga-fga:8080
+  O2_OPENFGA_ENABLED=true
+  ZO_DATA_DIR=/data/
+  ZO_ROOT_USER_EMAIL=root@example.com
+  ZO_ROOT_USER_PASSWORD=<redacted>
+  ZO_TELEMETRY=false
+  ZO_WEB_URL=http://localhost:15293
+custom roles before any sign-in: (200, '[]')
+
+=== A first sign-in: jasper (['admin', 'developer'])
+  sign-in: OK /config/redirect 302 -> http://localhost:15293/web/cb#id_token=e 
+  state: {"orgs": ["_meta", "default"], "user_rows": [{"org": "default", "role": "viewer", "custom_role": null, "is_external": true}], "custom_roles": [], "role_members": {}}
+  session can: {'GET streams': 200, 'GET users': 200, 'POST users': 403, 'POST roles': 403}
+
+=== B no-match sign-in: dev (['developer'])
+  sign-in: OK /config/redirect 302 -> http://localhost:15293/web/cb#id_token=e 
+  state: {"orgs": ["_meta", "default"], "user_rows": [{"org": "default", "role": "viewer", "custom_role": null, "is_external": true}], "custom_roles": [], "role_members": {}}
+  session can: {'GET streams': 200, 'GET users': 200, 'POST users': 403, 'POST roles': 403}
+
+=== C custom roles
+  root POST custom role named 'admin': 400 {"code":400,"message":"Custom role name cannot be empty or standard role"}
+  resources: 75
+  root POST custom role 'fulladmin': 200 {"code":200,"message":"Role created successfully"}
+  grant AllowAll on every resource: 200 {"code":200,"message":"Role updated successfully"}
+
+=== C fulladmin sign-in: jasper (['admin', 'developer'])
+  sign-in: OK /config/redirect 302 -> http://localhost:15293/web/cb#id_token=e 
+  state: {"orgs": ["_meta", "default"], "user_rows": [{"org": "default", "role": "viewer", "custom_role": null, "is_external": true}], "custom_roles": ["fulladmin"], "role_members": {"fulladmin": ["jasper@example.com"]}}
+  session can: {'GET streams': 200, 'GET users': 200, 'POST users': 200, 'POST roles': 200}
+
+=== D root promotes jasper to built-in admin by hand
+  root PUT user role admin: 400 {"code":400,"message":"Updates not allowed with external users, please update with source system"}
+  jasper rows after promote: [{'org': 'default', 'role': 'viewer', 'custom_role': None, 'is_external': True}]
+
+=== D after promotion sign-in: jasper (['admin', 'developer'])
+  sign-in: OK /config/redirect 302 -> http://localhost:15293/web/cb#id_token=e 
+  state: {"orgs": ["_meta", "default"], "user_rows": [{"org": "default", "role": "viewer", "custom_role": null, "is_external": true}], "custom_roles": ["fulladmin", "r_c"], "role_members": {"fulladmin": ["jasper@example.com"], "r_c": []}}
+  session can: {'GET streams': 200, 'GET users': 200, 'POST users': 200, 'POST roles': 200}
+
+o2 log lines (mapping, roles, errors):
+    00 ERROR db::user: Error getting user jasper@example.com: DbError# SeaORMError# User not found
+    00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=2, source_orgs.len()=0
+    00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+    00 ERROR db::user: Error getting user jasper@example.com: DbError# SeaORMError# User not found
+    00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User does not exist in the database
+    00 ERROR db::user: Error getting user dev@example.com: DbError# SeaORMError# User not found
+    00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+    00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+    00 ERROR db::user: Error getting user dev@example.com: DbError# SeaORMError# User not found
+    00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User does not exist in the database
+    00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=3, source_orgs.len()=0
+    00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+    00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+    00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=3, source_orgs.len()=0
+    00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+    00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+
+VERDICT:
+  admin group gives built-in admin: False (role=viewer, POST users=403)
+  developer-only user signs in as viewer: True (role=viewer)
+  orgs after all sign-ins: ['_meta', 'default']
+  fulladmin custom role lets jasper POST users: 200, POST roles: 200
+  hand promotion kept after sign-in: role=viewer, POST users=200
+images: public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0 ghcr.io/dexidp/dex:v2.44.0 hashicorp/vault:1.18 openfga/openfga:v1.23.0 PostgreSQL 16 (alpine apk)

@@ -1,0 +1,158 @@
+b":0.0,"waiver_ids_applied":[]},"base":{"sea')
+search logs after wait (200, '{"took":10,"took_detail":{"total":10,"cache_took":1,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":6},"hits":[{"_timestamp":1796794128269375,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794128269375,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794128269375,')
+search traces after wait (200, '{"took":6,"took_detail":{"total":6,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":5},"hits":[{"_o2_ingest_ts":1796794128257825,"_timestamp":1796794128250273,"duration":5000,"end_time":1796794128255273525,"events":"[]","flags":1,"links":"[]","operation_name":"zzspan-fa')
+license after wait (200, '{"key":null,"license":null,"installation_id":"7536300792135811072","expired":false,"ingestion_used":0.0,"ingestion_exceeded":0,"waivers":[],"decision":{"search_allowed":true,"blocks":[],"exceeded_days":0,"allowed_days":3,"limit_today_gb":50.0,"used_today_gb":0.0,"waiver_ids_applied":[]},"base":{"sea')
+config (200, '{"build_type":"enterprise","commit_hash":"511456cd4a3169fc131b18ff3d8f59206df0ec5a","telemetry_enabled":true,"sso_enabled":false,"native_login_enabled":true,"custom_logo_text":"","custom_logo_img":null,"custom_logo_dark_img":null,"custom_hide_self_logo":false,"editor_suggest_mode":"automatic"}')
+
+==== ent-default: DNS names queried
+     4x e1.zinclabs.dev
+     4x geoip.zinclabs.dev
+    16x raw.githubusercontent.com
+==== ent-default: TLS ClientHello SNI on 443
+     2x e1.zinclabs.dev  at ['05:28:48', '05:30:48']
+     2x geoip.zinclabs.dev  at ['05:28:47', '05:28:47']
+     8x raw.githubusercontent.com  at ['05:28:47', '05:28:47', '05:28:47', '05:28:47', '05:28:47', '05:28:47']
+==== ent-default: HTTP requests
+==== ent-default: fake values seen in any payload: none
+==== ent-default: payload fields outside ingestion/cluster-id/contact: none
+==== ent-default: 82 matching log lines (first 60, deduped)
+    sea_orm_migration::migrator: Applying migration 'm20250611_000001_create_reports_table'
+    sea_orm_migration::migrator: Migration 'm20250611_000001_create_reports_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20250611_000002_populate_reports_table'
+    sea_orm_migration::migrator: Migration 'm20250611_000002_populate_reports_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20250611_000003_populate_reports_scheduled_jobs'
+    sea_orm_migration::migrator: Migration 'm20250611_000003_populate_reports_scheduled_jobs' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260305_000001_create_trial_quota_usage_table'
+    sea_orm_migration::migrator: Migration 'm20260305_000001_create_trial_quota_usage_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260402_000001_reports_add_image_fields'
+    sea_orm_migration::migrator: Migration 'm20260402_000001_reports_add_image_fields' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260415_000001_create_model_pricing_table'
+    sea_orm_migration::migrator: Migration 'm20260415_000001_create_model_pricing_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260415_000002_add_source_to_model_pricing'
+    sea_orm_migration::migrator: Migration 'm20260415_000002_add_source_to_model_pricing' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260918_000001_create_oncall_response_reports'
+    sea_orm_migration::migrator: Migration 'm20260918_000001_create_oncall_response_reports' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20261015_000001_reports_add_last_run_columns'
+    sea_orm_migration::migrator: Migration 'm20261015_000001_reports_add_last_run_columns' has been applied
+    openobserve_jobs::job::mmdb_downloader: Checking mmdb files
+    openobserve_jobs::job::mmdb_downloader: Error checking digest difference: error sending request for url (https://geoip.zinclabs.dev/GeoLite2-City.sha256)
+    openobserve_jobs::job::mmdb_downloader: Error checking digest difference: error sending request for url (https://geoip.zinclabs.dev/GeoLite2-ASN.sha256)
+    openobserve_jobs::job::mmdb_downloader: Failed to update maxmind table with path: ./data/openobserve/mmdb/GeoLite2-ASN.mmdb, Failed to find city-database from path "./data/openobserve/mmdb/GeoLite2-ASN.mmdb"
+    openobserve_jobs::job::mmdb_downloader: Failed to update maxmind table with path: ./data/openobserve/mmdb/GeoLite2-City.mmdb, Failed to find city-database from path "./data/openobserve/mmdb/GeoLite2-City.mmdb"
+    openobserve_jobs::job::mmdb_downloader: Failed to update maxmind client with path: ./data/openobserve/mmdb/GeoLite2-City.mmdb, Failed to find city-database from path "./data/openobserve/mmdb/GeoLite2-City.mmdb"
+    openobserve_jobs::job::mmdb_downloader: Maxmind client initialized
+    openobserve_jobs::job: [telemetry] pausable job started
+    db::model_pricing: [model_pricing] start watching
+    o2_enterprise::enterprise::common::gen_ai_mappings_config: Fetching Gen-AI agent mappings from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/gen_ai_agent_mappings.json
+    o2_enterprise::enterprise::common::gen_ai_mappings_config: Could not fetch Gen-AI agent mappings from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/gen_ai_agent_mappings.json: io: unexpected end of file
+    o2_enterprise::enterprise::common::semantic_config: Fetching default semantic groups from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/default_semantic_groups.json
+    o2_enterprise::enterprise::common::semantic_config: Could not fetch semantic groups from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/default_semantic_groups.json: io: unexpected end of file
+    o2_enterprise::enterprise::common::semantic_config: Fetching UI field config from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/ui_key_display_fields.json
+    o2_enterprise::enterprise::common::semantic_config: Could not fetch UI field config from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/ui_key_display_fields.json: io: unexpected end of file
+    o2_enterprise::enterprise::common::agent_signals_config: Fetching agent-signals taxonomy from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/agent_signals_taxonomy.json
+    o2_enterprise::enterprise::common::agent_signals_config: Could not fetch agent-signals taxonomy from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/agent_signals_taxonomy.json: io: unexpected end of file
+    o2_enterprise::enterprise::log_patterns::masking: Fetching log pattern masking rules from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/log_pattern_masking.json
+    o2_enterprise::enterprise::log_patterns::masking: Could not fetch log pattern masking rules from https://raw.githubusercontent.com/openobserve/sdr_patterns/main/log_pattern_masking.json: io: unexpected end of file
+    openobserve_builtins::model_pricing: [model_pricing_sync] loaded 171 seed prices dated 2026-10-28
+    db::model_pricing: [model_pricing] cache loaded for 1 orgs
+    openobserve_builtins::model_pricing: [model_pricing_sync] syncing built-in pricing from https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json (force=false)
+    openobserve_builtins::github::client: Fetching fresh data from URL: https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json
+    openobserve_builtins::github::client: Fetch attempt 1 failed, retrying in 1s. Error: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.js
+    o2_enterprise::enterprise::anomaly_detection::query_executor: anomaly detection training reporter registered
+    openobserve_synthetics::callback_endpoint: [synthetics] callback endpoint is localhost; a Lambda probe can report only if this endpoint is reachable from the Lambda function's network (a VPC-connected function can reach 
+    o2_enterprise::enterprise::license: [O2::ENT] error getting usage reporting response from db : DbError# key /license/usage does not exist
+    db::license: Start watching license keys
+    o2_enterprise::enterprise::license::limits: [O2::ENT] received cluster lock for checking usage, checking usage
+    o2_enterprise::enterprise::license::limits: [O2::ENT] doing local license limit checks
+    o2_enterprise::enterprise::license::limits: [O2::ENT] usage check successfully finished
+    common::meta::telemetry: sending a track event OpenObserve - Starting server
+    common::meta::telemetry: Error sending event OpenObserve - Starting server, Err(reqwest::Error { kind: Request, url: "https://e1.zinclabs.dev/v1/track", source: hyper_util::client::legacy::Error(Connect, Custom { kind: O
+    openobserve_builtins::github::client: Fetch attempt 2 failed, retrying in 2s. Error: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.js
+    openobserve_builtins::github::client: Failed to fetch after 3 attempts: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json)
+    openobserve_jobs::job: [model_pricing] initial built-in sync failed: Failed to fetch built-in pricing: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/m
+    search::datafusion::peak_memory_pool: [trace_id 01a25946b6d97ae084679cc214f36549-UnOSzTC] DataFusion peak memory usage: 566929 bytes (0.54 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25946b6d97ae084679cc214f36549] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id ] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25946b7167af386f9dd6dd1a90dcf-5OhpED6] DataFusion peak memory usage: 1836511 bytes (1.75 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25946b7167af386f9dd6dd1a90dcf] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    config::axum::middlewares::access_log: 172.31.99.10 "GET /api/license HTTP/1.1" 200 - "-" "-" "Python-urllib/3.12" 0.000
+
+######## oss-default (openobserve/openobserve:v1.2.0)
+healthz 200
+create user (200, '{"code":200,"message":"User saved successfully"}')
+otlp traces (200, '{}')
+otlp logs (200, '{}')
+json logs (200, '{"code":200,"status":[{"name":"zzsecret_stream_fake","successful":5,"failed":0}]}')
+search logs (200, '{"took":126,"took_detail":{"total":126,"cache_took":15,"file_list_took":2,"wait_in_queue":0,"idx_took":0,"search_took":100},"hits":[{"_timestamp":1796794259683978,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794259683977,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":179679425968')
+search traces (200, '{"took":9,"took_detail":{"total":9,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":9},"hits":[{"_o2_ingest_ts":1796794259392992,"_timestamp":1796794259377566,"duration":5000,"end_time":1796794259382566512,"events":"[]","flags":1,"links":"[]","operation_name":"zzspan-fa')
+license (404, 'Organization not found')
+search logs after wait (200, '{"took":35,"took_detail":{"total":35,"cache_took":2,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":29},"hits":[{"_timestamp":1796794259683978,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794259683977,"level":"info","msg":"zzjsonline-fake"},{"_timestamp":1796794259683977')
+search traces after wait (200, '{"took":5,"took_detail":{"total":5,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":4},"hits":[{"_o2_ingest_ts":1796794259392992,"_timestamp":1796794259377566,"duration":5000,"end_time":1796794259382566512,"events":"[]","flags":1,"links":"[]","operation_name":"zzspan-fa')
+license after wait (404, 'Organization not found')
+config (200, '{"build_type":"opensource","commit_hash":"511456cd4a3169fc131b18ff3d8f59206df0ec5a","telemetry_enabled":true,"sso_enabled":false,"native_login_enabled":true,"custom_logo_text":"","custom_logo_img":null,"custom_logo_dark_img":null,"custom_hide_self_logo":false,"editor_suggest_mode":"automatic"}')
+
+==== oss-default: DNS names queried
+     4x e1.zinclabs.dev
+     4x geoip.zinclabs.dev
+     6x raw.githubusercontent.com
+==== oss-default: TLS ClientHello SNI on 443
+     2x e1.zinclabs.dev  at ['05:30:58', '05:32:29']
+     2x geoip.zinclabs.dev  at ['05:30:58', '05:30:58']
+     3x raw.githubusercontent.com  at ['05:30:58', '05:30:59', '05:31:01']
+==== oss-default: HTTP requests
+==== oss-default: fake values seen in any payload: none
+==== oss-default: payload fields outside ingestion/cluster-id/contact: none
+==== oss-default: 50 matching log lines (first 60, deduped)
+    sea_orm_migration::migrator: Applying migration 'm20250611_000001_create_reports_table'
+    sea_orm_migration::migrator: Migration 'm20250611_000001_create_reports_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20250611_000002_populate_reports_table'
+    sea_orm_migration::migrator: Migration 'm20250611_000002_populate_reports_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20250611_000003_populate_reports_scheduled_jobs'
+    sea_orm_migration::migrator: Migration 'm20250611_000003_populate_reports_scheduled_jobs' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260305_000001_create_trial_quota_usage_table'
+    sea_orm_migration::migrator: Migration 'm20260305_000001_create_trial_quota_usage_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260402_000001_reports_add_image_fields'
+    sea_orm_migration::migrator: Migration 'm20260402_000001_reports_add_image_fields' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260415_000001_create_model_pricing_table'
+    sea_orm_migration::migrator: Migration 'm20260415_000001_create_model_pricing_table' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260415_000002_add_source_to_model_pricing'
+    sea_orm_migration::migrator: Migration 'm20260415_000002_add_source_to_model_pricing' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20260918_000001_create_oncall_response_reports'
+    sea_orm_migration::migrator: Migration 'm20260918_000001_create_oncall_response_reports' has been applied
+    sea_orm_migration::migrator: Applying migration 'm20261015_000001_reports_add_last_run_columns'
+    sea_orm_migration::migrator: Migration 'm20261015_000001_reports_add_last_run_columns' has been applied
+    openobserve_jobs::job::mmdb_downloader: Checking mmdb files
+    openobserve_jobs::job::mmdb_downloader: Error checking digest difference: error sending request for url (https://geoip.zinclabs.dev/GeoLite2-City.sha256)
+    openobserve_jobs::job::mmdb_downloader: Error checking digest difference: error sending request for url (https://geoip.zinclabs.dev/GeoLite2-ASN.sha256)
+    openobserve_jobs::job::mmdb_downloader: Failed to update maxmind table with path: ./data/openobserve/mmdb/GeoLite2-ASN.mmdb, Failed to find city-database from path "./data/openobserve/mmdb/GeoLite2-ASN.mmdb"
+    openobserve_jobs::job::mmdb_downloader: Failed to update maxmind table with path: ./data/openobserve/mmdb/GeoLite2-City.mmdb, Failed to find city-database from path "./data/openobserve/mmdb/GeoLite2-City.mmdb"
+    openobserve_jobs::job::mmdb_downloader: Failed to update maxmind client with path: ./data/openobserve/mmdb/GeoLite2-City.mmdb, Failed to find city-database from path "./data/openobserve/mmdb/GeoLite2-City.mmdb"
+    openobserve_jobs::job::mmdb_downloader: Maxmind client initialized
+    openobserve_jobs::job: [telemetry] pausable job started
+    db::model_pricing: [model_pricing] start watching
+    openobserve_builtins::model_pricing: [model_pricing_sync] loaded 171 seed prices dated 2026-10-28
+    db::model_pricing: [model_pricing] cache loaded for 1 orgs
+    openobserve_builtins::model_pricing: [model_pricing_sync] syncing built-in pricing from https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json (force=false)
+    openobserve_builtins::github::client: Fetching fresh data from URL: https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json
+    openobserve_builtins::github::client: Fetch attempt 1 failed, retrying in 1s. Error: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.js
+    openobserve_synthetics::callback_endpoint: [synthetics] callback endpoint is localhost; a Lambda probe can report only if this endpoint is reachable from the Lambda function's network (a VPC-connected function can reach 
+    common::meta::telemetry: sending a track event OpenObserve - Starting server
+    common::meta::telemetry: Error sending event OpenObserve - Starting server, Err(reqwest::Error { kind: Request, url: "https://e1.zinclabs.dev/v1/track", source: hyper_util::client::legacy::Error(Connect, Custom { kind: O
+    openobserve_builtins::github::client: Fetch attempt 2 failed, retrying in 2s. Error: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.js
+    openobserve_builtins::github::client: Failed to fetch after 3 attempts: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json)
+    openobserve_jobs::job: [model_pricing] initial built-in sync failed: Failed to fetch built-in pricing: Network error: error sending request for url (https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/m
+    search::datafusion::peak_memory_pool: [trace_id 01a25948b82878409f91d423251ecc0c-t4j9ngU] DataFusion peak memory usage: 566929 bytes (0.54 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25948b82878409f91d423251ecc0c] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25948b8aa7fa094ca0d8eab74c7e6-2JHxaGL] DataFusion peak memory usage: 1836511 bytes (1.75 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25948b8aa7fa094ca0d8eab74c7e6] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    config::axum::middlewares::access_log: 172.31.99.10 "GET /api/license HTTP/1.1" 404 - "-" "-" "Python-urllib/3.12" 0.000
+    search::datafusion::peak_memory_pool: [trace_id 01a25949f721709195645b96df028455-TF4fu6L] DataFusion peak memory usage: 566929 bytes (0.54 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25949f721709195645b96df028455] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25949f7477741856c9f31ec7a752d-p76y9cf] DataFusion peak memory usage: 1836511 bytes (1.75 MB)
+    search::datafusion::peak_memory_pool: [trace_id 01a25949f7477741856c9f31ec7a752d] DataFusion peak memory usage: 0 bytes (0.00 MB)
+    common::meta::telemetry: sending a track event OpenObserve - Server stopped
+    common::meta::telemetry: Error sending event OpenObserve - Server stopped, Err(reqwest::Error { kind: Request, url: "https://e1.zinclabs.dev/v1/track", source: hyper_util::client::legacy::Error(Connect, Custom { kind: Ot
+
+#### verdict
+enterprise payload fields beyond ingestion metrics, cluster id, contact: ['cluster_coordinator', 'cpu_count', 'deployment_type', 'free_memory', 'host_name', 'is_local_mode', 'local_mode_storage', 'meta_store', 'num_dashboards', 'num_logs_streams', 'num_metrics_streams', 'num_org', 'num_query_functions', 'num_streams', 'num_users', 'os', 'os_release', 'real_time_alerts', 'scheduled_alerts', 'time_zone', 'total_memory', 'zo_version']
+enterprise fake values seen: ['oo-fakehost']

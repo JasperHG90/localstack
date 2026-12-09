@@ -1,0 +1,64 @@
+vault discovery: {'issuer': 'http://vault:8200/v1/identity/oidc/provider/lab', 'authorization_endpoint': 'http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize', 'token_endpoint': 'http://vault:8200/v1/identity/oidc/provider/lab/token', 'jwks_uri': 'http://vault:8200/v1/identity/oidc/provider/lab/.well-known/keys'}
+dex config: {"issuer": "http://dex:5556/dex", "storage": {"type": "memory"}, "web": {"http": "0.0.0.0:5556"}, "oauth2": {"skipApprovalScreen": true}, "enablePasswordDB": false, "staticClients": [{"id": "openobserve", "name": "OpenObserve", "secret": "<redacted>", "redirectURIs": ["http://localhost:15080/config/redirect"]}], "connectors": [{"type": "oidc", "id": "vault", "name": "Vault", "config": {"issuer": "http://vault:8200/v1/identity/oidc/provider/lab", "clientID": "DTxXf81XFpP6RgXDjUxokwIHhG9vpTTX", "clientSecret": "<redacted>", "redirectURI": "http://dex:5556/dex/callback", "scopes": ["openid", "email", "groups"], "insecureSkipEmailVerified": true, "insecureEnableGroups": true, "userNameKey": "email"}}]}
+o2 env:
+  O2_CALLBACK_URL=http://localhost:15080/web/cb
+  O2_DEX_BASE_URL=http://dex:5556/dex
+  O2_DEX_CLIENT_ID=openobserve
+  O2_DEX_CLIENT_SECRET=<redacted>
+  O2_DEX_DEFAULT_ORG=default
+  O2_DEX_DEFAULT_ROLE=viewer
+  O2_DEX_ENABLED=true
+  O2_DEX_GROUP_CLAIM=groups
+  O2_DEX_NATIVE_LOGIN_ENABLED=true
+  O2_DEX_REDIRECT_URL=http://localhost:15080/config/redirect
+  O2_DEX_SCOPES=openid profile email groups offline_access
+  O2_MAP_GROUP_TO_ROLE=true
+  ZO_DATA_DIR=/data/
+  ZO_ROOT_USER_EMAIL=root@example.com
+  ZO_ROOT_USER_PASSWORD=<redacted>
+  ZO_TELEMETRY=false
+  ZO_WEB_URL=http://localhost:15080
+GET /config: {'build_type': 'enterprise', 'sso_enabled': True, 'native_login_enabled': True}
+GET /config/dex_login: 200 http://dex:5556/dex/auth?response_type=code&client_id=openobserve&redirect_uri=http://localhost:15080/config/redirect&state=ysljtlIgqed40h6FfXHBtCtB5HPc5HvS&scope=openid profile email groups offline_access
+  GET localhost:15556/dex/auth -> 302 '-> /dex/auth/vault?client_id=openobserve&redirect_uri=http%3A%2F%2Flocalhost%3A15080%2Fconfig%2Fredirect&response'
+  GET localhost:15556/dex/auth/vault -> 302 '-> http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize?access_type=offline&client_id=DTxXf81XFpP6RgXD'
+browser reaches Vault UI authorize page: 200 params: ['access_type', 'client_id', 'prompt', 'redirect_uri', 'response_type', 'scope', 'state']
+same request on the /v1 API path without a Vault token: (403, {'errors': ['permission denied']})
+vault authorize with user token: 200 ['code', 'state']
+  GET localhost:15556/dex/callback -> 303 '-> http://localhost:15080/config/redirect?code=jqxec3kblipvkpj7xnvwql4pj&state=ysljtlIgqed40h6FfXHBtCtB5HPc5HvS'
+GET OpenObserve /config/redirect: 302 Location: http://localhost:15080/web/cb#id_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im body: 
+cookies: ['auth_tokens']
+o2 log lines:
+00 INFO sea_orm_migration::migrator: Applying migration 'm20251118_000002_create_sessions_table'
+00 INFO sea_orm_migration::migrator: Migration 'm20251118_000002_create_sessions_table' has been applied
+00 INFO sea_orm_migration::migrator: Applying migration 'm20251118_000003_delete_meta_sessions'
+00 INFO sea_orm_migration::migrator: Migration 'm20251118_000003_delete_meta_sessions' has been applied
+00 INFO sea_orm_migration::migrator: Applying migration 'm20251218_000001_add_expires_at_to_sessions'
+00 INFO sea_orm_migration::migrator: Migration 'm20251218_000001_add_expires_at_to_sessions' has been applied
+00 INFO sea_orm_migration::migrator: Applying migration 'm20260923_000001_create_ai_chat_sessions'
+00 INFO sea_orm_migration::migrator: Migration 'm20260923_000001_create_ai_chat_sessions' has been applied
+00 INFO db::user: Users Cached
+00 INFO db::user: Start watching user
+00 INFO db::user: Start watching user bulk refresh
+00 INFO db::session: Start watching user sessions
+00 INFO db::session: User Sessions Cached: 0 sessions loaded
+00 INFO openobserve_jobs::job::session_cleanup: [SESSION_CLEANUP] Job initialized on ingester node with interval: 3600 seconds
+00 INFO o2_enterprise::enterprise::llm_evaluations::eval_jobs::async_executor: online eval task worker consuming topic=eval.task.session
+00 INFO openobserve_jobs::job::session_cleanup: [session_cleanup] pausable job started
+00 INFO o2_dex::service::auth: Fetching JWKS for url http://dex:5556/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 21595s 
+00 ERROR db::user: Error getting user jasper@example.com: DbError# SeaORMError# User not found
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 ERROR db::user: Error getting user jasper@example.com: DbError# SeaORMError# User not found
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User does not exist in the database
+00 WARN openobserve_core::session: Failed to decode JWT payload: Invalid padding, using default expiry
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.1 "GET /config/redirect?code=jqxec3kblipvkpj7xnvwql4pj&state=ysljtlIgqed40h6FfXHBtCtB5HPc5HvS HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.008
+OpenObserve id_token claims: {'email': 'jasper@example.com', 'name': 'jasper@example.com', 'family_name': '', 'given_name': '', 'is_valid': True}
+organizations: ['_meta', 'default']
+Vault user in OpenObserve: [{'org': 'default', 'role': 'viewer', 'is_external': True}]
+GET /api/default/streams with the session cookie: 200 {'list': [{'name': '_o2_alert_calibration_digests', 'storage_type': 'disk', 'stream_type': 'logs', 'stats': {'created_at': 1796765828561881, 'doc_time_min': 0, 
+GET /api/default/roles (custom roles; need OpenFGA): (500, {'code': 500, 'message': 'Failed to list roles'})
+GET /api/default/groups (custom roles; need OpenFGA): (500, {'code': 500, 'message': 'Failed to list groups'})
+RESULT mode=dex: PASS user={'org': 'default', 'role': 'viewer', 'is_external': True}, session_api=200

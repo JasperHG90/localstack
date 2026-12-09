@@ -4,8 +4,8 @@
     {
       "id": "r1",
       "behavior": "no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, apart from the history comments in the two oauth2-proxy jobspecs, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone",
-      "fails_when": "a case-insensitive grep for mlflow under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists",
-      "command": "! grep -rniI mlflow deployments cli scripts applications docs --exclude=oauth2-proxy.hcl --exclude=oauth2-proxy-registry-ui.hcl && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh"
+      "fails_when": "a case-insensitive git grep for mlflow over tracked files under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists",
+      "command": "! git grep -niI mlflow -- deployments cli scripts applications docs ':!deployments/infrastructure/services/oauth2-proxy.hcl' ':!deployments/infrastructure/services/oauth2-proxy-registry-ui.hcl' && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh"
     },
     {
       "id": "r6",

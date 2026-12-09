@@ -8,3 +8,20 @@
 {"at": "2026-12-08T15:04:50+00:00", "dispatched_at": "2026-12-08T15:03:48+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-08T15:04:38+00:00"}}
 {"at": "2026-12-08T15:04:54+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2026-12-08T15:05:03+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-08T15:25:49+00:00", "diff": {"added": [], "changed": {"r1": ["fails_when", "command"]}, "removed": []}, "grant": "g18", "hash": "93f0b54115bcba95127a8f9beb8fe8bbf84cdc798d119953812c8af3253b0f7e", "kind": "signoff", "reason": "r1 used plain grep, which read the gitignored cli/.venv whose paths contain the worktree name mlflow-removal; it now uses git grep over tracked files with the same exclusions, so it checks what the commit holds.", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/coordinator", "step": "eval-sign"}
+{"at": "2026-12-08T15:29:24+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-08T15:29:33+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-08T15:29:35+00:00", "binds": "3db52b1ba82f77c4a7ebd9b46f43a64d1bf16c6729621092c003d35116da5f67", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "b64c82969ff290dc978c161aa63d76912c145ea6"}
+{"at": "2026-12-08T15:36:21+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-08T15:36:21+00:00", "dispatched_at": "2026-12-08T15:29:35+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-08T15:36:04+00:00"}}
+{"at": "2026-12-08T15:43:53+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-08T15:44:03+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-08T15:44:08+00:00", "binds": "d46066bd49d73da90d0bb3b530c1a8e1b39317d16925f98d09439c614dd53157", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "8bc7112b754b26ea1a431e7a6fecdc13fc417867"}
+{"at": "2026-12-08T15:49:43+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-08T15:49:43+00:00", "dispatched_at": "2026-12-08T15:44:08+00:00", "kind": "round-close", "n": 2, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-08T15:49:28+00:00"}}
+{"at": "2026-12-08T15:53:10+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-08T15:53:14+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-08T15:53:18+00:00", "binds": "8dd455cfcec51fc56d27917bcb849976a45e42d6a742f33dbc9dd9312b8ab698", "kind": "round-start", "n": 3, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "150da677e25a0ec05d86679ab16fde014ef2127d"}
+{"at": "2026-12-08T15:57:35+00:00", "dispatched_at": "2026-12-08T15:53:18+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-08T15:57:19+00:00"}}
+{"at": "2026-12-08T15:58:00+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "565fa270deaef9d266f7b27aea008018c29bacc7"}
+{"at": "2026-12-08T16:00:16+00:00", "branch": "loop/mlflow-removal", "kind": "land", "schema_version": "1.1", "sha": "2991ed9091ff36f570cd7c99a2a19f018f47b35a"}

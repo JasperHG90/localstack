@@ -1,0 +1,29 @@
+GET /config 200 build_type= opensource version= None
+GET /api/default/users/roles 200 [{"label":"Admin","value":"admin"}]
+password rule check (alnum only) 400 {"code":400,"message":"Password must be 8-128 characters and contain at least one lowercase letter, one uppercase letter, one digit, and one special character."}
+password rule check (only '-') 200 {"code":200,"message":"User saved successfully"}
+password rule check (only '_') 200 {"code":200,"message":"User saved successfully"}
+POST /api/default/users role=admin 200 {"code":200,"message":"User saved successfully"}
+POST /api/default/users role=editor 400 {"code":400,"message":"Custom roles not allowed"}
+POST /api/default/users role=user 400 {"code":400,"message":"Custom roles not allowed"}
+POST /api/default/users role=viewer 400 {"code":400,"message":"Custom roles not allowed"}
+POST /api/default/users role=member 400 {"code":400,"message":"Custom roles not allowed"}
+POST /api/default/users role=service_account 200 {"code":200,"message":"User saved successfully"}
+POST /api/default/users role=root 400 {"code":400,"message":"Not allowed"}
+GET /api/default/users 200 roles as stored: {'probe-service_account@example.com': 'admin', 'probe-admin@example.com': 'admin', 'pw-rule-2@example.com': 'admin', 'pw-rule-1@example.com': 'admin', 'root@example.com': 'root'}
+POST duplicate probe-admin@example.com 400 {"code":400,"message":"User already exists"}
+OTLP POST /api/default/v1/traces as role=admin 200 {}
+OTLP POST /api/default/v1/traces as role=service_account 200 {}
+OTLP POST no auth 401 {"code":401,"message":"Unauthorized Access"}
+OTLP POST unknown user 401 Unauthorized Access
+role=admin creating a user (admin power?) 200 {"code":200,"message":"User saved successfully"}
+role=admin listing users 200 {"data":[{"email":"made-by-admin@example.com","first_name":"x","last_name":"x","role":"admin","is_external":false,"creat
+role=service_account creating a user (admin power?) 200 {"code":200,"message":"User saved successfully"}
+role=service_account listing users 200 {"data":[{"email":"made-by-service_account@example.com","first_name":"x","last_name":"x","role":"admin","is_external":fa
+ingest ok by role as requested: ['admin', 'service_account']
+ingest ok with a stored role below admin: []
+ingest refused: []
+PUT /api/default/users/{email} body keys ['change_password', 'new_password'] 200 {"code":200,"message":"User updated successfully"}
+  after PUT: old password ingest 401 new password ingest 200 {}
+search traces by service_name 200 {"took":5,"took_detail":{"total":5,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":5},"hits":[{"service_name":"spike-new","n":1},{"service_name":"spike-admin","n":1},{"service_name":"spike-service_account","n":1}],"total":3,"from":0,"size":1000,"cached_ratio":0,"scan_size":0,"idx_scan_size":0,"scan_records":3,"trace_id":"01a2577280a97e61b5c895ad4f854708","is_partial":false,"result_cache_ratio":0,"is_histogram_eligible":true,"peak_memory_usage":0.0}
+RESULT lesser_ingest= [] rotated= True

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-enterprise",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": null,
+  "split": "j-20261209T090144+0000-5a2bb170",
+  "split_plan_hash": "99fdbc76f15df2a01930095567c621380a722c71bd71115606499fcf20768fe7",
+  "split_hold": true,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "7d89ca4f00d725026417141093f9089a4bda603284c98b9a5eed41cbd9cf3c2a",
+  "intent": {
+    "epic": null,
+    "depends_on": [
+      "mlflow-to-openobserve"
+    ],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-09T05:02:58+00:00",
+      "by": "promote"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T09:01:44+00:00"
+}

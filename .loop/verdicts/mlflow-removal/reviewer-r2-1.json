@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "ufw rule for port 5050 survives on orangepi4a and the docs said nothing remains",
+      "anchor": ".okf/components/mlflow.md:50",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "five default/mlflow/ KV paths are only soft-deleted by a destroy",
+      "anchor": ".okf/components/mlflow.md:46",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "long line in mlflow.md",
+      "anchor": ".okf/components/mlflow.md",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The paragraph after the new bullet list in mlflow.md starts on the line right after the ufw bullet with no blank line and no indent ('runs on orangepi4a. The nightly `pg_dumpall`' / 'dumps and ...'), so Markdown reads the backup and kmctl-caller sentences as a lazy continuation of the ufw bullet. Add a blank line before 'The nightly `pg_dumpall` dumps' and end the bullet at 'runs on orangepi4a.'",
+      "anchor": ".okf/components/mlflow.md:52",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "d46066bd49d73da90d0bb3b530c1a8e1b39317d16925f98d09439c614dd53157",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T15:49:28+00:00",
+  "checklist": null
+}

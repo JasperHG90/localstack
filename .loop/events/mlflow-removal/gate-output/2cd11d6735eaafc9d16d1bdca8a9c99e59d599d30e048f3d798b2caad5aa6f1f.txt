@@ -1,0 +1,57 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........................................................................ [ 50%]
+...................................................................... [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 74%]
+...............................F........................................ [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+____________________ test_no_memex_outside_the_kept_history ____________________
+
+    def test_no_memex_outside_the_kept_history() -> None:
+        offenders = _offenders()
+>       assert offenders == [], "memex is still named in:\n" + "\n".join(offenders)
+E       AssertionError: memex is still named in:
+E         .okf/components/mlflow.md:49: memex.
+E       assert ['.okf/compon...d:49: memex.'] == []
+E         
+E         Left contains one more item: '.okf/components/mlflow.md:49: memex.'
+E         Use -v to get more diff
+
+tests/test_no_memex.py:84: AssertionError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_no_memex.py::test_no_memex_outside_the_kept_history - Asser...
+1 failed, 863 passed, 21 deselected, 15 warnings, 2 subtests passed in 71.31s (0:01:11)

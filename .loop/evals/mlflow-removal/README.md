@@ -6,19 +6,19 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-08T15:03:44+00:00'
+  at: '2026-12-08T15:25:49+00:00'
 slug: mlflow-removal
 signoff:
   signer: delegated:jasperginn@gmail.com/coordinator
-  hash: fa10e6450c22d6a4768855badbe2dd50ceef1b4ecea3f76328c85a4cd91159bd
-  at: '2026-12-08T15:03:44+00:00'
+  hash: 93f0b54115bcba95127a8f9beb8fe8bbf84cdc798d119953812c8af3253b0f7e
+  at: '2026-12-08T15:25:49+00:00'
 verified: null
 ---
 
 Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 
 - r1: no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, apart from the history comments in the two oauth2-proxy jobspecs, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone
-  Fails when: a case-insensitive grep for mlflow under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists
+  Fails when: a case-insensitive git grep for mlflow over tracked files under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists
 - r6: the kmctl-knowledge-audit entry stays in vault_ci_callers with its repository, any_ref, environment and workflow, and no mlflow_user
   Fails when: the entry is gone, any of those four fields changed, or it still carries mlflow_user
 - r2: the mlflow bucket is gone from the bucket list, the durable buckets, backup-s3 and restore-s3, and the backup coverage tests agree
