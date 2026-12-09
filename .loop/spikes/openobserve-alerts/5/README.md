@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-09T18:58:03+00:00'
+  at: '2026-12-09T19:02:09+00:00'
 slug: openobserve-alerts
 n: 5
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-alerts/5
@@ -24,7 +24,7 @@ uv run python /tmp/claude-1000/spike-alerts-r23/spike_alerts.py r3
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+**Did not run: the docker host ran out of disk (exit 1).** `docker network create` failed with "no space left on device" before any container started, so nothing about R3 was measured. The disk was being filled by something outside this spike. A later spike repeats the run with data on tmpfs. This spike does not settle R3.
 
 ## Files
 
