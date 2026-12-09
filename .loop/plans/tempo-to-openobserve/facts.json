@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-to-openobserve",
-  "plan_hash": "12fda4449799f7548fba497e10bfb221e2d4d2ac8fbcf1672fcd5d6bb231dbae",
+  "plan_hash": "fb3287206445e9577f6cbd560db692c6c1104aa0e9f4a3a666dbf59bc0b94523",
   "problems": [
     {
       "id": "P1",
@@ -9,7 +9,7 @@
     },
     {
       "id": "P2",
-      "text": "The OpenViking trace panels, the log-to-trace links and the trace-drop alert in Grafana read only Tempo, so OpenObserve holds the traces but nobody can see or alert on them there"
+      "text": "The OpenViking trace panels, the log-to-trace links and the trace-drop alert read only Tempo, so OpenObserve holds the traces but nobody can see or alert on them there"
     }
   ],
   "goals": [
@@ -19,7 +19,7 @@
     },
     {
       "id": "G2",
-      "text": "The operator reads and alerts on traces in OpenObserve with nothing lost from what Tempo shows today"
+      "text": "The operator reads and alerts on traces in OpenObserve with nothing lost from what Tempo shows today, and the trace dashboard is a file in git"
     }
   ],
   "outcomes": [
@@ -44,7 +44,7 @@
     },
     {
       "id": "O2",
-      "change": "The five OpenViking trace panels query OpenObserve through the Infinity datasource",
+      "change": "The five OpenViking trace panels exist as an OpenObserve dashboard pushed from git on every apply",
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
@@ -53,13 +53,12 @@
       "needs": [],
       "needs_index": [],
       "touches": [
-        "deployments/infrastructure/services/grafana.hcl",
-        "deployments/infrastructure/services/grafana/openviking.json",
-        "deployments/infrastructure/services.tf",
-        "deployments/infrastructure/secrets.tf",
-        "deployments/applications/services.tf"
+        "new:deployments/applications/openobserve/dashboards/openviking-traces.json",
+        "new:scripts/openobserve_push_dashboards.sh",
+        "deployments/applications/services.tf",
+        "new:cli/tests/test_openobserve_dashboards.py"
       ],
-      "checked_by": "each of the five panels returning data for the last 24 hours in Grafana, and `just pre_commit` passing on the dashboard JSON",
+      "checked_by": "tests that the dashboard JSON holds the five panels with their SQL and that the push script creates, replaces and leaves alone as the API answers; after apply, each panel returning data for the last 24 hours in OpenObserve and a second apply making no duplicate",
       "seen_by": "operator"
     },
     {
