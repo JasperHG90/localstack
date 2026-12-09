@@ -13,10 +13,12 @@ import os
 import re
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from tests.fixtures.promql import metric_names
 
@@ -303,6 +305,7 @@ def _run_push(
     folders: list[dict[str, Any]] | None = None,
     dashboards: list[dict[str, Any]] | None = None,
     healthy_after: int = 1,
+    extra_env: dict[str, str] | None = None,
 ) -> tuple[subprocess.CompletedProcess[str], Path]:
     bin_dir = tmp_path / "bin"
     state = tmp_path / "state"
@@ -324,6 +327,7 @@ def _run_push(
         "STUB_EMAIL": ROOT_EMAIL,
         "STUB_PASSWORD": ROOT_PASSWORD,
         "STUB_HEALTHY_AFTER": str(healthy_after),
+        **(extra_env or {}),
     }
     result = subprocess.run(
         [
@@ -487,11 +491,123 @@ def test_push_closes_the_tunnel(tmp_path: Path) -> None:
     assert any("-O" in call and "exit" in call for call in ssh), "the tunnel is left open"
 
 
+# ---- Bifrost's unmonitored keys (loop ticket openobserve-service-dashboards) ----
+
+PLACEHOLDER = "__BIFROST_UNMONITORED_KEYS__"
+UNMONITORED = "secret-key-one|secret-key-two"
+
+
+def _key_health_dashboard() -> dict[str, Any]:
+    return _file_dashboard(
+        title="Bifrost", sql=f'bifrost_provider_key_up{{key_name!~"ollama-({PLACEHOLDER})"}}'
+    )
+
+
+def _query_of(dashboard: dict[str, Any]) -> str:
+    query: str = dashboard["v8"]["tabs"][0]["panels"][0]["queries"][0]["query"]
+    return query
+
+
+def test_push_fills_in_unmonitored_keys_from_the_environment(tmp_path: Path) -> None:
+    result, state = _run_push(
+        tmp_path,
+        {"bifrost.json": _key_health_dashboard()},
+        folders=LAB,
+        extra_env={"BIFROST_UNMONITORED_KEYS": UNMONITORED},
+    )
+    assert result.returncode == 0, result.stderr
+    [stored] = _stored(state)
+    assert _query_of(stored) == f'bifrost_provider_key_up{{key_name!~"ollama-({UNMONITORED})"}}'
+
+
+def test_push_compares_the_filled_in_file_so_unmonitored_keys_cause_no_put(
+    tmp_path: Path,
+) -> None:
+    env = {"BIFROST_UNMONITORED_KEYS": UNMONITORED}
+    body = _key_health_dashboard()
+    result, state = _run_push(tmp_path, {"bifrost.json": body}, folders=LAB, extra_env=env)
+    assert result.returncode == 0, result.stderr
+    first = _stored(state)
+    again = tmp_path / "again"
+    again.mkdir()
+    result, state = _run_push(
+        again, {"bifrost.json": body}, folders=LAB, dashboards=first, extra_env=env
+    )
+    assert result.returncode == 0, result.stderr
+    assert _requests(state, "PUT") == []
+    assert _stored(state) == first
+
+
+def test_push_keeps_unmonitored_keys_off_command_lines_and_output(tmp_path: Path) -> None:
+    edited = _seeded(_file_dashboard(title="Bifrost", sql="stale"), "500", "42")
+    result, state = _run_push(
+        tmp_path,
+        {"bifrost.json": _key_health_dashboard()},
+        folders=LAB,
+        dashboards=[edited],
+        extra_env={"BIFROST_UNMONITORED_KEYS": UNMONITORED},
+    )
+    assert result.returncode == 0, result.stderr
+    assert len(_requests(state, "PUT")) == 1
+    argv = (state / "argv.jsonl").read_text()
+    for key in UNMONITORED.split("|"):
+        assert key not in argv
+        assert key not in result.stdout
+        assert key not in result.stderr
+
+
+def test_push_refuses_unmonitored_keys_placeholder_without_a_value(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pushed as is, the regex would match no key and show them all."""
+    monkeypatch.delenv("BIFROST_UNMONITORED_KEYS", raising=False)
+    result, state = _run_push(tmp_path, {"bifrost.json": _key_health_dashboard()}, folders=LAB)
+    assert result.returncode != 0
+    assert "BIFROST_UNMONITORED_KEYS" in result.stderr
+    assert _requests(state, "POST") == []
+
+
+def test_unmonitored_keys_variable_is_declared_and_shown_in_the_example() -> None:
+    assert re.search(
+        r'^variable "bifrost_unmonitored_keys"', (APPS / "variables.tf").read_text(), re.M
+    )
+    example = (APPS / "vars" / "prod.tfvars.example").read_text()
+    assert re.search(r"^bifrost_unmonitored_keys\s*=", example, re.M)
+
+
+def test_push_provisioner_passes_unmonitored_keys_in_its_environment() -> None:
+    provisioner = _block(_push_resource(), r'^\s*provisioner "local-exec"')
+    environment = _block(provisioner, r"^\s*environment\s*=")
+    assert re.search(
+        r"^\s*BIFROST_UNMONITORED_KEYS\s*=\s*var\.bifrost_unmonitored_keys\s*$", environment, re.M
+    )
+    command = re.search(r"command\s*=\s*join\(.*?\]\)", provisioner, re.S)
+    assert command
+    assert "bifrost_unmonitored_keys" not in command.group(0)
+
+
+def test_bifrost_dashboard_keeps_the_unmonitored_keys_placeholder() -> None:
+    """The key names stay out of the public repo: the push fills them in."""
+    text = (DASHBOARDS / "bifrost.json").read_text()
+    assert PLACEHOLDER in text
+
+
 # ---- metrics dashboards (eval row r2 of loop ticket openobserve-metrics-dashboards) ----
 
 GRAFANA = REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana"
 PROMETHEUS = REPO_ROOT / "deployments" / "infrastructure" / "services" / "prometheus.hcl"
-METRICS_DASHBOARDS = ["cluster-overview", "nomad", "seaweedfs"]
+SERVICE_DASHBOARDS = [
+    "bifrost",
+    "embark",
+    "ingress",
+    "nats",
+    "node-detail",
+    "openviking",
+    "postgres",
+    "retrieval-quality",
+    "services",
+]
+METRICS_DASHBOARDS = ["cluster-overview", "nomad", "seaweedfs", *SERVICE_DASHBOARDS]
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -544,16 +660,124 @@ def test_metrics_dashboard_writes_metric_names_in_lowercase(name: str) -> None:
                 assert metric == metric.lower(), (panel["title"], metric)
 
 
-def _keep_list() -> list[str]:
-    text = PROMETHEUS.read_text()
-    rule = re.search(
-        r"write_relabel_configs:\s*\n\s*-\s*source_labels:\s*\[__name__\]\s*\n"
-        r"\s*regex:\s*\"([^\"]+)\"\s*\n\s*action:\s*keep",
-        text,
+def _write_relabel_configs() -> list[dict[str, Any]]:
+    match = re.search(
+        r"^([ \t]*)write_relabel_configs:\n((?:\1[ \t]+\S.*\n)+)", PROMETHEUS.read_text(), re.M
     )
-    if not rule:
-        pytest.fail("prometheus.hcl has no keep rule on __name__")
-    return rule.group(1).split("|")
+    if not match:
+        pytest.fail("prometheus.hcl has no write_relabel_configs")
+    rules: list[dict[str, Any]] = yaml.safe_load(textwrap.dedent(match.group(2)))
+    return rules
+
+
+def _alternatives(regex: str) -> list[tuple[str, str]]:
+    """Split `(a|b);x|(c);y` into (`a|b`, `x`) pairs, refusing anything else."""
+    pairs = re.findall(r"\(([^()]*)\);([^|()]+)", regex)
+    rebuilt = "|".join(f"({names});{rest}" for names, rest in pairs)
+    assert rebuilt == regex, f"the regex is not a list of (names);value alternatives: {regex}"
+    return pairs
+
+
+def _keep_rule() -> dict[str, Any]:
+    keeps = [r for r in _write_relabel_configs() if r["action"] == "keep"]
+    assert len(keeps) == 1, (
+        "two keep rules both apply, so a name scoped by one is lost by the other"
+    )
+    return keeps[0]
+
+
+def _scoped_keep() -> dict[str, str]:
+    """Each kept name, in Prometheus's case, and the job it is kept for (`.*` for any)."""
+    rule = _keep_rule()
+    assert rule["source_labels"] == ["__name__", "job"]
+    kept: dict[str, str] = {}
+    for names, job in _alternatives(rule["regex"]):
+        for name in names.split("|"):
+            assert name not in kept, f"the keep rule names {name} twice"
+            kept[name] = job
+    return kept
+
+
+def _keep_list() -> list[str]:
+    return list(_scoped_keep())
+
+
+def test_scoped_keep_sends_embarks_http_metrics_only_for_embark() -> None:
+    """Only Embark's panels chart these, and every Python service exports them
+    (spike:openobserve-service-dashboards/1: 1,296 to 42 series for the buckets)."""
+    kept = _scoped_keep()
+    assert kept["http_requests_total"] == "embark"
+    assert kept["http_request_duration_seconds_bucket"] == "embark"
+
+
+def test_scoped_keep_sends_postgres_metrics_from_one_of_its_two_scrape_jobs() -> None:
+    """Jobs postgres and postgres-exporter scrape the same server."""
+    pg = {job for name, job in _scoped_keep().items() if name.startswith("pg_")}
+    assert pg, "the keep rule keeps no pg_* name"
+    assert len(pg) == 1 and pg <= {"postgres", "postgres-exporter"}, pg
+
+
+def test_scoped_keep_sends_every_other_name_from_any_job() -> None:
+    scoped = {"http_requests_total", "http_request_duration_seconds_bucket"}
+    for name, job in _scoped_keep().items():
+        if name not in scoped and not name.startswith("pg_"):
+            assert job == ".*", name
+
+
+# The le bounds Prometheus held for the two thinned histograms on 2026-12-09.
+BIFROST_LE = (
+    "0.005 0.01 0.025 0.05 0.1 0.25 0.5 1.0 2.5 5.0 10.0 15.0 30.0 45.0 60.0 90.0 120.0 180.0 "
+    "300.0 600.0 900.0 +Inf"
+).split()
+SEAWEEDFS_LE = (
+    "0.0001 0.0002 0.0004 0.0008 0.0016 0.0032 0.0064 0.0128 0.0256 0.0512 0.1024 0.2048 "
+    "0.4096 0.8192 1.6384 3.2768 6.5536 13.1072 26.2144 52.4288 104.8576 209.7152 419.4304 "
+    "838.8608 +Inf"
+).split()
+THINNED = {
+    "bifrost_upstream_latency_seconds_bucket": (
+        BIFROST_LE,
+        {"0.1", "0.5", "1.0", "2.5", "5.0", "10.0", "+Inf"},
+    ),
+    "SeaweedFS_s3_request_seconds_bucket": (
+        SEAWEEDFS_LE,
+        {"0.1024", "0.4096", "0.8192", "3.2768", "6.5536", "13.1072", "+Inf"},
+    ),
+}
+
+
+def _le_drop() -> dict[str, Any]:
+    rules = _write_relabel_configs()
+    drops = [i for i, r in enumerate(rules) if r["action"] == "drop"]
+    assert len(drops) == 1, "there is no single le drop rule"
+    keep = next(i for i, r in enumerate(rules) if r["action"] == "keep")
+    assert drops[0] > keep, "the le drop runs before the keep"
+    rule = rules[drops[0]]
+    assert rule["source_labels"] == ["__name__", "le"]
+    return rule
+
+
+def test_le_drop_thins_only_the_bifrost_and_seaweedfs_buckets() -> None:
+    regex = _le_drop()["regex"]
+    pairs = re.findall(r"([\w:]+);\(([^()]*)\)", regex)
+    assert "|".join(f"{name};({bounds})" for name, bounds in pairs) == regex
+    assert {name for name, _ in pairs} == set(THINNED)
+
+
+@pytest.mark.parametrize("name", sorted(THINNED))
+def test_le_drop_keeps_inf_and_the_bound_nearest_each_target(name: str) -> None:
+    """+Inf and the bounds nearest 0.1, 0.5, 1, 2.5, 5 and 10 s. Without +Inf,
+    histogram_quantile has no total and returns nothing."""
+    regex = _le_drop()["regex"]
+    bounds, expected = THINNED[name]
+    kept = {le for le in bounds if not re.fullmatch(regex, f"{name};{le}")}
+    assert kept == expected
+
+
+def test_le_drop_leaves_other_histograms_whole() -> None:
+    regex = _le_drop()["regex"]
+    for le in BIFROST_LE:
+        assert not re.fullmatch(regex, f"http_request_duration_seconds_bucket;{le}"), le
 
 
 def test_keep_list_equals_the_metrics_the_dashboards_chart() -> None:
@@ -579,3 +803,46 @@ def test_metrics_dashboard_tables_show_one_row_per_series(name: str) -> None:
         if panel["type"] == "table":
             assert panel["config"]["promql_table_mode"] == "all", panel["title"]
             assert panel["config"]["table_aggregations"] == ["last"], panel["title"]
+
+
+# Curated names with no live series on 2026-12-09 (spike:openobserve-service-dashboards/1).
+NO_LIVE_SERIES = {
+    "bifrost_cost_total",
+    "consul_catalog_services",
+    "consul_raft_peers",
+    "consul_health_node_status",
+    "openviking_retrieval_requests_total",
+    "openviking_retrieval_zero_result_total",
+    "openviking_retrieval_latency_seconds_bucket",
+    "openviking_embedding_errors_total",
+}
+# Nomad emits these only once a restart or an OOM kill happens.
+EVENT_ONLY = {"nomad_client_allocs_restart", "nomad_client_allocs_oom_killed"}
+
+
+def _charted(dashboard: dict[str, Any]) -> set[str]:
+    return {
+        metric
+        for panel in _promql_panels(dashboard)
+        for query in panel["queries"]
+        for metric in metric_names(query["query"])
+    }
+
+
+@pytest.mark.parametrize("name", SERVICE_DASHBOARDS)
+def test_no_panel_charts_a_name_without_live_series(name: str) -> None:
+    assert not _charted(_load(DASHBOARDS / f"{name}.json")) & NO_LIVE_SERIES
+
+
+@pytest.mark.parametrize("name", SERVICE_DASHBOARDS)
+def test_event_only_names_without_live_series_are_explained(name: str) -> None:
+    dashboard = _load(DASHBOARDS / f"{name}.json")
+    if _charted(dashboard) & EVENT_ONLY:
+        assert "stay empty until" in dashboard["description"], name
+
+
+@pytest.mark.parametrize("name", SERVICE_DASHBOARDS)
+def test_service_dashboard_has_no_template_variables(name: str) -> None:
+    """Every node, proxy, stream and database is charted instead."""
+    variables = _load(DASHBOARDS / f"{name}.json").get("variables") or {}
+    assert not variables.get("list"), name

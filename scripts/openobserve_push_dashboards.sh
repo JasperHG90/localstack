@@ -17,6 +17,11 @@
 #   rewrites every dashboard.
 # - The root password may not reach a command line, where `ps` shows it. Never
 #   add `set -x`.
+#
+# A file may hold __BIFROST_UNMONITORED_KEYS__, which the script replaces with
+# $BIFROST_UNMONITORED_KEYS before comparing, so the key names stay out of git.
+# The value comes from git-ignored tfvars and, like the password, never reaches
+# a command line: bash's own substitution and printf do the work.
 
 set -euo pipefail
 
@@ -104,8 +109,20 @@ same='
     and ($f | lists | all(. as $p | ($f | getpath($p) | length) == ($stored | getpath($p) | length)))
 '
 
+placeholder=__BIFROST_UNMONITORED_KEYS__
+file="$dir/dashboard.json"
+
 shopt -s nullglob
-for file in "$dashboards_dir"/*.json; do
+for source in "$dashboards_dir"/*.json; do
+  body=$(<"$source")
+  if [[ $body == *"$placeholder"* ]]; then
+    if [ -z "${BIFROST_UNMONITORED_KEYS:-}" ]; then
+      echo "$source holds $placeholder but BIFROST_UNMONITORED_KEYS is not set" >&2
+      exit 1
+    fi
+    body=${body//"$placeholder"/$BIFROST_UNMONITORED_KEYS}
+  fi
+  printf '%s\n' "$body" >"$file"
   title=$(jq -er '.title' "$file")
   ids=$(as_root "$dashboards_url?folder=$folder_id" |
     jq -r --arg title "$title" '.dashboards[] | select(.title == $title) | .dashboard_id')

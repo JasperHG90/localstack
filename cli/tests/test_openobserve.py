@@ -532,10 +532,10 @@ def test_remote_write_keeps_only_listed_names_in_prometheus_case(
 ) -> None:
     """The keep rule runs before OpenObserve lowercases names, so a lowercased
     entry would match nothing."""
-    [rule] = remote_write["write_relabel_configs"]
+    rule = remote_write["write_relabel_configs"][0]
     assert rule["action"] == "keep"
-    assert rule["source_labels"] == ["__name__"]
-    names = rule["regex"].split("|")
+    assert rule["source_labels"] == ["__name__", "job"]
+    names = [n for group in re.findall(r"\(([^()]*)\);", rule["regex"]) for n in group.split("|")]
     assert all(re.fullmatch(r"[A-Za-z_:][A-Za-z0-9_:]*", n) for n in names), names
     assert "node_memory_MemTotal_bytes" in names
     assert any(n.startswith("SeaweedFS_") for n in names)
