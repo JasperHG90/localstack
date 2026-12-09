@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-09T19:21:24+00:00'
+  at: '2026-12-09T19:22:11+00:00'
 slug: openobserve-service-dashboards
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-service-dashboards/3
@@ -24,7 +24,7 @@ uv run python /tmp/claude-1000/spike-dash-r1/spike_r1.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+**Exit 1, setup failure: this run says nothing about R1.** A dead `spkd-prom` container and the `spkd-net` network were left over from an unrecorded local run in which Prometheus exited with code 2 (not OOM-killed) partway through the queries. `docker network create` refused. The leftovers were removed by hand and the script now force-disconnects on cleanup. See spike 4.
 
 ## Files
 
