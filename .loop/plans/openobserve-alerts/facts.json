@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-alerts",
-  "plan_hash": "de5ba53801c3ab2b9a702a56fb4ac9b03187a2caf557e1e27dae158d8625aad3",
+  "plan_hash": "64a8227bf7b0ff998560278ea9b0cc32217bcf8f3235a21109141aee2f4fc35d",
   "problems": [
     {
       "id": "P1",
@@ -54,7 +54,7 @@
         "deployments/applications/variables.tf",
         "new:cli/tests/test_openobserve_alerts.py"
       ],
-      "checked_by": "tests against a fake OpenObserve API that the script creates the destination and template by name when missing, leaves them alone when they match, updates them when they differ, keeps the token and root password off command lines and output, that the destination POSTs JSON to the Telegram Bot API and the template sets no `parse_mode` and reads no `{rows}`, and that the `terraform_data` runs on every apply after `nomad_job.openobserve`; after apply, a test alert arriving in the chat with the `[OpenObserve]` prefix",
+      "checked_by": "tests against a fake OpenObserve API that the script creates the destination and template by name when missing, leaves them alone when they match, updates them when they differ, keeps the token and root password off command lines and output, that the destination POSTs JSON to the Telegram Bot API and its one template is `[OpenObserve] [{alert_status}] {alert_name}` and `{alert_description}` with no `parse_mode` and no `{rows}`, and that the `terraform_data` runs on every apply after `nomad_job.openobserve`; after apply, a test alert arriving in the chat with the `[OpenObserve]` prefix",
       "seen_by": "operator"
     },
     {
@@ -79,7 +79,7 @@
         "scripts/openobserve_push_alerts.sh",
         "cli/tests/test_openobserve_alerts.py"
       ],
-      "checked_by": "tests that every rule in `alert-rules.yaml` except the three Tempo rules has one alert with the same name, severity, component, `pending_period_sec` equal to its `for`, `silence` of 30 or 240 minutes by severity, `frequency` in minutes, `promql_multi_alert` and `notify_on_recovery` set, PromQL with lowercase metric names, no `bool` comparison and no `__name__` regex, and that the push finds alerts by exact name in the substring search, fails on two matches, never PUTs an unchanged alert, sets `stream_name: up` on every alert, that each `promql_condition` matches the values its query returns, that `OpenObserveTraceIngestFailing` fires on its two failure cases and not on neither, and twice in a row leaves one copy of each; after apply, 32 alerts listed in OpenObserve, a second apply updating none, and a NodeDown message reaching the chat",
+      "checked_by": "tests that every rule in `alert-rules.yaml` except the three Tempo rules has one alert with the same name, severity, component, `pending_period_sec` equal to its `for`, `silence` of 30 or 240 minutes by severity, `frequency` in minutes, `promql_multi_alert` and `notify_on_recovery` set, a one-line plain `description` with no `\"`, `<` or `&` that names only labels its query returns and carries the rule's severity, component, summary and description, no `template` override, PromQL with lowercase metric names, no `bool` comparison and no `__name__` regex, and that the push finds alerts by exact name in the substring search, fails on two matches, never PUTs an unchanged alert, sets `stream_name: up` on every alert, that each `promql_condition` matches the values its query returns, that `OpenObserveTraceIngestFailing` fires on its two failure cases and not on neither, and twice in a row leaves one copy of each; after apply, 32 alerts listed in OpenObserve, a second apply updating none, and a NodeDown message reaching the chat",
       "seen_by": "operator"
     },
     {

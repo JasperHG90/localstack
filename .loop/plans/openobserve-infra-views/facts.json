@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-infra-views",
-  "plan_hash": "32cca447ddf097134b0b94449120c0d78b7839c15b3928b682e820ecc3dae6fe",
+  "plan_hash": "a0c765f39fe9c5faaef89fba4a334549a9af506045b71421223fd4f5fe367c7e",
   "problems": [
     {
       "id": "P1",
@@ -61,7 +61,7 @@
         "new:cli/tests/test_otel_hostmetrics.py",
         ".okf/components/observability-pipeline.md"
       ],
-      "checked_by": "tests that the image is pinned by digest alone, the job is a system job with host networking and `/` bound read-only at `/hostfs`, the only receiver is `hostmetrics` with `root_path` `/hostfs` and exactly the six enabled metrics, `host.name` comes from the Nomad node name, and the token is read from `secrets/` into the exporter's Basic auth; after both applies, Infra > Hosts lists all five nodes and OpenObserve holds six `system_*` streams",
+      "checked_by": "tests that the image is the pinned digest alone, the job is a system job with host networking, `/` bound read-only at `/hostfs` and `memory = 96`, `memory_max = 256`, the only receiver is `host_metrics` with `root_path` `/hostfs`, exactly the six enabled metrics and the filesystem filters, `host.name` comes from the Nomad node name, and the token is read from `secrets/` into `basic_auth` on `otlp_http`; after both applies, Infra > Hosts lists all five nodes, each node's memory total matches `free -b` on that node, its `/` size matches `df`, and OpenObserve holds six `system_*` streams",
       "seen_by": "operator"
     }
   ]
