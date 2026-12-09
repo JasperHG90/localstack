@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "bifrost-genai-traces",
-  "plan_hash": "ec26797653e1ee358bdb8e1b97c0d29ba26ff0a03a0d9c1cf3c90eaf91123759",
+  "plan_hash": "f43d3cff26d046d303163b4c8e45905816c333b1d32ad07fa3680b5dec1e9147",
   "problems": [
     {
       "id": "P1",
