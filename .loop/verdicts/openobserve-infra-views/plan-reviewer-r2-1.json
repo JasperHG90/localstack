@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "memory = 96 with memory_max gave a hard 96 MiB cgroup below the 199 MiB startup peak. Resolved: the plan now sets memory = 128 with no memory_max, GOMEMLIMIT=100MiB and memory_limiter first, and spike 9 ran 10 minutes under a hard 128 MiB cap with no OOM kill or restart, peak 55 MiB, six streams delivered.",
+      "anchor": ".loop/plans/openobserve-infra-views/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The pre-apply room check reads `nomad node status -verbose`, but the session's Nomad token carries only the `deploy` policy (machine_roles.tf), which has no node read grant, so the command will 403. The question it answers (do radxa and orangepi4a have 128 MB unreserved) decides whether the system job places on all five nodes, which is the plan's outcome. Leaving it to apply time means a no-room answer blocks the ticket after it is built. Answer it now with a spike that reads `nomad_client_unallocated_memory` for all five nodes from Prometheus at 192.168.2.47:9090, as spike:mlflow-to-openobserve/2 did, and name that source in the plan for the pre-apply recheck.",
+      "anchor": ".loop/plans/openobserve-infra-views/README.md (Intent item 1, R4)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "c86d3f9b8cc7a481d1dcdcbcfa4e4befa9c1691c6940cceef4b16ca9e4ebb37d"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T20:38:12+00:00",
+  "checklist": null
+}
