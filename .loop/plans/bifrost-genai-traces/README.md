@@ -38,9 +38,14 @@ builder tries the plugin's `disable_root_span_content`, `plugin_span_filter`
 and `export_overhead_spans` settings to keep one gen_ai span per call and drop
 the hook spans; if none works, the double count is recorded in
 `.okf/components/openobserve.md` and the plan still ships. Sessions stay
-empty (no session id is sent), which is accepted. Bifrost may keep plugin
-config in its Postgres store; the builder confirms the plugin is live after
-the apply, not only in the rendered file.
+empty (no session id is sent), which is accepted. Bifrost keeps plugin
+config in its Postgres store. spike:bifrost-genai-traces/4 showed an otel
+entry added to config.json turns the plugin on against a store that already
+holds data (row `otel|t`, "plugin status: otel - active"). Deleting the entry
+later does not turn it off: the stored row keeps it running. Turning it off
+takes `enabled: false` in the entry, so a test pins the entry as present with
+`enabled: true`, and `.okf/components/openobserve.md` records how to turn it
+off. The builder still confirms the plugin is live after the apply.
 
 ## Problems
 
@@ -64,3 +69,4 @@ the apply, not only in the rendered file.
 ## Could invalidate this plan
 
 - R1: Bifrost 2.7.0's OTel plugin may not emit spans with gen_ai attributes OpenObserve's LLM view reads, or may not export over OTLP to a plain loopback endpoint. Settled by spike:bifrost-genai-traces/1: both gRPC and HTTP to loopback work, and the LLM Insights query returns the call.
+- R2: Production Bifrost keeps its config in a Postgres store that already holds data, so a `plugins` entry added to config.json may be ignored and the plugin never start. Settled by spike:bifrost-genai-traces/4: the entry turns the plugin on against an existing store; only `enabled: false` (or `source_of_truth: "config.json"` without it) turns it off.
