@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Per-line OTLP requests with no batch processor, so R2's evidence did not match the shape built. Resolved: Intent 2 adds an otelcol.processor.batch per stream (timeout 5s, send_batch_max_size 2000) with sized retry and queue, and spike:openobserve-logs/6 measured that exact leg at 2.02 requests/s of 26.5 lines, docker-stats median 341 MiB, and 0 of 82,662 lines lost across a 10-minute outage.",
+      "anchor": ".loop/plans/openobserve-logs/README.md (Intent 2, Intent 5, R2)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The R3 residual assumed replayed alloc lines are refused as too old, and an agent accepted it. Resolved: Intent 6 and R4 now say alloc lines are stamped at read time and all accepted. The 'accepted by this plan' line is gone. The single-node replay is bounded and measured: ubuntu's 631,408 lines peak OpenObserve at 999 MiB with no OOM or loss (spike 5), and Alloy with both legs stays under a hard 128 MiB cap through steady load, outage and replay (spike 7). Source labels are pinned by a test, so a full replay needs a lost alloy_data volume.",
+      "anchor": ".loop/plans/openobserve-logs/README.md (Intent 6, R3, R4)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "1f8ea20a4879ff3c221d081e17a6d10ac5876443ac145f4f07239017074c3b51"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T21:29:39+00:00",
+  "checklist": null
+}
