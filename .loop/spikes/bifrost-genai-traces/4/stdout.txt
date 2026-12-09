@@ -1,0 +1,87 @@
+postgres: postgres (PostgreSQL) 18.7
+
+=== A: plugins="<absent>" source_of_truth=<default>
+  A: bifrost log lines on otel / plugin warnings: 2
+    {"level":"info","time":"2026-12-09T19:55:28Z","message":"[configstore] starting migration normalize_otel_trace_type"}
+    {"level":"info","time":"2026-12-09T19:55:28Z","message":"[configstore] finished migration normalize_otel_trace_type"}
+  A: GET /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  A: GET /api/plugins/loaded -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  A: config_plugins rows: <none or no table>
+[ok] A: chat call 200: 200
+  A: 0 exports after the call, service names []
+[ok] A: no exports without a plugins entry: 0
+
+=== B: plugins=[{"enabled": true, "name": "otel", "config": {"service_name": "bf-phase-b", "collector_url": "http://127.0.0.1:4320/v1/traces", "trace_type": "genai_extension", "protocol": "http", "insecure": true}}] source_of_truth=<default>
+  B: bifrost log lines on otel / plugin warnings: 1
+    {"level":"info","time":"2026-12-09T19:55:44Z","message":"plugin status: otel - active"}
+  B: GET /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  B: GET /api/plugins/loaded -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  B: config_plugins rows: otel|t|e1b3071e0c35
+[ok] B: chat call 200: 200
+  B: 1 exports after the call, service names ['bf-phase-b']
+  RESULT B (otel entry added, default source_of_truth): exporting = True ['bf-phase-b']
+
+=== C: plugins="<absent>" source_of_truth=<default>
+  C: bifrost log lines on otel / plugin warnings: 1
+    {"level":"info","time":"2026-12-09T19:55:53Z","message":"plugin status: otel - active"}
+  C: GET /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  C: GET /api/plugins/loaded -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  C: config_plugins rows: otel|t|e1b3071e0c35
+[ok] C: chat call 200: 200
+  C: 1 exports after the call, service names ['bf-phase-b']
+  RESULT C (entry removed, split): plugin still exporting = True ['bf-phase-b']
+
+=== D: plugins=[{"enabled": false, "name": "otel", "config": {"service_name": "bf-phase-b", "collector_url": "http://127.0.0.1:4320/v1/traces", "trace_type": "genai_extension", "protocol": "http", "insecure": true}}] source_of_truth=<default>
+  D: bifrost log lines on otel / plugin warnings: 0
+  D: GET /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  D: GET /api/plugins/loaded -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  D: config_plugins rows: otel|f|fbd991223637
+[ok] D: chat call 200: 200
+  D: 0 exports after the call, service names []
+  RESULT D (enabled: false in file): plugin still exporting = False []
+
+=== E: PUT /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  E: GET /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  E: GET /api/plugins/loaded -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  E: config_plugins rows: otel|f|fbd991223637
+[ok] E: chat call 200: 200
+  E: 0 exports after the call, service names []
+  RESULT E (admin API enable, no restart): exporting = False []
+
+=== F: plugins=[] source_of_truth=config.json
+  F: bifrost log lines on otel / plugin warnings: 0
+  F: GET /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  F: GET /api/plugins/loaded -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  F: config_plugins rows: <none or no table>
+[ok] F: chat call 200: 200
+  F: 0 exports after the call, service names []
+  RESULT F (source_of_truth config.json, plugins []): plugin still exporting = False []
+  F: bifrost error lines: 0
+
+=== G: plugins=[{"enabled": true, "name": "otel", "config": {"service_name": "bf-phase-g", "collector_url": "http://127.0.0.1:4320/v1/traces", "trace_type": "genai_extension", "protocol": "http", "insecure": true}}] source_of_truth=config.json
+  G: bifrost log lines on otel / plugin warnings: 1
+    {"level":"info","time":"2026-12-09T19:56:30Z","message":"plugin status: otel - active"}
+  G: GET /api/plugins/otel -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  G: GET /api/plugins/loaded -> 403 {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+
+  G: config_plugins rows: otel|t|49b88fad9525
+[ok] G: chat call 200: 200
+  G: 1 exports after the call, service names ['bf-phase-g']
+  RESULT G (source_of_truth config.json, otel entry): exporting = True ['bf-phase-g']
+[ok] B or G: a config.json route enables otel on an existing store: {'B': True, 'G': True}
+
+9/9 checks passed
