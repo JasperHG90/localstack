@@ -1,0 +1,1 @@
+{"ask":"Apply it (applications root). Apply failed: Driver Failure: failed to create image docker.io/openfga/openfga:v1.23.0@sha256:...: unsupported transport. Fix: pin openfga and openobserve-enterprise images by digest alone, as acme.hcl does, and add a test refusing tag+digest refs in any jobspec."}
