@@ -21,7 +21,8 @@
   "branch": "loop/tempo-to-openobserve",
   "stamps": [
     "2cd2e753fb648fd8bab5a42754439a69b1eff882a398a9776d2ef36971edfa39",
-    "300bae08c7b7bf03e767a4cdaa94c33ddf41dc824064bfc32004df48648f59af"
+    "300bae08c7b7bf03e767a4cdaa94c33ddf41dc824064bfc32004df48648f59af",
+    "d8fbc9b6251637fa480974e595e3c7c76882cb3856814d61bc715efaeb45a030"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
@@ -202,5 +203,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:34:42+00:00"
+  "at": "2026-12-09T14:39:56+00:00"
 }
