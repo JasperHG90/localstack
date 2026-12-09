@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Three places said OpenObserve gets only the metrics its dashboards chart, and monitoring.md pointed retrieval-quality alert readers only at Grafana's alert-rules.yaml.",
+      "anchor": "docs/reference/monitoring.md:205",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The two re-worded lines run past the 80-column prose wrap the docs rules ask for: docs/reference/monitoring.md:205 (about 97 columns) and .okf/architecture/cluster-c4.md:77 (about 87 columns). Rewrap the paragraphs.",
+      "anchor": "docs/reference/monitoring.md:205",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "064704cd3e459438b70a050b17b0295d45f59336669c1ffe17ff6f004fd05480",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T22:05:41+00:00",
+  "checklist": null
+}
