@@ -431,6 +431,31 @@ resource "vault_kv_secret_v2" "alloy_openobserve" {
   }
 }
 
+### Prometheus's OpenObserve ingestion token for remote_write. Same shape and
+### reasons as alloy_openobserve above: the applications root mints the token
+### (terraform_data.openobserve_prometheus_token), and until it does,
+### OpenObserve answers the placeholder with 401 and Prometheus drops those
+### batches while scraping goes on.
+resource "vault_kv_secret_v2" "prometheus_openobserve" {
+  mount = vault_mount.kvv2.path
+  name  = "default/prometheus/openobserve"
+  data_json = jsonencode({
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
 ### --- backup job credentials -----------------------------------------------
 
 resource "vault_kv_secret_v2" "backup_postgres_db_credentials" {

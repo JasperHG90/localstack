@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from tests.fixtures.seaweedfs_iam import render_iam
 
@@ -453,3 +454,118 @@ def test_firewall_admits_5080_from_every_alloy_node() -> None:
     assert re.search(r'host\s*=\s*"192\.168\.2\.29"', entry)
     rules = set(re.findall(r'"(allow [^"]+)"', entry))
     assert rules == {f"allow from {node} to any port 5080 proto tcp" for node in NODES}
+
+
+# ---- Prometheus remote_write (eval row r1 of loop ticket openobserve-metrics-dashboards) ----
+
+PROMETHEUS = INFRA / "services" / "prometheus.hcl"
+PROMETHEUS_TOKEN_KV = "default/prometheus/openobserve"
+REMOTE_WRITE_URL = "http://192.168.2.29:5080/api/default/prometheus/api/v1/write"
+UBUNTU = "192.168.2.47"
+
+
+def _prometheus_heredoc(marker: str) -> str:
+    for match in re.finditer(
+        r"data\s*=\s*<<-?(\w+)\n(.*?)\n\s*\1\s*$", PROMETHEUS.read_text(), re.S | re.M
+    ):
+        if marker in match.group(2):
+            return match.group(2)
+    pytest.fail(f"no heredoc in prometheus.hcl holds {marker!r}")
+
+
+@pytest.fixture(scope="module")
+def remote_write() -> dict[str, Any]:
+    rendered = re.sub(r"\{\{.*?\}\}", "x", _prometheus_heredoc("remote_write:"))
+    entries = yaml.safe_load(rendered).get("remote_write") or []
+    assert len(entries) == 1, entries
+    entry: dict[str, Any] = entries[0]
+    return entry
+
+
+def test_remote_write_goes_to_openobserves_prometheus_endpoint(
+    remote_write: dict[str, Any],
+) -> None:
+    assert remote_write["url"] == REMOTE_WRITE_URL
+
+
+def test_remote_write_password_is_a_file_rendered_from_vault(remote_write: dict[str, Any]) -> None:
+    auth = remote_write["basic_auth"]
+    assert "password" not in auth, "the token is a literal in the config"
+    path = auth["password_file"]
+    assert path.startswith("/secrets/"), path
+    templates = [
+        _block(PROMETHEUS.read_text()[m.start() :], r"^\s*template\s*\{")
+        for m in re.finditer(r"^\s*template\s*\{", PROMETHEUS.read_text(), re.M)
+    ]
+    rendering = [t for t in templates if f'"{path.lstrip("/")}"' in t]
+    assert len(rendering) == 1, f"no template renders {path}"
+    assert (
+        '"{{ with secret \\"${openobserve_token_secret}\\" }}{{ .Data.data.token }}{{ end }}"'
+        in rendering[0]
+    )
+    job = _block((INFRA / "services.tf").read_text(), r'^resource "nomad_job" "prometheus"')
+    assert re.search(
+        r"openobserve_token_secret\s*=\s*vault_kv_secret_v2\.prometheus_openobserve\.path", job
+    )
+
+
+def test_remote_write_placeholder_is_non_empty_and_never_read_back() -> None:
+    kv = _block(
+        (INFRA / "secrets.tf").read_text(),
+        r'^resource "vault_kv_secret_v2" "prometheus_openobserve"',
+    )
+    assert re.search(rf'name\s*=\s*"{PROMETHEUS_TOKEN_KV}"', kv)
+    token = re.search(r'token\s*=\s*"([^"]*)"', kv)
+    assert token and token.group(1), "the placeholder is empty"
+    assert re.search(r"^\s*disable_read\s*=\s*true\s*$", kv, re.M)
+    assert re.search(r"ignore_changes\s*=\s*\[\s*data_json\s*\]", kv)
+
+
+def test_remote_write_keeps_only_listed_names_in_prometheus_case(
+    remote_write: dict[str, Any],
+) -> None:
+    """The keep rule runs before OpenObserve lowercases names, so a lowercased
+    entry would match nothing."""
+    [rule] = remote_write["write_relabel_configs"]
+    assert rule["action"] == "keep"
+    assert rule["source_labels"] == ["__name__"]
+    names = rule["regex"].split("|")
+    assert all(re.fullmatch(r"[A-Za-z_:][A-Za-z0-9_:]*", n) for n in names), names
+    assert "node_memory_MemTotal_bytes" in names
+    assert any(n.startswith("SeaweedFS_") for n in names)
+
+
+def _prometheus_mint_resource() -> str:
+    return _block(
+        (APPS / "secrets.tf").read_text(),
+        r'^resource "terraform_data" "openobserve_prometheus_token"',
+    )
+
+
+def test_remote_write_token_is_minted_on_every_apply() -> None:
+    mint = _prometheus_mint_resource()
+    assert re.search(r"^\s*triggers_replace\s*=\s*timestamp\(\)\s*$", mint, re.M)
+    depends = re.search(r"depends_on\s*=\s*\[([^\]]*)\]", mint)
+    assert depends
+    assert {"nomad_job.openobserve", "null_resource.firewall"} <= {
+        d.strip() for d in depends.group(1).split(",")
+    }
+    provisioner = _block(mint, r'^\s*provisioner "local-exec"')
+    assert "scripts/openobserve_mint_ingest_token.sh" in provisioner
+    assert f'"{PROMETHEUS_TOKEN_KV}"' in provisioner
+    assert '"prometheus"' in provisioner
+    assert "vault_kv_secret_v2.openobserve_root.name" in provisioner
+
+
+def test_remote_write_token_kv_has_one_writer() -> None:
+    infra = (INFRA / "secrets.tf").read_text()
+    assert len(re.findall(rf'name\s*=\s*"{PROMETHEUS_TOKEN_KV}"', infra)) == 1
+    for tf in APPS.glob("*.tf"):
+        bodies = "".join(_block_bodies(tf.read_text(), r'^resource "vault_kv_secret_v2"'))
+        assert PROMETHEUS_TOKEN_KV not in bodies, tf.name
+
+
+def test_remote_write_source_is_admitted_on_5080() -> None:
+    """Prometheus runs on ubuntu, which the firewall admits as an Alloy node."""
+    assert re.search(r'value\s*=\s*"ubuntu"', PROMETHEUS.read_text())
+    assert UBUNTU in NODES

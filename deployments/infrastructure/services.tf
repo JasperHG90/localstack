@@ -710,8 +710,9 @@ resource "nomad_job" "prometheus" {
   jobspec = templatefile(
     "${path.module}/services/prometheus.hcl",
     {
-      consul_address       = "192.168.2.30:8500"
-      bifrost_admin_secret = vault_kv_secret_v2.prometheus_bifrost_admin.path
+      consul_address           = "192.168.2.30:8500"
+      bifrost_admin_secret     = vault_kv_secret_v2.prometheus_bifrost_admin.path
+      openobserve_token_secret = vault_kv_secret_v2.prometheus_openobserve.path
     }
   )
   depends_on = [nomad_dynamic_host_volume.prometheus_data]

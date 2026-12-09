@@ -12,6 +12,7 @@ as `${__value.raw}` is expanded to an empty string, so it must reach it as
 checked with `nomad job run -output` on Nomad v2.0.4.
 """
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -151,3 +152,104 @@ def test_alert_tempo_traces_dropped_stays(rules: dict[str, dict[str, Any]]) -> N
 
 def test_alert_scrape_job_missing_covers_openobserve(rules: dict[str, dict[str, Any]]) -> None:
     assert 'absent(up{job="openobserve"})' in _expr(rules["ScrapeJobMissing"])
+
+
+# ---- Nomad metric names (eval row r5 of loop ticket openobserve-metrics-dashboards) ----
+
+GRAFANA_DASHBOARDS = sorted((INFRA_SERVICES / "grafana").glob("*.json"))
+
+# Names Nomad 1.x does not emit, checked against live Prometheus on 2026-12-09.
+NOT_EMITTED = re.compile(
+    r"nomad_client_allocs_(?:running|pending|failed|terminal)\b"
+    r"|nomad_client_allocs_\w+_value\b"
+    r"|nomad_client_allocs_memory_cache\b"
+    r"|nomad_nomad_eval_waiting\b"
+    r"|nomad_raft_leader_lastContact\b"
+)
+PER_JOB_RUNNING = re.compile(
+    r"count by \(exported_job, alloc_id\) \(nomad_client_allocs_memory_rss\b"
+)
+
+
+def _dashboard(name: str) -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads((INFRA_SERVICES / "grafana" / f"{name}.json").read_text())
+    return loaded
+
+
+def _panels_of(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
+    return [p for top in dashboard.get("panels", []) for p in [top, *top.get("panels", [])]]
+
+
+def _queries(dashboard: dict[str, Any]) -> list[tuple[str, str]]:
+    """(where, expr) for every panel target and template variable."""
+    found = [
+        (f"panel {p.get('title')!r}", t["expr"])
+        for p in _panels_of(dashboard)
+        for t in p.get("targets", [])
+        if "expr" in t
+    ]
+    for var in dashboard.get("templating", {}).get("list", []):
+        query = var.get("query")
+        text = query.get("query", "") if isinstance(query, dict) else query or ""
+        found.append((f"variable {var['name']!r}", text))
+    return found
+
+
+def _panel(dashboard: dict[str, Any], title: str) -> dict[str, Any]:
+    [panel] = [p for p in _panels_of(dashboard) if p.get("title") == title]
+    return panel
+
+
+@pytest.mark.parametrize("path", GRAFANA_DASHBOARDS, ids=lambda p: p.stem)
+def test_nomad_names_in_grafana_are_ones_nomad_emits(path: Path) -> None:
+    dashboard: dict[str, Any] = json.loads(path.read_text())
+    for where, expr in _queries(dashboard):
+        assert not NOT_EMITTED.search(expr), (path.name, where, expr)
+
+
+@pytest.mark.parametrize("path", GRAFANA_DASHBOARDS, ids=lambda p: p.stem)
+def test_nomad_per_node_allocation_counts_carry_no_job_selector(path: Path) -> None:
+    """nomad_client_allocations_* count per node and have no exported_job
+    (spike:openobserve-metrics-dashboards/5)."""
+    dashboard: dict[str, Any] = json.loads(path.read_text())
+    for where, expr in _queries(dashboard):
+        for selector in re.findall(r"nomad_client_allocations_\w+\s*\{([^}]*)\}", expr):
+            assert "exported_job" not in selector, (path.name, where, expr)
+
+
+def test_nomad_service_health_counts_allocations_per_job() -> None:
+    panel = _panel(_dashboard("cluster-overview"), "Service health")
+    nomad = [t["expr"] for t in panel["targets"] if "nomad_" in t["expr"]]
+    assert nomad
+    assert all(PER_JOB_RUNNING.search(e) and e.startswith("count by (exported_job)") for e in nomad)
+
+
+def test_nomad_dashboard_running_allocs_count_alloc_ids() -> None:
+    panel = _panel(_dashboard("nomad"), "Running allocs")
+    [target] = panel["targets"]
+    assert PER_JOB_RUNNING.search(target["expr"]), target["expr"]
+
+
+def test_nomad_dashboard_variables_read_memory_rss() -> None:
+    variables = {
+        name.split("'")[1]: expr
+        for name, expr in _queries(_dashboard("nomad"))
+        if name.startswith("variable")
+    }
+    for name in ("exported_job", "task_group"):
+        assert re.match(
+            rf"label_values\(nomad_client_allocs_memory_rss\b.*, {name}\)$", variables[name]
+        )
+
+
+def test_nomad_dashboard_eval_queue_reads_broker_total_waiting() -> None:
+    panel = _panel(_dashboard("nomad"), "Pending evaluations")
+    exprs = [t["expr"] for t in panel["targets"]]
+    assert "sum(nomad_nomad_broker_total_waiting)" in exprs
+
+
+def test_nomad_dashboard_names_every_dropped_panel() -> None:
+    dashboard = _dashboard("nomad")
+    for title in ("Raft leader last contact", "Failed allocs (last)", "Memory cache per task"):
+        assert title not in {p.get("title") for p in _panels_of(dashboard)}
+        assert f'"{title}"' in dashboard["description"], title

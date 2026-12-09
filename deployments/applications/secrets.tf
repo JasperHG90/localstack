@@ -422,6 +422,25 @@ resource "terraform_data" "openobserve_alloy_token" {
   }
 }
 
+### Prometheus's remote_write token, minted the same way as Alloy's above.
+resource "terraform_data" "openobserve_prometheus_token" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve, null_resource.firewall]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_ingest_token.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "default/prometheus/openobserve",
+      "prometheus",
+    ])
+  }
+}
+
 ### SeaweedFS keys, one per job that holds one. A job with
 ### a bare `vault {}` reads only `default/<job id>/*`, so each key sits under
 ### its job's own prefix.

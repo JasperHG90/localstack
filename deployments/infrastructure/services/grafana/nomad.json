@@ -1,6 +1,7 @@
 {
   "uid": "localstack-nomad",
   "title": "Nomad",
+  "description": "Panels left out because Nomad emits no series for them: \"Raft leader last contact\" (no nomad_raft_leader_lastContact), \"Failed allocs (last)\" (no failed-allocations gauge) and \"Memory cache per task\" (no nomad_client_allocs_memory_cache).",
   "tags": ["localstack", "nomad"],
   "schemaVersion": 39,
   "version": 1,
@@ -16,7 +17,7 @@
         "label": "Job",
         "type": "query",
         "datasource": {"type": "prometheus", "uid": "prometheus"},
-        "query": "label_values(nomad_client_allocs_running, exported_job)",
+        "query": "label_values(nomad_client_allocs_memory_rss, exported_job)",
         "refresh": 2,
         "includeAll": true,
         "multi": true,
@@ -27,7 +28,7 @@
         "label": "Task group",
         "type": "query",
         "datasource": {"type": "prometheus", "uid": "prometheus"},
-        "query": "label_values(nomad_client_allocs_running{exported_job=~\"$exported_job\"}, task_group)",
+        "query": "label_values(nomad_client_allocs_memory_rss{exported_job=~\"$exported_job\"}, task_group)",
         "refresh": 2,
         "includeAll": true,
         "multi": true,
@@ -38,7 +39,7 @@
         "label": "Node",
         "type": "query",
         "datasource": {"type": "prometheus", "uid": "prometheus"},
-        "query": "label_values(nomad_client_allocs_running, node_class)",
+        "query": "label_values(nomad_client_allocations_running, node_class)",
         "refresh": 2,
         "includeAll": true,
         "multi": true,
@@ -55,7 +56,7 @@
       "id": 1,
       "type": "stat",
       "title": "Server up",
-      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [{"expr": "up{job=\"nomad\"}", "refId": "A"}],
       "fieldConfig": {
@@ -67,26 +68,10 @@
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "none", "colorMode": "background"}
     },
     {
-      "id": 2,
-      "type": "stat",
-      "title": "Raft leader last contact",
-      "gridPos": {"h": 4, "w": 5, "x": 4, "y": 0},
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "max(nomad_raft_leader_lastContact)", "refId": "A"}],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 100}, {"color": "red", "value": 200}]},
-          "color": {"mode": "thresholds"}
-        }
-      },
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "area", "colorMode": "value"}
-    },
-    {
       "id": 3,
       "type": "stat",
       "title": "Blocked evals",
-      "gridPos": {"h": 4, "w": 5, "x": 9, "y": 0},
+      "gridPos": {"h": 4, "w": 9, "x": 6, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [{"expr": "sum(nomad_nomad_blocked_evals_total_blocked)", "refId": "A"}],
       "fieldConfig": {
@@ -102,39 +87,25 @@
       "id": 4,
       "type": "stat",
       "title": "Running allocs",
-      "gridPos": {"h": 4, "w": 5, "x": 14, "y": 0},
+      "gridPos": {"h": 4, "w": 9, "x": 15, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "sum(nomad_client_allocs_running{exported_job=~\"$exported_job\"})", "refId": "A"}],
+      "targets": [{"expr": "count(count by (exported_job, alloc_id) (nomad_client_allocs_memory_rss{exported_job=~\"$exported_job\"}))", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "short"}},
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "area", "colorMode": "value"}
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "Failed allocs (last)",
-      "gridPos": {"h": 4, "w": 5, "x": 19, "y": 0},
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "sum(nomad_client_allocs_failed{exported_job=~\"$exported_job\"})", "refId": "A"}],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]},
-          "color": {"mode": "thresholds"}
-        }
-      },
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "graphMode": "none", "colorMode": "background"}
     },
     {
       "id": 6,
       "type": "timeseries",
       "title": "Allocations by status",
+      "description": "Totals over every node. Nomad counts these per node with no job label, so the Job filter does not apply, and it has no failed count.",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "sum(nomad_client_allocs_running{exported_job=~\"$exported_job\"})", "legendFormat": "running", "refId": "A"},
-        {"expr": "sum(nomad_client_allocs_pending{exported_job=~\"$exported_job\"})", "legendFormat": "pending", "refId": "B"},
-        {"expr": "sum(nomad_client_allocs_failed{exported_job=~\"$exported_job\"})", "legendFormat": "failed", "refId": "C"},
-        {"expr": "sum(nomad_client_allocs_terminal{exported_job=~\"$exported_job\"})", "legendFormat": "terminal", "refId": "D"}
+        {"expr": "sum(nomad_client_allocations_running)", "legendFormat": "running", "refId": "A"},
+        {"expr": "sum(nomad_client_allocations_pending)", "legendFormat": "pending", "refId": "B"},
+        {"expr": "sum(nomad_client_allocations_blocked)", "legendFormat": "blocked", "refId": "C"},
+        {"expr": "sum(nomad_client_allocations_migrating)", "legendFormat": "migrating", "refId": "D"},
+        {"expr": "sum(nomad_client_allocations_terminal)", "legendFormat": "terminal", "refId": "E"}
       ],
       "fieldConfig": {"defaults": {"unit": "short", "custom": {"lineWidth": 1, "fillOpacity": 10, "stacking": {"mode": "normal"}}}},
       "options": {"legend": {"displayMode": "list", "placement": "bottom"}}
@@ -146,7 +117,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "sum(nomad_nomad_eval_waiting)", "legendFormat": "waiting", "refId": "A"},
+        {"expr": "sum(nomad_nomad_broker_total_waiting)", "legendFormat": "waiting", "refId": "A"},
         {"expr": "sum(nomad_nomad_blocked_evals_total_blocked)", "legendFormat": "blocked", "refId": "B"}
       ],
       "fieldConfig": {"defaults": {"unit": "short", "custom": {"lineWidth": 1, "fillOpacity": 10}}},
@@ -159,7 +130,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "sum by (node_class) (nomad_client_allocs_running{node_class=~\"$node_class\"})", "legendFormat": "{{node_class}}", "refId": "A"}
+        {"expr": "sum by (node_class) (nomad_client_allocations_running{node_class=~\"$node_class\"})", "legendFormat": "{{node_class}}", "refId": "A"}
       ],
       "fieldConfig": {"defaults": {"unit": "short", "custom": {"lineWidth": 1, "fillOpacity": 10}}},
       "options": {"legend": {"displayMode": "table", "placement": "right", "calcs": ["mean", "max"]}}
@@ -171,7 +142,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "topk(20, nomad_client_allocs_cpu_total_percent_value{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})", "legendFormat": "{{exported_job}}/{{task}}", "refId": "A"}
+        {"expr": "topk(20, nomad_client_allocs_cpu_total_percent{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})", "legendFormat": "{{exported_job}}/{{task}}", "refId": "A"}
       ],
       "fieldConfig": {"defaults": {"unit": "percent", "custom": {"lineWidth": 1, "fillOpacity": 5}}},
       "options": {"legend": {"displayMode": "table", "placement": "right", "calcs": ["mean", "max"]}, "tooltip": {"mode": "multi"}}
@@ -180,30 +151,19 @@
       "id": 10,
       "type": "timeseries",
       "title": "Memory RSS per task",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 20},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
-        {"expr": "topk(20, nomad_client_allocs_memory_rss_value{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})", "legendFormat": "{{exported_job}}/{{task}}", "refId": "A"}
+        {"expr": "topk(20, nomad_client_allocs_memory_rss{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})", "legendFormat": "{{exported_job}}/{{task}}", "refId": "A"}
       ],
       "fieldConfig": {"defaults": {"unit": "bytes", "custom": {"lineWidth": 1, "fillOpacity": 5}}},
       "options": {"legend": {"displayMode": "table", "placement": "right", "calcs": ["mean", "max"]}, "tooltip": {"mode": "multi"}}
     },
     {
-      "id": 11,
-      "type": "timeseries",
-      "title": "Memory cache per task",
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [
-        {"expr": "topk(20, nomad_client_allocs_memory_cache_value{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})", "legendFormat": "{{exported_job}}/{{task}}", "refId": "A"}
-      ],
-      "fieldConfig": {"defaults": {"unit": "bytes", "custom": {"lineWidth": 1, "fillOpacity": 5}}},
-      "options": {"legend": {"displayMode": "list", "placement": "bottom"}}
-    },
-    {
       "id": 12,
       "type": "table",
       "title": "Restarts (top 15, 6h)",
+      "description": "Nomad emits this only when a task restarts, so the table is empty until one does.",
       "gridPos": {"h": 9, "w": 12, "x": 0, "y": 28},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
@@ -226,6 +186,7 @@
       "id": 13,
       "type": "table",
       "title": "OOM kills (1h)",
+      "description": "Nomad emits this only when a task is OOM-killed, so the table is empty until one is.",
       "gridPos": {"h": 9, "w": 12, "x": 12, "y": 28},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
