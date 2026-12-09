@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-watcher",
+  "plan_hash": "d89462c565b84959b5584177082b46a574656b7484609346030bea15be8caf5e",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "When OpenObserve is down, no alert reaches the operator"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A dead OpenObserve is reported to Telegram from outside it"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A periodic job on ubuntu reports a failed OpenObserve health check to Telegram",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf"
+      ],
+      "checked_by": "a test on the job's spec (periodic, pinned to ubuntu, reads the token from Vault), and one stopped-OpenObserve check producing one message",
+      "seen_by": "operator"
+    }
+  ]
+}
