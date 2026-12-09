@@ -1,14 +1,36 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-alerts",
-  "stage": "fixing",
+  "stage": "blocked",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
-  "fix": null,
+  "blocker": {
+    "code": "review-cap",
+    "message": "the review round cap (3) is reached with 1 finding(s) to review again",
+    "plan_hash": "64a8227bf7b0ff998560278ea9b0cc32217bcf8f3235a21109141aee2f4fc35d",
+    "at": "2026-12-09T22:24:04+00:00",
+    "resign_eval": false
+  },
+  "fix": {
+    "round": 3,
+    "fingerprint": "fb788a39ef39e223ff34a418bbecf12a3a7e93eda7ab1dc0274912496d3a3465",
+    "tree": "1c1179595eb57ff9b584b60b3c1a7299821bb33a",
+    "decisions": [
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/reference/monitoring.md"
+        ]
+      }
+    ],
+    "at": "2026-12-09T22:24:04+00:00"
+  },
   "ask": "j-20261209T182912+0000-6a58b48a",
   "split": "j-20261209T193023+0000-d98ce107",
   "split_plan_hash": "64a8227bf7b0ff998560278ea9b0cc32217bcf8f3235a21109141aee2f4fc35d",
@@ -204,8 +226,14 @@
       "to": "fixing",
       "at": "2026-12-09T22:19:48+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "blocked",
+      "at": "2026-12-09T22:24:04+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T22:23:56+00:00"
+  "at": "2026-12-09T22:24:04+00:00"
 }
