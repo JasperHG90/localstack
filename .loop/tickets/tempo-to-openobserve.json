@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/tempo-to-openobserve",
   "branch": "loop/tempo-to-openobserve",
   "stamps": [
-    "2cd2e753fb648fd8bab5a42754439a69b1eff882a398a9776d2ef36971edfa39"
+    "2cd2e753fb648fd8bab5a42754439a69b1eff882a398a9776d2ef36971edfa39",
+    "300bae08c7b7bf03e767a4cdaa94c33ddf41dc824064bfc32004df48648f59af"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
@@ -189,5 +190,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:19:14+00:00"
+  "at": "2026-12-09T14:26:54+00:00"
 }
