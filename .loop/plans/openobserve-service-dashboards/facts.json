@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-service-dashboards",
-  "plan_hash": "fb708d041385f8d60095db3950f7e9fbf976d2b1392d157d2be28adbe4a67c38",
+  "plan_hash": "5f4ef8639235c03156e4df45f4b75382275e87c9a79b0a1691b16fb33643c3d6",
   "problems": [
     {
       "id": "P1",
@@ -44,7 +44,7 @@
         ".okf/components/openobserve.md",
         ".okf/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md"
       ],
-      "checked_by": "the keep-list test still holding the lowercased kept names equal to the charted names, with the `[__name__, job]` keep and `le` drop shapes parsed; before apply, a live Prometheus count over the keep rule's selectors at or under 3,000, recorded in the verdict; a day after apply, OpenObserve's memory under 900 MiB",
+      "checked_by": "the keep-list test still holding the lowercased kept names equal to the charted names, with the `[__name__, job]` keep (embark's two HTTP names, `pg_*` on one job) and the `[__name__, le]` drop on the Bifrost and SeaweedFS buckets parsed and `+Inf` kept; before apply, a live Prometheus count over the keep rule's selectors at or under 3,000 (spike:openobserve-service-dashboards/1 counted 2,197 before the `pg_*` scoping), recorded in the verdict; a day after apply, OpenObserve's memory under 900 MiB",
       "seen_by": "nobody"
     },
     {
@@ -96,7 +96,7 @@
         "cli/tests/test_openobserve_dashboards.py",
         "docs/reference/monitoring.md"
       ],
-      "checked_by": "the metrics-dashboard tests extended to the nine files (v8, PromQL panels on `stream_type: \"metrics\"`, lowercase names, a twin or a quoted reason for every Grafana metrics panel, tables one row per series); after apply, every kept metric panel drawing data for the last 24 hours",
+      "checked_by": "the metrics-dashboard tests extended to the nine files (v8, PromQL panels on `stream_type: \"metrics\"`, lowercase names, a twin or a quoted reason for every Grafana metrics panel, tables one row per series, no panel charting a name the builder found without live series except the two event-only Nomad names); after apply, every kept metric panel drawing data for the last 24 hours",
       "seen_by": "operator"
     }
   ]
