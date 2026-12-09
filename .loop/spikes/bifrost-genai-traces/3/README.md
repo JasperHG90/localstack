@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-09T19:19:30+00:00'
+  at: '2026-12-09T19:19:52+00:00'
 slug: bifrost-genai-traces
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike bifrost-genai-traces/3
@@ -24,7 +24,7 @@ uv run python /tmp/claude-1000/spike-bifrost3/spike.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Did not answer the question; exit 1 is the docker host's disk, not Bifrost. This rerun put every writable path on tmpfs (postgres data, Bifrost /app/data) and passed config.json and the helper scripts in through env vars. Postgres 18.7 and both python helpers started, but `docker run` for the Bifrost container failed before boot A: containerd could not create the container's overlay snapshot ("no space left on device"). The docker host had 8 MB free at the start and 1.8 MB after. Even an empty rootfs snapshot needs disk, so tmpfs mounts cannot get around this. No Bifrost boot ran, so risk 2 stays open. The script (phases A to G, including G: `source_of_truth: "config.json"` with the otel entry, and E: `PUT /api/plugins/otel`) is ready to run again once the docker disk has room.
 
 ## Files
 
