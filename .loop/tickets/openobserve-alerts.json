@@ -1,32 +1,14 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-alerts",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": {
-    "round": 1,
-    "fingerprint": "064704cd3e459438b70a050b17b0295d45f59336669c1ffe17ff6f004fd05480",
-    "tree": "15058175369d440841f89201f4bc5cad926f7244",
-    "decisions": [
-      {
-        "finding": "reviewer:f1",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": null,
-        "paths": [
-          ".okf/architecture/cluster-c4.md",
-          ".okf/components/openobserve.md",
-          "docs/reference/monitoring.md"
-        ]
-      }
-    ],
-    "at": "2026-12-09T22:00:55+00:00"
-  },
+  "fix": null,
   "ask": "j-20261209T182912+0000-6a58b48a",
   "split": "j-20261209T193023+0000-d98ce107",
   "split_plan_hash": "64a8227bf7b0ff998560278ea9b0cc32217bcf8f3235a21109141aee2f4fc35d",
@@ -156,8 +138,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "64a8227bf7b0ff998560278ea9b0cc32217bcf8f3235a21109141aee2f4fc35d",
   "intent": {
@@ -201,8 +183,14 @@
       "to": "verifying",
       "at": "2026-12-09T22:00:55+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-09T22:05:53+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T22:01:01+00:00"
+  "at": "2026-12-09T22:05:53+00:00"
 }
