@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-metrics-dashboards",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 4,
   "review_rounds": 1,
@@ -94,8 +94,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "e5942970c4a4f98c70240095a9d25ebf284271cfc9e49978068e9906ca7039a7",
   "intent": {
@@ -133,8 +133,14 @@
       "to": "verifying",
       "at": "2026-12-09T15:24:16+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-09T15:31:22+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T15:24:19+00:00"
+  "at": "2026-12-09T15:31:22+00:00"
 }
