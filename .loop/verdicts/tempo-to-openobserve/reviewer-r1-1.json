@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The Loki derived-field URLs still reach Grafana as ${__value.raw}, ${__from} and ${__to}, so Grafana's provisioning expands them to empty strings and every log-to-trace link opens trace_id=&from=000&to=000. Three layers unescape the text, not two: templatefile turns $$${ into $${, then Nomad's HCL2 jobspec parser turns that $${ in the heredoc into ${. Reaching Grafana as $${...} needs four dollars in the source. The grafana.hcl comment and observability-pipeline.md say three dollars fix it, which is false.",
+      "anchor": "deployments/infrastructure/services/grafana.hcl:162",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The r3 test models only templatefile and Grafana's interpolateValue and skips Nomad's HCL2 pass over the jobspec heredoc. So it passes on a URL that arrives empty, which is the fails_when case 'its URL does not open OpenObserve's trace view for the trace id'.",
+      "anchor": "cli/tests/test_grafana_openobserve_links.py:31",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The how-to still tells a bridge-networked task to export straight to Tempo at 192.168.2.47:4317. monitoring.md now says a producer that does this skips OpenObserve, and G1 says every span goes through Alloy.",
+      "anchor": "docs/how-to/send-python-traces-to-tempo.md:46",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "300bae08c7b7bf03e767a4cdaa94c33ddf41dc824064bfc32004df48648f59af",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T14:34:22+00:00",
+  "checklist": {}
+}
