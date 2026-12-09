@@ -6,7 +6,7 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-09T19:22:11+00:00'
+  at: '2026-12-09T19:45:48+00:00'
 slug: openobserve-service-dashboards
 n: 3
 outcome_written: true
@@ -24,7 +24,7 @@ uv run python /tmp/claude-1000/spike-dash-r1/spike_r1.py
 
 ## Outcome
 
-**Exit 1, setup failure: this run says nothing about R1.** A dead `spkd-prom` container and the `spkd-net` network were left over from an unrecorded local run in which Prometheus exited with code 2 (not OOM-killed) partway through the queries. `docker network create` refused. The leftovers were removed by hand and the script now force-disconnects on cleanup. See spike 4.
+**Exit 1, setup failure: this run says nothing about R1.** A dead `spkd-prom` container and the `spkd-net` network were left over from an unrecorded local run, so `docker network create` refused. In that run Prometheus exited with code 2, not OOM-killed. Later logs show why: the shared Docker disk was full (`no space left on device`), and Prometheus died with a Go fault. After that the disk stayed at about 2 MB free, and runc could not create containers, so no clean rerun was possible. See spike 2 for the result and its limits.
 
 ## Files
 
