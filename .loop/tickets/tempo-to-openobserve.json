@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-to-openobserve",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 4,
   "review_rounds": 0,
   "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
-  "blocker": {
-    "code": "plan-invalidated",
-    "message": "Operator moved the OpenViking trace panels to an OpenObserve dashboard (JSON in git, pushed on apply) and dropped the Grafana Infinity datasource, Grafana's OpenObserve login and its user. Plan is being revised and re-reviewed.",
-    "plan_hash": "12fda4449799f7548fba497e10bfb221e2d4d2ac8fbcf1672fcd5d6bb231dbae",
-    "at": "2026-12-09T13:27:40+00:00",
-    "resign_eval": false
-  },
+  "blocker": null,
   "fix": null,
   "ask": "j-20261208T114928+0000-a671c426",
   "split": "j-20261209T140217+0000-d7968029",
@@ -152,8 +146,14 @@
       "to": "blocked",
       "at": "2026-12-09T13:27:40+00:00",
       "by": "block"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-09T14:03:37+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:03:28+00:00"
+  "at": "2026-12-09T14:03:37+00:00"
 }
