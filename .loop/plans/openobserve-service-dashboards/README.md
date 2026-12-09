@@ -164,6 +164,24 @@ the builder records OpenObserve's memory from Nomad allocation stats. Past
 raises the limit within orangepi4a's unreserved memory (about 680 MB) in
 `deployments/applications/services/openobserve.hcl`.
 
+**Decision record.** ADR 0047 is accepted and is never rewritten. This
+ticket changes its rule: OpenObserve still gets only the names its views
+query, now within a 3,000 live-series budget, with a shared name scoped to
+one job and wide histograms thinned to seven `le` buckets. So the builder
+writes one draft record that supersedes 0047 (kmctl's `supersede` tool), and
+words its rule to cover every OpenObserve view that queries Prometheus
+metrics, dashboards and alerts alike. `openobserve-alerts`, which depends on
+this ticket, then extends that same draft (or, once it is accepted, cites it)
+instead of writing a second superseding record. 0047 itself gets no edit
+beyond what `supersede` writes.
+
+**Keep-rule mechanics.** Two `keep` rules in a row both apply, and
+Prometheus's RE2 regex cannot exclude a name, so the job-scoped keep is
+written as one rule over `[__name__, job]` whose regex lists every kept
+name, with `.*` for the job of names kept from any job and the one job for
+the scoped names. The count before the apply runs that exact regex over
+name and job.
+
 The outcome that shows it worked: after the applications apply, the nine
 dashboards in OpenObserve's folder `lab` show the last 24 hours, every kept
 metric panel draws data, the keep list counts at most 3,000 live series in
@@ -187,8 +205,8 @@ Prometheus, and OpenObserve stays under 900 MiB a day later.
 - goal: G2
 - fixes: P2
 - needs: none
-- touches: `deployments/infrastructure/services/prometheus.hcl`, `cli/tests/test_openobserve_dashboards.py`, `cli/tests/test_openobserve.py`, `.okf/components/openobserve.md`, `.okf/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md`
-- checked by: the keep-list test still holding the lowercased kept names equal to the charted names, with the `[__name__, job]` keep (embark's two HTTP names, `pg_*` on one job) and the `[__name__, le]` drop on the Bifrost and SeaweedFS buckets parsed and `+Inf` kept; before apply, a live Prometheus count over the keep rule's selectors at or under 3,000 (spike:openobserve-service-dashboards/1 counted 2,197 before the `pg_*` scoping), recorded in the verdict; a day after apply, OpenObserve's memory under 900 MiB
+- touches: `deployments/infrastructure/services/prometheus.hcl`, `cli/tests/test_openobserve_dashboards.py`, `cli/tests/test_openobserve.py`, `.okf/components/openobserve.md`, `.okf/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md`, `deployments/applications/services/openobserve.hcl`
+- checked by: a draft decision record superseding 0047 whose rule covers dashboards and alerts, present and passing `kmctl check`; the keep-list test still holding the lowercased kept names equal to the charted names, with the `[__name__, job]` keep (embark's two HTTP names, `pg_*` on one job) and the `[__name__, le]` drop on the Bifrost and SeaweedFS buckets parsed and `+Inf` kept; before apply, a live Prometheus count over the keep rule's selectors at or under 3,000 (spike:openobserve-service-dashboards/1 counted 2,197 before the `pg_*` scoping), recorded in the verdict; a day after apply, OpenObserve's memory under 900 MiB
 - seen by: nobody
 
 ### O2: The push script fills in Bifrost's unmonitored keys from an applications variable
