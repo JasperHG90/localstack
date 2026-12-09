@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Log-to-trace check had no trace_id to test with.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Grafana's OpenObserve credential flow was unspecified. The revised plan drops Grafana's OpenObserve login, so the credential no longer exists.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The push trigger contradicts O2 and the plan's own goal. Intent item 2 re-triggers the terraform_data by a hash of the dashboards folder, but O2 says the dashboard is pushed 'on every apply' and the prose says 'the file in git wins'. OpenObserve keeps dashboards in SQLite on the openobserve_data host volume (openobserve.hcl line 2), so a volume wipe or a UI edit changes nothing Terraform sees, and a hash trigger never puts the dashboard back. The repo's precedent, terraform_data.openobserve_alloy_token in deployments/applications/secrets.tf, uses triggers_replace = timestamp() for exactly this reason. With a hash trigger, O2's check that 'a second apply makes no duplicate' also never runs the script, so it proves nothing. Pick one: run on every apply (spike 4 shows repeated PUTs with the current hash are safe), or say in O2 that the push runs only when the JSON changes and drop the claim that git wins.",
+      "anchor": ".loop/plans/tempo-to-openobserve/README.md:58",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "fb3287206445e9577f6cbd560db692c6c1104aa0e9f4a3a666dbf59bc0b94523"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T14:00:48+00:00",
+  "checklist": null
+}
