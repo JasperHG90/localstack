@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "slug": "grafana-loki-removal",
+  "plan_hash": "32f281d70357dc104a374fe976d5467f0848b2c901358b8d271db97ffd35676b",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Grafana and Loki still run beside OpenObserve, doing work OpenObserve now does, with their own memory, volumes, bucket, routes and alerts"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "OpenObserve is the only place to read logs, dashboards and alerts, reached only after both agreed for 7 days"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The soak gate passes: 7 days of matching alerts, log counts and panels",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/grafana.hcl"
+      ],
+      "checked_by": "daily counts recorded in the verdict meeting the gate for 7 consecutive days",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Grafana, Loki and everything that exists only for them are removed",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/services/grafana.hcl",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/loki.hcl",
+        "deployments/applications/storage.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/infrastructure/services/alloy.hcl",
+        "deployments/infrastructure/services/prometheus.hcl"
+      ],
+      "checked_by": "`terraform plan` in both roots listing only Grafana and Loki resources as destroyed, the CLI suite, `just pre_commit`, `kmctl check`, and the grep finding only history",
+      "seen_by": "operator"
+    }
+  ]
+}
