@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-to-openobserve",
-  "plan_hash": "fb3287206445e9577f6cbd560db692c6c1104aa0e9f4a3a666dbf59bc0b94523",
+  "plan_hash": "0ac954fa3c72748ad08adf9c527309dcf35f55ef0babedc1a2bf3ad24d2ec8d7",
   "problems": [
     {
       "id": "P1",
@@ -58,7 +58,7 @@
         "deployments/applications/services.tf",
         "new:cli/tests/test_openobserve_dashboards.py"
       ],
-      "checked_by": "tests that the dashboard JSON holds the five panels with their SQL and that the push script creates, replaces and leaves alone as the API answers; after apply, each panel returning data for the last 24 hours in OpenObserve and a second apply making no duplicate",
+      "checked_by": "tests that the dashboard JSON holds the five panels with their SQL, that the push runs on every apply, and that the push script creates, replaces and leaves alone as the API answers; after apply, each panel returning data for the last 24 hours in OpenObserve, a second apply leaving one dashboard with an unchanged hash, and a panel edited in the UI restored by the next apply",
       "seen_by": "operator"
     },
     {
