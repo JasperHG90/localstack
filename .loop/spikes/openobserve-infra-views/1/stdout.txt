@@ -1,0 +1,21 @@
+postgres: postgres (PostgreSQL) 18.7
+alloy: alloy, version v1.19.2 (branch: HEAD, revision: becfd48)
+[otelcol.receiver.hostmetrics @ generally-available] errors: ['Error: /c.alloy:2:1: cannot find the definition of component name "otelcol.receiver.hostmetrics"', 'Error: could not perform the initial load successfully']
+[otelcol.receiver.hostmetrics @ public-preview] errors: ['Error: /c.alloy:2:1: cannot find the definition of component name "otelcol.receiver.hostmetrics"', 'Error: could not perform the initial load successfully']
+[otelcol.receiver.hostmetrics @ experimental] errors: ['Error: /c.alloy:2:1: cannot find the definition of component name "otelcol.receiver.hostmetrics"', 'Error: could not perform the initial load successfully']
+[otelcol.receiver.postgresql @ generally-available] errors: ['Error: /c.alloy:2:1: cannot find the definition of component name "otelcol.receiver.postgresql"', 'Error: could not perform the initial load successfully']
+[otelcol.receiver.postgresql @ public-preview] errors: ['Error: /c.alloy:2:1: cannot find the definition of component name "otelcol.receiver.postgresql"', 'Error: could not perform the initial load successfully']
+[otelcol.receiver.postgresql @ experimental] errors: ['Error: /c.alloy:2:1: cannot find the definition of component name "otelcol.receiver.postgresql"', 'Error: could not perform the initial load successfully']
+
+== OTel engine (alloy otel, marked [EXPERIMENTAL]) receivers ==
+receivers: aws_cloudwatch, awsecscontainermetrics, awss3, cloudflare, datadog, faro, file_log, file_stats, fluent_forward, host_metrics, influxdb, jaeger, k8s_cluster, k8s_objects, kafka, kubelet_stats, nginx, nop, otlp, prometheus, prometheus_remote_write, solace, splunk_hec, syslog, tcp_log, vcenter, zipkin
+  host_metrics: present traces: Undefined
+  postgresql: ABSENT
+
+== fallback: prometheus.exporter.unix + prometheus.exporter.postgres at default level ==
+prometheus.exporter.unix.default: 269 node_* metric names, e.g. ['node_arp_entries', 'node_boot_time_seconds', 'node_btrfs_allocation_ratio', 'node_btrfs_device_size_bytes', 'node_btrfs_global_rsv_size_bytes', 'node_btrfs_info', 'node_btrfs_reserved_bytes', 'node_btrfs_size_bytes', 'node_btrfs_used_bytes', 'node_context_switches_total', 'node_cpu_frequency_hertz', 'node_cpu_frequency_max_hertz']
+prometheus.exporter.postgres.default: 333 pg_* metric names, e.g. ['pg_database_connection_limit', 'pg_database_size_bytes', 'pg_exporter_last_scrape_duration_seconds', 'pg_exporter_last_scrape_error', 'pg_exporter_scrapes_total', 'pg_locks_count', 'pg_replication_is_replica', 'pg_replication_lag_seconds', 'pg_replication_last_replay_seconds', 'pg_roles_connection_limit', 'pg_scrape_collector_duration_seconds', 'pg_scrape_collector_success']
+  pg_up: ['pg_up 1']
+
+result: {'otelcol.receiver.hostmetrics': None, 'otelcol.receiver.postgresql': None}
+both receivers usable at GA/public-preview: False
