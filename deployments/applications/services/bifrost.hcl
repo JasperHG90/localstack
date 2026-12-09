@@ -118,7 +118,16 @@ EOF
       #     added an SSRF guard that refuses RFC1918 destinations by default,
       #     so without it every call here fails with "connection to private IP
       #     192.168.2.46 is not allowed". Every provider above is a public
-      #     endpoint, which is why this is the first one to need it. ---
+      #     endpoint, which is why this is the first one to need it.
+      #
+      #     The otel plugin sends gen_ai spans to the Alloy on this node
+      #     (loopback gRPC, hence host networking). The plugin row lives in
+      #     the Postgres store, so deleting the entry leaves it running: turn
+      #     it off with "enabled": false. The empty include filter drops the
+      #     24 plugin.* hook spans per call. OpenObserve still counts each call
+      #     twice in LLM Insights, because it adds gen_ai fields to the root
+      #     span itself; disable_root_span_content keeps that root span's
+      #     estimated tokens at 0, so token totals stay right. ---
       template {
         data = <<EOF
 {
@@ -228,7 +237,22 @@ EOF
     "enabled": true,
     "type": "sqlite",
     "config": { "path": "/app/data/logs.db" }
-  }
+  },
+  "plugins": [
+    {
+      "enabled": true,
+      "name": "otel",
+      "config": {
+        "service_name": "bifrost",
+        "collector_url": "127.0.0.1:4319",
+        "trace_type": "genai_extension",
+        "protocol": "grpc",
+        "insecure": true,
+        "plugin_span_filter": { "mode": "include", "plugins": [] },
+        "disable_root_span_content": true
+      }
+    }
+  ]
 }
 EOF
 
