@@ -1,0 +1,30 @@
+image: public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0
+POST template (200, '{"code":200,"message":"Template saved","id":"3NFTFX8vIhonf444x4mJoDtFqDy","name":"tg_plain"}')
+[ok] second POST of same template name is refused: (400, '{"code":400,"message":"Template with the same name already exists"}')
+[ok] template name unique after second POST: 1
+[ok] GET template by name returns the body sent: {"name":"tg_plain","body":"{\"chat_id\": \"-1001\", \"text\": \"[{alert_status}] {alert_name}\\n{rows}\"}","isDefault":true,"isPrebuilt":false,"type":"http","title":"","kind":"custom"}
+[ok] PUT template same body: (200, '{"code":200,"message":"Template updated"}')
+POST destination (200, '{"code":200,"message":"Destination saved","id":"3NFTFeYr4bvYpM2IvkOg94xjObo","name":"telegram"}')
+[ok] second POST of same destination name is refused: (400, '{"code":400,"message":"Destination with the same name already exists"}')
+[ok] destination name unique after second POST: 1
+[note] GET destination as root: {"name":"telegram","url":"http://spk-r4-tg:8081/bot123456:INVENTED-not-a-token/sendMessage","method":"post","skip_tls_verify":false,"headers":{"Content-Type":"application/json"},"template":"tg_plain","emails":[],"type":"http","metadata":{}}
+[ok] GET destination by name (root) returns url and template sent: http://spk-r4-tg:8081/bot123456:INVENTED-not-a-token/sendMessage
+[ok] PUT destination same body: (200, '{"code":200,"message":"Destination updated"}')
+POST alert 200 {"code":200,"message":"Alert saved","id":"3NFTFbPWUb6vtTuOHnpFilvITmQ","name":"disk_full_inv"}
+[FAIL] second POST of same alert name is refused: (200, '{"code":200,"message":"Alert saved","id":"3NFTFctLfkS7OkZYqWtuWDBfSXX","name":"disk_full_inv"}')
+[FAIL] alert name unique after second POST (list filtered by name): 2
+alert id from list: 3NFTFbPWUb6vtTuOHnpFilvITmQ
+[FAIL] alert fired once: 2
+[note] GET alert by id, keys: ['creates_incident', 'description', 'destinations', 'enabled', 'id', 'is_real_time', 'keep_firing_for', 'last_edited_by', 'last_satisfied_at', 'last_triggered_at', 'name', 'notify_on_recovery', 'org_id', 'owner', 'pending_period_sec', 'query_condition', 'recovery_destinations', 'row_template', 'row_template_type', 'stream_name', 'stream_type', 'suppress_repeats', 'trigger_condition', 'tz_offset', 'workflows']
+[note] state before PUT: {'last_triggered_at': 1796841722499589, 'last_satisfied_at': 1796841722499589, 'updated_at': None}
+[ok] silence window holds with no PUT (70 s): 0
+[ok] PUT alert same body: (200, '{"code":200,"message":"Alert Updated"}')
+[note] state after same-body PUT: {'last_triggered_at': 1796841722499589, 'last_satisfied_at': 1796841722499589, 'updated_at': None}
+[ok] same-body PUT keeps last_triggered_at: (1796841722499589, 1796841722499589)
+[FAIL] no re-notify within 100 s after same-body PUT: 1
+PUT alert changed description 200 {"code":200,"message":"Alert Updated"}
+[note] state after changed PUT: {'last_triggered_at': 1796841812498583, 'last_satisfied_at': 1796841812498583, 'updated_at': None}
+[note] notifications within 100 s after changed-body PUT (informational): 1
+[note] found by name after PUTs: ['3NFTFbPWUb6vtTuOHnpFilvITmQ', '3NFTFctLfkS7OkZYqWtuWDBfSXX']
+total notifications: 4
+RESULT 4 failed
