@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Derived-field URLs reached Grafana as ${...} and were expanded to empty strings.",
+      "anchor": "deployments/infrastructure/services/grafana.hcl:163",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "r3 test modelled only templatefile and Grafana provisioning, missing the Nomad unescape.",
+      "anchor": "cli/tests/test_grafana_openobserve_links.py:38",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "How-to sent bridge-networked tasks straight to Tempo, skipping OpenObserve.",
+      "anchor": "docs/how-to/send-python-traces-to-tempo.md:47",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "d8fbc9b6251637fa480974e595e3c7c76882cb3856814d61bc715efaeb45a030",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T14:45:26+00:00",
+  "checklist": {}
+}
