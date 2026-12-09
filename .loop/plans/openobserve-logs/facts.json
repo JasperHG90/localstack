@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-logs",
-  "plan_hash": "3a8175ca59655ad60a75cbae07cc52d1b5dac03b9e75d9c75092c5a664cdfd61",
+  "plan_hash": "d981370ffb097ae94df84eeeff677a8f5736f9851e49f0c8541c3c68d9ceba08",
   "problems": [
     {
       "id": "P1",
