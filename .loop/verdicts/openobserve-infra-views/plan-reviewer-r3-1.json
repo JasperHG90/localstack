@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Collector startup memory peak vs a hard cap; settled in round 2 by spike 9.",
+      "anchor": ".loop/plans/openobserve-infra-views/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Pre-apply node-room check via nomad node status would 403 with the deploy token; now read from nomad_client_unallocated_memory on Prometheus, settled by spike 10 (all five nodes >= 128 MB) with the same query rerun before apply.",
+      "anchor": ".loop/plans/openobserve-infra-views/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "24235a41cce39be747e13b6b60d6f13ff86e0b8ff1b994882b1981cb410da177"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T20:40:09+00:00",
+  "checklist": null
+}
