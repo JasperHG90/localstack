@@ -3,7 +3,7 @@
   "slug": "tempo-to-openobserve",
   "stage": "blocked",
   "attempts": 0,
-  "plan_rounds": 3,
+  "plan_rounds": 4,
   "review_rounds": 0,
   "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
@@ -110,9 +110,9 @@
   ],
   "round": {
     "kind": "plan",
-    "n": 3,
-    "binds": "fb3287206445e9577f6cbd560db692c6c1104aa0e9f4a3a666dbf59bc0b94523",
-    "started_at": "2026-12-09T13:59:45+00:00",
+    "n": 4,
+    "binds": "0ac954fa3c72748ad08adf9c527309dcf35f55ef0babedc1a2bf3ad24d2ec8d7",
+    "started_at": "2026-12-09T14:02:48+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -125,10 +125,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "blocked"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "fb3287206445e9577f6cbd560db692c6c1104aa0e9f4a3a666dbf59bc0b94523",
+  "plan_hash": "0ac954fa3c72748ad08adf9c527309dcf35f55ef0babedc1a2bf3ad24d2ec8d7",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -155,5 +155,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:02:45+00:00"
+  "at": "2026-12-09T14:02:48+00:00"
 }

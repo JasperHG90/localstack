@@ -56,11 +56,14 @@ and the alerts.
    (spike:tempo-to-openobserve/1). A script,
    `new:scripts/openobserve_push_dashboards.sh`, pushes every JSON file in
    that folder through OpenObserve's dashboards API as root, over the same
-   SSH tunnel `scripts/openobserve_mint_ingest_token.sh` uses, creating a
-   dashboard that is missing and replacing one that differs, so the file in
-   git wins. A `terraform_data` beside the OpenObserve job in
-   `deployments/applications/services.tf` runs it, re-triggered by a hash of
-   the folder. `openobserve-metrics-dashboards` reuses the folder and the
+   SSH tunnel `scripts/openobserve_mint_ingest_token.sh` uses. It creates a
+   dashboard that is missing, replaces one whose stored panels differ from the
+   file (PUT with the current `hash`), and leaves an identical one alone, so
+   the file in git wins. A `terraform_data` beside the OpenObserve job in
+   `deployments/applications/services.tf` runs it on every apply
+   (`triggers_replace = timestamp()`, as `terraform_data.openobserve_alloy_token`
+   does), because OpenObserve keeps dashboards in its own database: a wiped
+   volume or an edit in the UI changes nothing Terraform can see. `openobserve-metrics-dashboards` reuses the folder and the
    script for metrics dashboards. The Grafana panels stay until
    `tempo-removal`, because Tempo still feeds them.
 3. **Log links.** The two Loki derived fields in
@@ -109,7 +112,7 @@ apply with no change to the JSON leaves the dashboard as it was.
 - fixes: P2
 - needs: none
 - touches: `new:deployments/applications/openobserve/dashboards/openviking-traces.json`, `new:scripts/openobserve_push_dashboards.sh`, `deployments/applications/services.tf`, `new:cli/tests/test_openobserve_dashboards.py`
-- checked by: tests that the dashboard JSON holds the five panels with their SQL and that the push script creates, replaces and leaves alone as the API answers; after apply, each panel returning data for the last 24 hours in OpenObserve and a second apply making no duplicate
+- checked by: tests that the dashboard JSON holds the five panels with their SQL, that the push runs on every apply, and that the push script creates, replaces and leaves alone as the API answers; after apply, each panel returning data for the last 24 hours in OpenObserve, a second apply leaving one dashboard with an unchanged hash, and a panel edited in the UI restored by the next apply
 - seen by: operator
 
 ### O3: A trace_id on a Loki log line links to that trace in OpenObserve
