@@ -435,6 +435,14 @@ the same chat, and the `[OpenObserve]` prefix tells them apart. When
 OpenObserve is down every alert in it stops; Grafana covers that until it
 goes.
 
+After the first apply on 2026-12-09 all 32 alert queries returned
+`status: success` from OpenObserve's PromQL endpoint, none firing. Probes
+showed `unless` and `or on() vector(0)` evaluate as in Prometheus, and
+`absent_over_time` keeps the selector's `job` label, so ScrapeJobMissing can
+name the missing job. A second push logged "is up to date" for every alert,
+the template and the destination. `PATCH /api/v2/default/alerts/{id}/trigger`
+sends an alert by hand, which is how to test the Telegram path.
+
 ## Disk
 
 `ZO_DISK_CACHE_MAX_SIZE` is 4096 MB. Unset, OpenObserve lets its disk cache
