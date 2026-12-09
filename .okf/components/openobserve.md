@@ -105,8 +105,9 @@ that file only at start, so that apply restarts SeaweedFS
 The job reserves 1024 MB and 500 MHz. MLflow reserved 1536 MB and 1000 MHz in
 the same slot and booted at about 730 MB. OpenObserve measured 342 MiB idle
 and 475 MiB after LLM queries on a near-empty local instance
-(spike:mlflow-to-openobserve/1). Measured resident memory on orangepi4a:
-not recorded yet. It is taken after the first apply and goes here.
+(spike:mlflow-to-openobserve/1). Measured on orangepi4a on 2026-12-09,
+minutes after the Enterprise build started, with traces only: OpenObserve
+used 324 MiB and OpenFGA 44 MiB (Nomad allocation stats).
 
 OpenObserve sizes its query memory pool and memtable from the cgroup limit,
 so the reservation is also what it plans against.
