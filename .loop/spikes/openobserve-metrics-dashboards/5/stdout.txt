@@ -1,0 +1,4 @@
+nomad_client_allocations_running series: 5 labels: ['__name__', 'datacenter', 'host', 'instance', 'job', 'node', 'node_class', 'node_id', 'node_pool', 'node_scheduling_eligibility', 'node_status']
+jobs with a running-allocation count: 28 total allocations: 36
+per-allocation labels: ['__name__', 'alloc_id', 'exported_job', 'host', 'instance', 'job', 'namespace', 'node', 'task', 'task_group']
+R3 settled by per-allocation count
