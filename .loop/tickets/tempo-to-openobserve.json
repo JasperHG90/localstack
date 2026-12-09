@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-to-openobserve",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 4,
   "review_rounds": 2,
@@ -48,7 +48,7 @@
   "split": "j-20261209T140217+0000-d7968029",
   "split_plan_hash": "0ac954fa3c72748ad08adf9c527309dcf35f55ef0babedc1a2bf3ad24d2ec8d7",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "c2c8ef7bd960a662a35180aa66ea5632b874cd96",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -241,8 +241,14 @@
       "to": "verifying",
       "at": "2026-12-09T14:40:06+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T14:46:00+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:45:38+00:00"
+  "at": "2026-12-09T14:46:00+00:00"
 }
