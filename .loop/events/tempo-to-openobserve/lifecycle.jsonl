@@ -13,3 +13,4 @@
 {"at": "2026-12-09T13:34:16+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-09T13:59:45+00:00", "binds": "fb3287206445e9577f6cbd560db692c6c1104aa0e9f4a3a666dbf59bc0b94523", "kind": "round-start", "n": 3, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-09T14:02:13+00:00", "dispatched_at": "2026-12-09T13:59:45+00:00", "kind": "round-close", "n": 3, "outcome": "blocked", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-09T14:00:48+00:00"}}
+{"at": "2026-12-09T14:02:45+00:00", "by": "delegated:jasperginn@gmail.com/claude-opus/5.5", "edge": "plan-cap", "grant": "g19", "kind": "override", "reason": "Operator redirected the design mid-plan (trace panels to OpenObserve); round 3 left one finding (push trigger), now fixed in the plan, which needs one more round to confirm.", "schema_version": "1.0", "step": "ticket-override"}

@@ -5,7 +5,7 @@
   "attempts": 0,
   "plan_rounds": 3,
   "review_rounds": 0,
-  "extra_plan_rounds": 0,
+  "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
   "blocker": {
     "code": "plan-invalidated",
@@ -100,7 +100,14 @@
   ],
   "accepted_risks": [],
   "waivers": [],
-  "overrides": [],
+  "overrides": [
+    {
+      "edge": "plan-cap",
+      "reason": "Operator redirected the design mid-plan (trace panels to OpenObserve); round 3 left one finding (push trigger), now fixed in the plan, which needs one more round to confirm.",
+      "by": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+      "at": "2026-12-09T14:02:45+00:00"
+    }
+  ],
   "round": {
     "kind": "plan",
     "n": 3,
@@ -148,5 +155,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:02:28+00:00"
+  "at": "2026-12-09T14:02:45+00:00"
 }
