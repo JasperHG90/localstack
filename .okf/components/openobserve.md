@@ -254,6 +254,12 @@ case (`SeaweedFS_*`, `node_memory_MemTotal_bytes`) and every panel writes the
 lowercased name. To chart a new metric, add it to both, or
 `cli/tests/test_openobserve_dashboards.py` fails.
 
+Remote_write metadata skips the keep rule. Sent, it made OpenObserve create
+an empty stream for every metric Prometheus knows: 2,033 streams, 2,026 of
+them empty, on the first apply (2026-12-09). So `metadata_config.send` is
+false, which `cli/tests/test_openobserve.py` pins, and the empty streams were
+deleted by hand.
+
 While OpenObserve is down, Prometheus queues and retries, and scraping goes
 on (spike:openobserve-metrics-dashboards/3). While the placeholder stands,
 OpenObserve answers 401 and Prometheus drops those batches.

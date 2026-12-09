@@ -77,9 +77,12 @@ job "prometheus" {
         # a stream there, and all of them would not fit its memory limit. The
         # names are in Prometheus's case, because OpenObserve lowercases them
         # only after this rule runs. test_openobserve_dashboards.py keeps this
-        # list equal to the names the dashboards query.
+        # list equal to the names the dashboards query. Metadata skips that
+        # rule and makes an empty stream per metric, so it is not sent.
         remote_write:
           - url: http://192.168.2.29:5080/api/default/prometheus/api/v1/write
+            metadata_config:
+              send: false
             basic_auth:
               username: prometheus
               password_file: /secrets/openobserve_token

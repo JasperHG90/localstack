@@ -488,6 +488,12 @@ def test_remote_write_goes_to_openobserves_prometheus_endpoint(
     assert remote_write["url"] == REMOTE_WRITE_URL
 
 
+def test_remote_write_sends_no_metadata(remote_write: dict[str, Any]) -> None:
+    """Metadata bypasses write_relabel_configs, and OpenObserve makes an empty
+    stream for every metric it describes: 2,026 of them on 2026-12-09."""
+    assert remote_write.get("metadata_config", {}).get("send") is False
+
+
 def test_remote_write_password_is_a_file_rendered_from_vault(remote_write: dict[str, Any]) -> None:
     auth = remote_write["basic_auth"]
     assert "password" not in auth, "the token is a literal in the config"
