@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-logs",
-  "plan_hash": "aeb8a81f1500501c2f7a041a63cea52e0dd8c54f65ea0b62b5317dcdf80fe6c9",
+  "plan_hash": "01bd0f889e52b3e6564d266096af2f334fe4b146382e5960cc5a9584f9e448f8",
   "problems": [
     {
       "id": "P1",
@@ -29,7 +29,7 @@
         "deployments/infrastructure/services/alloy.hcl",
         "cli/tests/test_alloy.py"
       ],
-      "checked_by": "`uv run --directory cli pytest cli/tests/test_alloy.py` (both sources still forward to the unchanged `loki.write.default`, each also forwards to an OpenObserve leg that names its stream, the leg authenticates with the token read from `secrets/openobserve_token`, never a literal, each exporter sets its `stream-name` header, `loki.write.default` is byte for byte as before, the journal source has `max_age = \"1h\"` and the file source `tail_from_end = true`); after the apply, a test line logged by a Nomad task and by `logger` on each node found in OpenObserve by host, no line in OpenObserve older than an hour before the apply, Alloy's memory per node recorded from Nomad stats, and the count per stream over the first full day after the apply within 1% of Loki's per source",
+      "checked_by": "`uv run --directory cli pytest cli/tests/test_alloy.py` (both sources still forward to the unchanged `loki.write.default`, each also forwards to an OpenObserve leg that names its stream, the leg authenticates with the token read from `secrets/openobserve_token`, never a literal, each exporter sets its `stream-name` header, `loki.write.default` is byte for byte as before, the journal source has `max_age = \"1h\"`, and the file source sets no `tail_from_end`); after the apply, a test line logged by a Nomad task and by `logger` on each node found in OpenObserve by host, no line in OpenObserve older than an hour before the apply, Alloy's memory per node recorded from Nomad stats, and the count per stream over the first full day after the apply within 1% of Loki's per source",
       "seen_by": "operator"
     },
     {
