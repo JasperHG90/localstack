@@ -1,0 +1,6 @@
+command failed: docker run -d --name spkr2-prom --network spkr2-net -v /tmp/claude-1000/spike-alerts-r23/conf-r2:/etc/prometheus:ro docker.io/prom/prometheus:v3.2.1 --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus
+
+docker: Error response from daemon: write /var/lib/docker/containerd/daemon/io.containerd.metadata.v1.bolt/meta.db: no space left on device
+
+Run 'docker run --help' for more information
+

@@ -1,0 +1,42 @@
+[FAIL] ingestion token minted: 
+--- o2 log tail (alert lines)
+2026-12-09T18:57:50.789046294+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20261025_000002_create_alert_acks'
+2026-12-09T18:57:50.789214754+00:00 INFO sea_orm_migration::migrator: Migration 'm20261025_000002_create_alert_acks' has been applied
+2026-12-09T18:57:50.793206945+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20261025_000004_create_slack_alert_messages'
+2026-12-09T18:57:50.793547572+00:00 INFO sea_orm_migration::migrator: Migration 'm20261025_000004_create_slack_alert_messages' has been applied
+2026-12-09T18:57:50.795143957+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20261028_000001_add_group_label_set_to_alert_states'
+2026-12-09T18:57:50.796509466+00:00 INFO sea_orm_migration::migrator: Migration 'm20261028_000001_add_group_label_set_to_alert_states' has been applied
+2026-12-09T18:57:50.796564799+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20261029_000001_widen_alert_dedup_fingerprint'
+2026-12-09T18:57:50.796568924+00:00 INFO sea_orm_migration::migrator: Migration 'm20261029_000001_widen_alert_dedup_fingerprint' has been applied
+2026-12-09T18:57:50.806700779+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20261030_000001_add_suppress_repeats_to_alerts'
+2026-12-09T18:57:50.808506081+00:00 INFO sea_orm_migration::migrator: Migration 'm20261030_000001_add_suppress_repeats_to_alerts' has been applied
+2026-12-09T18:57:53.199644606+00:00 INFO openobserve_jobs::job: sre-readonly alerts/incidents patch complete
+2026-12-09T18:57:53.200341569+00:00 INFO db::alerts::templates: Start watching alert templates
+2026-12-09T18:57:53.200375111+00:00 INFO db::alerts::destinations: Start watching alert destinations
+2026-12-09T18:57:53.200384402+00:00 INFO db::alerts::realtime_triggers: Start watching alert realtime triggers
+2026-12-09T18:57:53.200386902+00:00 INFO infra::coordinator::alerts: Start watching alerts
+2026-12-09T18:57:53.244468508+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_slack' in default
+2026-12-09T18:57:53.245324805+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_msteams' in default
+2026-12-09T18:57:53.248558908+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_pagerduty' in default
+2026-12-09T18:57:53.249444497+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_discord' in default
+2026-12-09T18:57:53.250204002+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_webhook' in default
+2026-12-09T18:57:53.251000715+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_opsgenie' in default
+2026-12-09T18:57:53.251813262+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_servicenow' in default
+2026-12-09T18:57:53.252571766+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_jira' in default
+2026-12-09T18:57:53.253259062+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_email' in default
+2026-12-09T18:57:53.254020067+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_downtime' in default
+2026-12-09T18:57:53.254751072+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] Created system template 'prebuilt_downtime_email' in default
+2026-12-09T18:57:53.255478076+00:00 INFO openobserve_core::alerts::notifications::default_template: [TEMPLATES] Created system template 'o2_default_content' in default
+2026-12-09T18:57:53.256067913+00:00 INFO openobserve_core::alerts::templates: [TEMPLATES] System templates initialization complete: 11 created, 0 updated, 0 already existed
+2026-12-09T18:57:53.257497088+00:00 INFO openobserve_core::alerts::notifications::org_default: [TEMPLATES] default_alert_template backfill complete: 2/2 orgs have a pointer
+2026-12-09T18:57:53.258069092+00:00 INFO openobserve_core::alerts::alert_calibration: [alert_calibration] default config backfill covered 2 orgs
+2026-12-09T18:57:53.258207135+00:00 INFO db::alerts::templates: 12 Templates Cached
+2026-12-09T18:57:53.258363177+00:00 INFO db::alerts::destinations: 0 destinations Cached
+2026-12-09T18:57:53.258460928+00:00 INFO db::alerts::realtime_triggers: Alert realtime triggers Cached
+2026-12-09T18:57:53.258518345+00:00 INFO db::alerts::alert: Alerts Cached
+2026-12-09T18:57:53.259349142+00:00 INFO o2_enterprise::enterprise::anomaly_detection::query_executor: anomaly detection alert sender registered
+2026-12-09T18:57:53.259537768+00:00 INFO openobserve_jobs::job::alert_group_reaper: [ALERT_GROUP_REAPER] initialized with interval: 60s
+2026-12-09T18:57:53.259542393+00:00 INFO openobserve_jobs::job::alert_eval_ledger_reaper: [ALERT_EVAL_LEDGER_REAPER] initialized with retention: 97d
+2026-12-09T18:57:53.260248230+00:00 INFO openobserve_jobs::job::alert_group_reaper: [alert_group_reaper] pausable job started
+2026-12-09T18:57:53.260253481+00:00 INFO openobserve_jobs::job::alert_eval_ledger_reaper: [alert_eval_ledger_reaper] pausable job started
+2026-12-09T18:57:53.286901562+00:00 ERROR openobserve_core::alerts::scheduler::calibration: [alert_calibration] pass failed for config 3NFVCAYyvmEYGuOtHyPXz1rUkJt org=_meta: the alert_calibration scheduler lag read failed: ErrorCode# {"code":10001,"message":"Server Internal Error","inner":"search fa
