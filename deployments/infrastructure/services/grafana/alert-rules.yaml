@@ -688,6 +688,43 @@ groups:
           summary: "Tempo is dropping traces at the live-trace cap"
           description: "The local-blocks generator dropped traces for tenant {{ $labels.tenant }} because max_live_traces (5000) was exceeded, so TraceQL metrics are now computed over an incomplete sample. Raise it in tempo.hcl only while TempoMemoryHigh is quiet: that cap is the only thing bounding the generator's live-trace map."
 
+      # Quiet hours send no spans, so "no traces" alone would fire every night.
+      # OpenViking writes spans for every retrieval, so its request counter
+      # says when traces should be arriving. OpenObserve down reads the same
+      # as OpenObserve idle: its series vanish and count as zero.
+      - uid: alert-openobserve-trace-ingest-failing
+        title: OpenObserveTraceIngestFailing
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 1800, to: 0 }
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: '((sum(increase(openviking_retrieval_requests_total[30m])) or vector(0)) > bool 0) * ((sum(increase(zo_ingest_records{stream_type="traces"}[30m])) or vector(0)) == bool 0) + ((sum(increase(zo_ingest_errors[15m])) or vector(0)) > bool 0)'
+              instant: true
+              refId: A
+          - refId: C
+            relativeTimeRange: { from: 0, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              refId: C
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+                  operator: { type: and }
+                  query: { params: [C] }
+                  reducer: { type: last, params: [] }
+                  type: query
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        labels: { severity: warning, component: openobserve }
+        annotations:
+          summary: "OpenObserve is not ingesting traces"
+          description: "OpenViking served retrievals in the last 30m but OpenObserve stored no spans, or OpenObserve counted ingest errors in the last 15m. Trace views in OpenObserve are now missing data. Check the openobserve alloc, then Alloy's otlphttp.openobserve exporter logs: a 401 there means its ingest token in default/alloy/openobserve is stale, and an apply of the applications root mints a fresh one."
+
       - uid: alert-scrape-job-missing
         title: ScrapeJobMissing
         condition: C
@@ -697,7 +734,7 @@ groups:
             datasourceUid: prometheus
             model:
               editorMode: code
-              expr: 'absent(up{job="node"}) or absent(up{job="nomad"}) or absent(up{job="consul"}) or absent(up{job="haproxy"}) or absent(up{job="postgres"}) or absent(up{job="seaweedfs"}) or absent(up{job="prometheus"}) or absent(up{job="bifrost"}) or absent(up{job="openviking"}) or absent(up{job="driftwatch"})'
+              expr: 'absent(up{job="node"}) or absent(up{job="nomad"}) or absent(up{job="consul"}) or absent(up{job="haproxy"}) or absent(up{job="postgres"}) or absent(up{job="seaweedfs"}) or absent(up{job="prometheus"}) or absent(up{job="bifrost"}) or absent(up{job="openviking"}) or absent(up{job="driftwatch"}) or absent(up{job="openobserve"})'
               instant: true
               refId: A
           - refId: C

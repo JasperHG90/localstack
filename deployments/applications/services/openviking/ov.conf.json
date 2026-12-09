@@ -108,7 +108,7 @@
       "traces": {
         "enabled": true,
         "protocol": "grpc",
-        "endpoint": "192.168.2.47:4317",
+        "endpoint": "127.0.0.1:4319",
         "tls": {
           "insecure": true
         },

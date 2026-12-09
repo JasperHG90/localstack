@@ -1,5 +1,5 @@
 ---
-description: Who can reach Prometheus, Loki, Tempo and Grafana, where alerts go, how to send traces, and what `localstack monitor` shows.
+description: Who can reach Prometheus, Loki, Tempo and Grafana, where alerts go, how to send traces and where to read them, and what `localstack monitor` shows.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services.tf
@@ -8,6 +8,8 @@ sources:
   - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - resource: deployments/infrastructure/services/alloy.hcl
   - resource: deployments/applications/services/tempo.hcl
+  - resource: deployments/applications/openobserve/dashboards
+  - resource: scripts/openobserve_push_dashboards.sh
   - resource: cli/src/localstack_cli/commands/monitor.py
 ---
 
@@ -102,17 +104,9 @@ step the next bot swap will trip over.
 
 ## Sending traces
 
-Tempo stores traces. Point an OpenTelemetry SDK at it and traces show up in
-Grafana's Tempo datasource:
-
-```
-OTEL_EXPORTER_OTLP_ENDPOINT=http://192.168.2.47:4317   # gRPC
-OTEL_EXPORTER_OTLP_ENDPOINT=http://192.168.2.47:4318   # HTTP
-```
-
-Alloy also runs an OTLP receiver on every node, bound to loopback, and
-forwards what it gets to Tempo at `192.168.2.47:4317` and to OpenObserve at
-`192.168.2.29:5080`:
+Send traces to Alloy. It runs an OTLP receiver on every node, bound to
+loopback, and forwards what it gets to Tempo at `192.168.2.47:4317` and to
+OpenObserve at `192.168.2.29:5080`:
 
 ```
 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319   # gRPC
@@ -121,16 +115,19 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4320   # HTTP
 
 A workload that exports to Alloy never learns where Tempo or OpenObserve
 is, so moving either does not mean redeploying it. Alloy forwards traces
-only. Logs still go to stdout, where Alloy picks them up. embark exports
-this way. Nothing off the node can reach the loopback receiver, so it needs
-no firewall rule.
+only. Logs still go to stdout, where Alloy picks them up. embark and
+OpenViking export this way. Nothing off the node can reach the loopback
+receiver, so it needs no firewall rule. Tempo's own OTLP ports still accept
+spans until Tempo is removed, but a producer that uses them skips
+OpenObserve.
 
 Traces and logs cross-link in both directions once an app emits a `trace_id`
 on its log lines:
 
 - From a log line to the trace: Grafana's Loki datasource reads `trace_id`
-  from structured metadata and renders it as a link into Tempo. Loki attaches
-  that metadata itself for logs ingested over OTLP.
+  from a JSON log body or from structured metadata and renders it as a link
+  to that trace in OpenObserve's UI. Loki attaches that metadata itself for
+  logs ingested over OTLP.
 - From a span to the logs: the Tempo datasource's trace-to-logs link queries
   Loki for the same trace ID, over the span's time range widened by five
   minutes either side.
@@ -146,6 +143,26 @@ already holds on that node.
 
 For a Python service, see
 [How to send Python traces to Tempo](../how-to/send-python-traces-to-tempo.md).
+
+## Trace dashboards and the trace alert
+
+Trace dashboards are in OpenObserve, in the folder `lab`. "OpenViking traces"
+shows the keyword and diversity pass outcomes, pgvector p95 by operation, and
+the average keyword hits and rows per search. Grafana's OpenViking dashboard
+keeps the same five panels on Tempo until Tempo is removed.
+
+Each dashboard in `lab` is a JSON file in
+`deployments/applications/openobserve/dashboards/`. Every apply of the
+applications root runs `scripts/openobserve_push_dashboards.sh`, which
+creates a missing dashboard and overwrites one that differs from its file. An
+edit made in the UI lasts until the next apply. To keep one, export the
+dashboard as JSON, save it over the file and apply. Titles in the folder must
+be unique, or the apply fails.
+
+`OpenObserveTraceIngestFailing` warns when OpenViking served retrievals in
+the last 30 minutes but OpenObserve stored no spans, or when OpenObserve
+counted ingest errors. Prometheus scrapes OpenObserve's `/metrics` for it, as
+the `openobserve` job. `TempoTracesDropped` still watches Tempo.
 
 ## `localstack monitor`, and what it is not
 

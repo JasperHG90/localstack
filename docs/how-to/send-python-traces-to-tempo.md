@@ -44,8 +44,9 @@ Port 4319 is Alloy's gRPC receiver (4320 is HTTP), not the OTLP default
 4317, because Tempo already holds 4317 on its own node. The receiver binds
 `127.0.0.1` on the host, so the task must share the host's network to reach
 it: the podman driver's `network_mode = "host"`, as embark uses. A task on
-bridge networking cannot, and exports straight to Tempo at
-`http://192.168.2.47:4317` instead.
+bridge networking cannot reach it, so give the task host networking. Do not
+export straight to Tempo's own port instead: those spans never reach
+OpenObserve.
 
 `OTEL_SERVICE_NAME` becomes the service name Tempo indexes and the one you
 search on in Grafana, so set it per app rather than letting it default.
@@ -62,8 +63,8 @@ opentelemetry-instrument python -m myapp
 
 To link a trace back to its logs, log the trace ID under `trace_id` (see
 [Conventions](../reference/python-observability.md#conventions)). Grafana turns
-that field into a link into Tempo, and the Tempo datasource links the other
-way.
+that field into a link to the trace in OpenObserve, and the Tempo datasource
+links from a span back to its logs.
 
 ## Additional resources
 

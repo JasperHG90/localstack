@@ -28,7 +28,7 @@ a healthy-looking service would hide:
     vlm reasoning    a thinking model left thinking makes ingest ~5x slower
     vlm api_base     past Bifrost loses gateway governance, as rerank does
     metrics          off, /metrics 404s and the Prometheus job scrapes nothing
-    traces           off or unpointed, and Tempo receives nothing, silently
+    traces           off or unpointed, and Alloy receives nothing, silently
     query_planner    past Bifrost, or unset and it silently falls back to vlm
 
 Two more live in the jobspec rather than in that document, and are asserted here
@@ -129,8 +129,9 @@ OV_ACCOUNT_CLAIM = "ov_account"
 OV_USER_CLAIM = "ov_user"
 IDENTITY_CLAIMS = {"account_id": OV_ACCOUNT_CLAIM, "user_id": OV_USER_CLAIM}
 BIFROST_PORT = "8080"
-# Tempo's OTLP gRPC receiver, on ubuntu beside Prometheus and Loki.
-TEMPO_OTLP = "192.168.2.47:4317"
+# Alloy's loopback OTLP gRPC receiver. OpenViking runs with host networking,
+# so it reaches the Alloy on its own node, which forwards to the trace stores.
+ALLOY_OTLP = "127.0.0.1:4319"
 
 # Models MEASURED to accept an image through Bifrost, by POSTing a PNG to
 # /v1/chat/completions and reading the answer back. Being in Bifrost's catalog
@@ -439,13 +440,13 @@ def failures(config: dict[str, Any]) -> list[str]:
     traces = observability.get("traces", {})
     if traces.get("enabled") is not True:
         found.append(
-            "server.observability.traces.enabled is not True, so Tempo gets nothing"
+            "server.observability.traces.enabled is not True, so Alloy gets nothing"
         )
 
-    if TEMPO_OTLP not in traces.get("endpoint", ""):
+    if traces.get("endpoint") != ALLOY_OTLP:
         found.append(
             f"server.observability.traces.endpoint is {traces.get('endpoint')!r}, "
-            f"expected Tempo's OTLP gRPC receiver at {TEMPO_OTLP}. A wrong or "
+            f"expected Alloy's OTLP gRPC receiver at {ALLOY_OTLP}. A wrong or "
             "empty endpoint logs one warning at startup and then exports "
             "nothing for the life of the process."
         )
@@ -560,7 +561,7 @@ CLEAN: dict[str, Any] = {
                 "enabled": True,
                 "exporters": {"prometheus": {"enabled": True}},
             },
-            "traces": {"enabled": True, "endpoint": TEMPO_OTLP},
+            "traces": {"enabled": True, "endpoint": ALLOY_OTLP},
         },
     },
 }

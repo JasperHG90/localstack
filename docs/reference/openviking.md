@@ -197,7 +197,7 @@ listed with no files. How the consumer decides all this is in
 |---|---|---|
 | Logs | Loki on `192.168.2.47:3100` | `alloy`, a Nomad system job, tails every alloc's stdout/stderr. No per-service config |
 | Metrics | Prometheus on `192.168.2.47:9090` | `server.observability.metrics`, scraped from `192.168.2.50:1933/metrics` |
-| Traces | Tempo on `192.168.2.47:4317` | `server.observability.traces`, OTLP gRPC |
+| Traces | Alloy on `127.0.0.1:4319`, which forwards to Tempo and OpenObserve | `server.observability.traces`, OTLP gRPC |
 
 Traces read `server.observability.traces`, NOT the `telemetry.tracer` block the
 CLI config also declares. Only the first is wired: `telemetry/tracer.py` reads
@@ -224,7 +224,8 @@ values that fail silently: the embedding dimension, the vector backend, the
 `auth_mode`, the four `server.oidc` values (issuer, audience, and the two claim
 mappings with their fallbacks), the VLM's model, `reasoning_effort` and
 `api_base`, the query planner's model and `api_base`, `metrics.enabled` and its
-Prometheus exporter, and `traces.enabled` with its endpoint.
+Prometheus exporter, and `traces.enabled` with its endpoint, which must be
+Alloy's `127.0.0.1:4319`.
 
 It reads one value outside that document: `OPENVIKING_WEB_STUDIO_DIR` in
 `deployments/applications/services/openviking.hcl`, which must be
