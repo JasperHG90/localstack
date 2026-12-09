@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-infra-views",
+  "n": 2,
+  "command": "uv run python -I /tmp/claude-1000/spike-infra-r2/r2_infra_pages.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-infra-r2/r2_infra_pages.py",
+      "copy": "files/r2_infra_pages.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "5d85601772978d4f52530b3c5ce8d6efb4c977ac",
+  "fingerprint": "b3e866d830ec29127edcb322a9122a92dd776a7658bc8a95698d8b00a5551806",
+  "started_at": "2026-12-09T18:37:20+00:00",
+  "finished_at": "2026-12-09T18:37:31+00:00",
+  "duration_seconds": 11.553,
+  "timeout_seconds": 240.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
