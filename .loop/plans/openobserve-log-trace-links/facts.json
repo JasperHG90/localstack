@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-log-trace-links",
+  "plan_hash": "b25799c79fe011d294d7e368522d071a764c15bdf62bd7763a1fee960b7f548d",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A trace id inside a JSON log line is only a link in Grafana, which parses it at query time, so OpenObserve's log view shows no trace link"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A log line carrying a trace id links to its trace in OpenObserve's log view, as it does in Grafana"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A JSON log line's `trace_id` lands as a column in the `nomad` stream and OpenObserve's log view links it to the trace",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/alloy.hcl",
+        "cli/tests/test_alloy.py"
+      ],
+      "checked_by": "a test that the parsing applies only to the OpenObserve leg; after the apply, a JSON line with a known 32-hex `trace_id` found in the `nomad` stream with a `trace_id` column whose link opens that trace",
+      "seen_by": "operator"
+    }
+  ]
+}
