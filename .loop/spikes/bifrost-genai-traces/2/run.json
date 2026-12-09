@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "bifrost-genai-traces",
+  "n": 2,
+  "command": "uv run python /tmp/claude-1000/spike-bifrost2/run/spike.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-bifrost2/run/spike.py",
+      "copy": "files/spike.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-bifrost2/run/common.py",
+      "copy": "files/common.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-bifrost2/run/fake_openai.py",
+      "copy": "files/fake_openai.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-bifrost2/run/otlp_sink.py",
+      "copy": "files/otlp_sink.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "62d173343ef72980d2f6db824d4abd3cc9c90385",
+  "fingerprint": "b3e866d830ec29127edcb322a9122a92dd776a7658bc8a95698d8b00a5551806",
+  "started_at": "2026-12-09T18:57:35+00:00",
+  "finished_at": "2026-12-09T18:58:39+00:00",
+  "duration_seconds": 63.893,
+  "timeout_seconds": 600.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

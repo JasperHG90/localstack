@@ -1,0 +1,4 @@
+command failed: docker network create spkr3-net
+
+Error response from daemon: failed to update bridge store for object type *bridge.networkConfiguration: write /var/lib/docker/network/files/local-kv.db: no space left on device
+
