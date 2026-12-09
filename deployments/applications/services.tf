@@ -379,6 +379,9 @@ resource "terraform_data" "openobserve_dashboards" {
       vault_kv_secret_v2.openobserve_root.name,
       "${abspath(path.module)}/openobserve/dashboards",
     ])
+    environment = {
+      BIFROST_UNMONITORED_KEYS = var.bifrost_unmonitored_keys
+    }
   }
 }
 

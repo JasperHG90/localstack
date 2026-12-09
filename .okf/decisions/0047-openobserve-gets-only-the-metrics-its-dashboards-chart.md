@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-09T15:18:42Z
-status: stable
+status: deprecated
 sources:
   - resource: "deployments/infrastructure/services/prometheus.hcl"
   - resource: "deployments/applications/openobserve/dashboards"
@@ -94,3 +94,7 @@ with a role for the write, because an org ingestion token can only ingest.
 - OpenObserve's memory a day after the apply passes 900 MiB of its 1024 MB
   limit.
 - Ad hoc queries in OpenObserve need names no dashboard charts.
+
+## Corrections
+
+- 2026-12-09: superseded by [ADR 0048](0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md).

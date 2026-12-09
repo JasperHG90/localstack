@@ -17,3 +17,8 @@ variable "telegram_allowed_users" {
   description = "Telegram numeric user ID authorised to interact with the Hermes bot (also used as the home channel)"
   type        = string
 }
+
+variable "bifrost_unmonitored_keys" {
+  description = "Bifrost provider keys the OpenObserve key-health panel skips, as a regex alternation without the ollama- prefix (for example \"a|b\"). Set in vars/prod.tfvars, which git ignores, so the key names stay out of the public repo. Same value as the infrastructure root's."
+  type        = string
+}

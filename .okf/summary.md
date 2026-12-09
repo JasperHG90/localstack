@@ -90,8 +90,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
   Dashboards: JSON in git
   ([ADR 0046](/decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md)),
-  fed only charted metrics
-  ([ADR 0047](/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md)).
+  fed only queried metrics
+  ([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
   rolled out.

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The push script's substitution ${body//\"$placeholder\"/$BIFROST_UNMONITORED_KEYS} leaves the replacement unquoted. On bash 5.2 patsub_replacement is on by default, so an & in the value is replaced by the placeholder text (tested: value 'a&b' becomes 'a__BIFROST_UNMONITORED_KEYS__b'). The infrastructure root's Terraform replace() inserts the value literally, so the two roots would disagree for such a value. Quote the expansion: ${body//\"$placeholder\"/\"$BIFROST_UNMONITORED_KEYS\"}.",
+      "anchor": "scripts/openobserve_push_dashboards.sh:124",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "e30930ce70808c51de465c1257877c1caae67f560d3483b869f4b98e3e33da2d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T20:43:45+00:00",
+  "checklist": null
+}

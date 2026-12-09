@@ -169,16 +169,27 @@ the `openobserve` job. `TempoTracesDropped` still watches Tempo.
 
 ## Metrics dashboards in OpenObserve
 
-"Cluster Overview", "Nomad" and "SeaweedFS" are also in OpenObserve's `lab`
-folder, rebuilt from their Grafana twins. Grafana keeps its copies. Each
-dashboard's description names the Grafana panels it leaves out: the log
-panels, since logs are not in OpenObserve, and Nomad panels with no data. The
-OpenObserve copies have no Job, Task group or Node filters.
+"Cluster Overview", "Nomad", "SeaweedFS", "Bifrost", "Embark", "Ingress",
+"NATS", "Node Detail", "OpenViking", "PostgreSQL", "Retrieval Quality" and
+"Application Services" are also in OpenObserve's `lab` folder, rebuilt from
+their Grafana twins. Grafana keeps its copies. The service dashboards keep
+the panels that show whether a service is up, its traffic, its errors, its
+latency and how full it is. Each dashboard's description names the Grafana
+panels it leaves out and why. Log panels are not there yet. The OpenObserve
+copies have no filters: they chart every job, node, proxy, stream and
+database.
+
+Bifrost's "Provider key health" skips the keys in `bifrost_unmonitored_keys`,
+which the applications root reads from `vars/prod.tfvars`, as the
+infrastructure root does. Set it in both, or the applications apply fails.
 
 Prometheus remote-writes to OpenObserve only the metric names these
-dashboards query, listed in the keep rule in
-`deployments/infrastructure/services/prometheus.hcl`. Any other metric is in
-Prometheus only, so query it through Grafana. OpenObserve stores metric names
+dashboards query, within 3,000 live series, listed in the keep rule in
+`deployments/infrastructure/services/prometheus.hcl`. Embark's HTTP metrics
+come only from Embark, PostgreSQL's only from the `postgres` job, and the
+Bifrost and SeaweedFS latency histograms keep seven of their bounds, so a p95
+there is coarser than in Grafana. Any other metric is in Prometheus only, so
+query it through Grafana. OpenObserve stores metric names
 in lowercase, so a PromQL query there writes `node_memory_memtotal_bytes`,
 not `node_memory_MemTotal_bytes`. To chart a new metric, add its name to the
 keep rule in Prometheus's spelling and its panel to the dashboard file, then

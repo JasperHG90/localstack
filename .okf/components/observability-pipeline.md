@@ -127,7 +127,7 @@ streams for it, and sets `host.name` to the Nomad node name. It sends them
 over OTLP/HTTP to `192.168.2.29:5080` with Alloy's ingest-only token. Why a
 second agent instead of Alloy is the draft decision record
 [Host metrics come from an OpenTelemetry Collector
-job](/decisions/0048-host-metrics-come-from-an-opentelemetry-collector-job.md).
+job](/decisions/0049-host-metrics-come-from-an-opentelemetry-collector-job.md).
 
 **Logs.** Alloy replaced Promtail (end of life 2 March 2026) in `9a84f24`. It
 reads journald and every Nomad alloc's `*.std{out,err}.N` files, and derives

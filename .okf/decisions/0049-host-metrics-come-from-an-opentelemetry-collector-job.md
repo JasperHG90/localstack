@@ -1,6 +1,6 @@
 ---
 type: decision
-title: "ADR 0048: Host metrics come from an OpenTelemetry Collector job"
+title: "ADR 0049: Host metrics come from an OpenTelemetry Collector job"
 description: "A system job runs the OpenTelemetry Collector contrib image with only the hostmetrics receiver for OpenObserve's Hosts page, not Alloy."
 tags: [decision]
 generated:
@@ -12,10 +12,10 @@ sources:
   - resource: "cli/tests/test_otel_hostmetrics.py"
 related:
   - /decisions/0044-a-credential-minted-outside-terraform-goes-into-a-kv-path-the-earlier-root-writes-as-a-placeholder.md
-  - /decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md
+  - /decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md
 ---
 
-# ADR 0048: Host metrics come from an OpenTelemetry Collector job
+# ADR 0049: Host metrics come from an OpenTelemetry Collector job
 
 <!-- Write for a teammate who has a few minutes. Use short words and the active voice. Use a plain word where one works, not jargon. Do not hedge. Put one idea in each sentence. The title is the decision as a sentence. Aim for 500 words in the body and keep it as short as the decision allows; keep the description to 25. kmctl check warns past those, and again past 700 and 40. Put further detail in a linked prototype or the pull request. List the ADRs, proposals and prototypes this record relates to in the front matter's related, one path from .okf/ each, such as /decisions/0012-slug.md. -->
 
