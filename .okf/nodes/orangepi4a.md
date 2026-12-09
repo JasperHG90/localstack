@@ -1,7 +1,7 @@
 ---
 type: node
 title: orangepi4a, the storage node
-description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume, runs ov-dash in the room the retired phoenix job left, and runs OpenObserve and its oauth2-proxy in the room MLflow left. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket, so Loki and Tempo cannot flush and the registry cannot serve a blob."
+description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume, runs ov-dash in the room the retired phoenix job left, and runs OpenObserve, its OpenFGA and its oauth2-proxy in the room MLflow left. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket, so Loki and Tempo cannot flush and the registry cannot serve a blob."
 tags: [node, orangepi4a, orange-pi, arm64, minio, ov-dash, openobserve, storage, nvme]
 status: stable
 generated:
@@ -63,6 +63,7 @@ cutover. MinIO ran here until `minio-removal` removed it the same day
 | `seaweedfs` (1000 MHz, 512 MB) | 8333 S3, 9327 metrics | Literal `value = "orangepi4a"` in `seaweedfs.hcl`, held by the `seaweedfs_data` volume. Replaced MinIO on 2026-10-20. See [SeaweedFS](/components/seaweedfs.md). Its `receiver` sidecar (100 MHz, 96 MB) owns the network namespace and the ports, and listens on loopback 20500 for the filer webhook ([ov-sync-consumer](/components/ov-sync-consumer.md)). |
 | `ov-dash` (200 MHz, 512 MB, one alloc) | 4182 | `ov_dash_hostname = "orangepi4a"` in `deployments/applications/services.tf`. It would otherwise run next to OpenViking, but radxa had 598 MB free and its stateful neighbors there are pinned by volumes. ov-dash holds nothing on disk, so it moved, at the cost of a LAN hop to 1933 (`ov-dash.hcl` header, commit `30292e2`). See [ov-dash](/components/ov-dash.md). |
 | `openobserve` (500 MHz, 1024 MB) | 5080 UI and OTLP/HTTP, 5081 gRPC | Literal constraint in `openobserve.hcl`, held by the `openobserve_data` volume. The only node with room once MLflow left: 2024 MB and 9128 MHz unallocated (spike:mlflow-to-openobserve/2). Measured resident memory here: not recorded yet, taken after the first apply. MLflow held 1536 MB. See [OpenObserve](/components/openobserve.md). |
+| `openfga` (200 MHz, 192 MB, plus a 128 MB prestart migrate) | 8080, 8081, 2112, all on `127.0.0.1` | Beside OpenObserve, which reaches it on loopback, so it needs no key or firewall rule. Measured resident memory here: not recorded yet. See [OpenObserve](/components/openobserve.md). |
 | `oauth2-proxy-openobserve` (200 MHz, 128 MB) | 4183 | Beside OpenObserve so it dials 5080 on loopback, and because radxa, where the other two proxies run, has no memory to spare. |
 
 The system jobs `node-exporter` and `alloy` run here too.
@@ -75,6 +76,7 @@ Reserved by Nomad jobs after OpenObserve: seaweedfs 1100 MHz and 608 MB with
 its sidecar, ov-dash 200 MHz and 512 MB, openobserve 500 MHz and 1024 MB, the
 proxy 200 MHz and 128 MB, plus the system jobs. The new two take 1152 MB of
 the 2024 MB unallocated once MLflow left, which leaves about 870 MB.
+OpenFGA's 192 MB leaves about 680 MB.
 
 History: MinIO (5000 MHz, 2560 MB) ran here until `minio-removal` on
 2026-10-20. Its `minio_data` volume and the data on it were deleted the same

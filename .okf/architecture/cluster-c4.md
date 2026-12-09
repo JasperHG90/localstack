@@ -73,6 +73,8 @@ PostgreSQL, drawn on the data diagram.
 
 Purple boxes are outside services. OpenObserve stores traces next to Tempo
 until `tempo-to-openobserve` retires Tempo. Alloy forwards each span to both.
+OpenFGA, on loopback beside OpenObserve, holds its role bindings in the
+PostgreSQL drawn on the data diagram.
 Prometheus also scrapes Nomad, Consul,
 HAProxy, PostgreSQL, SeaweedFS, Tempo, Bifrost and OpenViking. Those arrows
 are left out to keep the diagram readable.

@@ -4,7 +4,8 @@ locals {
     "ducklake_reader",
     "phoenix",
     "bifrost",
-    "openviking"
+    "openviking",
+    "openfga"
   ]
   databases = {
     ducklake = {
@@ -29,6 +30,13 @@ locals {
       owner      = "openviking"
       readers    = []
       extensions = ["vector"]
+    }
+    # OpenObserve's role bindings. The prestart task in openfga.hcl runs
+    # `openfga migrate`, so an empty DB is enough.
+    openfga = {
+      owner      = "openfga"
+      readers    = []
+      extensions = []
     }
   }
 

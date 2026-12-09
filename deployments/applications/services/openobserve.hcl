@@ -1,6 +1,8 @@
 ### OpenObserve: the trace store, in the orangepi4a slot MLflow left (ADR 0043).
 ### One process in local mode: SQLite metadata and the WAL on the host volume,
-### data in the `openobserve` SeaweedFS bucket.
+### data in the `openobserve` SeaweedFS bucket. The Enterprise build, free under
+### 50 GB/day, for roles below admin; its EULA requires ZO_TELEMETRY on (ADR 0045).
+### Roles are checked against OpenFGA on loopback (openfga.hcl).
 ###
 ### The UI and OTLP/HTTP ingest share port 5080. Browsers reach it only through
 ### oauth2-proxy-openobserve (infrastructure root); OpenObserve's own login sits
@@ -78,7 +80,9 @@ job "openobserve" {
         ZO_COMPACT_DATA_RETENTION_DAYS   = "30"
         ZO_DISK_CACHE_MAX_SIZE           = "4096"
         ZO_WEB_URL                       = "https://openobserve.lab.orangecluster.nl"
-        ZO_TELEMETRY                     = "false"
+        ZO_TELEMETRY                     = "true"
+        O2_OPENFGA_ENABLED               = "true"
+        O2_OPENFGA_BASE_URL              = "http://127.0.0.1:8080"
         AWS_WEB_IDENTITY_TOKEN_FILE      = "/secrets/nomad_seaweedfs.jwt"
         AWS_ROLE_ARN                     = "arn:aws:iam::role/openobserve"
         AWS_ROLE_SESSION_NAME            = "openobserve"
@@ -114,7 +118,7 @@ job "openobserve" {
       }
 
       config {
-        image        = "docker.io/openobserve/openobserve:v1.2.0"
+        image        = "public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0@sha256:fd5a9d28b7533697d2cc1c99f3c72713064e7776c5cb716c62bb79ab3a02ffcc"
         ports        = ["http", "grpc"]
         network_mode = "host"
       }

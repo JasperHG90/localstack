@@ -1,8 +1,8 @@
 ---
 type: component
 title: OpenObserve, the trace store
-description: "How OpenObserve v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, and the ingest-only token Alloy sends traces with. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
-tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a]
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, and the ingest-only token Alloy sends traces with. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -11,6 +11,10 @@ stale_after: 2027-01-08
 sources:
   - id: openobserve-jobspec
     resource: deployments/applications/services/openobserve.hcl
+  - id: openfga-jobspec
+    resource: deployments/applications/services/openfga.hcl
+  - id: openfga-test
+    resource: cli/tests/test_openfga.py
   - id: proxy-jobspec
     resource: deployments/infrastructure/services/oauth2-proxy-openobserve.hcl
   - id: app-services
@@ -39,24 +43,49 @@ sources:
 
 # OpenObserve, the trace store
 
-OpenObserve v1.2.0, the open-source AGPL build, is the cluster's store for LLM
-and app traces. It took the orangepi4a slot MLflow left
+OpenObserve v1.2.0, the Enterprise build, is the cluster's store for LLM and
+app traces. Enterprise is free under 50 GB of ingest a day, under a
+proprietary EULA that requires telemetry
+([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
+It runs with no license key. It took the orangepi4a slot MLflow left
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md),
 [MLflow](/components/mlflow.md)). It runs next to Tempo for now: Alloy sends
 every span it receives to both, and OpenViking still sends only to Tempo
 until `tempo-to-openobserve` moves it
 ([the observability pipeline](/components/observability-pipeline.md)).
 
-The open-source build serves LLM Insights (latency, tokens, cost) and
-Sessions for spans with `gen_ai_*` attributes, with no enterprise gate.
-Evals, prompts and the playground are enterprise-only
-(spike:mlflow-to-openobserve/1).
+It serves LLM Insights (latency, tokens, cost) and Sessions for spans with
+`gen_ai_*` attributes (spike:mlflow-to-openobserve/1).
+
+## Roles
+
+Enterprise checks every role against an OpenFGA server. With
+`O2_OPENFGA_ENABLED` set and none answering, OpenObserve panics at start
+(spike:openobserve-enterprise/2), so `nomad_job.openobserve` depends on
+`nomad_job.openfga`, which waits for its health check (`detach = false`).
+OpenFGA runs on the same node with host networking and binds HTTP (8080),
+gRPC (8081) and metrics (2112) to `127.0.0.1`, with the playground off. Only
+OpenObserve reaches it, so it has no key and no firewall rule. A prestart
+task runs `openfga migrate` against its Postgres database.
+
+OpenObserve writes one store, `openobserve`, and its model on first start,
+then reuses both across restarts of either side, and role bindings hold
+(spike:openobserve-enterprise/6). It finds the model through `/ofga/model` in
+its own metadata, so losing `openobserve_data` while Postgres keeps the store
+is untested.
+
+The built-in `viewer` role can search traces and gets 403 on deleting a
+stream, creating a user and editing a role. Root and the ingestion token kept
+working across the swap from the open-source build
+(spike:openobserve-enterprise/8).
 
 ## What runs where
 
 | Piece | Root | Where | Port |
 |---|---|---|---|
 | `nomad_job.openobserve` | applications | orangepi4a, literal constraint | 5080 UI and OTLP/HTTP, 5081 gRPC (declared, nothing uses it) |
+| `nomad_job.openfga` | applications | orangepi4a, literal constraint | 8080 HTTP, 8081 gRPC, 2112 metrics, all on `127.0.0.1` |
+| Postgres database and role `openfga`, KV `default/openfga/postgres` | applications | firebat, Vault | |
 | `nomad_job.oauth2_proxy_openobserve` | infrastructure | orangepi4a | 4183 |
 | `nomad_dynamic_host_volume.openobserve_data` | infrastructure | orangepi4a | mounted at `/data`, `ZO_DATA_DIR` |
 | role `openobserve` in `local.seaweedfs_keyless_jobs` | infrastructure | SeaweedFS IAM config | |
@@ -130,10 +159,11 @@ basic-auth header pass it unchanged.
 
 Alloy on every node exports traces to `http://192.168.2.29:5080/api/default`
 with Basic auth: username `alloy`, which OpenObserve ignores, and an org
-ingestion token as the password. The open-source build has one role, admin,
-so any user login would be a full admin (spike:openobserve-alloy-traces/1). A
-named ingestion token (`o2oi_...`) may only ingest: it gets 401 on search, the
-users API, stream deletion and login (spike:openobserve-alloy-traces/3).
+ingestion token as the password. It uses a token rather than a user because
+the open-source build it was built on had one role, admin
+(spike:openobserve-alloy-traces/1). A named ingestion token (`o2oi_...`) may
+only ingest: it gets 401 on search, the users API, stream deletion and login
+(spike:openobserve-alloy-traces/3).
 
 The token crosses both roots:
 
@@ -209,12 +239,16 @@ every bucket on.
 
 ## Tests
 
-`cli/tests/test_openobserve.py` pins the image, the node, local mode, the
+`cli/tests/test_openobserve.py` pins the Enterprise image by tag and digest,
+telemetry on, OpenFGA on loopback, the node, local mode, the
 retention, the absence of any static key, the HTTPS STS endpoint, the host
 volume's node, the role's trust and the root password's path through Vault.
 It also pins the firewall's five callers and runs the mint script against
 stand-ins for `vault`, `ssh` and `curl`: the token is created only when
 absent, the health wait gives up, and no secret reaches a command line.
+`cli/tests/test_openfga.py` pins OpenFGA's loopback listeners, the playground
+off, the Postgres datastore from Vault, the prestart migrate and the order
+of the two jobs.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
 restart on change and the unchanged Tempo exporter.
 `cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the

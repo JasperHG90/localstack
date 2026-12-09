@@ -169,6 +169,16 @@ resource "vault_kv_secret_v2" "bifrost_db_credentials" {
   })
 }
 
+# OpenFGA Postgres credentials, under the openfga job's own prefix.
+resource "vault_kv_secret_v2" "openfga_db_credentials" {
+  mount = var.secret_mount
+  name  = "default/openfga/postgres"
+  data_json = jsonencode({
+    username = postgresql_role.role["openfga"].name
+    password = random_password.password["openfga"].result
+  })
+}
+
 ### OpenViking
 ###
 ### Split across two prefixes on purpose. What the JOB reads sits under
