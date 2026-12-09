@@ -1,0 +1,37 @@
+index digest sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f platforms ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+[ok] index digest is the pinned one: sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+[ok] index lists linux/amd64 and linux/arm64: ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+mint ingestion token: 200 o2oi_...
+collector user: 10001:10001 pid 1489276
+process uid line: ['Uid:\t10001\t10001\t10001\t10001']
+rss samples (s, VmRSS kB, VmHWM kB): [(0, 796, 796), (30, 45172, 56772), (60, 47828, 56772), (90, 48696, 56772), (120, 46428, 56772), (150, 49804, 56772), (180, 49660, 56772), (210, 48168, 56772), (240, 50092, 56772), (270, 50288, 56772), (300, 47860, 56772), (331, 50516, 56772), (361, 50208, 56772), (391, 46596, 56772), (421, 49868, 56772), (451, 48492, 56772), (481, 47112, 56772), (511, 49276, 56772), (541, 48528, 56772), (571, 47860, 56772), (601, 50560, 56772)]
+cap 128 MiB; HostConfig Memory/MemorySwap: 134217728 134217728 ['GOMEMLIMIT=100MiB'] State: {'Status': 'running', 'OOMKilled': False, 'ExitCode': 0, 'StartedAt': '2026-12-09T20:22:02.427283307Z'} RestartCount 0
+docker stats: 65.23MiB / 128MiB
+[ok] hard cap applied: ('134217728 134217728', ['GOMEMLIMIT=100MiB'])
+[ok] no OOM kill, no restart, same pid: (False, '0', False)
+[ok] collector ran >= 10 min: 601
+RSS steady (after 2 min) min/median/max MiB: 45.3 / 48.1 / 49.4; peak VmHWM MiB: 55.4
+host truth: {"mem": 16808411136, "nets": ["br-301d1f7dd759", "br-b3aabed997fe", "br-caf653858516", "docker0", "eth0", "ip6tnl0", "lo", "sit0", "tunl0", "veth0502997", "veth16e2e46", "veth3e9d418", "veth4cc0fc4", "veth5d73878", "veth85a124d", "vethafaef7d", "vethd2ffe73", "vethdcb3db8", "vetheefedc7"], "fs": {"/": 171731619840, "/var/lib/docker": 171731619840}}
+metrics streams: 6 ['system_cpu_load_average_15m', 'system_cpu_time', 'system_filesystem_usage', 'system_memory_usage', 'system_memory_utilization', 'system_network_io']
+[ok] exactly the six expected metrics streams: ['system_cpu_load_average_15m', 'system_cpu_time', 'system_filesystem_usage', 'system_memory_usage', 'system_memory_utilization', 'system_network_io']
+all streams of any type: [('_o2_alert_calibration_digests', 'logs'), ('system_cpu_load_average_15m', 'metrics'), ('system_cpu_time', 'metrics'), ('system_filesystem_usage', 'metrics'), ('system_memory_usage', 'metrics'), ('system_memory_utilization', 'metrics'), ('system_network_io', 'metrics'), ('triggers', 'logs')]
+meminfo snapshot 0.1s after the page queries (collection interval 30s)
+utilization by state: {'used': 0.53927073098, 'cached': 0.38372766848, 'slab_reclaimable': 0.13961345311, 'free': 0.13848834784, 'slab_unreclaimable': 0.02494897183, 'buffered': 4.87375e-06}
+usage by state: {'used': 9064284160.0, 'cached': 6449852416.0, 'slab_reclaimable': 2346680320.0, 'free': 2327769088.0, 'slab_unreclaimable': 419352576.0, 'buffered': 81920.0}
+page memory %: 53.927073098; page total bytes: 16808411136.108776 vs MemTotal 16808411136
+host used% (Total-Available)/Total = 55.30; (Total-Free-Buffers-Cached-SReclaimable)/Total = 49.98
+[ok] Hosts page memory % within 3 points of host used% (either formula): page 53.927073098 vs available-based 55.30, classic 49.98
+filesystem mountpoints: 13 ['/', '/etc/hostname', '/etc/hosts', '/etc/resolv.conf', '/home/vscode/.cache/prek', '/home/vscode/.cache/uv', '/home/vscode/.claude', '/home/vscode/.config/gcloud', '/home/vscode/.ovx', '/home/vscode/workspace', '/home/vscode/workspace/cli/.venv', '/var/lib/docker', '/vscode']
+[ok] filesystem size of / and /var/lib/docker within 1% of host df: {'/': (171731619840.0, 171731619840), '/var/lib/docker': (171731619840.0, 171731619840)}
+[ok] network interfaces (veth*/br-* aside) == host: ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0'] vs ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0']
+Hosts list query: [({'host_name': 'invented-node-02', 'os_type': 'linux'}, [1796848354, '1'])]
+[ok] Hosts list returns the host with os_type=linux: [{'metric': {'host_name': 'invented-node-02', 'os_type': 'linux'}, 'value': [1796848354, '1']}]
+load stream columns: ['__hash__', '__name__', '_timestamp', 'flag', 'host_name', 'instrumentation_library_name', 'instrumentation_library_version', 'os_type', 'start_time', 'value']
+collector warn/error lines:
+  0
+[ok] no scraper or exporter errors in collector log: 0
+memory_limiter lines:
+  0
+[ok] memory_limiter never refused data: 0
+
+12/12 checks ok

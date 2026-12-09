@@ -6,3 +6,4 @@
 {"at": "2026-12-09T19:26:57+00:00", "command": "uv run python -I /tmp/claude-1000/spike-infra-q/r345_contrib.py", "exit": 1, "kind": "spike", "n": 6, "schema_version": "1.0"}
 {"at": "2026-12-09T20:06:02+00:00", "command": "uv run python -I /tmp/claude-1000/spike-infra-q/r345_contrib.py", "exit": 1, "kind": "spike", "n": 7, "schema_version": "1.0"}
 {"at": "2026-12-09T20:18:32+00:00", "command": "uv run python -I /tmp/claude-1000/spike-infra-q/r345_contrib.py", "exit": 0, "kind": "spike", "n": 8, "schema_version": "1.0"}
+{"at": "2026-12-09T20:32:35+00:00", "command": "uv run python -I /tmp/claude-1000/spike-infra-cap/capped.py 128", "exit": 0, "kind": "spike", "n": 9, "schema_version": "1.0"}

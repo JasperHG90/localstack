@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-infra-views",
+  "n": 9,
+  "command": "uv run python -I /tmp/claude-1000/spike-infra-cap/capped.py 128",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-infra-cap/capped.py",
+      "copy": "files/capped.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "467da2f5fcfd9627f923a3ca5afd6ae3b2f99878",
+  "fingerprint": "b3e866d830ec29127edcb322a9122a92dd776a7658bc8a95698d8b00a5551806",
+  "started_at": "2026-12-09T20:21:56+00:00",
+  "finished_at": "2026-12-09T20:32:35+00:00",
+  "duration_seconds": 638.943,
+  "timeout_seconds": 1200.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
