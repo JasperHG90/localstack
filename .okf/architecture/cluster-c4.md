@@ -72,7 +72,7 @@ PostgreSQL, drawn on the data diagram.
 ![Container diagram: observability](cluster-c4/observability.drawio.png)
 
 Purple boxes are outside services. OpenObserve stores traces next to Tempo
-until `tempo-to-openobserve` retires Tempo; nothing ships traces to it yet.
+until `tempo-to-openobserve` retires Tempo. Alloy forwards each span to both.
 Prometheus also scrapes Nomad, Consul,
 HAProxy, PostgreSQL, SeaweedFS, Tempo, Bifrost and OpenViking. Those arrows
 are left out to keep the diagram readable.

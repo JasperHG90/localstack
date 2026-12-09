@@ -111,17 +111,19 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://192.168.2.47:4318   # HTTP
 ```
 
 Alloy also runs an OTLP receiver on every node, bound to loopback, and
-forwards what it gets to Tempo at `192.168.2.47:4317`:
+forwards what it gets to Tempo at `192.168.2.47:4317` and to OpenObserve at
+`192.168.2.29:5080`:
 
 ```
 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319   # gRPC
 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4320   # HTTP
 ```
 
-A workload that exports to Alloy never learns where Tempo is, so moving Tempo
-does not mean redeploying it. Alloy forwards traces only. Logs still go to
-stdout, where Alloy picks them up. embark exports this way. Nothing off the
-node can reach the loopback receiver, so it needs no firewall rule.
+A workload that exports to Alloy never learns where Tempo or OpenObserve
+is, so moving either does not mean redeploying it. Alloy forwards traces
+only. Logs still go to stdout, where Alloy picks them up. embark exports
+this way. Nothing off the node can reach the loopback receiver, so it needs
+no firewall rule.
 
 Traces and logs cross-link in both directions once an app emits a `trace_id`
 on its log lines:

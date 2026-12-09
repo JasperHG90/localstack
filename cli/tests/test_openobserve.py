@@ -8,7 +8,11 @@ identity only when `ZO_S3_ACCESS_KEY` and `ZO_S3_SECRET_KEY` are empty
 plain-http STS call (spike:mlflow-to-openobserve/3).
 """
 
+import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -202,3 +206,233 @@ def test_root_password_appears_nowhere_else_in_deployments(jobspec: str) -> None
     ]
     assert hits == [JOBSPEC.relative_to(REPO_ROOT)]
     assert jobspec.count("ZO_ROOT_USER_PASSWORD") == 1
+
+
+# ---- Alloy's ingestion token and firewall: loop ticket `openobserve-alloy-traces` ----
+
+MINT_SCRIPT = REPO_ROOT / "scripts" / "openobserve_mint_ingest_token.sh"
+TOKEN_KV = "default/alloy/openobserve"
+ROOT_EMAIL = "root@lab.orangecluster.nl"
+ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
+NODES = ("192.168.2.30", "192.168.2.29", "192.168.2.46", "192.168.2.47", "192.168.2.50")
+
+# Stand-ins for the commands the mint script runs. Each logs its argv, one JSON
+# list per line, so a test can check that no secret reached a command line.
+# The curl stand-in answers like OpenObserve: 401 unless the root login came in
+# on stdin, and a token list held in a JSON file.
+_STUB = r"""#!__PYTHON__
+import json, os, sys
+from pathlib import Path
+
+state = Path(os.environ["STUB_STATE"])
+name = Path(sys.argv[0]).name
+with (state / "argv.jsonl").open("a") as log:
+    log.write(json.dumps([name, *sys.argv[1:]]) + "\n")
+args = sys.argv[1:]
+
+if name == "vault":
+    if args[:2] == ["kv", "get"]:
+        fields = {
+            "-field=email": os.environ["STUB_EMAIL"],
+            "-field=password": os.environ["STUB_PASSWORD"],
+        }
+        print(next(v for k, v in fields.items() if k in args))
+    elif args[:2] == ["kv", "patch"]:
+        (state / "patched").write_text(sys.stdin.read())
+        (state / "patch_args").write_text(json.dumps(args))
+        print("== Secret Path ==")
+elif name == "curl":
+    url = next(a for a in args if a.startswith("http"))
+    if url.endswith("/healthz"):
+        calls = state / "healthz_calls"
+        n = int(calls.read_text()) + 1 if calls.exists() else 1
+        calls.write_text(str(n))
+        sys.exit(0 if n >= int(os.environ["STUB_HEALTHY_AFTER"]) else 7)
+    config = sys.stdin.read() if "-K" in args else ""
+    login = f'user = "{os.environ["STUB_EMAIL"]}:{os.environ["STUB_PASSWORD"]}"'
+    if login not in config:
+        sys.exit(22)
+    tokens = json.loads((state / "tokens.json").read_text())
+    if "--data" in args:
+        new = json.loads(args[args.index("--data") + 1])["name"]
+        if any(t["name"] == new for t in tokens):
+            sys.exit(22)
+        tokens.append({"name": new, "token": os.environ["STUB_NEW_TOKEN"], "enabled": True})
+        (state / "tokens.json").write_text(json.dumps(tokens))
+        print(json.dumps({"data": tokens[-1]}))
+    else:
+        print(json.dumps({"data": tokens}))
+"""
+
+
+def _run_mint(
+    tmp_path: Path, tokens: list[dict[str, Any]], *, healthy_after: int = 1, name: str = "alloy"
+) -> tuple[subprocess.CompletedProcess[str], Path]:
+    bin_dir = tmp_path / "bin"
+    state = tmp_path / "state"
+    bin_dir.mkdir()
+    state.mkdir()
+    (state / "tokens.json").write_text(json.dumps(tokens))
+    stub = _STUB.replace("__PYTHON__", sys.executable)
+    for command in ("vault", "ssh", "curl", "sleep"):
+        (bin_dir / command).write_text(stub)
+        (bin_dir / command).chmod(0o755)
+    env = {
+        **os.environ,
+        "PATH": f"{bin_dir}:{os.environ['PATH']}",
+        "STUB_STATE": str(state),
+        "STUB_EMAIL": ROOT_EMAIL,
+        "STUB_PASSWORD": ROOT_PASSWORD,
+        "STUB_NEW_TOKEN": "o2oi_newlyMintedTokenValue0001",
+        "STUB_HEALTHY_AFTER": str(healthy_after),
+    }
+    result = subprocess.run(
+        [
+            "bash",
+            str(MINT_SCRIPT),
+            "orangepi@192.168.2.29",
+            str(tmp_path / "id_rsa"),
+            "secret",
+            "default/openobserve/root",
+            TOKEN_KV,
+            name,
+        ],
+        env=env,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    return result, state
+
+
+def _calls(state: Path, command: str) -> list[list[str]]:
+    lines = (state / "argv.jsonl").read_text().splitlines()
+    return [call[1:] for call in map(json.loads, lines) if call[0] == command]
+
+
+def _posts(state: Path) -> list[list[str]]:
+    return [call for call in _calls(state, "curl") if "--data" in call]
+
+
+def _mint_resource() -> str:
+    return _block(
+        (APPS / "secrets.tf").read_text(), r'^resource "terraform_data" "openobserve_alloy_token"'
+    )
+
+
+def test_mint_runs_on_every_apply() -> None:
+    """A wiped data volume deletes the token without changing the job."""
+    assert re.search(r"^\s*triggers_replace\s*=\s*timestamp\(\)\s*$", _mint_resource(), re.M)
+
+
+def test_mint_waits_for_the_new_openobserve_and_the_firewall() -> None:
+    depends = re.search(r"depends_on\s*=\s*\[([^\]]*)\]", _mint_resource())
+    assert depends
+    assert {"nomad_job.openobserve", "null_resource.firewall"} <= {
+        d.strip() for d in depends.group(1).split(",")
+    }
+    # Registration is not readiness: without this, /healthz can answer from
+    # the old alloc while it stops.
+    assert re.search(r"^\s*detach\s*=\s*false\s*$", _job_call(), re.M)
+
+
+def test_mint_provisioner_runs_the_script_for_the_alloy_token() -> None:
+    provisioner = _block(_mint_resource(), r'^\s*provisioner "local-exec"')
+    assert "scripts/openobserve_mint_ingest_token.sh" in provisioner
+    assert f'"{TOKEN_KV}"' in provisioner
+    assert '"alloy"' in provisioner
+    assert "vault_kv_secret_v2.openobserve_root.name" in provisioner
+
+
+def test_token_kv_has_one_writer_and_no_output() -> None:
+    """The infrastructure root owns the path. The mint only patches it."""
+    infra = (INFRA / "secrets.tf").read_text()
+    assert len(re.findall(rf'name\s*=\s*"{TOKEN_KV}"', infra)) == 1
+    for tf in APPS.glob("*.tf"):
+        text = tf.read_text()
+        assert TOKEN_KV not in "".join(_block_bodies(text, r'^resource "vault_kv_secret_v2"')), (
+            tf.name
+        )
+        assert not re.search(r'^output "', text, re.M), f"{tf.name} declares an output"
+
+
+def _block_bodies(text: str, header: str) -> list[str]:
+    return [_block(text[m.start() :], header) for m in re.finditer(header, text, re.M)]
+
+
+def test_mint_creates_the_token_when_absent_and_patches_it_into_kv(tmp_path: Path) -> None:
+    result, state = _run_mint(
+        tmp_path, [{"name": "default", "token": "o2oi_orgDefault", "enabled": True}]
+    )
+    assert result.returncode == 0, result.stderr
+    [post] = _posts(state)
+    assert json.loads(post[post.index("--data") + 1]) == {"name": "alloy"}
+    assert (state / "patched").read_text() == "o2oi_newlyMintedTokenValue0001"
+    patch_args = json.loads((state / "patch_args").read_text())
+    assert patch_args[-2:] == [TOKEN_KV, "token=-"]
+    assert "-mount=secret" in patch_args
+    assert any("-O" in call and "exit" in call for call in _calls(state, "ssh")), (
+        "the tunnel is left open"
+    )
+
+
+def test_mint_reuses_an_existing_token_and_posts_nothing(tmp_path: Path) -> None:
+    result, state = _run_mint(
+        tmp_path, [{"name": "alloy", "token": "o2oi_alreadyThere", "enabled": True}]
+    )
+    assert result.returncode == 0, result.stderr
+    assert _posts(state) == []
+    assert (state / "patched").read_text() == "o2oi_alreadyThere"
+
+
+def test_mint_takes_the_token_name_as_an_argument_for_rotation(tmp_path: Path) -> None:
+    result, state = _run_mint(
+        tmp_path, [{"name": "alloy", "token": "o2oi_old", "enabled": True}], name="alloy-2"
+    )
+    assert result.returncode == 0, result.stderr
+    [post] = _posts(state)
+    assert json.loads(post[post.index("--data") + 1]) == {"name": "alloy-2"}
+    assert (state / "patched").read_text() == "o2oi_newlyMintedTokenValue0001"
+
+
+def test_mint_keeps_token_and_root_password_off_command_lines_and_output(tmp_path: Path) -> None:
+    result, state = _run_mint(tmp_path, [])
+    assert result.returncode == 0, result.stderr
+    argv = (state / "argv.jsonl").read_text()
+    for secret in (ROOT_PASSWORD, "o2oi_newlyMintedTokenValue0001"):
+        assert secret not in argv
+        assert secret not in result.stdout
+        assert secret not in result.stderr
+    script = MINT_SCRIPT.read_text()
+    assert not re.search(r"^\s*set\s+-\w*x", script, re.M)
+
+
+def test_mint_token_health_wait_is_bounded(tmp_path: Path) -> None:
+    result, state = _run_mint(tmp_path, [], healthy_after=10_000)
+    assert result.returncode != 0
+    assert int((state / "healthz_calls").read_text()) <= 120
+    assert _posts(state) == []
+    assert not (state / "patched").exists()
+
+
+def test_mint_token_waits_until_healthz_answers(tmp_path: Path) -> None:
+    result, state = _run_mint(tmp_path, [], healthy_after=5)
+    assert result.returncode == 0, result.stderr
+    assert int((state / "healthz_calls").read_text()) == 5
+
+
+def test_mint_refuses_to_patch_a_value_that_is_not_a_token(tmp_path: Path) -> None:
+    result, state = _run_mint(tmp_path, [{"name": "alloy", "token": "", "enabled": True}])
+    assert result.returncode != 0
+    assert not (state / "patched").exists()
+
+
+def test_firewall_admits_5080_from_every_alloy_node() -> None:
+    """Alloy is a system job: a node missing here silently drops its spans."""
+    services = (APPS / "services.tf").read_text()
+    firewall = _block(services, r"^\s*firewall_rules\s*=\s*\{")
+    entry = _block(firewall, rf"^\s*{JOB}\s*=\s*\{{")
+    assert re.search(r'host\s*=\s*"192\.168\.2\.29"', entry)
+    rules = set(re.findall(r'"(allow [^"]+)"', entry))
+    assert rules == {f"allow from {node} to any port 5080 proto tcp" for node in NODES}

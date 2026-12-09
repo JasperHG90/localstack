@@ -28,6 +28,12 @@ sources:
     resource: deployments/applications/services.tf
   - id: app-storage
     resource: deployments/applications/storage.tf
+  - id: infra-secrets
+    resource: deployments/infrastructure/secrets.tf
+  - id: app-secrets
+    resource: deployments/applications/secrets.tf
+  - id: alloy-test
+    resource: cli/tests/test_alloy.py
 ---
 
 # The observability pipeline
@@ -35,7 +41,8 @@ sources:
 Seven Nomad jobs collect and show what the cluster does. Four of them are in
 the infrastructure root and three in the applications root. Apart from the host
 volumes, no Terraform reference connects the two halves: every other link
-between them is a literal node address.
+between them is a literal node address, or the literal KV path of Alloy's
+OpenObserve token.
 What each service exposes to a user is in `docs/reference/monitoring.md`. The
 original build plan, kept as history, is
 [Monitoring stack original build plan](/components/monitoring-stack.md).
@@ -69,7 +76,11 @@ a job whose volume does not exist yet, and the alloc waits.
 
 The rest crosses the roots by literal address. Grafana's datasources dial
 `192.168.2.47:9090`, `:3100` and `:3200`. Alloy pushes to
-`192.168.2.47:3100/loki/api/v1/push` and exports traces to `192.168.2.47:4317`.
+`192.168.2.47:3100/loki/api/v1/push` and exports traces to `192.168.2.47:4317`
+and to OpenObserve at `192.168.2.29:5080`. Alloy's OpenObserve token is the
+one Vault handoff: the infrastructure root writes KV
+`default/alloy/openobserve` with a placeholder, and the applications root
+patches the real token in.
 Moving Loki or Tempo off `ubuntu` means editing by hand, with no plan pointing
 at any of them: `grafana.hcl`, `alloy.hcl`, the `tempo` target in
 `prometheus.hcl`, the traces endpoint in OpenViking's `ov.conf.json` and
@@ -102,16 +113,21 @@ rules, because Alloy has no filename source for a regex stage. It keeps its
 read positions under `/alloc/data/alloy` so a restart resumes rather than
 re-ships.
 
-**Traces.** Two roads reach Tempo. A workload that follows the cluster
-convention sends OTLP to `127.0.0.1:4319` on its own node, and Alloy batches
-and forwards it to Tempo (`9767488`). embark does this. OpenViking exports
-straight to `192.168.2.47:4317` from its own `ov.conf.json`. Alloy's receiver
-binds loopback on purpose: producers never learn where Tempo is, and no
+**Traces.** A workload that follows the cluster convention sends OTLP to
+`127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch
+to two stores: Tempo over gRPC (`9767488`) and OpenObserve over OTLP/HTTP.
+embark does this. OpenViking exports straight to `192.168.2.47:4317` from its
+own `ov.conf.json`, so only Tempo has its spans. Alloy's receiver binds
+loopback on purpose: producers never learn where the stores are, and no
 firewall rule is needed.
 
-OpenObserve, the store that replaces MLflow for LLM traces, receives nothing
-yet. `openobserve-alloy-traces` adds it as a second Alloy export, and
-`tempo-to-openobserve` retires Tempo. How it is built is
+The two exporters fail apart. If OpenObserve answers 401 or is down, Alloy
+drops or retries only that leg, and Tempo keeps receiving
+(spike:openobserve-alloy-traces/4). Alloy authenticates to OpenObserve with
+an ingest-only token from Vault, never a user login. That makes Alloy, and
+so log shipping, wait for an unsealed Vault whenever an allocation starts.
+`tempo-to-openobserve` moves the other producers and Grafana's views, and
+retires Tempo. How OpenObserve and its token are built is
 [OpenObserve](/components/openobserve.md).
 
 Grafana links logs to traces with two derived fields on the Loki datasource:
@@ -207,8 +223,9 @@ Prometheus, Loki and Tempo answer without authentication, so their ufw rules
 name callers (N1). The Prometheus, Grafana and node-exporter rules are in
 `local.firewall_rules` in `deployments/infrastructure/services.tf`. The Loki
 and Tempo rules are in the same local in `deployments/applications/services.tf`.
-Loki's push port and Tempo's OTLP ports admit all five node addresses, because
-every node ships.
+Loki's push port, Tempo's OTLP ports and OpenObserve's 5080 admit all five
+node addresses, because every node ships. OpenObserve authenticates, but
+Alloy still needs the port open from each node.
 Grafana stays LAN and tailnet wide on 3000, since it authenticates.
 
 Every rule is one-way: `null_resource.firewall` runs `ufw allow` on create and
@@ -226,15 +243,15 @@ Why none of these services is behind the edge is
 | The `loki` and `tempo` roles in `local.seaweedfs_iam` trust their job's `nomad_job_id` and `sub`, and each job asks for its own role ARN | nothing, and a mismatch fails the STS exchange at runtime |
 | Grafana root URL equals the registered redirect URI | nothing, and a mismatch fails at login |
 | Every node address stays on the Loki push and Tempo OTLP rules | nothing, and a missing node's data stops silently |
+| Every node address stays on the OpenObserve 5080 rule | `cli/tests/test_openobserve.py` |
+| Alloy's Tempo exporter is unchanged while OpenObserve joins, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
 | Named scrape jobs exist | `ScrapeJobMissing` |
 | The Bifrost scrape credential matches Bifrost's admin login | nothing but an infrastructure apply after each rotation |
 
 ## Not built
 
-`openobserve-alloy-traces` (stub) would send in-cluster traces to OpenObserve
-as a second leg out of Alloy. T5 (blocked) would alert on edge certificate
-expiry and needs a
-blackbox exporter first.
+T5 (blocked) would alert on edge certificate expiry and needs a blackbox
+exporter first.
 
 ## Related
 

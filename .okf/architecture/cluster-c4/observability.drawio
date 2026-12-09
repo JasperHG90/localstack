@@ -99,6 +99,9 @@
             </Array>
           </mxGeometry>
         </mxCell>
+        <mxCell id="e_alloy_oo" value="Forwards traces to&lt;br&gt;[OTLP/HTTP, ingest-only token]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="alloy" target="openobserve">
+          <mxGeometry relative="1" as="geometry" x="0.4" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

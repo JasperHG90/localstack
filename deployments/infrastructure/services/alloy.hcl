@@ -26,6 +26,8 @@ job "alloy" {
     task "alloy" {
       driver = "podman"
 
+      vault {}
+
       service {
         name = "alloy"
         port = "http"
@@ -174,7 +176,7 @@ job "alloy" {
 
         otelcol.processor.batch "default" {
           output {
-            traces = [otelcol.exporter.otlp.tempo.input]
+            traces = [otelcol.exporter.otlp.tempo.input, otelcol.exporter.otlphttp.openobserve.input]
           }
         }
 
@@ -189,9 +191,39 @@ job "alloy" {
             }
           }
         }
+
+        // An ingest-only OpenObserve token. OpenObserve ignores the
+        // username. Until the applications root mints the token the file
+        // holds a placeholder, OpenObserve answers 401, and only this leg
+        // drops its batches.
+        local.file "openobserve_token" {
+          filename  = "/secrets/openobserve_token"
+          is_secret = true
+        }
+
+        otelcol.auth.basic "openobserve" {
+          username = "alloy"
+          password = local.file.openobserve_token.content
+        }
+
+        // The exporter appends /v1/traces.
+        otelcol.exporter.otlphttp "openobserve" {
+          client {
+            endpoint = "http://192.168.2.29:5080/api/default"
+            auth     = otelcol.auth.basic.openobserve.handler
+          }
+        }
         EOF
 
         destination = "local/config.alloy"
+      }
+
+      # The token goes to secrets/, not local/, which `nomad alloc fs` can
+      # read. One line, so no trailing newline joins the Basic auth password.
+      template {
+        data        = "{{ with secret \"${openobserve_token_secret}\" }}{{ .Data.data.token }}{{ end }}"
+        destination = "secrets/openobserve_token"
+        change_mode = "restart"
       }
 
       # 128 MB reserved, matching what Promtail ran on for the same two log
