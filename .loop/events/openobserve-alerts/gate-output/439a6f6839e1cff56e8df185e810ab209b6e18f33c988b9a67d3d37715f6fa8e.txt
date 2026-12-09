@@ -1,0 +1,135 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Failed
+- hook id: kmctl-check
+- description: Check docs/ and .okf/ indexes, docs front matter and links; with --fix, rewrite the generated docs folder indexes first
+- files were modified by this hook
+
+  fixed .okf/decisions/index.md
+  all checks passed
+  Next: git add .okf/decisions/index.md, then kmctl check
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Failed
+- hook id: ruff
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  E501 Line too long (103 > 100)
+    --> cli/tests/test_openobserve_alerts.py:29:101
+     |
+  27 | TELEGRAM = ALERTS / "telegram.json"
+  28 | GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
+  29 | RULES_FILE = REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana" / "alert-rules.yaml"
+     |                                                                                                     ^^^
+  30 | PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
+  31 | TEMPO = {"TempoMemoryHigh", "TempoOOMKilled", "TempoTracesDropped"}
+     |
+
+  E501 Line too long (101 > 100)
+     --> cli/tests/test_openobserve_alerts.py:443:101
+      |
+  441 | def _telegram_filled() -> dict[str, Any]:
+  442 |     text = TELEGRAM.read_text()
+  443 |     text = text.replace("__TELEGRAM_BOT_TOKEN__", BOT_TOKEN).replace("__TELEGRAM_CHAT_ID__", CHAT_ID)
+      |                                                                                                     ^
+  444 |     filled: dict[str, Any] = json.loads(text)
+  445 |     return filled
+      |
+
+  Found 2 errors.
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+Ruff (format)............................................................Failed
+- hook id: ruff-format
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  unformatted: File would be reformatted
+     --> cli/tests/fixtures/promql.py:129:65
+      |
+  128 |         if self.i != len(self.toks):
+      -             raise ValueError(f"unread input at {self.toks[self.i:]}")
+  129 +             raise ValueError(f"unread input at {self.toks[self.i :]}")
+  130 |         return result
+      |
+
+  1 file would be reformatted, 15 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  unformatted: File would be reformatted
+     --> cli/tests/test_openobserve_alerts.py:29:14
+      |
+  28  | GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
+      - RULES_FILE = REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana" / "alert-rules.yaml"
+  29  + RULES_FILE = (
+  30  +     REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana" / "alert-rules.yaml"
+  31  + )
+  32  | PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
+  --------------------------------------------------------------------------------
+  299 |     present = [PROMETHEUS_UP, *(_up(j) for j in jobs if j != "node")]
+      -     assert evaluate(_promql("ScrapeJobMissing"), present) == [
+      -         (frozenset({("job", "node")}), 1.0)
+      -     ]
+  300 +     assert evaluate(_promql("ScrapeJobMissing"), present) == [(frozenset({("job", "node")}), 1.0)]
+  301 |     assert evaluate(_promql("ScrapeJobMissing"), [*present, _up("node")]) == []
+  --------------------------------------------------------------------------------
+  442 |     text = TELEGRAM.read_text()
+      -     text = text.replace("__TELEGRAM_BOT_TOKEN__", BOT_TOKEN).replace("__TELEGRAM_CHAT_ID__", CHAT_ID)
+  443 +     text = text.replace("__TELEGRAM_BOT_TOKEN__", BOT_TOKEN).replace(
+  444 +         "__TELEGRAM_CHAT_ID__", CHAT_ID
+  445 +     )
+  446 |     filled: dict[str, Any] = json.loads(text)
+      |
+
+  1 file would be reformatted, 15 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+Mypy (strict, cli/)......................................................Failed
+- hook id: mypy
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  cli/tests/fixtures/promql.py:190: error: Need type annotation for "out" (hint: "out: list[<type>] = ...")  [var-annotated]
+  cli/tests/fixtures/promql.py:292: error: Cannot call function of unknown type  [operator]
+  Found 2 errors in 1 file (checked 160 source files)
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1
