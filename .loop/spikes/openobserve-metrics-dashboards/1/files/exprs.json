@@ -1,0 +1,182 @@
+[
+  {
+    "dash": "seaweedfs",
+    "expr": "-sum by (bucket) (rate(SeaweedFS_s3_bucket_traffic_sent_bytes_total[5m]))",
+    "local": false
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "100 * count(count by (job) (up == 1)) / count(count by (job) (up))",
+    "local": true
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\",job=\"node\"}[1m])) * 100)",
+    "local": true
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "avg(100 * (1 - (node_memory_MemAvailable_bytes{job=\"node\"} / node_memory_MemTotal_bytes{job=\"node\"})))",
+    "local": true
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "avg(100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\",job=\"node\"}[5m])) * 100))",
+    "local": true
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "count(up{job=\"node\"} == 1)",
+    "local": true
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "histogram_quantile(0.95, sum by (le, type) (rate(SeaweedFS_s3_request_seconds_bucket[5m])))",
+    "local": false
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "max by (exported_job) (nomad_client_allocs_running{exported_job=~\"vault|registry|hermes|loki|grafana|alloy|tempo|redis\"})",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "max(SeaweedFS_volumeServer_disk_error_status) or vector(0)",
+    "local": true
+  },
+  {
+    "dash": "nomad",
+    "expr": "max(nomad_raft_leader_lastContact)",
+    "local": false
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "min(100 * node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs|fuse.*\",job=\"node\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs|fuse.*\",job=\"node\"})",
+    "local": true
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "node_memory_MemTotal_bytes{job=\"node\"} - node_memory_MemAvailable_bytes{job=\"node\"}",
+    "local": true
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum by (bucket) (SeaweedFS_s3_bucket_object_count)",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum by (bucket) (SeaweedFS_s3_bucket_size_bytes)",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum by (bucket) (rate(SeaweedFS_s3_bucket_traffic_received_bytes_total[5m]))",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum by (code) (rate(SeaweedFS_s3_request_total{code!~\"2..\"}[5m]))",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "sum by (node_class) (nomad_client_allocs_running{node_class=~\"$node_class\"})",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum by (type) (rate(SeaweedFS_s3_request_total[5m]))",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum(SeaweedFS_s3_bucket_object_count)",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum(SeaweedFS_s3_bucket_size_bytes)",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum(SeaweedFS_s3_in_flight_requests)",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "sum(SeaweedFS_volumeServer_volumes)",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "sum(nomad_client_allocs_failed{exported_job=~\"$exported_job\"})",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "sum(nomad_client_allocs_pending{exported_job=~\"$exported_job\"})",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "sum(nomad_client_allocs_running{exported_job=~\"$exported_job\"})",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "sum(nomad_client_allocs_terminal{exported_job=~\"$exported_job\"})",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "sum(nomad_nomad_blocked_evals_total_blocked)",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "sum(nomad_nomad_eval_waiting)",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "topk(15, sum by (exported_job, task) (increase(nomad_client_allocs_oom_killed{exported_job=~\"$exported_job\"}[1h])))",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "topk(15, sum by (exported_job, task) (increase(nomad_client_allocs_restart{exported_job=~\"$exported_job\"}[6h])))",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "topk(20, nomad_client_allocs_cpu_total_percent_value{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "topk(20, nomad_client_allocs_memory_cache_value{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "topk(20, nomad_client_allocs_memory_rss_value{exported_job=~\"$exported_job\",task_group=~\"$task_group\"})",
+    "local": false
+  },
+  {
+    "dash": "nomad",
+    "expr": "up{job=\"nomad\"}",
+    "local": false
+  },
+  {
+    "dash": "seaweedfs",
+    "expr": "up{job=\"seaweedfs\"}",
+    "local": false
+  },
+  {
+    "dash": "cluster-overview",
+    "expr": "up{job=~\"nomad|consul|haproxy|postgres|seaweedfs|prometheus|nats\"}",
+    "local": true
+  }
+]
