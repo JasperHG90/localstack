@@ -12,7 +12,7 @@
   "ask": "j-20261209T182912+0000-6a58b48a",
   "split": "j-20261209T183237+0000-e0770775",
   "split_plan_hash": "46a9baa5aa49a2c67330cdd50c75584fe78bf0912c9eccecc5fe28e502d87b2d",
-  "split_hold": true,
+  "split_hold": false,
   "commit_sha": null,
   "closed_outside": false,
   "dropped": false,
@@ -44,5 +44,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T18:32:37+00:00"
+  "at": "2026-12-09T18:32:44+00:00"
 }
