@@ -2,3 +2,4 @@
 {"at": "2026-12-09T18:29:35+00:00", "by": "promote", "from": "stub", "grant": "g19", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5", "step": "ticket-promote", "to": "planning"}
 {"at": "2026-12-09T18:38:10+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-09T18:54:22+00:00", "binds": "ec26797653e1ee358bdb8e1b97c0d29ba26ff0a03a0d9c1cf3c90eaf91123759", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-09T18:55:38+00:00", "dispatched_at": "2026-12-09T18:54:22+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-09T18:55:17+00:00"}}
