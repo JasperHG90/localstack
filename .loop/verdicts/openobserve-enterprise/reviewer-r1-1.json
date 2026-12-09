@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The rewritten Alloy-token paragraph in openobserve.md leaves one prose line at 116 characters; the repo's markdown rule wraps prose at 80.",
+      "anchor": ".okf/components/openobserve.md:164",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "125945dc2450d7280aeb8c62fe9bad3fc203c9723b2e7336743e551a2ec18eb4",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T09:25:11+00:00",
+  "checklist": null
+}
