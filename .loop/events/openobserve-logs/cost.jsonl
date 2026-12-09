@@ -1,1 +1,2 @@
 {"at": "2026-12-09T18:49:53+00:00", "command": "uv run --no-project python -u /tmp/claude-1000/spike-logs-r1/spike.py", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-12-09T19:07:36+00:00", "command": "uv run python /tmp/claude-1000/spike-logs-r23/r2_steady.py", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
