@@ -3,7 +3,7 @@
   "slug": "openobserve-infra-views",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "9f036101b7f313ee96e1ff79945dd6d5cc7d8ef6cb5ceb24847741f13c2eb03b",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "a74a39bec4b35cf71c80e82abd154095e94be93fb7f1f41d2690cbd2ddd35a2c",
+    "started_at": "2026-12-09T20:19:27+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "a74a39bec4b35cf71c80e82abd154095e94be93fb7f1f41d2690cbd2ddd35a2c",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T20:19:13+00:00"
+  "at": "2026-12-09T20:19:27+00:00"
 }
