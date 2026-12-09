@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-09T19:15:30+00:00'
+  at: '2026-12-09T19:15:50+00:00'
 slug: openobserve-infra-views
 n: 5
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-infra-views/5
@@ -24,7 +24,7 @@ uv run python -I /tmp/claude-1000/spike-infra-q/r345_contrib.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 1, and it answers nothing about the risks. OpenObserve did not start because the docker host's disk was full (about 2 MB free on the shared 163G volume, filled by things outside this container). The digest and arch checks passed again. The collector never ran. The fixed config was rerun as a later spike.
 
 ## Files
 
