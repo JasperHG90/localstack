@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-metrics-dashboards",
-  "plan_hash": "e21c3b05b7d951d3107de78feef08e80747b473ebb01950aa10c3cf235b86b3f",
+  "plan_hash": "a1f5f884e39fead39b0937fd542e352f6f1f6cbce16d8c8e04f093108eec4a87",
   "problems": [
     {
       "id": "P1",
@@ -90,7 +90,7 @@
         "deployments/infrastructure/services/grafana/cluster-overview.json",
         "cli/tests/test_grafana_openobserve_links.py"
       ],
-      "checked_by": "a test that no Grafana panel queries `nomad_client_allocs_{running,pending,failed,terminal}`, a `_value`-suffixed alloc metric, `nomad_nomad_eval_waiting` or `nomad_raft_leader_lastContact`; after the infrastructure apply, the Nomad dashboard's allocation, CPU, memory and eval-queue panels drawing data in Grafana",
+      "checked_by": "a test that no Grafana panel or template variable queries `nomad_client_allocs_{running,pending,failed,terminal}`, a `_value`-suffixed alloc metric, `nomad_nomad_eval_waiting` or `nomad_raft_leader_lastContact`, that no selector on `nomad_client_allocations_*` filters on `exported_job`, and that the template variables read `nomad_client_allocs_memory_rss`; after the infrastructure apply, Cluster Overview's Service health panel and the Nomad dashboard's allocation, CPU, memory and eval-queue panels drawing data in Grafana",
       "seen_by": "operator"
     }
   ]
