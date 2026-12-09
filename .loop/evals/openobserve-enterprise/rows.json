@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "OpenObserve's jobspec runs public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0 pinned by tag and index digest, sets ZO_TELEMETRY = \"true\", and enables OpenFGA with O2_OPENFGA_ENABLED and an O2_OPENFGA_BASE_URL on 127.0.0.1",
+      "fails_when": "the image is not the ECR enterprise path, lacks the tag or the @sha256 digest, ZO_TELEMETRY is not \"true\", O2_OPENFGA_ENABLED is not true, or the OpenFGA base URL points anywhere but 127.0.0.1",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q -k 'image or telemetry or openfga'"
+    },
+    {
+      "id": "r2",
+      "behavior": "the OpenFGA job runs on orangepi4a with host networking, binds its HTTP, gRPC and metrics listeners to 127.0.0.1 with the playground off, uses the postgres datastore with credentials rendered from Vault KV default/openfga/postgres, and runs openfga migrate in a prestart task",
+      "fails_when": "any of the HTTP, gRPC or metrics listeners binds an address other than 127.0.0.1, the playground is enabled, the datastore engine is not postgres, a datastore URI or password appears as a literal in openfga.hcl or a .tf file, or no prestart task runs openfga migrate",
+      "command": "uv run --directory cli pytest tests/test_openfga.py -q"
+    },
+    {
+      "id": "r3",
+      "behavior": "the applications root creates Postgres database and role openfga, writes its credentials to KV default/openfga/postgres, and registers the OpenObserve job only after the OpenFGA job is healthy",
+      "fails_when": "database.tf has no openfga database or role, secrets.tf has no default/openfga/postgres write, nomad_job.openfga does not set detach = false, or nomad_job.openobserve does not depend on nomad_job.openfga",
+      "command": "uv run --directory cli pytest tests/test_openfga.py -q -k 'database or secret or order'"
+    },
+    {
+      "id": "r4",
+      "behavior": "a draft decision record accepts the Enterprise EULA and its telemetry, naming what the track events send, and the knowledge bundle, C4 diagram and docs describe OpenObserve on Enterprise with OpenFGA; repo hooks and the CLI suite pass",
+      "fails_when": "no record under .okf/decisions/ mentions ZO_TELEMETRY, kmctl check fails, just pre_commit fails, or the CLI suite fails",
+      "command": "grep -rlq 'ZO_TELEMETRY' .okf/decisions/ && just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r5",
+      "behavior": "after the applications apply: /config reports build_type enterprise; root logs in with Basic auth and finds traces ingested before the swap; Alloy's KV token gets 200 on an OTLP POST and 401 on _search; a user with the built-in viewer role gets 200 on _search?type=traces and 403 on DELETE stream, POST users and PUT role, and still does after restarting OpenFGA and then OpenObserve; OpenFGA keeps one store; the Enterprise image's resident memory is recorded in .okf/components/openobserve.md",
+      "fails_when": "build_type is not enterprise, root cannot log in or cannot see earlier traces, the Alloy token stops ingesting or can search, the viewer can delete a stream or manage users or roles, the viewer's access changes after either restart, OpenFGA has a second store, or the memory figure is missing",
+      "judgment": true
+    }
+  ]
+}
