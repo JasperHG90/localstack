@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-alerts",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -139,8 +139,8 @@
     },
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "64a8227bf7b0ff998560278ea9b0cc32217bcf8f3235a21109141aee2f4fc35d",
   "intent": {
@@ -172,8 +172,14 @@
       "to": "verifying",
       "at": "2026-12-09T21:46:58+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-09T21:56:26+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T21:55:42+00:00"
+  "at": "2026-12-09T21:56:26+00:00"
 }
