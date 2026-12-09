@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Resolved in round 2; not sent back this round.",
+      "anchor": null,
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "monitoring.md keep-list paragraph had an 85-column line made by this ticket's rewrap.",
+      "anchor": "docs/reference/monitoring.md:204",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "fb788a39ef39e223ff34a418bbecf12a3a7e93eda7ab1dc0274912496d3a3465",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T22:29:39+00:00",
+  "checklist": null
+}
