@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-logs",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261209T182912+0000-6a58b48a",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "ae795aa2ba2762044f7965a38e129c39339910066f683e3cea75927df1291e0c",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-09T18:31:54+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T18:31:54+00:00"
+}
