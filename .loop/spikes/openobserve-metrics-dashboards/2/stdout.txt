@@ -1,0 +1,20 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T13:49:27.927Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T13:49:27.928Z	[34mINFO[0m	running all migrations
+2026-12-09T13:49:28.051Z	[34mINFO[0m	migration done
+streams matching 'memtotal' (case-insensitive): ['node_memory_memtotal_bytes']
+streams matching 'memavailable' (case-insensitive): ['node_memory_memavailable_bytes']
+streams matching 'seaweedfs' (case-insensitive): ['seaweedfs_s3_bucket_size_bytes', 'seaweedfs_s3_request_total', 'seaweedfs_volumeserver_volumes']
+prometheus itself has SeaweedFS_volumeServer_volumes: 401 {"code":401,"message":"Unauthorized Access"}
+AS-WRITTEN instant 200 series=0 names=[] | range 200 series=0 :: node_memory_MemTotal_bytes{job="node"}
+AS-WRITTEN instant 200 series=0 names=[] | range 200 series=0 :: node_memory_MemTotal_bytes{job="node"} - node_memory_MemAvailable_bytes{job="node"}
+AS-WRITTEN instant 200 series=0 names=[] | range 200 series=0 :: sum(SeaweedFS_volumeServer_volumes)
+AS-WRITTEN instant 200 series=0 names=[] | range 200 series=0 :: sum by (code) (rate(SeaweedFS_s3_request_total{code!~"2.."}[5m]))
+AS-WRITTEN instant 200 series=0 names=[] | range 200 series=0 :: sum by (bucket) (SeaweedFS_s3_bucket_size_bytes)
+variant    instant 200 series=1 names=['node_memory_memtotal_bytes'] | range 200 series=1 :: node_memory_memtotal_bytes{job="node"}
+variant    instant 200 series=1 names=[''] | range 200 series=1 :: node_memory_memtotal_bytes{job="node"} - node_memory_memavailable_bytes{job="node"}
+variant    instant 200 series=1 names=[''] | range 200 series=1 :: sum(seaweedfs_volumeserver_volumes)
+variant    instant 200 series=1 names=[''] | range 200 series=1 :: sum by (code) (rate(seaweedfs_s3_request_total{code!~"2.."}[5m]))
+variant    instant 200 series=0 names=[] | range 200 series=0 :: {__name__="node_memory_MemTotal_bytes"}
+variant    instant 400 series=None names={"status":"error","errorType":"bad_data","error":"metric name is required","trace_id":"01a25b12fd1773c0b638eefd6290dd1f"} | range 400 series=None :: {__name__=~"(?i)node_memory_memtotal_bytes"}
+variant    instant 200 series=11 names=['node_cpu_seconds_total'] | range 200 series=11 :: node_cpu_seconds_total{mode="idle"}
