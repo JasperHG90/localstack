@@ -356,7 +356,25 @@ resource "nomad_job" "openobserve" {
     }
   )
 
-  depends_on = [aws_s3_bucket.seaweedfs]
+  # OpenObserve panics at start when OpenFGA does not answer, so it registers
+  # only once nomad_job.openfga is healthy.
+  depends_on = [aws_s3_bucket.seaweedfs, nomad_job.openfga]
+}
+
+### OpenFGA: OpenObserve's role bindings, on loopback beside it on orangepi4a.
+resource "nomad_job" "openfga" {
+  # Wait for the health check, so OpenObserve never starts before OpenFGA answers.
+  detach = false
+
+  jobspec = templatefile(
+    "${path.module}/services/openfga.hcl",
+    {
+      db_secret     = vault_kv_secret_v2.openfga_db_credentials.path
+      postgres_host = data.consul_service.postgres.service[0].node_address
+    }
+  )
+
+  depends_on = [postgresql_database.database]
 }
 
 ### OCI registry — container images and, via KitOps ModelKits, model

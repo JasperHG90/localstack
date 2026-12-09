@@ -70,9 +70,26 @@ def _job_call() -> str:
     return _block((APPS / "services.tf").read_text(), r'^resource "nomad_job" "openobserve"')
 
 
-def test_image_is_pinned_to_v1_2_0(jobspec: str) -> None:
+ENTERPRISE_IMAGE = (
+    "public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0"
+    "@sha256:fd5a9d28b7533697d2cc1c99f3c72713064e7776c5cb716c62bb79ab3a02ffcc"
+)
+
+
+def test_image_is_the_enterprise_build_pinned_by_tag_and_index_digest(jobspec: str) -> None:
+    """ECR, because o2cr.ai refuses anonymous pulls (spike:openobserve-enterprise/1)."""
     images = re.findall(r'^\s*image\s*=\s*"([^"]+)"', jobspec, re.M)
-    assert images == ["docker.io/openobserve/openobserve:v1.2.0"]
+    assert images == [ENTERPRISE_IMAGE]
+
+
+def test_telemetry_is_on_as_the_enterprise_eula_requires(env: dict[str, str]) -> None:
+    assert env.get("ZO_TELEMETRY") == "true"
+
+
+def test_openfga_is_enabled_and_reached_on_loopback(env: dict[str, str]) -> None:
+    """With no OpenFGA running, OpenObserve panics at start (spike:openobserve-enterprise/2)."""
+    assert env.get("O2_OPENFGA_ENABLED") == "true"
+    assert re.fullmatch(r"http://127\.0\.0\.1:\d+", env.get("O2_OPENFGA_BASE_URL", ""))
 
 
 def test_job_runs_on_orangepi4a(jobspec: str) -> None:
