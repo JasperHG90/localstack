@@ -11,3 +11,4 @@
 {"at": "2026-12-09T14:58:40+00:00", "code": "plan-cap", "from": "planning", "kind": "block", "message": "the plan round cap (3) is reached with findings open", "notified": false, "schema_version": "1.0"}
 {"at": "2026-12-09T14:58:40+00:00", "dispatched_at": "2026-12-09T14:57:06+00:00", "kind": "round-close", "n": 3, "outcome": "blocked", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-09T14:58:21+00:00"}}
 {"at": "2026-12-09T14:59:32+00:00", "kind": "spike-note", "n": 5, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-09T14:59:49+00:00", "by": "delegated:jasperginn@gmail.com/claude-opus/5.5", "edge": "plan-cap", "grant": "g19", "kind": "override", "reason": "Round 3's only open finding (p6, Nomad per-node gauges lack a job label) is answered by a live spike (spike:openobserve-metrics-dashboards/5) and a plan revision; one more round confirms it.", "schema_version": "1.0", "step": "ticket-override"}
