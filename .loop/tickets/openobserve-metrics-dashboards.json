@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-metrics-dashboards",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 4,
   "review_rounds": 0,
   "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
-  "blocker": {
-    "code": "plan-cap",
-    "message": "the plan round cap (3) is reached with findings open",
-    "plan_hash": "e21c3b05b7d951d3107de78feef08e80747b473ebb01950aa10c3cf235b86b3f",
-    "at": "2026-12-09T14:58:40+00:00",
-    "resign_eval": false
-  },
+  "blocker": null,
   "fix": null,
   "ask": "j-20261209T132716+0000-62baf213",
   "split": "j-20261209T141119+0000-c8717272",
@@ -79,8 +73,14 @@
       "to": "blocked",
       "at": "2026-12-09T14:58:40+00:00",
       "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-09T15:00:45+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T15:00:41+00:00"
+  "at": "2026-12-09T15:00:45+00:00"
 }
