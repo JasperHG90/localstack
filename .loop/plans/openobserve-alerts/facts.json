@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-alerts",
-  "plan_hash": "15f8852e41cb1c863436b658f8cf89e41f4917971e93e156a5328ec56582933a",
+  "plan_hash": "de5ba53801c3ab2b9a702a56fb4ac9b03187a2caf557e1e27dae158d8625aad3",
   "problems": [
     {
       "id": "P1",
@@ -34,7 +34,7 @@
         "cli/tests/test_openobserve_dashboards.py",
         "cli/tests/fixtures/promql.py"
       ],
-      "checked_by": "the keep-list test comparing the lowercased keep list with the lowercased metric names of every dashboard and alert query, failing on a name in one set only; after the infrastructure apply, each added name queryable in OpenObserve's PromQL as root",
+      "checked_by": "the keep-list test comparing the lowercased keep list with the lowercased metric names of every dashboard and alert query, failing on a name in one set only, with the `[__name__, job]` and `[__name__, exported_job]` keep shapes parsed; before apply, a live Prometheus count over the whole keep rule at or under 3,000 series, recorded in the verdict; after the infrastructure apply, each added name queryable in OpenObserve's PromQL as root",
       "seen_by": "calling code"
     },
     {
@@ -79,7 +79,7 @@
         "scripts/openobserve_push_alerts.sh",
         "cli/tests/test_openobserve_alerts.py"
       ],
-      "checked_by": "tests that every rule in `alert-rules.yaml` except the three Tempo rules has one alert with the same name, severity, component, `pending_period_sec` equal to its `for`, `silence` of 30 or 240 minutes by severity, `frequency` in minutes, `promql_multi_alert` and `notify_on_recovery` set, PromQL with lowercase metric names, no `bool` comparison and no `__name__` regex, and that the push finds alerts by exact name in the substring search, fails on two matches, never PUTs an unchanged alert, skips an alert whose stream is missing and names it, and twice in a row leaves one copy of each; after apply, 32 alerts listed in OpenObserve, a second apply updating none, and a NodeDown message reaching the chat",
+      "checked_by": "tests that every rule in `alert-rules.yaml` except the three Tempo rules has one alert with the same name, severity, component, `pending_period_sec` equal to its `for`, `silence` of 30 or 240 minutes by severity, `frequency` in minutes, `promql_multi_alert` and `notify_on_recovery` set, PromQL with lowercase metric names, no `bool` comparison and no `__name__` regex, and that the push finds alerts by exact name in the substring search, fails on two matches, never PUTs an unchanged alert, sets `stream_name: up` on every alert, that each `promql_condition` matches the values its query returns, that `OpenObserveTraceIngestFailing` fires on its two failure cases and not on neither, and twice in a row leaves one copy of each; after apply, 32 alerts listed in OpenObserve, a second apply updating none, and a NodeDown message reaching the chat",
       "seen_by": "operator"
     },
     {
@@ -100,7 +100,7 @@
         "deployments/applications/openobserve/alerts/cluster-health.json",
         "cli/tests/test_openobserve_alerts.py"
       ],
-      "checked_by": "tests that `PrometheusDown` is an absence rule over `up{job=\"prometheus\"}`, that `ScrapeJobMissing` is gated on `up{job=\"prometheus\"}` being present, and that every absence rule's lookback is at least 5 minutes; after apply, stopping Prometheus for its pending duration sending one `PrometheusDown` and no `ScrapeJobMissing`",
+      "checked_by": "tests that `PrometheusDown` is an absence rule over `up{job=\"prometheus\"}`, that `ScrapeJobMissing` and `HAProxyDown` are gated on `up{job=\"prometheus\"}` being present, and that every absence rule's lookback is at least 5 minutes; after apply, stopping Prometheus for its pending duration sending one `PrometheusDown` and no `ScrapeJobMissing` or `HAProxyDown`",
       "seen_by": "operator"
     },
     {
