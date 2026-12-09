@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "OpenObserve memory checked against 900 MiB of the 1024 MB limit with a way to raise it.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Keep list cuts ingest to the dashboards' metrics; G1 narrowed to match.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Keep list in Prometheus case, compared lowercased both ways in O2's test.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "O1's test no longer reads O2's files; the equality test moved to O2, which needs O1.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "resolved",
+      "claim": "Nomad panels use the emitted names, panels with no metric are dropped with a reason, event-only panels kept with a note.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p6",
+      "disposition": "open",
+      "claim": "The plan treats nomad_client_allocs_{running,pending,terminal} to nomad_client_allocations_* as a rename, but Nomad's nomad.client.allocations.* gauges are per node (node_id, datacenter, node_class labels) and carry no job/exported_job label. The Grafana Nomad dashboard's exported_job and task_group variables are sourced from label_values(nomad_client_allocs_running, ...) with allValue .+, its allocation panels filter on exported_job=~\"$exported_job\", and Cluster Overview's Service health panel is max by (exported_job)(nomad_client_allocs_running{exported_job=~\"vault|...\"}). After a rename those selectors match nothing, so O3's and O2's 'panels draw data' checks fail and the per-job service-health column cannot be built from the named metric. The plan must say how each per-job allocation panel and the template variables are rebuilt (drop the job filter and chart per node, source variables from nomad_client_allocs_cpu_total_percent, derive per-job running from a per-alloc metric, or drop with reason) and add whatever metric that uses to the keep list. A spike can settle it in one query: the live label set of nomad_client_allocations_running and whether any emitted per-job metric can stand in for running allocs per exported_job.",
+      "anchor": "deployments/infrastructure/services/grafana/nomad.json:15",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r5"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "e21c3b05b7d951d3107de78feef08e80747b473ebb01950aa10c3cf235b86b3f"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T14:58:21+00:00",
+  "checklist": null
+}
