@@ -1,14 +1,30 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-enterprise",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "c2fc9a8d9bdd2740beda797e0e065cf65bd667f54d41522290d8c6c0e5372e93",
+    "tree": "42f3fb262cbf5b4ef811fba1c068d25fd7b6d023",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/openobserve.md"
+        ]
+      }
+    ],
+    "at": "2026-12-09T09:29:43+00:00"
+  },
   "ask": null,
   "split": "j-20261209T090309+0000-3aea93ff",
   "split_plan_hash": "0b0e081038eb51205ed4aedaae20d7605b48de5e1cdcc7177896c6a97ab62ff1",
@@ -130,8 +146,14 @@
       "to": "fixing",
       "at": "2026-12-09T09:25:35+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-09T09:29:43+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T09:29:32+00:00"
+  "at": "2026-12-09T09:29:43+00:00"
 }
