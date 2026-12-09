@@ -1,93 +1,67 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-infra-views",
-  "plan_hash": "46a9baa5aa49a2c67330cdd50c75584fe78bf0912c9eccecc5fe28e502d87b2d",
+  "plan_hash": "f9a41f7c9a97af790393cf1f9d3d2fa815c4c4046c8edc464a5aa8ce8c39bce8",
   "problems": [
     {
       "id": "P1",
-      "text": "No `system_*` host metrics reach OpenObserve, so Infra > Hosts is empty"
+      "text": "No `system_*` host metrics reach OpenObserve, and Alloy v1.19.2 cannot produce them, so Infra > Hosts is empty"
     },
     {
       "id": "P2",
-      "text": "Two of the four checks behind Infra > Databases fail because no Postgres telemetry of the shape it reads reaches OpenObserve"
-    },
-    {
-      "id": "P3",
-      "text": "No Postgres login exists for a monitoring agent other than the root `localstack` login, which Alloy cannot and should not read"
+      "text": "No job besides Alloy can read the ingest-only token, because Vault grants each job only its own KV prefix"
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "The operator sees every node's CPU, memory, filesystem and network in OpenObserve's Hosts page"
+      "text": "The operator sees every node's CPU, memory, disk, load and network in OpenObserve's Hosts page, at a cost of a handful of streams"
     },
     {
       "id": "G2",
-      "text": "The operator sees the cluster's Postgres server in OpenObserve's Databases page"
-    },
-    {
-      "id": "G3",
-      "text": "Alloy reads Postgres statistics with a least-privilege login from Vault that never blocks log shipping"
+      "text": "Host metrics reach OpenObserve with the existing ingest-only token and no new credential"
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "Alloy on every node sends OpenTelemetry host metrics for its own host to OpenObserve",
+      "change": "Alloy's ingestion token is patched into a KV path the host metrics job can read",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/secrets.tf",
+        "deployments/applications/secrets.tf",
+        ".okf/components/openobserve.md"
+      ],
+      "checked_by": "tests that the infrastructure root writes a non-empty placeholder at `default/otel-hostmetrics/openobserve` with `ignore_changes` and `disable_read`, and that a second `terraform_data` runs the mint script with that path and token name `alloy`; after the applications apply, the KV value equals `default/alloy/openobserve` and OpenObserve lists still one `alloy` token",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O2",
+      "change": "A system job on every node sends six host metrics to OpenObserve and fills Infra > Hosts",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P1",
       "fixes_index": 0,
-      "needs": [],
-      "needs_index": [],
-      "touches": [
-        "deployments/infrastructure/services/alloy.hcl",
-        "cli/tests/test_alloy.py"
-      ],
-      "checked_by": "tests that the Alloy config has a host metrics receiver with the cpu, memory, filesystem and network scrapers reading the host root bind, `host.name` from the Nomad node name, and a metrics pipeline into the OpenObserve exporter with the existing auth handler while the Tempo trace exporter stays; after apply, Infra > Hosts lists all five nodes and `system_*` streams number under the budget",
-      "seen_by": "operator"
-    },
-    {
-      "id": "O2",
-      "change": "A pg_monitor login for Alloy, with its password through Vault on the placeholder pattern",
-      "kind": "support",
-      "goal": "G3",
-      "goal_index": 2,
-      "fixes": "P3",
-      "fixes_index": 2,
-      "needs": [],
-      "needs_index": [],
-      "touches": [
-        "deployments/applications/database.tf",
-        "deployments/applications/secrets.tf",
-        "deployments/infrastructure/secrets.tf",
-        "deployments/infrastructure/services.tf"
-      ],
-      "checked_by": "tests that the role holds `pg_monitor` on `postgresql_role`, the infrastructure root writes a non-empty placeholder with `ignore_changes` and `disable_read`, and the applications root patches the password in; after apply, `psql` as `alloy_monitor` reads `pg_stat_database` and cannot read a table in `openviking`",
-      "seen_by": "nobody"
-    },
-    {
-      "id": "O3",
-      "change": "Alloy on firebat sends Postgres metrics that pass all four Databases page checks",
-      "kind": "behaviour",
-      "goal": "G2",
-      "goal_index": 1,
-      "fixes": "P2",
-      "fixes_index": 1,
       "needs": [
-        "O2"
+        "O1"
       ],
       "needs_index": [
-        1
+        0
       ],
       "touches": [
-        "deployments/infrastructure/services/alloy.hcl",
-        "cli/tests/test_alloy.py",
-        ".okf/components/openobserve.md",
+        "new:deployments/infrastructure/services/otel-hostmetrics.hcl",
+        "deployments/infrastructure/services.tf",
+        "new:cli/tests/test_otel_hostmetrics.py",
         ".okf/components/observability-pipeline.md"
       ],
-      "checked_by": "tests that the Postgres receiver renders only on firebat, reads its password from `secrets/`, and enables only the listed metrics; the four checks found in the v1.2.0 bundle written down in `.okf/components/openobserve.md`; after apply, Infra > Databases shows 4 pass and the Overview and Metrics tabs draw data",
+      "checked_by": "tests that the image is pinned by digest alone, the job is a system job with host networking and `/` bound read-only at `/hostfs`, the only receiver is `hostmetrics` with `root_path` `/hostfs` and exactly the six enabled metrics, `host.name` comes from the Nomad node name, and the token is read from `secrets/` into the exporter's Basic auth; after both applies, Infra > Hosts lists all five nodes and OpenObserve holds six `system_*` streams",
       "seen_by": "operator"
     }
   ]
