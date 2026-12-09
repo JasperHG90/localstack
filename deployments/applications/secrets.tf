@@ -422,6 +422,29 @@ resource "terraform_data" "openobserve_alloy_token" {
   }
 }
 
+### Alloy's token again, copied into the host metrics collector's own KV path.
+### The script finds the existing "alloy" token and mints nothing. It runs after
+### openobserve_alloy_token: after a wipe of openobserve_data, two runs in
+### parallel would both find no token and both POST, and the second gets 400.
+### Rotating Alloy's token means renaming it here too.
+resource "terraform_data" "openobserve_otel_hostmetrics_token" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve, null_resource.firewall, terraform_data.openobserve_alloy_token]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_ingest_token.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "default/otel-hostmetrics/openobserve",
+      "alloy",
+    ])
+  }
+}
+
 ### Prometheus's remote_write token, minted the same way as Alloy's above.
 resource "terraform_data" "openobserve_prometheus_token" {
   triggers_replace = timestamp()

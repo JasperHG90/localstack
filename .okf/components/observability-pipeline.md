@@ -1,7 +1,7 @@
 ---
 type: component
 title: The observability pipeline
-description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Grafana, Loki, Tempo, OpenObserve, Alloy and node-exporter, why they split across both roots, and the traps that shaped Tempo's memory, the keyless SeaweedFS access and the alert rules."
+description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Grafana, Loki, Tempo, OpenObserve, Alloy, node-exporter and the host metrics collector, why they split across both roots, and the traps that shaped Tempo's memory, the keyless SeaweedFS access and the alert rules."
 tags: [monitoring, prometheus, grafana, loki, tempo, openobserve, alloy, alerting, observability]
 status: stable
 generated:
@@ -34,16 +34,20 @@ sources:
     resource: deployments/applications/secrets.tf
   - id: alloy-test
     resource: cli/tests/test_alloy.py
+  - id: otel-hostmetrics-jobspec
+    resource: deployments/infrastructure/services/otel-hostmetrics.hcl
+  - id: otel-hostmetrics-test
+    resource: cli/tests/test_otel_hostmetrics.py
   - id: openviking-config-check
     resource: scripts/check_openviking_config.py
 ---
 
 # The observability pipeline
 
-Seven Nomad jobs collect and show what the cluster does. Four of them are in
+Eight Nomad jobs collect and show what the cluster does. Five of them are in
 the infrastructure root and three in the applications root. Apart from the host
 volumes, no Terraform reference connects the two halves: every other link
-between them is a literal node address, or the literal KV path of Alloy's
+between them is a literal node address, or the literal KV path of an
 OpenObserve token.
 What each service exposes to a user is in `docs/reference/monitoring.md`. The
 original build plan, kept as history, is
@@ -55,6 +59,7 @@ original build plan, kept as history, is
 |---|---|---|---|---|
 | `node-exporter` | infrastructure | system job, every node | 9100 | none |
 | `alloy` | infrastructure | system job, every node | 12345, OTLP 4319/4320 on loopback | positions in the alloc dir |
+| `otel-hostmetrics` | infrastructure | system job, every node | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
 | `grafana` | infrastructure | `ubuntu` | 3000 | `grafana_data` host volume |
 | `loki` | applications | `ubuntu` | 3100, gRPC 9095 | `loki` SeaweedFS bucket, WAL on `loki_data` |
@@ -82,7 +87,9 @@ The rest crosses the roots by literal address. Grafana's datasources dial
 and to OpenObserve at `192.168.2.29:5080`. Alloy's OpenObserve token is the
 one Vault handoff: the infrastructure root writes KV
 `default/alloy/openobserve` with a placeholder, and the applications root
-patches the real token in.
+patches the real token in. It patches the same token into
+`default/otel-hostmetrics/openobserve` for the host metrics collector, which
+may read only its own KV prefix.
 Moving Loki or Tempo off `ubuntu` means editing by hand, with no plan pointing
 at any of them: `grafana.hcl`, `alloy.hcl`, the `tempo` target in
 `prometheus.hcl`, the firewall rules, and the host volumes' node constraint.
@@ -107,6 +114,20 @@ No producer names a trace store: every one sends to Alloy on loopback.
 - `consul_services`, which keeps any Consul service tagged `prometheus` and
   honors a `metrics_path` service meta key. embark and driftwatch arrive this
   way.
+
+Host metrics for OpenObserve's Infra > Hosts page take another route. That
+page reads OpenTelemetry hostmetrics names (`system_*`) with `host.name` and
+`os.type`, and Alloy v1.19.2 has no hostmetrics receiver
+(spike:openobserve-infra-views/1). So `otel-hostmetrics`
+(`deployments/infrastructure/services/otel-hostmetrics.hcl`) runs the
+OpenTelemetry Collector contrib image on every node with only that receiver,
+reading the host through `/` bound read-only at `/hostfs` and host networking.
+It enables six metrics, the ones the page reads, so OpenObserve holds six
+streams for it, and sets `host.name` to the Nomad node name. It sends them
+over OTLP/HTTP to `192.168.2.29:5080` with Alloy's ingest-only token. Why a
+second agent instead of Alloy is the draft decision record
+[Host metrics come from an OpenTelemetry Collector
+job](/decisions/0048-host-metrics-come-from-an-opentelemetry-collector-job.md).
 
 **Logs.** Alloy replaced Promtail (end of life 2 March 2026) in `9a84f24`. It
 reads journald and every Nomad alloc's `*.std{out,err}.N` files, and derives
@@ -151,6 +172,15 @@ had two, so they arrived empty.
   placement on that node, and that node's logs stop shipping without an error.
   The same reasoning sets Alloy's reservation to 128 MB with `memory_max = 256`:
   the reservation has to fit the tightest node (`orangepi4a`).
+- **The host metrics collector's 128 MB is a hard limit.** Memory
+  oversubscription is off on this cluster, so Nomad drops `memory_max` and
+  `memory` is the cgroup cap. Uncapped, the collector reached 198 MiB in its
+  first 90 seconds because Go's GC put off collecting
+  (spike:openobserve-infra-views/6). With `GOMEMLIMIT=100MiB` and a
+  `memory_limiter` first in the pipeline it peaked at 55 MiB under a 128 MiB
+  cap (spike:openobserve-infra-views/9). Those 128 MB add to Alloy's 128 on
+  every node. On 2026-12-09 ubuntu had the least unallocated memory, 136 MB
+  (spike:openobserve-infra-views/10), so it keeps 8 MB after this job.
 - **Tempo's 768 MB is a ceiling, not headroom.** `GOMEMLIMIT = "600MiB"` is
   what stopped the OOM loop, because Go's GC knows nothing about the cgroup
   cap. On 2026-09-11 it settled at about 266 MiB replaying the WAL the
@@ -257,6 +287,7 @@ Why none of these services is behind the edge is
 | Every node address stays on the Loki push and Tempo OTLP rules | nothing, and a missing node's data stops silently |
 | Every node address stays on the OpenObserve 5080 rule | `cli/tests/test_openobserve.py` |
 | Alloy's Tempo exporter is unchanged while OpenObserve joins, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
+| The host metrics collector enables only the six metrics the Hosts page reads, under a hard 128 MB with `GOMEMLIMIT` and `memory_limiter` | `cli/tests/test_otel_hostmetrics.py` |
 | Named scrape jobs exist | `ScrapeJobMissing` |
 | The Bifrost scrape credential matches Bifrost's admin login | nothing but an infrastructure apply after each rotation |
 

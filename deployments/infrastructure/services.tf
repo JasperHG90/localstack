@@ -768,6 +768,17 @@ resource "nomad_job" "alloy" {
   )
 }
 
+### OpenTelemetry Collector (system job, all nodes) — sends the six host
+### metrics OpenObserve's Infra > Hosts page reads. Alloy v1.19.2 has no
+### hostmetrics receiver. Uses Alloy's ingest token, copied to this job's own
+### KV path by the applications root.
+resource "nomad_job" "otel_hostmetrics" {
+  jobspec = templatefile(
+    "${path.module}/services/otel-hostmetrics.hcl",
+    { openobserve_token_secret = vault_kv_secret_v2.otel_hostmetrics_openobserve.path }
+  )
+}
+
 ### oauth2-proxy — OIDC forward-gate for the landing page (dash). Reusable
 ### pattern: R1 and R4 copy this job.
 resource "nomad_job" "oauth2_proxy" {
