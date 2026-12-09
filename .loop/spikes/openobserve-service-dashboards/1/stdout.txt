@@ -1,0 +1,98 @@
+name                                                          all scoped  jobs
+up                                                             23     23  {'bifrost': 1, 'consul': 1, 'driftwatch': 1, 'embark': 1, 'haproxy': 1, 'nats-exporter': 1, 'node': 5, 'nomad': 5, 'openobserve': 1, 'openviking': 1, 'postgres': 1, 'postgres-exporter': 1, 'prometheus': 1, 'seaweedfs': 1, 'tempo': 1}
+node_cpu_seconds_total                                        240    240  {'node': 240}
+node_memory_MemAvailable_bytes                                  5      5  {'node': 5}
+node_memory_MemTotal_bytes                                      5      5  {'node': 5}
+node_filesystem_avail_bytes                                   123    123  {'node': 123}
+node_filesystem_size_bytes                                    123    123  {'node': 123}
+nomad_client_allocations_running                                5      5  {'nomad': 5}
+nomad_client_allocations_pending                                5      5  {'nomad': 5}
+nomad_client_allocations_blocked                                5      5  {'nomad': 5}
+nomad_client_allocations_migrating                              5      5  {'nomad': 5}
+nomad_client_allocations_terminal                               5      5  {'nomad': 5}
+nomad_client_allocs_memory_rss                                 42     42  {'nomad': 42}
+nomad_client_allocs_cpu_total_percent                          42     42  {'nomad': 42}
+nomad_client_allocs_restart                                     0      0  {}
+nomad_client_allocs_oom_killed                                  0      0  {}
+nomad_nomad_blocked_evals_total_blocked                         1      1  {'nomad': 1}
+nomad_nomad_broker_total_waiting                                1      1  {'nomad': 1}
+SeaweedFS_volumeServer_disk_error_status                        1      1  {'seaweedfs': 1}
+SeaweedFS_volumeServer_volumes                                 10     10  {'seaweedfs': 10}
+SeaweedFS_s3_bucket_size_bytes                                  9      9  {'seaweedfs': 9}
+SeaweedFS_s3_bucket_object_count                                9      9  {'seaweedfs': 9}
+SeaweedFS_s3_in_flight_requests                                 9      9  {'seaweedfs': 9}
+SeaweedFS_s3_request_total                                     47     47  {'seaweedfs': 47}
+SeaweedFS_s3_request_seconds_bucket                           750    750  {'seaweedfs': 750}
+SeaweedFS_s3_bucket_traffic_received_bytes_total                5      5  {'seaweedfs': 5}
+SeaweedFS_s3_bucket_traffic_sent_bytes_total                    6      6  {'seaweedfs': 6}
+bifrost_upstream_requests_total                                56     56  {'bifrost': 56}
+bifrost_success_requests_total                                 48     48  {'bifrost': 48}
+bifrost_error_requests_total                                   11     11  {'bifrost': 11}
+bifrost_active_requests                                         7      7  {'bifrost': 7}
+bifrost_upstream_latency_seconds_bucket                      1144   1144  {'bifrost': 1144}
+bifrost_cost_total                                              0      0  {}
+bifrost_provider_key_up                                         3      3  {'bifrost': 3}
+bifrost_input_tokens_total                                     48     48  {'bifrost': 48}
+bifrost_output_tokens_total                                    48     48  {'bifrost': 48}
+http_requests_total                                            60      3  {'bifrost': 57, 'embark': 3}
+http_request_duration_seconds_bucket                         1296     42  {'bifrost': 1254, 'embark': 42}
+embark_cache_decisions_total                                    2      2  {'embark': 2}
+embark_coalescing_decisions_total                               2      2  {'embark': 2}
+haproxy_frontend_http_requests_total                            3      3  {'haproxy': 3}
+haproxy_frontend_current_sessions                               3      3  {'haproxy': 3}
+haproxy_backend_http_responses_total                           78     78  {'haproxy': 78}
+haproxy_backend_status                                         26     26  {'haproxy': 26}
+haproxy_frontend_http_responses_total                          18     18  {'haproxy': 18}
+consul_catalog_services                                         0      0  {}
+consul_raft_peers                                               0      0  {}
+consul_health_node_status                                       0      0  {}
+gnatsd_varz_connections                                         1      1  {'nats-exporter': 1}
+gnatsd_varz_slow_consumers                                      1      1  {'nats-exporter': 1}
+gnatsd_varz_in_msgs                                             1      1  {'nats-exporter': 1}
+gnatsd_varz_out_msgs                                            1      1  {'nats-exporter': 1}
+jetstream_consumer_num_pending                                  3      3  {'nats-exporter': 3}
+jetstream_stream_total_messages                                 5      5  {'nats-exporter': 5}
+jetstream_stream_total_bytes                                    5      5  {'nats-exporter': 5}
+node_load1                                                      5      5  {'node': 5}
+node_disk_read_bytes_total                                     15     15  {'node': 15}
+node_disk_written_bytes_total                                  15     15  {'node': 15}
+node_network_receive_bytes_total                               35     35  {'node': 35}
+node_network_transmit_bytes_total                              35     35  {'node': 35}
+openviking_service_readiness                                    1      1  {'openviking': 1}
+openviking_storage_readiness                                    1      1  {'openviking': 1}
+openviking_retrieval_backend_readiness                          1      1  {'openviking': 1}
+openviking_model_provider_readiness                             1      1  {'openviking': 1}
+openviking_retrieval_requests_total                             0      0  {}
+openviking_retrieval_zero_result_total                          0      0  {}
+openviking_retrieval_latency_seconds_bucket                     0      0  {}
+openviking_embedding_errors_total                               0      0  {}
+openviking_http_requests_total                                  2      2  {'openviking': 2}
+openviking_http_inflight_requests                               3      3  {'openviking': 3}
+openviking_queue_pending                                       10     10  {'openviking': 10}
+openviking_queue_in_progress                                   10     10  {'openviking': 10}
+pg_up                                                           2      2  {'postgres': 1, 'postgres-exporter': 1}
+pg_stat_activity_count                                        110    110  {'postgres': 55, 'postgres-exporter': 55}
+pg_settings_max_connections                                     2      2  {'postgres': 1, 'postgres-exporter': 1}
+pg_stat_database_blks_hit                                      18     18  {'postgres': 9, 'postgres-exporter': 9}
+pg_stat_database_blks_read                                     18     18  {'postgres': 9, 'postgres-exporter': 9}
+pg_stat_database_deadlocks                                     18     18  {'postgres': 9, 'postgres-exporter': 9}
+pg_stat_database_xact_commit                                   18     18  {'postgres': 9, 'postgres-exporter': 9}
+pg_stat_database_xact_rollback                                 18     18  {'postgres': 9, 'postgres-exporter': 9}
+pg_database_size_bytes                                         18     18  {'postgres': 9, 'postgres-exporter': 9}
+pg_stat_activity_max_tx_duration                              110    110  {'postgres': 55, 'postgres-exporter': 55}
+driftwatch_recall                                               9      9  {'driftwatch': 9}
+driftwatch_reference_cosine_mean                                1      1  {'driftwatch': 1}
+driftwatch_last_success_timestamp_seconds                       1      1  {'driftwatch': 1}
+driftwatch_mrr                                                  3      3  {'driftwatch': 3}
+driftwatch_runs_total                                           2      2  {'driftwatch': 2}
+
+histograms over 300 series after scoping:
+  SeaweedFS_s3_request_seconds_bucket: 25 le values, 30 series per le (+Inf); 750 -> 210 keeping le ['0.1024', '0.4096', '0.8192', '3.2768', '6.5536', '13.1072', '+Inf']
+  bifrost_upstream_latency_seconds_bucket: 22 le values, 52 series per le (+Inf); 1144 -> 364 keeping le ['0.1', '0.5', '1.0', '2.5', '5.0', '10.0', '+Inf']
+
+existing 26 names: 1476 series
+new names: 60; with no live series: ['nomad_client_allocs_restart', 'nomad_client_allocs_oom_killed', 'bifrost_cost_total', 'consul_catalog_services', 'consul_raft_peers', 'consul_health_node_status', 'openviking_retrieval_requests_total', 'openviking_retrieval_zero_result_total', 'openviking_retrieval_latency_seconds_bucket', 'openviking_embedding_errors_total']
+A name-only keep:            4828 (single-selector check 4828)
+B + job scope on shared names: 3517
+C + thinned le on histograms >300: 2197
+budget 3000: A over, B over, C fits
