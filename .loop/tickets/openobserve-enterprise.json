@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-enterprise",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -117,8 +117,14 @@
       "to": "building",
       "at": "2026-12-09T09:06:11+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-09T09:19:57+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T09:19:45+00:00"
+  "at": "2026-12-09T09:19:57+00:00"
 }
