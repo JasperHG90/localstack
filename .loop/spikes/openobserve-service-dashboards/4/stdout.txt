@@ -1,0 +1,213 @@
+container states: ['', '']
+prometheus log panic/error/warn lines: 0
+ingestion token prefix: o2oi_
+backfill -> prometheus: (204, '')
+backfill -> openobserve: (200, '')
+ingesting 30s
+ingesting 60s
+ingesting 90s
+ingesting 120s
+ingesting 150s
+ingesting 180s
+ingesting 210s
+ingesting 240s
+ingesting 270s
+ingesting 300s
+ingesting 330s
+ingesting 360s
+ingesting 390s
+ingesting 420s
+ingesting 450s
+ingesting 480s
+ingesting 510s
+ingesting 540s
+ingesting 570s
+ingesting 600s
+ingesting 630s
+ingesting 660s
+ingesting 690s
+ingesting 720s
+ingesting 750s
+ingesting 780s
+ingesting 810s
+ingesting 840s
+ingesting 870s
+ingesting 900s
+ingesting 930s
+ingesting 960s
+query time T=1796847060, ingest ran 932s
+openobserve spk* metric streams: ['spk_haproxy_backend_status', 'spk_last_success_timestamp_seconds', 'spk_queue_depth', 'spk_requests_total', 'spk_retrieval_score', 'spk_upstream_latency_seconds_bucket']
+openobserve le values kept: ['+Inf', '0.1', '0.5', '1.0', '5.0']
+openobserve query with mixed-case name Spk_Queue_Depth: 0 series
+prometheus p95 with all buckets (for reference): {'provider': 'alpha'}=0.7137; {'provider': 'beta'}=2.1968; {'provider': 'gamma'}=4.7681
+sanity (lowercase streams, keep and le drop applied): True
+raw Spk_Queue_Depth{queue="q1"} first timestamps: prom [1796846145.997, 1796846176.001] o2 [1796846145.0, 1796846176.0]
+raw Spk_Queue_Depth{queue="q1"}: prom n=31 o2 n=31; only in prom (s before T): [-914, -884, -854, -824, -794, -764, -734, -704, -674, -644, -584, -554, -524, -494, -464, -434, -404, -374, -344, -314, -284, -254, -224, -194, -164, -134, -104, -74, -44, -14]; only in o2: [-915, -884, -855, -825, -795, -765, -735, -704, -675, -645, -585, -555, -525, -495, -465, -435, -404, -375, -344, -314, -285, -255, -224, -194, -165, -134, -105, -75, -44, -15]; same ts different value: []
+raw spk_requests_total{provider="alpha",status="error"} first timestamps: prom [1796846145.997, 1796846176.001] o2 [1796846145.0, 1796846176.0]
+raw spk_requests_total{provider="alpha",status="error"}: prom n=31 o2 n=31; only in prom (s before T): [-914, -884, -854, -824, -794, -764, -734, -704, -674, -644, -584, -554, -524, -494, -464, -434, -404, -374, -344, -314, -284, -254, -224, -194, -164, -134, -104, -74, -44, -14]; only in o2: [-915, -884, -855, -825, -795, -765, -735, -704, -675, -645, -585, -555, -525, -495, -465, -435, -404, -375, -344, -314, -285, -255, -224, -194, -165, -134, -105, -75, -44, -15]; same ts different value: []
+  prometheus_remote_storage_samples_total: 
+  prometheus_remote_storage_samples_failed_total: 
+  prometheus_remote_storage_samples_retried_total: 
+  prometheus_remote_storage_samples_dropped_total: 
+  prometheus_remote_storage_samples_pending: 
+  prometheus_remote_storage_highest_timestamp_in_seconds: 
+  prometheus_remote_storage_queue_highest_sent_timestamp_seconds: 
+  prometheus scrapes of spk in last 20m: {"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"spkd-exp:8000","job":"spk"},"value":[1796847060,"31"]}]}}
+  openobserve log ERROR/WARN lines: 13
+    2026-12-09T19:55:20.968684877+00:00 ERROR search_service::cache: Error parsing sql: ErrorCode# {"code":20002,"message":"Search stream not found: triggers","inner":"triggers"}
+    2026-12-09T19:55:20.969349541+00:00 ERROR search_service::grpc_search: [trace_id: 7536518872539594752] search->grpc: node: http://172.19.0.2:5081, search err: Status { code: Internal, message: "search failed: ErrorCode# 
+    2026-12-09T19:55:20.969437249+00:00 ERROR openobserve_core::alerts::scheduler::calibration: [alert_calibration] pass failed for config 3NFcBSKUnadCvbpuh0l8hX6toQH org=_meta: the alert_calibration scheduler lag read faile
+    2026-12-09T19:55:20.976428186+00:00 ERROR search_service::grpc_search: [trace_id: 7536518872539594753] search->grpc: node: http://172.19.0.2:5081, search err: Status { code: Internal, message: "search failed: ErrorCode# 
+    2026-12-09T19:56:00.959676675+00:00 ERROR o2_enterprise::enterprise::recommendations::service: Failed to get all streams usage data for org_id=default. Error=ErrorCode# {"code":20002,"message":"Search stream not found: u
+    2026-12-09T19:56:00.959931674+00:00 ERROR o2_enterprise::enterprise::recommendations::service: [QUERY_RECOMMENDATIONS] Failed to get recommendations for org default: ErrorCode# {"code":20002,"message":"Search stream not 
+    2026-12-09T19:56:00.960386173+00:00 ERROR o2_enterprise::enterprise::recommendations::service: Failed to get all streams usage data for org_id=_meta. Error=ErrorCode# {"code":20002,"message":"Search stream not found: usa
+    2026-12-09T19:56:00.960407298+00:00 ERROR o2_enterprise::enterprise::recommendations::service: [QUERY_RECOMMENDATIONS] Failed to get recommendations for org _meta: ErrorCode# {"code":20002,"message":"Search stream not fo
+
+[MATCH] clamp_min gauge
+  prom: clamp_min(Spk_Queue_Depth, 0)
+  o2:   clamp_min(spk_queue_depth, 0)
+  instant prom: {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q1'}=0.0; {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q2'}=0.0
+  instant o2:   {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q1'}=0.0; {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q2'}=0.0
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=0.0     points prom=32 o2=32
+
+[MATCH] clamp_min ratio
+  prom: sum(rate(spk_requests_total{status="success"}[5m])) / clamp_min(sum(rate(spk_requests_total[5m])), 1)
+  o2:   sum(rate(spk_requests_total{status="success"}[5m])) / clamp_min(sum(rate(spk_requests_total[5m])), 1)
+  instant prom: {}=0.8974
+  instant o2:   {}=0.8974
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=1.2371056560108888e-16     points prom=15 o2=15
+
+[MATCH] or vector(0), left absent
+  prom: sum(rate(spk_requests_total{status="timeout"}[5m])) or vector(0)
+  o2:   sum(rate(spk_requests_total{status="timeout"}[5m])) or vector(0)
+  instant prom: {}=0.0
+  instant o2:   {}=0.0
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=0.0     points prom=16 o2=16
+
+[MATCH] or vector(0), left present
+  prom: sum(rate(spk_requests_total{status="error"}[5m])) or vector(0)
+  o2:   sum(rate(spk_requests_total{status="error"}[5m])) or vector(0)
+  instant prom: {}=0.4
+  instant o2:   {}=0.4
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=2.7754958825059673e-16     points prom=16 o2=16
+
+[MATCH] error ratio by provider
+  prom: sum by (provider) (rate(spk_requests_total{status="error"}[5m])) / sum by (provider) (rate(spk_requests_total[5m]))
+  o2:   sum by (provider) (rate(spk_requests_total{status="error"}[5m])) / sum by (provider) (rate(spk_requests_total[5m]))
+  instant prom: {'provider': 'alpha'}=0.0476; {'provider': 'beta'}=0.2308
+  instant o2:   {'provider': 'alpha'}=0.0476; {'provider': 'beta'}=0.2308
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=4.516062679493521e-16     points prom=30 o2=30
+
+[MATCH] topk
+  prom: topk(2, sum by (provider) (rate(spk_requests_total[5m])))
+  o2:   topk(2, sum by (provider) (rate(spk_requests_total[5m])))
+  instant prom: {'provider': 'alpha'}=2.1; {'provider': 'beta'}=1.3
+  instant o2:   {'provider': 'alpha'}=2.1; {'provider': 'beta'}=1.3
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=2.132299557714538e-16     points prom=30 o2=30
+
+[MATCH] time() - x
+  prom: time() - spk_last_success_timestamp_seconds
+  o2:   time() - spk_last_success_timestamp_seconds
+  instant prom: {'instance': 'spkd-exp:8000', 'job': 'spk', 'job_name': 'j1'}=93.0; {'instance': 'spkd-exp:8000', 'job': 'spk', 'job_name': 'j2'}=4533.0
+  instant o2:   {'instance': 'spkd-exp:8000', 'job': 'spk', 'job_name': 'j1'}=93.0; {'instance': 'spkd-exp:8000', 'job': 'spk', 'job_name': 'j2'}=4533.0
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=0.0     points prom=32 o2=32
+
+[MATCH] increase[24h] by provider
+  prom: sum by (provider) (increase(spk_requests_total[24h]))
+  o2:   sum by (provider) (increase(spk_requests_total[24h]))
+  instant prom: {'provider': 'alpha'}=1950.4063; {'provider': 'beta'}=1207.7039; {'provider': 'gamma'}=464.5015
+  instant o2:   {'provider': 'alpha'}=1950.4063; {'provider': 'beta'}=1207.7039; {'provider': 'gamma'}=464.5015
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=3.0357051013835874e-16     points prom=45 o2=45
+
+[MATCH] increase[24h] total
+  prom: sum(increase(spk_requests_total[24h]))
+  o2:   sum(increase(spk_requests_total[24h]))
+  instant prom: {}=3622.6117
+  instant o2:   {}=3622.6117
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=2.683980670231437e-16     points prom=15 o2=15
+
+[MATCH] avg_over_time[14d] live gauge
+  prom: avg_over_time(Spk_Queue_Depth[14d])
+  o2:   avg_over_time(spk_queue_depth[14d])
+  instant prom: {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q1'}=3.653; {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q2'}=1.9607
+  instant o2:   {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q1'}=3.653; {'instance': 'spkd-exp:8000', 'job': 'spk', 'queue': 'q2'}=1.9607
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=2.159928064768917e-16     points prom=32 o2=32
+
+[MATCH] avg_over_time[14d] backfilled
+  prom: avg_over_time(spk_retrieval_score[14d])
+  o2:   avg_over_time(spk_retrieval_score[14d])
+  instant prom: {'job': 'backfill', 'kind': 'hit_rate'}=0.6913; {'job': 'backfill', 'kind': 'mrr'}=0.3913
+  instant o2:   {'job': 'backfill', 'kind': 'hit_rate'}=0.6913; {'job': 'backfill', 'kind': 'mrr'}=0.3913
+  instant match=True maxrel=1.4187488248115735e-16 
+  range   match=True maxrel=1.6061641994478964e-16     points prom=32 o2=32
+
+[MATCH] count_over_time[14d] backfilled
+  prom: count_over_time(spk_retrieval_score[14d])
+  o2:   count_over_time(spk_retrieval_score[14d])
+  instant prom: {'job': 'backfill', 'kind': 'hit_rate'}=2012.0; {'job': 'backfill', 'kind': 'mrr'}=2012.0
+  instant o2:   {'job': 'backfill', 'kind': 'hit_rate'}=2012.0; {'job': 'backfill', 'kind': 'mrr'}=2012.0
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=0.0     points prom=32 o2=32
+
+[MATCH] == 0 filter
+  prom: spk_haproxy_backend_status == 0
+  o2:   spk_haproxy_backend_status == 0
+  instant prom: {'instance': 'spkd-exp:8000', 'job': 'spk', 'proxy': 'px-c'}=0.0
+  instant o2:   {'instance': 'spkd-exp:8000', 'job': 'spk', 'proxy': 'px-c'}=0.0
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=0.0     points prom=16 o2=16
+
+[MATCH] count(== 0) or vector(0)
+  prom: count(spk_haproxy_backend_status == 0) or vector(0)
+  o2:   count(spk_haproxy_backend_status == 0) or vector(0)
+  instant prom: {}=1.0
+  instant o2:   {}=1.0
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=0.0     points prom=16 o2=16
+
+[MATCH] histogram_quantile thinned, by provider
+  prom: histogram_quantile(0.95, sum by (le, provider) (rate(Spk_Upstream_Latency_seconds_bucket{le!~"0.05|0.25|2.5"}[5m])))
+  o2:   histogram_quantile(0.95, sum by (le, provider) (rate(spk_upstream_latency_seconds_bucket[5m])))
+  instant prom: {'provider': 'alpha'}=0.7137; {'provider': 'beta'}=3.9412; {'provider': 'gamma'}=4.8811
+  instant o2:   {'provider': 'alpha'}=0.7137; {'provider': 'beta'}=3.9412; {'provider': 'gamma'}=4.8811
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=7.771561172376096e-16     points prom=45 o2=45
+
+[MATCH] histogram_quantile thinned, overall
+  prom: histogram_quantile(0.95, sum by (le) (rate(Spk_Upstream_Latency_seconds_bucket{le!~"0.05|0.25|2.5"}[5m])))
+  o2:   histogram_quantile(0.95, sum by (le) (rate(spk_upstream_latency_seconds_bucket[5m])))
+  instant prom: {}=4.3211
+  instant o2:   {}=4.3211
+  instant match=True maxrel=0.0 
+  range   match=True maxrel=8.224154218159454e-16     points prom=15 o2=15
+
+summary
+  MATCH  instant True  (0.0)  range True  (0.0)  clamp_min gauge
+  MATCH  instant True  (0.0)  range True  (1.2371056560108888e-16)  clamp_min ratio
+  MATCH  instant True  (0.0)  range True  (0.0)  or vector(0), left absent
+  MATCH  instant True  (0.0)  range True  (2.7754958825059673e-16)  or vector(0), left present
+  MATCH  instant True  (0.0)  range True  (4.516062679493521e-16)  error ratio by provider
+  MATCH  instant True  (0.0)  range True  (2.132299557714538e-16)  topk
+  MATCH  instant True  (0.0)  range True  (0.0)  time() - x
+  MATCH  instant True  (0.0)  range True  (3.0357051013835874e-16)  increase[24h] by provider
+  MATCH  instant True  (0.0)  range True  (2.683980670231437e-16)  increase[24h] total
+  MATCH  instant True  (0.0)  range True  (2.159928064768917e-16)  avg_over_time[14d] live gauge
+  MATCH  instant True  (1.4187488248115735e-16)  range True  (1.6061641994478964e-16)  avg_over_time[14d] backfilled
+  MATCH  instant True  (0.0)  range True  (0.0)  count_over_time[14d] backfilled
+  MATCH  instant True  (0.0)  range True  (0.0)  == 0 filter
+  MATCH  instant True  (0.0)  range True  (0.0)  count(== 0) or vector(0)
+  MATCH  instant True  (0.0)  range True  (7.771561172376096e-16)  histogram_quantile thinned, by provider
+  MATCH  instant True  (0.0)  range True  (8.224154218159454e-16)  histogram_quantile thinned, overall
+16/16 match, sanity=True
+container states: ['/spkd-prom running oom=false exit=0', '/spkd-o2 running oom=false exit=0', '/spkd-exp running oom=false exit=0', '']
+prometheus log panic/error/warn lines: 0
