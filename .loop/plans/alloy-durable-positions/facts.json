@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "slug": "alloy-durable-positions",
+  "plan_hash": "0eaf33e83f8678ae87990372042edb88b884529e7f0591c32b86019603551cfe",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Alloy stores its read positions in the allocation's own directory, so every re-registration on every node re-ships all alloc logs and 12 hours of journald"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Re-registering or restarting Alloy re-ships no log line it already sent, on all five nodes"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each of the five nodes has an `alloy_data` dynamic host volume",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services.tf",
+        "cli/tests/test_alloy.py"
+      ],
+      "checked_by": "a test that `services.tf` creates `alloy_data` on exactly the five hostnames, and `nomad volume status` listing five `alloy_data` volumes after the apply",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O2",
+      "change": "Alloy keeps its positions on that volume across restarts and re-registrations",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/services/alloy.hcl",
+        "cli/tests/test_alloy.py",
+        ".okf/components/observability-pipeline.md",
+        ".okf/nodes/placement.md"
+      ],
+      "checked_by": "a test that `--storage.path` sits under the `alloy_data` mount and not under `/alloc`, and a second re-registration after the apply watched in Loki's ingest rate and memory",
+      "seen_by": "operator"
+    }
+  ]
+}
