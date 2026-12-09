@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-service-dashboards",
-  "plan_hash": "b3799d842911f6ad2103420802e4df9fa2e95957c4b79fedbb35d4d3ad316054",
+  "plan_hash": "a39c43a7b8be11a8e7bf5b249d8b23b050627fbb6fc2e183126a2292f3089754",
   "problems": [
     {
       "id": "P1",
@@ -42,9 +42,10 @@
         "cli/tests/test_openobserve_dashboards.py",
         "cli/tests/test_openobserve.py",
         ".okf/components/openobserve.md",
-        ".okf/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md"
+        ".okf/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md",
+        "deployments/applications/services/openobserve.hcl"
       ],
-      "checked_by": "the keep-list test still holding the lowercased kept names equal to the charted names, with the `[__name__, job]` keep (embark's two HTTP names, `pg_*` on one job) and the `[__name__, le]` drop on the Bifrost and SeaweedFS buckets parsed and `+Inf` kept; before apply, a live Prometheus count over the keep rule's selectors at or under 3,000 (spike:openobserve-service-dashboards/1 counted 2,197 before the `pg_*` scoping), recorded in the verdict; a day after apply, OpenObserve's memory under 900 MiB",
+      "checked_by": "a draft decision record superseding 0047 whose rule covers dashboards and alerts, present and passing `kmctl check`; the keep-list test still holding the lowercased kept names equal to the charted names, with the `[__name__, job]` keep (embark's two HTTP names, `pg_*` on one job) and the `[__name__, le]` drop on the Bifrost and SeaweedFS buckets parsed and `+Inf` kept; before apply, a live Prometheus count over the keep rule's selectors at or under 3,000 (spike:openobserve-service-dashboards/1 counted 2,197 before the `pg_*` scoping), recorded in the verdict; a day after apply, OpenObserve's memory under 900 MiB",
       "seen_by": "nobody"
     },
     {
