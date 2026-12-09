@@ -1,0 +1,48 @@
+image Config.User=''; id in container: uid=0(root) gid=0(root) groups=0(root)
+storage dir before Alloy: drwx------    1 root     root             0 Dec  9 20:30 /data
+--- first run, while running (periodic save): offset 31, file size 155
+--- first run, after stop:
+positions:
+  ? path: /logs/app.log
+    labels: '{job="invented"}'
+  : "155"
+
+/data:
+total 4
+drwx------    1 root     root            88 Dec  9 20:30 .
+drwxr-xr-x    1 root     root            22 Dec  9 20:30 ..
+-rw-r--r--    1 root     root           112 Dec  9 20:30 alloy_seed.json
+drwxr-x---    1 root     root            26 Dec  9 20:30 loki.source.file.app
+drwxr-x---    1 root     root             0 Dec  9 20:30 remotecfg
+
+/data/loki.source.file.app:
+total 4
+drwxr-x---    1 root     root            26 Dec  9 20:30 .
+drwx------    1 root     root            88 Dec  9 20:30 ..
+-rw-------    1 root     root            76 Dec  9 20:30 positions.yml
+
+permission errors in run 1: 0
+--- second run, while running: offset 185, file size 245
+--- second run, after stop:
+positions:
+  ? path: /logs/app.log
+    labels: '{job="invented"}'
+  : "245"
+
+/data:
+total 4
+drwx------    1 root     root            88 Dec  9 20:30 .
+drwxr-xr-x    1 root     root            22 Dec  9 20:31 ..
+-rw-r--r--    1 root     root           112 Dec  9 20:30 alloy_seed.json
+drwxr-x---    1 root     root            26 Dec  9 20:31 loki.source.file.app
+drwxr-x---    1 root     root             0 Dec  9 20:30 remotecfg
+
+/data/loki.source.file.app:
+total 4
+drwxr-x---    1 root     root            26 Dec  9 20:31 .
+drwx------    1 root     root            88 Dec  9 20:30 ..
+-rw-------    1 root     root            76 Dec  9 20:31 positions.yml
+
+echoed: 'before restart' first run=5, total=5; 'while stopped' total=3
+permission errors overall: 0
+RESULT: PASS
