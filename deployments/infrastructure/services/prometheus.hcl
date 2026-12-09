@@ -79,6 +79,11 @@ job "prometheus" {
         # only after this rule runs. test_openobserve_dashboards.py keeps this
         # list equal to the names the dashboards query. Metadata skips that
         # rule and makes an empty stream per metric, so it is not sent.
+        # The keep matches "name;job": ".*" keeps a name from every job, and
+        # a name every service exports is kept only for the job its panels
+        # chart. The drop thins the two widest histograms to +Inf and six
+        # bounds, so the whole set stays under 3,000 series (ADR 0048). RE2
+        # has no negative lookahead, so the drop lists the bounds it removes.
         remote_write:
           - url: http://192.168.2.29:5080/api/default/prometheus/api/v1/write
             metadata_config:
@@ -87,9 +92,12 @@ job "prometheus" {
               username: prometheus
               password_file: /secrets/openobserve_token
             write_relabel_configs:
-              - source_labels: [__name__]
-                regex: "up|node_cpu_seconds_total|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_filesystem_avail_bytes|node_filesystem_size_bytes|nomad_client_allocations_running|nomad_client_allocations_pending|nomad_client_allocations_blocked|nomad_client_allocations_migrating|nomad_client_allocations_terminal|nomad_client_allocs_memory_rss|nomad_client_allocs_cpu_total_percent|nomad_client_allocs_restart|nomad_client_allocs_oom_killed|nomad_nomad_blocked_evals_total_blocked|nomad_nomad_broker_total_waiting|SeaweedFS_volumeServer_disk_error_status|SeaweedFS_volumeServer_volumes|SeaweedFS_s3_bucket_size_bytes|SeaweedFS_s3_bucket_object_count|SeaweedFS_s3_in_flight_requests|SeaweedFS_s3_request_total|SeaweedFS_s3_request_seconds_bucket|SeaweedFS_s3_bucket_traffic_received_bytes_total|SeaweedFS_s3_bucket_traffic_sent_bytes_total"
+              - source_labels: [__name__, job]
+                regex: "(up|node_cpu_seconds_total|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_filesystem_avail_bytes|node_filesystem_size_bytes|nomad_client_allocations_running|nomad_client_allocations_pending|nomad_client_allocations_blocked|nomad_client_allocations_migrating|nomad_client_allocations_terminal|nomad_client_allocs_memory_rss|nomad_client_allocs_cpu_total_percent|nomad_client_allocs_restart|nomad_client_allocs_oom_killed|nomad_nomad_blocked_evals_total_blocked|nomad_nomad_broker_total_waiting|SeaweedFS_volumeServer_disk_error_status|SeaweedFS_volumeServer_volumes|SeaweedFS_s3_bucket_size_bytes|SeaweedFS_s3_bucket_object_count|SeaweedFS_s3_in_flight_requests|SeaweedFS_s3_request_total|SeaweedFS_s3_request_seconds_bucket|SeaweedFS_s3_bucket_traffic_received_bytes_total|SeaweedFS_s3_bucket_traffic_sent_bytes_total|bifrost_upstream_requests_total|bifrost_success_requests_total|bifrost_error_requests_total|bifrost_active_requests|bifrost_upstream_latency_seconds_bucket|bifrost_provider_key_up|bifrost_input_tokens_total|bifrost_output_tokens_total|embark_cache_decisions_total|embark_coalescing_decisions_total|haproxy_frontend_http_requests_total|haproxy_frontend_current_sessions|haproxy_backend_http_responses_total|haproxy_backend_status|haproxy_frontend_http_responses_total|gnatsd_varz_connections|gnatsd_varz_slow_consumers|gnatsd_varz_in_msgs|gnatsd_varz_out_msgs|jetstream_consumer_num_pending|jetstream_stream_total_messages|jetstream_stream_total_bytes|node_load1|node_disk_read_bytes_total|node_disk_written_bytes_total|node_network_receive_bytes_total|node_network_transmit_bytes_total|openviking_service_readiness|openviking_storage_readiness|openviking_retrieval_backend_readiness|openviking_model_provider_readiness|openviking_http_requests_total|openviking_http_inflight_requests|openviking_queue_pending|openviking_queue_in_progress|driftwatch_recall|driftwatch_reference_cosine_mean|driftwatch_last_success_timestamp_seconds|driftwatch_mrr|driftwatch_runs_total);.*|(http_requests_total|http_request_duration_seconds_bucket);embark|(pg_up|pg_stat_activity_count|pg_settings_max_connections|pg_stat_database_blks_hit|pg_stat_database_blks_read|pg_stat_database_deadlocks|pg_stat_database_xact_commit|pg_stat_database_xact_rollback|pg_database_size_bytes|pg_stat_activity_max_tx_duration);postgres"
                 action: keep
+              - source_labels: [__name__, le]
+                regex: "bifrost_upstream_latency_seconds_bucket;(0[.]005|0[.]01|0[.]025|0[.]05|0[.]25|15[.]0|30[.]0|45[.]0|60[.]0|90[.]0|120[.]0|180[.]0|300[.]0|600[.]0|900[.]0)|SeaweedFS_s3_request_seconds_bucket;(0[.]0001|0[.]0002|0[.]0004|0[.]0008|0[.]0016|0[.]0032|0[.]0064|0[.]0128|0[.]0256|0[.]0512|0[.]2048|1[.]6384|26[.]2144|52[.]4288|104[.]8576|209[.]7152|419[.]4304|838[.]8608)"
+                action: drop
 
         scrape_configs:
           - job_name: prometheus

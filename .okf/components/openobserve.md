@@ -287,8 +287,20 @@ already read `default/prometheus/*` for Bifrost's credentials. The token gets
 (spike:openobserve-metrics-dashboards/1).
 
 A `write_relabel_configs` keep rule sends only the metric names the
-OpenObserve dashboards query
-([ADR 0047](/decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md)).
+OpenObserve dashboards and alerts query, within 3,000 live series
+([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md),
+which supersedes ADR 0047). The rule is one `keep` over `[__name__, job]`:
+each alternative is `(names);job`, with `.*` for names kept from any job.
+`http_requests_total` and `http_request_duration_seconds_bucket` are kept
+only for `embark`, the one service whose panels chart them, and every `pg_*`
+name only for the `postgres` job, since `postgres-exporter` scrapes the same
+server. A `drop` over `[__name__, le]` after it thins
+`bifrost_upstream_latency_seconds_bucket` and
+`SeaweedFS_s3_request_seconds_bucket` to `+Inf` and the bound nearest each of
+0.1, 0.5, 1, 2.5, 5 and 10 seconds. It lists the bounds it removes, because
+RE2 has no negative lookahead. Counted with those exact regexes before the
+apply on 2026-12-09, the rule kept 78 names and 2,033 series
+(spike:openobserve-service-dashboards/1 counted 4,828 by name alone).
 OpenObserve stores each metric name as its own stream and lowercases the name
 on ingest. PromQL does not lowercase a query
 (spike:openobserve-metrics-dashboards/2). So the keep list is in Prometheus's
@@ -340,6 +352,19 @@ out: the Loki panels, since logs are not here, and the Nomad panels for which
 Nomad emits no series. They have no template variables, so they show every
 job and node.
 
+Nine more rebuild the metric panels of Grafana's service dashboards:
+`Bifrost`, `Embark`, `Ingress`, `NATS`, `Node Detail`, `OpenViking`,
+`PostgreSQL`, `Retrieval Quality` and `Application Services`. They keep the
+panels that say whether a service is up, how much traffic it serves, how much
+fails, how slow it is and how full it is, and each description names every
+Grafana metrics panel left out and why. Their log panels come with loop ticket
+`openobserve-log-dashboards`. Bifrost's key-health panel holds the
+placeholder `__BIFROST_UNMONITORED_KEYS__`. The push script replaces it with
+`$BIFROST_UNMONITORED_KEYS`, which the provisioner sets from the applications
+variable `bifrost_unmonitored_keys` in git-ignored tfvars, so the key names
+stay out of git and off every command line. A file with the placeholder and
+no value stops the push.
+
 `OpenViking traces` rebuilds Tempo's five TraceQL panels in SQL on the
 `default` traces stream. Dotted span attributes become underscored columns,
 and integer attributes arrive as strings, so the averages `CAST` them
@@ -368,10 +393,13 @@ of the two jobs.
 token's path through Vault and the keep rule's case.
 `cli/tests/test_openobserve_dashboards.py` pins the metrics dashboards'
 PromQL shape, a twin or a named reason for every Grafana metrics panel,
-lowercase metric names, and the keep list equal to the names they chart. It
+lowercase metric names, the keep list equal to the names they chart, the
+job-scoped keep and the `le` drop, no panel on a name without live series, and
+no template variables. It
 also pins the five trace panels' SQL, the push
 on every apply, and runs the push script against a fake API: create, leave
-alone, replace with the current hash, and refuse a duplicate title.
+alone, replace with the current hash, refuse a duplicate title, and fill in
+Bifrost's unmonitored keys from the environment.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
 restart on change and the unchanged Tempo exporter.
 `cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the
