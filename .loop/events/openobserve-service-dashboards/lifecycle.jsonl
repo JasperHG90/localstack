@@ -11,3 +11,4 @@
 {"at": "2026-12-09T20:18:42+00:00", "dispatched_at": "2026-12-09T20:17:48+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-09T20:18:26+00:00"}}
 {"at": "2026-12-09T20:18:55+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2026-12-09T20:20:13+00:00", "grant": "g19", "hash": "eb0fbd0342616f4165def3999eb0dd65a041b073fecc8d8d5d78f30409f48774", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5", "step": "eval-sign"}
+{"at": "2026-12-09T20:20:50+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
