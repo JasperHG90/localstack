@@ -72,7 +72,19 @@ later (the stub `prometheus-to-victoriametrics` stays open until then).
    not `nomad_client_allocs_{running,pending,failed,terminal}`;
    `nomad_client_allocs_cpu_total_percent` and `nomad_client_allocs_memory_rss`
    carry no `_value` suffix; the eval queue is
-   `nomad_nomad_broker_total_waiting`. `nomad_client_allocs_memory_cache`,
+   `nomad_nomad_broker_total_waiting`. The `nomad_client_allocations_*` gauges
+   count per node and carry no `exported_job` (live labels: node, host,
+   node_class, node_pool, node_status, no job), so they are not a rename:
+   allocation-count panels chart per node and per node class. Per-job running
+   allocations come from the per-allocation metrics, which carry
+   `exported_job`, `alloc_id`, `task_group` and `task`:
+   `count by (exported_job) (count by (exported_job, alloc_id)
+   (nomad_client_allocs_memory_rss))`, which returned 28 jobs live. That
+   expression feeds Cluster Overview's Service health panel, and the Nomad
+   dashboard's `exported_job` and `task_group` variables read
+   `label_values(nomad_client_allocs_memory_rss, ...)`. Pending, failed and
+   terminal allocations have no per-job source, so those panels show per-node
+   totals and say so. `nomad_client_allocs_memory_cache`,
    `nomad_raft_leader_lastContact` and a failed-allocations gauge have no live
    series at all. This ticket fixes the names in both Grafana's
    `nomad.json` and `cluster-overview.json` and the OpenObserve rebuilds, drops
@@ -124,10 +136,11 @@ PromQL query.
 - fixes: P3
 - needs: none
 - touches: `deployments/infrastructure/services/grafana/nomad.json`, `deployments/infrastructure/services/grafana/cluster-overview.json`, `cli/tests/test_grafana_openobserve_links.py`
-- checked by: a test that no Grafana panel queries `nomad_client_allocs_{running,pending,failed,terminal}`, a `_value`-suffixed alloc metric, `nomad_nomad_eval_waiting` or `nomad_raft_leader_lastContact`; after the infrastructure apply, the Nomad dashboard's allocation, CPU, memory and eval-queue panels drawing data in Grafana
+- checked by: a test that no Grafana panel or template variable queries `nomad_client_allocs_{running,pending,failed,terminal}`, a `_value`-suffixed alloc metric, `nomad_nomad_eval_waiting` or `nomad_raft_leader_lastContact`, that no selector on `nomad_client_allocations_*` filters on `exported_job`, and that the template variables read `nomad_client_allocs_memory_rss`; after the infrastructure apply, Cluster Overview's Service health panel and the Nomad dashboard's allocation, CPU, memory and eval-queue panels drawing data in Grafana
 - seen by: operator
 
 ## Could invalidate this plan
 
 - R1: Prometheus v3.2.1 remote_write cannot deliver to OpenObserve Enterprise v1.2.0 with an org ingestion token, or that token can also query metrics. Then the ingest-only credential pattern fails and metrics need a user with a role. Settled by spike:openobserve-metrics-dashboards/1: remote_write with the token as basic_auth password landed 85,726 samples with 0 failed; the token got 401 on PromQL query, query_range, series, label values, search and stream list; a 120 s outage queued and backfilled with no Prometheus restart. Confirmed by spike:openobserve-metrics-dashboards/3 (exit 0, 13/13 checks).
+- R3: The Nomad allocation panels cannot be rebuilt per job because the per-node gauges carry no job label. Settled by spike:openobserve-metrics-dashboards/5 against live Prometheus on 2026-12-09: per-job running counts come from `count by (exported_job, alloc_id)` over `nomad_client_allocs_memory_rss`; pending, failed and terminal stay per node.
 - R2: OpenObserve's PromQL cannot run most of the queries in the three dashboards, or the cluster's sample rate puts ingest near the 50 GB/day free tier or OpenObserve past orangepi4a's memory. Then the dashboards cannot be rebuilt faithfully, or metrics cannot go to OpenObserve at all. Partly real, absorbed: spike:openobserve-metrics-dashboards/1 ran all 36 PromQL exprs with no parse or function error, and spike:openobserve-metrics-dashboards/2 showed OpenObserve lowercases metric names on ingest while PromQL does not, so the rebuilt panels MUST write metric names in lowercase (`node_memory_memtotal_bytes`, `seaweedfs_*`, `nomad_raft_leader_lastcontact`); label names and values keep their case. With names lowercased, spike:openobserve-metrics-dashboards/4 ran all 36 exprs from the three dashboards, with invented `SeaweedFS_*` and `nomad_*` samples, and every one returned data with the same series count as Prometheus (exit 0). Load: about 0.57 GB/day per 1000 series at 30 s and 199 B per stored sample; OpenObserve grew about 150 MiB with 595 streams from 1752 series. Live, all of Prometheus is 25,270 series and 2,188 metric names, too much for OpenObserve's 1024 MB limit, so the plan sends only the dashboards' 27 metric names, 1,365 live series (measured 2026-12-09 on ubuntu's Prometheus), about 0.8 GB/day and under 1% of the free tier; that is fewer series and streams than spike 1 ran at 587 MiB. The builder records OpenObserve's memory a day after the apply; if it passes 900 MiB of the 1024 MB limit, it raises the limit within orangepi4a's free memory (about 680 MB unreserved) in `deployments/applications/services/openobserve.hcl`. Retention is OpenObserve's 30 days, about 25 GB in SeaweedFS at this rate.
