@@ -9,21 +9,21 @@
     },
     {
       "id": "r2",
-      "behavior": "the grafana job installs yesoreyeram-infinity-datasource 3.7.1 and provisions an OpenObserve traces datasource that logs in as the non-root OpenObserve user grafana, whose password the infrastructure root writes at default/grafana/openobserve and the jobspec reads from Vault into secureJsonData, with jsonData.allowedHosts naming only the _search path prefix; the five Tempo panels in openviking.json use that datasource with SQL against _search?type=traces",
-      "fails_when": "the plugin or its version is missing, the password is a literal or not under default/grafana/, the datasource logs in as root, allowedHosts names a bare host, or any of the five panels still names the tempo datasource or a TraceQL query",
-      "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q"
+      "behavior": "deployments/applications/openobserve/dashboards/openviking-traces.json is an OpenObserve v8 dashboard titled \"OpenViking traces\" with five SQL panels on the default traces stream (keyword and diversity pass counts by ov_retrieval_outcome, p95 duration by operation_name for ov_postgres.* spans, average CAST keyword_hits and ov_postgres_rows), and a terraform_data in the applications root runs scripts/openobserve_push_dashboards.sh on every apply (triggers_replace = timestamp()) after the OpenObserve job; the script reads root from Vault and never puts a secret on a command line, creates a missing dashboard, PUTs with the current hash only when the stored panels differ from the file, leaves an identical one alone, and fails when the title matches more than one dashboard",
+      "fails_when": "a panel is missing or names another stream type, an average reads an attribute without CAST, the push is triggered by anything but timestamp(), a secret reaches argv, or the script POSTs when the dashboard exists, PUTs without hash, PUTs an identical dashboard, or picks one of several matches",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dashboards.py -q"
     },
     {
       "id": "r3",
       "behavior": "the Loki datasource's trace_id derived fields link to the trace in OpenObserve's UI instead of the Tempo datasource",
       "fails_when": "a derived field still points at datasourceUid tempo, or its URL does not open OpenObserve's trace view for the trace id",
-      "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q -k derived"
+      "command": "uv run --directory cli pytest tests/test_grafana_openobserve_links.py -q -k derived"
     },
     {
       "id": "r4",
       "behavior": "Prometheus scrapes OpenObserve's /metrics, and a Grafana alert rule sends to telegram-default when OpenObserve stops ingesting traces or reports ingestion errors; TempoTracesDropped stays",
       "fails_when": "the scrape job or the new rule is missing, the rule names another contact point, or TempoTracesDropped is removed",
-      "command": "uv run --directory cli pytest tests/test_openobserve_grafana.py -q -k alert"
+      "command": "uv run --directory cli pytest tests/test_grafana_openobserve_links.py -q -k alert"
     },
     {
       "id": "r5",
@@ -33,8 +33,8 @@
     },
     {
       "id": "r6",
-      "behavior": "after the apply, all five OpenViking trace panels show data for the last 24 hours, a hand-built Loki log line carrying a real OpenObserve trace_id links to that trace in OpenObserve, OpenViking spans arrive in both Tempo and OpenObserve, an Infinity query to an OpenObserve path outside _search is refused, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port",
-      "fails_when": "a panel is empty or errors, the link does not open the trace, OpenViking spans are missing from either store, a non-search path is reachable through Grafana, or no Telegram message arrives",
+      "behavior": "after the apply, all five panels of the OpenViking traces dashboard in OpenObserve show data for the last 24 hours, OpenViking spans arrive in both Tempo and OpenObserve, a second apply leaves one dashboard with its hash unchanged, a panel edited in the UI is restored by the next apply, a hand-built Loki log line carrying a real OpenObserve trace_id links to that trace in OpenObserve, and the new alert fires to Telegram while Alloy's OpenObserve exporter points at a closed port",
+      "fails_when": "a panel is empty or errors, OpenViking spans are missing from either store, the second apply duplicates or rewrites the dashboard, the UI edit survives an apply, the link does not open the trace, or no Telegram message arrives",
       "judgment": true
     }
   ]
