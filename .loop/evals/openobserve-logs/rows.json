@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: both sources (loki.source.file \"nomad_alloc\" and loki.source.journal \"journal\", labels unchanged) still forward to loki.write.default, which is byte for byte as before, and each also forwards to an otelcol.receiver.loki for its own OpenObserve stream",
+      "fails_when": "a source label changes, a source stops forwarding to loki.write.default, loki.write.default differs from before, or a source has no OpenObserve leg",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k 'openobserve and (sources or loki_write)'"
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: each OpenObserve stream runs receiver, then otelcol.processor.batch with timeout \"5s\" and send_batch_max_size 2000, then otelcol.exporter.otlphttp to the OpenObserve endpoint with a stream-name header of nomad or journal, retry_on_failure max_elapsed_time \"15m\" and sending_queue queue_size 1000",
+      "fails_when": "a stream has no batch processor, a batch setting or retry or queue value differs, an exporter has no stream-name header, or the two streams share a name",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k 'openobserve and (batch or exporter)'"
+    },
+    {
+      "id": "r3",
+      "behavior": "O1: the OpenObserve legs authenticate with the token read from secrets/openobserve_token, never a literal; the journal source keeps max_age \"1h\"; the file source sets no tail_from_end",
+      "fails_when": "a token literal appears in alloy.hcl, the auth reads anything else, max_age differs, or tail_from_end is set",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k 'openobserve and (token or journal_age or tail)'"
+    },
+    {
+      "id": "r4",
+      "behavior": "O2: gates pass and the knowledge bundle checks clean",
+      "fails_when": "just pre_commit, the cli tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r5",
+      "behavior": "after the apply (alloy-durable-positions already applied), a test line logged by a Nomad task and one by logger on each of the five nodes is found in OpenObserve's nomad and journal streams by host, and no line in OpenObserve is older than an hour before the apply",
+      "fails_when": "any node's test line is missing from either stream, or OpenObserve holds lines from more than an hour before the apply",
+      "judgment": true
+    },
+    {
+      "id": "r6",
+      "behavior": "after the apply, Alloy's memory per node is read from Nomad allocation stats and recorded in .okf/components/observability-pipeline.md, and no Alloy allocation shows an OOM kill",
+      "fails_when": "the numbers are not recorded, or any Alloy allocation was OOM-killed after the apply",
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "over the first full day after the apply, each OpenObserve stream's line count is within 1% of Loki's count for the same source",
+      "fails_when": "either stream differs from Loki by more than 1%",
+      "judgment": true
+    }
+  ]
+}
