@@ -181,6 +181,13 @@ had two, so they arrived empty.
   cap (spike:openobserve-infra-views/9). Those 128 MB add to Alloy's 128 on
   every node. On 2026-12-09 ubuntu had the least unallocated memory, 136 MB
   (spike:openobserve-infra-views/10), so it keeps 8 MB after this job.
+  Rechecked right before the apply that evening: firebat 9243, jetson-orin-nano
+  1283, orangepi4a 680, radxa-dragon-q6a 534, ubuntu 136 MB. After the apply
+  all five allocations ran, each with one restart when Nomad rendered the
+  real token. Infra > Hosts listed five linux hosts, each host's used memory
+  within 0.3 points of node_exporter's MemAvailable figure and its `/` size
+  within 0.01% of `node_filesystem_size_bytes`, from exactly six `system_*`
+  streams.
 - **Tempo's 768 MB is a ceiling, not headroom.** `GOMEMLIMIT = "600MiB"` is
   what stopped the OOM loop, because Go's GC knows nothing about the cgroup
   cap. On 2026-09-11 it settled at about 266 MiB replaying the WAL the
