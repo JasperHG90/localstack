@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alloy-durable-positions",
-  "stage": "stub",
+  "stage": "planning",
   "attempts": 0,
   "plan_rounds": 0,
   "review_rounds": 0,
@@ -35,7 +35,14 @@
     "depends_on": [],
     "priority": null
   },
-  "history": [],
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-09T19:19:26+00:00",
+      "by": "promote"
+    }
+  ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T08:26:25+00:00"
+  "at": "2026-12-09T19:19:26+00:00"
 }
