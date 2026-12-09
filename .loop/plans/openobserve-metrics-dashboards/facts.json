@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-metrics-dashboards",
-  "plan_hash": "6c53d9cecb35f2fbf08c3f988ebb20049da0b85a173dbe5233aef1ae1a887e1c",
+  "plan_hash": "e21c3b05b7d951d3107de78feef08e80747b473ebb01950aa10c3cf235b86b3f",
   "problems": [
     {
       "id": "P1",
@@ -10,6 +10,10 @@
     {
       "id": "P2",
       "text": "The Cluster Overview, Nomad and SeaweedFS dashboards exist only in Grafana"
+    },
+    {
+      "id": "P3",
+      "text": "Grafana's Nomad dashboard and Cluster Overview's allocation panel query metric names Nomad does not emit, so those panels are empty today"
     }
   ],
   "goals": [
@@ -20,6 +24,10 @@
     {
       "id": "G2",
       "text": "The operator reads cluster, Nomad and SeaweedFS health in OpenObserve from dashboards kept in git"
+    },
+    {
+      "id": "G3",
+      "text": "Every Nomad panel in Grafana charts a metric Nomad emits, or is gone with its reason stated"
     }
   ],
   "outcomes": [
@@ -41,7 +49,7 @@
         "deployments/applications/secrets.tf",
         "cli/tests/test_openobserve.py"
       ],
-      "checked_by": "tests that the Prometheus config carries the remote_write with the token from Vault and a keep list equal to the metric names in the dashboard files, and that the applications root mints a `prometheus` token; after apply, `up` and `node_*` series queryable through OpenObserve's PromQL as root, and the token getting 401 on that query",
+      "checked_by": "tests that the Prometheus config carries the remote_write with the token from Vault and a `write_relabel_configs` keep rule on `__name__` written in Prometheus's case, and that the applications root mints a `prometheus` token; after apply, `up` and `node_*` series queryable through OpenObserve's PromQL as root, and the token getting 401 on that query",
       "seen_by": "operator"
     },
     {
@@ -64,7 +72,25 @@
         "new:deployments/applications/openobserve/dashboards/seaweedfs.json",
         "test_openobserve_dashboards.py"
       ],
-      "checked_by": "tests that each dashboard JSON parses and carries one PromQL panel per Grafana metrics panel it replaces, or a reason in its description; after apply, every panel drawing data for the last 24 hours in OpenObserve",
+      "checked_by": "tests that each dashboard JSON parses, carries one PromQL panel per Grafana metrics panel it replaces or names the dropped panel and why in its description, writes metric names in lowercase, and that the lowercased keep list in `prometheus.hcl` equals the lowercased metric names the dashboards query; after apply, every panel drawing data for the last 24 hours in OpenObserve except the event-only restart and OOM panels",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Grafana's Nomad panels query the metric names Nomad emits",
+      "kind": "behaviour",
+      "goal": "G3",
+      "goal_index": 2,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/grafana/nomad.json",
+        "deployments/infrastructure/services/grafana/cluster-overview.json",
+        "cli/tests/test_grafana_openobserve_links.py"
+      ],
+      "checked_by": "a test that no Grafana panel queries `nomad_client_allocs_{running,pending,failed,terminal}`, a `_value`-suffixed alloc metric, `nomad_nomad_eval_waiting` or `nomad_raft_leader_lastContact`; after the infrastructure apply, the Nomad dashboard's allocation, CPU, memory and eval-queue panels drawing data in Grafana",
       "seen_by": "operator"
     }
   ]
