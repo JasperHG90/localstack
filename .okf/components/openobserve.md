@@ -239,7 +239,7 @@ every bucket on.
 
 ## Tests
 
-`cli/tests/test_openobserve.py` pins the Enterprise image by tag and digest,
+`cli/tests/test_openobserve.py` pins the Enterprise image by digest alone,
 telemetry on, OpenFGA on loopback, the node, local mode, the
 retention, the absence of any static key, the HTTPS STS endpoint, the host
 volume's node, the role's trust and the root password's path through Vault.

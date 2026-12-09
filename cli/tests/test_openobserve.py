@@ -71,12 +71,12 @@ def _job_call() -> str:
 
 
 ENTERPRISE_IMAGE = (
-    "public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0"
+    "public.ecr.aws/zinclabs/openobserve-enterprise"
     "@sha256:fd5a9d28b7533697d2cc1c99f3c72713064e7776c5cb716c62bb79ab3a02ffcc"
 )
 
 
-def test_image_is_the_enterprise_build_pinned_by_tag_and_index_digest(jobspec: str) -> None:
+def test_image_is_the_enterprise_build_pinned_by_index_digest(jobspec: str) -> None:
     """ECR, because o2cr.ai refuses anonymous pulls (spike:openobserve-enterprise/1)."""
     images = re.findall(r'^\s*image\s*=\s*"([^"]+)"', jobspec, re.M)
     assert images == [ENTERPRISE_IMAGE]

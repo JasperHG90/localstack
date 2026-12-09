@@ -57,7 +57,9 @@ job "openfga" {
       }
 
       config {
-        image        = "docker.io/openfga/openfga:v1.23.0@sha256:2a1b4ef95f2f27e6d420f11cf14390b4f537e699de8d18b6a07d8b355e11cf02"
+        ### Pinned by digest ALONE (tag v1.23.0). A reference carrying both a
+        ### tag and a digest is rejected by the podman driver at run time.
+        image        = "docker.io/openfga/openfga@sha256:2a1b4ef95f2f27e6d420f11cf14390b4f537e699de8d18b6a07d8b355e11cf02"
         args         = ["migrate"]
         network_mode = "host"
       }
@@ -108,7 +110,9 @@ job "openfga" {
       }
 
       config {
-        image        = "docker.io/openfga/openfga:v1.23.0@sha256:2a1b4ef95f2f27e6d420f11cf14390b4f537e699de8d18b6a07d8b355e11cf02"
+        ### Pinned by digest ALONE (tag v1.23.0). A reference carrying both a
+        ### tag and a digest is rejected by the podman driver at run time.
+        image        = "docker.io/openfga/openfga@sha256:2a1b4ef95f2f27e6d420f11cf14390b4f537e699de8d18b6a07d8b355e11cf02"
         args         = ["run"]
         ports        = ["http", "grpc", "metrics"]
         network_mode = "host"

@@ -6,12 +6,15 @@ tags: [decision, openobserve, licensing, telemetry, openfga]
 generated:
   by: claude-opus/5.5
   at: 2026-12-09T09:08:45Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/openobserve.hcl"
   - resource: "deployments/applications/services/openfga.hcl"
 related:
   - /decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-09T13:09:25Z
 ---
 
 # ADR 0045: Run OpenObserve Enterprise under its free-tier EULA with telemetry on
@@ -83,3 +86,8 @@ the EULA's "ingestion metrics, cluster ID, and business contact info".
 - Daily ingest nears 50 GB, or the free tier's terms change.
 - The open-source build gains roles below admin.
 - The telemetry starts carrying names, emails or content.
+
+## Corrections
+
+- 2026-12-09: the image is pinned by index digest alone, with the tag v1.2.0
+  in a comment. The podman driver refuses a reference with a tag and a digest.

@@ -118,7 +118,9 @@ job "openobserve" {
       }
 
       config {
-        image        = "public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0@sha256:fd5a9d28b7533697d2cc1c99f3c72713064e7776c5cb716c62bb79ab3a02ffcc"
+        ### Pinned by digest ALONE (tag v1.2.0). A reference carrying both a
+        ### tag and a digest is rejected by the podman driver at run time.
+        image        = "public.ecr.aws/zinclabs/openobserve-enterprise@sha256:fd5a9d28b7533697d2cc1c99f3c72713064e7776c5cb716c62bb79ab3a02ffcc"
         ports        = ["http", "grpc"]
         network_mode = "host"
       }
