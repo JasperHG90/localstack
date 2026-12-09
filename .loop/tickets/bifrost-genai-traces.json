@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "bifrost-genai-traces",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261209T195725+0000-6efaa7d7",
   "split_plan_hash": "f43d3cff26d046d303163b4c8e45905816c333b1d32ad07fa3680b5dec1e9147",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "d101409904c24525f5810f2c2bb0ba94d891f1ad",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -136,8 +136,14 @@
       "to": "verifying",
       "at": "2026-12-09T20:24:32+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T20:29:45+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T20:29:24+00:00"
+  "at": "2026-12-09T20:29:45+00:00"
 }
