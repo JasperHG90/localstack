@@ -1,0 +1,44 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T14:06:17.854Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T14:06:17.854Z	[34mINFO[0m	running all migrations
+2026-12-09T14:06:17.925Z	[34mINFO[0m	migration done
+streams for invented names: ['nomad_client_allocs_cpu_total_percent_value', 'nomad_client_allocs_failed', 'nomad_client_allocs_memory_cache_value', 'nomad_client_allocs_memory_rss_value', 'nomad_client_allocs_oom_killed', 'nomad_client_allocs_pending', 'nomad_client_allocs_restart', 'nomad_client_allocs_running', 'nomad_client_allocs_terminal', 'nomad_nomad_blocked_evals_total_blocked', 'nomad_nomad_eval_waiting', 'nomad_raft_leader_lastcontact', 'seaweedfs_s3_bucket_object_count', 'seaweedfs_s3_bucket_size_bytes', 'seaweedfs_s3_bucket_traffic_received_bytes_total', 'seaweedfs_s3_bucket_traffic_sent_bytes_total', 'seaweedfs_s3_in_flight_requests', 'seaweedfs_s3_request_seconds_bucket', 'seaweedfs_s3_request_total', 'seaweedfs_volumeserver_disk_error_status', 'seaweedfs_volumeserver_volumes']
+class               dash             o2/prom series  expr (as sent to OpenObserve)
+ok-data             cluster-overview   1/1    count(up{job="node"} == 1)  
+ok-data             cluster-overview   1/1    100 * count(count by (job) (up == 1)) / count(count by (job) (up))  
+ok-data             cluster-overview   1/1    avg(100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle",job="node"}[5m])) * 100))  
+ok-data             cluster-overview   1/1    avg(100 * (1 - (node_memory_memavailable_bytes{job="node"} / node_memory_memtotal_bytes{job="node"})))  
+ok-data             cluster-overview   1/1    min(100 * node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|fuse.*",job="node"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|fuse.*",job="node"})  
+ok-data             cluster-overview   1/1    100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle",job="node"}[1m])) * 100)  
+ok-data             cluster-overview   1/1    node_memory_memtotal_bytes{job="node"} - node_memory_memavailable_bytes{job="node"}  
+ok-data             cluster-overview   3/3    up{job=~"nomad|consul|haproxy|postgres|seaweedfs|prometheus|nats"}  
+ok-data             cluster-overview   2/2    max by (exported_job) (nomad_client_allocs_running{exported_job=~"vault|registry|hermes|loki|grafana|alloy|tempo|redis"})  
+ok-data             nomad              1/1    up{job="nomad"}  
+ok-data             nomad              1/1    max(nomad_raft_leader_lastcontact)  
+ok-data             nomad              1/1    sum(nomad_nomad_blocked_evals_total_blocked)  
+ok-data             nomad              1/1    sum(nomad_client_allocs_running{exported_job=~".*"})  
+ok-data             nomad              1/1    sum(nomad_client_allocs_failed{exported_job=~".*"})  
+ok-data             nomad              1/1    sum(nomad_client_allocs_pending{exported_job=~".*"})  
+ok-data             nomad              1/1    sum(nomad_client_allocs_terminal{exported_job=~".*"})  
+ok-data             nomad              1/1    sum(nomad_nomad_eval_waiting)  
+ok-data             nomad              2/2    sum by (node_class) (nomad_client_allocs_running{node_class=~".*"})  
+ok-data             nomad              6/6    topk(20, nomad_client_allocs_cpu_total_percent_value{exported_job=~".*",task_group=~".*"})  
+ok-data             nomad              6/6    topk(20, nomad_client_allocs_memory_rss_value{exported_job=~".*",task_group=~".*"})  
+ok-data             nomad              6/6    topk(20, nomad_client_allocs_memory_cache_value{exported_job=~".*",task_group=~".*"})  
+ok-data             nomad              2/2    topk(15, sum by (exported_job, task) (increase(nomad_client_allocs_restart{exported_job=~".*"}[6h])))  
+ok-data             nomad              2/2    topk(15, sum by (exported_job, task) (increase(nomad_client_allocs_oom_killed{exported_job=~".*"}[1h])))  
+ok-data             seaweedfs          1/1    up{job="seaweedfs"}  
+ok-data             seaweedfs          1/1    max(seaweedfs_volumeserver_disk_error_status) or vector(0)  
+ok-data             seaweedfs          1/1    sum(seaweedfs_volumeserver_volumes)  
+ok-data             seaweedfs          1/1    sum(seaweedfs_s3_bucket_size_bytes)  
+ok-data             seaweedfs          1/1    sum(seaweedfs_s3_bucket_object_count)  
+ok-data             seaweedfs          1/1    sum(seaweedfs_s3_in_flight_requests)  
+ok-data             seaweedfs          2/2    sum by (type) (rate(seaweedfs_s3_request_total[5m]))  
+ok-data             seaweedfs          1/1    sum by (code) (rate(seaweedfs_s3_request_total{code!~"2.."}[5m]))  
+ok-data             seaweedfs          2/2    histogram_quantile(0.95, sum by (le, type) (rate(seaweedfs_s3_request_seconds_bucket[5m])))  
+ok-data             seaweedfs          2/2    sum by (bucket) (seaweedfs_s3_bucket_size_bytes)  
+ok-data             seaweedfs          2/2    sum by (bucket) (seaweedfs_s3_bucket_object_count)  
+ok-data             seaweedfs          2/2    sum by (bucket) (rate(seaweedfs_s3_bucket_traffic_received_bytes_total[5m]))  
+ok-data             seaweedfs          2/2    -sum by (bucket) (rate(seaweedfs_s3_bucket_traffic_sent_bytes_total[5m]))  
+summary: 36 exprs {'ok-data': 36, 'ok-empty-absent': 0, 'error': 0, 'FAIL-empty-present': 0}
+node_memory_* panels: [('ok-data', 'avg(100 * (1 - (node_memory_memavailable_bytes{job="node"} / node_memory_memtotal_bytes{job="node"})))'), ('ok-data', 'node_memory_memtotal_bytes{job="node"} - node_memory_memavailable_bytes{job="node"}')]
