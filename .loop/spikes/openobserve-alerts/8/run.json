@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-alerts",
+  "n": 8,
+  "command": "uv run python /tmp/claude-1000/spike-alerts-msg/spike_msg.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-alerts-msg/spike_msg.py",
+      "copy": "files/spike_msg.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-alerts-msg/common.py",
+      "copy": "files/common.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "f81b9e630a90840de4d3c5154d81923c4513ba7b",
+  "fingerprint": "b3e866d830ec29127edcb322a9122a92dd776a7658bc8a95698d8b00a5551806",
+  "started_at": "2026-12-09T19:21:35+00:00",
+  "finished_at": "2026-12-09T19:26:17+00:00",
+  "duration_seconds": 282.196,
+  "timeout_seconds": 720.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
