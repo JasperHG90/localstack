@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-log-dashboards",
+  "plan_hash": "3b8c681140d5d9c93e5d7886f4bfd2b4fd1961bb4ae09c4609cb93b4bc3c9cdb",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The Grafana dashboards' log panels are LogQL over Loki, which `grafana-loki-removal` retires"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator reads each service's logs and log error rates in OpenObserve dashboards kept in git"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Every Grafana log panel has an OpenObserve SQL twin or a stated reason, and the Logs dashboard exists",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/applications/openobserve/dashboards/logs.json",
+        "deployments/applications/openobserve/dashboards",
+        "cli/tests/test_openobserve_dashboards.py",
+        "docs/reference/monitoring.md"
+      ],
+      "checked_by": "a test that every Grafana Loki panel in the ten dashboards has a same-titled SQL panel on `stream_type: \"logs\"` or a quoted reason in the description, and that no OpenObserve panel queries LogQL; after apply, every log panel showing lines or counts for the last 24 hours",
+      "seen_by": "operator"
+    }
+  ]
+}
