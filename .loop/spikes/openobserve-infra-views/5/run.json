@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-infra-views",
+  "n": 5,
+  "command": "uv run python -I /tmp/claude-1000/spike-infra-q/r345_contrib.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-infra-q/r345_contrib.py",
+      "copy": "files/r345_contrib.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "037436b0f3e474ed0ec8f995bb8c28731006a565",
+  "fingerprint": "b3e866d830ec29127edcb322a9122a92dd776a7658bc8a95698d8b00a5551806",
+  "started_at": "2026-12-09T19:13:57+00:00",
+  "finished_at": "2026-12-09T19:15:30+00:00",
+  "duration_seconds": 92.762,
+  "timeout_seconds": 1000.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
