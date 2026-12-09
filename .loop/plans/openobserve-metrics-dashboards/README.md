@@ -37,9 +37,12 @@ later (the stub `prometheus-to-victoriametrics` stays open until then).
    everything would be about 14 GB/day and, at about 150 MiB per 600 streams,
    would likely push OpenObserve past its 1024 MB Nomad limit and take trace
    ingest down with it. The dashboards' 27 metric names hold 1,365 live
-   series, about 0.8 GB/day. A test keeps the keep list equal to the metric
-   names the dashboard files use, so a new panel cannot chart a metric that
-   never arrives. The token follows the
+   series, about 0.8 GB/day. The keep list is written in Prometheus's own
+   case (`SeaweedFS_*`, `node_memory_MemTotal_bytes`), because the keep rule
+   runs in Prometheus before OpenObserve lowercases the name; the dashboards
+   query the lowercased names. O2's test compares the two sets lowercased and
+   fails on a name in one but not the other, so a new panel cannot chart a
+   metric that never arrives. The token follows the
    Alloy pattern exactly: the infrastructure root writes a placeholder at
    `default/prometheus/openobserve` in
    `deployments/infrastructure/secrets.tf` (Prometheus's job already reads
@@ -62,6 +65,21 @@ later (the stub `prometheus-to-victoriametrics` stays open until then).
    panel is dropped. OpenObserve lowercases metric names on ingest, so every
    panel writes them in lowercase, and the dashboard's description says which. Grafana's
    copies stay.
+3. **The Nomad panels name metrics Nomad does not emit.** Live Prometheus
+   (2026-12-09) has no series for most names the Grafana Nomad dashboard and
+   Cluster Overview's allocation panel query. Nomad 1.x emits
+   `nomad_client_allocations_{running,pending,blocked,migrating,terminal}`,
+   not `nomad_client_allocs_{running,pending,failed,terminal}`;
+   `nomad_client_allocs_cpu_total_percent` and `nomad_client_allocs_memory_rss`
+   carry no `_value` suffix; the eval queue is
+   `nomad_nomad_broker_total_waiting`. `nomad_client_allocs_memory_cache`,
+   `nomad_raft_leader_lastContact` and a failed-allocations gauge have no live
+   series at all. This ticket fixes the names in both Grafana's
+   `nomad.json` and `cluster-overview.json` and the OpenObserve rebuilds, drops
+   the panels with no emitted metric (each dashboard's description names them
+   and why), and keeps `nomad_client_allocs_restart` and
+   `nomad_client_allocs_oom_killed` panels, which Nomad emits only when the
+   event happens, with a description saying they are empty until then.
 
 The outcome that shows it worked: the three dashboards in OpenObserve show
 the last 24 hours with the same shape as their Grafana twins, from samples
@@ -72,11 +90,13 @@ PromQL query.
 
 - P1: Metrics exist only in Prometheus, so OpenObserve cannot chart them and Prometheus cannot be replaced by it later
 - P2: The Cluster Overview, Nomad and SeaweedFS dashboards exist only in Grafana
+- P3: Grafana's Nomad dashboard and Cluster Overview's allocation panel query metric names Nomad does not emit, so those panels are empty today
 
 ## Goals
 
 - G1: Every sample of the metrics the OpenObserve dashboards chart reaches OpenObserve, through a credential that can only ingest
 - G2: The operator reads cluster, Nomad and SeaweedFS health in OpenObserve from dashboards kept in git
+- G3: Every Nomad panel in Grafana charts a metric Nomad emits, or is gone with its reason stated
 
 ## Outcomes
 
@@ -86,7 +106,7 @@ PromQL query.
 - fixes: P1
 - needs: none
 - touches: `deployments/infrastructure/services/prometheus.hcl`, `deployments/applications/services/openobserve.hcl`, `deployments/infrastructure/secrets.tf`, `deployments/infrastructure/services.tf`, `deployments/applications/secrets.tf`, `cli/tests/test_openobserve.py`
-- checked by: tests that the Prometheus config carries the remote_write with the token from Vault and a keep list equal to the metric names in the dashboard files, and that the applications root mints a `prometheus` token; after apply, `up` and `node_*` series queryable through OpenObserve's PromQL as root, and the token getting 401 on that query
+- checked by: tests that the Prometheus config carries the remote_write with the token from Vault and a `write_relabel_configs` keep rule on `__name__` written in Prometheus's case, and that the applications root mints a `prometheus` token; after apply, `up` and `node_*` series queryable through OpenObserve's PromQL as root, and the token getting 401 on that query
 - seen by: operator
 
 ### O2: Cluster Overview, Nomad and SeaweedFS exist as OpenObserve dashboards pushed from git
@@ -95,7 +115,16 @@ PromQL query.
 - fixes: P2
 - needs: O1
 - touches: `new:deployments/applications/openobserve/dashboards/cluster-overview.json`, `new:deployments/applications/openobserve/dashboards/nomad.json`, `new:deployments/applications/openobserve/dashboards/seaweedfs.json`, `test_openobserve_dashboards.py`
-- checked by: tests that each dashboard JSON parses and carries one PromQL panel per Grafana metrics panel it replaces, or a reason in its description; after apply, every panel drawing data for the last 24 hours in OpenObserve
+- checked by: tests that each dashboard JSON parses, carries one PromQL panel per Grafana metrics panel it replaces or names the dropped panel and why in its description, writes metric names in lowercase, and that the lowercased keep list in `prometheus.hcl` equals the lowercased metric names the dashboards query; after apply, every panel drawing data for the last 24 hours in OpenObserve except the event-only restart and OOM panels
+- seen by: operator
+
+### O3: Grafana's Nomad panels query the metric names Nomad emits
+- kind: behaviour
+- goal: G3
+- fixes: P3
+- needs: none
+- touches: `deployments/infrastructure/services/grafana/nomad.json`, `deployments/infrastructure/services/grafana/cluster-overview.json`, `cli/tests/test_grafana_openobserve_links.py`
+- checked by: a test that no Grafana panel queries `nomad_client_allocs_{running,pending,failed,terminal}`, a `_value`-suffixed alloc metric, `nomad_nomad_eval_waiting` or `nomad_raft_leader_lastContact`; after the infrastructure apply, the Nomad dashboard's allocation, CPU, memory and eval-queue panels drawing data in Grafana
 - seen by: operator
 
 ## Could invalidate this plan

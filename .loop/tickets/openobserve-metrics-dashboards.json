@@ -3,7 +3,7 @@
   "slug": "openobserve-metrics-dashboards",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 2,
+  "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 2,
-    "binds": "6c53d9cecb35f2fbf08c3f988ebb20049da0b85a173dbe5233aef1ae1a887e1c",
-    "started_at": "2026-12-09T14:54:26+00:00",
+    "n": 3,
+    "binds": "e21c3b05b7d951d3107de78feef08e80747b473ebb01950aa10c3cf235b86b3f",
+    "started_at": "2026-12-09T14:57:06+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "6c53d9cecb35f2fbf08c3f988ebb20049da0b85a173dbe5233aef1ae1a887e1c",
+  "plan_hash": "e21c3b05b7d951d3107de78feef08e80747b473ebb01950aa10c3cf235b86b3f",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T14:56:50+00:00"
+  "at": "2026-12-09T14:57:06+00:00"
 }
