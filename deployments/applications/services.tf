@@ -385,6 +385,31 @@ resource "terraform_data" "openobserve_dashboards" {
   }
 }
 
+### OpenObserve alerts are JSON files in openobserve/alerts/, pushed like the
+### dashboards above. They send to Telegram through OrangeClusterAlertBot, whose
+### token stays at the path Grafana reads until grafana-loki-removal moves it.
+resource "terraform_data" "openobserve_alerts" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_push_alerts.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "default/grafana/telegram",
+      "${abspath(path.module)}/openobserve/alerts",
+    ])
+    environment = {
+      TELEGRAM_CHAT_ID         = var.telegram_alert_chat_id
+      BIFROST_UNMONITORED_KEYS = var.bifrost_unmonitored_keys
+    }
+  }
+}
+
 ### OpenFGA: OpenObserve's role bindings, on loopback beside it on orangepi4a.
 resource "nomad_job" "openfga" {
   # Wait for the health check, so OpenObserve never starts before OpenFGA answers.

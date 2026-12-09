@@ -14,6 +14,8 @@ sources:
     resource: deployments/infrastructure/services/grafana.hcl
   - id: alert-rules
     resource: deployments/infrastructure/services/grafana/alert-rules.yaml
+  - id: openobserve-alerts
+    resource: deployments/applications/openobserve/alerts
   - id: alloy-jobspec
     resource: deployments/infrastructure/services/alloy.hcl
   - id: loki-jobspec
@@ -243,6 +245,12 @@ separate from Hermes's (G3). Its token is hand-written at
 `default/grafana/telegram`, and `var.telegram_alert_chat_id` holds the chat.
 No Terraform resource writes the token, so swapping bots is a Vault edit. The
 user-facing side is under "Where alerts go" in `docs/reference/monitoring.md`.
+
+OpenObserve sends the same alerts, except Tempo's three, through the same bot
+to the same chat, each message starting `[OpenObserve]`. They are JSON files
+the applications root pushes on every apply; see
+[OpenObserve](/components/openobserve.md#alerts). Both sets run until
+`grafana-loki-removal` retires Grafana's.
 
 `alert-rules.yaml` holds two groups. `cluster-health` evaluates every minute.
 `retrieval-quality` evaluates every five minutes and mixes 14-day trend rules

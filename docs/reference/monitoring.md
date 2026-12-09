@@ -13,6 +13,8 @@ sources:
   - resource: deployments/applications/services/tempo.hcl
   - resource: deployments/applications/openobserve/dashboards
   - resource: scripts/openobserve_push_dashboards.sh
+  - resource: deployments/applications/openobserve/alerts
+  - resource: scripts/openobserve_push_alerts.sh
   - resource: cli/src/localstack_cli/commands/monitor.py
 ---
 
@@ -58,7 +60,9 @@ models, `/d/localstack-openviking` for live retrieval, and
 `/d/localstack-retrieval-quality` for whether the models are still as good as
 they were. The last one reads `driftwatch`, a daily canary, and the alerts
 that go with it are the `retrieval-quality` group in
-`deployments/infrastructure/services/grafana/alert-rules.yaml`.
+`deployments/infrastructure/services/grafana/alert-rules.yaml`, with an
+OpenObserve copy in
+`deployments/applications/openobserve/alerts/retrieval-quality.json`.
 
 How to read them is in [Retrieval quality](retrieval-quality.md), and what to
 do when one fires is in
@@ -72,18 +76,32 @@ Grafana sends every alert to one Telegram chat: the operator's private chat with
 from Vault KV2 at `default/grafana/telegram` and the chat id from the
 `telegram_alert_chat_id` variable.
 
+OpenObserve sends the same alerts, except Tempo's three, through the same bot
+to the same chat. Each of its messages starts with `[OpenObserve]`, so you can
+tell it from Grafana's. The alerts are JSON files in
+`deployments/applications/openobserve/alerts/`, and every apply of the
+applications root pushes them with `scripts/openobserve_push_alerts.sh`. That
+script reads the same token from `default/grafana/telegram` and the chat id
+from the applications root's own `telegram_alert_chat_id` variable, which you
+set in its `vars/prod.tfvars` to the same value as the infrastructure root's.
+Grafana keeps sending until its alerts are retired, so expect two messages for
+one problem until then. An alert edited in the OpenObserve UI goes back to its
+file on the next apply.
+
 Hermes uses a different bot, **@OrangeHermes**, with a different token, at
 `default/hermes/telegram`. Terraform writes neither value. Both are
 hand-managed in Vault, so pointing alerts at another bot means editing the
-Vault secret, and no `terraform apply` takes part in it. Grafana picks the new
-token up by itself: the contact point template renders it straight from Vault
-and restarts the task when it changes.
+Vault secret. Grafana picks the new token up by itself: the contact point
+template renders it straight from Vault and restarts the task when it changes.
+OpenObserve does not: it keeps the old token until the next apply of the
+applications root pushes the new one.
 
 Two separate things scope this bot, and each has its own enforcer.
 
-**Outbound is the chat id.** Grafana writes to that one chat and nowhere else,
-so nobody but the operator ever receives an alert. This is the half the repo
-controls, and it is one line of the contact point.
+**Outbound is the chat id.** Grafana and OpenObserve write to that one chat
+and nowhere else, so nobody but the operator ever receives an alert. This is
+the half the repo controls: one line of Grafana's contact point, and the
+`telegram_alert_chat_id` variable in each root.
 
 **Inbound is the missing listener.** Nothing calls `getUpdates` and no webhook
 is registered for this token, so anything sent to the bot is read by nothing.
@@ -183,17 +201,17 @@ Bifrost's "Provider key health" skips the keys in `bifrost_unmonitored_keys`,
 which the applications root reads from `vars/prod.tfvars`, as the
 infrastructure root does. Set it in both, or the applications apply fails.
 
-Prometheus remote-writes to OpenObserve only the metric names these
-dashboards query, within 3,000 live series, listed in the keep rule in
-`deployments/infrastructure/services/prometheus.hcl`. Embark's HTTP metrics
-come only from Embark, PostgreSQL's only from the `postgres` job, and the
-Bifrost and SeaweedFS latency histograms keep seven of their bounds, so a p95
-there is coarser than in Grafana. Any other metric is in Prometheus only, so
-query it through Grafana. OpenObserve stores metric names
-in lowercase, so a PromQL query there writes `node_memory_memtotal_bytes`,
-not `node_memory_MemTotal_bytes`. To chart a new metric, add its name to the
-keep rule in Prometheus's spelling and its panel to the dashboard file, then
-apply both roots. Data starts at that apply.
+Prometheus remote-writes to OpenObserve only the metric names these dashboards
+and the OpenObserve alerts query, within 3,000 live series. The keep rule in
+`deployments/infrastructure/services/prometheus.hcl` lists them. Embark's HTTP
+metrics come only from Embark, PostgreSQL's only from the `postgres` job, and
+the Bifrost and SeaweedFS latency histograms keep seven of their bounds, so a
+p95 there is coarser than in Grafana. Any other metric is in Prometheus only,
+so query it through Grafana. OpenObserve stores metric names in lowercase, so a
+PromQL query there writes `node_memory_memtotal_bytes`, not
+`node_memory_MemTotal_bytes`. To chart a new metric, add its name to the keep
+rule in Prometheus's spelling and its panel to the dashboard file, then apply
+both roots. Data starts at that apply.
 
 Grafana's Nomad dashboard has no "Raft leader last contact", "Failed allocs
 (last)" or "Memory cache per task" panels, because Nomad emits none of those

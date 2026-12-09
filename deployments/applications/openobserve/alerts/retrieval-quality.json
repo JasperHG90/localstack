@@ -1,0 +1,354 @@
+[
+  {
+    "name": "CanaryRecallDrop",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [retrieval] Canary recall@10 is more than 5% below its 14-day average. Two consecutive daily runs have ranked the canary answers worse than the fortnight before them. The embedding model, its quantization, or its prefixes changed. Compare driftwatch_reference_cosine_mean on /d/localstack-retrieval-quality: a cosine drop alongside this says the model changed, a stable cosine says the ranking moved without the vectors moving.",
+    "pending_period_sec": 93600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "driftwatch_recall{stage=\"embedding\", k=\"10\"} < 0.95 * avg_over_time(driftwatch_recall{stage=\"embedding\", k=\"10\"}[14d])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "EmbeddingModelDrift",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [retrieval] Canary vectors have drifted from the baseline (cosine below 0.92). The served embedding model is producing different vectors for the same 60 documents than the ones the baseline recorded. Every vector already in Postgres was written by the OLD model, so the store is now mixing two embedding spaces. If the change was deliberate, re-embed the corpus and then delete /var/lib/driftwatch/baseline.npz on radxa to re-seed. A run with no baseline reports NaN, which does not fire this.",
+    "pending_period_sec": 3600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "driftwatch_reference_cosine_mean < 0.92",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "EmbeddingNormsUnstable",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [retrieval] Canary vector lengths have twice the spread they had. Vector magnitudes scattered. This is a preprocessing fault rather than a ranking one -- a dropped normalization, a truncation, a tokenizer that changed under the model -- and cosine is blind to all three, so no other alert here will catch it.",
+    "pending_period_sec": 93600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "driftwatch_embedding_norm_stddev > 2 * avg_over_time(driftwatch_embedding_norm_stddev[14d])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "RerankDemotesAnswers",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [retrieval] The reranker is ranking worse than the shortlist it was given. Both stages see the same top 10, and the cross-encoder is putting the answer lower than cosine already had it. Two consecutive runs, so the reranker is costing latency and quality at once. Check driftwatch_recall for stage rerank next: that stage scores a pool the embedder never touched, so if it fell too the reranker itself regressed, and if it held the shortlist changed under it.",
+    "pending_period_sec": 93600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "driftwatch_recall{stage=\"pipeline\", k=\"1\"} < ignoring(stage) driftwatch_recall{stage=\"embedding\", k=\"1\"}",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "RerankCanaryDrop",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [retrieval] The reranker is ranking worse than it was, on a pool that never changed. This stage scores ten candidates fixed in rerank-goldset.jsonl, so unlike the pipeline number it cannot move because the embedder moved. Two consecutive runs below the fortnight means the rerank model itself regressed. RerankDemotesAnswers will stay quiet through this whenever the reranker is still beating a bare cosine ordering, which is why this rule exists separately.",
+    "pending_period_sec": 93600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "driftwatch_recall{stage=\"rerank\", k=\"1\"} < 0.95 * avg_over_time(driftwatch_recall{stage=\"rerank\", k=\"1\"}[14d])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "PipelineRecallDrop",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [retrieval] What a caller actually receives got worse. The pipeline stage is the delivered result: the embedder's top 10 reordered by the cross-encoder. It is the number that maps to what someone asking OpenViking a question gets back, and the other two rerank rules can both miss a drop in it. RerankCanaryDrop watches a fixed pool, so it cannot see the reranker degrading on the live shortlist's distractors. RerankDemotesAnswers only fires once the reranker is ranking WORSE than bare cosine, so a reranker that is still net-positive but less so moves neither. Read this beside embedding and rerank on /d/localstack-retrieval-quality: if both of those held, the reranker got worse on inputs only the embedder produces.",
+    "pending_period_sec": 93600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "driftwatch_recall{stage=\"pipeline\", k=\"1\"} < 0.95 * avg_over_time(driftwatch_recall{stage=\"pipeline\", k=\"1\"}[14d])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "NeighborOverlapRising",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [retrieval] Unrelated canary queries are retrieving the same documents. The top-10 sets of different queries overlap a quarter more than they did over the fortnight. The embedder is losing the ability to tell the queries apart, which shows here before it shows in recall.",
+    "pending_period_sec": 93600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "driftwatch_neighbor_overlap > 1.25 * avg_over_time(driftwatch_neighbor_overlap[14d])",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "CanaryStale",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [retrieval] No successful canary run in 48 hours. Every quality number on /d/localstack-retrieval-quality is stale, and the drift alerts beside them are comparing today against a fortnight that stopped moving. A driftwatch that has never succeeded reads the same way, because the gauge starts at 0. Check driftwatch_runs_total with outcome error and the task logs.",
+    "pending_period_sec": 3600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "time() - driftwatch_last_success_timestamp_seconds > 172800",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingRerankFallback",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [openviking] More than 5% of live retrievals fell back to vector order. OpenViking asked for a rerank and did not get one, so those results were served in cosine order. Nothing errors when this happens and no HTTP status reports it -- the answers are just worse. The rerank path is embark through Bifrost; check both.",
+    "pending_period_sec": 1800,
+    "query_condition": {
+      "type": "promql",
+      "promql": "(sum(rate(openviking_retrieval_rerank_fallback_total[1h])) or vector(0)) / clamp_min((sum(rate(openviking_retrieval_rerank_used_total[1h])) or vector(0)) + (sum(rate(openviking_retrieval_rerank_fallback_total[1h])) or vector(0)), 0.0001) > 0.05",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingNoCandidates",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [openviking] Vector search is handing back no candidates at all. This is the zero-result case that is NOT a content gap. openviking_vector_scanned_total counts what each descent step returned (hierarchical_retriever.py counts len(quick_results)), so a populated store hands back candidates that then score badly, while an empty or wrongly-scoped one hands back nothing. Fewer than one candidate per retrieval means the search is running against an empty collection. Likeliest cause is account scoping: OpenViking resolves ov_account from the JWT claim and an account that was never created returns 200 over an empty tree. Check openviking_retrieval_backend_readiness and the Postgres collection next. Caveat: if a future OpenViking stops emitting the telemetry summary this metric reads, the series goes absent and this fires on nothing.",
+    "pending_period_sec": 1800,
+    "query_condition": {
+      "type": "promql",
+      "promql": "(sum(rate(openviking_vector_scanned_total[1h]) or vector(0)) / clamp_min(sum(rate(openviking_retrieval_requests_total[1h])), 0.0001) < 1) and (sum(rate(openviking_retrieval_requests_total[1h])) > 0.005)",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingZeroResults",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [openviking] Empty retrievals have jumped well above their own fortnight. A zero result is often CORRECT: nobody ingested anything that answers that question. This metric cannot tell a correct empty from a broken one, so the level says nothing and only the CHANGE does. This fires when the last hour is half again worse than the trailing fortnight and above 10% in absolute terms, with at least ~18 requests in the hour so the ratio means something. It still cannot distinguish content being deleted from retrieval breaking, because no metric here records an ingest. OpenVikingNoCandidates is the unambiguous half; check it first.",
+    "pending_period_sec": 1800,
+    "query_condition": {
+      "type": "promql",
+      "promql": "(sum(rate(openviking_retrieval_zero_result_total[1h])) / clamp_min(sum(rate(openviking_retrieval_requests_total[1h])), 0.0001) > clamp_min(1.5 * (sum(rate(openviking_retrieval_zero_result_total[14d])) / clamp_min(sum(rate(openviking_retrieval_requests_total[14d])), 0.0001)), 0.10)) and (sum(rate(openviking_retrieval_requests_total[1h])) > 0.005)",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 5,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  }
+]

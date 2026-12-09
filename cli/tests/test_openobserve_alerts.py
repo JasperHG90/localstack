@@ -1,0 +1,687 @@
+"""OpenObserve alerts live as JSON in git and a script pushes them on every apply.
+
+Loop ticket `openobserve-alerts`. Every Grafana rule but Tempo's becomes an
+OpenObserve PromQL alert that sends to Telegram. The API facts the fake below
+copies come from spike:openobserve-alerts/3 against OpenObserve Enterprise
+v1.2.0: templates and destinations are keyed by name and a second POST gets
+400; alert names are not unique, so a second POST mints a new id; and a PUT of
+an unchanged alert resets its silence window, so the push PUTs only on a change.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from tests.fixtures.promql import evaluate, firing_labels, metric_names
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+APPS = REPO_ROOT / "deployments" / "applications"
+ALERTS = APPS / "openobserve" / "alerts"
+TELEGRAM = ALERTS / "telegram.json"
+GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
+RULES_FILE = (
+    REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana" / "alert-rules.yaml"
+)
+PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
+TEMPO = {"TempoMemoryHigh", "TempoOOMKilled", "TempoTracesDropped"}
+
+ROOT_EMAIL = "root@lab.orangecluster.nl"
+ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
+BOT_TOKEN = "123456:Invented-Bot-Token_for-tests"
+CHAT_ID = "4242424242"
+
+# The labels each metric carries beyond instance and job, where a rule names one.
+USUAL_LABELS = {
+    "node_cpu_seconds_total": {"instance", "job", "cpu", "mode"},
+    "node_filesystem_avail_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
+    "node_filesystem_size_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
+    "bifrost_provider_key_up": {"instance", "job", "provider", "key_name"},
+}
+
+
+def _grafana_rules() -> dict[str, tuple[str, dict[str, Any]]]:
+    """Each Grafana rule by title, with its group's name."""
+    loaded = yaml.safe_load(RULES_FILE.read_text())
+    return {r["title"]: (g["name"], r) for g in loaded["groups"] for r in g["rules"]}
+
+
+def _alert_files() -> dict[str, list[dict[str, Any]]]:
+    out = {}
+    for group in GROUPS:
+        path = ALERTS / f"{group}.json"
+        if not path.exists():
+            pytest.fail(f"{path.relative_to(REPO_ROOT)} does not exist")
+        out[group] = json.loads(path.read_text())
+    return out
+
+
+def _alerts() -> dict[str, tuple[str, dict[str, Any]]]:
+    """Each alert by name, with the group file it is in."""
+    return {a["name"]: (group, a) for group, alerts in _alert_files().items() for a in alerts}
+
+
+def _moved() -> list[str]:
+    return sorted(set(_grafana_rules()) - TEMPO)
+
+
+def _promql(name: str) -> str:
+    query: str = _alerts()[name][1]["query_condition"]["promql"]
+    return query
+
+
+def _seconds(duration: str) -> int:
+    match = re.fullmatch(r"(\d+)([smh])", duration)
+    assert match, duration
+    return int(match[1]) * {"s": 1, "m": 60, "h": 3600}[match[2]]
+
+
+# ---- telegram.json ----
+
+
+def test_telegram_destination_and_template() -> None:
+    doc = json.loads(TELEGRAM.read_text())
+    destination, template = doc["destination"], doc["template"]
+    assert destination["type"] == "http"
+    assert destination["method"] == "post"
+    assert destination["url"] == "https://api.telegram.org/bot__TELEGRAM_BOT_TOKEN__/sendMessage"
+    assert destination["headers"] == {"Content-Type": "application/json"}
+    assert destination["template"] == template["name"]
+    assert template["type"] == "http"
+    body = json.loads(template["body"])
+    assert body == {
+        "chat_id": "__TELEGRAM_CHAT_ID__",
+        "text": "[OpenObserve] [{alert_status}] {alert_name}\n{alert_description}",
+    }
+    text = TELEGRAM.read_text()
+    assert "parse_mode" not in text
+    assert "{rows}" not in text
+    assert not re.search(r"bot\d+:", text), "a bot token is written in the file"
+
+
+# ---- the Terraform that runs the push ----
+
+
+def _block(text: str, header: str) -> str:
+    match = re.search(header, text, re.M)
+    if not match:
+        pytest.fail(f"no block matching {header!r}")
+    start = text.index("{", match.start())
+    depth = 0
+    for i in range(start, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        if depth == 0:
+            return text[start + 1 : i]
+    pytest.fail(f"block {header!r} never closes")
+
+
+def _push_resource() -> str:
+    services = (APPS / "services.tf").read_text()
+    return _block(services, r'^resource "terraform_data" "openobserve_alerts"')
+
+
+def test_terraform_push_runs_on_every_apply_and_only_on_timestamp() -> None:
+    triggers = re.findall(r"^\s*triggers_replace\s*=\s*(.+?)\s*$", _push_resource(), re.M)
+    assert triggers == ["timestamp()"]
+    assert "input" not in _push_resource()
+
+
+def test_terraform_push_waits_for_the_openobserve_job() -> None:
+    depends = re.search(r"depends_on\s*=\s*\[([^\]]*)\]", _push_resource())
+    assert depends
+    assert "nomad_job.openobserve" in {d.strip() for d in depends.group(1).split(",")}
+
+
+def test_terraform_provisioner_runs_the_alert_script_on_the_alerts_folder() -> None:
+    provisioner = _block(_push_resource(), r'^\s*provisioner "local-exec"')
+    assert "scripts/openobserve_push_alerts.sh" in provisioner
+    assert "scripts/openobserve_push_dashboards.sh" not in provisioner
+    assert "vault_kv_secret_v2.openobserve_root.name" in provisioner
+    assert '"default/grafana/telegram"' in provisioner
+    assert "openobserve/alerts" in provisioner
+    assert re.search(r"TELEGRAM_CHAT_ID\s*=\s*var\.telegram_alert_chat_id", provisioner)
+    assert re.search(r"BIFROST_UNMONITORED_KEYS\s*=\s*var\.bifrost_unmonitored_keys", provisioner)
+
+
+def test_terraform_chat_id_variable_is_declared_and_shown_in_the_example() -> None:
+    assert 'variable "telegram_alert_chat_id"' in (APPS / "variables.tf").read_text()
+    assert "telegram_alert_chat_id" in (APPS / "vars" / "prod.tfvars.example").read_text()
+
+
+# ---- the alert files against the Grafana rules ----
+
+
+def test_every_rule_but_tempos_has_exactly_one_alert() -> None:
+    names = [a["name"] for alerts in _alert_files().values() for a in alerts]
+    assert sorted(names) == _moved()
+    assert len(names) == 32
+    assert not set(names) & TEMPO
+
+
+def test_every_rule_is_in_the_file_of_its_grafana_group() -> None:
+    rules = _grafana_rules()
+    for name, (group, _) in _alerts().items():
+        assert rules[name][0] == group, name
+
+
+@pytest.mark.parametrize("name", _moved())
+def test_alert_settings_match_its_grafana_rule(name: str) -> None:
+    group, rule = _grafana_rules()[name]
+    alert = _alerts()[name][1]
+    severity = rule["labels"]["severity"]
+    trigger = alert["trigger_condition"]
+    assert alert["pending_period_sec"] == _seconds(rule["for"])
+    assert trigger["silence"] == {"critical": 30, "warning": 240}[severity]
+    assert trigger["frequency"] == GROUPS[group]
+    assert trigger["frequency_type"] == "minutes"
+    assert alert["query_condition"]["type"] == "promql"
+    assert alert["query_condition"]["promql_multi_alert"] is True
+    assert alert["notify_on_recovery"] is True
+    assert alert["stream_type"] == "metrics"
+    assert alert["stream_name"] == "up"
+    assert alert["destinations"] == ["telegram"]
+    assert "template" not in alert
+
+
+# ---- descriptions, PromQL and conditions ----
+
+
+def _words(text: str) -> set[str]:
+    text = re.sub(r"\{\{\s*\$labels\.(\w+)\s*\}\}", r" \1 ", text)
+    text = re.sub(r"\{\{.*?\}\}", " ", text)
+    return set(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+@pytest.mark.parametrize("name", _moved())
+def test_description_carries_severity_component_summary_and_description(name: str) -> None:
+    """The template prints only {alert_description}, so it carries all of Grafana's
+    text. Up to a fifth of the words may change where a value, a quote or a
+    query had to be reworded."""
+    rule = _grafana_rules()[name][1]
+    description = _alerts()[name][1]["description"]
+    labels = rule["labels"]
+    assert description.startswith(f"[{labels['severity']}] [{labels['component']}] ")
+    words = _words(description)
+    for part in ("summary", "description"):
+        grafana = _words(rule["annotations"][part])
+        assert len(grafana & words) >= 0.8 * len(grafana), (part, sorted(grafana - words))
+
+
+@pytest.mark.parametrize("name", _moved())
+def test_description_is_one_plain_line(name: str) -> None:
+    """How OpenObserve escapes a description inside the JSON template is
+    untested, and Telegram gets plain text."""
+    description = _alerts()[name][1]["description"]
+    for forbidden in ('"', "<", "&", "\n", "\\"):
+        assert forbidden not in description, forbidden
+    without_labels = re.sub(r"\{\w+\}", "", description)
+    assert "{" not in without_labels and "}" not in without_labels
+
+
+@pytest.mark.parametrize("name", _moved())
+def test_description_names_only_labels_its_query_returns(name: str) -> None:
+    """A label a series lacks prints as the literal {label}
+    (spike:openobserve-alerts/6)."""
+    named = set(re.findall(r"\{(\w+)\}", _alerts()[name][1]["description"]))
+    shapes = firing_labels(_promql(name), USUAL_LABELS)
+    assert shapes, f"{name}: the query never returns a series"
+    for labels in shapes:
+        assert named <= labels, (sorted(named - labels), _promql(name))
+
+
+@pytest.mark.parametrize("name", _moved())
+def test_promql_is_lowercase_without_bool_or_a_name_regex(name: str) -> None:
+    query = _promql(name)
+    for metric in metric_names(query):
+        assert metric == metric.lower(), metric
+    assert not re.search(r"\bbool\b", query)
+    assert "__name__" not in query
+
+
+@pytest.mark.parametrize("name", _moved())
+def test_condition_matches_every_value_its_filtered_query_returns(name: str) -> None:
+    """Each query filters, so an empty result means nothing fires and every
+    series it returns should fire. They return 0 (up == 0), 1 (absent) or a
+    non-negative reading past its threshold, so the condition is >= 0."""
+    condition = _alerts()[name][1]["query_condition"]["promql_condition"]
+    assert condition == {"column": "value", "operator": ">=", "value": 0}
+    query = _promql(name)
+    assert re.search(r"(==|!=|<|>)\s*[\w(.]|absent", query), "the query does not filter"
+
+
+def test_trace_ingest_failing_fires_on_its_two_failure_cases_only() -> None:
+    query = _promql("OpenObserveTraceIngestFailing")
+    retrievals = ("openviking_retrieval_requests_total", {"job": "openviking"}, 12.0)
+    traces = ("zo_ingest_records", {"job": "openobserve", "stream_type": "traces"}, 300.0)
+    no_traces = ("zo_ingest_records", {"job": "openobserve", "stream_type": "traces"}, 0.0)
+    errors = ("zo_ingest_errors", {"job": "openobserve"}, 3.0)
+    no_errors = ("zo_ingest_errors", {"job": "openobserve"}, 0.0)
+
+    assert evaluate(query, [retrievals, no_traces, no_errors])
+    assert evaluate(query, [retrievals])
+    assert evaluate(query, [retrievals, traces, errors])
+    assert evaluate(query, [errors])
+    assert evaluate(query, [retrievals, traces, no_errors]) == []
+    assert evaluate(query, [no_traces, no_errors]) == []
+    assert evaluate(query, []) == []
+
+
+# ---- absence rules ----
+
+PROMETHEUS_UP = ("up", {"job": "prometheus", "instance": "192.168.2.47:9090"}, 1.0)
+
+
+def _up(job: str) -> tuple[str, dict[str, str], float]:
+    return ("up", {"job": job, "instance": f"{job}:1"}, 1.0)
+
+
+def _scrape_jobs() -> list[str]:
+    return re.findall(r'up\{job="(\w+)"\}', _promql("ScrapeJobMissing"))
+
+
+def test_absence_prometheus_down_reads_the_absence_of_its_own_up() -> None:
+    """A dead Prometheus cannot remote-write up = 0, so only absence shows it."""
+    query = _promql("PrometheusDown")
+    assert re.fullmatch(r'absent_over_time\(up\{job="prometheus"\}\[\d+m\]\)', query)
+    assert evaluate(query, []) == [(frozenset({("job", "prometheus")}), 1.0)]
+    assert evaluate(query, [PROMETHEUS_UP]) == []
+
+
+def test_absence_scrape_job_missing_names_the_missing_job() -> None:
+    jobs = _scrape_jobs()
+    assert {"node", "nomad", "consul", "haproxy", "postgres", "seaweedfs"} <= set(jobs)
+    present = [PROMETHEUS_UP, *(_up(j) for j in jobs if j != "node")]
+    assert evaluate(_promql("ScrapeJobMissing"), present) == [(frozenset({("job", "node")}), 1.0)]
+    assert evaluate(_promql("ScrapeJobMissing"), [*present, _up("node")]) == []
+
+
+def test_absence_haproxy_down_fires_when_its_metric_is_absent() -> None:
+    query = _promql("HAProxyDown")
+    assert evaluate(query, [PROMETHEUS_UP])
+    started = ("haproxy_process_start_time_seconds", {"job": "haproxy"}, 1.7e9)
+    assert evaluate(query, [PROMETHEUS_UP, started]) == []
+
+
+@pytest.mark.parametrize("name", ["ScrapeJobMissing", "HAProxyDown"])
+def test_absence_rule_stays_quiet_while_prometheus_is_absent(name: str) -> None:
+    """One Prometheus outage sends PrometheusDown alone, not one alert per job."""
+    assert evaluate(_promql(name), []) == []
+
+
+@pytest.mark.parametrize("name", ["ScrapeJobMissing", "HAProxyDown"])
+def test_absence_gate_looks_back_no_further_than_the_rule(name: str) -> None:
+    """The rule's own absence must not show before the gate's does, or the
+    last scrape before Prometheus died fires it for one evaluation."""
+    query = _promql(name)
+    gate = re.search(r'unless on\(\) absent_over_time\(up\{job="prometheus"\}\[(\d+)m\]\)$', query)
+    assert gate, query
+    ranges = [int(m) for m in re.findall(r"\[(\d+)m\]", query[: gate.start()])]
+    assert ranges and min(ranges) > int(gate[1])
+
+
+def test_absence_rules_look_back_at_least_five_minutes() -> None:
+    """remote_write sends in batches, so a shorter window sees gaps that are
+    only delivery delay."""
+    for name, (_, alert) in _alerts().items():
+        query = alert["query_condition"]["promql"]
+        assert "absent(" not in query, name
+        for minutes in re.findall(r"absent_over_time\([^)]*\[(\d+)m\]\)", query):
+            assert int(minutes) >= 5, name
+
+
+# ---- the push script, against a fake OpenObserve ----
+
+# Stand-ins for the commands the script runs. Each logs its argv, one JSON list
+# per line, so a test can check that no secret reached a command line. The curl
+# stand-in answers like OpenObserve v1.2.0: 401 unless the root login came in
+# on stdin, templates and destinations keyed by name (a second POST refused),
+# alerts given a new id on every POST, and stored objects carrying server fields.
+_STUB = r"""#!__PYTHON__
+import json, os, sys
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+state = Path(os.environ["STUB_STATE"])
+name = Path(sys.argv[0]).name
+with (state / "argv.jsonl").open("a") as log:
+    log.write(json.dumps([name, *sys.argv[1:]]) + "\n")
+args = sys.argv[1:]
+
+def save(file, value):
+    (state / file).write_text(json.dumps(value))
+
+def load(file):
+    return json.loads((state / file).read_text())
+
+def mint():
+    n = int((state / "next_id").read_text()) if (state / "next_id").exists() else 1000
+    (state / "next_id").write_text(str(n + 1))
+    return f"id{n}"
+
+if name == "vault":
+    fields = {
+        "-field=email": os.environ["STUB_EMAIL"],
+        "-field=password": os.environ["STUB_PASSWORD"],
+        "-field=bot_token": os.environ["STUB_TOKEN"],
+    }
+    print(next(v for k, v in fields.items() if k in args))
+elif name == "curl":
+    url = next(a for a in args if a.startswith("http"))
+    parts = urlsplit(url)
+    query = {k: v[0] for k, v in parse_qs(parts.query).items()}
+    if parts.path == "/healthz":
+        sys.exit(0)
+    config = sys.stdin.read() if "-K" in args else ""
+    login = f'user = "{os.environ["STUB_EMAIL"]}:{os.environ["STUB_PASSWORD"]}"'
+    if login not in config:
+        sys.exit(22)
+    method = args[args.index("-X") + 1] if "-X" in args else "GET"
+    body = None
+    if "--data" in args:
+        data = args[args.index("--data") + 1]
+        body = json.loads(Path(data[1:]).read_text() if data.startswith("@") else data)
+    with (state / "requests.jsonl").open("a") as log:
+        request = {"method": method, "path": parts.path, "query": query, "body": body}
+        log.write(json.dumps(request) + "\n")
+    path = parts.path
+    named = {"/api/default/alerts/templates": "templates.json",
+             "/api/default/alerts/destinations": "destinations.json"}
+    base, _, key = path.rpartition("/")
+    if path in named:
+        items = load(named[path])
+        if method == "POST":
+            if any(i["name"] == body["name"] for i in items):
+                sys.exit(22)
+            items.append({**body, "serverOnly": True})
+            save(named[path], items)
+        print(json.dumps(items))
+    elif base in named:
+        items = load(named[base])
+        match = [i for i in items if i["name"] == key]
+        if not match:
+            sys.exit(22)
+        if method == "PUT":
+            items[items.index(match[0])] = {**body, "serverOnly": True}
+            save(named[base], items)
+        print(json.dumps(match[0]))
+    elif path == "/api/v2/default/alerts":
+        alerts = load("alerts.json")
+        if method == "POST":
+            alerts.append({**body, "id": mint(), "owner": os.environ["STUB_EMAIL"],
+                           "last_triggered_at": None})
+            save("alerts.json", alerts)
+            print(json.dumps({"id": alerts[-1]["id"]}))
+        else:
+            needle = query.get("alert_name_substring", "")
+            listed = [{"alert_id": a["id"], "name": a["name"], "enabled": a.get("enabled")}
+                      for a in alerts if needle.lower() in a["name"].lower()]
+            print(json.dumps({"list": listed}))
+    elif base == "/api/v2/default/alerts":
+        alerts = load("alerts.json")
+        match = [a for a in alerts if a["id"] == unquote(key)]
+        if not match:
+            sys.exit(22)
+        if method == "PUT":
+            alerts[alerts.index(match[0])] = {**body, "id": match[0]["id"],
+                                              "owner": match[0]["owner"],
+                                              "last_triggered_at": None}
+            save("alerts.json", alerts)
+        print(json.dumps(match[0]))
+    else:
+        sys.exit(22)
+"""
+
+
+def _telegram_filled() -> dict[str, Any]:
+    text = TELEGRAM.read_text()
+    text = text.replace("__TELEGRAM_BOT_TOKEN__", BOT_TOKEN).replace(
+        "__TELEGRAM_CHAT_ID__", CHAT_ID
+    )
+    filled: dict[str, Any] = json.loads(text)
+    return filled
+
+
+def _alert(name: str, description: str = "invented") -> dict[str, Any]:
+    return {
+        "name": name,
+        "stream_type": "metrics",
+        "stream_name": "up",
+        "description": description,
+        "query_condition": {"type": "promql", "promql": "up == 0", "promql_multi_alert": True},
+        "trigger_condition": {"frequency": 1, "silence": 30},
+    }
+
+
+def _stored_alert(body: dict[str, Any], alert_id: str) -> dict[str, Any]:
+    return {**body, "id": alert_id, "owner": ROOT_EMAIL, "last_triggered_at": "2026-12-09"}
+
+
+class _Fake:
+    def __init__(self, tmp_path: Path) -> None:
+        self.bin = tmp_path / "bin"
+        self.state = tmp_path / "state"
+        self.folder = tmp_path / "alerts"
+        for directory in (self.bin, self.state, self.folder):
+            directory.mkdir()
+        self.seed(templates=[], destinations=[], alerts=[])
+        (self.folder / "telegram.json").write_text(TELEGRAM.read_text())
+        stub = _STUB.replace("__PYTHON__", sys.executable)
+        for command in ("vault", "ssh", "curl", "sleep"):
+            (self.bin / command).write_text(stub)
+            (self.bin / command).chmod(0o755)
+
+    def seed(self, **files: list[dict[str, Any]]) -> None:
+        for name, value in files.items():
+            (self.state / f"{name}.json").write_text(json.dumps(value))
+
+    def stored(self, name: str) -> list[dict[str, Any]]:
+        loaded: list[dict[str, Any]] = json.loads((self.state / f"{name}.json").read_text())
+        return loaded
+
+    def write_alerts(self, file: str, alerts: list[dict[str, Any]]) -> None:
+        (self.folder / file).write_text(json.dumps(alerts))
+
+    def run(self, extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+        for log in ("requests.jsonl", "argv.jsonl"):
+            (self.state / log).unlink(missing_ok=True)
+        env = {
+            **os.environ,
+            "PATH": f"{self.bin}:{os.environ['PATH']}",
+            "STUB_STATE": str(self.state),
+            "STUB_EMAIL": ROOT_EMAIL,
+            "STUB_PASSWORD": ROOT_PASSWORD,
+            "STUB_TOKEN": BOT_TOKEN,
+            "TELEGRAM_CHAT_ID": CHAT_ID,
+            "BIFROST_UNMONITORED_KEYS": "keya|keyb",
+            **(extra_env or {}),
+        }
+        return subprocess.run(
+            [
+                "bash",
+                str(PUSH_SCRIPT),
+                "orangepi@192.168.2.29",
+                "/nonexistent/id_rsa",
+                "secret",
+                "default/openobserve/root",
+                "default/grafana/telegram",
+                str(self.folder),
+            ],
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+
+    def requests(self, method: str, prefix: str) -> list[dict[str, Any]]:
+        path = self.state / "requests.jsonl"
+        lines = path.read_text().splitlines() if path.exists() else []
+        return [
+            r
+            for r in map(json.loads, lines)
+            if r["method"] == method and r["path"].startswith(prefix)
+        ]
+
+    def writes(self, prefix: str) -> list[dict[str, Any]]:
+        return [*self.requests("POST", prefix), *self.requests("PUT", prefix)]
+
+
+TEMPLATES = "/api/default/alerts/templates"
+DESTINATIONS = "/api/default/alerts/destinations"
+ALERTS_API = "/api/v2/default/alerts"
+
+
+@pytest.fixture
+def fake(tmp_path: Path) -> _Fake:
+    return _Fake(tmp_path)
+
+
+def test_push_creates_a_missing_destination_and_template_with_the_secrets_filled_in(
+    fake: _Fake,
+) -> None:
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    [template] = fake.requests("POST", TEMPLATES)
+    [destination] = fake.requests("POST", DESTINATIONS)
+    assert template["body"] == _telegram_filled()["template"]
+    assert destination["body"] == _telegram_filled()["destination"]
+    assert BOT_TOKEN in destination["body"]["url"]
+    assert not fake.requests("PUT", "/api/default/alerts/")
+
+
+def test_push_creates_the_template_before_the_destination_that_names_it(fake: _Fake) -> None:
+    fake.run()
+    lines = (fake.state / "requests.jsonl").read_text().splitlines()
+    posts = [json.loads(line)["path"] for line in lines if '"POST"' in line]
+    assert posts.index(TEMPLATES) < posts.index(DESTINATIONS)
+
+
+def test_push_leaves_a_matching_destination_and_template_alone(fake: _Fake) -> None:
+    filled = _telegram_filled()
+    fake.seed(
+        templates=[{**filled["template"], "serverOnly": True}],
+        destinations=[{**filled["destination"], "serverOnly": True}],
+    )
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    assert not fake.writes(TEMPLATES)
+    assert not fake.writes(DESTINATIONS)
+
+
+def test_push_updates_a_differing_destination_and_template(fake: _Fake) -> None:
+    filled = _telegram_filled()
+    fake.seed(
+        templates=[{**filled["template"], "body": "{}"}],
+        destinations=[{**filled["destination"], "url": "https://api.telegram.org/botold/x"}],
+    )
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    assert not fake.requests("POST", TEMPLATES)
+    assert not fake.requests("POST", DESTINATIONS)
+    [template] = fake.requests("PUT", TEMPLATES)
+    [destination] = fake.requests("PUT", DESTINATIONS)
+    assert template["path"] == f"{TEMPLATES}/telegram"
+    assert destination["path"] == f"{DESTINATIONS}/telegram"
+    assert destination["body"] == filled["destination"]
+
+
+def test_push_keeps_the_secret_token_and_root_password_off_command_lines_and_output(
+    fake: _Fake,
+) -> None:
+    fake.write_alerts("cluster-health.json", [_alert("NodeDown")])
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    argv = (fake.state / "argv.jsonl").read_text()
+    for secret in (BOT_TOKEN, ROOT_PASSWORD):
+        assert secret not in argv
+        assert secret not in result.stdout
+        assert secret not in result.stderr
+
+
+def test_push_alert_posts_each_missing_alert_once(fake: _Fake) -> None:
+    fake.write_alerts("cluster-health.json", [_alert("NodeDown"), _alert("ConsulDown")])
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    posted = [r["body"]["name"] for r in fake.requests("POST", ALERTS_API)]
+    assert sorted(posted) == ["ConsulDown", "NodeDown"]
+
+
+def test_push_alert_matches_the_name_exactly(fake: _Fake) -> None:
+    """The list's alert_name_substring is a substring match."""
+    longer = _stored_alert(_alert("NodeDownSoon"), "id1")
+    fake.seed(alerts=[longer])
+    fake.write_alerts("cluster-health.json", [_alert("NodeDown")])
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    assert [r["body"]["name"] for r in fake.requests("POST", ALERTS_API)] == ["NodeDown"]
+    assert not fake.requests("PUT", ALERTS_API)
+
+
+def test_push_alert_fails_when_two_alerts_have_the_name(fake: _Fake) -> None:
+    body = _alert("NodeDown")
+    fake.seed(alerts=[_stored_alert(body, "id1"), _stored_alert(body, "id2")])
+    fake.write_alerts("cluster-health.json", [body])
+    result = fake.run()
+    assert result.returncode != 0
+    assert "NodeDown" in result.stderr
+    assert not fake.writes(ALERTS_API)
+
+
+def test_push_alert_never_puts_an_unchanged_alert(fake: _Fake) -> None:
+    """A PUT resets the silence window, so a firing alert would notify again."""
+    body = _alert("NodeDown")
+    fake.seed(alerts=[_stored_alert(body, "id1")])
+    fake.write_alerts("cluster-health.json", [body])
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    assert not fake.writes(ALERTS_API)
+
+
+def test_push_alert_puts_a_changed_alert_by_its_id(fake: _Fake) -> None:
+    fake.seed(alerts=[_stored_alert(_alert("NodeDown", "old text"), "id1")])
+    fake.write_alerts("cluster-health.json", [_alert("NodeDown", "new text")])
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    assert not fake.requests("POST", ALERTS_API)
+    [put] = fake.requests("PUT", ALERTS_API)
+    assert put["path"] == f"{ALERTS_API}/id1"
+    assert put["body"]["description"] == "new text"
+
+
+def test_push_alert_twice_leaves_one_copy_of_every_alert_in_the_repo(fake: _Fake) -> None:
+    for group in GROUPS:
+        fake.write_alerts(f"{group}.json", json.loads((ALERTS / f"{group}.json").read_text()))
+    first = fake.run()
+    assert first.returncode == 0, first.stderr
+    second = fake.run()
+    assert second.returncode == 0, second.stderr
+    names = [a["name"] for a in fake.stored("alerts")]
+    assert sorted(names) == _moved()
+    assert not fake.writes("/api/")
+
+
+def test_push_alert_fills_in_unmonitored_keys_before_comparing(fake: _Fake) -> None:
+    body = _alert("BifrostProviderKeyDown")
+    body["query_condition"]["promql"] = 'x{key_name!~"ollama-(__BIFROST_UNMONITORED_KEYS__)"} == 0'
+    fake.write_alerts("cluster-health.json", [body])
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    [post] = fake.requests("POST", ALERTS_API)
+    assert post["body"]["query_condition"]["promql"] == 'x{key_name!~"ollama-(keya|keyb)"} == 0'
+    assert not fake.run().returncode and not fake.writes(ALERTS_API)
+
+
+def test_push_alert_refuses_the_unmonitored_keys_placeholder_without_a_value(
+    fake: _Fake,
+) -> None:
+    body = _alert("BifrostProviderKeyDown", "__BIFROST_UNMONITORED_KEYS__")
+    fake.write_alerts("cluster-health.json", [body])
+    result = fake.run({"BIFROST_UNMONITORED_KEYS": ""})
+    assert result.returncode != 0
+    assert not fake.writes(ALERTS_API)

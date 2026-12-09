@@ -92,10 +92,11 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0046](/decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md)),
   fed only queried metrics
   ([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md)).
+  Alerts: JSON in git too
+  ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
   rolled out.
 - The manifesto's values await the operator.
 
-The bundle says little of Grafana
-dashboards or alerts, and records no Postgres restore.
+The bundle records no Postgres restore.

@@ -18,6 +18,11 @@ variable "telegram_allowed_users" {
   type        = string
 }
 
+variable "telegram_alert_chat_id" {
+  description = "Telegram chat that receives OpenObserve alerts. Same value as the infrastructure root's, where its description says why it is the operator's own user ID."
+  type        = string
+}
+
 variable "bifrost_unmonitored_keys" {
   description = "Bifrost provider keys the OpenObserve key-health panel skips, as a regex alternation without the ollama- prefix (for example \"a|b\"). Set in vars/prod.tfvars, which git ignores, so the key names stay out of the public repo. Same value as the infrastructure root's."
   type        = string
