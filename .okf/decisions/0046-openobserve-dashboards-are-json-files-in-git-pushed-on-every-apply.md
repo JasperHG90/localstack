@@ -6,13 +6,16 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-09T14:14:51Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/openobserve/dashboards"
   - resource: "scripts/openobserve_push_dashboards.sh"
 related:
   - /decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md
   - /decisions/0044-a-credential-minted-outside-terraform-goes-into-a-kv-path-the-earlier-root-writes-as-a-placeholder.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-09T16:02:10Z
 ---
 
 # ADR 0046: OpenObserve dashboards are JSON files in git, pushed on every apply

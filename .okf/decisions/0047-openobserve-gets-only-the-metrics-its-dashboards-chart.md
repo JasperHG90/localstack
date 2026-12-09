@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-09T15:18:42Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/services/prometheus.hcl"
   - resource: "deployments/applications/openobserve/dashboards"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0044-a-credential-minted-outside-terraform-goes-into-a-kv-path-the-earlier-root-writes-as-a-placeholder.md
   - /decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-09T16:02:22Z
 ---
 
 # ADR 0047: OpenObserve gets only the metrics its dashboards chart
