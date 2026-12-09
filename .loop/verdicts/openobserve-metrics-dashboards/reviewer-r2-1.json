@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "PromQL table panels used promql_table_mode single instead of all",
+      "anchor": "deployments/applications/openobserve/dashboards/nomad.json:600",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "component title and drawio S3 edge label named traces only",
+      "anchor": ".okf/components/openobserve.md:3",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "3bc36b2e95259e8e7073c51d64c2595ea8840a24ae29a475be79e8da645bee7d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T15:40:36+00:00",
+  "checklist": null
+}
