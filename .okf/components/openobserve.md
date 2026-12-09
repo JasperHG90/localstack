@@ -100,6 +100,11 @@ where OpenObserve would be, shows them on the generation span alone.
 from the root span, so OpenObserve estimates 0 tokens for it and token totals
 are right, but the root span still counts as a call. This was measured on a
 local OpenObserve Enterprise v1.2.0 with a fake upstream, on 2026-12-09.
+After the apply on 2026-12-09 the plugin ran on radxa: the smoke script's
+embedding call reached OpenObserve through Alloy as the root `/v1/embeddings`
+span (0 tokens) and the `embeddings embedding` generation span (4 input
+tokens), with no `plugin.*` spans, so the filter holds against the Postgres
+store and the double count is as measured.
 `export_overhead_spans` is off by default and stays unset. Sessions stays
 empty, because callers send no session id.
 
