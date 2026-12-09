@@ -34,6 +34,8 @@ sources:
     resource: deployments/applications/secrets.tf
   - id: alloy-test
     resource: cli/tests/test_alloy.py
+  - id: openviking-config-check
+    resource: scripts/check_openviking_config.py
 ---
 
 # The observability pipeline
@@ -83,9 +85,8 @@ one Vault handoff: the infrastructure root writes KV
 patches the real token in.
 Moving Loki or Tempo off `ubuntu` means editing by hand, with no plan pointing
 at any of them: `grafana.hcl`, `alloy.hcl`, the `tempo` target in
-`prometheus.hcl`, the traces endpoint in OpenViking's `ov.conf.json` and
-`TEMPO_OTLP` in `scripts/check_openviking_config.py`, the firewall rules, and
-the host volumes' node constraint.
+`prometheus.hcl`, the firewall rules, and the host volumes' node constraint.
+No producer names a trace store: every one sends to Alloy on loopback.
 
 ## How each signal travels
 
@@ -93,7 +94,8 @@ the host volumes' node constraint.
 (`deployments/infrastructure/services/prometheus.hcl`):
 
 - Static targets for Nomad (all five agents), Consul, HAProxy, the Postgres
-  exporter, SeaweedFS, Tempo and node-exporter. The `node` and `nomad` jobs
+  exporter, SeaweedFS, Tempo, OpenObserve and node-exporter. OpenObserve's
+  `/metrics` sits outside its auth, beside `/healthz`. The `node` and `nomad` jobs
   relabel `instance` to the hostname.
 - Dedicated jobs for Bifrost and OpenViking. Bifrost's `/metrics` needs basic
   auth since B1, and the shared discovery job cannot carry a per-target
@@ -116,8 +118,9 @@ re-ships.
 **Traces.** A workload that follows the cluster convention sends OTLP to
 `127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch
 to two stores: Tempo over gRPC (`9767488`) and OpenObserve over OTLP/HTTP.
-embark does this. OpenViking exports straight to `192.168.2.47:4317` from its
-own `ov.conf.json`, so only Tempo has its spans. Alloy's receiver binds
+embark and OpenViking do this, and `scripts/check_openviking_config.py`
+refuses any other trace endpoint in OpenViking's `ov.conf.json`. Alloy's
+receiver binds
 loopback on purpose: producers never learn where the stores are, and no
 firewall rule is needed.
 
@@ -126,16 +129,20 @@ drops or retries only that leg, and Tempo keeps receiving
 (spike:openobserve-alloy-traces/4). Alloy authenticates to OpenObserve with
 an ingest-only token from Vault, never a user login. That makes Alloy, and
 so log shipping, wait for an unsealed Vault whenever an allocation starts.
-`tempo-to-openobserve` moves the other producers and Grafana's views, and
-retires Tempo. How OpenObserve and its token are built is
+Tempo keeps receiving until `tempo-removal` retires it. How OpenObserve, its
+token and its dashboards are built is
 [OpenObserve](/components/openobserve.md).
 
 Grafana links logs to traces with two derived fields on the Loki datasource:
 a regex over the JSON body for tailed Nomad logs, and a structured-metadata
-label for OTLP-ingested logs, which nothing ships yet. The body match needs a
+label for OTLP-ingested logs, which nothing ships yet. Both open the trace in
+OpenObserve's UI at `/web/traces/trace-details`. The body match needs a
 service that writes JSON logs with a `trace_id` field. As of the jobspec
 comment, embark writes JSON but no trace ids, so the link is armed rather
-than live.
+than live. Each variable in that URL carries four dollars: templatefile eats
+one, Nomad's jobspec parser eats one, and Grafana's provisioning expands a
+dollar-brace with one dollar from its own environment, to an empty string. The Tempo links before 2026-12-09
+had two, so they arrived empty.
 
 ## Traps that shaped the current config
 
@@ -203,10 +210,10 @@ user-facing side is under "Where alerts go" in `docs/reference/monitoring.md`.
 `alert-rules.yaml` holds two groups. `cluster-health` evaluates every minute.
 `retrieval-quality` evaluates every five minutes and mixes 14-day trend rules
 with fixed thresholds. See [driftwatch](/components/driftwatch.md).
-Two rules couple the file to other jobs:
+Three rules couple the file to other jobs:
 
-- `ScrapeJobMissing` asserts that ten named scrape jobs exist, `seaweedfs`
-  among them. For static
+- `ScrapeJobMissing` asserts that eleven named scrape jobs exist, `seaweedfs`
+  and `openobserve` among them. For static
   targets such as `bifrost` and `openviking`, the series exists as soon as
   Prometheus has the job. For a Consul-discovered job such as `driftwatch`, it
   fires if the service is still unregistered 10 minutes after an
@@ -216,6 +223,11 @@ Two rules couple the file to other jobs:
   See [the OpenViking service](/components/openviking-service.md). Both rules
   came with `a055dcf`. The block above them records a known gap: this Nomad build exports no restart series, so a restart
   loop with fast boots raises no alert.
+- `OpenObserveTraceIngestFailing` fires when OpenViking served retrievals in
+  the last 30 minutes but OpenObserve's `zo_ingest_records{stream_type="traces"}`
+  did not grow, or when `zo_ingest_errors` grew. OpenViking's request counter
+  stands in for "spans should be arriving", so quiet hours stay quiet.
+  `TempoTracesDropped` stays beside it until Tempo goes.
 
 ## Firewall
 

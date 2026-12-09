@@ -139,10 +139,17 @@ job "grafana" {
             url: http://192.168.2.47:3100
             editable: false
             jsonData:
-              # Turns a trace_id on a log line into a link into Tempo. Two
-              # matchers, because logs reach Loki by two different roads and
-              # each carries the id somewhere else. Logs with no trace_id are
-              # unaffected by either.
+              # Turns a trace_id on a log line into a link to that trace in
+              # OpenObserve's UI. Two matchers, because logs reach Loki by two
+              # different roads and each carries the id somewhere else. Logs
+              # with no trace_id are unaffected by either.
+              #
+              # Each variable in the URL carries four dollars. templatefile
+              # eats one, Nomad's jobspec parser eats one, and Grafana's
+              # provisioning expands a dollar-brace left with a single dollar
+              # from its own environment, to an empty string. from and to are
+              # Grafana's range in ms with three zeros added, because
+              # OpenObserve reads microseconds.
               derivedFields:
                 # Nomad task logs, which is nearly everything here. Alloy tails
                 # the alloc files (`loki.source.file` in alloy.hcl), so the id
@@ -153,8 +160,7 @@ job "grafana" {
                 - name: TraceID
                   matcherType: regex
                   matcherRegex: '"trace_id":\s*"([a-f0-9]{32})"'
-                  datasourceUid: tempo
-                  url: "$${__value.raw}"
+                  url: "https://openobserve.lab.orangecluster.nl/web/traces/trace-details?stream=default&org_identifier=default&trace_id=$$$${__value.raw}&from=$$$${__from}000&to=$$$${__to}000"
                 # Logs ingested over OTLP, where Loki lifts trace_id out of the
                 # record into structured metadata and it never appears in the
                 # body. Nothing ships this way today; kept so that turning on
@@ -162,8 +168,7 @@ job "grafana" {
                 - name: TraceID (OTLP)
                   matcherType: label
                   matcherRegex: trace_id
-                  datasourceUid: tempo
-                  url: "$${__value.raw}"
+                  url: "https://openobserve.lab.orangecluster.nl/web/traces/trace-details?stream=default&org_identifier=default&trace_id=$$$${__value.raw}&from=$$$${__from}000&to=$$$${__to}000"
           - name: Tempo
             uid: tempo
             type: tempo

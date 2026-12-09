@@ -156,10 +156,10 @@
           }
         ],
         "connect": {
-          "protocol": "OTLP over gRPC (4317) and HTTP (4318). No collector in between \u2014 apps export straight to Tempo.",
-          "address": "ubuntu:4317 or ubuntu:4318. Query API on ubuntu:3200.",
-          "auth": "None. Cluster-internal only: the firewall admits all five nodes on the OTLP ports, and only Grafana and the edge on 3200. Tempo has no UI \u2014 read traces through Grafana's Tempo datasource.",
-          "example": "OTEL_EXPORTER_OTLP_ENDPOINT=http://192.168.2.47:4317 OTEL_SERVICE_NAME=myapp"
+          "protocol": "OTLP over gRPC (4319) or HTTP (4320) to the Alloy on your own node, which forwards every span to Tempo and OpenObserve.",
+          "address": "127.0.0.1:4319 or 127.0.0.1:4320, from a job with host networking. Query API on ubuntu:3200.",
+          "auth": "None. Alloy listens on loopback only. Read traces in OpenObserve, or through Grafana's Tempo datasource until Tempo is removed.",
+          "example": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319 OTEL_SERVICE_NAME=myapp"
         }
       },
       {
@@ -182,10 +182,10 @@
           "url": "https://openobserve.lab.orangecluster.nl"
         },
         "connect": {
-          "protocol": "OTLP over HTTP at /api/default/v1/traces.",
-          "address": "http://192.168.2.29:5080, from HAProxy's node only for now.",
-          "auth": "Sign in to the UI through Vault, then with OpenObserve's own root user. Ingest takes the root user as basic auth; the credentials are in Vault at default/openobserve/root.",
-          "example": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://192.168.2.29:5080/api/default/v1/traces OTEL_EXPORTER_OTLP_HEADERS=\"Authorization=Basic <base64 email:password>\""
+          "protocol": "Send spans to the Alloy on your own node over OTLP; it forwards them here with an ingest-only token.",
+          "address": "127.0.0.1:4319 (gRPC) or 127.0.0.1:4320 (HTTP), from a job with host networking.",
+          "auth": "None for producers. Sign in to the UI through Vault, then with OpenObserve's own root user; the credentials are in Vault at default/openobserve/root.",
+          "example": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319 OTEL_SERVICE_NAME=myapp"
         }
       },
       {

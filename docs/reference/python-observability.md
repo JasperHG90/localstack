@@ -43,7 +43,8 @@ The steps for each are in
 - **Traces:** `Explore`, then the Tempo datasource. Search by service name, or
   paste a trace ID.
 - **Correlation:** the Loki datasource ships with a derived field on `trace_id`,
-  so that field in a log line is already a link into Tempo. It is provisioned in
+  so that field in a log line is already a link to the trace in OpenObserve.
+  It is provisioned in
   `deployments/infrastructure/services/grafana.hcl`, not configured in the UI.
 
 ### Dashboards

@@ -78,15 +78,13 @@ Host volumes: `prometheus_data` (5 to 50 GiB), `grafana_data` (1 to 5 GiB),
 `192.168.2.47` is also the source address that Prometheus scrapes from, so
 rules on the other nodes admit it: node-exporter on all five, postgres_exporter
 on firebat, embark on the Jetson, NATS's exporter, OpenViking and driftwatch
-on radxa. Moving Prometheus off this node means rewriting each of those.
+on radxa, and OpenObserve on orangepi4a. Moving Prometheus off this node means
+rewriting each of those.
 
 ## What dials it by literal address
 
 - Alloy on every node pushes logs to `192.168.2.47:3100` and traces to
   `192.168.2.47:4317` (`alloy.hcl`).
-- OpenViking's `ov.conf.json` exports traces straight to `192.168.2.47:4317`,
-  and the OTLP example in
-  `deployments/applications/services/dash/tiles.json` does too.
 - Grafana's three datasources, Prometheus's own scrape targets, and HAProxy's
   `grafana` and `registry` backends.
 - `docs/reference/monitoring.md` and the how-to pages under `docs/how-to/`

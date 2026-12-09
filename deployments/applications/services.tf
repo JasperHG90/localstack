@@ -361,6 +361,27 @@ resource "nomad_job" "openobserve" {
   depends_on = [aws_s3_bucket.seaweedfs, nomad_job.openfga]
 }
 
+### OpenObserve dashboards are JSON files in openobserve/dashboards/. OpenObserve
+### keeps them in its own database, where a UI edit or a wiped volume changes
+### nothing Terraform can see, so the push runs on every apply and leaves a
+### dashboard that already matches its file alone.
+resource "terraform_data" "openobserve_dashboards" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_push_dashboards.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "${abspath(path.module)}/openobserve/dashboards",
+    ])
+  }
+}
+
 ### OpenFGA: OpenObserve's role bindings, on loopback beside it on orangepi4a.
 resource "nomad_job" "openfga" {
   # Wait for the health check, so OpenObserve never starts before OpenFGA answers.

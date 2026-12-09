@@ -39,6 +39,12 @@ sources:
     resource: scripts/openobserve_mint_ingest_token.sh
   - id: alloy-test
     resource: cli/tests/test_alloy.py
+  - id: push-dashboards
+    resource: scripts/openobserve_push_dashboards.sh
+  - id: dashboards
+    resource: deployments/applications/openobserve/dashboards/openviking-traces.json
+  - id: dashboards-test
+    resource: cli/tests/test_openobserve_dashboards.py
 ---
 
 # OpenObserve, the trace store
@@ -49,9 +55,8 @@ proprietary EULA that requires telemetry
 ([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
 It runs with no license key. It took the orangepi4a slot MLflow left
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md),
-[MLflow](/components/mlflow.md)). It runs next to Tempo for now: Alloy sends
-every span it receives to both, and OpenViking still sends only to Tempo
-until `tempo-to-openobserve` moves it
+[MLflow](/components/mlflow.md)). It runs next to Tempo until `tempo-removal`:
+every producer sends to Alloy, and Alloy sends every span to both
 ([the observability pipeline](/components/observability-pipeline.md)).
 
 It serves LLM Insights (latency, tokens, cost) and Sessions for spans with
@@ -227,9 +232,30 @@ OpenObserve has no rotate and no delete for ingestion tokens (DELETE gets
 from the list drops its spans with no error, and
 `cli/tests/test_openobserve.py` fails if one goes missing. `192.168.2.30` is
 also HAProxy's node, where `openobserve-ci-ingest` will route CI ingest, and
-`192.168.2.47` covers Grafana for `tempo-to-openobserve`. The proxy dials
+`192.168.2.47` is also Prometheus's node, which scrapes `/metrics` there. The proxy dials
 OpenObserve on loopback, which ufw does not filter. `oauth2_proxy_openobserve`
 in the infrastructure root admits `192.168.2.30` to 4183.
+
+## Dashboards
+
+Trace dashboards are JSON files in
+`deployments/applications/openobserve/dashboards/`, one OpenObserve v8
+dashboard each. `terraform_data.openobserve_dashboards` in the applications
+`services.tf` runs `scripts/openobserve_push_dashboards.sh` on every apply,
+because OpenObserve keeps dashboards in its own database: a UI edit or a wiped
+volume changes nothing Terraform can see. The script opens the same tunnel and
+root login as the mint script, puts every file in the folder `lab`, and finds
+each dashboard by exact title, since POST mints its own id and titles need not
+be unique (spike:tempo-to-openobserve/4). It creates a missing dashboard,
+leaves alone one whose stored values match every value the file sets, and
+otherwise PUTs with the current `hash`. Every PUT changes the hash, so it does
+not PUT an unchanged one. Two dashboards with one title stop the apply.
+A UI edit lasts until the next apply.
+
+`OpenViking traces` rebuilds Tempo's five TraceQL panels in SQL on the
+`default` traces stream. Dotted span attributes become underscored columns,
+and integer attributes arrive as strings, so the averages `CAST` them
+(spike:tempo-to-openobserve/1). `duration` is in microseconds.
 
 ## Disk
 
@@ -250,6 +276,9 @@ absent, the health wait gives up, and no secret reaches a command line.
 `cli/tests/test_openfga.py` pins OpenFGA's loopback listeners, the playground
 off, the Postgres datastore from Vault, the prestart migrate and the order
 of the two jobs.
+`cli/tests/test_openobserve_dashboards.py` pins the five panels' SQL, the push
+on every apply, and runs the push script against a fake API: create, leave
+alone, replace with the current hash, and refuse a duplicate title.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
 restart on change and the unchanged Tempo exporter.
 `cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the
