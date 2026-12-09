@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Log-to-trace check had no trace_id to test with.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Grafana's OpenObserve credential flow was unspecified; the revised plan drops that login.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "The push trigger was a folder hash, contradicting 'pushed on every apply' and 'the file in git wins'. Now triggers_replace = timestamp() with compare-before-PUT, and O2's checks cover a UI edit restored and an unchanged hash on a second apply.",
+      "anchor": ".loop/plans/tempo-to-openobserve/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "0ac954fa3c72748ad08adf9c527309dcf35f55ef0babedc1a2bf3ad24d2ec8d7"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T14:03:17+00:00",
+  "checklist": null
+}
