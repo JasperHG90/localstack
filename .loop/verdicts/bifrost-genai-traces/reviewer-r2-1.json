@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The span/token paragraph in openobserve.md contradicted spike 1's finding that both spans carry gen_ai fields.",
+      "anchor": ".okf/components/openobserve.md:95",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "a3ee1cbfba4346f55ba3c9bd0f366e0ef965085300deb97f9c46c8778be134e5",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T20:29:02+00:00",
+  "checklist": {}
+}
