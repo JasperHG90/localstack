@@ -1,0 +1,79 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing cli/tests/test_openobserve_agent_mapping.py
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Failed
+- hook id: ruff
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  E501 Line too long (107 > 100)
+   --> cli/tests/test_claude_bifrost_session.py:1:101
+    |
+  1 | """scripts/claude_bifrost_session.sh gives each Claude Code launch a session Bifrost puts on the chat span.
+    |                                                                                                     ^^^^^^^
+  2 |
+  3 | Loop ticket `llm-spans-identity`. Claude Code sends its own session id only in
+    |
+
+  Found 1 error.
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  E501 Line too long (138 > 100)
+     --> cli/tests/test_alloy.py:429:101
+      |
+  427 | …s.session_id"] == nil',
+  428 | …
+  429 | …nse|usage|input|output|system|agent|prompt|completion|tool)|llm\\\\.|input|output)")'
+      |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  430 | …ifrost"'
+  431 | …
+      |
+
+  Found 1 error.
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  E501 Line too long (102 > 100)
+    --> cli/tests/test_hermes_bifrost_session.py:8:101
+     |
+   6 | `traceloop.association.properties.session_id` on that span into
+   7 | `gen_ai_conversation_id`, which its Sessions view groups on
+   8 | (spike:llm-spans-identity/1). In hermes-agent v0.23.4 the per-request place for it is the second value
+     |                                                                                                     ^^
+   9 | `build_api_kwargs_extras` returns (spike:llm-traces-sessions-agents/2). These
+  10 | tests take the plugin out of the jobspec heredoc and load it against a stub
+     |
+
+  Found 1 error.
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1
