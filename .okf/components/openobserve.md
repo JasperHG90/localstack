@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and Prometheus sends metrics with, and the dashboards and alerts pushed from git. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and Prometheus sends metrics with, the dashboards, alerts and gen_ai agent mapping pushed from git, and the Hermes session header. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -63,6 +63,16 @@ sources:
     resource: deployments/applications/services/openobserve-watcher/check.sh
   - id: watcher-test
     resource: cli/tests/test_openobserve_watcher.py
+  - id: push-genai-settings
+    resource: scripts/openobserve_push_genai_settings.sh
+  - id: agent-mapping
+    resource: deployments/applications/openobserve/gen_ai/agent_mapping.json
+  - id: agent-mapping-test
+    resource: cli/tests/test_openobserve_agent_mapping.py
+  - id: hermes-jobspec
+    resource: deployments/applications/services/hermes.hcl
+  - id: hermes-session-test
+    resource: cli/tests/test_hermes_bifrost_session.py
 ---
 
 # OpenObserve, the trace and dashboard-metrics store
@@ -79,8 +89,9 @@ every producer sends to Alloy, and Alloy sends every span to both
 It also holds a copy of the metrics its dashboards and alerts query, which
 Prometheus remote-writes.
 
-It serves LLM Insights (latency, tokens, cost) and Sessions for spans with
-`gen_ai_*` attributes (spike:mlflow-to-openobserve/1).
+It serves LLM Insights (latency, tokens, cost), Agents and Sessions for spans
+with `gen_ai_*` attributes (spike:mlflow-to-openobserve/1). See
+[Agents and sessions](#agents-and-sessions).
 
 ## Bifrost's LLM spans
 
@@ -117,8 +128,50 @@ embedding call reached OpenObserve through Alloy as the root `/v1/embeddings`
 span (0 tokens) and the `embeddings embedding` generation span (4 input
 tokens), with no `plugin.*` spans, so the filter holds against the Postgres
 store and the double count is as measured.
-`export_overhead_spans` is off by default and stays unset. Sessions stays
-empty, because callers send no session id.
+`export_overhead_spans` is off by default and stays unset.
+
+## Agents and sessions
+
+The LLM section's Agents view groups spans on `gen_ai_agent_name`, and its
+Sessions view on `gen_ai_conversation_id`. Bifrost 2.7.0 sets neither, so
+both are filled from outside it (spike:llm-traces-sessions-agents/1, /3, /4).
+
+Agents come from OpenObserve's per-org agent mapping, which names the span
+fields it reads an agent from at ingest.
+`deployments/applications/openobserve/gen_ai/agent_mapping.json` sets
+`agent_name_fields` to `["bifrost.virtual_key.name"]`, so the `chat <model>`
+span, the only one carrying the key name, gains
+`gen_ai_agent_name=<key name>`. Each virtual key (hermes, openviking and the
+rest) shows as its own agent. The file names a field, never a key.
+`terraform_data.openobserve_genai_settings` runs
+`scripts/openobserve_push_genai_settings.sh` on every apply. It GETs
+`/api/default/settings/gen_ai/agent_mapping` and PUTs the file only when the
+stored mapping differs. A PUT replaces all four keys, so the file holds all
+four, and its empty `agent_id_fields`, `env_fields` and `version_fields`
+replace OpenObserve's defaults for those.
+
+Sessions come from Hermes alone. Its Bifrost provider plugin, written by
+`deployments/applications/services/hermes.hcl`, returns the Hermes session id
+as the header `x-bf-dim-gen_ai.conversation.id` from
+`build_api_kwargs_extras`, the one hook that gets the session id per request
+in hermes-agent v0.23.4 (spike:llm-traces-sessions-agents/2). Bifrost writes
+it as `gen_ai_conversation_id` on the root `/v1/chat/completions` span, and
+the Sessions view groups on it from any span. OpenViking sends no session id.
+
+Known gaps:
+
+- A session's list row shows 0 tokens and cost and no first message: it sums
+  only spans carrying the id, and the root span has 0 tokens under
+  `disable_root_span_content`. The session's detail view shows each trace's
+  tokens.
+- The mapping applies at ingest only, so spans from before the first push
+  have no agent. The agent list lags ingest by tens of seconds.
+- Hermes's auxiliary calls, such as the session title, carry no session id.
+  They still get an agent.
+- Context compression starts a new Hermes session id, so a compressed long
+  chat shows as two sessions.
+- The agent name is on the `chat <model>` span and the conversation id on the
+  root span, so no span carries both.
 
 ## Roles
 
@@ -160,6 +213,7 @@ working across the swap from the open-source build
 | `terraform_data.openobserve_otel_hostmetrics_token`, patches the same `alloy` token there, after Alloy's | applications | same script, on every apply | |
 | KV `default/prometheus/openobserve`, placeholder token | infrastructure | Vault | |
 | `terraform_data.openobserve_prometheus_token`, mints and patches that token as `prometheus` | applications | same script, on every apply | |
+| `terraform_data.openobserve_genai_settings`, pushes the gen_ai agent mapping | applications | runs `scripts/openobserve_push_genai_settings.sh` on every apply | |
 | HAProxy `openobserve.lab.orangecluster.nl` to `192.168.2.29:4183` | infrastructure | firebat | 443 |
 
 Apply the infrastructure root first: it holds the role, the host volume and
@@ -500,6 +554,12 @@ also pins the five trace panels' SQL, the push
 on every apply, and runs the push script against a fake API: create, leave
 alone, replace with the current hash, refuse a duplicate title, and fill in
 Bifrost's unmonitored keys from the environment.
+`cli/tests/test_openobserve_agent_mapping.py` pins the agent mapping's four
+keys and its push on every apply, and runs the push script against a fake API:
+a PUT of the whole file on a fresh, missing or differing mapping, none on a
+match, and no root password on a command line.
+`cli/tests/test_hermes_bifrost_session.py` loads Hermes's Bifrost plugin from
+the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
 restart on change and the unchanged Tempo exporter.
 `cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the
