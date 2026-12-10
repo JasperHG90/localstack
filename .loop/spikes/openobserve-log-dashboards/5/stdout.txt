@@ -1,0 +1,282 @@
+tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 20 MB over 42 plans; memory_size ['161061273', '32212254', '40265318', '402653184', '80530636']
+  memory: anon max 583 MiB (start 516), memory.current max 809, VmRSS max 757, VmHWM 757, oom_kill 0, samples 16; restarts +0; running true; OOMKilled false
+  round P-1h #3: PASS
+
+== round P-1h two tabs (informational): 26 queries at once over 1 h, wall 0.3s
+  200   0.07s hits 472 scan 165822 | S Log rate per service (1m) | 
+  200   0.04s hits 104 scan 165390 | S Error rate per service (5m) | 
+  200   0.04s hits 100 scan 165822 | S hermes logs | 
+  200   0.07s hits 1 scan 165822 | S hermes error rate (5m) | 
+  200   0.04s hits 100 scan 165822 | S redis logs | 
+  200   0.16s hits 1 scan 165858 | S redis error rate (5m) | 
+  200   0.04s hits 100 scan 165822 | S registry logs | 
+  200   0.15s hits 1 scan 165858 | S registry error rate (5m) | 
+  200   0.30s hits 100 scan 276427 | S vault logs | 
+  200   0.32s hits 1 scan 110569 | S vault error rate (5m) | 
+  200   0.34s hits 1 scan 165858 | C Errors in logs (1h) | 
+  200   0.15s hits 1888 scan 165858 | C Log volume by task (per minute) | 
+  200   0.15s hits 100 scan 165858 | C Recent error logs (all tasks) | 
+  (all 26: max 0.34s, non-200 0)
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 41 MB over 84 plans; memory_size ['161061273', '32212254', '40265318', '402653184', '80530636']
+  memory: anon max 678 MiB (start 564), memory.current max 904, VmRSS max 858, VmHWM 858, oom_kill 0, samples 16; restarts +0; running true; OOMKilled false
+  round P-1h two tabs (informational): PASS
+
+#### openobserve --memory=1024m, env: {"ZO_LOCAL_MODE": "true", "ZO_LOCAL_MODE_STORAGE": "disk", "ZO_DATA_DIR": "/data/", "ZO_COMPACT_DATA_RETENTION_DAYS": "30", "ZO_DISK_CACHE_MAX_SIZE": "4096", "ZO_TELEMETRY": "false", "ZO_INGEST_ALLOWED_UPTO": "25"}
+  startup log: System info: CPU cores 11, MEM total 1.00 GB, Disk total 160.23 GB, free 29.11 GB
+  startup log: Caches info: Disk max size 4.00 GB, MEM max size 256.00 MB, Datafusion pool size: 384.00 MB
+  warm-up: cheap query fast after 0s
+  steady P-6h: wal 3 MiB; last 10 s anon max 300 MiB (start 300), memory.current max 485, VmRSS max 372, VmHWM 513, oom_kill 0, samples 48
+
+== round P-6h #1: 13 queries at once over 6 h, wall 0.7s
+  200   0.48s hits 2872 scan 767586 | S Log rate per service (1m) | 
+  200   0.46s hits 584 scan 165390 | S Error rate per service (5m) | 
+  200   0.49s hits 100 scan 767586 | S hermes logs | 
+  200   0.49s hits 1 scan 767586 | S hermes error rate (5m) | 
+  200   0.34s hits 100 scan 767586 | S redis logs | 
+  200   0.49s hits 1 scan 767586 | S redis error rate (5m) | 
+  200   0.44s hits 100 scan 767586 | S registry logs | 
+  200   0.52s hits 1 scan 767586 | S registry error rate (5m) | 
+  200   0.44s hits 100 scan 1279231 | S vault logs | 
+  200   0.46s hits 1 scan 511645 | S vault error rate (5m) | 
+  200   0.73s hits 1 scan 767586 | C Errors in logs (1h) | 
+  200   0.50s hits 10000 scan 767586 | C Log volume by task (per minute) | 
+  200   0.43s hits 100 scan 767586 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 11 MB, sum 29 MB over 42 plans; memory_size ['161061273', '32212254', '402653184']
+  memory: anon max 757 MiB (start 322), memory.current max 1024, VmRSS max 878, VmHWM 878, oom_kill 0, samples 18; restarts +0; running true; OOMKilled false
+  round P-6h #1: PASS
+
+== round P-6h #2: 13 queries at once over 6 h, wall 0.8s
+  200   0.31s hits 2872 scan 767766 | S Log rate per service (1m) | 
+  200   0.07s hits 584 scan 165390 | S Error rate per service (5m) | 
+  200   0.04s hits 100 scan 767766 | S hermes logs | 
+  200   0.38s hits 1 scan 767766 | S hermes error rate (5m) | 
+  200   0.04s hits 100 scan 767766 | S redis logs | 
+  200   0.44s hits 1 scan 767766 | S redis error rate (5m) | 
+  200   0.15s hits 100 scan 767766 | S registry logs | 
+  200   0.38s hits 1 scan 767766 | S registry error rate (5m) | 
+  200   0.61s hits 100 scan 1279531 | S vault logs | 
+  200   0.31s hits 1 scan 511765 | S vault error rate (5m) | 
+  200   0.78s hits 1 scan 767766 | C Errors in logs (1h) | 
+  200   0.62s hits 10000 scan 767766 | C Log volume by task (per minute) | 
+  200   0.62s hits 100 scan 767766 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 11 MB, sum 29 MB over 42 plans; memory_size ['161061273', '32212254', '40265318', '402653184']
+  memory: anon max 889 MiB (start 634), memory.current max 1024, VmRSS max 955, VmHWM 955, oom_kill 0, samples 19; restarts +0; running true; OOMKilled false
+  round P-6h #2: PASS
+
+== round P-6h #3: 13 queries at once over 6 h, wall 1.1s
+  200   1.10s hits 2872 scan 767910 | S Log rate per service (1m) | 
+  200   0.09s hits 584 scan 165390 | S Error rate per service (5m) | 
+  200   0.09s hits 100 scan 767910 | S hermes logs | 
+  200   1.09s hits 1 scan 767910 | S hermes error rate (5m) | 
+  200   0.08s hits 100 scan 767910 | S redis logs | 
+  200   1.08s hits 1 scan 767910 | S redis error rate (5m) | 
+  200   1.09s hits 100 scan 767910 | S registry logs | 
+  200   1.08s hits 1 scan 767910 | S registry error rate (5m) | 
+  200   0.09s hits 100 scan 1279771 | S vault logs | 
+  200   1.09s hits 1 scan 511861 | S vault error rate (5m) | 
+  200   1.08s hits 1 scan 767910 | C Errors in logs (1h) | 
+  200   1.08s hits 10000 scan 767910 | C Log volume by task (per minute) | 
+  200   0.08s hits 100 scan 767910 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 11 MB, sum 29 MB over 42 plans; memory_size ['32212254', '40265318', '402653184']
+  memory: anon max 948 MiB (start 776), memory.current max 1024, VmRSS max 992, VmHWM 996, oom_kill 0, samples 20; restarts +0; running true; OOMKilled false
+  round P-6h #3: FAIL
+
+== round P-6h two tabs (informational): 26 queries at once over 6 h, wall 6.4s
+  200   1.08s hits 2872 scan 768090 | S Log rate per service (1m) | 
+  200   1.11s hits 584 scan 165390 | S Error rate per service (5m) | 
+  200   0.64s hits 100 scan 768090 | S hermes logs | 
+  200   0.82s hits 1 scan 768090 | S hermes error rate (5m) | 
+  200   0.41s hits 100 scan 768090 | S redis logs | 
+  200   0.82s hits 1 scan 768090 | S redis error rate (5m) | 
+  200   2.40s hits 100 scan 768126 | S registry logs | 
+  200   0.82s hits 1 scan 768090 | S registry error rate (5m) | 
+  200   1.12s hits 100 scan 1280131 | S vault logs | 
+  200   1.07s hits 1 scan 511981 | S vault error rate (5m) | 
+  200   6.38s hits 1 scan 768126 | C Errors in logs (1h) | 
+  200   2.42s hits 10000 scan 768126 | C Log volume by task (per minute) | 
+  200   2.39s hits 100 scan 768126 | C Recent error logs (all tasks) | 
+  (all 26: max 6.38s, non-200 0)
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 11 MB, sum 58 MB over 84 plans; memory_size ['32212254', '40265318', '402653184', '80530636']
+  memory: anon max 960 MiB (start 874), memory.current max 1024, VmRSS max 1006, VmHWM 1008, oom_kill 0, samples 45; restarts +0; running true; OOMKilled false
+  round P-6h two tabs (informational): FAIL
+
+#### openobserve --memory=1024m, env: {"ZO_LOCAL_MODE": "true", "ZO_LOCAL_MODE_STORAGE": "disk", "ZO_DATA_DIR": "/data/", "ZO_COMPACT_DATA_RETENTION_DAYS": "30", "ZO_DISK_CACHE_MAX_SIZE": "4096", "ZO_TELEMETRY": "false", "ZO_INGEST_ALLOWED_UPTO": "25", "ZO_QUERY_THREAD_NUM": "2"}
+  startup log: System info: CPU cores 11, MEM total 1.00 GB, Disk total 160.23 GB, free 29.11 GB
+  startup log: Caches info: Disk max size 4.00 GB, MEM max size 256.00 MB, Datafusion pool size: 384.00 MB
+  warm-up: cheap query fast after 0s
+  steady T-24h ZO_QUERY_THREAD_NUM=2: wal 3 MiB; last 10 s anon max 312 MiB (start 312), memory.current max 536, VmRSS max 490, VmHWM 516, oom_kill 0, samples 48
+
+== round T-24h ZO_QUERY_THREAD_NUM=2 #1: 13 queries at once over 24 h, wall 2.0s
+  200   1.33s hits 10000 scan 2766192 | S Log rate per service (1m) | 
+  200   1.48s hits 2224 scan 165390 | S Error rate per service (5m) | 
+  200   0.29s hits 100 scan 2766192 | S hermes logs | 
+  200   1.70s hits 1 scan 2766192 | S hermes error rate (5m) | 
+  200   0.44s hits 100 scan 2766192 | S redis logs | 
+  200   1.66s hits 1 scan 2766192 | S redis error rate (5m) | 
+  200   0.18s hits 100 scan 2766192 | S registry logs | 
+  200   1.65s hits 1 scan 2766192 | S registry error rate (5m) | 
+  200   0.63s hits 100 scan 4609932 | S vault logs | 
+  200   1.33s hits 1 scan 1843740 | S vault error rate (5m) | 
+  200   1.97s hits 1 scan 2766192 | C Errors in logs (1h) | 
+  200   0.63s hits 10000 scan 2766192 | C Log volume by task (per minute) | 
+  200   0.24s hits 100 scan 2766192 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 30 MB over 42 plans; memory_size ['32212254', '402653184', '80530636']
+  memory: anon max 972 MiB (start 312), memory.current max 1024, VmRSS max 1026, VmHWM 1031, oom_kill 0, samples 24; restarts +0; running true; OOMKilled false
+  round T-24h ZO_QUERY_THREAD_NUM=2 #1: FAIL
+
+== round T-24h ZO_QUERY_THREAD_NUM=2 #2: 13 queries at once over 24 h, wall 1.7s
+  200   1.14s hits 10000 scan 2766408 | S Log rate per service (1m) | 
+  200   1.60s hits 2224 scan 165390 | S Error rate per service (5m) | 
+  200   1.18s hits 100 scan 2766408 | S hermes logs | 
+  200   1.46s hits 1 scan 2766408 | S hermes error rate (5m) | 
+  200   0.39s hits 100 scan 2766408 | S redis logs | 
+  200   1.60s hits 1 scan 2766408 | S redis error rate (5m) | 
+  200   0.40s hits 100 scan 2766408 | S registry logs | 
+  200   1.43s hits 1 scan 2766408 | S registry error rate (5m) | 
+  200   0.05s hits 100 scan 4610292 | S vault logs | 
+  200   1.46s hits 1 scan 1843884 | S vault error rate (5m) | 
+  200   1.66s hits 1 scan 2766408 | C Errors in logs (1h) | 
+  200   0.72s hits 10000 scan 2766408 | C Log volume by task (per minute) | 
+  200   0.16s hits 100 scan 2766408 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 29 MB over 42 plans; memory_size ['32212254', '40265318', '402653184']
+  memory: anon max 952 MiB (start 817), memory.current max 1024, VmRSS max 1010, VmHWM 1014, oom_kill 0, samples 22; restarts +0; running true; OOMKilled false
+  round T-24h ZO_QUERY_THREAD_NUM=2 #2: FAIL
+
+== round T-24h ZO_QUERY_THREAD_NUM=2 #3: 13 queries at once over 24 h, wall 6.6s
+  200   2.20s hits 10000 scan 2766588 | S Log rate per service (1m) | 
+  200   0.32s hits 2224 scan 165390 | S Error rate per service (5m) | 
+  200   0.05s hits 100 scan 2766588 | S hermes logs | 
+  200   6.55s hits 1 scan 2766588 | S hermes error rate (5m) | 
+  200   0.24s hits 100 scan 2766588 | S redis logs | 
+  200   6.48s hits 1 scan 2766588 | S redis error rate (5m) | 
+  200   0.07s hits 100 scan 2766588 | S registry logs | 
+  200   6.48s hits 1 scan 2766588 | S registry error rate (5m) | 
+  200   0.15s hits 100 scan 4610592 | S vault logs | 
+  200   6.48s hits 1 scan 1844004 | S vault error rate (5m) | 
+  200   6.49s hits 1 scan 2766588 | C Errors in logs (1h) | 
+  200   1.02s hits 10000 scan 2766588 | C Log volume by task (per minute) | 
+  200   0.14s hits 100 scan 2766588 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 28 MB over 42 plans; memory_size ['161061273', '32212254', '40265318', '402653184']
+  memory: anon max 980 MiB (start 734), memory.current max 1024, VmRSS max 1035, VmHWM 1038, oom_kill 0, samples 46; restarts +0; running true; OOMKilled false
+  round T-24h ZO_QUERY_THREAD_NUM=2 #3: FAIL
+
+== round T-24h ZO_QUERY_THREAD_NUM=2 two tabs (informational): 26 queries at once over 24 h, wall 19.0s
+  200   7.01s hits 10000 scan 2766876 | S Log rate per service (1m) | 
+  200  18.84s hits 2224 scan 165390 | S Error rate per service (5m) | 
+  200   2.86s hits 100 scan 2766876 | S hermes logs | 
+  200   7.01s hits 1 scan 2766876 | S hermes error rate (5m) | 
+  200   5.99s hits 100 scan 2766876 | S redis logs | 
+  200   7.86s hits 1 scan 2766876 | S redis error rate (5m) | 
+  200   0.09s hits 100 scan 2766876 | S registry logs | 
+  200   5.98s hits 1 scan 2766876 | S registry error rate (5m) | 
+  200   5.99s hits 100 scan 4611072 | S vault logs | 
+  200   5.98s hits 1 scan 1844196 | S vault error rate (5m) | 
+  200   9.09s hits 1 scan 2766876 | C Errors in logs (1h) | 
+  200   3.62s hits 10000 scan 2766876 | C Log volume by task (per minute) | 
+  200   4.37s hits 100 scan 2766876 | C Recent error logs (all tasks) | 
+  (all 26: max 18.95s, non-200 0)
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 59 MB over 84 plans; memory_size ['161061273', '32212254', '402653184', '80530636']
+  memory: anon max 983 MiB (start 690), memory.current max 1024, VmRSS max 1036, VmHWM 1039, oom_kill 0, samples 106; restarts +0; running true; OOMKilled false
+  round T-24h ZO_QUERY_THREAD_NUM=2 two tabs (informational): FAIL
+
+#### openobserve --memory=1024m, env: {"ZO_LOCAL_MODE": "true", "ZO_LOCAL_MODE_STORAGE": "disk", "ZO_DATA_DIR": "/data/", "ZO_COMPACT_DATA_RETENTION_DAYS": "30", "ZO_DISK_CACHE_MAX_SIZE": "4096", "ZO_TELEMETRY": "false", "ZO_INGEST_ALLOWED_UPTO": "25", "ZO_FEATURE_QUERY_QUEUE_ENABLED": "true"}
+  startup log: System info: CPU cores 11, MEM total 1.00 GB, Disk total 160.23 GB, free 29.10 GB
+  startup log: Caches info: Disk max size 4.00 GB, MEM max size 256.00 MB, Datafusion pool size: 384.00 MB
+  warm-up: cheap query fast after 0s
+  steady Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true: wal 3 MiB; last 10 s anon max 316 MiB (start 316), memory.current max 510, VmRSS max 477, VmHWM 522, oom_kill 0, samples 48
+
+== round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true #1: 13 queries at once over 24 h, wall 1.8s
+  200   0.39s hits 10000 scan 2768964 | S Log rate per service (1m) | 
+  200   0.62s hits 2224 scan 165390 | S Error rate per service (5m) | 
+  200   0.28s hits 100 scan 2768964 | S hermes logs | 
+  200   0.93s hits 1 scan 2768964 | S hermes error rate (5m) | 
+  200   0.21s hits 100 scan 2768964 | S redis logs | 
+  200   0.92s hits 1 scan 2768964 | S redis error rate (5m) | 
+  200   0.21s hits 100 scan 2768964 | S registry logs | 
+  200   1.05s hits 1 scan 2768964 | S registry error rate (5m) | 
+  200   0.23s hits 100 scan 4614552 | S vault logs | 
+  200   0.80s hits 1 scan 1845588 | S vault error rate (5m) | 
+  200   1.78s hits 1 scan 2769000 | C Errors in logs (1h) | 
+  200   0.71s hits 10000 scan 2768964 | C Log volume by task (per minute) | 
+  200   0.90s hits 100 scan 2769000 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 7 MB, sum 27 MB over 42 plans; memory_size ['161061273', '32212254', '40265318', '402653184', '80530636']
+  memory: anon max 917 MiB (start 334), memory.current max 1024, VmRSS max 1024, VmHWM 1031, oom_kill 0, samples 23; restarts +0; running true; OOMKilled false
+  round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true #1: FAIL
+
+== round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true #2: 13 queries at once over 24 h, wall 1.6s
+  None   1.57s hits None scan None | S Log rate per service (1m) | BrokenPipeError(32, 'Broken pipe')
+  200   0.37s hits 2224 scan 165390 | S Error rate per service (5m) | 
+  200   0.19s hits 100 scan 2769180 | S hermes logs | 
+  None   1.57s hits None scan None | S hermes error rate (5m) | BrokenPipeError(32, 'Broken pipe')
+  200   0.47s hits 100 scan 2769180 | S redis logs | 
+  None   1.57s hits None scan None | S redis error rate (5m) | ConnectionResetError(104, 'Connection reset by peer')
+  None   1.57s hits None scan None | S registry logs | BrokenPipeError(32, 'Broken pipe')
+  None   1.57s hits None scan None | S registry error rate (5m) | BrokenPipeError(32, 'Broken pipe')
+  200   0.04s hits 100 scan 4614912 | S vault logs | 
+  None   1.56s hits None scan None | S vault error rate (5m) | ConnectionResetError(104, 'Connection reset by peer')
+  None   1.57s hits None scan None | C Errors in logs (1h) | BrokenPipeError(32, 'Broken pipe')
+  None   1.56s hits None scan None | C Log volume by task (per minute) | BrokenPipeError(32, 'Broken pipe')
+  200   0.13s hits 100 scan 2769180 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 7 MB, sum 18 MB over 26 plans; memory_size ['161061273', '32212254', '402653184', '80530636']
+  memory: anon max 931 MiB (start 868), memory.current max 1024, VmRSS max 1039, VmHWM 1039, oom_kill 0, samples 21; restarts +1; running true; OOMKilled false
+  round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true #2: FAIL
+
+== round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true #3: 13 queries at once over 24 h, wall 589.3s
+  200 589.04s hits 10000 scan 2750468 | S Log rate per service (1m) | 
+  200 587.80s hits 2223 scan 165390 | S Error rate per service (5m) | 
+  200 587.89s hits 100 scan 2750468 | S hermes logs | 
+  200 589.09s hits 1 scan 2750468 | S hermes error rate (5m) | 
+  200 587.81s hits 100 scan 2750468 | S redis logs | 
+  200 589.12s hits 1 scan 2750468 | S redis error rate (5m) | 
+  200 587.89s hits 100 scan 2750468 | S registry logs | 
+  200 589.09s hits 1 scan 2750468 | S registry error rate (5m) | 
+  200 587.89s hits 100 scan 4583655 | S vault logs | 
+  200 589.07s hits 1 scan 1833187 | S vault error rate (5m) | 
+  200 589.29s hits 1 scan 2750468 | C Errors in logs (1h) | 
+  200 588.16s hits 10000 scan 2750468 | C Log volume by task (per minute) | 
+  200 588.15s hits 100 scan 2750468 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 35 MB over 44 plans; memory_size ['32212254', '402653184']
+  memory: anon max 916 MiB (start 318), memory.current max 1024, VmRSS max 930, VmHWM 932, oom_kill 0, samples 2823; restarts +0; running true; OOMKilled false
+  round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true #3: FAIL
+
+== round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true two tabs (informational): 26 queries at once over 24 h, wall 9.7s
+  200   7.86s hits 10000 scan 2750468 | S Log rate per service (1m) | 
+  200   1.09s hits 2240 scan 165390 | S Error rate per service (5m) | 
+  200   7.70s hits 100 scan 2750468 | S hermes logs | 
+  200   7.44s hits 1 scan 2790672 | S hermes error rate (5m) | 
+  200   0.08s hits 100 scan 2750468 | S redis logs | 
+  200   7.43s hits 1 scan 2790672 | S redis error rate (5m) | 
+  200   7.69s hits 100 scan 2750468 | S registry logs | 
+  200   9.66s hits 1 scan 2790708 | S registry error rate (5m) | 
+  200   1.09s hits 100 scan 4650732 | S vault logs | 
+  200   7.44s hits 1 scan 1860060 | S vault error rate (5m) | 
+  200   7.59s hits 1 scan 2790672 | C Errors in logs (1h) | 
+  200   7.86s hits 10000 scan 2750468 | C Log volume by task (per minute) | 
+  200   7.63s hits 100 scan 2750468 | C Recent error logs (all tasks) | 
+  (all 26: max 9.70s, non-200 0)
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 2 MB, sum 16 MB over 96 plans; memory_size ['32212254', '40265318', '402653184']
+  memory: anon max 966 MiB (start 851), memory.current max 1024, VmRSS max 972, VmHWM 972, oom_kill 0, samples 61; restarts +0; running true; OOMKilled false
+  round Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true two tabs (informational): FAIL
+
+#### summary: config, 3 repeated rounds pass, anon peaks MiB, slowest query s, two-tabs anon, two-tabs pass
+   ('P-1h', True, [468, 528, 583], 0.35944199562072754, 678, True)
+   ('P-6h', False, [757, 889, 948], 1.0957391262054443, 960, False)
+   ('T-24h ZO_QUERY_THREAD_NUM=2', False, [972, 952, 980], 6.551722764968872, 983, False)
+   ('Q-24h ZO_FEATURE_QUERY_QUEUE_ENABLED=true', False, [917, 931, 916], 589.2944684028625, 966, False)
+
+RESULT: PASS; configs that held three rounds under 900 MiB: ['P-1h']
