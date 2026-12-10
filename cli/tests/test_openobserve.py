@@ -101,8 +101,12 @@ def test_service_streams_are_off_so_log_detail_shows_view_trace(env: dict[str, s
 def test_log_level_is_warn_so_its_own_info_lines_stay_out_of_the_log_streams(
     env: dict[str, str],
 ) -> None:
-    """At info it wrote about 84,000 lines an hour, 80% of the nomad stream, on 2026-12-10."""
-    assert env.get("ZO_LOG_LEVEL") == "warn"
+    """At info it wrote about 84,000 lines an hour, 80% of the nomad stream, on 2026-12-10.
+
+    The binary reads RUST_LOG; ZO_LOG_LEVEL was applied and changed nothing.
+    """
+    assert env.get("RUST_LOG") == "warn"
+    assert "ZO_LOG_LEVEL" not in env
 
 
 def test_memory_is_1536_mb(jobspec: str) -> None:

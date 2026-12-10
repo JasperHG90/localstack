@@ -73,7 +73,7 @@ job "openobserve" {
       ### with service streams off (spike:openobserve-log-trace-links/2). It
       ### loses the "Correlated" tabs, which a nomad row cannot fill anyway.
       ###
-      ### ZO_LOG_LEVEL is warn: at info, OpenObserve's access and search lines
+      ### RUST_LOG is warn (OpenObserve reads no ZO_LOG_LEVEL): at info, OpenObserve's access and search lines
       ### were about 84,000 an hour, 80% of the nomad stream, and Alloy shipped
       ### them back into OpenObserve.
       env {
@@ -92,7 +92,7 @@ job "openobserve" {
         O2_OPENFGA_ENABLED               = "true"
         O2_OPENFGA_BASE_URL              = "http://127.0.0.1:8080"
         O2_SERVICE_STREAMS_ENABLED       = "false"
-        ZO_LOG_LEVEL                     = "warn"
+        RUST_LOG                         = "warn"
         AWS_WEB_IDENTITY_TOKEN_FILE      = "/secrets/nomad_seaweedfs.jwt"
         AWS_ROLE_ARN                     = "arn:aws:iam::role/openobserve"
         AWS_ROLE_SESSION_NAME            = "openobserve"

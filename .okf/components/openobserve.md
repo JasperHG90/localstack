@@ -327,7 +327,8 @@ used 324 MiB and OpenFGA 44 MiB (Nomad allocation stats).
 OpenObserve sizes its query memory pool and memtable from the cgroup limit,
 so the reservation is also what it plans against.
 
-`ZO_LOG_LEVEL` is `warn`. At `info`, OpenObserve's own access and search lines
+`RUST_LOG` is `warn`; the binary reads no `ZO_LOG_LEVEL`, which was applied
+on 2026-12-10 and changed nothing. At `info`, OpenObserve's own access and search lines
 were about 84,000 an hour on 2026-12-10, 80% of the `nomad` stream, and Alloy
 shipped them back into OpenObserve. `test_log_level_is_warn_so_its_own_info_lines_stay_out_of_the_log_streams`
 pins it.
