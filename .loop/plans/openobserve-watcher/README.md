@@ -48,13 +48,19 @@ one `[watcher] OpenObserve is back` message.
   1283 MB before the collector (about 1155 MB after) and runs only embark.
   The job asks for 50 MHz and 32 MB.
 - **Message on change, with a state file.** Each periodic child gets a fresh
-  alloc dir, so state needs a host volume, as `acme` does
-  (`deployments/infrastructure/services/acme.hcl`). A
+  alloc dir, so state needs a host volume (`acme_lego_state` does the same
+  for the periodic `acme` job; only its volume is a precedent here, not its
+  Vault role). Every host volume is in the infrastructure root
+  (`.okf/architecture/deployment-layers.md`), so a
   `nomad_dynamic_host_volume` `openobserve_watcher_state` (plugin `mkdir`,
-  pinned to jetson) in `deployments/applications/services.tf` holds one
+  pinned to jetson) goes in `deployments/infrastructure/services.tf` under
+  `### Dynamic Host Volumes`, and the infrastructure root is applied before
+  the applications root, or the job cannot be placed. The volume holds one
   file with `up` or `down`. A missing file reads as `up`. The job writes
   the new state only after Telegram answers with success, so a failed send
-  is retried on the next run instead of lost.
+  is retried on the next run instead of lost. curlimages/curl runs as a
+  non-root user and a `mkdir` volume is owned by root, so the task sets
+  `user = "root"` to write it.
   Tradeoff: one extra resource and about 20 lines of shell, against the
   stateless choice of one message per failed run, which floods 12 messages
   an hour at a five-minute period or delays the first alert by up to 30
@@ -82,9 +88,8 @@ one `[watcher] OpenObserve is back` message.
   stays one place the operator edits. The installed vault provider 5.3.0
   carries `data_json_wo_version`. Rotating the token means bumping
   `data_json_wo_version`, because Terraform cannot see an ephemeral value
-  change. Periodic children read their parent's path, as `acme` reads
-  `default/acme/transip` and `backup-postgres` reads its own secrets with
-  `vault {}`. The chat id goes in through `templatefile` from
+  change. Periodic children read their parent's path, as the periodic
+  `backup-postgres` job reads `default/backup-postgres/*` with `vault {}`. The chat id goes in through `templatefile` from
   `var.telegram_alert_chat_id`, which is not a secret.
 - **The token never reaches argv.** A Nomad `template` renders a curl
   config file under `secrets/` holding the `sendMessage` URL, and curl reads
@@ -110,8 +115,8 @@ Grafana.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `new:deployments/applications/services/openobserve-watcher.hcl`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `new:cli/tests/test_openobserve_watcher.py`
-- checked by: a test on the jobspec and its Terraform (periodic every five minutes with prohibit_overlap, pinned to jetson-orin-nano, mounts the state volume, reads the token from `default/openobserve-watcher/telegram` through a template and never on a command line, image pinned by digest), and one stopped-OpenObserve check producing one down message, a quiet next run, and one back message
+- touches: `new:deployments/applications/services/openobserve-watcher.hcl`, `deployments/applications/services.tf`, `deployments/infrastructure/services.tf`, `deployments/applications/secrets.tf`, `new:cli/tests/test_openobserve_watcher.py`
+- checked by: a test on the jobspec and its Terraform (periodic every five minutes with prohibit_overlap, pinned to jetson-orin-nano, mounts the state volume declared in the infrastructure root, runs the task as `user = "root"`, reads the token from `default/openobserve-watcher/telegram` through a template and never on a command line, image pinned by digest), and one stopped-OpenObserve check producing one down message, a quiet next run, and one back message
 - seen by: operator
 
 ### O2: The OpenObserve component page and the node pages say what watches OpenObserve and where it runs
@@ -119,10 +124,10 @@ Grafana.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `.okf/components/openobserve.md`, `.okf/nodes/placement.md`, `.okf/nodes/jetson-orin-nano.md`
-- checked by: `kmctl check` passes and the Alerts section no longer says Grafana is the only cover for a dead OpenObserve
+- touches: `.okf/components/openobserve.md`, `.okf/nodes/placement.md`, `.okf/nodes/jetson-orin-nano.md`, `.okf/components/host-volumes.md`, `.okf/architecture/deployment-layers.md`
+- checked by: `kmctl check` passes and the Alerts section no longer says Grafana is the only cover for a dead OpenObserve, and the host volume count in `deployment-layers.md` and the list in `host-volumes.md` include `openobserve_watcher_state`
 - seen by: operator
 
 ## Could invalidate this plan
 
-- R1: jetson-orin-nano may lack outbound HTTPS to api.telegram.org or the unallocated memory and CPU for a 32 MB, 50 MHz job, which would move the job to another node. Waiting on a spike. Settled by spike:openobserve-watcher/1: jetson reached api.telegram.org over TLS (HTTP 302) and had 1155 MB and 5368 MHz unallocated on 2026-12-10.
+- R1: jetson-orin-nano may lack outbound HTTPS to api.telegram.org or the unallocated memory and CPU for a 32 MB, 50 MHz job, which would move the job to another node. Settled by spike:openobserve-watcher/1: TLS to api.telegram.org returned HTTP 302 from 192.168.2.46, and jetson showed 1155 MB and 5368 MHz unallocated. Settled by spike:openobserve-watcher/1: jetson reached api.telegram.org over TLS (HTTP 302) and had 1155 MB and 5368 MHz unallocated on 2026-12-10.
