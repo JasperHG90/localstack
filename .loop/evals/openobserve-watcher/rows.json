@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: the openobserve-watcher job is a periodic batch job every five minutes with prohibit_overlap, constrained to jetson-orin-nano, its task runs as user root with network_mode host and an image pinned by digest",
+      "fails_when": "the period, prohibit_overlap, node constraint, user, network mode or digest pin differs or is missing",
+      "command": "uv run --directory cli pytest tests/test_openobserve_watcher.py -q -k 'schedule or placement or image'"
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: the job mounts the openobserve_watcher_state volume, which deployments/infrastructure/services.tf declares as a mkdir nomad_dynamic_host_volume on jetson-orin-nano, and the applications root declares no host volume",
+      "fails_when": "the volume is missing from the infrastructure root, sits in the applications root, uses another plugin or node, or the job does not mount it",
+      "command": "uv run --directory cli pytest tests/test_openobserve_watcher.py -q -k volume"
+    },
+    {
+      "id": "r3",
+      "behavior": "O1: the job reads the bot token from default/openobserve-watcher/telegram through a Nomad template into secrets/ and passes it to curl only through a config file (-K), never on a command line; Terraform writes that path with data_json_wo from an ephemeral read of default/grafana/telegram, and the chat id comes from var.telegram_alert_chat_id",
+      "fails_when": "the token appears in any args or command, the template reads another path, the KV write stores the token in state, or the chat id is hard-coded",
+      "command": "uv run --directory cli pytest tests/test_openobserve_watcher.py -q -k 'token or secret'"
+    },
+    {
+      "id": "r4",
+      "behavior": "O1: the check script sends one message when OpenObserve /healthz fails after its retries while the stored state is up, one when it passes while the state is down, none otherwise, and writes the new state only after Telegram accepts the message; a missing state file counts as up",
+      "fails_when": "the script sends on a run with no state change, skips a change, writes state before a successful send, or treats a missing file as down",
+      "command": "uv run --directory cli pytest tests/test_openobserve_watcher.py -q -k state"
+    },
+    {
+      "id": "r5",
+      "behavior": "O2: gates pass; .okf/components/openobserve.md says what watches OpenObserve, and deployment-layers.md and host-volumes.md list openobserve_watcher_state",
+      "fails_when": "just pre_commit, the cli tests or kmctl check fails, or either page omits the volume",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check && grep -q openobserve_watcher_state .okf/architecture/deployment-layers.md .okf/components/host-volumes.md"
+    },
+    {
+      "id": "r6",
+      "behavior": "after the applies, with OpenObserve stopped long enough for one failed run, the Telegram chat gets one down message, the next run is quiet, and starting OpenObserve again gets one back message",
+      "fails_when": "no down message, a second down message on the next run, or no back message",
+      "judgment": true
+    }
+  ]
+}
