@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-watcher",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261210T054052+0000-8d799478",
   "split_plan_hash": "8819823f9e655ea6b998a795b762034d5624cef7d216c45dc49af8bf88ac366f",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "6c54b77e3bc010ad3c363a8d87c2b4456bf8383d",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -130,8 +130,14 @@
       "to": "verifying",
       "at": "2026-12-10T06:17:48+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-10T06:26:30+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T06:26:06+00:00"
+  "at": "2026-12-10T06:26:30+00:00"
 }
