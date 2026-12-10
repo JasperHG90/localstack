@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-dashboards",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 0,
@@ -117,8 +117,14 @@
       "to": "building",
       "at": "2026-12-10T12:33:51+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-10T12:44:25+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T12:44:08+00:00"
+  "at": "2026-12-10T12:44:25+00:00"
 }
