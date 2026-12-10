@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-dashboards",
-  "plan_hash": "f84113aa2c8d5fa9e4b7229a9e1097c3f3c483a31722e48e43302380a4ad991e",
+  "plan_hash": "2b0486cfd5f6f2bae245a5ebaac2fc249b1fee7d9adf98f14b228d1a1e0eff2a",
   "problems": [
     {
       "id": "P1",
@@ -30,7 +30,7 @@
         "deployments/applications/openobserve/dashboards",
         "cli/tests/test_openobserve_dashboards.py"
       ],
-      "checked_by": "`uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: \"sql\"` and `stream_type: \"logs\"` on stream `nomad` or `journal`, or its title quoted in the description; no OpenObserve query holds LogQL, filters on `job`, or uses `re_match(` with `\\b`; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last 24 hours",
+      "checked_by": "`uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: \"sql\"` and `stream_type: \"logs\"` on stream `nomad` or `journal`, the quoted-title escape allowed only for \"Live tail\" and \"Error tail\" in `logs.json`; no description holds \"logs are not in OpenObserve\" or \"come with loop ticket openobserve-log-dashboards\"; each of the 12 files sets `defaultDatetimeDuration` to relative `1h`; no OpenObserve query holds LogQL, filters on `job`, or uses `re_match(` with `\\b`; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last hour",
       "seen_by": "operator"
     },
     {
