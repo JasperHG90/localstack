@@ -72,9 +72,9 @@
       "name": "r4",
       "kind": "eval-row",
       "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
-      "exit": 1,
-      "passed": false,
-      "tests_passed": 1378,
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1456,
       "note": null,
       "input_fingerprint": null,
       "cached": false,
@@ -95,8 +95,8 @@
       "observe": false
     }
   ],
-  "green": false,
-  "at": "2026-12-10T10:22:00+00:00",
+  "green": true,
+  "at": "2026-12-10T10:26:45+00:00",
   "commit": null,
   "by": "process:loopctl/3.1.1"
 }
