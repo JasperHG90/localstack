@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-watcher",
-  "plan_hash": "df2831ceb3de30d115d6cf3a7c012aa3a00a368349cb4b914917fd2f7599c4f9",
+  "plan_hash": "255dd57f590222b1f8f620041d17fa46710c4c855eeaf209d30497ab013017f4",
   "problems": [
     {
       "id": "P1",
