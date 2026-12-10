@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "deployment-layers.md still says the infrastructure root holds 'all sixteen host volumes'; services.tf now has seventeen nomad_dynamic_host_volume resources, and host-volumes.md was bumped to seventeen, so the two pages disagree.",
+      "anchor": ".okf/architecture/deployment-layers.md:95",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "host-volumes.md's description says every stateful job's volume is pinned by a literal hostname 'that the consuming job must repeat', and the 'Volume and job name the same node, twice ... Nothing checks the pair' invariant reads as universal. alloy_data breaks both: the system job repeats no hostname, and test_alloy.py does check the node list. One clause naming alloy as the exception would fix it.",
+      "anchor": ".okf/components/host-volumes.md:4",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "a37fb99de4384c1d134ded5815f86a05243992680be49bfe0651eac650fc00bb",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T07:55:51+00:00",
+  "checklist": null
+}
