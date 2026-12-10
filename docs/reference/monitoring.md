@@ -152,7 +152,9 @@ on its log lines:
 - From a log line to the trace: Grafana's Loki datasource reads `trace_id`
   from a JSON log body or from structured metadata and renders it as a link
   to that trace in OpenObserve's UI. Loki attaches that metadata itself for
-  logs ingested over OTLP.
+  logs ingested over OTLP. In OpenObserve's `nomad` stream, a JSON line's
+  top-level `trace_id` is its own column, and the log detail's "View Trace"
+  button opens that trace.
 - From a span to the logs: the Tempo datasource's trace-to-logs link queries
   Loki for the same trace ID, over the span's time range widened by five
   minutes either side.

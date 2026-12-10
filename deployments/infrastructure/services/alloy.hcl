@@ -167,7 +167,23 @@ job "alloy" {
 
         loki.source.file "nomad_alloc" {
           targets    = discovery.relabel.nomad_alloc.output
-          forward_to = [loki.write.default.receiver, otelcol.receiver.loki.nomad.receiver]
+          forward_to = [loki.write.default.receiver, loki.process.nomad_trace_id.receiver]
+        }
+
+        // Lifts a JSON line's top-level trace_id into a label, which the
+        // receiver turns into a column OpenObserve links to its trace. Only
+        // the OpenObserve leg: a trace id per line is too many Loki labels.
+        // A line that is not JSON, or has no trace_id, passes unchanged.
+        loki.process "nomad_trace_id" {
+          stage.json {
+            expressions = { trace_id = "" }
+          }
+
+          stage.labels {
+            values = { trace_id = "" }
+          }
+
+          forward_to = [otelcol.receiver.loki.nomad.receiver]
         }
 
         // ---- OTLP traces ----

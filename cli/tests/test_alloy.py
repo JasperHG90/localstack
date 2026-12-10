@@ -321,14 +321,11 @@ def _forward_to(body: str) -> set[str]:
     return {item.strip() for item in match.group(1).split(",") if item.strip()}
 
 
-@pytest.mark.parametrize("stream", sorted(LOG_STREAMS))
-def test_openobserve_log_sources_forward_to_loki_write_and_own_stream(
-    config: str, stream: str
-) -> None:
-    """LOG_STREAMS finds each source by its label, so a renamed source fails here too."""
-    assert _forward_to(_block(config, LOG_STREAMS[stream])) == {
+def test_openobserve_journal_source_forwards_to_loki_write_and_own_stream(config: str) -> None:
+    """LOG_STREAMS finds the source by its label, so a renamed source fails here too."""
+    assert _forward_to(_block(config, LOG_STREAMS["journal"])) == {
         "loki.write.default.receiver",
-        f"otelcol.receiver.loki.{stream}.receiver",
+        "otelcol.receiver.loki.journal.receiver",
     }
 
 
@@ -466,3 +463,54 @@ def test_llm_span_transform_is_the_only_way_into_openobserve_and_not_into_tempo(
     output = _block(batch, r"^\s*output\s*\{")
     assert "otelcol.exporter.otlp.tempo.input" in _list_attr(output, "traces")
     assert "otelcol.processor.transform.openobserve.input" in _list_attr(output, "traces")
+
+
+# ---- openobserve-log-trace-links r2: trace_id becomes a nomad column ----
+
+
+@pytest.fixture(scope="module")
+def trace_id_process(config: str) -> str:
+    return _block(config, r'^\s*loki\.process "nomad_trace_id"')
+
+
+def test_trace_id_nomad_source_forwards_to_loki_write_and_the_process(config: str) -> None:
+    """Loki stays unparsed: only the OpenObserve leg goes through the process."""
+    assert _forward_to(_block(config, LOG_STREAMS["nomad"])) == {
+        "loki.write.default.receiver",
+        "loki.process.nomad_trace_id.receiver",
+    }
+
+
+def test_trace_id_process_extracts_and_labels_trace_id(trace_id_process: str) -> None:
+    stage_json = _block(trace_id_process, r"^\s*stage\.json\s*\{")
+    assert re.search(r'expressions\s*=\s*\{\s*trace_id\s*=\s*""\s*\}', stage_json)
+    stage_labels = _block(trace_id_process, r"^\s*stage\.labels\s*\{")
+    assert re.search(r'values\s*=\s*\{\s*trace_id\s*=\s*""\s*\}', stage_labels)
+    assert trace_id_process.index("stage.json") < trace_id_process.index("stage.labels")
+
+
+def test_trace_id_process_feeds_only_the_nomad_stream(trace_id_process: str) -> None:
+    assert _forward_to(trace_id_process) == {"otelcol.receiver.loki.nomad.receiver"}
+
+
+def test_trace_id_reaches_the_nomad_receiver_only_through_the_process(config: str) -> None:
+    feeders = [
+        m.group(0)
+        for m in re.finditer(r"forward_to\s*=\s*\[[^\]]*\]", config)
+        if "otelcol.receiver.loki.nomad.receiver" in m.group(0)
+    ]
+    assert len(feeders) == 1
+    assert feeders[0] in _block(config, r'^\s*loki\.process "nomad_trace_id"')
+
+
+def test_trace_id_process_is_the_only_one_and_the_journal_gets_none(config: str) -> None:
+    assert re.findall(r'^\s*loki\.process "([^"]+)"', config, re.M) == ["nomad_trace_id"]
+    assert "loki.process" not in _block(config, LOG_STREAMS["journal"])
+
+
+def test_trace_id_loki_write_is_unchanged(config: str) -> None:
+    assert _block(config, r'^\s*loki\.write "default"') == LOKI_WRITE
+
+
+def test_trace_id_nomad_source_keeps_its_label(config: str) -> None:
+    assert re.findall(r'^\s*loki\.source\.file "([^"]+)"', config, re.M) == ["nomad_alloc"]

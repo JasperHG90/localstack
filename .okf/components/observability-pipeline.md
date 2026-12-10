@@ -158,6 +158,16 @@ of at most 2,000 lines, enough for a 10-minute outage at the cluster's about
 every line until `grafana-loki-removal` retires it after a soak that compares
 daily counts per source.
 
+On the way to the `nomad` stream only, `loki.process "nomad_trace_id"` lifts
+a JSON line's top-level `trace_id` into a label, which becomes a column
+(spike:openobserve-log-trace-links/1). A line that is not JSON, or has none,
+passes unchanged, and `"trace_id":""` lands as an empty string. Loki's leg
+stays unparsed, because a label per trace id is too many Loki streams.
+OpenObserve's log detail shows "View Trace" for that column only with
+`O2_SERVICE_STREAMS_ENABLED = "false"` in its job, which drops the
+"Correlated" tabs (spike:openobserve-log-trace-links/2). Journald lines are
+not parsed: no unit writes trace ids there.
+
 Journald's `max_age` is `1h`: with a lost cursor Alloy re-reads one hour,
 where it used to re-read 12. OpenObserve refuses records older than 5 hours
 inside an HTTP 200, so Alloy would count an old replay delivered and lose it
