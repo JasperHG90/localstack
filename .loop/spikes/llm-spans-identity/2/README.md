@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-10T10:44:41+00:00'
+  at: '2026-12-10T10:45:44+00:00'
 slug: llm-spans-identity
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike llm-spans-identity/2
@@ -24,7 +24,9 @@ uv run python /tmp/claude-1000/spike-llmspans/r2.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Partly: the planned transform loses one class of call. The same Bifrost 2.7.0 batch went untransformed to stream `raw` and transformed to `default` in OpenObserve v1.2.0. Spans with `gen_ai_operation_name` per call (raw, transformed): plain chat, two `x-claude-code-session-id` calls, an `x-bf-session-id` call, an embedding and an upstream 500 each went (2, 1). A governance refusal (403 `policy_model_blocked`) and an unknown key (401 `policy_access_denied`) went (1, 0). Bifrost makes no CLIENT span for those, so the root was their only LLM span, and stripping it removes them from the LLM views. The trace stays, with `gen_ai_error`.
+Ruled out: Claude Code sessions break (Sessions lists `sess-cc1` with 2 traces and `sess-bf1` from the copied `gen_ai_conversation_id` on the root, though with 0 tokens and no agent filter match), and embeddings losing their agent (the CLIENT `embeddings embedding` span carries `bifrost_virtual_key_name` and `gen_ai_agent_name`).
+R2 holds for refusals only. spike:llm-spans-identity/3 tests a transform that fixes this. 11/13 checks passed.
 
 ## Files
 
