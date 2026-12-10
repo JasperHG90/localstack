@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "R3 is called settled at 1536 MiB, but neither spike tested the case that 1536 MiB exists for: Databases spans and rollups on top of log-dashboard load. spike:openobserve-databases-view/2 says it ran with no log dashboards open. spike:openobserve-logs/9 put two 24 h log tabs at 1237 MiB anon under 1536m, and spike:openobserve-log-dashboards/4 showed that anon does not drop after an open. Adding the 150 to 250 MiB that spike 2 measured above idle gives about 1390 to 1490 MiB. That is past the 1380 MiB bar the logs spikes used and close to the OOM point, and an OOM kill stops all ingest. The span estimate is also a floor, not a figure: spike 2 counts transactions, says at least 12.8k/day and possibly 36.8k or more (29%), while the plan reads that as 'about 10-11.5% more spans'. R3 needs a spike that runs both loads together under 1536m, or an operator acceptance of the combined residual, or a cut that lowers the load (for example a Databases-only memory bound).",
+      "anchor": ".loop/plans/openobserve-databases-view/README.md:R3",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "e79bc947f9294643ea3718b72d7927deb2e6b94550efb2b1dd8fb5e84e5b8d7d"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T09:04:27+00:00",
+  "checklist": null
+}
