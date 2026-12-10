@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: deployments/applications/openobserve/gen_ai/agent_mapping.json holds exactly the four keys agent_name_fields [\"bifrost.virtual_key.name\"], agent_id_fields, env_fields and version_fields (empty lists), and services.tf runs scripts/openobserve_push_genai_settings.sh from a terraform_data on every apply after nomad_job.openobserve",
+      "fails_when": "a key is missing or extra, agent_name_fields differs, or no terraform_data runs the script on every apply",
+      "command": "uv run --directory cli pytest tests/test_openobserve_agent_mapping.py -q -k 'file or terraform'"
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: run against a fake OpenObserve, the push script GETs /api/default/settings/gen_ai/agent_mapping, PUTs the whole file once when the stored mapping is missing or differs, sends no PUT when it matches, and keeps the root password off command lines",
+      "fails_when": "a PUT is sent on a match, none is sent on a difference, the PUT body differs from the file, or the password appears in argv",
+      "command": "uv run --directory cli pytest tests/test_openobserve_agent_mapping.py -q -k push"
+    },
+    {
+      "id": "r3",
+      "behavior": "O2: the bifrost provider plugin rendered from deployments/applications/services/hermes.hcl, loaded with a stub ProviderProfile, returns extra_headers {\"x-bf-dim-gen_ai.conversation.id\": <session_id>} from build_api_kwargs_extras when a session id is given and adds no header without one; the profile's other settings are unchanged",
+      "fails_when": "the header is missing, misnamed or holds another value, appears without a session id, or the profile's name, base_url, env vars or aux model change",
+      "command": "uv run --directory cli pytest tests/test_hermes_bifrost_session.py -q"
+    },
+    {
+      "id": "r4",
+      "behavior": "O3: gates pass and .okf/components/openobserve.md says how agents and sessions are filled and lists the known gaps (0-token session rows, ingest-only mapping, title calls without a session)",
+      "fails_when": "just pre_commit, the cli tests or kmctl check fails, or the page still says Sessions stays empty",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check && ! grep -q 'Sessions stays' .okf/components/openobserve.md"
+    },
+    {
+      "id": "r5",
+      "behavior": "after the apply, OpenObserve's Agents view lists hermes and openviking (and any other key in use) for calls made after the push, and a two-message Hermes chat shows as one session with two traces",
+      "fails_when": "either agent is missing after its next call, or the chat shows as two sessions or none",
+      "judgment": true
+    }
+  ]
+}
