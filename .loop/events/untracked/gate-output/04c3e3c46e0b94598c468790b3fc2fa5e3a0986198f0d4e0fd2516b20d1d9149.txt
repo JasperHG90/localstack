@@ -1,0 +1,313 @@
+              data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+_________________________ test_a_missing_tool_is_named _________________________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_a_missing_tool_is_named0')
+
+    def test_a_missing_tool_is_named(tmp_path: Path) -> None:
+>       root = write_repo(tmp_path / "repo", {"consul": "9.8.7-1", "vault": "9.8.6-1"})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_versions.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_versions.py:30: in write_repo
+    group_vars.write_text(f"hashistack_versions:\n{body}\n  nomad-driver-podman: 0.6.4-1\n")
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_a_missing_tool_is_named0/repo/bootstrap/inventory/group_vars/all.yml')
+data = 'hashistack_versions:\n  consul: 9.8.7-1\n  vault: 9.8.6-1\n  nomad-driver-podman: 0.6.4-1\n'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+_____________________ test_a_malformed_file_names_the_key ______________________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_a_malformed_file_names_th0')
+
+    def test_a_malformed_file_names_the_key(tmp_path: Path) -> None:
+        root = tmp_path / "repo"
+        group_vars = root / GROUP_VARS_RELATIVE
+        group_vars.parent.mkdir(parents=True)
+>       group_vars.write_text("something_else: 1\n")
+
+tests/test_versions.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_a_malformed_file_names_th0/repo/bootstrap/inventory/group_vars/all.yml')
+data = 'something_else: 1\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+___________________________ test_explicit_root_wins ____________________________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_explicit_root_wins0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9e801a20>
+
+    def test_explicit_root_wins(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+>       wanted = write_repo(tmp_path / "wanted", FIXTURE_VERSIONS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_versions.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_versions.py:30: in write_repo
+    group_vars.write_text(f"hashistack_versions:\n{body}\n  nomad-driver-podman: 0.6.4-1\n")
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_explicit_root_wins0/wanted/bootstrap/inventory/group_vars/all.yml')
+data = 'hashistack_versions:\n  consul: 9.8.7-1\n  vault: 9.8.6-1\n  nomad: 9.8.5-1\n  nomad-driver-podman: 0.6.4-1\n'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+_________ test_the_environment_variable_is_used_when_no_flag_is_given __________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_the_environment_variable_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9e802200>
+
+    def test_the_environment_variable_is_used_when_no_flag_is_given(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       root = write_repo(tmp_path / "repo", FIXTURE_VERSIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_versions.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_versions.py:30: in write_repo
+    group_vars.write_text(f"hashistack_versions:\n{body}\n  nomad-driver-podman: 0.6.4-1\n")
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_the_environment_variable_0/repo/bootstrap/inventory/group_vars/all.yml')
+data = 'hashistack_versions:\n  consul: 9.8.7-1\n  vault: 9.8.6-1\n  nomad: 9.8.5-1\n  nomad-driver-podman: 0.6.4-1\n'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+___________________ test_the_working_directory_is_walked_up ____________________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_the_working_directory_is_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9e876d60>
+
+    def test_the_working_directory_is_walked_up(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       root = write_repo(tmp_path / "repo", FIXTURE_VERSIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_versions.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_versions.py:30: in write_repo
+    group_vars.write_text(f"hashistack_versions:\n{body}\n  nomad-driver-podman: 0.6.4-1\n")
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_the_working_directory_is_1/repo/bootstrap/inventory/group_vars/all.yml')
+data = 'hashistack_versions:\n  consul: 9.8.7-1\n  vault: 9.8.6-1\n  nomad: 9.8.5-1\n  nomad-driver-podman: 0.6.4-1\n'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+_________________ test_the_module_location_is_the_last_resort __________________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_the_module_location_is_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa4f12190>
+
+    def test_the_module_location_is_the_last_resort(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       root = write_repo(tmp_path / "repo", FIXTURE_VERSIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_versions.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_versions.py:30: in write_repo
+    group_vars.write_text(f"hashistack_versions:\n{body}\n  nomad-driver-podman: 0.6.4-1\n")
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-485/test_the_module_location_is_th0/repo/bootstrap/inventory/group_vars/all.yml')
+data = 'hashistack_versions:\n  consul: 9.8.7-1\n  vault: 9.8.6-1\n  nomad: 9.8.5-1\n  nomad-driver-podman: 0.6.4-1\n'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+.venv/lib/python3.13/site-packages/_pytest/cacheprovider.py:469
+  /tmp/loopctl-land-openobserve-watcher-f6jl87t3/tree/cli/.venv/lib/python3.13/site-packages/_pytest/cacheprovider.py:469: PytestCacheWarning: could not create cache path /tmp/loopctl-land-openobserve-watcher-f6jl87t3/tree/cli/.pytest_cache/v/cache/nodeids: [Errno 28] No space left on device
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+.venv/lib/python3.13/site-packages/_pytest/cacheprovider.py:423
+  /tmp/loopctl-land-openobserve-watcher-f6jl87t3/tree/cli/.venv/lib/python3.13/site-packages/_pytest/cacheprovider.py:423: PytestCacheWarning: could not create cache path /tmp/loopctl-land-openobserve-watcher-f6jl87t3/tree/cli/.pytest_cache/v/cache/lastfailed: [Errno 28] No space left on device
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_openviking_sync_action.py::test_seaweedfs_ci_policies_are_prefix_scoped
+FAILED tests/test_shims.py::test_with_shims_writes_exactly_three_files - OSEr...
+FAILED tests/test_shims.py::test_removal_clears_the_shims_and_leaves_the_binaries
+FAILED tests/test_shims.py::test_the_shim_injects_the_token_and_calls_the_pinned_binary_once[consul]
+FAILED tests/test_shims.py::test_the_shim_injects_the_token_and_calls_the_pinned_binary_once[nomad]
+FAILED tests/test_shims.py::test_the_shim_injects_the_token_and_calls_the_pinned_binary_once[vault]
+FAILED tests/test_shims.py::test_the_shim_falls_through_when_the_broker_fails[consul]
+FAILED tests/test_shims.py::test_the_shim_falls_through_when_the_broker_fails[nomad]
+FAILED tests/test_shims.py::test_the_shim_falls_through_when_the_broker_fails[vault]
+FAILED tests/test_shims.py::test_the_shim_falls_through_on_an_empty_token[consul]
+FAILED tests/test_shims.py::test_the_shim_falls_through_on_an_empty_token[nomad]
+FAILED tests/test_shims.py::test_the_shim_falls_through_on_an_empty_token[vault]
+FAILED tests/test_shims.py::test_an_ambient_token_survives_a_broker_that_gives_nothing[consul]
+FAILED tests/test_shims.py::test_an_ambient_token_survives_a_broker_that_gives_nothing[nomad]
+FAILED tests/test_shims.py::test_an_ambient_token_survives_a_broker_that_gives_nothing[vault]
+FAILED tests/test_shims.py::test_the_shim_does_not_reach_a_system_binary - OS...
+FAILED tests/test_tf_validate.py::test_failed_init_removes_the_terraform_dir_it_created
+FAILED tests/test_tf_validate.py::test_existing_terraform_dir_is_never_initialized_or_removed
+FAILED tests/test_tf_validate.py::test_fresh_root_is_initialized_without_backend_then_validated
+FAILED tests/test_versions.py::test_versions_follow_the_file - OSError: [Errn...
+FAILED tests/test_versions.py::test_editing_the_file_moves_the_resolved_version
+FAILED tests/test_versions.py::test_the_driver_plugin_is_not_a_cli - OSError:...
+FAILED tests/test_versions.py::test_a_missing_tool_is_named - OSError: [Errno...
+FAILED tests/test_versions.py::test_a_malformed_file_names_the_key - OSError:...
+FAILED tests/test_versions.py::test_explicit_root_wins - OSError: [Errno 28] ...
+FAILED tests/test_versions.py::test_the_environment_variable_is_used_when_no_flag_is_given
+FAILED tests/test_versions.py::test_the_working_directory_is_walked_up - OSEr...
+FAILED tests/test_versions.py::test_the_module_location_is_the_last_resort - ...
+ERROR tests/test_openobserve_watcher.py::test_state_unreachable_healthz_counts_as_down
+ERROR tests/test_openobserve_watcher.py::test_state_is_kept_when_telegram_refuses_the_message
+ERROR tests/test_openviking_sync_action.py::test_uploads_only_changed_tracked_files
+ERROR tests/test_openviking_sync_action.py::test_deletes_removed_files - OSEr...
+ERROR tests/test_openviking_sync_action.py::test_no_change_run_is_a_no_op - O...
+ERROR tests/test_openviking_sync_action.py::test_unreadable_manifest_stops_the_run
+ERROR tests/test_openviking_sync_action.py::test_failure_writes_only_what_happened
+ERROR tests/test_openviking_sync_action.py::test_killed_run_keeps_its_progress
+ERROR tests/test_openviking_sync_action.py::test_failed_checkpoint_does_not_fail_the_run
+ERROR tests/test_openviking_sync_action.py::test_one_upload_process_per_checkpoint
+ERROR tests/test_pre_commit_files.py::test_untracked_file_is_checked - OSErro...
+ERROR tests/test_pre_commit_files.py::test_ignored_and_deleted_files_are_not_passed
+ERROR tests/test_pre_commit_files.py::test_does_not_use_all_files - OSError: ...
+ERROR tests/test_seaweedfs_iam_config.py::test_default_effect_is_deny - OSErr...
+ERROR tests/test_seaweedfs_iam_config.py::test_sts_signing_key_comes_from_vault
+ERROR tests/test_seaweedfs_iam_config.py::test_providers_are_nomad_and_vault_with_audience_seaweedfs
+ERROR tests/test_seaweedfs_iam_config.py::test_one_role_per_keyless_job - OSE...
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[loki]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[openobserve]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[ov-sync-consumer]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[registry]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[tempo]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[loki]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[openobserve]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[ov-sync-consumer]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[registry]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[tempo]
+ERROR tests/test_seaweedfs_iam_config.py::test_local_ov_sync_role_trusts_only_the_operator_with_the_local_claim
+ERROR tests/test_seaweedfs_iam_config.py::test_local_ov_sync_policy_reaches_only_the_local_prefix
+ERROR tests/test_seaweedfs_iam_config.py::test_no_ci_role_trusts_the_local_ov_sync_claim
+ERROR tests/test_seed_worktree.py::test_a_linked_worktree_gets_the_key_and_tfvars
+ERROR tests/test_seed_worktree.py::test_an_existing_file_in_the_worktree_is_kept[.ssh]
+ERROR tests/test_seed_worktree.py::test_an_existing_file_in_the_worktree_is_kept[deployments/infrastructure/vars/prod.tfvars]
+ERROR tests/test_seed_worktree.py::test_an_existing_file_in_the_worktree_is_kept[deployments/applications/vars/prod.tfvars]
+ERROR tests/test_seed_worktree.py::test_a_worktree_whose_primary_lacks_the_files_gets_nothing
+ERROR tests/test_seed_worktree.py::test_the_primary_checkout_is_left_alone - ...
+= 28 failed, 1353 passed, 21 deselected, 17 warnings, 36 errors in 98.42s (0:01:38) =
