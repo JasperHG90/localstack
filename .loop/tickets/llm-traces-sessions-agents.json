@@ -3,7 +3,7 @@
   "slug": "llm-traces-sessions-agents",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "9f2d72cfd4d7ca2847092298409e92630707416f052ae0c6106f6cc62f1e6ab8",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "fb986e97674cb742f0611dc9c9490883bb466a2924cb4880966448d46f55ff4c",
+    "started_at": "2026-12-10T06:54:05+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "fb986e97674cb742f0611dc9c9490883bb466a2924cb4880966448d46f55ff4c",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T06:51:56+00:00"
+  "at": "2026-12-10T06:54:05+00:00"
 }
