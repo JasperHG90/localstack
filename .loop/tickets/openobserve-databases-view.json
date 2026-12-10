@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-view",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -88,8 +88,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "44534021ef7a384024b170e6d2529c21c976a42ac12051baaa31f5844e445db2",
   "intent": {
@@ -121,8 +121,14 @@
       "to": "verifying",
       "at": "2026-12-10T14:11:19+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-10T14:17:20+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T14:11:23+00:00"
+  "at": "2026-12-10T14:17:20+00:00"
 }
