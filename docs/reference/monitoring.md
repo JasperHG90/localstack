@@ -284,7 +284,18 @@ OpenObserve's Infra > Hosts page lists every node by its Nomad name with CPU,
 memory, disk, load and network. The `otel-hostmetrics` system job sends six
 metrics for it: `system_cpu_time`, `system_cpu_load_average_15m`,
 `system_memory_usage`, `system_memory_utilization`, `system_filesystem_usage`
-and `system_network_io`, and nothing else. Infra > Databases stays empty.
+and `system_network_io`, and nothing else.
+
+## Infra > Databases in OpenObserve
+
+OpenObserve's Infra > Databases page lists the cluster's Postgres with
+namespace `openviking` and the statements OpenViking runs, with call counts.
+OpenViking is the only service that sends the database spans this page needs,
+so other databases on the same Postgres do not appear. Statements show
+placeholders, never parameter values. The list refreshes every 15 minutes,
+with the latest spans shown live in between. The instances view stays empty,
+because it needs `postgresql_*` metrics, which nothing sends. Instance health
+is on the "PostgreSQL" dashboard.
 
 ## `localstack monitor`, and what it is not
 

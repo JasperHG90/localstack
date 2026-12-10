@@ -114,6 +114,26 @@ wait, the Dockerfile dry-runs it so a moved base fails the build, and
 down from OpenViking's default of 3. The upward refresh itself is
 OpenViking's design and is left alone.
 
+The image also installs `opentelemetry-instrumentation-psycopg` and
+`-dbapi` at 0.61b0, the `opentelemetry-instrumentation` version the base venv
+carries, with `--no-deps` so its API and SDK 1.40.0 stay. They give a CLIENT
+span per Postgres statement with `db.system=postgresql`, `db.name`,
+`db.statement` (placeholders, never parameter values) and `net.peer.name`,
+which is what fills OpenObserve's Infra > Databases page
+([OpenObserve](/components/openobserve.md#the-databases-page)).
+OpenViking's own `ov_postgres.*` spans are INTERNAL and carry no `db.*`
+attributes, so they do not count. This step uses `pip --python
+/app/.venv/bin/python`, not `--target`: `opentelemetry/` is a namespace
+package the venv already holds, so `--target` skips it, or with `--upgrade`
+replaces the folder and deletes the SDK (spike:openobserve-databases-view/1).
+No code calls the instrumentation. The jobspec sets `PYTHONPATH` to the venv's
+`opentelemetry/instrumentation/auto_instrumentation` folder, whose
+`sitecustomize` wraps psycopg at start. The spans use the TracerProvider
+OpenViking installs from `observability.traces` and leave through the same
+Alloy exporter as its other spans. The trap: drop that env line and the
+Databases page empties with nothing logged. The asyncio instrumentor logs one
+harmless "already instrumented" line at start. Image `v0.5.6-3` carries this.
+
 Both tags are pinned in `services.tf` (`openviking_base_image`,
 `openviking_image`), and the `justfile` reads both lines, so the image built and
 the image deployed cannot drift. The base is read rather than derived because it

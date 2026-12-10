@@ -83,6 +83,8 @@ sources:
     resource: scripts/claude_bifrost_session.sh
   - id: claude-session-wrapper-test
     resource: cli/tests/test_claude_bifrost_session.py
+  - id: openviking-db-tracing-test
+    resource: cli/tests/test_openviking_db_tracing.py
 ---
 
 # OpenObserve, the trace and dashboard-metrics store
@@ -152,6 +154,34 @@ Bifrost makes no chat span for a call it refuses (a blocked model or an
 unknown key), so that root is the call's only LLM span
 (spike:llm-spans-identity/2, /3). Streamed calls behave the same
 (spike:llm-spans-identity/5).
+
+## The Databases page
+
+Infra > Databases is filled by OpenViking alone, from the psycopg
+instrumentation in its image
+([the OpenViking service](/components/openviking-service.md#the-image)).
+`ZO_DB_MONITORING_ENABLED` defaults on in v1.2.0, so the jobspec does not set
+it. OpenObserve stamps a span with `o2_db_*` columns only when its kind is
+CLIENT and the span itself (not its resource) carries `db.system` or
+`db.system.name`. SERVER and INTERNAL spans with the same attributes are
+refused. `db.statement` or `db.query.text` gives the query row, `db.name` or
+`db.namespace` the namespace, and `net.peer.name` or `server.address` the
+instance. A rollup folds stamped spans into `_o2_db_stats` every 900 s, and
+the page reads that plus a live tail of raw spans
+(spike:openobserve-databases-view/1).
+
+No other service can send such spans by config. OpenFGA's Postgres spans are
+INTERNAL with no `db.*` attributes, Bifrost's GORM store has no OpenTelemetry
+plugin, and embark, the only Redis client, sends no traces.
+
+The instances view (`/db_monitoring/instances`) stays empty, because it is
+built from `postgresql_*` metrics, which nothing sends. Instance health stays
+on the Postgres dashboard. Statements carry placeholders, so OpenObserve holds
+table and column names, not document contents. At 2x OpenViking's peak with
+the page read every 30 s, OpenObserve peaked about 250 MiB above idle
+(spike:openobserve-databases-view/2), and with a day of logs and 24 h log
+panels open as well it peaked at 1361 MiB under 1536 MB
+(spike:openobserve-databases-view/4).
 
 ## Agents and sessions
 
