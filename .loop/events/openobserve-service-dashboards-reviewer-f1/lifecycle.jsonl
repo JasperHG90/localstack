@@ -1,1 +1,2 @@
 {"at": "2026-12-09T20:44:12+00:00", "by": "review close", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-10T05:35:18+00:00", "kind": "drop", "reason": "Fixed inline under ask j-20261210T053446+0000-7cfa76cb: replacement quoted, test added.", "schema_version": "1.0"}
