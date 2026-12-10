@@ -104,6 +104,25 @@ resource "vault_kv_secret_v2" "driftwatch_embark_key" {
   })
 }
 
+### OrangeClusterAlertBot's token, copied under the openobserve-watcher job's
+### own prefix for the same reason as the copies above. Write-only, so the
+### token never enters state, and the operator still edits one place:
+### default/grafana/telegram. Terraform cannot see a change behind an
+### ephemeral read, so bump data_json_wo_version after rotating the token.
+ephemeral "vault_kv_secret_v2" "grafana_telegram" {
+  mount = var.secret_mount
+  name  = "default/grafana/telegram"
+}
+
+resource "vault_kv_secret_v2" "openobserve_watcher_telegram" {
+  mount = var.secret_mount
+  name  = "default/openobserve-watcher/telegram"
+  data_json_wo = jsonencode({
+    bot_token = ephemeral.vault_kv_secret_v2.grafana_telegram.data.bot_token
+  })
+  data_json_wo_version = 1
+}
+
 ### Registry
 
 ### The registry's push/pull credential. `bcrypt_hash` is a computed

@@ -30,7 +30,8 @@ sources:
 
 # jetson-orin-nano, the GPU node
 
-The Jetson is the one node with a GPU, and it runs one service job, embark.
+The Jetson is the one node with a GPU, and it runs one service job, embark,
+and one periodic batch job, openobserve-watcher.
 The cross-node picture is [node placement](/nodes/placement.md).
 
 | Fact | Value | Source |
@@ -75,11 +76,13 @@ breaks embark.
 | Job | Why here |
 |---|---|
 | `embark` (prestart 200 MHz and 256 MB, server 4000 MHz and 5632 MB), port 8000 | Built for this GPU: `embark_hostname = "jetson-orin-nano"`, "embark is built for the Orin Nano's GPU" (`deployments/applications/services.tf`). Its image, `embark-jetson`, is built and pushed by hand. See [embark](/components/embark.md). |
+| `openobserve-watcher` (50 MHz and 32 MB, every five minutes) | Checks OpenObserve on orangepi4a from outside it. jetson had the most free memory among the nodes that do not run OpenObserve (spike:openobserve-watcher/1). See [OpenObserve](/components/openobserve.md#what-watches-openobserve). |
 
 The system jobs `node-exporter` and `alloy` run here too.
 
 Host volumes: `embark_data` (5 to 50 GiB, ModelKits that can be pulled again
-at the cost of a slow start).
+at the cost of a slow start) and `openobserve_watcher_state` (the watcher's
+last result).
 
 ## Firewall rules that name this node
 

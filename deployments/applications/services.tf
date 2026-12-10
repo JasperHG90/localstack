@@ -410,6 +410,22 @@ resource "terraform_data" "openobserve_alerts" {
   }
 }
 
+### Checks OpenObserve from jetson-orin-nano every five minutes and tells
+### Telegram when it goes down or comes back, since OpenObserve's own alerts
+### stop with it. Needs the openobserve_watcher_state host volume, so apply the
+### infrastructure root first.
+resource "nomad_job" "openobserve_watcher" {
+  jobspec = templatefile(
+    "${path.module}/services/openobserve-watcher.hcl",
+    {
+      check_script           = file("${path.module}/services/openobserve-watcher/check.sh")
+      healthz_url            = "http://192.168.2.29:5080/healthz"
+      telegram_secret        = vault_kv_secret_v2.openobserve_watcher_telegram.path
+      telegram_alert_chat_id = var.telegram_alert_chat_id
+    }
+  )
+}
+
 ### OpenFGA: OpenObserve's role bindings, on loopback beside it on orangepi4a.
 resource "nomad_job" "openfga" {
   # Wait for the health check, so OpenObserve never starts before OpenFGA answers.

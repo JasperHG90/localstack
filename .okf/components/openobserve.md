@@ -57,6 +57,12 @@ sources:
     resource: deployments/applications/services/bifrost.hcl
   - id: bifrost-otel-test
     resource: cli/tests/test_bifrost_otel.py
+  - id: watcher-jobspec
+    resource: deployments/applications/services/openobserve-watcher.hcl
+  - id: watcher-script
+    resource: deployments/applications/services/openobserve-watcher/check.sh
+  - id: watcher-test
+    resource: cli/tests/test_openobserve_watcher.py
 ---
 
 # OpenObserve, the trace and dashboard-metrics store
@@ -431,9 +437,30 @@ The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
   and `HAProxyDown` stay quiet while it is absent.
 
 Grafana's rules keep running until `grafana-loki-removal`, so both send to
-the same chat, and the `[OpenObserve]` prefix tells them apart. When
-OpenObserve is down every alert in it stops; Grafana covers that until it
-goes.
+the same chat, and the `[OpenObserve]` prefix tells them apart.
+
+### What watches OpenObserve
+
+When OpenObserve is down every alert in it stops, so the periodic batch job
+`openobserve-watcher` checks it from jetson-orin-nano every five minutes.
+`services/openobserve-watcher/check.sh` curls
+`http://192.168.2.29:5080/healthz`, and a check fails when no 2xx comes back
+within 10 seconds after two retries. The job posts to the same chat through
+OrangeClusterAlertBot only when the result changes: `[watcher] OpenObserve
+is down` once, then `[watcher] OpenObserve is back` once. The last result,
+`up` or `down`, is a file on the `openobserve_watcher_state` host volume. A
+missing file reads as `up`, and the file changes only after Telegram accepts
+the message, so a failed send is tried again on the next run. A missed
+message is never repeated, and an OpenObserve redeploy that spans a check
+sends both messages.
+
+The job cannot read `default/grafana/telegram`, so `secrets.tf` copies the
+bot token to `default/openobserve-watcher/telegram` with `data_json_wo`
+from an ephemeral read, and the token never enters state. After rotating the
+token, bump `data_json_wo_version`. A Nomad template writes the token into a
+curl config file under `secrets/`, so it never reaches a command line. The
+watcher does not catch a lab-wide outage: with firebat down no Nomad server
+launches it.
 
 After the first apply on 2026-12-09 all 32 alert queries returned
 `status: success` from OpenObserve's PromQL endpoint, none firing. Probes
