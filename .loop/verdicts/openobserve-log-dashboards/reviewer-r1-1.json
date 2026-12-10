@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Two descriptions misstate what Grafana showed or what the panel counts. logs.json \"Errors per task (5m windows)\" says \"Grafana showed lines per second\", but its Grafana query is count_over_time(...[5m]), lines per 5-minute window, not per second. services.json's dashboard description says \"Each error rate counts lines in the last 5 minutes\", which fits the three stats but not the \"Error rate per service (5m)\" timeseries, which counts per 5-minute bucket over the dashboard range.",
+      "anchor": "deployments/applications/openobserve/dashboards/logs.json:88",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "e65fa5d6d7526b3a5cca1b8b21d4de381804fae1460d1ac90100e9bfcfbcad2c",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T12:50:07+00:00",
+  "checklist": null
+}
