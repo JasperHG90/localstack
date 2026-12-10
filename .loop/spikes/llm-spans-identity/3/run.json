@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "llm-spans-identity",
+  "n": 3,
+  "command": "uv run python /tmp/claude-1000/spike-llmspans/r2.py --keep-policy-refusals",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-llmspans/r2.py",
+      "copy": "files/r2.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-llmspans/harness.py",
+      "copy": "files/harness.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-llmspans/stub_upstream.py",
+      "copy": "files/stub_upstream.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "56e59c8669cf99055a40964c850448c34fab3c03",
+  "fingerprint": "7d2c667b16a0a987e804ea70c4bb276c72a0b8069a1bb263b675d96bbaccb7a8",
+  "started_at": "2026-12-10T10:44:45+00:00",
+  "finished_at": "2026-12-10T10:45:29+00:00",
+  "duration_seconds": 44.372,
+  "timeout_seconds": 300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
