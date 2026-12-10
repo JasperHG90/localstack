@@ -9,3 +9,4 @@
 {"at": "2026-12-10T07:40:43+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "one last replay into Loki, ~2 min of Loki lines lost, as on 2026-12-09", "risk": 3, "schema_version": "1.0"}
 {"at": "2026-12-10T07:41:19+00:00", "binds": "78ecc155c2626799410c4aec3a5eedb7a1231c051fe5eb4be126abb8318bb090", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-10T07:42:04+00:00", "dispatched_at": "2026-12-10T07:41:19+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-10T07:41:50+00:00"}}
+{"at": "2026-12-10T07:42:17+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
