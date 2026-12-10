@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-dashboards",
-  "plan_hash": "4c3cc2e09b2632e28f114d22edde68171e8ea688758d8fb011e79f0f6a9a8eb8",
+  "plan_hash": "f84113aa2c8d5fa9e4b7229a9e1097c3f3c483a31722e48e43302380a4ad991e",
   "problems": [
     {
       "id": "P1",
@@ -30,7 +30,7 @@
         "deployments/applications/openobserve/dashboards",
         "cli/tests/test_openobserve_dashboards.py"
       ],
-      "checked_by": "`uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: \"sql\"` and `stream_type: \"logs\"` on stream `nomad` or `journal`, or its title quoted in the description; no OpenObserve query holds LogQL; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last 24 hours",
+      "checked_by": "`uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: \"sql\"` and `stream_type: \"logs\"` on stream `nomad` or `journal`, or its title quoted in the description; no OpenObserve query holds LogQL, filters on `job`, or uses `re_match(` with `\\b`; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last 24 hours",
       "seen_by": "operator"
     },
     {
