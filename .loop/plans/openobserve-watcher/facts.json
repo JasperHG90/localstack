@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-watcher",
-  "plan_hash": "255dd57f590222b1f8f620041d17fa46710c4c855eeaf209d30497ab013017f4",
+  "plan_hash": "8819823f9e655ea6b998a795b762034d5624cef7d216c45dc49af8bf88ac366f",
   "problems": [
     {
       "id": "P1",
@@ -28,10 +28,11 @@
       "touches": [
         "new:deployments/applications/services/openobserve-watcher.hcl",
         "deployments/applications/services.tf",
+        "deployments/infrastructure/services.tf",
         "deployments/applications/secrets.tf",
         "new:cli/tests/test_openobserve_watcher.py"
       ],
-      "checked_by": "a test on the jobspec and its Terraform (periodic every five minutes with prohibit_overlap, pinned to jetson-orin-nano, mounts the state volume, reads the token from `default/openobserve-watcher/telegram` through a template and never on a command line, image pinned by digest), and one stopped-OpenObserve check producing one down message, a quiet next run, and one back message",
+      "checked_by": "a test on the jobspec and its Terraform (periodic every five minutes with prohibit_overlap, pinned to jetson-orin-nano, mounts the state volume declared in the infrastructure root, runs the task as `user = \"root\"`, reads the token from `default/openobserve-watcher/telegram` through a template and never on a command line, image pinned by digest), and one stopped-OpenObserve check producing one down message, a quiet next run, and one back message",
       "seen_by": "operator"
     },
     {
@@ -51,9 +52,11 @@
       "touches": [
         ".okf/components/openobserve.md",
         ".okf/nodes/placement.md",
-        ".okf/nodes/jetson-orin-nano.md"
+        ".okf/nodes/jetson-orin-nano.md",
+        ".okf/components/host-volumes.md",
+        ".okf/architecture/deployment-layers.md"
       ],
-      "checked_by": "`kmctl check` passes and the Alerts section no longer says Grafana is the only cover for a dead OpenObserve",
+      "checked_by": "`kmctl check` passes and the Alerts section no longer says Grafana is the only cover for a dead OpenObserve, and the host volume count in `deployment-layers.md` and the list in `host-volumes.md` include `openobserve_watcher_state`",
       "seen_by": "operator"
     }
   ]
