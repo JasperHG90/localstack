@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-trace-links",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261210T061008+0000-d85ccb5a",
   "split_plan_hash": "dd49b2b914dcc6c7494904e525d24918477dd3bddf98ad2823293785c9cd2e0a",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "d85ef385b18a9160dd5fc25111a3698b76daf1ff",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -115,8 +115,14 @@
       "to": "verifying",
       "at": "2026-12-10T13:48:26+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-10T13:54:10+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T13:53:59+00:00"
+  "at": "2026-12-10T13:54:10+00:00"
 }
