@@ -120,7 +120,7 @@ for source in "$dashboards_dir"/*.json; do
       echo "$source holds $placeholder but BIFROST_UNMONITORED_KEYS is not set" >&2
       exit 1
     fi
-    body=${body//"$placeholder"/$BIFROST_UNMONITORED_KEYS}
+    body=${body//"$placeholder"/"$BIFROST_UNMONITORED_KEYS"}
   fi
   printf '%s\n' "$body" >"$file"
   title=$(jq -er '.title' "$file")

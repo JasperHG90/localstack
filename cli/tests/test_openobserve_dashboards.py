@@ -521,6 +521,20 @@ def test_push_fills_in_unmonitored_keys_from_the_environment(tmp_path: Path) -> 
     assert _query_of(stored) == f'bifrost_provider_key_up{{key_name!~"ollama-({UNMONITORED})"}}'
 
 
+def test_push_inserts_an_ampersand_in_unmonitored_keys_literally(tmp_path: Path) -> None:
+    # bash 5.2 turns an unquoted & in ${var//pat/rep} into the matched text.
+    keys = "key-a&b|key-c"
+    result, state = _run_push(
+        tmp_path,
+        {"bifrost.json": _key_health_dashboard()},
+        folders=LAB,
+        extra_env={"BIFROST_UNMONITORED_KEYS": keys},
+    )
+    assert result.returncode == 0, result.stderr
+    [stored] = _stored(state)
+    assert _query_of(stored) == f'bifrost_provider_key_up{{key_name!~"ollama-({keys})"}}'
+
+
 def test_push_compares_the_filled_in_file_so_unmonitored_keys_cause_no_put(
     tmp_path: Path,
 ) -> None:
