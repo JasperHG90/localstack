@@ -1,0 +1,16 @@
+idle 60 s: anon max 187 MiB (min 187, end 187), memory.current max 402, oom_kill 0, samples 288
+background only 300 s (679 spans, 0 non-200): anon max 190 MiB (min 179, end 185), memory.current max 451, oom_kill 0, samples 1448
+backfill 16200 s of spans: 103454 spans in 2 s, 0 non-200; anon max 292 MiB (min 212, end 292), memory.current max 517, oom_kill 0, samples 10
+rollup windows before live: 0
+live 1387 s with reads (5810 db spans, 3182 bg spans, 0 non-200): anon max 439 MiB (min 249, end 380), memory.current max 703, oom_kill 0, samples 6699
+_o2_db_stats windows: 2 total, rows 76; new since live start: [(1796890500000000, 39), (1796891400000000, 37)]
+databases: 94 reads, statuses [200], max 0.16 s, rows last 1, data_through last 1796892300000000, tail_truncated seen ['False']
+queries: 94 reads, statuses [200], max 0.06 s, rows last 32, data_through last 1796892300000000, tail_truncated seen ['False']
+last read: {'tab': 'A', 'ep': 'databases', 'status': 200, 'secs': 0.04966998100280762, 'rows': 1, 'data_through': 1796892300000000, 'tail_truncated': False}
+last read: {'tab': 'A', 'ep': 'queries', 'status': 200, 'secs': 0.04172229766845703, 'rows': 32, 'data_through': 1796892300000000, 'tail_truncated': False}
+last read: {'tab': 'B', 'ep': 'databases', 'status': 200, 'secs': 0.05336427688598633, 'rows': 1, 'data_through': 1796892300000000, 'tail_truncated': False}
+last read: {'tab': 'B', 'ep': 'queries', 'status': 200, 'secs': 0.038219451904296875, 'rows': 32, 'data_through': 1796892300000000, 'tail_truncated': False}
+whole run: anon max 439 MiB (min 179, end 380), memory.current max 703, oom_kill 0, samples 8445 | docker: {'running': 'true', 'oomkilled': 'false', 'restarts': 0}
+db_monitoring warn/error lines: 0 []
+
+RESULT idle_anon=187 bg_peak=190 backfill_peak=292 live_peak=439 pages_ok=True rollups=2 passed=True
