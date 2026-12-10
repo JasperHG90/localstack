@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-trace-links",
-  "plan_hash": "b25799c79fe011d294d7e368522d071a764c15bdf62bd7763a1fee960b7f548d",
+  "plan_hash": "598f4d4de2328186b35f2024699e6f0d184a5d528b124c0412792e488084954d",
   "problems": [
     {
       "id": "P1",
@@ -29,7 +29,28 @@
         "deployments/infrastructure/services/alloy.hcl",
         "cli/tests/test_alloy.py"
       ],
-      "checked_by": "a test that the parsing applies only to the OpenObserve leg; after the apply, a JSON line with a known 32-hex `trace_id` found in the `nomad` stream with a `trace_id` column whose link opens that trace",
+      "checked_by": "`uv run --directory cli pytest cli/tests/test_alloy.py` (the `nomad_alloc` source forwards to `loki.write.default` and to a `loki.process` with `stage.json` and `stage.labels` for `trace_id`, which forwards to the `nomad` stream's `otelcol.receiver.loki`; `loki.write.default` is byte for byte as before; the source keeps its label); after the apply, a JSON line with a known 32-hex `trace_id` from a test allocation found in the `nomad` stream with a `trace_id` column, and its link opening that trace",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The monitoring reference and the knowledge bundle say where a log line's trace link comes from in OpenObserve",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "docs/reference/monitoring.md",
+        ".okf/components/observability-pipeline.md"
+      ],
+      "checked_by": "`kmctl check` and `just pre_commit`",
       "seen_by": "operator"
     }
   ]
