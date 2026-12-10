@@ -22,3 +22,4 @@
 {"at": "2026-12-10T08:05:35+00:00", "binds": "0cc1650f3403d6be8320f0b5472c0a4109dba1c5fb988d3d6223a125bced4ec2", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "b70be26f8f9fcb7358436e72dfdfd63ed4df6802"}
 {"at": "2026-12-10T08:10:59+00:00", "dispatched_at": "2026-12-10T08:05:35+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-10T08:10:49+00:00"}}
 {"at": "2026-12-10T08:11:15+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "8a92c67bd5c844883cc6ff118aed098c9ee3b6f1"}
+{"at": "2026-12-10T08:14:08+00:00", "branch": "loop/alloy-durable-positions", "kind": "land", "schema_version": "1.1", "sha": "efe9e3359846c9be232ca6b44cde89bf066758bc"}
