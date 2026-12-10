@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "llm-spans-identity",
-  "plan_hash": "ae42d7fc078d46fc9c28e8a30203f337f6c094bab1daba4b378886141ee62908",
+  "plan_hash": "b92b078d80fde73512baa9b3bb98b78acc09aa9e187b91d26196c179d831d71a",
   "problems": [
     {
       "id": "P1",
@@ -41,7 +41,7 @@
         "deployments/infrastructure/services/alloy.hcl",
         "cli/tests/test_alloy.py"
       ],
-      "checked_by": "a test that the OpenObserve exporter is fed by an `otelcol.processor.transform` holding the two statements from spike:llm-spans-identity/3 in order (copy `session.id`, then delete the `is_llm_trace` keys on bifrost SERVER spans unless `bifrost.error.type` starts with `policy_`), while Tempo is still fed by the batch processor directly; then, live, the health panel's LLM span count roughly halves for the same traffic",
+      "checked_by": "a test that the OpenObserve exporter is fed by an `otelcol.processor.transform` holding the two statements from spike:llm-spans-identity/6 in order (copy `session.id` only when the span has no `gen_ai.conversation.id` and no `traceloop.association.properties.session_id`, a clause the test pins, then delete the `is_llm_trace` keys on bifrost SERVER spans unless `bifrost.error.type` starts with `policy_`), while Tempo is still fed by the batch processor directly (the pending tempo-removal ticket also edits `alloy.hcl`, so whichever lands second adjusts this Tempo part of the test); then, live, the health panel's LLM span count roughly halves for the same traffic",
       "seen_by": "operator"
     },
     {
@@ -79,7 +79,7 @@
         "deployments/applications/services.tf",
         "cli/tests/test_openobserve_agent_mapping.py"
       ],
-      "checked_by": "tests against the script's fake OpenObserve that it creates a missing definition, updates one that differs, leaves a matching one alone, and keeps the root password off command lines; and a test that every pattern in the file matches its model's whole name with all tier prices 0",
+      "checked_by": "tests against the script's fake OpenObserve that it pushes prices even when the agent mapping already matches, that it creates a missing definition (accepting 201), updates one that differs, leaves a matching one alone, and keeps the root password off command lines; and a test that every pattern in the file matches its model's whole name with all tier prices 0",
       "seen_by": "operator"
     },
     {
@@ -105,7 +105,7 @@
     },
     {
       "id": "O4",
-      "change": "The docs say how LLM spans, sessions and prices reach OpenObserve, and how to install the wrapper",
+      "change": "The docs say how LLM spans, sessions and prices reach OpenObserve, how to install the wrapper, and that a new Ollama model needs an entry in model_pricing.json",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
