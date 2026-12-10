@@ -261,3 +261,4 @@
 {"at": "2026-12-10T10:20:15+00:00", "evidence": "the operator said so", "judgement": "j-20261210T102015+0000-a6a96b78", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "relayed"}
 {"at": "2026-12-10T10:32:37+00:00", "judgement": "j-20261210T102015+0000-a6a96b78", "kind": "judgement-link", "schema_version": "1.0", "ticket": "llm-spans-identity"}
 {"at": "2026-12-10T13:29:10+00:00", "evidence": "2 review round(s), 0 block(s), 850 changed line(s)", "judgement": "j-20261210T102015+0000-a6a96b78", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "outcome"}
+{"at": "2026-12-10T14:27:33+00:00", "evidence": "2 review round(s), 0 block(s), 160 changed line(s)", "judgement": "j-20261210T080546+0000-88cc77e7", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "outcome"}
