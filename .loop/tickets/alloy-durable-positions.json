@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alloy-durable-positions",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -39,7 +39,7 @@
   "split": "j-20261210T074059+0000-8d1a7714",
   "split_plan_hash": "78ecc155c2626799410c4aec3a5eedb7a1231c051fe5eb4be126abb8318bb090",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "8a92c67bd5c844883cc6ff118aed098c9ee3b6f1",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -166,8 +166,14 @@
       "to": "verifying",
       "at": "2026-12-10T08:05:31+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-10T08:11:15+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T08:10:59+00:00"
+  "at": "2026-12-10T08:11:15+00:00"
 }
