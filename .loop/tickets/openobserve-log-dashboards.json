@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-dashboards",
-  "stage": "fixing",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 1,
@@ -30,7 +30,7 @@
   "split": "j-20261210T101459+0000-5d595efe",
   "split_plan_hash": "8045213826ee8de4ec63627ab65d812b95708362d6ed2d4635457d96aaa45039",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "eea391a875e1403dd48f43cd97974c60473d1b38",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -147,8 +147,14 @@
       "to": "fixing",
       "at": "2026-12-10T12:50:19+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "done",
+      "at": "2026-12-10T12:55:05+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T12:54:54+00:00"
+  "at": "2026-12-10T12:55:05+00:00"
 }
