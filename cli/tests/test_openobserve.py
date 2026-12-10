@@ -93,6 +93,11 @@ def test_openfga_is_enabled_and_reached_on_loopback(env: dict[str, str]) -> None
     assert re.fullmatch(r"http://127\.0\.0\.1:\d+", env.get("O2_OPENFGA_BASE_URL", ""))
 
 
+def test_service_streams_are_off_so_log_detail_shows_view_trace(env: dict[str, str]) -> None:
+    """spike:openobserve-log-trace-links/2: the button shows only with service streams off."""
+    assert env.get("O2_SERVICE_STREAMS_ENABLED") == "false"
+
+
 def test_memory_is_1536_mb(jobspec: str) -> None:
     """At 1024 MB a 24-hour log search OOM-killed OpenObserve (ticket openobserve-logs)."""
     resources = _block(_block(jobspec, rf'^\s*task "{JOB}"'), r"^\s*resources\s*\{")

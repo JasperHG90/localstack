@@ -68,6 +68,10 @@ job "openobserve" {
       ### ZO_DISK_CACHE_MAX_SIZE is in MB. Unset, the cache may take half the
       ### free space of the disk under the host volume, which is the disk
       ### SeaweedFS stores every bucket on.
+      ###
+      ### The log detail shows "View Trace" for a row's trace_id column only
+      ### with service streams off (spike:openobserve-log-trace-links/2). It
+      ### loses the "Correlated" tabs, which a nomad row cannot fill anyway.
       env {
         ZO_LOCAL_MODE                    = "true"
         ZO_LOCAL_MODE_STORAGE            = "s3"
@@ -83,6 +87,7 @@ job "openobserve" {
         ZO_TELEMETRY                     = "true"
         O2_OPENFGA_ENABLED               = "true"
         O2_OPENFGA_BASE_URL              = "http://127.0.0.1:8080"
+        O2_SERVICE_STREAMS_ENABLED       = "false"
         AWS_WEB_IDENTITY_TOKEN_FILE      = "/secrets/nomad_seaweedfs.jwt"
         AWS_ROLE_ARN                     = "arn:aws:iam::role/openobserve"
         AWS_ROLE_SESSION_NAME            = "openobserve"
