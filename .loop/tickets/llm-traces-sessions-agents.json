@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "llm-traces-sessions-agents",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261210T065133+0000-c22ceac3",
   "split_plan_hash": "fb986e97674cb742f0611dc9c9490883bb466a2924cb4880966448d46f55ff4c",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "5f003ad4095cc17af56cd8c3bfdc928f2dacffaa",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -121,8 +121,14 @@
       "to": "verifying",
       "at": "2026-12-10T07:09:05+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-10T07:16:13+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T07:15:50+00:00"
+  "at": "2026-12-10T07:16:14+00:00"
 }
