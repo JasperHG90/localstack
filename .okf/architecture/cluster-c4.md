@@ -73,7 +73,9 @@ PostgreSQL, drawn on the data diagram.
 
 Purple boxes are outside services. OpenObserve stores traces next to Tempo
 until `tempo-removal` retires Tempo. Every producer sends spans to Alloy on
-its own node, and Alloy forwards each span to both. Prometheus remote-writes
+its own node, and Alloy forwards each span to both. Alloy also sends every
+log line it pushes to Loki to OpenObserve, until `grafana-loki-removal`
+retires Loki. Prometheus remote-writes
 to OpenObserve only the metrics its dashboards and alerts query.
 `otel-hostmetrics` sends each node's CPU, memory, filesystem, load and network
 metrics to OpenObserve for its Infra > Hosts page. The operator reads trace

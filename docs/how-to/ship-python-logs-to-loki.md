@@ -56,6 +56,10 @@ node), `alloc_id`, `task` and `stream` (`stdout` or `stderr`). LogQL parses
 the JSON at query time, so `{job="nomad"} |= "error" | json | level="ERROR"`
 works with no shipper-side config.
 
+Alloy sends the same line to OpenObserve's `nomad` stream as well, with
+those labels as columns and the line in `body`. Filter on `host` and `task`
+on OpenObserve's Logs page.
+
 **Don't log to files.** Logging to a file inside the container loses the
 logs when the alloc restarts and bypasses Alloy entirely. Log to stdout
 only.

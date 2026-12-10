@@ -130,11 +130,14 @@ job "openobserve" {
         destination = "/data"
       }
 
-      ### 1024 MB against a measured peak of 475 MiB on a near-empty instance
-      ### (spike:mlflow-to-openobserve/1). MLflow held 1536 MB in this slot.
+      ### 1536 MB, the size MLflow held in this slot. At 1024 a 24-hour search
+      ### over a day of logs OOM-killed OpenObserve, which stops all ingest;
+      ### at 1536 the same searches peaked near 1240 MiB with no OOM
+      ### (spike:openobserve-log-dashboards/4, spike:openobserve-logs/8 and 9).
+      ### OpenObserve sizes its caches from the limit, so no ZO_* change.
       resources {
         cpu    = 500
-        memory = 1024
+        memory = 1536
       }
     }
   }

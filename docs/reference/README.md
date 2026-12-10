@@ -12,7 +12,7 @@
 - [HAProxy Reverse Proxy](edge-routes.md): Every hostname the HAProxy edge serves, the backend and port behind it, who may reach it, and the edge's ports and certificate.
 - [Nightly GCS Backup Jobs](gcs-backups.md): What the two nightly jobs copy to Google Cloud Storage, where their credentials come from, and how the GCS bucket is set up.
 - [GitHub Actions](github-actions.md): The lab-auth and openviking-sync actions: their inputs, outputs, what they export and what the calling job must set.
-- [Monitoring stack](monitoring.md): Who can reach Prometheus, Loki, Tempo and Grafana, where alerts go, how to send traces and where to read them, and what `localstack monitor` shows.
+- [Monitoring stack](monitoring.md): Who can reach Prometheus, Loki, Tempo and Grafana, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
 - [NATS and JetStream](nats.md): Connection facts, JetStream limits and subject conventions for the cluster's NATS broker.
 - [OpenViking](openviking.md): Where OpenViking runs, how its retrieval differs from stock, how callers authenticate with Vault tokens, and what its config guard asserts.
 - [Python service observability](python-observability.md): How a Python service on the cluster reaches Prometheus, Loki, Tempo and Grafana, and the naming conventions that make the links work.
