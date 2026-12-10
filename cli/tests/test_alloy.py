@@ -1,11 +1,16 @@
-"""Drift tests: Alloy sends traces to OpenObserve beside Tempo, with an
-ingest-only token it reads from Vault.
+"""Drift tests for the Alloy system job.
 
-Eval rows r1 and r2 of loop ticket `openobserve-alloy-traces`. The
-infrastructure root writes a placeholder token at KV `default/alloy/openobserve`
-and ignores later changes, because the applications root patches the real
-token in. Alloy reads it from a file under `secrets/`, which `nomad alloc fs`
-cannot read, and restarts when it changes.
+Eval rows r1 and r2 of loop ticket `openobserve-alloy-traces`: Alloy sends
+traces to OpenObserve beside Tempo, with an ingest-only token it reads from
+Vault. The infrastructure root writes a placeholder token at KV
+`default/alloy/openobserve` and ignores later changes, because the applications
+root patches the real token in. Alloy reads it from a file under `secrets/`,
+which `nomad alloc fs` cannot read, and restarts when it changes.
+
+Eval rows r1 and r2 of loop ticket `alloy-durable-positions`: Alloy keeps its
+read positions on a per-node `alloy_data` host volume, so a re-registration
+does not re-ship old logs. A system job skips a node that lacks the volume
+without an error, so the hostname list is pinned here.
 """
 
 import re
@@ -20,6 +25,7 @@ INFRA = DEPLOYMENTS / "infrastructure"
 JOBSPEC = INFRA / "services" / "alloy.hcl"
 
 KV_NAME = "default/alloy/openobserve"
+ALLOY_NODES = {"firebat", "jetson-orin-nano", "orangepi4a", "radxa-dragon-q6a", "ubuntu"}
 OPENOBSERVE_ENDPOINT = "http://192.168.2.29:5080/api/default"
 
 # The Tempo exporter as it stood before OpenObserve joined. Tempo keeps
@@ -131,7 +137,7 @@ def test_kv_secret_path_is_passed_into_alloys_templatefile(job_call: str, jobspe
     match = re.search(r"(\w+)\s*=\s*vault_kv_secret_v2\.alloy_openobserve\.path\b", job_call)
     assert match, "nomad_job.alloy does not pass the KV path into templatefile"
     assert f'with secret \\"${{{match.group(1)}}}\\"' in jobspec
-    template_vars = re.search(r"\{([^{}]*)\}\s*\)\s*$", job_call.strip())
+    template_vars = re.search(r"\{([^{}]*)\}\s*\)", job_call)
     assert template_vars, "nomad_job.alloy's templatefile vars must be one literal map"
     assigned = re.findall(r"(\w+)\s*=", template_vars.group(1))
     assert assigned == [match.group(1)], "templatefile takes only the KV path, never a value"
@@ -213,3 +219,76 @@ def test_no_token_or_password_literal_in_deployments(jobspec: str) -> None:
         if path.suffix in (".tf", ".hcl") and "o2oi_" in path.read_text()
     ]
     assert hits == []
+
+
+# ---- alloy-durable-positions r1: one alloy_data volume per node ----
+
+
+@pytest.fixture(scope="module")
+def alloy_volume() -> str:
+    return _block(
+        (INFRA / "services.tf").read_text(),
+        r'^resource "nomad_dynamic_host_volume" "alloy_data"',
+    )
+
+
+def test_alloy_data_volume_is_named_and_uses_mkdir(alloy_volume: str) -> None:
+    assert _attr(alloy_volume, "name") == "alloy_data"
+    assert _attr(alloy_volume, "plugin_id") == "mkdir"
+
+
+def test_alloy_data_volume_is_on_exactly_the_five_nodes(alloy_volume: str) -> None:
+    for_each = re.search(r"^\s*for_each\s*=\s*toset\(\[([^\]]*)\]\)", alloy_volume, re.M)
+    assert for_each, "alloy_data must be one resource with for_each = toset([...hostnames])"
+    hostnames = re.findall(r'"([^"]+)"', for_each.group(1))
+    assert len(hostnames) == len(set(hostnames))
+    assert set(hostnames) == ALLOY_NODES
+    constraint = _block(alloy_volume, r"^\s*constraint\s*\{")
+    assert _attr(constraint, "attribute") == "$${attr.unique.hostname}"
+    assert re.search(r"^\s*value\s*=\s*each\.(key|value)\s*$", constraint, re.M)
+
+
+def test_alloy_data_volume_offers_single_node_writer(alloy_volume: str) -> None:
+    """A volume offering only single-node-single-writer matches no claim."""
+    capabilities = _blocks(alloy_volume, r"^\s*capability\s*\{")
+    assert capabilities
+    for capability in capabilities:
+        assert _attr(capability, "access_mode") == "single-node-writer"
+        assert _attr(capability, "attachment_mode") == "file-system"
+
+
+def test_alloy_job_depends_on_the_alloy_data_volumes(job_call: str) -> None:
+    assert re.search(
+        r"^\s*depends_on\s*=\s*\[\s*nomad_dynamic_host_volume\.alloy_data\s*\]", job_call, re.M
+    )
+
+
+# ---- alloy-durable-positions r2: positions on that volume ----
+
+
+def test_storage_group_claims_the_host_volume(jobspec: str) -> None:
+    group = _block(jobspec, r'^\s*group "alloy"')
+    claim = _block(group, r'^\s*volume "alloy_data"')
+    assert _attr(claim, "type") == "host"
+    assert _attr(claim, "source") == "alloy_data"
+    assert _attr(claim, "access_mode") == "single-node-writer"
+    assert _attr(claim, "attachment_mode") == "file-system"
+
+
+def test_storage_path_is_under_the_volume_mount_not_the_alloc_dir(jobspec: str) -> None:
+    task = _block(jobspec, r'^\s*task "alloy"')
+    mount = _block(task, r"^\s*volume_mount\s*\{")
+    assert _attr(mount, "volume") == "alloy_data"
+    destination = (_attr(mount, "destination") or "").rstrip("/")
+    assert destination.startswith("/")
+    paths = re.findall(r'"--storage\.path=([^"]*)"', task)
+    assert len(paths) == 1, f"expected one --storage.path flag, found {paths}"
+    path = paths[0].rstrip("/")
+    assert path == destination or path.startswith(destination + "/")
+    assert not path.startswith("/alloc")
+
+
+def test_storage_keeps_the_log_source_labels(config: str) -> None:
+    """Positions are keyed by component, so renaming a source re-ships its logs."""
+    assert re.findall(r'^\s*loki\.source\.file "([^"]+)"', config, re.M) == ["nomad_alloc"]
+    assert re.findall(r'^\s*loki\.source\.journal "([^"]+)"', config, re.M) == ["journal"]

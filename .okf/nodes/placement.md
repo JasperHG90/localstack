@@ -67,7 +67,8 @@ the inventory.
 
 Every service and batch job carries a `constraint` on
 `attr.unique.hostname`. Only `node-exporter` and `alloy` are `system` jobs and
-run everywhere.
+run everywhere. Every node also carries an `alloy_data` volume, which holds
+Alloy's read positions.
 
 | Node | Jobs | Host volumes |
 |---|---|---|
