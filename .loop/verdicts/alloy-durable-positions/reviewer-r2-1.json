@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "deployment-layers.md said all sixteen host volumes; there are seventeen.",
+      "anchor": ".okf/architecture/deployment-layers.md:95",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "host-volumes.md description and the one-node pairing invariant were untrue for alloy_data.",
+      "anchor": ".okf/components/host-volumes.md:4",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "0cc1650f3403d6be8320f0b5472c0a4109dba1c5fb988d3d6223a125bced4ec2",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T08:10:49+00:00",
+  "checklist": null
+}
