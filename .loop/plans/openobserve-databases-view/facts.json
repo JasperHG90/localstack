@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-databases-view",
+  "plan_hash": "ccecd07374fc38897427b5a1b9088f061f10cc3334327626ae42a9e50fe4e50c",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "No cluster service sends database client spans: OpenFGA's and OpenViking's Postgres spans are INTERNAL with no db.* attributes, Bifrost traces no queries, so Infra > Databases has no rows"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator sees the cluster's Postgres in OpenObserve's Infra > Databases page, with real query rows, without a code change to any service"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "OpenViking sends a database client span for each Postgres statement, and Infra > Databases lists the cluster's Postgres with its queries",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/openviking/Dockerfile.openviking",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/openviking.hcl",
+        "new:cli/tests/test_openviking_db_tracing.py",
+        ".okf/components/openviking-service.md",
+        ".okf/components/openobserve.md"
+      ],
+      "checked_by": "a test that the Dockerfile installs opentelemetry-instrumentation-psycopg and -dbapi at one pinned version with `--no-deps` into the venv's site-packages, that `openviking_image` names the new tag, and that the openviking task sets `PYTHONPATH` to the auto_instrumentation folder; after the apply, OpenObserve's default traces stream holds CLIENT spans from service openviking with `o2_db_system` postgresql, and after one rollup interval Infra > Databases lists the Postgres instance with namespace openviking and a non-empty query list; OpenObserve's memory peak in the first day is recorded and shows no OOM restart",
+      "seen_by": "operator"
+    }
+  ]
+}
