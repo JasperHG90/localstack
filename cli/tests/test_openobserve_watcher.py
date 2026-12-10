@@ -296,5 +296,15 @@ def test_state_is_kept_when_telegram_refuses_the_message(
     assert _stored(watcher) == "down"
 
 
+def test_state_run_fails_when_the_state_file_cannot_be_written(
+    fake: tuple[Fake, int], watcher: Watcher, tmp_path: Path
+) -> None:
+    state, _ = fake
+    state.healthz_status = 500
+    watcher.env["STATE_FILE"] = str(tmp_path / "missing-dir" / "state")
+    result = watcher.run()
+    assert result.returncode != 0, "an unwritten state would resend every run"
+
+
 def test_state_script_never_traces_its_commands() -> None:
     assert not re.search(r"^\s*set\s+-\w*x", SCRIPT.read_text(), re.M)

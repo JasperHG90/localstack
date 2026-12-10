@@ -48,5 +48,8 @@ if ! curl -sf -o /dev/null --max-time 10 -K "$TELEGRAM_CONFIG" \
   exit 1
 fi
 
-echo "$current" >"$STATE_FILE"
+if ! echo "$current" >"$STATE_FILE"; then
+  echo "sent: $text, but could not write $STATE_FILE; the next run sends it again" >&2
+  exit 1
+fi
 echo "OpenObserve is $current; sent: $text"
