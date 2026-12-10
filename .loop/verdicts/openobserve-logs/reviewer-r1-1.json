@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The observability C4 diagram and its page still show Alloy forwarding only traces to OpenObserve and OpenObserve storing only traces and metrics; the change makes Alloy push both log streams there, so the 'as built' architecture no longer matches the code.",
+      "anchor": ".okf/architecture/cluster-c4/observability.drawio",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Small doc slips: the front-matter descriptions of .okf/components/openobserve.md (tokens Alloy 'sends traces' with) and docs/reference/monitoring.md (no mention of logs in OpenObserve) are now incomplete; .okf/components/openobserve.md:345 was rewrapped to about 94 characters; observability-pipeline.md's last new sentence chains two 'so' clauses.",
+      "anchor": ".okf/components/openobserve.md:345",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "1409d1a7ea3415c7a603489d5f699ea5765c85955286c37d9f899cc56408f704",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T10:15:48+00:00",
+  "checklist": null
+}
