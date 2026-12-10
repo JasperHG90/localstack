@@ -1,0 +1,1 @@
+{"ask":"Set ZO_LOG_LEVEL=warn on OpenObserve to drop its own INFO log lines (about 84,000 an hour, 80% of the nomad stream)"}
