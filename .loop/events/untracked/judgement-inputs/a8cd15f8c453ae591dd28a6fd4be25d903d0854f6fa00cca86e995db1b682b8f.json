@@ -1,0 +1,1 @@
+{"ask":"Fix reviewer finding openobserve-watcher-reviewer-f1: check.sh does not check its state-file write, so a failed write would resend the same Telegram message every five minutes; fail the run instead, with a test."}
