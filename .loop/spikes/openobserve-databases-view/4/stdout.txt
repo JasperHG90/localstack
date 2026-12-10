@@ -1,0 +1,144 @@
+
+#### openobserve --memory=3g, env: {"ZO_LOCAL_MODE": "true", "ZO_LOCAL_MODE_STORAGE": "disk", "ZO_DATA_DIR": "/data/", "ZO_COMPACT_DATA_RETENTION_DAYS": "30", "ZO_DISK_CACHE_MAX_SIZE": "4096", "ZO_TELEMETRY": "false", "ZO_INGEST_ALLOWED_UPTO": "25", "ZO_MMDB_DISABLE_DOWNLOAD": "true", "ZO_MAX_FILE_RETENTION_TIME": "60"}
+  startup log: System info: CPU cores 11, MEM total 3.00 GB, Disk total 160.24 GB, free 26.49 GB
+  startup log: Caches info: Disk max size 4.00 GB, MEM max size 768.00 MB, Datafusion pool size: 1.12 GB
+  ingest 0/1380: 3333 lines, 0s, anon 239 MiB, paused 0s
+  ingest 200/1380: 669933 lines, 11s, anon 375 MiB, paused 0s
+  ingest 400/1380: 1336533 lines, 22s, anon 573 MiB, paused 0s
+  ingest 600/1380: 2003133 lines, 33s, anon 430 MiB, paused 0s
+  ingest 800/1380: 2669733 lines, 44s, anon 452 MiB, paused 0s
+  ingest 1000/1380: 3336333 lines, 55s, anon 522 MiB, paused 0s
+  ingest 1200/1380: 4002933 lines, 66s, anon 443 MiB, paused 0s
+ingest done: nomad 2760000, journal 1839540 accepted (failed {'nomad': 0, 'journal': 0}), 1893 MB JSON, 76s (60315 lines/s), throttled 0s
+flushed after 76s: wal 3 MiB
+
+#### openobserve --memory=1536m, env: {"ZO_LOCAL_MODE": "true", "ZO_LOCAL_MODE_STORAGE": "disk", "ZO_DATA_DIR": "/data/", "ZO_COMPACT_DATA_RETENTION_DAYS": "30", "ZO_DISK_CACHE_MAX_SIZE": "4096", "ZO_TELEMETRY": "false", "ZO_INGEST_ALLOWED_UPTO": "25", "ZO_MMDB_DISABLE_DOWNLOAD": "true"}
+  startup log: System info: CPU cores 11, MEM total 1.50 GB, Disk total 160.22 GB, free 25.88 GB
+  startup log: Caches info: Disk max size 4.00 GB, MEM max size 384.00 MB, Datafusion pool size: 576.00 MB
+  warm-up: cheap query fast after 0s
+
+IDLE 60 s (log trickle only): anon max 190 MiB (start 187), memory.current max 378, VmRSS max 325, VmHWM 411, oom_kill 0, samples 284
+BACKFILL 16200 s of spans: 102928 spans in 2 s, 0 non-200; anon max 294 MiB (start 213), memory.current max 468, VmRSS max 353, VmHWM 411, oom_kill 0, samples 8
+after backfill, last 10 s anon/cur: (282.74609375, 456.76171875)
+LIVE start: rollup windows before live 0
+  rollup window 1796895000000000 landed (40 rows) at live+781s; last 10 s anon/cur (411.7109375, 630.95703125)
+live until rollup 1 (781s): anon max 527 MiB (start 285), memory.current max 733, VmRSS max 601, VmHWM 602, oom_kill 0, samples 3702
+
+== round open #1 24h: 13 queries at once over 24 h, wall 3.5s
+  200   0.61s hits 10000 scan 2792112 | S Log rate per service (1m) | 
+  200   3.30s hits 2240 scan 2792112 | S Error rate per service (5m) | 
+  200   0.17s hits 100 scan 2792112 | S hermes logs | 
+  200   2.72s hits 1 scan 2792112 | S hermes error rate (5m) | 
+  200   0.07s hits 100 scan 2792112 | S redis logs | 
+  200   2.78s hits 1 scan 2792112 | S redis error rate (5m) | 
+  200   0.06s hits 100 scan 2792112 | S registry logs | 
+  200   2.61s hits 1 scan 2792112 | S registry error rate (5m) | 
+  200   2.94s hits 100 scan 4653120 | S vault logs | 
+  200   1.66s hits 1 scan 1860948 | S vault error rate (5m) | 
+  200   3.47s hits 1 scan 2792112 | C Errors in logs (1h) | 
+  200   0.34s hits 10000 scan 2792112 | C Log volume by task (per minute) | 
+  200   0.06s hits 100 scan 2792112 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 14 MB, sum 118 MB over 93 plans; memory_size ['241591910', '48318382', '60397977', '603979776']
+  memory: anon max 967 MiB (start 658), memory.current max 1534, VmRSS max 1043, VmHWM 1043, oom_kill 0, samples 26; restarts +0; running true; OOMKilled false
+  round open #1 24h: PASS
+  between steps, last 10 s anon/cur: (442.59765625, 563.2109375)
+
+== round open #2 24h: 13 queries at once over 24 h, wall 2.8s
+  200   0.56s hits 10000 scan 2793480 | S Log rate per service (1m) | 
+  200   2.02s hits 2240 scan 2792112 | S Error rate per service (5m) | 
+  200   0.06s hits 100 scan 2793480 | S hermes logs | 
+  200   1.81s hits 1 scan 2793480 | S hermes error rate (5m) | 
+  200   0.07s hits 100 scan 2793480 | S redis logs | 
+  200   1.79s hits 1 scan 2793480 | S redis error rate (5m) | 
+  200   0.13s hits 100 scan 2793480 | S registry logs | 
+  200   1.79s hits 1 scan 2793480 | S registry error rate (5m) | 
+  200   0.08s hits 100 scan 4655340 | S vault logs | 
+  200   1.75s hits 1 scan 1861860 | S vault error rate (5m) | 
+  200   2.77s hits 1 scan 2793480 | C Errors in logs (1h) | 
+  200   0.18s hits 10000 scan 2793480 | C Log volume by task (per minute) | 
+  200   0.16s hits 100 scan 2793480 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 8 MB, sum 29 MB over 42 plans; memory_size ['120795955', '48318382', '60397977', '603979776']
+  memory: anon max 968 MiB (start 415), memory.current max 1418, VmRSS max 1017, VmHWM 1033, oom_kill 0, samples 22; restarts +0; running true; OOMKilled false
+  round open #2 24h: PASS
+  between steps, last 10 s anon/cur: (429.08203125, 990.89453125)
+
+== round open #3 24h: 13 queries at once over 24 h, wall 0.8s
+  200   0.39s hits 10000 scan 2794776 | S Log rate per service (1m) | 
+  200   0.65s hits 2240 scan 2792112 | S Error rate per service (5m) | 
+  200   0.10s hits 100 scan 2794776 | S hermes logs | 
+  200   0.61s hits 1 scan 2794776 | S hermes error rate (5m) | 
+  200   0.14s hits 100 scan 2794776 | S redis logs | 
+  200   0.62s hits 1 scan 2794776 | S redis error rate (5m) | 
+  200   0.25s hits 100 scan 2794776 | S registry logs | 
+  200   0.56s hits 1 scan 2794776 | S registry error rate (5m) | 
+  200   0.12s hits 100 scan 4657500 | S vault logs | 
+  200   0.57s hits 1 scan 1862724 | S vault error rate (5m) | 
+  200   0.80s hits 1 scan 2794776 | C Errors in logs (1h) | 
+  200   0.28s hits 10000 scan 2794776 | C Log volume by task (per minute) | 
+  200   0.65s hits 100 scan 2794812 | C Recent error logs (all tasks) | 
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 7 MB, sum 29 MB over 42 plans; memory_size ['120795955', '48318382', '60397977', '603979776']
+  memory: anon max 1023 MiB (start 751), memory.current max 1536, VmRSS max 1103, VmHWM 1103, oom_kill 0, samples 18; restarts +0; running true; OOMKilled false
+  round open #3 24h: PASS
+  between steps, last 10 s anon/cur: (411.14453125, 964.11328125)
+
+== round two tabs 24h: 26 queries at once over 24 h, wall 2.1s
+  200   0.17s hits 10000 scan 2796036 | S Log rate per service (1m) | 
+  200   0.29s hits 2242 scan 2792112 | S Error rate per service (5m) | 
+  200   0.05s hits 100 scan 2796036 | S hermes logs | 
+  200   1.56s hits 1 scan 2796036 | S hermes error rate (5m) | 
+  200   0.05s hits 100 scan 2796036 | S redis logs | 
+  200   1.55s hits 1 scan 2796036 | S redis error rate (5m) | 
+  200   1.23s hits 100 scan 2796036 | S registry logs | 
+  200   1.89s hits 1 scan 2796036 | S registry error rate (5m) | 
+  200   0.95s hits 100 scan 4659600 | S vault logs | 
+  200   1.82s hits 1 scan 1863564 | S vault error rate (5m) | 
+  200   1.62s hits 1 scan 2796036 | C Errors in logs (1h) | 
+  200   1.78s hits 10000 scan 2796036 | C Log volume by task (per minute) | 
+  200   0.17s hits 100 scan 2796036 | C Recent error logs (all tasks) | 
+  (all 26: max 2.05s, non-200 0)
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 7 MB, sum 57 MB over 80 plans; memory_size ['241591910', '48318382', '60397977', '603979776']
+  memory: anon max 1299 MiB (start 605), memory.current max 1536, VmRSS max 1353, VmHWM 1353, oom_kill 0, samples 24; restarts +0; running true; OOMKilled false
+  round two tabs 24h: PASS
+  between steps, last 10 s anon/cur: (653.66796875, 979.91015625)
+  rollup window 1796895900000000 landed (36 rows) at live+1688s; last 10 s anon/cur (511.734375, 795.14453125)
+
+== round two tabs after rollup 2: 26 queries at once over 24 h, wall 2.6s
+  200   0.84s hits 10000 scan 2824440 | S Log rate per service (1m) | 
+  200   1.70s hits 2264 scan 2792112 | S Error rate per service (5m) | 
+  200   0.06s hits 100 scan 2824440 | S hermes logs | 
+  200   1.58s hits 1 scan 2824440 | S hermes error rate (5m) | 
+  200   0.04s hits 100 scan 2824440 | S redis logs | 
+  200   1.58s hits 1 scan 2824440 | S redis error rate (5m) | 
+  200   0.08s hits 100 scan 2824440 | S registry logs | 
+  200   1.58s hits 1 scan 2824440 | S registry error rate (5m) | 
+  200   0.37s hits 100 scan 4706940 | S vault logs | 
+  200   1.58s hits 1 scan 1882500 | S vault error rate (5m) | 
+  200   1.61s hits 1 scan 2824440 | C Errors in logs (1h) | 
+  200   0.43s hits 10000 scan 2824440 | C Log volume by task (per minute) | 
+  200   0.09s hits 100 scan 2824440 | C Recent error logs (all tasks) | 
+  (all 26: max 2.61s, non-200 0)
+  target_partitions seen ['2']
+  DataFusion peak memory per query (log): max 22 MB, sum 127 MB over 145 plans; memory_size ['120795955', '241591910', '48318382', '60397977', '603979776']
+  memory: anon max 1361 MiB (start 590), memory.current max 1536, VmRSS max 1401, VmHWM 1405, oom_kill 0, samples 27; restarts +0; running true; OOMKilled false
+  round two tabs after rollup 2: PASS
+
+LIVE 1730s (7186 db spans, 3945 bg spans, 0 non-200): anon max 1361 MiB (start 285), memory.current max 1536, VmRSS max 1401, VmHWM 1405, oom_kill 0, samples 8235
+WHOLE 1536m phase: anon max 1361 MiB (start 242), memory.current max 1536, VmRSS max 1401, VmHWM 1405, oom_kill 0, samples 8812 | docker {'running': 'true', 'oomkilled': 'false', 'restarts': 0}
+rollups since live: [(1796895000000000, 40), (1796895900000000, 36)]
+databases: 116 reads, statuses [200], max 1.70s, rows last 1
+queries: 116 reads, statuses [200], max 0.18s, rows last 32
+
+#### summary: step, pass, anon start, anon peak, memory.current peak, slowest s
+   idle              anon 190  cur 378
+   backfill          peak 294  cur 468
+   open #1 24h              PASS  start   658  peak   967  cur  1534  slowest   3.47
+   open #2 24h              PASS  start   415  peak   968  cur  1418  slowest   2.77
+   open #3 24h              PASS  start   751  peak  1023  cur  1536  slowest   0.80
+   two tabs 24h             PASS  start   605  peak  1299  cur  1536  slowest   2.05
+   two tabs after rollup 2  PASS  start   590  peak  1361  cur  1536  slowest   2.61
+
+RESULT: PASS rollups=2 reads_ok=True phase_peak_anon=1361 (limit 1380)
