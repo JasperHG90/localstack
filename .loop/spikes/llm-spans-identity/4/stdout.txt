@@ -1,0 +1,54 @@
+transform: 
+otelcol.processor.transform "openobserve" {
+  error_mode = "ignore"
+
+  trace_statements {
+    context = "span"
+    statements = [
+      `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil`,
+      `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER`,
+    ]
+  }
+
+  output {
+    traces = [otelcol.exporter.otlphttp.openobserve.input]
+  }
+}
+
+otel plugin entry: {"enabled": true, "name": "otel", "config": {"service_name": "bifrost", "collector_url": "127.0.0.1:4319", "trace_type": "genai_extension", "protocol": "grpc", "insecure": true, "plugin_span_filter": {"mode": "include", "plugins": []}, "disable_root_span_content": true, "apply_trace_dimensions_to_child_spans": true}}
+PUT agent mapping: 200 {"agent_name_fields":["bifrost.virtual_key.name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+create virtual key vk-pricer: 200 ok
+POST inkling-2-small: 201 {"id":"3NHMo6zzxlgl7nwzrjzXZQUZaT0","org_id":"default","name":"Lab flat-fee inkling-2-small","match_pattern":"^(?:[^/]+/)?inkling\\-2\\-small$","enabled":true,"tiers":[{"name":"Default","prices":{"output":1e-6,"input":1e-6}}],"sort_order":0,"source":"org","description":"spike: invented $0 definition
+[ok] POST definition for inkling-2-small accepted: 201
+POST deepseek-v4.1-flash: 201 {"id":"3NHMo70wzxHSnAFjhCxmsg7xBgZ","org_id":"default","name":"Lab flat-fee deepseek-v4.1-flash","match_pattern":"^(?:[^/]+/)?deepseek\\-v4\\.1\\-flash$","enabled":true,"tiers":[{"name":"Default","prices":{"output":0.0,"input":0.0}}],"sort_order":0,"source":"org","description":"spike: invented $0 de
+[ok] POST definition for deepseek-v4.1-flash accepted: 201
+POST gpt-oss:120b: 201 {"id":"3NHMoBMp29WFAMOT4rAXid8rqcx","org_id":"default","name":"Lab flat-fee gpt-oss:120b","match_pattern":"^(?:[^/]+/)?gpt\\-oss:120b$","enabled":true,"tiers":[{"name":"Default","prices":{"input":0.0,"output":0.0}}],"sort_order":0,"source":"org","description":"spike: invented $0 definition","created
+[ok] POST definition for gpt-oss:120b accepted: 201
+POST embedding: 201 {"id":"3NHMo8iN36nsJtTZ2DSkq14d72Z","org_id":"default","name":"Lab flat-fee embedding","match_pattern":"^(?:[^/]+/)?embedding$","enabled":true,"tiers":[{"name":"Default","prices":{"input":0.0,"output":0.0}}],"sort_order":0,"source":"org","description":"spike: invented $0 definition","created_at":179
+[ok] POST definition for embedding accepted: 201
+[ok] POST with a taken name is refused: 400 {"code":400,"message":"A model pricing definition with name 'Lab flat-fee embedding' already exists in this organization"}
+PUT inkling-2-small to $0: 200 {"id":"3NHMo6zzxlgl7nwzrjzXZQUZaT0","org_id":"default","name":"Lab flat-fee inkling-2-small","match_pattern":"^(?:[^/]+/)?inkling\\-2\\-small$","enabled":true,"tiers":[{"name":"Default","prices":{"output":0.0,"input":0.0}}],"sort_order":0,"source":"org","description":"spike: invented $0 definition",
+[ok] PUT to an all-zero tier accepted: 200
+  org def Lab flat-fee deepseek-v4.1-flash: pattern=^(?:[^/]+/)?deepseek\-v4\.1\-flash$ tiers=[{'name': 'Default', 'prices': {'input': 0.0, 'output': 0.0}}]
+  org def Lab flat-fee embedding: pattern=^(?:[^/]+/)?embedding$ tiers=[{'name': 'Default', 'prices': {'output': 0.0, 'input': 0.0}}]
+  org def Lab flat-fee gpt-oss:120b: pattern=^(?:[^/]+/)?gpt\-oss:120b$ tiers=[{'name': 'Default', 'prices': {'input': 0.0, 'output': 0.0}}]
+  org def Lab flat-fee inkling-2-small: pattern=^(?:[^/]+/)?inkling\-2\-small$ tiers=[{'name': 'Default', 'prices': {'input': 0.0, 'output': 0.0}}]
+[ok] GET lists 4 org definitions, all tiers $0: 4
+chat ollama/inkling-2-small headers=['x-bf-dim-spike.call']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899716,"model":"inkling
+chat ollama/deepseek-v4.1-flash headers=['x-bf-dim-spike.call']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899716,"model":"deepsee
+chat ollama/gpt-oss:120b headers=['x-bf-dim-spike.call']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899716,"model":"gpt-oss
+chat ollama/clef:27b headers=['x-bf-dim-spike.call']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899716,"model":"clef:27
+embed embark/embedding: 200 {"data":[{"index":0,"object":"embedding","embedding":[0.1,0.2,0.3]}],"model":"embedding","object":"list","usage":{"prompt_tokens":5,"total_tokens":5},"extra_fields":{"request_type":"embedding","routin
+  inkling-2-small: LLM spans=1 request_model=inkling-2-small response_model=inkling-2-small cost_status=free cost=0.0 pricing cols={'gen_ai_usage_cost': 0.0, 'gen_ai_usage_cost_status': 'free'}
+  deepseek-v4.1-flash: LLM spans=1 request_model=deepseek-v4.1-flash response_model=deepseek-v4.1-flash cost_status=free cost=0.0 pricing cols={'gen_ai_usage_cost': 0.0, 'gen_ai_usage_cost_status': 'free'}
+  gpt-oss:120b: LLM spans=1 request_model=gpt-oss:120b response_model=gpt-oss:120b cost_status=free cost=0.0 pricing cols={'gen_ai_usage_cost': 0.0, 'gen_ai_usage_cost_status': 'free'}
+  embedding: LLM spans=1 request_model=embedding response_model=embedding cost_status=free cost=0.0 pricing cols={'gen_ai_usage_cost': 0.0, 'gen_ai_usage_cost_status': 'free'}
+  clef:27b: LLM spans=1 request_model=clef:27b response_model=clef:27b cost_status=unpriced cost=None pricing cols={'gen_ai_usage_cost_status': 'unpriced'}
+[ok] inkling-2-small span is cost_status 'free': free
+[ok] deepseek-v4.1-flash span is cost_status 'free': free
+[ok] gpt-oss:120b span is cost_status 'free': free
+[ok] embedding span is cost_status 'free': free
+[ok] clef:27b (no definition) stays 'unpriced': unpriced
+sessions filter=None: 200 {"took":9,"total":0,"from":0,"size":25,"hits":[],"trace_id":"01a25f921f94717188158e11d154d80a","has_more":false}
+
+12/12 checks passed
