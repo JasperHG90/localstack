@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Embark",
-  "description": "Grafana's Embark (Embedding & Rerank) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. Left out because they repeat a kept panel: \"Latency quantiles, all routes (5m)\" and \"High-resolution latency quantiles (5m)\" (the p95 panels), and the timeseries copy of the \"Cache hit ratio (5m)\" stat. Left out as debugging detail: \"Mean body size by route (5m)\", \"Cache decisions (5m)\", \"Coalescing decisions (5m)\" and \"Auth decisions (5m)\". The OOM kills line of \"Allocation memory & OOM kills\" reads an event-only Nomad metric, so it will stay empty until Nomad OOM-kills an Embark task. Log panels (\"embark logs\") come with loop ticket openobserve-log-dashboards. Pushed from git on every apply: edits made here are overwritten.",
+  "description": "Grafana's Embark (Embedding & Rerank) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. Left out because they repeat a kept panel: \"Latency quantiles, all routes (5m)\" and \"High-resolution latency quantiles (5m)\" (the p95 panels), and the timeseries copy of the \"Cache hit ratio (5m)\" stat. Left out as debugging detail: \"Mean body size by route (5m)\", \"Cache decisions (5m)\", \"Coalescing decisions (5m)\" and \"Auth decisions (5m)\". The OOM kills line of \"Allocation memory & OOM kills\" reads an event-only Nomad metric, so it will stay empty until Nomad OOM-kills an Embark task. \"embark logs\" reads the nomad log stream. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-09T00:00:00Z",
@@ -584,6 +584,89 @@
           "htmlContent": "",
           "markdownContent": "",
           "customChartContent": ""
+        },
+        {
+          "id": "Panel_embark_logs",
+          "type": "table",
+          "title": "embark logs",
+          "description": "The newest 100 lines.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT _timestamp AS \"x_axis_1\", host AS \"x_axis_2\", task AS \"x_axis_3\", body AS \"x_axis_4\" FROM \"nomad\" WHERE task LIKE 'embark%' ORDER BY x_axis_1 DESC LIMIT 100",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "nomad",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "host",
+                    "alias": "x_axis_2",
+                    "column": "x_axis_2",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "task",
+                    "alias": "x_axis_3",
+                    "column": "x_axis_3",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "line",
+                    "alias": "x_axis_4",
+                    "column": "x_axis_4",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 40,
+            "w": 192,
+            "h": 20,
+            "i": 11
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
         }
       ]
     }
@@ -594,7 +677,7 @@
   },
   "defaultDatetimeDuration": {
     "type": "relative",
-    "relativeTimePeriod": "24h",
+    "relativeTimePeriod": "1h",
     "startTime": null,
     "endTime": null
   }

@@ -636,16 +636,26 @@ def _promql_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
     return [p for p in _panels(dashboard) if p.get("queryType") == "promql"]
 
 
-def _grafana_metrics_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
+def _is_log_panel(panel: dict[str, Any]) -> bool:
+    return panel.get("queryType") == "sql" and all(
+        q["fields"]["stream_type"] == "logs" for q in panel["queries"]
+    )
+
+
+def _grafana_panels(dashboard: dict[str, Any], datasource: str) -> list[dict[str, Any]]:
     flat = [p for top in dashboard["panels"] for p in [top, *top.get("panels", [])]]
-    return [p for p in flat if (p.get("datasource") or {}).get("type") == "prometheus"]
+    return [p for p in flat if (p.get("datasource") or {}).get("type") == datasource]
+
+
+def _grafana_metrics_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
+    return _grafana_panels(dashboard, "prometheus")
 
 
 @pytest.mark.parametrize("name", METRICS_DASHBOARDS)
-def test_metrics_dashboard_is_v8_with_promql_panels_only(name: str) -> None:
+def test_metrics_dashboard_is_v8_with_promql_panels_besides_its_log_panels(name: str) -> None:
     dashboard = _load(DASHBOARDS / f"{name}.json")
     assert dashboard["version"] == 8
-    panels = _panels(dashboard)
+    panels = [p for p in _panels(dashboard) if not _is_log_panel(p)]
     assert panels, name
     for panel in panels:
         assert panel["queryType"] == "promql", panel["title"]
@@ -869,3 +879,132 @@ def test_service_dashboard_has_no_template_variables(name: str) -> None:
     """Every node, proxy, stream and database is charted instead."""
     variables = _load(DASHBOARDS / f"{name}.json").get("variables") or {}
     assert not variables.get("list"), name
+
+
+# ---- log dashboards (loop ticket openobserve-log-dashboards) ----
+
+LOG_STREAMS = {"nomad", "journal"}
+LOG_DASHBOARDS = sorted([*(n for n in METRICS_DASHBOARDS if n != "seaweedfs"), "logs"])
+# OpenObserve's Logs page tails and searches, so the Logs dashboard leaves these out.
+UNTRANSLATED_LOG_PANELS = {"Live tail", "Error tail"}
+OLD_SENTENCES = ("logs are not in OpenObserve", "come with loop ticket openobserve-log-dashboards")
+ALL_DASHBOARDS = sorted(p.stem for p in DASHBOARDS.glob("*.json"))
+
+
+def _log_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
+    return [p for p in _panels(dashboard) if _is_log_panel(p)]
+
+
+def _log_queries(name: str) -> list[tuple[str, str]]:
+    return [
+        (panel["title"], query["query"])
+        for panel in _log_panels(_load(DASHBOARDS / f"{name}.json"))
+        for query in panel["queries"]
+    ]
+
+
+def test_log_panel_dashboards_are_every_grafana_file_with_a_loki_panel() -> None:
+    with_loki = sorted(
+        path.stem for path in GRAFANA.glob("*.json") if _grafana_panels(_load(path), "loki")
+    )
+    assert with_loki == LOG_DASHBOARDS
+
+
+@pytest.mark.parametrize("name", LOG_DASHBOARDS)
+def test_grafana_log_panel_has_a_sql_twin_on_a_log_stream(name: str) -> None:
+    ours = _load(DASHBOARDS / f"{name}.json")
+    twins = {p["title"]: p for p in _log_panels(ours)}
+    for panel in _grafana_panels(_load(GRAFANA / f"{name}.json"), "loki"):
+        title = panel["title"]
+        if name == "logs" and title in UNTRANSLATED_LOG_PANELS:
+            assert title not in twins, title
+            assert f'"{title}"' in ours["description"], title
+            continue
+        assert title in twins, (name, title)
+        [query] = twins[title]["queries"]
+        assert query["customQuery"] is True, title
+        assert query["fields"]["stream"] in LOG_STREAMS, title
+        read = set(re.findall(r'FROM\s+"(\w+)"', query["query"]))
+        assert read, title
+        assert read <= LOG_STREAMS, (title, read)
+
+
+@pytest.mark.parametrize("title", ["HAProxy / Consul logs", "vault logs"])
+def test_log_panel_over_both_sources_reads_both_streams(title: str) -> None:
+    [sql] = [s for name in LOG_DASHBOARDS for t, s in _log_queries(name) if t == title]
+    assert set(re.findall(r'FROM\s+"(\w+)"', sql)) == LOG_STREAMS
+    assert "UNION ALL" in sql
+
+
+@pytest.mark.parametrize("name", LOG_DASHBOARDS)
+def test_log_panel_fields_name_aliases_the_sql_selects(name: str) -> None:
+    """The chart reads columns by alias, so a field the SQL never selects draws nothing."""
+    for panel in _log_panels(_load(DASHBOARDS / f"{name}.json")):
+        [query] = panel["queries"]
+        aliases = [f["alias"] for axis in ("x", "y", "breakdown") for f in query["fields"][axis]]
+        assert aliases, panel["title"]
+        for alias in aliases:
+            assert f'AS "{alias}"' in query["query"], (panel["title"], alias)
+
+
+@pytest.mark.parametrize("name", ALL_DASHBOARDS)
+def test_no_description_holds_an_old_sentence(name: str) -> None:
+    description = _load(DASHBOARDS / f"{name}.json")["description"]
+    for sentence in OLD_SENTENCES:
+        assert sentence not in description, (name, sentence)
+
+
+@pytest.mark.parametrize("name", LOG_DASHBOARDS)
+def test_log_dashboard_default_range_is_the_last_hour(name: str) -> None:
+    """24 hours of log panels opened at once OOM-killed OpenObserve under 1024 MB
+    (spike:openobserve-log-dashboards/4); 1 hour held."""
+    duration = _load(DASHBOARDS / f"{name}.json").get("defaultDatetimeDuration")
+    assert duration == {
+        "type": "relative",
+        "relativeTimePeriod": "1h",
+        "startTime": None,
+        "endTime": None,
+    }
+
+
+LOGQL = re.compile(r'\{\s*\w+\s*(=|=~|!=|!~)\s*"|\|~|\|=|_over_time\(|\brate\(')
+
+
+@pytest.mark.parametrize("name", ALL_DASHBOARDS)
+def test_log_query_has_no_logql_job_filter_or_re_match_word_boundary(name: str) -> None:
+    for title, sql in _log_queries(name):
+        assert not LOGQL.search(sql), (title, sql)
+        assert not re.search(r"\bjob\b", sql), (title, sql)
+        assert not re.search(r"re_match\([^)]*\\b", sql), (title, sql)
+
+
+@pytest.mark.parametrize("name", ALL_DASHBOARDS)
+def test_log_query_matches_error_words_with_regexp_like(name: str) -> None:
+    """re_match with \\b matches nothing in OpenObserve v1.2.0
+    (spike:openobserve-log-dashboards/2)."""
+    for title, sql in _log_queries(name):
+        if "exception" in sql:
+            assert re.search(r"regexp_like\(body, '\(\?i\)\\b\((\w+\|)+\w+\)\\b'\)", sql), title
+
+
+@pytest.mark.parametrize("name", ALL_DASHBOARDS)
+def test_log_query_bounds_a_fixed_window_with_to_timestamp_micros(name: str) -> None:
+    """A bare _timestamp compared with now() is HTTP 400
+    (spike:openobserve-log-dashboards/2)."""
+    for title, sql in _log_queries(name):
+        assert not re.search(r"(?<!\()_timestamp\s*[<>]=?\s*now\(\)", sql), title
+        if "interval" in sql:
+            assert re.search(
+                r"to_timestamp_micros\(_timestamp\) >= now\(\) - interval '\d+ (minutes|hour)'",
+                sql,
+            ), title
+
+
+def test_logs_json_is_a_v8_dashboard_titled_logs_with_no_template_variables() -> None:
+    dashboard = _load(DASHBOARDS / "logs.json")
+    assert dashboard["version"] == 8
+    assert dashboard["title"] == "Logs"
+    assert not (dashboard.get("variables") or {}).get("list")
+    panels = _panels(dashboard)
+    assert len(panels) == 6
+    assert all(_is_log_panel(p) for p in panels)

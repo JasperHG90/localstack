@@ -180,6 +180,14 @@ two log streams. Each Loki label is a column, and the line is in `body`.
 Loki keeps receiving every line until it is removed. Retention is 30 days in
 both.
 
+The "Logs" dashboard in the `lab` folder charts log volume overall, by task
+and by host, errors per task, and the 20 noisiest journald units and Nomad
+tasks. Grafana's "Live tail" and "Error tail" are not on it: use
+OpenObserve's Logs page to tail and search. In every OpenObserve dashboard, a
+logs panel shows the newest 100 lines, and a rate counts lines per minute or
+per five minutes, where Grafana showed lines per second. Dashboards with log
+panels open on the last hour.
+
 ## Trace dashboards and the trace alert
 
 Trace dashboards are in OpenObserve, in the folder `lab`. "OpenViking traces"
@@ -223,9 +231,9 @@ tokens. Hermes's title calls and OpenViking's calls belong to no session.
 their Grafana twins. Grafana keeps its copies. The service dashboards keep
 the panels that show whether a service is up, its traffic, its errors, its
 latency and how full it is. Each dashboard's description names the Grafana
-panels it leaves out and why. Log panels are not there yet. The OpenObserve
-copies have no filters: they chart every job, node, proxy, stream and
-database.
+panels it leaves out and why. Each Grafana log panel has a twin of the same
+title, read from the log streams. The OpenObserve copies have no filters: they
+chart every job, node, proxy, stream and database.
 
 Bifrost's "Provider key health" skips the keys in `bifrost_unmonitored_keys`,
 which the applications root reads from `vars/prod.tfvars`, as the

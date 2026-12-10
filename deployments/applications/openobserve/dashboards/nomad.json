@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Nomad",
-  "description": "Grafana's Nomad dashboard, rebuilt on the metrics Prometheus copies here, for every job: it has no Job, Task group or Node filters. Panels left out because Nomad emits no series for them: \"Raft leader last contact\", \"Failed allocs (last)\" and \"Memory cache per task\". Left out because logs are not in OpenObserve: \"Recent allocation logs\". Pushed from git on every apply: edits made here are overwritten.",
+  "description": "Grafana's Nomad dashboard, rebuilt on the metrics Prometheus copies here, for every job: it has no Job, Task group or Node filters. Panels left out because Nomad emits no series for them: \"Raft leader last contact\", \"Failed allocs (last)\" and \"Memory cache per task\". \"Recent allocation logs\" reads the nomad log stream for every task, with the task as a column. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-09T00:00:00Z",
@@ -701,6 +701,89 @@
           "htmlContent": "",
           "markdownContent": "",
           "customChartContent": ""
+        },
+        {
+          "id": "Panel_recent_allocation_logs",
+          "type": "table",
+          "title": "Recent allocation logs",
+          "description": "The newest 100 lines.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT _timestamp AS \"x_axis_1\", host AS \"x_axis_2\", task AS \"x_axis_3\", body AS \"x_axis_4\" FROM \"nomad\" ORDER BY x_axis_1 DESC LIMIT 100",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "nomad",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "host",
+                    "alias": "x_axis_2",
+                    "column": "x_axis_2",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "task",
+                    "alias": "x_axis_3",
+                    "column": "x_axis_3",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "line",
+                    "alias": "x_axis_4",
+                    "column": "x_axis_4",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 74,
+            "w": 192,
+            "h": 24,
+            "i": 11
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
         }
       ]
     }
@@ -711,7 +794,7 @@
   },
   "defaultDatetimeDuration": {
     "type": "relative",
-    "relativeTimePeriod": "24h",
+    "relativeTimePeriod": "1h",
     "startTime": null,
     "endTime": null
   }
