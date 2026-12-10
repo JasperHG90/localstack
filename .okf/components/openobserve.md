@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and Prometheus sends metrics with, the dashboards, alerts and gen_ai agent mapping pushed from git, and the Hermes session header. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts and gen_ai agent mapping pushed from git, and the Hermes session header. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -223,8 +223,17 @@ that file only at start, so that apply restarts SeaweedFS
 
 ## Memory
 
-The job reserves 1024 MB and 500 MHz. MLflow reserved 1536 MB and 1000 MHz in
-the same slot and booted at about 730 MB. OpenObserve measured 342 MiB idle
+The job reserves 1536 MB and 500 MHz, the memory MLflow held in the same
+slot. It reserved 1024 MB until logs arrived: with a day of logs (4.6M
+lines) under 1024 MB, opening 13 log panels over 24 hours reached 983 MiB and
+two tabs OOM-killed it (spike:openobserve-log-dashboards/4), which stops
+trace, metric and log ingest until Nomad restarts it. At 1536 MB the same
+opens peaked at 976 to 1109 MiB in one run and 1022 to 1055 in a second, two
+tabs at 1123 and 1237, with no OOM (spike:openobserve-logs/8 and 9).
+Repeated 1-hour opens crept about 5 MiB each, then levelled off near 700 MiB
+over 60 opens (spike:openobserve-logs/10). orangepi4a had 680 MB unallocated
+on 2026-12-09 (spike:openobserve-infra-views/10), so the raise leaves it
+about 170 MB. MLflow booted at about 730 MB. OpenObserve measured 342 MiB idle
 and 475 MiB after LLM queries on a near-empty local instance
 (spike:mlflow-to-openobserve/1). Measured on orangepi4a on 2026-12-09,
 minutes after the Enterprise build started, with traces only: OpenObserve
@@ -279,7 +288,8 @@ basic-auth header pass it unchanged.
 
 ## Alloy's ingestion token
 
-Alloy on every node exports traces to `http://192.168.2.29:5080/api/default`
+Alloy on every node exports traces, and its log lines into the `nomad` and
+`journal` streams, to `http://192.168.2.29:5080/api/default`
 with Basic auth: username `alloy`, which OpenObserve ignores, and an org
 ingestion token as the password. It uses a token rather than a user because
 the open-source build it was built on had one role, admin
@@ -331,8 +341,9 @@ infrastructure root's refresh never copies the patched token into its state.
 
 The cost: Alloy now has a `vault {}` block, so an Alloy allocation cannot
 start while Vault is sealed or down, and that node's logs stop reaching Loki
-until it can. After a power cut, unseal Vault (`just unseal_vault`) before
-expecting logs. Before this, log shipping did not depend on Vault.
+and OpenObserve until it can. After a power cut, unseal Vault
+(`just unseal_vault`) before expecting logs. Before this, log shipping did
+not depend on Vault.
 
 ### Rotating the token
 

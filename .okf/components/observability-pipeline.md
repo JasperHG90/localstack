@@ -144,6 +144,29 @@ three times. A SIGKILL or OOM kill still replays the seconds read since the
 last timed save. Alloy is a system job and skips a node with no `alloy_data`
 without an error, so `cli/tests/test_alloy.py` pins the five hostnames.
 
+Each source sends every line to two places: Loki on `ubuntu`, through the
+one `loki.write "default"`, and OpenObserve on `orangepi4a`, through an
+`otelcol.receiver.loki`, a batch processor and an OTLP/HTTP exporter of its
+own. Alloc-file lines go to OpenObserve's `nomad` stream and journald lines
+to `journal`, with the Loki labels as columns (spike:openobserve-logs/1).
+Streams are per source, never per job or node, because each stream costs
+OpenObserve memory and a column costs none. The exporters reuse the trace
+leg's ingest-only token, and a 401 or a stopped OpenObserve drops or retries
+only that leg. Each exporter retries for 15 minutes and queues 1,000 batches
+of at most 2,000 lines, enough for a 10-minute outage at the cluster's about
+53 lines/s with no line lost (spike:openobserve-logs/6). Loki keeps getting
+every line until `grafana-loki-removal` retires it after a soak that compares
+daily counts per source.
+
+Journald's `max_age` is `1h`: with a lost cursor Alloy re-reads one hour,
+where it used to re-read 12. OpenObserve refuses records older than 5 hours
+inside an HTTP 200, so Alloy would count an old replay delivered and lose it
+without a log line (spike:openobserve-logs/3). The same bound applies to
+Loki's leg: if Alloy is down for over an hour while its node stays up, older
+journald lines are lost on both. Positions are keyed by component name, and
+renaming `loki.source.file "nomad_alloc"` or `loki.source.journal "journal"`
+re-ships everything. `cli/tests/test_alloy.py` pins both labels.
+
 **Traces.** A workload that follows the cluster convention sends OTLP to
 `127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch
 to two stores: Tempo over gRPC (`9767488`) and OpenObserve over OTLP/HTTP.
@@ -308,6 +331,7 @@ Why none of these services is behind the edge is
 | Every node address stays on the Loki push and Tempo OTLP rules | nothing, and a missing node's data stops silently |
 | Every node address stays on the OpenObserve 5080 rule | `cli/tests/test_openobserve.py` |
 | Alloy's Tempo exporter is unchanged while OpenObserve joins, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
+| Alloy's Loki writer is unchanged while each log source also feeds its own OpenObserve stream, and the source labels stay put | `cli/tests/test_alloy.py` |
 | The host metrics collector enables only the six metrics the Hosts page reads, under a hard 128 MB with `GOMEMLIMIT` and `memory_limiter` | `cli/tests/test_otel_hostmetrics.py` |
 | Named scrape jobs exist | `ScrapeJobMissing` |
 | The Bifrost scrape credential matches Bifrost's admin login | nothing but an infrastructure apply after each rotation |

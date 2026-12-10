@@ -93,6 +93,12 @@ def test_openfga_is_enabled_and_reached_on_loopback(env: dict[str, str]) -> None
     assert re.fullmatch(r"http://127\.0\.0\.1:\d+", env.get("O2_OPENFGA_BASE_URL", ""))
 
 
+def test_memory_is_1536_mb(jobspec: str) -> None:
+    """At 1024 MB a 24-hour log search OOM-killed OpenObserve (ticket openobserve-logs)."""
+    resources = _block(_block(jobspec, rf'^\s*task "{JOB}"'), r"^\s*resources\s*\{")
+    assert re.findall(r"^\s*memory\s*=\s*(\d+)\s*$", resources, re.M) == ["1536"]
+
+
 def test_job_runs_on_orangepi4a(jobspec: str) -> None:
     assert re.search(rf'^job "{JOB}"', jobspec, re.M)
     constraint = _block(jobspec, r"^\s*constraint\s*\{")

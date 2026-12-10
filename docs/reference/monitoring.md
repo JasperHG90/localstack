@@ -1,5 +1,5 @@
 ---
-description: Who can reach Prometheus, Loki, Tempo and Grafana, where alerts go, how to send traces and where to read them, and what `localstack monitor` shows.
+description: Who can reach Prometheus, Loki, Tempo and Grafana, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services.tf
@@ -166,6 +166,19 @@ already holds on that node.
 
 For a Python service, see
 [How to send Python traces to Tempo](../how-to/send-python-traces-to-tempo.md).
+
+## Logs in OpenObserve
+
+Alloy sends every log line it ships to Loki to OpenObserve as well, into
+two log streams. Each Loki label is a column, and the line is in `body`.
+
+| Stream | Source | Columns to filter on |
+|---|---|---|
+| `nomad` | Nomad task stdout and stderr | `host`, `task`, `alloc_id`, `stream` |
+| `journal` | journald on each node | `host`, `unit`, `nodename`, `level` |
+
+Loki keeps receiving every line until it is removed. Retention is 30 days in
+both.
 
 ## Trace dashboards and the trace alert
 

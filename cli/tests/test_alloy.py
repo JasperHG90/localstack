@@ -11,6 +11,10 @@ Eval rows r1 and r2 of loop ticket `alloy-durable-positions`: Alloy keeps its
 read positions on a per-node `alloy_data` host volume, so a re-registration
 does not re-ship old logs. A system job skips a node that lacks the volume
 without an error, so the hostname list is pinned here.
+
+Eval rows r1 to r3 of loop ticket `openobserve-logs`: both log sources also
+send every line to OpenObserve, one stream per source, beside an unchanged
+Loki writer.
 """
 
 import re
@@ -41,6 +45,20 @@ TEMPO_EXPORTER = """
             }
           }
         """
+
+# The Loki writer as it stood before OpenObserve took logs. Loki keeps
+# receiving every line until `grafana-loki-removal`, so this block must not move.
+LOKI_WRITE = """
+          endpoint {
+            url = "http://192.168.2.47:3100/loki/api/v1/push"
+          }
+        """
+
+# OpenObserve stream name -> the log source that feeds it.
+LOG_STREAMS = {
+    "nomad": r'^\s*loki\.source\.file "nomad_alloc"',
+    "journal": r'^\s*loki\.source\.journal "journal"',
+}
 
 
 def _blocks(text: str, header: str) -> list[str]:
@@ -292,3 +310,102 @@ def test_storage_keeps_the_log_source_labels(config: str) -> None:
     """Positions are keyed by component, so renaming a source re-ships its logs."""
     assert re.findall(r'^\s*loki\.source\.file "([^"]+)"', config, re.M) == ["nomad_alloc"]
     assert re.findall(r'^\s*loki\.source\.journal "([^"]+)"', config, re.M) == ["journal"]
+
+
+# ---- openobserve-logs r1: each source keeps Loki and gains a stream ----
+
+
+def _forward_to(body: str) -> set[str]:
+    match = re.search(r"^\s*forward_to\s*=\s*\[([^\]]*)\]", body, re.M)
+    assert match, "the source has no forward_to list"
+    return {item.strip() for item in match.group(1).split(",") if item.strip()}
+
+
+@pytest.mark.parametrize("stream", sorted(LOG_STREAMS))
+def test_openobserve_log_sources_forward_to_loki_write_and_own_stream(
+    config: str, stream: str
+) -> None:
+    """LOG_STREAMS finds each source by its label, so a renamed source fails here too."""
+    assert _forward_to(_block(config, LOG_STREAMS[stream])) == {
+        "loki.write.default.receiver",
+        f"otelcol.receiver.loki.{stream}.receiver",
+    }
+
+
+def test_openobserve_loki_write_is_unchanged(config: str) -> None:
+    assert _block(config, r'^\s*loki\.write "default"') == LOKI_WRITE
+
+
+# ---- openobserve-logs r2: receiver, batch, exporter per stream ----
+
+
+def _list_attr(body: str, name: str) -> list[str]:
+    match = re.search(rf"^\s*{name}\s*=\s*\[([^\]]*)\]", body, re.M)
+    assert match, f"no {name} list"
+    return [item.strip() for item in match.group(1).split(",") if item.strip()]
+
+
+@pytest.mark.parametrize("stream", sorted(LOG_STREAMS))
+def test_openobserve_log_stream_batches_between_receiver_and_exporter(
+    config: str, stream: str
+) -> None:
+    receiver = _block(config, rf'^\s*otelcol\.receiver\.loki "{stream}"')
+    output = _block(receiver, r"^\s*output\s*\{")
+    assert _list_attr(output, "logs") == [f"otelcol.processor.batch.{stream}.input"]
+
+    batch = _block(config, rf'^\s*otelcol\.processor\.batch "{stream}"')
+    assert _attr(batch, "timeout") == "5s"
+    assert re.search(r"^\s*send_batch_max_size\s*=\s*2000\s*$", batch, re.M)
+    output = _block(batch, r"^\s*output\s*\{")
+    assert _list_attr(output, "logs") == [f"otelcol.exporter.otlphttp.{stream}.input"]
+
+
+@pytest.mark.parametrize("stream", sorted(LOG_STREAMS))
+def test_openobserve_log_exporter_names_its_stream_and_rides_out_an_outage(
+    config: str, stream: str
+) -> None:
+    exporter = _block(config, rf'^\s*otelcol\.exporter\.otlphttp "{stream}"')
+    client = _block(exporter, r"^\s*client\s*\{")
+    assert _attr(client, "endpoint") == OPENOBSERVE_ENDPOINT
+    headers = re.search(r"^\s*headers\s*=\s*\{([^}]*)\}", client, re.M)
+    assert headers, "the exporter sets no headers"
+    assert dict(re.findall(r'"([^"]+)"\s*=\s*"([^"]*)"', headers.group(1))) == {
+        "stream-name": stream
+    }
+    retry = _block(exporter, r"^\s*retry_on_failure\s*\{")
+    assert _attr(retry, "max_elapsed_time") == "15m"
+    queue = _block(exporter, r"^\s*sending_queue\s*\{")
+    assert re.search(r"^\s*queue_size\s*=\s*1000\s*$", queue, re.M)
+
+
+def test_openobserve_log_exporters_are_one_per_stream(config: str) -> None:
+    names = re.findall(r'^\s*otelcol\.exporter\.otlphttp "([^"]+)"', config, re.M)
+    assert sorted(names) == sorted(["openobserve", *LOG_STREAMS])
+
+
+# ---- openobserve-logs r3: the trace token, journald age, no tail_from_end ----
+
+
+@pytest.mark.parametrize("stream", sorted(LOG_STREAMS))
+def test_openobserve_log_exporter_uses_the_token_file(config: str, stream: str) -> None:
+    exporter = _block(config, rf'^\s*otelcol\.exporter\.otlphttp "{stream}"')
+    client = _block(exporter, r"^\s*client\s*\{")
+    assert re.search(r"^\s*auth\s*=\s*otelcol\.auth\.basic\.openobserve\.handler\s*$", client, re.M)
+    auth = _block(config, r'^\s*otelcol\.auth\.basic "openobserve"')
+    assert re.search(r"^\s*password\s*=\s*local\.file\.openobserve_token\.content\s*$", auth, re.M)
+
+
+def test_openobserve_no_token_literal_in_alloy(jobspec: str) -> None:
+    assert "o2oi_" not in jobspec
+    assert not re.search(r'password\s*=\s*"', jobspec)
+    assert not re.search(r'"[Aa]uthorization"\s*=', jobspec)
+
+
+def test_openobserve_journal_age_is_one_hour(config: str) -> None:
+    """With no cursor, or an old one, the source seeks to now minus max_age."""
+    assert _attr(_block(config, LOG_STREAMS["journal"]), "max_age") == "1h"
+
+
+def test_openobserve_file_source_sets_no_tail_from_end(config: str) -> None:
+    """tail_from_end drops the first lines of every new or rotated alloc file."""
+    assert "tail_from_end" not in config

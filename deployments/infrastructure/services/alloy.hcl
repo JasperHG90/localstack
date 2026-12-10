@@ -113,15 +113,17 @@ job "alloy" {
           }
         }
 
+        // max_age bounds the replay when the cursor is lost: OpenObserve
+        // drops records older than 5 hours inside an HTTP 200, unlogged.
         loki.source.journal "journal" {
           path          = "/run/log/journal"
-          max_age       = "12h"
+          max_age       = "1h"
           relabel_rules = loki.relabel.journal.rules
           labels = {
             job  = "journald",
             host = "{{ env "node.unique.name" }}",
           }
-          forward_to = [loki.write.default.receiver]
+          forward_to = [loki.write.default.receiver, otelcol.receiver.loki.journal.receiver]
         }
 
         // ---- Nomad task logs ----
@@ -165,7 +167,7 @@ job "alloy" {
 
         loki.source.file "nomad_alloc" {
           targets    = discovery.relabel.nomad_alloc.output
-          forward_to = [loki.write.default.receiver]
+          forward_to = [loki.write.default.receiver, otelcol.receiver.loki.nomad.receiver]
         }
 
         // ---- OTLP traces ----
@@ -224,6 +226,74 @@ job "alloy" {
           client {
             endpoint = "http://192.168.2.29:5080/api/default"
             auth     = otelcol.auth.basic.openobserve.handler
+          }
+        }
+
+        // ---- logs to OpenObserve ----
+        // One stream per source, never per job or node: each stream costs
+        // OpenObserve memory, and labels become columns, which cost none.
+        // The exporter appends /v1/logs. Retry and queue ride out a 10-minute
+        // OpenObserve outage; the queue counts batches, one per 5 seconds.
+
+        otelcol.receiver.loki "nomad" {
+          output {
+            logs = [otelcol.processor.batch.nomad.input]
+          }
+        }
+
+        otelcol.processor.batch "nomad" {
+          timeout             = "5s"
+          send_batch_max_size = 2000
+
+          output {
+            logs = [otelcol.exporter.otlphttp.nomad.input]
+          }
+        }
+
+        otelcol.exporter.otlphttp "nomad" {
+          client {
+            endpoint = "http://192.168.2.29:5080/api/default"
+            auth     = otelcol.auth.basic.openobserve.handler
+            headers  = { "stream-name" = "nomad" }
+          }
+
+          retry_on_failure {
+            max_elapsed_time = "15m"
+          }
+
+          sending_queue {
+            queue_size = 1000
+          }
+        }
+
+        otelcol.receiver.loki "journal" {
+          output {
+            logs = [otelcol.processor.batch.journal.input]
+          }
+        }
+
+        otelcol.processor.batch "journal" {
+          timeout             = "5s"
+          send_batch_max_size = 2000
+
+          output {
+            logs = [otelcol.exporter.otlphttp.journal.input]
+          }
+        }
+
+        otelcol.exporter.otlphttp "journal" {
+          client {
+            endpoint = "http://192.168.2.29:5080/api/default"
+            auth     = otelcol.auth.basic.openobserve.handler
+            headers  = { "stream-name" = "journal" }
+          }
+
+          retry_on_failure {
+            max_elapsed_time = "15m"
+          }
+
+          sending_queue {
+            queue_size = 1000
           }
         }
         EOF
