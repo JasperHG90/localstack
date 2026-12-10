@@ -1,0 +1,300 @@
+17: in _run_push
+    (folder_dir / name).write_text(json.dumps(body))
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_push_inserts_an_ampersand0/dashboards/bifrost.json')
+data = '{"version": 8, "dashboardId": "", "title": "Bifrost", "description": "", "role": "", "owner": "", "created": "2026-01...: "one", "queries": [{"query": "bifrost_provider_key_up{key_name!~\\"ollama-(__BIFROST_UNMONITORED_KEYS__)\\"}"}]}]}]}'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+____ test_push_compares_the_filled_in_file_so_unmonitored_keys_cause_no_put ____
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_push_compares_the_filled_0')
+
+    def test_push_compares_the_filled_in_file_so_unmonitored_keys_cause_no_put(
+        tmp_path: Path,
+    ) -> None:
+        env = {"BIFROST_UNMONITORED_KEYS": UNMONITORED}
+        body = _key_health_dashboard()
+>       result, state = _run_push(tmp_path, {"bifrost.json": body}, folders=LAB, extra_env=env)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_openobserve_dashboards.py:543: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_openobserve_dashboards.py:317: in _run_push
+    (folder_dir / name).write_text(json.dumps(body))
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_push_compares_the_filled_0/dashboards/bifrost.json')
+data = '{"version": 8, "dashboardId": "", "title": "Bifrost", "description": "", "role": "", "owner": "", "created": "2026-01...: "one", "queries": [{"query": "bifrost_provider_key_up{key_name!~\\"ollama-(__BIFROST_UNMONITORED_KEYS__)\\"}"}]}]}]}'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+________ test_push_keeps_unmonitored_keys_off_command_lines_and_output _________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_push_keeps_unmonitored_ke0')
+
+    def test_push_keeps_unmonitored_keys_off_command_lines_and_output(tmp_path: Path) -> None:
+        edited = _seeded(_file_dashboard(title="Bifrost", sql="stale"), "500", "42")
+>       result, state = _run_push(
+            tmp_path,
+            {"bifrost.json": _key_health_dashboard()},
+            folders=LAB,
+            dashboards=[edited],
+            extra_env={"BIFROST_UNMONITORED_KEYS": UNMONITORED},
+        )
+
+tests/test_openobserve_dashboards.py:558: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_openobserve_dashboards.py:317: in _run_push
+    (folder_dir / name).write_text(json.dumps(body))
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_push_keeps_unmonitored_ke0/dashboards/bifrost.json')
+data = '{"version": 8, "dashboardId": "", "title": "Bifrost", "description": "", "role": "", "owner": "", "created": "2026-01...: "one", "queries": [{"query": "bifrost_provider_key_up{key_name!~\\"ollama-(__BIFROST_UNMONITORED_KEYS__)\\"}"}]}]}]}'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+________ test_push_refuses_unmonitored_keys_placeholder_without_a_value ________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_push_refuses_unmonitored_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7c0ade80>
+
+    def test_push_refuses_unmonitored_keys_placeholder_without_a_value(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Pushed as is, the regex would match no key and show them all."""
+        monkeypatch.delenv("BIFROST_UNMONITORED_KEYS", raising=False)
+>       result, state = _run_push(tmp_path, {"bifrost.json": _key_health_dashboard()}, folders=LAB)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_openobserve_dashboards.py:579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_openobserve_dashboards.py:317: in _run_push
+    (folder_dir / name).write_text(json.dumps(body))
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_push_refuses_unmonitored_0/dashboards/bifrost.json')
+data = '{"version": 8, "dashboardId": "", "title": "Bifrost", "description": "", "role": "", "owner": "", "created": "2026-01...: "one", "queries": [{"query": "bifrost_provider_key_up{key_name!~\\"ollama-(__BIFROST_UNMONITORED_KEYS__)\\"}"}]}]}]}'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/pathlib/_abc.py:651: OSError
+_________________ test_seaweedfs_ci_policies_are_prefix_scoped _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-563/test_seaweedfs_ci_policies_are0')
+
+    def test_seaweedfs_ci_policies_are_prefix_scoped(tmp_path: Path) -> None:
+>       iam = render_iam(tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_openviking_sync_action.py:355: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/fixtures/seaweedfs_iam.py:75: in render_iam
+    shutil.copy(JOBSPEC, workdir / "services" / "seaweedfs.hcl")
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/shutil.py:428: in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/shutil.py:273: in copyfile
+    _fastcopy_sendfile(fsrc, fdst)
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/shutil.py:164: in _fastcopy_sendfile
+    raise err from None
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fsrc = <_io.BufferedReader name='/home/vscode/workspace.worktrees/openobserve-logs/deployments/infrastructure/services/seaweedfs.hcl'>
+fdst = <_io.BufferedWriter name='/tmp/pytest-of-vscode/pytest-563/test_seaweedfs_ci_policies_are0/services/seaweedfs.hcl'>
+
+    def _fastcopy_sendfile(fsrc, fdst):
+        """Copy data from one regular mmap-like fd to another by using
+        high-performance sendfile(2) syscall.
+        This should work on Linux >= 2.6.33 only.
+        """
+        # Note: copyfileobj() is left alone in order to not introduce any
+        # unexpected breakage. Possible risks by using zero-copy calls
+        # in copyfileobj() are:
+        # - fdst cannot be open in "a"(ppend) mode
+        # - fsrc and fdst may be open in "t"(ext) mode
+        # - fsrc may be a BufferedReader (which hides unread data in a buffer),
+        #   GzipFile (which decompresses data), HTTPResponse (which decodes
+        #   chunks).
+        # - possibly others (e.g. encrypted fs/partition?)
+        global _USE_CP_SENDFILE
+        try:
+            infd = fsrc.fileno()
+            outfd = fdst.fileno()
+        except Exception as err:
+            raise _GiveupOnFastCopy(err)  # not a regular file
+    
+        # Hopefully the whole file will be copied in a single call.
+        # sendfile() is called in a loop 'till EOF is reached (0 return)
+        # so a bufsize smaller or bigger than the actual file size
+        # should not make any difference, also in case the file content
+        # changes while being copied.
+        try:
+            blocksize = max(os.fstat(infd).st_size, 2 ** 23)  # min 8MiB
+        except OSError:
+            blocksize = 2 ** 27  # 128MiB
+        # On 32-bit architectures truncate to 1GiB to avoid OverflowError,
+        # see bpo-38319.
+        if sys.maxsize < 2 ** 32:
+            blocksize = min(blocksize, 2 ** 30)
+    
+        offset = 0
+        while True:
+            try:
+>               sent = os.sendfile(outfd, infd, offset, blocksize)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               OSError: [Errno 28] No space left on device: '/home/vscode/workspace.worktrees/openobserve-logs/deployments/infrastructure/services/seaweedfs.hcl' -> '/tmp/pytest-of-vscode/pytest-563/test_seaweedfs_ci_policies_are0/services/seaweedfs.hcl'
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/shutil.py:150: OSError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_openobserve.py::test_mint_creates_the_token_when_absent_and_patches_it_into_kv
+FAILED tests/test_openobserve.py::test_mint_reuses_an_existing_token_and_posts_nothing
+FAILED tests/test_openobserve.py::test_mint_takes_the_token_name_as_an_argument_for_rotation
+FAILED tests/test_openobserve.py::test_mint_keeps_token_and_root_password_off_command_lines_and_output
+FAILED tests/test_openobserve.py::test_mint_token_health_wait_is_bounded - OS...
+FAILED tests/test_openobserve.py::test_mint_token_waits_until_healthz_answers
+FAILED tests/test_openobserve.py::test_mint_refuses_to_patch_a_value_that_is_not_a_token
+FAILED tests/test_openobserve_dashboards.py::test_push_creates_the_folder_and_a_missing_dashboard
+FAILED tests/test_openobserve_dashboards.py::test_push_reuses_the_folder_by_name
+FAILED tests/test_openobserve_dashboards.py::test_push_leaves_an_identical_dashboard_alone
+FAILED tests/test_openobserve_dashboards.py::test_push_replaces_a_changed_dashboard_with_the_current_hash
+FAILED tests/test_openobserve_dashboards.py::test_push_restores_a_panel_added_in_the_ui
+FAILED tests/test_openobserve_dashboards.py::test_push_matches_the_title_exactly
+FAILED tests/test_openobserve_dashboards.py::test_push_fails_when_the_title_matches_more_than_one
+FAILED tests/test_openobserve_dashboards.py::test_push_pushes_every_file_in_the_folder
+FAILED tests/test_openobserve_dashboards.py::test_push_twice_leaves_one_dashboard_and_its_hash
+FAILED tests/test_openobserve_dashboards.py::test_push_keeps_the_root_password_off_command_lines_and_output
+FAILED tests/test_openobserve_dashboards.py::test_push_health_wait_is_bounded
+FAILED tests/test_openobserve_dashboards.py::test_push_closes_the_tunnel - OS...
+FAILED tests/test_openobserve_dashboards.py::test_push_fills_in_unmonitored_keys_from_the_environment
+FAILED tests/test_openobserve_dashboards.py::test_push_inserts_an_ampersand_in_unmonitored_keys_literally
+FAILED tests/test_openobserve_dashboards.py::test_push_compares_the_filled_in_file_so_unmonitored_keys_cause_no_put
+FAILED tests/test_openobserve_dashboards.py::test_push_keeps_unmonitored_keys_off_command_lines_and_output
+FAILED tests/test_openobserve_dashboards.py::test_push_refuses_unmonitored_keys_placeholder_without_a_value
+FAILED tests/test_openviking_sync_action.py::test_seaweedfs_ci_policies_are_prefix_scoped
+ERROR tests/test_openobserve.py::test_role_trusts_only_its_own_job - OSError:...
+ERROR tests/test_openobserve.py::test_role_reaches_only_its_own_bucket - OSEr...
+ERROR tests/test_openobserve_agent_mapping.py::test_push_puts_the_whole_file_once_on_a_fresh_org
+ERROR tests/test_openobserve_agent_mapping.py::test_push_puts_the_whole_file_when_the_stored_mapping_is_missing
+ERROR tests/test_openobserve_agent_mapping.py::test_push_puts_the_whole_file_when_one_key_differs
+ERROR tests/test_openobserve_agent_mapping.py::test_push_sends_no_put_when_the_stored_mapping_matches
+ERROR tests/test_openobserve_agent_mapping.py::test_push_keeps_the_root_password_off_command_lines_and_output
+ERROR tests/test_openobserve_alerts.py::test_push_creates_a_missing_destination_and_template_with_the_secrets_filled_in
+ERROR tests/test_openobserve_alerts.py::test_push_creates_the_template_before_the_destination_that_names_it
+ERROR tests/test_openobserve_alerts.py::test_push_leaves_a_matching_destination_and_template_alone
+ERROR tests/test_openobserve_alerts.py::test_push_updates_a_differing_destination_and_template
+ERROR tests/test_openobserve_alerts.py::test_push_keeps_the_secret_token_and_root_password_off_command_lines_and_output
+ERROR tests/test_openobserve_alerts.py::test_push_alert_posts_each_missing_alert_once
+ERROR tests/test_openobserve_alerts.py::test_push_alert_matches_the_name_exactly
+ERROR tests/test_openobserve_alerts.py::test_push_alert_fails_when_two_alerts_have_the_name
+ERROR tests/test_openobserve_alerts.py::test_push_alert_never_puts_an_unchanged_alert
+ERROR tests/test_openobserve_alerts.py::test_push_alert_puts_a_changed_alert_by_its_id
+ERROR tests/test_openobserve_alerts.py::test_push_alert_twice_leaves_one_copy_of_every_alert_in_the_repo
+ERROR tests/test_openobserve_alerts.py::test_push_alert_fills_in_unmonitored_keys_before_comparing
+ERROR tests/test_openobserve_alerts.py::test_push_alert_refuses_the_unmonitored_keys_placeholder_without_a_value
+ERROR tests/test_openobserve_watcher.py::test_state_missing_file_counts_as_up_and_sends_nothing
+ERROR tests/test_openobserve_watcher.py::test_state_down_then_quiet_then_back
+ERROR tests/test_openobserve_watcher.py::test_state_unreachable_healthz_counts_as_down
+ERROR tests/test_openobserve_watcher.py::test_state_is_kept_when_telegram_refuses_the_message
+ERROR tests/test_openobserve_watcher.py::test_state_run_fails_when_the_state_file_cannot_be_written
+ERROR tests/test_openviking_sync_action.py::test_uploads_only_changed_tracked_files
+ERROR tests/test_openviking_sync_action.py::test_deletes_removed_files - OSEr...
+ERROR tests/test_openviking_sync_action.py::test_no_change_run_is_a_no_op - O...
+ERROR tests/test_openviking_sync_action.py::test_unreadable_manifest_stops_the_run
+ERROR tests/test_openviking_sync_action.py::test_failure_writes_only_what_happened
+ERROR tests/test_openviking_sync_action.py::test_killed_run_keeps_its_progress
+ERROR tests/test_openviking_sync_action.py::test_failed_checkpoint_does_not_fail_the_run
+ERROR tests/test_openviking_sync_action.py::test_one_upload_process_per_checkpoint
+ERROR tests/test_pre_commit_files.py::test_untracked_file_is_checked - OSErro...
+ERROR tests/test_pre_commit_files.py::test_ignored_and_deleted_files_are_not_passed
+ERROR tests/test_pre_commit_files.py::test_does_not_use_all_files - OSError: ...
+ERROR tests/test_seaweedfs_iam_config.py::test_default_effect_is_deny - OSErr...
+ERROR tests/test_seaweedfs_iam_config.py::test_sts_signing_key_comes_from_vault
+ERROR tests/test_seaweedfs_iam_config.py::test_providers_are_nomad_and_vault_with_audience_seaweedfs
+ERROR tests/test_seaweedfs_iam_config.py::test_one_role_per_keyless_job - OSE...
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[loki]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[openobserve]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[ov-sync-consumer]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[registry]
+ERROR tests/test_seaweedfs_iam_config.py::test_role_trusts_only_its_job[tempo]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[loki]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[openobserve]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[ov-sync-consumer]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[registry]
+ERROR tests/test_seaweedfs_iam_config.py::test_policy_reaches_only_its_bucket[tempo]
+ERROR tests/test_seaweedfs_iam_config.py::test_local_ov_sync_role_trusts_only_the_operator_with_the_local_claim
+ERROR tests/test_seaweedfs_iam_config.py::test_local_ov_sync_policy_reaches_only_the_local_prefix
+ERROR tests/test_seaweedfs_iam_config.py::test_no_ci_role_trusts_the_local_ov_sync_claim
+25 failed, 1378 passed, 21 deselected, 15 warnings, 53 errors, 2 subtests passed in 77.50s (0:01:17)

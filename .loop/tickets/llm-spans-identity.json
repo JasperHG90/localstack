@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "llm-spans-identity",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261210T102015+0000-a6a96b78",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "93583ffdf8c64f2b52c61ad4c91ed8113ab9c908d8817ca00534d9c3f79cf676",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-10T10:32:37+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T10:32:37+00:00"
+}

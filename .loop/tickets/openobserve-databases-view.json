@@ -1,17 +1,17 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-view",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
   "fix": null,
   "ask": "j-20261210T080546+0000-88cc77e7",
-  "split": "j-20261210T090255+0000-72c8801b",
-  "split_plan_hash": "e79bc947f9294643ea3718b72d7927deb2e6b94550efb2b1dd8fb5e84e5b8d7d",
+  "split": "j-20261210T101447+0000-252617b8",
+  "split_plan_hash": "44534021ef7a384024b170e6d2529c21c976a42ac12051baaa31f5844e445db2",
   "split_hold": false,
   "commit_sha": null,
   "closed_outside": false,
@@ -20,19 +20,59 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+    "hash": "8d999cec60b31796a5bb56d32d4f8700df6106b6e9499bd40cdeaa548b06d735",
+    "at": "2026-12-10T10:16:59+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: applications/openviking/Dockerfile.openviking installs opentelemetry-instrumentation-psycopg and opentelemetry-instrumentation-dbapi at 0.61b0 with --no-deps through pip --python /app/.venv/bin/python, with no --target",
+      "fails_when": "either package is missing or at another version, --no-deps or --python /app/.venv/bin/python is missing, or the install uses --target",
+      "command": "uv run --directory cli pytest tests/test_openviking_db_tracing.py -q -k dockerfile",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: openviking_image in deployments/applications/services.tf names tag v0.5.6-3, and the openviking task in deployments/applications/services/openviking.hcl sets PYTHONPATH to the opentelemetry auto_instrumentation folder inside the venv",
+      "fails_when": "the tag differs, or PYTHONPATH is missing or points elsewhere",
+      "command": "uv run --directory cli pytest tests/test_openviking_db_tracing.py -q -k 'image or pythonpath'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "O1: gates pass and the OpenViking and OpenObserve component pages say OpenViking sends database client spans and that the instances view stays empty",
+      "fails_when": "just pre_commit, the cli tests or kmctl check fails, or either page omits the database spans",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check && grep -qi 'psycopg' .okf/components/openviking-service.md .okf/components/openobserve.md",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "after the operator pushes v0.5.6-3 and the apply, OpenObserve's default traces stream holds CLIENT spans from service openviking with o2_db_system postgresql, and after one 900 s rollup Infra > Databases lists the Postgres instance with namespace openviking and a non-empty query list; no query row shows parameter values",
+      "fails_when": "no such spans arrive, the Databases page stays empty after a rollup, or a query row shows a literal value instead of a placeholder",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r5",
+      "behavior": "OpenObserve's peak memory over the first day after the apply is recorded, with no OOM kill or restart",
+      "fails_when": "the peak is not recorded, or OpenObserve was OOM-killed or restarted",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "e79bc947f9294643ea3718b72d7927deb2e6b94550efb2b1dd8fb5e84e5b8d7d",
-    "started_at": "2026-12-10T09:03:05+00:00",
+    "n": 2,
+    "binds": "44534021ef7a384024b170e6d2529c21c976a42ac12051baaa31f5844e445db2",
+    "started_at": "2026-12-10T10:15:09+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -46,9 +86,9 @@
     "chosen": {},
     "skipped": [],
     "closed": true,
-    "outcome": "fail"
+    "outcome": "pass"
   },
-  "plan_hash": "e79bc947f9294643ea3718b72d7927deb2e6b94550efb2b1dd8fb5e84e5b8d7d",
+  "plan_hash": "44534021ef7a384024b170e6d2529c21c976a42ac12051baaa31f5844e445db2",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -60,8 +100,14 @@
       "to": "planning",
       "at": "2026-12-10T08:05:51+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-10T10:16:39+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T09:04:46+00:00"
+  "at": "2026-12-10T10:16:59+00:00"
 }

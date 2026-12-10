@@ -16,3 +16,13 @@
 {"at": "2026-12-10T08:13:20+00:00", "kind": "spike-note", "n": 9, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-10T08:34:07+00:00", "diff": {"added": ["r8", "r9", "r10"], "changed": {}, "removed": []}, "grant": "g19", "hash": "0ca035151965d5eeb9ba8634e94af5a59f84d8c40990c83a87c7f134ebfcc73f", "kind": "signoff", "reason": "Added r8-r10 for O3: OpenObserve memory 1024 to 1536 MB so a 24h log search cannot OOM-kill it (spike:openobserve-logs/8, /9).", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5", "step": "eval-sign"}
 {"at": "2026-12-10T09:57:47+00:00", "kind": "spike-note", "n": 10, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-10T09:58:32+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-10T10:09:48+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-10T10:09:54+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-10T10:09:57+00:00", "binds": "1409d1a7ea3415c7a603489d5f699ea5765c85955286c37d9f899cc56408f704", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "d850fe2145e80b8e12a93f8baaa754b5b805a1d7"}
+{"at": "2026-12-10T10:16:06+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-10T10:16:06+00:00", "dispatched_at": "2026-12-10T10:09:57+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-10T10:15:48+00:00"}}
+{"at": "2026-12-10T10:27:04+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-10T10:27:08+00:00", "binds": "08d59a62f0ea9c01d730912db60816e05906ccbebe388a6cf6e68557a1b125c1", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "cfd597ef2ce684b015d22a022fbab2bb6a60c02a"}
+{"at": "2026-12-10T10:32:33+00:00", "dispatched_at": "2026-12-10T10:27:08+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-10T10:32:21+00:00"}}
+{"at": "2026-12-10T10:32:47+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "5753d7808b7f37fec85807f7a81bb480fd5550df"}
