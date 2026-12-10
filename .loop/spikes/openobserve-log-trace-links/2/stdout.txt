@@ -1,0 +1,32 @@
+
+=== default env: env default
+served chunk useViewTraceAction.mtJZL5Iq.js: setViewTraceBtn rule:
+    setViewTraceBtn:e=>{const n=r.state.zoConfig.service_streams_enabled!==!1,m=r.state.hiddenMenus,S=Array.isArray(m)?m.includes("traces"):!!m?.has("traces");d.value=!S&&!n&&e?.[r.state.organizationData?.organizationSettings?.trace_id_field_name],d.value&&!f.value&&!l.value&&v()},filterStreamFn:(e="")=>{u.value=t.value.filter(n=>n.
+    route: izationData.organizationSettings;return{name:"traceDetails",query:{stream:r,from:i-9e8,to:i+9e8,refresh:0,org_identifier:a.selectedOrganization.identifier,trace_id:s[c.trace_id_field_name],reload:"true"},span_id:s[c.span_id_field_name]}}export{k as t,y as u};
+
+    rule parts missing from the bundle: none
+config service_streams_enabled=True, features.traces='enabled'; org trace_id_field_name='trace_id', span_id_field_name='span_id'
+OTLP traces: 200 {}
+nomad _json: 200 {"code":200,"status":[{"name":"nomad","successful":1,"failed":0}]}
+nomad row: {'_timestamp': 1796882865337728, 'body': '{"level": "info", "msg": "handled", "trace_id": "a43d5b6406e36636cfa0368ce6644c29"}', 'host': 'node1', 'task': 'web', 'trace_id': 'a43d5b6406e36636cfa0368ce6644c29'}
+View Trace button shown for this row: False
+traces streams (the button's stream picker, first is used): ['default']
+route lookup (stream ['default'], trace_id from the row, +-15 min): 2 spans [{'_timestamp': 1796882865308666, 'trace_id': 'a43d5b6406e36636cfa0368ce6644c29', 'span_id': '2222222222222222', 'operation_name': 'db.query'}, {'_timestamp': 1796882865308666, 'trace_id': 'a43d5b6406e36636cfa0368ce6644c29', 'span_id': '1111111111111111', 'operation_name': 'GET /api'}]
+traces/latest by trace_id: 200 {"took":20,"total":1,"from":0,"size":10,"hits":[{"trace_id":"a43d5b6406e36636cfa0368ce6644c29","start_time":1796882865308666757,"end_time":1796882865313666758,"duration":5000,"spans":[2,0],"service_name":[{"service_name":"demo-web","count":2,"duration":5000}],"first_event":{"service_name":"demo-web"
+
+=== service streams off: env {'O2_SERVICE_STREAMS_ENABLED': 'false'}
+served chunk useViewTraceAction.mtJZL5Iq.js: setViewTraceBtn rule:
+    setViewTraceBtn:e=>{const n=r.state.zoConfig.service_streams_enabled!==!1,m=r.state.hiddenMenus,S=Array.isArray(m)?m.includes("traces"):!!m?.has("traces");d.value=!S&&!n&&e?.[r.state.organizationData?.organizationSettings?.trace_id_field_name],d.value&&!f.value&&!l.value&&v()},filterStreamFn:(e="")=>{u.value=t.value.filter(n=>n.
+    route: izationData.organizationSettings;return{name:"traceDetails",query:{stream:r,from:i-9e8,to:i+9e8,refresh:0,org_identifier:a.selectedOrganization.identifier,trace_id:s[c.trace_id_field_name],reload:"true"},span_id:s[c.span_id_field_name]}}export{k as t,y as u};
+
+    rule parts missing from the bundle: none
+config service_streams_enabled=False, features.traces='enabled'; org trace_id_field_name='trace_id', span_id_field_name='span_id'
+OTLP traces: 200 {}
+nomad _json: 200 {"code":200,"status":[{"name":"nomad","successful":1,"failed":0}]}
+nomad row: {'_timestamp': 1796882872208648, 'body': '{"level": "info", "msg": "handled", "trace_id": "a43d5b6406e36636cfa0368ce6644c29"}', 'host': 'node1', 'task': 'web', 'trace_id': 'a43d5b6406e36636cfa0368ce6644c29'}
+View Trace button shown for this row: True
+traces streams (the button's stream picker, first is used): ['default']
+route lookup (stream ['default'], trace_id from the row, +-15 min): 2 spans [{'_timestamp': 1796882872188642, 'trace_id': 'a43d5b6406e36636cfa0368ce6644c29', 'span_id': '2222222222222222', 'operation_name': 'db.query'}, {'_timestamp': 1796882872188642, 'trace_id': 'a43d5b6406e36636cfa0368ce6644c29', 'span_id': '1111111111111111', 'operation_name': 'GET /api'}]
+traces/latest by trace_id: 200 {"took":14,"total":1,"from":0,"size":10,"hits":[{"trace_id":"a43d5b6406e36636cfa0368ce6644c29","start_time":1796882872188642621,"end_time":1796882872193642622,"duration":5000,"spans":[2,0],"service_name":[{"service_name":"demo-web","count":2,"duration":5000}],"first_event":{"service_name":"demo-web"
+
+link works: {'default env': False, 'O2_SERVICE_STREAMS_ENABLED=false': True}

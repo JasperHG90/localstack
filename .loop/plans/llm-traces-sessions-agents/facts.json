@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "slug": "llm-traces-sessions-agents",
+  "plan_hash": "ec649ceef9abdd120816314936921020c657f30899aed73a37127877ae9d66c8",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Bifrost's LLM spans in OpenObserve carry no agent field, so the Agents view is empty and calls from different callers cannot be told apart there"
+    },
+    {
+      "id": "P2",
+      "text": "Hermes's calls to Bifrost carry no session id, so OpenObserve's Sessions view is empty and one chat's calls cannot be read together"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every Bifrost LLM span in OpenObserve names the agent that made it, from its virtual key, set from git on every apply"
+    },
+    {
+      "id": "G2",
+      "text": "One Hermes chat shows as one session in OpenObserve's Sessions view"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "OpenObserve's agent mapping reads the agent from bifrost.virtual_key.name, pushed from git on every apply",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/applications/openobserve/gen_ai/agent_mapping.json",
+        "new:scripts/openobserve_push_genai_settings.sh",
+        "deployments/applications/services.tf",
+        "new:cli/tests/test_openobserve_agent_mapping.py"
+      ],
+      "checked_by": "a pytest running the push script against a fake OpenObserve (PUT on a missing or changed mapping, nothing on a match), and after the apply an Agents view listing hermes and openviking",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Hermes's Bifrost provider plugin sends its session id as a per-request header that lands in gen_ai_conversation_id",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "new:cli/tests/test_hermes_bifrost_session.py"
+      ],
+      "checked_by": "a pytest loading the rendered plugin with a stub ProviderProfile and checking the header for a session id and its absence without one, and after the apply a two-message Telegram chat showing as one session",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The OpenObserve knowledge page says how agents and sessions are filled",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1",
+        "O2"
+      ],
+      "needs_index": [
+        0,
+        1
+      ],
+      "touches": [
+        ".okf/components/openobserve.md"
+      ],
+      "checked_by": "`kmctl check`",
+      "seen_by": "nobody"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+gateway up after 7s
+== A turn 1 (tool loop): X-Hermes-Session-Id='api-8e7c6ce9664ee5eb' reply='STUB-BIFROST-REPLY'
+   stub call: {"method": "POST", "path": "/v1/chat/completions", "hdr": null, "has_tools": false, "last_role": "user", "first_user": "alpha opening USE-TOOL", "answered_with_tool": false, "stream": null}
+   stub call: {"method": "POST", "path": "/v1/chat/completions", "hdr": "api-8e7c6ce9664ee5eb", "has_tools": true, "last_role": "user", "first_user": "alpha opening USE-TOOL", "answered_with_tool": true, "stream": true}
+   stub call: {"method": "POST", "path": "/v1/chat/completions", "hdr": "api-8e7c6ce9664ee5eb", "has_tools": true, "last_role": "tool", "first_user": "alpha opening USE-TOOL", "answered_with_tool": false, "stream": true}
+== A turn 2: X-Hermes-Session-Id='api-8e7c6ce9664ee5eb' reply='STUB-BIFROST-REPLY'
+   stub call: {"method": "POST", "path": "/v1/chat/completions", "hdr": "api-8e7c6ce9664ee5eb", "has_tools": true, "last_role": "user", "first_user": "alpha opening USE-TOOL", "answered_with_tool": false, "stream": true}
+== B turn 1: X-Hermes-Session-Id='api-30fa4874dda766d3' reply='STUB-BIFROST-REPLY'
+   stub call: {"method": "POST", "path": "/v1/chat/completions", "hdr": null, "has_tools": false, "last_role": "user", "first_user": "bravo opening", "answered_with_tool": false, "stream": null}
+   stub call: {"method": "POST", "path": "/v1/chat/completions", "hdr": "api-30fa4874dda766d3", "has_tools": true, "last_role": "user", "first_user": "bravo opening", "answered_with_tool": false, "stream": true}
+PASS A turn 1 ran a tool loop (2 main calls)
+PASS A1: every main call carries a non-empty header ['api-8e7c6ce9664ee5eb', 'api-8e7c6ce9664ee5eb']
+PASS A2: every main call carries a non-empty header ['api-8e7c6ce9664ee5eb']
+PASS B1: every main call carries a non-empty header ['api-30fa4874dda766d3']
+PASS conversation A uses one value across turns and tool calls: {'api-8e7c6ce9664ee5eb'}
+PASS conversation B differs from A: {'api-30fa4874dda766d3'}
+PASS header value equals the X-Hermes-Session-Id the gateway returned
+auxiliary (tool-less) calls: 2, headers: [None, None]
+RESULT OK

@@ -1,0 +1,16 @@
+openobserve build_type: enterprise
+otel plugin entry: {"enabled": true, "name": "otel", "config": {"service_name": "bifrost", "collector_url": "127.0.0.1:4319", "trace_type": "genai_extension", "protocol": "grpc", "insecure": true, "plugin_span_filter": {"mode": "include", "plugins": []}, "disable_root_span_content": true}}
+create virtual key: 200 {"message":"Virtual key created successfully","virtual_key":{"agent_grants":[],"allow_all_providers":false,"calendar_aligned":false,"config_hash":"","created_at":"2026-12-10T06:23:08.674278212Z","id":
+[ok] chat call 200 with ['x-bf-dim-gen_ai.conversation.id']: 200 {"id":"chatcmpl-spike0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."
+[ok] chat call 200 with ['x-bf-session-id']: 200 {"id":"chatcmpl-spike0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."
+spans: 4; operations: ['/v1/chat/completions', 'chat gpt-4o-mini']
+  trace=cc88d2d1 span 'chat gpt-4o-mini' kind=3 {'bifrost_virtual_key_id': '579dfb35-fafb-4f90-a590-10e4a989fa93', 'bifrost_virtual_key_name': 'agent-alpha'}
+  trace=cc88d2d1 span '/v1/chat/completions' kind=2 {'gen_ai_conversation_id': 's-sess-456', 'session_id': 's-sess-456'}
+  trace=1181066f span 'chat gpt-4o-mini' kind=3 {'bifrost_virtual_key_id': '579dfb35-fafb-4f90-a590-10e4a989fa93', 'bifrost_virtual_key_name': 'agent-alpha'}
+  trace=1181066f span '/v1/chat/completions' kind=2 {'gen_ai_conversation_id': 's-dim-123'}
+dim value found at (span, column): [('/v1/chat/completions', 'gen_ai_conversation_id')]
+session value found at (span, column): [('/v1/chat/completions', 'gen_ai_conversation_id'), ('/v1/chat/completions', 'session_id')]
+[ok] x-bf-session-id value lands as session_id (informational): [('/v1/chat/completions', 'gen_ai_conversation_id'), ('/v1/chat/completions', 'session_id')]
+[ok] x-bf-dim-gen_ai.conversation.id lands as gen_ai_conversation_id: [('/v1/chat/completions', 'gen_ai_conversation_id')]
+
+3/3 checks passed

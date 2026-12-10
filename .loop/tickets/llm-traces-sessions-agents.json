@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "llm-traces-sessions-agents",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261210T061435+0000-bc53e05f",
+  "split": "j-20261210T061800+0000-754d894f",
+  "split_plan_hash": "ec649ceef9abdd120816314936921020c657f30899aed73a37127877ae9d66c8",
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "9f2d72cfd4d7ca2847092298409e92630707416f052ae0c6106f6cc62f1e6ab8",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-10T06:16:47+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T06:18:09+00:00"
+}

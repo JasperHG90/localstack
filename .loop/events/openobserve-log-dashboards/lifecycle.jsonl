@@ -1,2 +1,6 @@
 {"at": "2026-12-09T18:36:11+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
 {"at": "2026-12-10T05:40:01+00:00", "by": "promote", "from": "stub", "grant": "g19", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/planner", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-12-10T05:47:00+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-10T05:50:01+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-10T06:10:33+00:00", "binds": "f84113aa2c8d5fa9e4b7229a9e1097c3f3c483a31722e48e43302380a4ad991e", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-10T06:12:35+00:00", "dispatched_at": "2026-12-10T06:10:33+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-10T06:12:12+00:00"}}
