@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The how-to's Step 1 links the wrapper to ~/.local/bin/claude, but Claude Code's native installer puts the real claude at exactly that path (it is there on this machine: ~/.local/bin/claude -> ~/.local/share/claude/versions/...). ln -s then fails with 'File exists', and a reader who forces it with -f replaces the real claude, after which the wrapper finds no other claude on PATH and exits 127. The Prerequisites example (~/.local/bin ahead of /usr/local/bin) assumes an npm install.",
+      "anchor": "docs/how-to/group-claude-code-sessions-in-openobserve.md:30",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The how-to's Prerequisites bullets link to nothing; .claude/rules/how-to-skeleton.md asks that each be linked to where to get it (for example the Bifrost virtual key and the Claude Code install page).",
+      "anchor": "docs/how-to/group-claude-code-sessions-in-openobserve.md:19",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "01cad4e45dd0a67bc93e3de48030074b0e0a49f4bc7803394f54406ae014909d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T13:18:45+00:00",
+  "checklist": {}
+}
