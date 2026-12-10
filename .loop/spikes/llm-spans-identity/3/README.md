@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-10T10:45:29+00:00'
+  at: '2026-12-10T10:45:47+00:00'
 slug: llm-spans-identity
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike llm-spans-identity/3
@@ -24,7 +24,8 @@ uv run python /tmp/claude-1000/spike-llmspans/r2.py --keep-policy-refusals
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes. Adding `and not IsMatch(attributes["bifrost.error.type"], "^policy_")` to the `delete_matching_keys` condition leaves exactly one LLM span per call in OpenObserve v1.2.0 for all 8 calls. Spans with `gen_ai_operation_name` (raw, transformed): plain, Claude Code session, `x-bf-session-id`, embedding and upstream 500 calls went (2, 1). The 403 refusal and the 401 unknown key went (1, 1), because their roots keep their keys. Sessions still lists `sess-cc1` (2 traces) and `sess-bf1`. The embedding LLM span carries the agent. 13/13 checks passed in Alloy v1.19.2.
+This settles R2 if O1 uses this condition. Limits: refusal roots carry no virtual key, so they still count toward the agent warning. Only `policy_model_blocked` and `policy_access_denied` were seen. Other refusals that make no CLIENT span (budget, rate limit, bad request) are assumed to use `policy_*` too, which was not tested. Single non-streaming calls, stub upstream.
 
 ## Files
 
