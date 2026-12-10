@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-log-dashboards",
+  "n": 3,
+  "command": "uv run python /tmp/claude-1000/spike-logdash-mem/r3_volume.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-logdash-mem/r3_volume.py",
+      "copy": "files/r3_volume.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "b6629e82aed4b97464b5fac63327bff864578ad7",
+  "fingerprint": "9f23669f222c0bdb8331e5398e88a566ea0e49954bcc7cda13b365d987722335",
+  "started_at": "2026-12-10T06:19:47+00:00",
+  "finished_at": "2026-12-10T07:05:46+00:00",
+  "duration_seconds": 1842.053,
+  "timeout_seconds": 3300.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
