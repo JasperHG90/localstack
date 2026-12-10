@@ -1,0 +1,8 @@
+journal jetson-orin-nano   minutes with lines 179/181  lines 47247  GAP
+journal orangepi4a         minutes with lines 179/181  lines 90951  GAP
+nomad   firebat            minutes with lines 179/181  lines 78232  GAP
+nomad   jetson-orin-nano   minutes with lines 2/181  lines 370  
+nomad   orangepi4a         minutes with lines 179/181  lines 53282  GAP
+nomad   radxa-dragon-q6a   minutes with lines 181/181  lines 1301384  
+nomad   ubuntu             minutes with lines 179/181  lines 1224412  GAP
+series checked; gaps in steady series: 5
