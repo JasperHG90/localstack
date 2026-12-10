@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-dashboards",
-  "plan_hash": "3b8c681140d5d9c93e5d7886f4bfd2b4fd1961bb4ae09c4609cb93b4bc3c9cdb",
+  "plan_hash": "4c3cc2e09b2632e28f114d22edde68171e8ea688758d8fb011e79f0f6a9a8eb8",
   "problems": [
     {
       "id": "P1",
-      "text": "The Grafana dashboards' log panels are LogQL over Loki, which `grafana-loki-removal` retires"
+      "text": "The Grafana dashboards' 30 log panels are LogQL over Loki, which `grafana-loki-removal` retires, and their OpenObserve twins leave them out"
     }
   ],
   "goals": [
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "Every Grafana log panel has an OpenObserve SQL twin or a stated reason, and the Logs dashboard exists",
+      "change": "Every Grafana log panel has a same-titled OpenObserve SQL panel or a quoted reason, and the Logs dashboard exists",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -28,10 +28,30 @@
       "touches": [
         "new:deployments/applications/openobserve/dashboards/logs.json",
         "deployments/applications/openobserve/dashboards",
-        "cli/tests/test_openobserve_dashboards.py",
+        "cli/tests/test_openobserve_dashboards.py"
+      ],
+      "checked_by": "`uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: \"sql\"` and `stream_type: \"logs\"` on stream `nomad` or `journal`, or its title quoted in the description; no OpenObserve query holds LogQL; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last 24 hours",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The knowledge bundle and the monitoring reference say log panels are in OpenObserve",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/openobserve.md",
         "docs/reference/monitoring.md"
       ],
-      "checked_by": "a test that every Grafana Loki panel in the ten dashboards has a same-titled SQL panel on `stream_type: \"logs\"` or a quoted reason in the description, and that no OpenObserve panel queries LogQL; after apply, every log panel showing lines or counts for the last 24 hours",
+      "checked_by": "`kmctl check` and `just pre_commit`",
       "seen_by": "operator"
     }
   ]
