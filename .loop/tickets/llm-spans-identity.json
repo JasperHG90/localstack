@@ -3,7 +3,7 @@
   "slug": "llm-spans-identity",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "ae42d7fc078d46fc9c28e8a30203f337f6c094bab1daba4b378886141ee62908",
-    "started_at": "2026-12-10T12:24:54+00:00",
+    "n": 2,
+    "binds": "b92b078d80fde73512baa9b3bb98b78acc09aa9e187b91d26196c179d831d71a",
+    "started_at": "2026-12-10T12:37:15+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "ae42d7fc078d46fc9c28e8a30203f337f6c094bab1daba4b378886141ee62908",
+  "plan_hash": "b92b078d80fde73512baa9b3bb98b78acc09aa9e187b91d26196c179d831d71a",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T12:36:46+00:00"
+  "at": "2026-12-10T12:37:15+00:00"
 }

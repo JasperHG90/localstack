@@ -79,12 +79,19 @@ span:
   which live on the root, still group in Sessions. It leaves a root alone
   when `bifrost.error.type` starts with `policy_`: Bifrost makes no CLIENT
   span for a refused call (blocked model, unknown key), so the root is its
-  only LLM span (spike:llm-spans-identity/2). The statements are the ones
-  spike:llm-spans-identity/3 ran in Alloy v1.19.2, one LLM span per call for
-  all 8 calls:
+  only LLM span (spike:llm-spans-identity/2). The copy also skips a root
+  that already carries the wrapper's or Hermes's traceloop dimension:
+  without that clause, a wrapped Claude Code call shows in Sessions twice,
+  once under the wrapper's id with its tokens and once as a 0-token row under
+  Claude Code's own id (spike:llm-spans-identity/6). The statements are the
+  ones spike:llm-spans-identity/6 ran in Alloy v1.19.2 (spike 3's, plus that
+  clause); spike:llm-spans-identity/3 showed them leave one LLM span per call
+  for all 8 call shapes, and spike:llm-spans-identity/5 the same for streamed
+  OpenAI calls, with and without `include_usage`, and for streamed Anthropic
+  `/v1/messages` calls:
 
   ```
-  `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil`,
+  `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil and attributes["traceloop.association.properties.session_id"] == nil`,
   `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and not IsMatch(attributes["bifrost.error.type"], "^policy_")`,
   ```
 
@@ -115,14 +122,20 @@ after the push carry `gen_ai_usage_cost_status = 'free'`, even for a model a
 built-in definition also prices. So
 `scripts/openobserve_push_genai_settings.sh` also pushes one $0 definition per
 model from `new:deployments/applications/openobserve/gen_ai/model_pricing.json`,
-found by name and updated only when it differs, on every apply, treating 201 from `POST` as success. The models are
+found by name and updated only when it differs, on every apply, treating 201 from `POST` as success. The script exits early
+today when the stored agent mapping already matches, so the pricing push
+must run before that exit, or the exit must go. The models are
 the self-hosted embark ones (`embedding`, `reranker`, from
 `deployments/applications/services/embark/models.json`) and the Ollama Cloud
 ones Bifrost serves on a flat subscription: `inkling-2-small`,
 `gpt-oss:120b`, `deepseek-v4.1-flash`, `mistral-large-4`, `clef:27b` and
 `gemma4:31b`. Each pattern is `^(?:[^/]+/)?<re-escaped model>$`. Bifrost strips the
 provider prefix, so OpenObserve prices the bare name, and the pattern still
-matches the whole name (spike:llm-spans-identity/4). Gemini and Typesafe bill per token and stay on
+matches the whole name (spike:llm-spans-identity/4). The list is fixed: a
+new Ollama Cloud model a caller picks shows as unpriced until it is added to
+`model_pricing.json`, and the docs say so. Spike 4's stub echoed the model
+name, so the build checks live that Ollama Cloud answers with the name it
+was asked for. Gemini and Typesafe bill per token and stay on
 OpenObserve's built-in prices. Spans already stored keep `unpriced`, so the
 panel clears as they leave its time window.
 
@@ -153,7 +166,7 @@ non-zero tokens. The unpriced check passes.
 - fixes: P1
 - needs: none
 - touches: `deployments/infrastructure/services/alloy.hcl`, `cli/tests/test_alloy.py`
-- checked by: a test that the OpenObserve exporter is fed by an `otelcol.processor.transform` holding the two statements from spike:llm-spans-identity/3 in order (copy `session.id`, then delete the `is_llm_trace` keys on bifrost SERVER spans unless `bifrost.error.type` starts with `policy_`), while Tempo is still fed by the batch processor directly; then, live, the health panel's LLM span count roughly halves for the same traffic
+- checked by: a test that the OpenObserve exporter is fed by an `otelcol.processor.transform` holding the two statements from spike:llm-spans-identity/6 in order (copy `session.id` only when the span has no `gen_ai.conversation.id` and no `traceloop.association.properties.session_id`, a clause the test pins, then delete the `is_llm_trace` keys on bifrost SERVER spans unless `bifrost.error.type` starts with `policy_`), while Tempo is still fed by the batch processor directly (the pending tempo-removal ticket also edits `alloy.hcl`, so whichever lands second adjusts this Tempo part of the test); then, live, the health panel's LLM span count roughly halves for the same traffic
 - seen by: operator
 
 ### O2: The chat span carries the caller's session through a non-reserved Bifrost dimension
@@ -171,7 +184,7 @@ non-zero tokens. The unpriced check passes.
 - fixes: P3
 - needs: none
 - touches: `scripts/openobserve_push_genai_settings.sh`, `new:deployments/applications/openobserve/gen_ai/model_pricing.json`, `deployments/applications/services.tf`, `cli/tests/test_openobserve_agent_mapping.py`
-- checked by: tests against the script's fake OpenObserve that it creates a missing definition, updates one that differs, leaves a matching one alone, and keeps the root password off command lines; and a test that every pattern in the file matches its model's whole name with all tier prices 0
+- checked by: tests against the script's fake OpenObserve that it pushes prices even when the agent mapping already matches, that it creates a missing definition (accepting 201), updates one that differs, leaves a matching one alone, and keeps the root password off command lines; and a test that every pattern in the file matches its model's whole name with all tier prices 0
 - seen by: operator
 
 ### O5: A tracked wrapper gives each Claude Code launch a session dimension the chat span receives
@@ -183,7 +196,7 @@ non-zero tokens. The unpriced check passes.
 - checked by: tests that run the wrapper against a fake `claude` later on PATH and see `ANTHROPIC_CUSTOM_HEADERS` gain one session line with a UUID, keep the headers already set, differ between two launches, pass the arguments through, and never run the wrapper itself again
 - seen by: operator
 
-### O4: The docs say how LLM spans, sessions and prices reach OpenObserve, and how to install the wrapper
+### O4: The docs say how LLM spans, sessions and prices reach OpenObserve, how to install the wrapper, and that a new Ollama model needs an entry in model_pricing.json
 - kind: support
 - goal: G1
 - fixes: P2
@@ -197,3 +210,5 @@ non-zero tokens. The unpriced check passes.
 - R1: Bifrost 2.7.0 might not copy `x-bf-dim-traceloop.association.properties.session_id` onto the `chat <model>` span, or OpenObserve v1.2.0 might not turn it into `gen_ai_conversation_id` there. Settled by spike:llm-spans-identity/1: it does both, and Sessions filtered by agent lists the session.
 - R2: Stripping the root span's `is_llm_trace` keys in Alloy may hide calls whose only LLM span is the root, Claude Code's sessions, or embedding agents. spike:llm-spans-identity/2 found policy refusals lose their only LLM span; sessions and embedding agents were fine. Settled by spike:llm-spans-identity/3: the `not IsMatch(attributes["bifrost.error.type"], "^policy_")` clause keeps one LLM span per call for all 8 calls.
 - R3: A $0 org definition might not mark spans `free`, or the API might refuse it. Settled by spike:llm-spans-identity/4: POST 201, duplicate 400, PUT 200, and new spans carry `free` for the bare model name.
+- R4: Hermes and Claude Code stream, and every spike before it used non-streaming calls, so the dimension merge, tokens or session might not reach the chat span of a streamed call. Settled by spike:llm-spans-identity/5: streamed OpenAI calls (with and without `include_usage`) and streamed Anthropic `/v1/messages` calls each leave one LLM span, the chat span, carrying the dimension, `gen_ai_conversation_id`, the agent and the tokens, and Sessions by agent lists them.
+- R5: A wrapped Claude Code call carries two session ids, Claude Code's own on the root and the wrapper's on the chat span, so O1's copy could split it into two Sessions rows. Settled by spike:llm-spans-identity/6: with `and attributes["traceloop.association.properties.session_id"] == nil` on the copy, Sessions lists only the wrapper's session with its tokens, and an unwrapped call still groups under Claude Code's id.
