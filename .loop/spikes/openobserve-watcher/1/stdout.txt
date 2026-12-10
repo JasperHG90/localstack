@@ -1,0 +1,2 @@
+telegram from jetson: HTTP 302
+jetson unallocated: 1155 MB, 5368 MHz
