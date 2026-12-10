@@ -66,6 +66,26 @@ the query forms spike:openobserve-log-dashboards/2 checked:
 - A panel that reads both sources (Ingress's "HAProxy / Consul logs",
   Services' "vault logs") reads both streams with `UNION ALL`.
 
+Every dashboard that gets a log panel, the 11 existing files and `logs.json`,
+**MUST** default to the last hour: `defaultDatetimeDuration` at the top level
+of the v8 JSON holds `"type": "relative"` and `"relativeTimePeriod": "1h"`
+(the files hold `"24h"` today), and a test pins it. Memory sets that bound.
+Opening the 13 Services and Cluster Overview log panels at once over 24
+hours of real volume (4.6M lines) took OpenObserve to 983 MiB of its 1024 MiB
+on the second open, and two tabs OOM-killed it
+(spike:openobserve-log-dashboards/4). Only a 1-hour default held: 468, 528
+and 583 MiB over three opens, and 678 with two tabs. 6 hours went past 900,
+and no `ZO_*` setting tried made 24 hours fit
+(spike:openobserve-log-dashboards/5). Their metric panels open on the last
+hour too.
+
+What this leaves, plainly: at 1 hour, memory still climbs about 55 MiB per
+open, and no run showed where it stops. Picking 6 or 24 hours by hand in the
+UI can OOM-kill OpenObserve, which stops trace, metric and log ingest until
+Nomad restarts it. The follow-up is to raise OpenObserve's Nomad memory:
+orangepi4a had 680 MB unallocated on 2026-12-09
+(spike:openobserve-infra-views/10). This ticket does not do it.
+
 OpenObserve dashboards here carry no template variables (pinned by
 `test_service_dashboard_has_no_template_variables`), so the panels that
 Grafana filters by `$host`, `$task`, `$nodename` or `$task_group` show every
@@ -76,10 +96,12 @@ panels: log volume overall, by task and by host, errors per task, and the top
 noisy journald units and Nomad tasks. Its "Live tail" and "Error tail" are
 left out, which the operator accepted on 2026-12-09: OpenObserve's Logs page
 does tail and search. The description names both and says why. Each other
-dashboard's description drops its "logs are not in OpenObserve" sentence.
+dashboard's description drops its "logs are not in OpenObserve" or "come with
+loop ticket openobserve-log-dashboards" sentence, so "Live tail" and "Error
+tail" are the only log panels left out by a quoted reason.
 
 The outcome that shows it worked: after the applications apply, every one of
-the 28 kept log panels shows lines or counts for the last 24 hours.
+the 28 kept log panels shows lines or counts for the last hour.
 
 ## Problems
 
@@ -97,7 +119,7 @@ the 28 kept log panels shows lines or counts for the last 24 hours.
 - fixes: P1
 - needs: none
 - touches: `new:deployments/applications/openobserve/dashboards/logs.json`, `deployments/applications/openobserve/dashboards`, `cli/tests/test_openobserve_dashboards.py`
-- checked by: `uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: "sql"` and `stream_type: "logs"` on stream `nomad` or `journal`, or its title quoted in the description; no OpenObserve query holds LogQL, filters on `job`, or uses `re_match(` with `\b`; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last 24 hours
+- checked by: `uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: "sql"` and `stream_type: "logs"` on stream `nomad` or `journal`, the quoted-title escape allowed only for "Live tail" and "Error tail" in `logs.json`; no description holds "logs are not in OpenObserve" or "come with loop ticket openobserve-log-dashboards"; each of the 12 files sets `defaultDatetimeDuration` to relative `1h`; no OpenObserve query holds LogQL, filters on `job`, or uses `re_match(` with `\b`; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last hour
 - seen by: operator
 
 ### O2: The knowledge bundle and the monitoring reference say log panels are in OpenObserve
@@ -113,3 +135,4 @@ the 28 kept log panels shows lines or counts for the last 24 hours.
 
 - R1: The plan assumes the columns `openobserve-logs` plans: stream `nomad` with `host`, `task`, `alloc_id`, `stream` and the line in `body`, and stream `journal` with `host`, `unit`, `nodename`, `level` and `body`, each with `_timestamp`. Settled by spike:openobserve-log-dashboards/1: with the real `loki.source.journal` and the `nomad_alloc` source cut from `alloy.hcl`, every planned column landed. `unit` and `level` can be null, `job` in `journal` is `loki.source.journal.journal` so no query filters on it, and a `nomad` line's `_timestamp` is when Alloy read it. Limits: local docker, one run, 360 invented lines.
 - R2: OpenObserve Enterprise v1.2.0 SQL on a logs stream may not express the panels: a case-insensitive word-boundary regex on `body`, `count(*)` per `histogram(_timestamp)` broken down by `task` or `host`, a top-20 `GROUP BY` table, a newest-lines table, a stat over a fixed window, and one panel reading both `nomad` and `journal`. Settled by spike:openobserve-log-dashboards/2: every shape returned exact results, `UNION ALL` works across the two streams, and a v8 dashboard with `stream_type: "logs"` panels saved and read back unchanged, given two forms the plan states: `regexp_like(body, '(?i)\b(...)\b')`, since `re_match` with `\b` matches nothing, and `to_timestamp_micros(_timestamp) >= now() - interval '5 minutes'`, since a bare `_timestamp` comparison gives HTTP 400. Limits: one run, checked through the API, not rendered in the UI.
+- R3: Log panels over a day of real volume may not fit in OpenObserve's 1024 MiB: a dashboard opens all its panels at once, and an OOM kill stops all ingest. Settled by the 1-hour default this plan sets: the 13 Services and Cluster Overview log panels over 24 hours reached 983 MiB on the second open and two tabs OOM-killed OpenObserve, with `ZO_MEMORY_CACHE_ENABLED=false` no help (spike:openobserve-log-dashboards/4); at 1 hour they peaked at 468, 528 and 583 MiB over three opens and 678 with two tabs, while 6 hours passed 900 and neither `ZO_QUERY_THREAD_NUM` nor the query queue helped (spike:openobserve-log-dashboards/5). Residual: memory climbs about 55 MiB per open at 1 hour with no plateau seen, and a 6- or 24-hour range picked by hand in the UI can OOM-kill OpenObserve; raising its memory (orangepi4a had 680 MB unallocated, spike:openobserve-infra-views/10) is a follow-up outside this ticket. Limits: local disk instead of S3, x86, no trace or metric load beside it, queries sent straight to the API.
