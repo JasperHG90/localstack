@@ -8,7 +8,24 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "ccc57f0a4415a8ac8be7ddab5cb6e319fca27e8908f6dd4b4b0019b97a01ea85",
+    "tree": "74882b7bfc2151523e6881eb4beafd2cf304ae16",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261210T125454+0000-ae429356",
+        "paths": [
+          "deployments/applications/openobserve/dashboards/logs.json",
+          "deployments/applications/openobserve/dashboards/services.json"
+        ]
+      }
+    ],
+    "at": "2026-12-10T12:54:54+00:00"
+  },
   "ask": null,
   "split": "j-20261210T101459+0000-5d595efe",
   "split_plan_hash": "8045213826ee8de4ec63627ab65d812b95708362d6ed2d4635457d96aaa45039",
@@ -133,5 +150,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T12:54:46+00:00"
+  "at": "2026-12-10T12:54:54+00:00"
 }
