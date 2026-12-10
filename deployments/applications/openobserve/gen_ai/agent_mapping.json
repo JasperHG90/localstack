@@ -1,0 +1,6 @@
+{
+  "agent_name_fields": ["bifrost.virtual_key.name"],
+  "agent_id_fields": [],
+  "env_fields": [],
+  "version_fields": []
+}

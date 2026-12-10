@@ -53,6 +53,10 @@ radxa itself.
 | `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934 and forwards to OpenViking on 1933 with a fresh bearer token from `secrets/ov_token` |
 | `hermes` | main | Runs `start-hermes.sh`, which prunes clashing bundled skills and then `exec hermes gateway run`. s6 supervises the dashboard beside the gateway because `HERMES_DASHBOARD=1` |
 
+The Bifrost model-provider plugin sends each main-loop call's session id as
+the header `x-bf-dim-gen_ai.conversation.id`, so one chat shows as one session
+in OpenObserve ([OpenObserve](/components/openobserve.md#agents-and-sessions)).
+
 **The image** is `ghcr.io/jasperhg90/hermes:<hermes_version>`, built from
 `applications/hermes/Dockerfile`: the
 `nousresearch/hermes-agent:v0.23.4` base plus `jq`, faster-whisper for voice

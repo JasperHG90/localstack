@@ -410,6 +410,26 @@ resource "terraform_data" "openobserve_alerts" {
   }
 }
 
+### OpenObserve's gen_ai agent mapping, from openobserve/gen_ai/, pushed like
+### the alerts above. It names Bifrost's virtual key name as the agent, so each
+### caller shows as its own agent in the LLM section.
+resource "terraform_data" "openobserve_genai_settings" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_push_genai_settings.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "${abspath(path.module)}/openobserve/gen_ai/agent_mapping.json",
+    ])
+  }
+}
+
 ### Checks OpenObserve from jetson-orin-nano every five minutes and tells
 ### Telegram when it goes down or comes back, since OpenObserve's own alerts
 ### stop with it. Needs the openobserve_watcher_state host volume, so apply the

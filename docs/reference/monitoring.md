@@ -15,6 +15,8 @@ sources:
   - resource: scripts/openobserve_push_dashboards.sh
   - resource: deployments/applications/openobserve/alerts
   - resource: scripts/openobserve_push_alerts.sh
+  - resource: deployments/applications/openobserve/gen_ai/agent_mapping.json
+  - resource: scripts/openobserve_push_genai_settings.sh
   - resource: cli/src/localstack_cli/commands/monitor.py
 ---
 
@@ -184,6 +186,21 @@ be unique, or the apply fails.
 the last 30 minutes but OpenObserve stored no spans, or when OpenObserve
 counted ingest errors. Prometheus scrapes OpenObserve's `/metrics` for it, as
 the `openobserve` job. `TempoTracesDropped` still watches Tempo.
+
+## LLM agents and sessions
+
+OpenObserve's LLM section lists each Bifrost virtual key as an agent, by the
+key's name (hermes, openviking and the rest). The name comes from the agent
+mapping in `deployments/applications/openobserve/gen_ai/agent_mapping.json`,
+which every apply of the applications root pushes with
+`scripts/openobserve_push_genai_settings.sh`. A mapping edited in the UI goes
+back to the file on the next apply. Calls made before the first push have no
+agent, and a new agent shows up tens of seconds after its first call.
+
+Its Sessions view groups Hermes chats: every call of one Hermes conversation
+carries the same session id, so the chat shows as one session. A session's
+row in the list shows 0 tokens and cost. Open the session to see each call's
+tokens. Hermes's title calls and OpenViking's calls belong to no session.
 
 ## Metrics dashboards in OpenObserve
 
