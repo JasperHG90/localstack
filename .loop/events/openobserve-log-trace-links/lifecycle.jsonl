@@ -12,3 +12,4 @@
 {"at": "2026-12-10T13:48:30+00:00", "binds": "6482661622bcc1f860f2b407c526ef302246118bc75a56b0ee0c7e0c24f1adb7", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "3064207242ce8f1ec460ba4be65b00e7d26b9871"}
 {"at": "2026-12-10T13:53:59+00:00", "dispatched_at": "2026-12-10T13:48:30+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-10T13:53:44+00:00"}}
 {"at": "2026-12-10T13:54:10+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "d85ef385b18a9160dd5fc25111a3698b76daf1ff"}
+{"at": "2026-12-10T13:56:51+00:00", "branch": "loop/openobserve-log-trace-links", "kind": "land", "schema_version": "1.1", "sha": "67f2828c331c26f52a2f195aa6eb85bd3d43a71f"}
