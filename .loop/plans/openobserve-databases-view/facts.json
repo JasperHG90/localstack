@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-view",
-  "plan_hash": "44534021ef7a384024b170e6d2529c21c976a42ac12051baaa31f5844e445db2",
+  "plan_hash": "b5d9a9b7fa7de29540c8a14234051b243e4e97478bc594d587fc35d366c06b1d",
   "problems": [
     {
       "id": "P1",
