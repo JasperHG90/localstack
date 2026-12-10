@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Real-volume memory unmeasured; settled in round 2 by spikes 4 and 5 and the 1 h default.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Quoted-title escape too broad; settled in round 2.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "1 h memory creep with no plateau; settled by spike:openobserve-logs/10 under the 1536 MB that openobserve-logs O3 sets.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "8045213826ee8de4ec63627ab65d812b95708362d6ed2d4635457d96aaa45039"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T10:15:45+00:00",
+  "checklist": null
+}
