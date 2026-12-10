@@ -3,7 +3,7 @@
   "slug": "llm-spans-identity",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "93583ffdf8c64f2b52c61ad4c91ed8113ab9c908d8817ca00534d9c3f79cf676",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "ae42d7fc078d46fc9c28e8a30203f337f6c094bab1daba4b378886141ee62908",
+    "started_at": "2026-12-10T12:24:54+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "ae42d7fc078d46fc9c28e8a30203f337f6c094bab1daba4b378886141ee62908",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T12:24:12+00:00"
+  "at": "2026-12-10T12:24:54+00:00"
 }
