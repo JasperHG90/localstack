@@ -8,3 +8,4 @@
 {"at": "2026-12-10T05:42:08+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2026-12-10T05:42:41+00:00", "grant": "g19", "hash": "511db3c6ff0e7c7b5632f65b9d5cbff3bf409365e5c166720ebe8ba6b06fd4b8", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5", "step": "eval-sign"}
 {"at": "2026-12-10T05:43:47+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-10T06:12:23+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
