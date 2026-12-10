@@ -211,7 +211,7 @@ def test_batch_processor_feeds_tempo_and_openobserve(config: str) -> None:
     exporters = {item.strip() for item in traces.group(1).split(",") if item.strip()}
     assert exporters == {
         "otelcol.exporter.otlp.tempo.input",
-        "otelcol.exporter.otlphttp.openobserve.input",
+        "otelcol.processor.transform.openobserve.input",
     }
 
 
@@ -409,3 +409,60 @@ def test_openobserve_journal_age_is_one_hour(config: str) -> None:
 def test_openobserve_file_source_sets_no_tail_from_end(config: str) -> None:
     """tail_from_end drops the first lines of every new or rotated alloc file."""
     assert "tail_from_end" not in config
+
+
+# ---- llm-spans-identity r1: one LLM span per Bifrost call in OpenObserve ----
+
+# spike:llm-spans-identity/6's statements, verbatim as Alloy reads them. The
+# first copies a Claude Code root's session.id so Sessions still groups it,
+# unless the call already has a conversation id or the wrapper's traceloop
+# session. The second strips the keys OpenObserve's is_llm_trace matches from
+# Bifrost's root, except on a policy refusal, whose root is its only LLM span.
+LLM_SPAN_STATEMENTS = [
+    'set(attributes["gen_ai.conversation.id"], attributes["session.id"])'
+    ' where resource.attributes["service.name"] == "bifrost"'
+    " and kind == SPAN_KIND_SERVER"
+    ' and attributes["session.id"] != nil'
+    ' and attributes["gen_ai.conversation.id"] == nil'
+    ' and attributes["traceloop.association.properties.session_id"] == nil',
+    "delete_matching_keys(attributes,"
+    ' "^(gen_ai\\\\.(operation|provider|request|response|usage|input|output|system|agent'
+    '|prompt|completion|tool)|llm\\\\.|input|output)")'
+    ' where resource.attributes["service.name"] == "bifrost"'
+    " and kind == SPAN_KIND_SERVER"
+    ' and not IsMatch(attributes["bifrost.error.type"], "^policy_")',
+]
+
+
+@pytest.fixture(scope="module")
+def llm_span_transform(config: str) -> str:
+    return _block(config, r'^\s*otelcol\.processor\.transform "openobserve"')
+
+
+def test_llm_span_transform_ignores_errors_in_span_context(llm_span_transform: str) -> None:
+    assert _attr(llm_span_transform, "error_mode") == "ignore"
+    statements = _block(llm_span_transform, r"^\s*trace_statements\s*\{")
+    assert _attr(statements, "context") == "span"
+
+
+def test_llm_span_transform_holds_the_spike_statements_in_order(
+    llm_span_transform: str,
+) -> None:
+    statements = _block(llm_span_transform, r"^\s*trace_statements\s*\{")
+    assert re.findall(r"`([^`]*)`", statements) == LLM_SPAN_STATEMENTS
+
+
+def test_llm_span_transform_feeds_only_the_openobserve_exporter(llm_span_transform: str) -> None:
+    output = _block(llm_span_transform, r"^\s*output\s*\{")
+    assert _list_attr(output, "traces") == ["otelcol.exporter.otlphttp.openobserve.input"]
+
+
+def test_llm_span_transform_is_the_only_way_into_openobserve_and_not_into_tempo(
+    config: str,
+) -> None:
+    feeds_openobserve = re.findall(r"otelcol\.exporter\.otlphttp\.openobserve\.input", config)
+    assert len(feeds_openobserve) == 1, "only the transform may feed the trace exporter"
+    batch = _block(config, r'^\s*otelcol\.processor\.batch "default"')
+    output = _block(batch, r"^\s*output\s*\{")
+    assert "otelcol.exporter.otlp.tempo.input" in _list_attr(output, "traces")
+    assert "otelcol.processor.transform.openobserve.input" in _list_attr(output, "traces")

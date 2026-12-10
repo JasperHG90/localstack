@@ -1,10 +1,16 @@
-"""OpenObserve's gen_ai agent mapping lives in git and a script pushes it on every apply.
+"""OpenObserve's gen_ai agent mapping and model prices live in git and a script pushes them.
 
 Loop ticket `llm-traces-sessions-agents`. The mapping names the span field
 OpenObserve reads an agent from at ingest, so each Bifrost virtual key shows as
 its own agent. The API facts the fake below copies come from
 spike:llm-traces-sessions-agents/4 against OpenObserve Enterprise v1.2.0: GET
 returns all four keys, empty lists on a fresh org, and PUT replaces all four.
+
+Loop ticket `llm-spans-identity` adds a $0 price for each model that costs
+nothing per token, so OpenObserve stops counting their spans as unpriced. The
+pricing API facts come from spike:llm-spans-identity/4: GET lists every
+definition with its `source`, POST answers 201 and refuses a taken name with
+400, and PUT /{id} answers 200.
 """
 
 import json
@@ -22,6 +28,19 @@ APPS = REPO_ROOT / "deployments" / "applications"
 MAPPING = APPS / "openobserve" / "gen_ai" / "agent_mapping.json"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_genai_settings.sh"
 MAPPING_API = "/api/default/settings/gen_ai/agent_mapping"
+PRICING = APPS / "openobserve" / "gen_ai" / "model_pricing.json"
+EMBARK_MODELS = APPS / "services" / "embark" / "models.json"
+MODELS_API = "/api/default/llm/models"
+
+# The Ollama Cloud models Bifrost serves on a flat subscription.
+OLLAMA_CLOUD_MODELS = {
+    "inkling-2-small",
+    "gpt-oss:120b",
+    "deepseek-v4.1-flash",
+    "mistral-large-4",
+    "clef:27b",
+    "gemma4:31b",
+}
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
 ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
@@ -98,6 +117,45 @@ def test_terraform_provisioner_passes_the_root_login_and_the_mapping_file() -> N
     assert "openobserve/gen_ai/agent_mapping.json" in provisioner
 
 
+def test_terraform_provisioner_passes_the_pricing_file() -> None:
+    provisioner = _block(_push_resource(), r'^\s*provisioner "local-exec"')
+    assert "openobserve/gen_ai/model_pricing.json" in provisioner
+
+
+# ---- the pricing file ----
+
+
+def _pricing() -> dict[str, dict[str, Any]]:
+    loaded: dict[str, dict[str, Any]] = json.loads(PRICING.read_text())
+    return loaded
+
+
+def test_pricing_covers_the_ollama_cloud_and_embark_models() -> None:
+    embark = set(json.loads(EMBARK_MODELS.read_text()))
+    assert embark == {"embedding", "reranker"}
+    assert set(_pricing()) == OLLAMA_CLOUD_MODELS | embark
+
+
+def test_pricing_patterns_match_the_whole_model_name_with_an_optional_provider() -> None:
+    for model, definition in _pricing().items():
+        pattern = re.compile(definition["match_pattern"])
+        assert pattern.fullmatch(model), model
+        assert pattern.fullmatch(f"ollama/{model}"), model
+        for near_miss in (f"{model}-x", f"x{model}", f"a/b/{model}", model[:-1]):
+            assert not pattern.search(near_miss), (model, near_miss)
+
+
+def test_pricing_tiers_are_all_zero_and_definitions_are_enabled() -> None:
+    names = [d["name"] for d in _pricing().values()]
+    assert len(set(names)) == len(names), "POST refuses a taken name"
+    for model, definition in _pricing().items():
+        assert definition["enabled"] is True, model
+        assert definition["tiers"], model
+        for tier in definition["tiers"]:
+            assert tier["prices"], model
+            assert set(tier["prices"].values()) == {0}, model
+
+
 # ---- the push script, against a fake OpenObserve ----
 
 # Stand-ins for the commands the script runs. Each logs its argv, one JSON list
@@ -137,11 +195,40 @@ elif name == "curl":
         body = json.loads(Path(data[1:]).read_text() if data.startswith("@") else data)
     with (state / "requests.jsonl").open("a") as log:
         log.write(json.dumps({"method": method, "path": path, "body": body}) + "\n")
-    if path != "/api/default/settings/gen_ai/agent_mapping":
-        sys.exit(22)
-    if method == "PUT":
-        (state / "mapping.json").write_text(json.dumps(body))
-    print((state / "mapping.json").read_text())
+    write_out = next(
+        (args[i + 1] for i, a in enumerate(args) if a in ("-w", "--write-out")), ""
+    )
+
+    def answer(status, reply):
+        if status >= 400 and ("-f" in args or "-fsS" in args):
+            sys.exit(22)
+        sys.stdout.write(json.dumps(reply) + "\n")
+        sys.stdout.write(write_out.replace("%{http_code}", str(status)))
+        sys.exit(0)
+
+    if path == "/api/default/settings/gen_ai/agent_mapping":
+        if method == "PUT":
+            (state / "mapping.json").write_text(json.dumps(body))
+        answer(200, json.loads((state / "mapping.json").read_text()))
+    models = json.loads((state / "models.json").read_text())
+    if path == "/api/default/llm/models":
+        if method == "GET":
+            answer(200, models)
+        if method == "POST":
+            if any(m["name"] == body["name"] for m in models):
+                answer(400, {"message": "name taken"})
+            stored = {**body, "id": f"id-{len(models)}", "source": "org"}
+            (state / "models.json").write_text(json.dumps([*models, stored]))
+            answer(201, stored)
+    if path.startswith("/api/default/llm/models/") and method == "PUT":
+        ident = path.rsplit("/", 1)[1]
+        if not any(m["id"] == ident for m in models):
+            answer(404, {"message": "no such model"})
+        stored = {**body, "id": ident, "source": "org"}
+        models = [stored if m["id"] == ident else m for m in models]
+        (state / "models.json").write_text(json.dumps(models))
+        answer(200, stored)
+    sys.exit(22)
 """
 
 
@@ -152,6 +239,7 @@ class _Fake:
         for directory in (self.bin, self.state):
             directory.mkdir()
         self.seed(FRESH)
+        self.seed_models([])
         stub = _STUB.replace("__PYTHON__", sys.executable)
         for command in ("vault", "ssh", "curl", "sleep"):
             (self.bin / command).write_text(stub)
@@ -159,6 +247,9 @@ class _Fake:
 
     def seed(self, stored: dict[str, Any]) -> None:
         (self.state / "mapping.json").write_text(json.dumps(stored))
+
+    def seed_models(self, stored: list[dict[str, Any]]) -> None:
+        (self.state / "models.json").write_text(json.dumps(stored))
 
     def run(self) -> subprocess.CompletedProcess[str]:
         for log in ("requests.jsonl", "argv.jsonl"):
@@ -179,6 +270,7 @@ class _Fake:
                 "secret",
                 "default/openobserve/root",
                 str(MAPPING),
+                str(PRICING),
             ],
             env=env,
             stdin=subprocess.DEVNULL,
@@ -187,10 +279,14 @@ class _Fake:
             timeout=120,
         )
 
-    def requests(self, method: str) -> list[dict[str, Any]]:
+    def requests(self, method: str, prefix: str = MAPPING_API) -> list[dict[str, Any]]:
         path = self.state / "requests.jsonl"
         lines = path.read_text().splitlines() if path.exists() else []
-        return [r for r in map(json.loads, lines) if r["method"] == method]
+        return [
+            r
+            for r in map(json.loads, lines)
+            if r["method"] == method and r["path"].startswith(prefix)
+        ]
 
 
 @pytest.fixture
@@ -235,7 +331,76 @@ def test_push_keeps_the_root_password_off_command_lines_and_output(fake: _Fake) 
     result = fake.run()
     assert result.returncode == 0, result.stderr
     assert fake.requests("PUT")
+    assert fake.requests("POST", MODELS_API)
     argv = (fake.state / "argv.jsonl").read_text()
     assert ROOT_PASSWORD not in argv
     assert ROOT_PASSWORD not in result.stdout
     assert ROOT_PASSWORD not in result.stderr
+
+
+# ---- the price push ----
+
+
+def _stored(model: str, ident: str) -> dict[str, Any]:
+    """A definition as GET returns it: the file's fields plus the server's, prices as floats."""
+    definition = _pricing()[model]
+    return {
+        **definition,
+        "tiers": [
+            {**tier, "prices": {k: float(v) for k, v in reversed(tier["prices"].items())}}
+            for tier in definition["tiers"]
+        ],
+        "id": ident,
+        "org_id": "default",
+        "sort_order": 0,
+        "source": "org",
+        "created_at": 1796899716,
+    }
+
+
+def _all_stored() -> list[dict[str, Any]]:
+    return [_stored(model, f"id-{model}") for model in _pricing()]
+
+
+def test_pricing_push_runs_when_the_agent_mapping_already_matches(fake: _Fake) -> None:
+    fake.seed(_mapping())
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    assert not fake.requests("PUT")
+    posts = fake.requests("POST", MODELS_API)
+    assert sorted(p["body"]["name"] for p in posts) == sorted(
+        d["name"] for d in _pricing().values()
+    )
+
+
+def test_pricing_push_creates_a_missing_definition_and_accepts_201(fake: _Fake) -> None:
+    stored = [d for d in _all_stored() if d["id"] != "id-gemma4:31b"]
+    fake.seed_models(stored)
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    [post] = fake.requests("POST", MODELS_API)
+    assert post["path"] == MODELS_API
+    assert post["body"] == _pricing()["gemma4:31b"]
+    assert not fake.requests("PUT", MODELS_API)
+
+
+def test_pricing_push_updates_a_definition_that_differs(fake: _Fake) -> None:
+    stored = _all_stored()
+    stored[0]["tiers"] = [{"name": "Default", "prices": {"input": 1e-6, "output": 1e-6}}]
+    model = next(iter(_pricing()))
+    fake.seed_models(stored)
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    [put] = fake.requests("PUT", MODELS_API)
+    assert put["path"] == f"{MODELS_API}/id-{model}"
+    assert put["body"] == _pricing()[model]
+    assert not fake.requests("POST", MODELS_API)
+
+
+def test_pricing_push_leaves_matching_definitions_alone(fake: _Fake) -> None:
+    fake.seed_models(_all_stored())
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    assert fake.requests("GET", MODELS_API)
+    assert not fake.requests("POST", MODELS_API)
+    assert not fake.requests("PUT", MODELS_API)

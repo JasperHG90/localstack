@@ -54,8 +54,8 @@ radxa itself.
 | `hermes` | main | Runs `start-hermes.sh`, which prunes clashing bundled skills and then `exec hermes gateway run`. s6 supervises the dashboard beside the gateway because `HERMES_DASHBOARD=1` |
 
 The Bifrost model-provider plugin sends each main-loop call's session id as
-the header `x-bf-dim-gen_ai.conversation.id`, so one chat shows as one session
-in OpenObserve ([OpenObserve](/components/openobserve.md#agents-and-sessions)).
+the header `x-bf-dim-traceloop.association.properties.session_id`, so one chat
+shows as one session under the hermes agent in OpenObserve ([OpenObserve](/components/openobserve.md#agents-and-sessions)).
 
 **The image** is `ghcr.io/jasperhg90/hermes:<hermes_version>`, built from
 `applications/hermes/Dockerfile`: the

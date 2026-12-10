@@ -1,0 +1,122 @@
+{
+  "inkling-2-small": {
+    "name": "Lab flat-fee inkling-2-small",
+    "match_pattern": "^(?:[^/]+/)?inkling\\-2\\-small$",
+    "enabled": true,
+    "description": "Ollama Cloud subscription, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "gpt-oss:120b": {
+    "name": "Lab flat-fee gpt-oss:120b",
+    "match_pattern": "^(?:[^/]+/)?gpt\\-oss:120b$",
+    "enabled": true,
+    "description": "Ollama Cloud subscription, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "deepseek-v4.1-flash": {
+    "name": "Lab flat-fee deepseek-v4.1-flash",
+    "match_pattern": "^(?:[^/]+/)?deepseek\\-v4\\.1\\-flash$",
+    "enabled": true,
+    "description": "Ollama Cloud subscription, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "mistral-large-4": {
+    "name": "Lab flat-fee mistral-large-4",
+    "match_pattern": "^(?:[^/]+/)?mistral\\-large\\-4$",
+    "enabled": true,
+    "description": "Ollama Cloud subscription, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "clef:27b": {
+    "name": "Lab flat-fee clef:27b",
+    "match_pattern": "^(?:[^/]+/)?clef:27b$",
+    "enabled": true,
+    "description": "Ollama Cloud subscription, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "gemma4:31b": {
+    "name": "Lab flat-fee gemma4:31b",
+    "match_pattern": "^(?:[^/]+/)?gemma4:31b$",
+    "enabled": true,
+    "description": "Ollama Cloud subscription, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "embedding": {
+    "name": "Lab self-hosted embedding",
+    "match_pattern": "^(?:[^/]+/)?embedding$",
+    "enabled": true,
+    "description": "Runs on embark in the lab, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "reranker": {
+    "name": "Lab self-hosted reranker",
+    "match_pattern": "^(?:[^/]+/)?reranker$",
+    "enabled": true,
+    "description": "Runs on embark in the lab, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  }
+}

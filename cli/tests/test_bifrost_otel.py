@@ -55,3 +55,9 @@ def test_bifrost_on_host_network() -> None:
     # Alloy's receiver listens on loopback only, so Bifrost must share the
     # host's network namespace to reach it.
     assert re.search(r'network_mode\s*=\s*"host"', JOBSPEC.read_text())
+
+
+def test_otel_copies_dimensions_onto_child_spans() -> None:
+    """Loop ticket `llm-spans-identity`: without it a session dimension stays on
+    the root span, and the chat span, which carries the agent, gets none."""
+    assert _otel()["config"]["apply_trace_dimensions_to_child_spans"] is True
