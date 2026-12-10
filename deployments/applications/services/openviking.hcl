@@ -257,6 +257,12 @@ job "openviking" {
         OPENVIKING_CONFIG_FILE    = "/secrets/ov.conf"
         OPENVIKING_WEB_STUDIO_DIR = "/nonexistent"
 
+        # Python runs this folder's sitecustomize at start, which wraps psycopg
+        # so each statement sends a CLIENT span for OpenObserve's Databases
+        # page. Drop this line and that page empties with nothing logged
+        # (spike:openobserve-databases-view/1).
+        PYTHONPATH = "/app/.venv/lib/python3.13/site-packages/opentelemetry/instrumentation/auto_instrumentation"
+
         OV_RETRIEVAL_KEYWORD_ENABLED = "true"
         OV_RETRIEVAL_KEYWORD_WEIGHT  = "0.7"
         OV_RETRIEVAL_RRF_K           = "60"

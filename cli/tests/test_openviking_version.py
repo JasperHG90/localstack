@@ -21,7 +21,7 @@ def _pin(name: str) -> list[str]:
 
 def test_images_are_pinned_to_0_5_6() -> None:
     assert _pin("openviking_base_image") == ["ghcr.io/volcengine/openviking:v0.5.6"]
-    assert _pin("openviking_image") == ["ghcr.io/jasperhg90/openviking:v0.5.6-2"]
+    assert _pin("openviking_image") == ["ghcr.io/jasperhg90/openviking:v0.5.6-3"]
 
 
 def test_extensions_are_pinned_to_their_0_5_6_tags() -> None:

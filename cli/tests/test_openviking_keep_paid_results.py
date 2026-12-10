@@ -58,4 +58,4 @@ def test_vlm_retries_once() -> None:
 
 def test_image_tag_moves_to_the_patched_build() -> None:
     pins = re.findall(r'^\s*openviking_image\s*=\s*"([^"]+)"', SERVICES.read_text(), re.M)
-    assert pins == ["ghcr.io/jasperhg90/openviking:v0.5.6-2"]
+    assert pins == ["ghcr.io/jasperhg90/openviking:v0.5.6-3"]

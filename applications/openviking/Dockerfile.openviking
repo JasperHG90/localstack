@@ -72,6 +72,20 @@ RUN /usr/local/bin/python3.13 -m pip install --upgrade \
     --target /app/.venv/lib/python3.13/site-packages \
     "psycopg[binary,pool]==3.2.3"
 
+# A CLIENT span per Postgres statement, which OpenObserve's Infra > Databases
+# page needs; ov_postgres's own spans are INTERNAL and do not count. The
+# jobspec's PYTHONPATH turns it on at start, so no code calls it.
+#
+# 0.61b0 matches the opentelemetry-instrumentation the base venv carries, and
+# --no-deps keeps its API and SDK 1.40.0. This step uses `pip --python`, not
+# --target like the steps above: `opentelemetry/` is a namespace package the
+# venv already holds, so --target skips it (nothing imports) or, with
+# --upgrade, replaces the whole folder and deletes the SDK
+# (spike:openobserve-databases-view/1).
+RUN /usr/local/bin/python3.13 -m pip --python /app/.venv/bin/python install --no-deps \
+    opentelemetry-instrumentation-psycopg==0.61b0 \
+    opentelemetry-instrumentation-dbapi==0.61b0
+
 # Keep paid model results. OpenViking 0.5.6 takes two sidecar locks in
 # openviking/storage/abstract_overview.py with a 0 s wait; the first comes after
 # the overview model call, so a busy lock drops that result or requeues the job
