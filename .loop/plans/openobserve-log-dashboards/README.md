@@ -79,12 +79,15 @@ and no `ZO_*` setting tried made 24 hours fit
 (spike:openobserve-log-dashboards/5). Their metric panels open on the last
 hour too.
 
-What this leaves, plainly: at 1 hour, memory still climbs about 55 MiB per
-open, and no run showed where it stops. Picking 6 or 24 hours by hand in the
-UI can OOM-kill OpenObserve, which stops trace, metric and log ingest until
-Nomad restarts it. The follow-up is to raise OpenObserve's Nomad memory:
-orangepi4a had 680 MB unallocated on 2026-12-09
-(spike:openobserve-infra-views/10). This ticket does not do it.
+This plan assumes OpenObserve runs with 1536 MB, which `openobserve-logs`
+sets (its Intent 7 and O3), and this ticket depends on it. At 1536 MB a
+24-hour range picked by hand in the UI held with no OOM: three opens peaked
+at 1028, 1022 and 1055 MiB and two tabs at 1237
+(spike:openobserve-logs/9). The 1-hour default stays, for margin.
+
+What this leaves, plainly: at 1536 MB, 15 opens at 1 hour peaked at 561
+rising to 632 MiB, about 5 MiB per open, with no plateau in 15 opens
+(spike:openobserve-logs/9). The operator decides whether to accept that.
 
 OpenObserve dashboards here carry no template variables (pinned by
 `test_service_dashboard_has_no_template_variables`), so the panels that
@@ -135,4 +138,4 @@ the 28 kept log panels shows lines or counts for the last hour.
 
 - R1: The plan assumes the columns `openobserve-logs` plans: stream `nomad` with `host`, `task`, `alloc_id`, `stream` and the line in `body`, and stream `journal` with `host`, `unit`, `nodename`, `level` and `body`, each with `_timestamp`. Settled by spike:openobserve-log-dashboards/1: with the real `loki.source.journal` and the `nomad_alloc` source cut from `alloy.hcl`, every planned column landed. `unit` and `level` can be null, `job` in `journal` is `loki.source.journal.journal` so no query filters on it, and a `nomad` line's `_timestamp` is when Alloy read it. Limits: local docker, one run, 360 invented lines.
 - R2: OpenObserve Enterprise v1.2.0 SQL on a logs stream may not express the panels: a case-insensitive word-boundary regex on `body`, `count(*)` per `histogram(_timestamp)` broken down by `task` or `host`, a top-20 `GROUP BY` table, a newest-lines table, a stat over a fixed window, and one panel reading both `nomad` and `journal`. Settled by spike:openobserve-log-dashboards/2: every shape returned exact results, `UNION ALL` works across the two streams, and a v8 dashboard with `stream_type: "logs"` panels saved and read back unchanged, given two forms the plan states: `regexp_like(body, '(?i)\b(...)\b')`, since `re_match` with `\b` matches nothing, and `to_timestamp_micros(_timestamp) >= now() - interval '5 minutes'`, since a bare `_timestamp` comparison gives HTTP 400. Limits: one run, checked through the API, not rendered in the UI.
-- R3: Log panels over a day of real volume may not fit in OpenObserve's 1024 MiB: a dashboard opens all its panels at once, and an OOM kill stops all ingest. Settled by the 1-hour default this plan sets: the 13 Services and Cluster Overview log panels over 24 hours reached 983 MiB on the second open and two tabs OOM-killed OpenObserve, with `ZO_MEMORY_CACHE_ENABLED=false` no help (spike:openobserve-log-dashboards/4); at 1 hour they peaked at 468, 528 and 583 MiB over three opens and 678 with two tabs, while 6 hours passed 900 and neither `ZO_QUERY_THREAD_NUM` nor the query queue helped (spike:openobserve-log-dashboards/5). Residual: memory climbs about 55 MiB per open at 1 hour with no plateau seen, and a 6- or 24-hour range picked by hand in the UI can OOM-kill OpenObserve; raising its memory (orangepi4a had 680 MB unallocated, spike:openobserve-infra-views/10) is a follow-up outside this ticket. Limits: local disk instead of S3, x86, no trace or metric load beside it, queries sent straight to the API.
+- R3: Log panels over a day of real volume may not fit in OpenObserve's memory: a dashboard opens all its panels at once, and an OOM kill stops all ingest. Under 1024 MB, the 13 Services and Cluster Overview log panels over 24 hours reached 983 MiB on the second open and two tabs OOM-killed OpenObserve (spike:openobserve-log-dashboards/4); at 1 hour they peaked at 468 to 583 MiB, 678 with two tabs, and no `ZO_*` setting tried made 24 hours fit (spike:openobserve-log-dashboards/5). This plan assumes the 1536 MB that `openobserve-logs` sets, and keeps a 1-hour default range. At 1536 MB, 24-hour opens peaked at 1028, 1022 and 1055 MiB and two tabs at 1237, with no OOM (spike:openobserve-logs/9). At 1 hour the peaks level off: 60 opens 60 s apart under 1536m peaked at 545, 605, 650, 680, 655 and 696 MiB per ten opens, and ten opens after 10 minutes idle peaked at 649 (spike:openobserve-logs/10, exit 0), so spike:openobserve-logs/9's 5 MiB-per-open climb does not continue. Picking 24 hours by hand on two tabs while the Databases spans of openobserve-databases-view also run peaked at 1361 MiB, 19 MiB under the 1380 bar (spike:openobserve-databases-view/4); the 1-hour default keeps normal use far below that.

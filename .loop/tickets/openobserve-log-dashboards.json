@@ -3,7 +3,7 @@
   "slug": "openobserve-log-dashboards",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 2,
+  "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 2,
-    "binds": "2b0486cfd5f6f2bae245a5ebaac2fc249b1fee7d9adf98f14b228d1a1e0eff2a",
-    "started_at": "2026-12-10T07:41:35+00:00",
+    "n": 3,
+    "binds": "8045213826ee8de4ec63627ab65d812b95708362d6ed2d4635457d96aaa45039",
+    "started_at": "2026-12-10T10:15:06+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "2b0486cfd5f6f2bae245a5ebaac2fc249b1fee7d9adf98f14b228d1a1e0eff2a",
+  "plan_hash": "8045213826ee8de4ec63627ab65d812b95708362d6ed2d4635457d96aaa45039",
   "intent": {
     "epic": "grafana-to-openobserve",
     "depends_on": [
@@ -66,5 +66,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T10:14:59+00:00"
+  "at": "2026-12-10T10:15:06+00:00"
 }
