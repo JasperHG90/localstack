@@ -17,3 +17,4 @@
 {"at": "2026-12-10T08:34:07+00:00", "diff": {"added": ["r8", "r9", "r10"], "changed": {}, "removed": []}, "grant": "g19", "hash": "0ca035151965d5eeb9ba8634e94af5a59f84d8c40990c83a87c7f134ebfcc73f", "kind": "signoff", "reason": "Added r8-r10 for O3: OpenObserve memory 1024 to 1536 MB so a 24h log search cannot OOM-kill it (spike:openobserve-logs/8, /9).", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5", "step": "eval-sign"}
 {"at": "2026-12-10T09:57:47+00:00", "kind": "spike-note", "n": 10, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-10T09:58:32+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-10T10:09:48+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
