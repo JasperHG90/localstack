@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "llm-spans-identity",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -38,7 +38,7 @@
   "split": "j-20261210T123637+0000-50e18f4e",
   "split_plan_hash": "b92b078d80fde73512baa9b3bb98b78acc09aa9e187b91d26196c179d831d71a",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "52a391c292bc4463642628ad1a94f66365ee0a7e",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -166,8 +166,14 @@
       "to": "verifying",
       "at": "2026-12-10T13:23:51+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-10T13:29:10+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T13:28:53+00:00"
+  "at": "2026-12-10T13:29:10+00:00"
 }
