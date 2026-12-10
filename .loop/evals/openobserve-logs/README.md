@@ -1,17 +1,17 @@
 ---
 type: eval
 title: 'Eval: openobserve-logs'
-description: 'Definition of done for openobserve-logs: 7 row(s).'
+description: 'Definition of done for openobserve-logs: 10 row(s).'
 tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-09T21:30:33+00:00'
+  at: '2026-12-10T08:34:07+00:00'
 slug: openobserve-logs
 signoff:
   signer: delegated:jasperginn@gmail.com/claude-opus/5.5
-  hash: 47e859ca6f520325cb7aa0086d8d277b4c9e683a711e6241c6efffb0c6bf62ba
-  at: '2026-12-09T21:30:33+00:00'
+  hash: 0ca035151965d5eeb9ba8634e94af5a59f84d8c40990c83a87c7f134ebfcc73f
+  at: '2026-12-10T08:34:07+00:00'
 verified: null
 ---
 
@@ -31,3 +31,9 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: the numbers are not recorded, or any Alloy allocation was OOM-killed after the apply
 - r7 (judgment): over the first full day after the apply, each OpenObserve stream's line count is within 1% of Loki's count for the same source
   Fails when: either stream differs from Loki by more than 1%
+- r8: O3: the openobserve task's resources in deployments/applications/services/openobserve.hcl set memory = 1536, pinned by a test in cli/tests/test_openobserve.py
+  Fails when: memory is any other value, or no test pins it
+- r9 (judgment): O3: right before the apply, orangepi4a's nomad_client_unallocated_memory from live Prometheus is 512 MB or more and is recorded; after the apply the OpenObserve allocation runs with a 1536 MB limit
+  Fails when: the reading is under 512 MB or not recorded, or the allocation is unplaced or runs with another limit
+- r10 (judgment): O3: a day after the apply, a 24-hour search on OpenObserve's Logs page answers and the OpenObserve allocation shows no OOM kill or restart since the apply
+  Fails when: the search fails, or an OOM kill or restart appears

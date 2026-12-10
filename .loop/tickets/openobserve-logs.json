@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
-    "hash": "47e859ca6f520325cb7aa0086d8d277b4c9e683a711e6241c6efffb0c6bf62ba",
-    "at": "2026-12-09T21:30:33+00:00"
+    "hash": "0ca035151965d5eeb9ba8634e94af5a59f84d8c40990c83a87c7f134ebfcc73f",
+    "at": "2026-12-10T08:34:07+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -76,9 +76,45 @@
       "fails_when": "either stream differs from Loki by more than 1%",
       "command": null,
       "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "O3: the openobserve task's resources in deployments/applications/services/openobserve.hcl set memory = 1536, pinned by a test in cli/tests/test_openobserve.py",
+      "fails_when": "memory is any other value, or no test pins it",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q -k memory",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "O3: right before the apply, orangepi4a's nomad_client_unallocated_memory from live Prometheus is 512 MB or more and is recorded; after the apply the OpenObserve allocation runs with a 1536 MB limit",
+      "fails_when": "the reading is under 512 MB or not recorded, or the allocation is unplaced or runs with another limit",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r10",
+      "behavior": "O3: a day after the apply, a 24-hour search on OpenObserve's Logs page answers and the OpenObserve allocation shows no OOM kill or restart since the apply",
+      "fails_when": "the search fails, or an OOM kill or restart appears",
+      "command": null,
+      "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+      "reason": "Added r8-r10 for O3: OpenObserve memory 1024 to 1536 MB so a 24h log search cannot OOM-kill it (spike:openobserve-logs/8, /9).",
+      "diff": {
+        "added": [
+          "r8",
+          "r9",
+          "r10"
+        ],
+        "removed": [],
+        "changed": {}
+      },
+      "at": "2026-12-10T08:34:07+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -123,5 +159,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-09T21:30:33+00:00"
+  "at": "2026-12-10T08:34:07+00:00"
 }

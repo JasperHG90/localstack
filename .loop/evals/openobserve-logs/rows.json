@@ -42,6 +42,24 @@
       "behavior": "over the first full day after the apply, each OpenObserve stream's line count is within 1% of Loki's count for the same source",
       "fails_when": "either stream differs from Loki by more than 1%",
       "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "O3: the openobserve task's resources in deployments/applications/services/openobserve.hcl set memory = 1536, pinned by a test in cli/tests/test_openobserve.py",
+      "fails_when": "memory is any other value, or no test pins it",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q -k memory"
+    },
+    {
+      "id": "r9",
+      "behavior": "O3: right before the apply, orangepi4a's nomad_client_unallocated_memory from live Prometheus is 512 MB or more and is recorded; after the apply the OpenObserve allocation runs with a 1536 MB limit",
+      "fails_when": "the reading is under 512 MB or not recorded, or the allocation is unplaced or runs with another limit",
+      "judgment": true
+    },
+    {
+      "id": "r10",
+      "behavior": "O3: a day after the apply, a 24-hour search on OpenObserve's Logs page answers and the OpenObserve allocation shows no OOM kill or restart since the apply",
+      "fails_when": "the search fails, or an OOM kill or restart appears",
+      "judgment": true
     }
   ]
 }
