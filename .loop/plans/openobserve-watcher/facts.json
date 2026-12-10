@@ -1,23 +1,23 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-watcher",
-  "plan_hash": "d89462c565b84959b5584177082b46a574656b7484609346030bea15be8caf5e",
+  "plan_hash": "df2831ceb3de30d115d6cf3a7c012aa3a00a368349cb4b914917fd2f7599c4f9",
   "problems": [
     {
       "id": "P1",
-      "text": "When OpenObserve is down, no alert reaches the operator"
+      "text": "When OpenObserve is down, no alert reaches the operator, because every alert runs inside OpenObserve"
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "A dead OpenObserve is reported to Telegram from outside it"
+      "text": "A dead OpenObserve is reported to Telegram from outside it, once when it goes down and once when it comes back"
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "A periodic job on ubuntu reports a failed OpenObserve health check to Telegram",
+      "change": "A periodic job on jetson-orin-nano reports OpenObserve going down and coming back to Telegram",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -26,10 +26,34 @@
       "needs": [],
       "needs_index": [],
       "touches": [
+        "new:deployments/applications/services/openobserve-watcher.hcl",
         "deployments/applications/services.tf",
-        "deployments/applications/secrets.tf"
+        "deployments/applications/secrets.tf",
+        "new:cli/tests/test_openobserve_watcher.py"
       ],
-      "checked_by": "a test on the job's spec (periodic, pinned to ubuntu, reads the token from Vault), and one stopped-OpenObserve check producing one message",
+      "checked_by": "a test on the jobspec and its Terraform (periodic every five minutes with prohibit_overlap, pinned to jetson-orin-nano, mounts the state volume, reads the token from `default/openobserve-watcher/telegram` through a template and never on a command line, image pinned by digest), and one stopped-OpenObserve check producing one down message, a quiet next run, and one back message",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The OpenObserve component page and the node pages say what watches OpenObserve and where it runs",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/openobserve.md",
+        ".okf/nodes/placement.md",
+        ".okf/nodes/jetson-orin-nano.md"
+      ],
+      "checked_by": "`kmctl check` passes and the Alerts section no longer says Grafana is the only cover for a dead OpenObserve",
       "seen_by": "operator"
     }
   ]
