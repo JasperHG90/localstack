@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: applications/openviking/Dockerfile.openviking installs opentelemetry-instrumentation-psycopg and opentelemetry-instrumentation-dbapi at 0.61b0 with --no-deps through pip --python /app/.venv/bin/python, with no --target",
+      "fails_when": "either package is missing or at another version, --no-deps or --python /app/.venv/bin/python is missing, or the install uses --target",
+      "command": "uv run --directory cli pytest tests/test_openviking_db_tracing.py -q -k dockerfile"
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: openviking_image in deployments/applications/services.tf names tag v0.5.6-3, and the openviking task in deployments/applications/services/openviking.hcl sets PYTHONPATH to the opentelemetry auto_instrumentation folder inside the venv",
+      "fails_when": "the tag differs, or PYTHONPATH is missing or points elsewhere",
+      "command": "uv run --directory cli pytest tests/test_openviking_db_tracing.py -q -k 'image or pythonpath'"
+    },
+    {
+      "id": "r3",
+      "behavior": "O1: gates pass and the OpenViking and OpenObserve component pages say OpenViking sends database client spans and that the instances view stays empty",
+      "fails_when": "just pre_commit, the cli tests or kmctl check fails, or either page omits the database spans",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check && grep -qi 'psycopg' .okf/components/openviking-service.md .okf/components/openobserve.md"
+    },
+    {
+      "id": "r4",
+      "behavior": "after the operator pushes v0.5.6-3 and the apply, OpenObserve's default traces stream holds CLIENT spans from service openviking with o2_db_system postgresql, and after one 900 s rollup Infra > Databases lists the Postgres instance with namespace openviking and a non-empty query list; no query row shows parameter values",
+      "fails_when": "no such spans arrive, the Databases page stays empty after a rollup, or a query row shows a literal value instead of a placeholder",
+      "judgment": true
+    },
+    {
+      "id": "r5",
+      "behavior": "OpenObserve's peak memory over the first day after the apply is recorded, with no OOM kill or restart",
+      "fails_when": "the peak is not recorded, or OpenObserve was OOM-killed or restarted",
+      "judgment": true
+    }
+  ]
+}
