@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-10T05:37:57+00:00'
+  at: '2026-12-10T05:38:05+00:00'
 slug: openobserve-watcher
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-watcher/1
@@ -24,7 +24,7 @@ sh /tmp/claude-1000/spike-watcher/r1.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 0 on 2026-12-10. From jetson-orin-nano (192.168.2.46) `curl https://api.telegram.org/` completed over TLS with HTTP 302 (DNS and outbound HTTPS work). Live Prometheus shows jetson-orin-nano with 1155 MB and 5368 MHz unallocated, after the Hosts collector, far above the watcher's 32 MB and 50 MHz. Settles R1: the job can run on jetson.
 
 ## Files
 
