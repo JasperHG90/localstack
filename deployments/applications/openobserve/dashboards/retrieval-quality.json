@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Retrieval Quality",
-  "description": "Grafana's Retrieval Quality (Drift Canary) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. The 14-day averages fill in as OpenObserve collects 14 days of data. Left out because they repeat a kept panel: \"Which half moved\" (the recall@1 lines of the two recall panels). Left out as debugging detail: \"Cosine against the baseline\", \"Vector length\", \"Neighbor overlap across query pairs\", \"Where the run spends its time\" and \"Canary sets\". Left out because OpenViking exports no retrieval series: \"Zero-result ratio (1h)\", \"Rerank fallback ratio (1h)\" and \"Results per retrieval (1h)\". Log panels (\"driftwatch logs\") come with loop ticket openobserve-log-dashboards. Pushed from git on every apply: edits made here are overwritten.",
+  "description": "Grafana's Retrieval Quality (Drift Canary) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. The 14-day averages fill in as OpenObserve collects 14 days of data. Left out because they repeat a kept panel: \"Which half moved\" (the recall@1 lines of the two recall panels). Left out as debugging detail: \"Cosine against the baseline\", \"Vector length\", \"Neighbor overlap across query pairs\", \"Where the run spends its time\" and \"Canary sets\". Left out because OpenViking exports no retrieval series: \"Zero-result ratio (1h)\", \"Rerank fallback ratio (1h)\" and \"Results per retrieval (1h)\". \"driftwatch logs\" reads the nomad log stream. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-09T00:00:00Z",
@@ -836,6 +836,89 @@
           "htmlContent": "",
           "markdownContent": "",
           "customChartContent": ""
+        },
+        {
+          "id": "Panel_driftwatch_logs",
+          "type": "table",
+          "title": "driftwatch logs",
+          "description": "The newest 100 lines.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT _timestamp AS \"x_axis_1\", host AS \"x_axis_2\", task AS \"x_axis_3\", body AS \"x_axis_4\" FROM \"nomad\" WHERE task LIKE 'driftwatch%' ORDER BY x_axis_1 DESC LIMIT 100",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "nomad",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "host",
+                    "alias": "x_axis_2",
+                    "column": "x_axis_2",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "task",
+                    "alias": "x_axis_3",
+                    "column": "x_axis_3",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "line",
+                    "alias": "x_axis_4",
+                    "column": "x_axis_4",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 40,
+            "w": 192,
+            "h": 20,
+            "i": 11
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
         }
       ]
     }
@@ -846,7 +929,7 @@
   },
   "defaultDatetimeDuration": {
     "type": "relative",
-    "relativeTimePeriod": "24h",
+    "relativeTimePeriod": "1h",
     "startTime": null,
     "endTime": null
   }

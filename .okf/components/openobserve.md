@@ -444,23 +444,36 @@ A UI edit lasts until the next apply.
 
 `Cluster Overview`, `Nomad` and `SeaweedFS` rebuild their Grafana twins with
 PromQL panels (`queryType: "promql"`, `stream_type: "metrics"`, the metric as
-`stream`). Each dashboard's description names the Grafana panels it leaves
-out: the Loki panels, since logs are not here, and the Nomad panels for which
-Nomad emits no series. They have no template variables, so they show every
-job and node.
+`stream`). Nomad's description names the Grafana panels it leaves out: those
+for which Nomad emits no series. They have no template variables, so they show
+every job and node.
 
 Nine more rebuild the metric panels of Grafana's service dashboards:
 `Bifrost`, `Embark`, `Ingress`, `NATS`, `Node Detail`, `OpenViking`,
 `PostgreSQL`, `Retrieval Quality` and `Application Services`. They keep the
 panels that say whether a service is up, how much traffic it serves, how much
 fails, how slow it is and how full it is, and each description names every
-Grafana metrics panel left out and why. Their log panels come with loop ticket
-`openobserve-log-dashboards`. Bifrost's key-health panel holds the
+Grafana metrics panel left out and why. Bifrost's key-health panel holds the
 placeholder `__BIFROST_UNMONITORED_KEYS__`. The push script replaces it with
 `$BIFROST_UNMONITORED_KEYS`, which the provisioner sets from the applications
 variable `bifrost_unmonitored_keys` in git-ignored tfvars, so the key names
 stay out of git and off every command line. A file with the placeholder and
 no value stops the push.
+
+Every Grafana Loki panel has a same-titled SQL panel (`queryType: "sql"`,
+`stream_type: "logs"`) on the `nomad` or `journal` stream, in the same-named
+file. `Logs` rebuilds Grafana's Logs Explorer with six of its eight panels.
+It leaves out "Live tail" and "Error tail", because OpenObserve's Logs page
+tails and searches. A logs panel is a table of the newest 100 lines. A rate is
+`count(*)` per `histogram(_timestamp)` bucket, so it reads lines per bucket,
+not per second. Two forms are required (spike:openobserve-log-dashboards/2).
+An error match is `regexp_like(body, '(?i)\b(error|...)\b')`, because
+`re_match` with `\b` matches nothing in v1.2.0. A fixed window is
+`to_timestamp_micros(_timestamp) >= now() - interval '5 minutes'`, because a
+bare `_timestamp` comparison is HTTP 400. Every dashboard with a log panel
+opens on the last hour, which keeps memory far below the limit described
+above. `cli/tests/test_openobserve_dashboards.py` pins the titles, the two
+forms and the 1-hour default.
 
 `OpenViking traces` rebuilds Tempo's five TraceQL panels in SQL on the
 `default` traces stream. Dotted span attributes become underscored columns,

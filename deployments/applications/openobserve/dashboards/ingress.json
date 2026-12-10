@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Ingress",
-  "description": "Grafana's Ingress (HAProxy + Consul) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. It charts every frontend and backend: it has no Frontend or Backend filters. Left out as debugging detail: \"Frontend sessions\" (Active sessions, split per frontend), \"Frontend bytes in/out\", \"KV ops/s\", \"Catalog service nodes by status\" and \"Consul RPC rate\". Left out because Consul exports no series for them: \"Catalog services\", \"Raft peers\" and \"Failing checks\". Backends down and Backend status read the UP state of haproxy_backend_status, which has one series per state. Log panels (\"HAProxy / Consul logs\") come with loop ticket openobserve-log-dashboards. Pushed from git on every apply: edits made here are overwritten.",
+  "description": "Grafana's Ingress (HAProxy + Consul) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. It charts every frontend and backend: it has no Frontend or Backend filters. Left out as debugging detail: \"Frontend sessions\" (Active sessions, split per frontend), \"Frontend bytes in/out\", \"KV ops/s\", \"Catalog service nodes by status\" and \"Consul RPC rate\". Left out because Consul exports no series for them: \"Catalog services\", \"Raft peers\" and \"Failing checks\". Backends down and Backend status read the UP state of haproxy_backend_status, which has one series per state. \"HAProxy / Consul logs\" reads the journal and nomad log streams together. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-09T00:00:00Z",
@@ -506,6 +506,89 @@
           "htmlContent": "",
           "markdownContent": "",
           "customChartContent": ""
+        },
+        {
+          "id": "Panel_haproxy_consul_logs",
+          "type": "table",
+          "title": "HAProxy / Consul logs",
+          "description": "The newest 100 lines from the journal and nomad streams together.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT * FROM (SELECT _timestamp AS \"x_axis_1\", host AS \"x_axis_2\", unit AS \"x_axis_3\", body AS \"x_axis_4\" FROM \"journal\" WHERE (unit LIKE 'haproxy%' OR unit LIKE 'consul%') UNION ALL SELECT _timestamp AS \"x_axis_1\", host AS \"x_axis_2\", task AS \"x_axis_3\", body AS \"x_axis_4\" FROM \"nomad\" WHERE (task LIKE 'haproxy%' OR task LIKE 'consul%')) ORDER BY x_axis_1 DESC LIMIT 100",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "journal",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "host",
+                    "alias": "x_axis_2",
+                    "column": "x_axis_2",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "unit or task",
+                    "alias": "x_axis_3",
+                    "column": "x_axis_3",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "line",
+                    "alias": "x_axis_4",
+                    "column": "x_axis_4",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 42,
+            "w": 192,
+            "h": 24,
+            "i": 10
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
         }
       ]
     }
@@ -516,7 +599,7 @@
   },
   "defaultDatetimeDuration": {
     "type": "relative",
-    "relativeTimePeriod": "24h",
+    "relativeTimePeriod": "1h",
     "startTime": null,
     "endTime": null
   }

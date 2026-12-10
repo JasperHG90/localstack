@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Cluster Overview",
-  "description": "Grafana's Localstack Cluster Overview, rebuilt on the metrics Prometheus copies here. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not: Prometheus's node_memory_MemTotal_bytes is node_memory_memtotal_bytes here. Left out, because logs are not in OpenObserve: the Loki panels \"Errors in logs (1h)\", \"Log volume by task (per minute)\" and \"Recent error logs (all tasks)\". Pushed from git on every apply: edits made here are overwritten.",
+  "description": "Grafana's Localstack Cluster Overview, rebuilt on the metrics Prometheus copies here. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not: Prometheus's node_memory_MemTotal_bytes is node_memory_memtotal_bytes here. The log panels read the nomad log stream. \"Log volume by task (per minute)\" charts every task, where Grafana charted the top 15. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-09T00:00:00Z",
@@ -479,6 +479,229 @@
           "htmlContent": "",
           "markdownContent": "",
           "customChartContent": ""
+        },
+        {
+          "id": "Panel_errors_in_logs_1h",
+          "type": "metric",
+          "title": "Errors in logs (1h)",
+          "description": "Error lines in the last 1 hour.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT count(*) AS \"y_axis_1\" FROM \"nomad\" WHERE regexp_like(body, '(?i)\\b(error|exception|traceback|panic|fatal)\\b') AND to_timestamp_micros(_timestamp) >= now() - interval '1 hour'",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "nomad",
+                "stream_type": "logs",
+                "x": [],
+                "y": [
+                  {
+                    "label": "lines",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 160,
+            "y": 42,
+            "w": 32,
+            "h": 8,
+            "i": 9
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_log_volume_by_task_per_minute",
+          "type": "line",
+          "title": "Log volume by task (per minute)",
+          "description": "Lines per minute, counted in 1 minute buckets. Grafana showed lines per second.",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '1 minute') AS \"x_axis_1\", task AS \"breakdown_1\", count(*) AS \"y_axis_1\" FROM \"nomad\" GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "nomad",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "lines",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "task",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 66,
+            "w": 96,
+            "h": 18,
+            "i": 10
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_recent_error_logs_all_tasks",
+          "type": "table",
+          "title": "Recent error logs (all tasks)",
+          "description": "The newest 100 lines.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT _timestamp AS \"x_axis_1\", host AS \"x_axis_2\", task AS \"x_axis_3\", body AS \"x_axis_4\" FROM \"nomad\" WHERE regexp_like(body, '(?i)\\b(error|exception|traceback|panic|fatal)\\b') ORDER BY x_axis_1 DESC LIMIT 100",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "nomad",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "host",
+                    "alias": "x_axis_2",
+                    "column": "x_axis_2",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "task",
+                    "alias": "x_axis_3",
+                    "column": "x_axis_3",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "line",
+                    "alias": "x_axis_4",
+                    "column": "x_axis_4",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 84,
+            "w": 192,
+            "h": 24,
+            "i": 11
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
         }
       ]
     }
@@ -489,7 +712,7 @@
   },
   "defaultDatetimeDuration": {
     "type": "relative",
-    "relativeTimePeriod": "24h",
+    "relativeTimePeriod": "1h",
     "startTime": null,
     "endTime": null
   }
