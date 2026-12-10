@@ -60,7 +60,7 @@ original build plan, kept as history, is
 | Job | Root | Placement | Ports | Durable state |
 |---|---|---|---|---|
 | `node-exporter` | infrastructure | system job, every node | 9100 | none |
-| `alloy` | infrastructure | system job, every node | 12345, OTLP 4319/4320 on loopback | positions in the alloc dir |
+| `alloy` | infrastructure | system job, every node | 12345, OTLP 4319/4320 on loopback | read positions on `alloy_data`, one host volume per node |
 | `otel-hostmetrics` | infrastructure | system job, every node | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
 | `grafana` | infrastructure | `ubuntu` | 3000 | `grafana_data` host volume |
@@ -135,8 +135,14 @@ job](/decisions/0049-host-metrics-come-from-an-opentelemetry-collector-job.md).
 reads journald and every Nomad alloc's `*.std{out,err}.N` files, and derives
 `alloc_id`, `task` and `stream` from the path with three anchored relabel
 rules, because Alloy has no filename source for a regex stage. It keeps its
-read positions under `/alloc/data/alloy` so a restart resumes rather than
-re-ships.
+read positions on `alloy_data`, a host volume on each of the five nodes
+mounted at `/var/lib/alloy`, so a restart or a re-registration resumes
+rather than re-ships. Before, the positions sat in the alloc dir, and every
+re-registration replaced the allocation, started with none and re-shipped all
+alloc logs and 12 hours of journald. On 2026-12-09 that replay OOM-killed Loki
+three times. A SIGKILL or OOM kill still replays the seconds read since the
+last timed save. Alloy is a system job and skips a node with no `alloy_data`
+without an error, so `cli/tests/test_alloy.py` pins the five hostnames.
 
 **Traces.** A workload that follows the cluster convention sends OTLP to
 `127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch

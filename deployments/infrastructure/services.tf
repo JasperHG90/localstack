@@ -364,6 +364,32 @@ resource "nomad_dynamic_host_volume" "openobserve_watcher_state" {
   }
 }
 
+### Alloy's read positions, one volume per node, so a re-registration that
+### replaces the allocation does not re-ship every alloc log and 12h of
+### journald. Alloy is a system job and skips a node without this volume
+### silently, so every node that runs it must be listed here.
+resource "nomad_dynamic_host_volume" "alloy_data" {
+  for_each = toset(["firebat", "orangepi4a", "jetson-orin-nano", "ubuntu", "radxa-dragon-q6a"])
+
+  name      = "alloy_data"
+  namespace = "default"
+  plugin_id = "mkdir"
+  node_pool = "default"
+
+  capacity_max = "1 GiB"
+  capacity_min = "100 MiB"
+
+  constraint {
+    attribute = "$${attr.unique.hostname}"
+    value     = each.value
+  }
+
+  capability {
+    access_mode     = "single-node-writer"
+    attachment_mode = "file-system"
+  }
+}
+
 ### Firewall rules for services (applied via SSH)
 locals {
   firewall_rules = {
@@ -790,6 +816,7 @@ resource "nomad_job" "alloy" {
     "${path.module}/services/alloy.hcl",
     { openobserve_token_secret = vault_kv_secret_v2.alloy_openobserve.path }
   )
+  depends_on = [nomad_dynamic_host_volume.alloy_data]
 }
 
 ### OpenTelemetry Collector (system job, all nodes) — sends the six host

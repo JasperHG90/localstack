@@ -23,10 +23,22 @@ job "alloy" {
       }
     }
 
+    volume "alloy_data" {
+      type            = "host"
+      source          = "alloy_data"
+      access_mode     = "single-node-writer"
+      attachment_mode = "file-system"
+    }
+
     task "alloy" {
       driver = "podman"
 
       vault {}
+
+      volume_mount {
+        volume      = "alloy_data"
+        destination = "/var/lib/alloy"
+      }
 
       service {
         name = "alloy"
@@ -49,9 +61,10 @@ job "alloy" {
         args = [
           "run",
           "--server.http.listen-addr=0.0.0.0:12345",
-          # Positions live in the alloc dir, so a task restart resumes where it
-          # stopped instead of re-shipping every file from the top.
-          "--storage.path=/alloc/data/alloy",
+          # Positions live on the node's alloy_data host volume, which outlives
+          # the allocation. In the alloc dir, every re-registration started
+          # with no positions and re-shipped every file and 12h of journald.
+          "--storage.path=/var/lib/alloy",
           "--disable-reporting",
           "/local/config.alloy",
         ]

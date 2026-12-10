@@ -1,7 +1,7 @@
 ---
 type: component
 title: Host volumes
-description: "Every stateful job's data is a Nomad dynamic host volume declared in the infrastructure root's services.tf, pinned to one node by a literal hostname that the consuming job must repeat. Half the consumers are in the applications root, so nothing orders the volume before the job except applying infrastructure first."
+description: "Every stateful job's data is a Nomad dynamic host volume declared in the infrastructure root's services.tf, pinned to one node by a literal hostname that the consuming job must repeat, except Alloy's alloy_data, one per node for a system job. Half the consumers are in the applications root, so nothing orders the volume before the job except applying infrastructure first."
 tags: [nomad, host-volume, storage, terraform, component]
 status: stable
 generated:
@@ -26,7 +26,7 @@ sources:
 
 A stateful job on this cluster keeps its data in a `nomad_dynamic_host_volume`
 with `plugin_id = "mkdir"`, `single-node-writer` and `file-system` attachment.
-All sixteen are in the `### Dynamic Host Volumes` part of
+All seventeen are in the `### Dynamic Host Volumes` part of
 `deployments/infrastructure/services.tf`, whichever root runs the job that
 mounts them.
 
@@ -42,6 +42,7 @@ mounts them.
 | `embark_data`, `openobserve_watcher_state` | jetson-orin-nano | embark, openobserve-watcher | applications |
 | `openobserve_data` | orangepi4a | openobserve | applications |
 | `hermes_data`, `openviking_data_v2`, `driftwatch_data`, `registry_ui_data` | radxa-dragon-q6a | hermes, openviking, driftwatch, registry-ui | applications |
+| `alloy_data` | every node, one each | alloy (system job) | infrastructure |
 | `openviking_data` | radxa-dragon-q6a | none since 2026-10-20, kept as the old store's backup | none |
 
 The `###` comment above each newer volume says what it holds and whether
@@ -55,16 +56,18 @@ losing it matters. Read it before resizing or moving one.
   value in `deployments/applications/services.tf` (for example
   `embark_hostname`). A
   volume does not follow its job, so moving one without the other leaves the
-  job unplaceable. Nothing checks the pair.
-- **Apply infrastructure first.** Four infrastructure jobs carry `depends_on`
-  their volume (prometheus, grafana, nats, acme). postgres and seaweedfs do not. The applications root cannot reference resources in the other
+  job unplaceable. Nothing checks the pair. The exception is `alloy_data`:
+  Alloy is a system job and names no node, so the volume exists once on each
+  of the five nodes, and `cli/tests/test_alloy.py` checks that list.
+- **Apply infrastructure first.** Five infrastructure jobs carry `depends_on`
+  their volume (prometheus, grafana, nats, acme, alloy). postgres and seaweedfs do not. The applications root cannot reference resources in the other
   root, so its jobs have no ordering at all. A job applied before its volume
   exists fails to place.
 - **Volumes belong to root.** The `mkdir` plugin creates each directory as
   `root:root 0700` (recorded in `embark.hcl`). A task whose image runs as
   another user cannot read or write it, so loki, tempo, grafana, prometheus,
-  nats and embark's two tasks set `user = "root"`, and hermes sets
-  `user = "0"`. A new stateful job needs the same, or its own fix. Root has a
+  nats and embark's two tasks set `user = "root"`, hermes sets
+  `user = "0"`, and alloy's image already runs as uid 0. A new stateful job needs the same, or its own fix. Root has a
   second use: loki runs as root also so it can read its own identity file.
 - **The deployer needs two grants.** `nomad_acl_policy.deploy` in
   `deployments/infrastructure/machine_roles.tf` carries the namespace
