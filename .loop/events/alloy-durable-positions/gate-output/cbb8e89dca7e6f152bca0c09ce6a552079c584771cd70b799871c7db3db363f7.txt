@@ -1,0 +1,26 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Failed
+- hook id: kmctl-check
+- description: Check docs/ and .okf/ indexes, docs front matter and links; with --fix, rewrite the generated docs folder indexes first
+- files were modified by this hook
+
+  fixed .okf/components/index.md
+  all checks passed
+  Next: git add .okf/components/index.md, then kmctl check
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1
