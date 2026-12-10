@@ -3,7 +3,7 @@
   "slug": "openobserve-log-trace-links",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "b25799c79fe011d294d7e368522d071a764c15bdf62bd7763a1fee960b7f548d",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "dd49b2b914dcc6c7494904e525d24918477dd3bddf98ad2823293785c9cd2e0a",
+    "started_at": "2026-12-10T06:10:37+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "dd49b2b914dcc6c7494904e525d24918477dd3bddf98ad2823293785c9cd2e0a",
   "intent": {
     "epic": "grafana-to-openobserve",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T06:10:08+00:00"
+  "at": "2026-12-10T06:10:37+00:00"
 }
