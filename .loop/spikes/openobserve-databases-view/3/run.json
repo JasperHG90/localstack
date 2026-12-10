@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-databases-view",
+  "n": 3,
+  "command": "uv run python -I /tmp/claude-1000/spike-combined/combined_1536.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-combined/combined_1536.py",
+      "copy": "files/combined_1536.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "9da69c75250d5933fd1d519cfe0b0945f2143c85",
+  "fingerprint": "10c61f7fcdb634f853f1eea451e2cfdd2bbaa527c2ae185de1315eef562bed8a",
+  "started_at": "2026-12-10T09:06:16+00:00",
+  "finished_at": "2026-12-10T09:40:00+00:00",
+  "duration_seconds": 2024.094,
+  "timeout_seconds": 5400.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
