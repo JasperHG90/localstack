@@ -1,0 +1,57 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Failed
+- hook id: ov-sync-consumer-go
+- exit code: 1
+
+  ?   	github.com/JasperHG90/localstack/applications/ov-sync-consumer	[no test files]
+  --- FAIL: TestConsumerRetriesThenDeadLetters (0.03s)
+      consumer_test.go:134: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestConsumerPoolBound (0.03s)
+      consumer_test.go:209: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestLockConflictLogsBusy (0.03s)
+      consumer_test.go:494: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestOtherConflictFails (0.03s)
+      --- FAIL: TestOtherConflictFails/other_409_warns (0.03s)
+          consumer_test.go:541: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestTimedOutAddNotResent (0.03s)
+      consumer_test.go:1372: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestSlowAddSendsInProgress (0.06s)
+      --- FAIL: TestSlowAddSendsInProgress/slow_add (0.03s)
+          consumer_test.go:1535: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+      --- FAIL: TestSlowAddSendsInProgress/waiting_on_the_key_lock (0.03s)
+          consumer_test.go:1547: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestDeadLetterLeavesPending (0.05s)
+      --- FAIL: TestDeadLetterLeavesPending/a_failed_send_is_not_given_up (0.03s)
+          consumer_test.go:1868: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+      --- FAIL: TestDeadLetterLeavesPending/dead-lettered (0.03s)
+          consumer_test.go:1905: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  FAIL
+  FAIL	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/consumer	16.596s
+  ?   	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/natstest	[no test files]
+  --- FAIL: TestReceiverStartsWithoutNATS (3.03s)
+      receiver_test.go:148: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestReceiverRejectsBadToken (0.03s)
+      receiver_test.go:191: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  --- FAIL: TestReceiverPublishesWithMsgID (0.03s)
+      receiver_test.go:219: nats: API error: code=500 err_code=10047 description=insufficient storage resources available
+  FAIL
+  FAIL	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/receiver	3.818s
+  ?   	github.com/JasperHG90/localstack/applications/ov-sync-consumer/internal/stream	[no test files]
+  FAIL
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1

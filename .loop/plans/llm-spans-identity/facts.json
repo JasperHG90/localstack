@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "slug": "llm-spans-identity",
+  "plan_hash": "e70a15d460096d23ab45c29c3ef3cc31127bc435cbc26516b8564fbb6eab98df",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "OpenObserve counts each Bifrost call as two LLM spans, because Bifrost's root SERVER span carries keys that pass `is_llm_trace`, and only the chat span carries the agent"
+    },
+    {
+      "id": "P2",
+      "text": "The chat span, which holds the agent, tokens and cost, carries no session, because Bifrost puts `gen_ai.*` dimensions and `session.id` on the root span only"
+    },
+    {
+      "id": "P3",
+      "text": "OpenObserve has no price for the self-hosted and flat-fee models, so their spans show as unpriced at $0"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every Bifrost call shows once in OpenObserve's LLM views, with its agent, and with its session when the caller sends one"
+    },
+    {
+      "id": "G2",
+      "text": "The health panel's unpriced check passes for models that cost nothing per token, and the prices come from git"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Bifrost's root SERVER spans stop counting as LLM spans in OpenObserve and keep their session",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/alloy.hcl",
+        "cli/tests/test_alloy.py"
+      ],
+      "checked_by": "a test that the OpenObserve exporter is fed by an `otelcol.processor.transform` limited to `service.name == \"bifrost\"` SERVER spans, which deletes the `is_llm_trace` keys after copying `session.id` to `gen_ai.conversation.id`, while Tempo is still fed by the batch processor directly; then, live, the health panel's LLM span count roughly halves for the same traffic",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The chat span carries the caller's session through a non-reserved Bifrost dimension",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/bifrost.hcl",
+        "deployments/applications/services/hermes.hcl",
+        "cli/tests/test_bifrost_otel.py",
+        "cli/tests/test_hermes_bifrost_session.py"
+      ],
+      "checked_by": "tests that the otel plugin entry sets `apply_trace_dimensions_to_child_spans: true` and that the Hermes plugin sends `x-bf-dim-traceloop.association.properties.session_id`; then, live, a Hermes chat's `chat <model>` span has both `gen_ai_conversation_id` and `gen_ai_agent_name`, and Sessions filtered by the hermes agent lists it",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Each self-hosted or flat-fee model gets a $0 pricing definition pushed from git on every apply",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "scripts/openobserve_push_genai_settings.sh",
+        "new:deployments/applications/openobserve/gen_ai/model_pricing.json",
+        "deployments/applications/services.tf",
+        "cli/tests/test_openobserve_agent_mapping.py"
+      ],
+      "checked_by": "tests against the script's fake OpenObserve that it creates a missing definition, updates one that differs, leaves a matching one alone, and keeps the root password off command lines; and a test that every pattern in the file matches its model's whole name with all tier prices 0",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "The docs say how LLM spans, sessions and prices reach OpenObserve",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1",
+        "O2",
+        "O3"
+      ],
+      "needs_index": [
+        0,
+        1,
+        2
+      ],
+      "touches": [
+        "docs/reference/monitoring.md",
+        ".okf/components/openobserve.md"
+      ],
+      "checked_by": "`kmctl check`",
+      "seen_by": "operator"
+    }
+  ]
+}
