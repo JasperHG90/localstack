@@ -77,7 +77,7 @@ its sidecar, ov-dash 200 MHz and 512 MB, openobserve 500 MHz and 1024 MB, the
 proxy 200 MHz and 128 MB, plus the system jobs. The new two take 1152 MB of
 the 2024 MB unallocated once MLflow left, which leaves about 870 MB.
 OpenFGA's 192 MB leaves about 680 MB. Raising openobserve from 1024 to
-1536 MB for log searches (loop ticket `openobserve-logs`) leaves about 170 MB.
+1536 MB for log searches (loop ticket `openobserve-logs`) was planned to leave about 170 MB; Nomad showed 552 MB unallocated just before it on 2026-12-10, so about 40 MB is left.
 
 History: MinIO (5000 MHz, 2560 MB) ran here until `minio-removal` on
 2026-10-20. Its `minio_data` volume and the data on it were deleted the same

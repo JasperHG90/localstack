@@ -317,8 +317,8 @@ opens peaked at 976 to 1109 MiB in one run and 1022 to 1055 in a second, two
 tabs at 1123 and 1237, with no OOM (spike:openobserve-logs/8 and 9).
 Repeated 1-hour opens crept about 5 MiB each, then levelled off near 700 MiB
 over 60 opens (spike:openobserve-logs/10). orangepi4a had 680 MB unallocated
-on 2026-12-09 (spike:openobserve-infra-views/10), so the raise leaves it
-about 170 MB. MLflow booted at about 730 MB. OpenObserve measured 342 MiB idle
+on 2026-12-09 (spike:openobserve-infra-views/10), but only 552 MB just
+before the raise on 2026-12-10, so the raise leaves it about 40 MB. MLflow booted at about 730 MB. OpenObserve measured 342 MiB idle
 and 475 MiB after LLM queries on a near-empty local instance
 (spike:mlflow-to-openobserve/1). Measured on orangepi4a on 2026-12-09,
 minutes after the Enterprise build started, with traces only: OpenObserve
@@ -326,6 +326,11 @@ used 324 MiB and OpenFGA 44 MiB (Nomad allocation stats).
 
 OpenObserve sizes its query memory pool and memtable from the cgroup limit,
 so the reservation is also what it plans against.
+
+`ZO_LOG_LEVEL` is `warn`. At `info`, OpenObserve's own access and search lines
+were about 84,000 an hour on 2026-12-10, 80% of the `nomad` stream, and Alloy
+shipped them back into OpenObserve. `test_log_level_is_warn_so_its_own_info_lines_stay_out_of_the_log_streams`
+pins it.
 
 ## Keyless storage
 

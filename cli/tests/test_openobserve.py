@@ -98,6 +98,13 @@ def test_service_streams_are_off_so_log_detail_shows_view_trace(env: dict[str, s
     assert env.get("O2_SERVICE_STREAMS_ENABLED") == "false"
 
 
+def test_log_level_is_warn_so_its_own_info_lines_stay_out_of_the_log_streams(
+    env: dict[str, str],
+) -> None:
+    """At info it wrote about 84,000 lines an hour, 80% of the nomad stream, on 2026-12-10."""
+    assert env.get("ZO_LOG_LEVEL") == "warn"
+
+
 def test_memory_is_1536_mb(jobspec: str) -> None:
     """At 1024 MB a 24-hour log search OOM-killed OpenObserve (ticket openobserve-logs)."""
     resources = _block(_block(jobspec, rf'^\s*task "{JOB}"'), r"^\s*resources\s*\{")
