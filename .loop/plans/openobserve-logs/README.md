@@ -170,6 +170,30 @@ with traces and the dashboard metrics.
    not measured: spike:openobserve-logs/5's Alloy had no limit and reached
    1,092 MiB.
 
+7. **OpenObserve's memory goes from 1024 to 1536 MB.** Once logs land, a
+   search over a day of them can OOM-kill OpenObserve, and that stops trace,
+   metric and log ingest until Nomad restarts it. With 4.6M lines held under
+   1024 MB, opening 13 log panels at once over 24 hours reached 983 MiB on
+   the second open, and two tabs OOM-killed it
+   (spike:openobserve-log-dashboards/4). So the `resources` block of
+   `deployments/applications/services/openobserve.hcl` sets `memory = 1536`,
+   the size MLflow held in this slot, and its `###` comment says why. At
+   1536 MB the same day of lines held with no OOM and every query answered:
+   24-hour opens peaked at 976, 985 and 1109 MiB, two tabs at 1123, a
+   Logs-page search at 835, idle at 302 (spike:openobserve-logs/8). A second
+   run peaked at 1028, 1022 and 1055, two tabs at 1237 and a Logs-page search
+   at 936 (spike:openobserve-logs/9). OpenObserve sizes its memory cache and
+   query pool from its limit, so the raise needs no `ZO_*` change. It also
+   widens the margin R4 measured for a full alloc-file replay (999 MiB
+   against 1024).
+
+   orangepi4a had 680 MB of unallocated Nomad memory on 2026-12-09
+   (spike:openobserve-infra-views/10), so the 512 MB raise leaves about 170
+   MB spare. Right before the apply, the builder reads
+   `nomad_client_unallocated_memory` for orangepi4a from live Prometheus, as
+   that spike did, and stops if it is under 512 MB: Nomad would otherwise
+   leave the new allocation unplaced while the old one is gone.
+
 The outcome that shows it worked: a line a Nomad task writes and a line
 journald logs on any node are found in OpenObserve's `nomad` and `journal`
 streams, filtered by host and task or unit, and the line count per stream
@@ -178,10 +202,12 @@ over the first full day after the apply is within 1% of Loki's per source.
 ## Problems
 
 - P1: Every log line goes only to Loki, because Alloy's two log sources forward to a single `loki.write`, so OpenObserve holds no logs and Loki cannot be retired
+- P2: OpenObserve's 1024 MB cannot hold a search over a day of logs, so once logs land a 24-hour log search can OOM-kill it and stop all ingest
 
 ## Goals
 
 - G1: Every line Alloy ships to Loki also reaches OpenObserve, into two streams with the same search fields, through an ingest-only credential, with Loki's writer unchanged
+- G2: Searching or charting a day of logs in OpenObserve does not OOM-kill it
 
 ## Outcomes
 
@@ -203,9 +229,19 @@ over the first full day after the apply is within 1% of Loki's per source.
 - checked by: `kmctl check` and `just pre_commit`
 - seen by: operator
 
+### O3: OpenObserve's Nomad job reserves 1536 MB instead of 1024
+- kind: behaviour
+- goal: G2
+- fixes: P2
+- needs: none
+- touches: `deployments/applications/services/openobserve.hcl`, `cli/tests/test_openobserve.py`
+- checked by: `uv run --directory cli pytest cli/tests/test_openobserve.py` (the `openobserve` task's `resources` sets `memory = 1536`); before the apply, orangepi4a's `nomad_client_unallocated_memory` read from live Prometheus at 512 MB or more; after the apply, the OpenObserve allocation running with 1536 MB and no OOM kill in its events
+- seen by: operator
+
 ## Could invalidate this plan
 
 - R1: Alloy v1.19.2 may have no way to deliver Loki-pipeline log entries to OpenObserve Enterprise v1.2.0 that keeps the labels as columns, puts each source in its own named stream and authenticates with the `o2oi_` ingestion token. Settled by spike:openobserve-logs/1: `otelcol.receiver.loki` into one `otelcol.exporter.otlphttp` per stream with a `stream-name` header and `otelcol.auth.basic` landed every line in `nomad` and `journal` with the labels as columns; `loki.write` to the Loki push endpoint ignores `stream-name`; a 401 or a 70 s outage left the Loki leg delivering every line.
 - R2: Alloy batching to OpenObserve at 53 lines/s with the planned config could cost more OpenObserve memory or CPU than spike 2's direct `_json` load. Settled by spike:openobserve-logs/6: five Alloy v1.19.2 on the planned leg sharing 52.6 lines/s made 2.02 requests/s of 26.5 lines each, the same shape as spike 2, at a docker-stats median of 341 MiB (spike 2: 315) and 0.3% CPU; a 10-minute OpenObserve outage lost 0 of 82,662 lines with no duplicates, and the whole run peaked at 635 MiB in docker stats and 498 MiB VmHWM. Limits: local docker, no trace or metric load beside it, one run.
 - R3: The apply could replay every alloc file and 12 hours of journald on all five nodes at once, because a re-registration loses Alloy's positions. That burst came within 100 MiB of OpenObserve's limit, and OpenObserve dropped every line older than 5 hours without an error (spike:openobserve-logs/3). Settled by the dependency on `alloy-durable-positions`, which keeps positions across a re-registration so the apply replays nothing. `tail_from_end` was rejected because it drops the first lines of every new or rotated alloc file (spike:openobserve-logs/4). A node that loses its positions later replays at most an hour of journald (`max_age = "1h"`, spike:openobserve-logs/4); its alloc-file replay is R4.
 - R4: A node that loses its Alloy positions replays all its alloc files into OpenObserve as fresh lines, and the largest node's alloc logs may push OpenObserve past 1024 MiB. Settled by design: positions are kept per component name (spike:alloy-durable-positions/2) on the `alloy_data` volume that `alloy-durable-positions` adds, adding a `forward_to` entry does not rename a source, and the build MUST keep `loki.source.file "nomad_alloc"` and `loki.source.journal "journal"` unchanged, pinned by a test. A full replay then needs a node's `alloy_data` volume to be lost. Residual, measured: replaying ubuntu's 631,408 alloc lines through the planned leg peaked OpenObserve at 999 MiB VmHWM against 1024m, with no OOM and every line found (spike:openobserve-logs/5); `send_batch_max_size = 2000` keeps a replay to the about 2,000-line batches that run sent but does not lower that peak. Residual, observed: Alloy's hard limit is `memory = 128`, because Nomad memory oversubscription is off and `memory_max = 256` grants nothing (`.okf/nodes/orangepi4a.md`); every Alloy re-registration today replays all alloc files into Loki under that limit, and the 2026-12-09 replays OOM-killed Loki, not Alloy (`alloy-durable-positions` plan, Intent and R3), so Alloy survives a full replay with the Loki leg alone. Alloy also holds both legs within the 128 MB limit: under a hard 128 MiB cap it stayed up through 53 lines/s, a 10-minute OpenObserve outage and a full 631,408-line replay, with no OOM kill, no restart, 0 lines lost and a peak of 111 MiB anonymous memory, from the outage flush rather than the replay (spike:openobserve-logs/7; local docker, fake Loki endpoint, no CPU cap). Residual, unspiked: how much smaller OpenObserve's margin is with the steady load and traces beside the replay.
+- R5: At 1536 MB, OpenObserve's memory may still creep with repeated 1-hour dashboard opens until it reaches its limit. Measured, not settled: 15 opens of 13 log panels at 1 hour, 90 s apart, peaked at 561 rising to 632 MiB, about 5 MiB per open, with anon flat at 397 to 487 MiB between opens and no plateau seen; if the climb stays linear the peaks reach 1380 MiB after about 135 more opens (spike:openobserve-logs/9; one run, about 23 minutes, local disk not S3, x86, invented data). Settled by spike:openobserve-logs/10 (exit 0): over 60 opens 60 s apart the highest peak per ten opens went 545, 605, 650, 680, 655, 696 MiB, opens 51-60 only 16 MiB above opens 31-40, and ten opens after 10 minutes idle peaked at 649, below that; 910 queries all 200, no OOM (one 82-minute run, local disk, x86, invented data).

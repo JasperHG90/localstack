@@ -85,9 +85,10 @@ sets (its Intent 7 and O3), and this ticket depends on it. At 1536 MB a
 at 1028, 1022 and 1055 MiB and two tabs at 1237
 (spike:openobserve-logs/9). The 1-hour default stays, for margin.
 
-What this leaves, plainly: at 1536 MB, 15 opens at 1 hour peaked at 561
-rising to 632 MiB, about 5 MiB per open, with no plateau in 15 opens
-(spike:openobserve-logs/9). The operator decides whether to accept that.
+What this leaves, plainly: at 1536 MB the 1-hour peaks level off near
+700 MiB over 60 opens (spike:openobserve-logs/10). Two 24-hour tabs picked
+by hand while the Databases spans run peaked at 1361 MiB, 19 MiB under the
+1380 bar (spike:openobserve-databases-view/4).
 
 OpenObserve dashboards here carry no template variables (pinned by
 `test_service_dashboard_has_no_template_variables`), so the panels that
