@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-logs",
+  "n": 10,
+  "command": "uv run python /tmp/claude-1000/spike-o2-long/r8_long_series.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-o2-long/r8_long_series.py",
+      "copy": "files/r8_long_series.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "d75dd3f2f5de0d70bf9bc4eab71d251999b128c5",
+  "fingerprint": "10c61f7fcdb634f853f1eea451e2cfdd2bbaa527c2ae185de1315eef562bed8a",
+  "started_at": "2026-12-10T08:35:03+00:00",
+  "finished_at": "2026-12-10T09:57:25+00:00",
+  "duration_seconds": 4942.361,
+  "timeout_seconds": 7800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": true,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

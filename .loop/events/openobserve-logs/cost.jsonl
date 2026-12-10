@@ -7,3 +7,4 @@
 {"at": "2026-12-09T21:27:13+00:00", "command": "uv run python /tmp/claude-1000/spike-logs-cap/cap_test.py", "exit": 0, "kind": "spike", "n": 7, "schema_version": "1.0"}
 {"at": "2026-12-10T07:46:46+00:00", "command": "uv run python /tmp/claude-1000/spike-o2-1536/r6_1536.py", "exit": 0, "kind": "spike", "n": 8, "schema_version": "1.0"}
 {"at": "2026-12-10T08:13:06+00:00", "command": "uv run python /tmp/claude-1000/spike-o2-1536/r7_1536_series.py", "exit": 1, "kind": "spike", "n": 9, "schema_version": "1.0"}
+{"at": "2026-12-10T09:57:25+00:00", "command": "uv run python /tmp/claude-1000/spike-o2-long/r8_long_series.py", "exit": 0, "kind": "spike", "n": 10, "schema_version": "1.0"}
