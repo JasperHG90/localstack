@@ -191,7 +191,30 @@ job "alloy" {
 
         otelcol.processor.batch "default" {
           output {
-            traces = [otelcol.exporter.otlp.tempo.input, otelcol.exporter.otlphttp.openobserve.input]
+            traces = [otelcol.exporter.otlp.tempo.input, otelcol.processor.transform.openobserve.input]
+          }
+        }
+
+        // OpenObserve counts a span as an LLM call when it carries any gen_ai
+        // key, and Bifrost sends two per call: the root SERVER span and the
+        // CLIENT chat span, which alone holds the agent, tokens and cost. So
+        // strip those keys from the root, but first copy its session.id
+        // (Claude Code's) into the key Sessions groups on, unless the chat
+        // span already carries a session. A policy refusal makes no chat
+        // span, so its root stays. Tempo keeps the raw spans.
+        otelcol.processor.transform "openobserve" {
+          error_mode = "ignore"
+
+          trace_statements {
+            context = "span"
+            statements = [
+              `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil and attributes["traceloop.association.properties.session_id"] == nil`,
+              `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and not IsMatch(attributes["bifrost.error.type"], "^policy_")`,
+            ]
+          }
+
+          output {
+            traces = [otelcol.exporter.otlphttp.openobserve.input]
           }
         }
 

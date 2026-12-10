@@ -124,10 +124,15 @@ EOF
       #     (loopback gRPC, hence host networking). The plugin row lives in
       #     the Postgres store, so deleting the entry leaves it running: turn
       #     it off with "enabled": false. The empty include filter drops the
-      #     24 plugin.* hook spans per call. OpenObserve still counts each call
-      #     twice in LLM Insights, because it adds gen_ai fields to the root
-      #     span itself; disable_root_span_content keeps that root span's
-      #     estimated tokens at 0, so token totals stay right. ---
+      #     24 plugin.* hook spans per call. disable_root_span_content keeps
+      #     the root span's estimated tokens at 0, so token totals stay right.
+      #     apply_trace_dimensions_to_child_spans copies each x-bf-dim-*
+      #     header onto the chat span, which carries the agent, so a caller's
+      #     session dimension reaches it. Bifrost skips names under reserved
+      #     prefixes such as gen_ai. and session., so callers send
+      #     traceloop.association.properties.session_id. Alloy strips the
+      #     root span's gen_ai keys on the way to OpenObserve, so each call
+      #     counts once there. ---
       template {
         data = <<EOF
 {
@@ -249,7 +254,8 @@ EOF
         "protocol": "grpc",
         "insecure": true,
         "plugin_span_filter": { "mode": "include", "plugins": [] },
-        "disable_root_span_content": true
+        "disable_root_span_content": true,
+        "apply_trace_dimensions_to_child_spans": true
       }
     }
   ]

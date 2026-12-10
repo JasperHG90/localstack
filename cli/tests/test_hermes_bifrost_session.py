@@ -1,11 +1,14 @@
 """Hermes's Bifrost provider plugin sends its session id as a Bifrost dim header.
 
-Loop ticket `llm-traces-sessions-agents`. Bifrost turns the header
-`x-bf-dim-gen_ai.conversation.id` into column `gen_ai_conversation_id`, which
-OpenObserve's Sessions view groups on (spike:llm-traces-sessions-agents/1 and
-/3). In hermes-agent v0.23.4 the per-request place for it is the second value
-`build_api_kwargs_extras` returns (spike:llm-traces-sessions-agents/2). These
-tests take the plugin out of the jobspec heredoc and load it against a stub
+Loop tickets `llm-traces-sessions-agents` and `llm-spans-identity`. Bifrost
+copies a dimension onto the chat span only when its name is outside its
+reserved prefixes, which include `gen_ai.`. OpenObserve reads
+`traceloop.association.properties.session_id` on that span into
+`gen_ai_conversation_id`, which its Sessions view groups on
+(spike:llm-spans-identity/1). In hermes-agent v0.23.4 the per-request place
+for it is the second value `build_api_kwargs_extras` returns
+(spike:llm-traces-sessions-agents/2). These tests take the plugin out of the
+jobspec heredoc and load it against a stub
 `providers` package.
 """
 
@@ -20,7 +23,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HERMES_HCL = REPO_ROOT / "deployments" / "applications" / "services" / "hermes.hcl"
 DESTINATION = "local/model-providers/bifrost/__init__.py"
-HEADER = "x-bf-dim-gen_ai.conversation.id"
+HEADER = "x-bf-dim-traceloop.association.properties.session_id"
 
 
 def _plugin_source() -> str:
@@ -63,7 +66,7 @@ def test_plugin_survives_terraform_and_consul_template_rendering() -> None:
         assert marker not in source
 
 
-def test_session_id_goes_out_as_the_conversation_dim_header(profile: _ProviderProfile) -> None:
+def test_session_id_goes_out_as_the_traceloop_session_dim_header(profile: _ProviderProfile) -> None:
     top, extras = profile.build_api_kwargs_extras(
         reasoning_config=None, session_id="api-8e7c6ce9664ee5eb"
     )

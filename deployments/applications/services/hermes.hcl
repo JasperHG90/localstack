@@ -156,9 +156,10 @@ the gateway's OpenAI-compatible endpoint. Model names carry Bifrost's
 "<provider>/<model>" prefix, e.g. "ollama/glm-5.1:cloud" or
 "gemini/gemini-flash-latest".
 
-Each chat call carries the hermes session id as a Bifrost dimension header,
-which Bifrost writes as gen_ai.conversation.id on its trace, so OpenObserve's
-Sessions view groups one conversation. build_api_kwargs_extras is the only
+Each chat call carries the hermes session id as a Bifrost dimension header.
+Bifrost copies it onto the chat span, where OpenObserve reads it as the
+session, so its Sessions view groups one conversation under the hermes agent.
+A gen_ai.* name would stay on the root span, which carries no agent. build_api_kwargs_extras is the only
 hook that gets the session id per request (hermes-agent v0.23.4).
 """
 
@@ -175,7 +176,9 @@ class BifrostProfile(ProviderProfile):
         session_id = context.get("session_id")
         if not session_id:
             return {}, {}
-        return {}, {"extra_headers": {"x-bf-dim-gen_ai.conversation.id": session_id}}
+        return {}, {
+            "extra_headers": {"x-bf-dim-traceloop.association.properties.session_id": session_id}
+        }
 
 
 bifrost = BifrostProfile(

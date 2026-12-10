@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts and gen_ai agent mapping pushed from git, and the Hermes session header. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping and model prices pushed from git, the Alloy transform that leaves one LLM span per Bifrost call, and the session headers from Hermes and the Claude Code wrapper. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -73,6 +73,16 @@ sources:
     resource: deployments/applications/services/hermes.hcl
   - id: hermes-session-test
     resource: cli/tests/test_hermes_bifrost_session.py
+  - id: model-pricing
+    resource: deployments/applications/openobserve/gen_ai/model_pricing.json
+  - id: alloy-jobspec
+    resource: deployments/infrastructure/services/alloy.hcl
+  - id: alloy-test
+    resource: cli/tests/test_alloy.py
+  - id: claude-session-wrapper
+    resource: scripts/claude_bifrost_session.sh
+  - id: claude-session-wrapper-test
+    resource: cli/tests/test_claude_bifrost_session.py
 ---
 
 # OpenObserve, the trace and dashboard-metrics store
@@ -112,7 +122,8 @@ pins the entry as present with `enabled: true`.
 Each call made 26 spans: 24 `plugin.*` hook spans, the root
 `/v1/chat/completions` span and the `chat <model>` generation span.
 `plugin_span_filter` `{"mode": "include", "plugins": []}` drops the hook
-spans, leaving 2. LLM Insights still counts each call twice. Bifrost puts
+spans, leaving 2. Before ticket `llm-spans-identity`, LLM Insights counted
+each call twice. Bifrost puts
 `gen_ai.operation.name` and token usage on the generation span only, but
 OpenObserve adds `gen_ai_operation_name` and its own token estimate to the
 root span when it ingests it. Spike 1 read the spans back from OpenObserve,
@@ -129,6 +140,18 @@ span (0 tokens) and the `embeddings embedding` generation span (4 input
 tokens), with no `plugin.*` spans, so the filter holds against the Postgres
 store and the double count is as measured.
 `export_overhead_spans` is off by default and stays unset.
+
+OpenObserve counts a span as an LLM span when it carries any of a set of
+keys, `gen_ai.operation.name` and `gen_ai.request.model` among them, and
+Bifrost puts such keys on both spans. An `otelcol.processor.transform
+"openobserve"` in `deployments/infrastructure/services/alloy.hcl`, on the
+OpenObserve leg only, removes them from Bifrost's root SERVER span, so each
+call counts once, as its `chat <model>` span. Tempo still gets the raw spans.
+The transform keeps a root whose `bifrost.error.type` starts with `policy_`:
+Bifrost makes no chat span for a call it refuses (a blocked model or an
+unknown key), so that root is the call's only LLM span
+(spike:llm-spans-identity/2, /3). Streamed calls behave the same
+(spike:llm-spans-identity/5).
 
 ## Agents and sessions
 
@@ -150,28 +173,60 @@ stored mapping differs. A PUT replaces all four keys, so the file holds all
 four, and its empty `agent_id_fields`, `env_fields` and `version_fields`
 replace OpenObserve's defaults for those.
 
-Sessions come from Hermes alone. Its Bifrost provider plugin, written by
-`deployments/applications/services/hermes.hcl`, returns the Hermes session id
-as the header `x-bf-dim-gen_ai.conversation.id` from
-`build_api_kwargs_extras`, the one hook that gets the session id per request
-in hermes-agent v0.23.4 (spike:llm-traces-sessions-agents/2). Bifrost writes
-it as `gen_ai_conversation_id` on the root `/v1/chat/completions` span, and
-the Sessions view groups on it from any span. OpenViking sends no session id.
+Sessions filtered by agent need the session id and the agent on the same
+span. The otel plugin sets `apply_trace_dimensions_to_child_spans`, which
+copies each `x-bf-dim-*` header onto the chat span, except names under
+reserved prefixes such as `gen_ai.` and `session.`. So callers send the
+session as `x-bf-dim-traceloop.association.properties.session_id`, which
+OpenObserve reads into `gen_ai_conversation_id` on the chat span
+(spike:llm-spans-identity/1).
+
+- Hermes's Bifrost provider plugin, written by
+  `deployments/applications/services/hermes.hcl`, returns that header from
+  `build_api_kwargs_extras`, the one hook that gets the session id per
+  request in hermes-agent v0.23.4 (spike:llm-traces-sessions-agents/2).
+- Claude Code sends its session id only in `x-claude-code-session-id`, which
+  Bifrost puts on the root span as `session.id`. The Alloy transform copies
+  it into `gen_ai.conversation.id` before it strips the root, so an unwrapped
+  launch still groups, with 0 tokens. `scripts/claude_bifrost_session.sh`,
+  installed on PATH as `claude` ahead of the real one, adds the traceloop
+  header with a fresh UUID to `ANTHROPIC_CUSTOM_HEADERS` on each launch, so
+  the chat span carries the session and its tokens. The copy skips a root
+  that carries the wrapper's header, or a wrapped launch would show twice
+  (spike:llm-spans-identity/6).
+- OpenViking sends no session id.
+
+## Model prices
+
+OpenObserve marks a span `unpriced` when no pricing definition matches its
+model, and `free` when one matches with every tier at $0. An org definition
+beats a built-in one. `deployments/applications/openobserve/gen_ai/model_pricing.json`
+holds a $0 definition for each model with no per-token cost: the Ollama Cloud
+models Bifrost serves on a flat subscription and embark's `embedding` and
+`reranker`. Each `match_pattern` is `^(?:[^/]+/)?<escaped model>$`: Bifrost
+strips the provider prefix, so OpenObserve prices the bare name.
+`scripts/openobserve_push_genai_settings.sh` pushes the file on every apply,
+after the agent mapping: it finds each org definition by name, POSTs a
+missing one (201), PUTs `/api/default/llm/models/{id}` when a field differs
+and leaves a matching one alone (spike:llm-spans-identity/4). The list is
+fixed, so a new Ollama Cloud model shows as unpriced until it gets an entry
+in `model_pricing.json`. Gemini and Typesafe bill per token and keep
+OpenObserve's built-in prices. Spans stored before the push keep `unpriced`.
 
 Known gaps:
 
-- A session's list row shows 0 tokens and cost and no first message: it sums
-  only spans carrying the id, and the root span has 0 tokens under
-  `disable_root_span_content`. The session's detail view shows each trace's
-  tokens.
+- An unwrapped Claude Code session's list row shows 0 tokens and cost: its id
+  is on the root span only, which has 0 tokens under
+  `disable_root_span_content`.
 - The mapping applies at ingest only, so spans from before the first push
   have no agent. The agent list lags ingest by tens of seconds.
 - Hermes's auxiliary calls, such as the session title, carry no session id.
   They still get an agent.
 - Context compression starts a new Hermes session id, so a compressed long
   chat shows as two sessions.
-- The agent name is on the `chat <model>` span and the conversation id on the
-  root span, so no span carries both.
+- The wrapper's id is per launch, so a resumed Claude Code session gets a new
+  one.
+- A policy refusal's root span carries no virtual key, so it has no agent.
 
 ## Roles
 

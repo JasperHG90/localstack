@@ -410,9 +410,11 @@ resource "terraform_data" "openobserve_alerts" {
   }
 }
 
-### OpenObserve's gen_ai agent mapping, from openobserve/gen_ai/, pushed like
-### the alerts above. It names Bifrost's virtual key name as the agent, so each
-### caller shows as its own agent in the LLM section.
+### OpenObserve's gen_ai agent mapping and model prices, from
+### openobserve/gen_ai/, pushed like the alerts above. The mapping names
+### Bifrost's virtual key name as the agent, so each caller shows as its own
+### agent in the LLM section. The prices set $0 for models with no per-token
+### cost, so their spans stop showing as unpriced.
 resource "terraform_data" "openobserve_genai_settings" {
   triggers_replace = timestamp()
 
@@ -426,6 +428,7 @@ resource "terraform_data" "openobserve_genai_settings" {
       var.secret_mount,
       vault_kv_secret_v2.openobserve_root.name,
       "${abspath(path.module)}/openobserve/gen_ai/agent_mapping.json",
+      "${abspath(path.module)}/openobserve/gen_ai/model_pricing.json",
     ])
   }
 }

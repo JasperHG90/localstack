@@ -16,6 +16,8 @@ sources:
   - resource: deployments/applications/openobserve/alerts
   - resource: scripts/openobserve_push_alerts.sh
   - resource: deployments/applications/openobserve/gen_ai/agent_mapping.json
+  - resource: deployments/applications/openobserve/gen_ai/model_pricing.json
+  - resource: scripts/claude_bifrost_session.sh
   - resource: scripts/openobserve_push_genai_settings.sh
   - resource: cli/src/localstack_cli/commands/monitor.py
 ---
@@ -218,10 +220,27 @@ which every apply of the applications root pushes with
 back to the file on the next apply. Calls made before the first push have no
 agent, and a new agent shows up tens of seconds after its first call.
 
-Its Sessions view groups Hermes chats: every call of one Hermes conversation
-carries the same session id, so the chat shows as one session. A session's
-row in the list shows 0 tokens and cost. Open the session to see each call's
-tokens. Hermes's title calls and OpenViking's calls belong to no session.
+Each Bifrost call counts once, as its `chat <model>` span: Alloy strips the
+LLM fields from Bifrost's root span on the way to OpenObserve. A call Bifrost
+refuses (a blocked model or an unknown key) counts as its root span and has
+no agent.
+
+Its Sessions view groups Hermes chats and Claude Code launches, and the agent
+filter finds them with their tokens. Hermes sends its session id with every
+call. Claude Code shows with its tokens only when you start it through the
+wrapper, see
+[How to group Claude Code sessions in OpenObserve](../how-to/group-claude-code-sessions-in-openobserve.md).
+Without the wrapper a Claude Code session still shows, with 0 tokens.
+Hermes's title calls and OpenViking's calls belong to no session.
+
+Models with no per-token cost, the Ollama Cloud models and embark's
+`embedding` and `reranker`, are priced at $0 by
+`deployments/applications/openobserve/gen_ai/model_pricing.json`, which the
+same script pushes on every apply. A model missing from that file shows as
+unpriced: when Bifrost starts serving a new Ollama Cloud model, add an entry
+for it, with its `match_pattern` built as the others are, and apply. Gemini
+and Typesafe keep OpenObserve's built-in prices. Spans stored before a push
+keep their old status.
 
 ## Metrics dashboards in OpenObserve
 
