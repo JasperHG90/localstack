@@ -340,6 +340,30 @@ resource "nomad_dynamic_host_volume" "acme_lego_state" {
   }
 }
 
+### The openobserve-watcher job's last result, `up` or `down`, kept between
+### periodic children so it messages Telegram only when the result changes.
+### Losing it costs at most one repeated or missed message. Pinned to the node
+### the job runs on (deployments/applications/services/openobserve-watcher.hcl).
+resource "nomad_dynamic_host_volume" "openobserve_watcher_state" {
+  name      = "openobserve_watcher_state"
+  namespace = "default"
+  plugin_id = "mkdir"
+  node_pool = "default"
+
+  capacity_max = "1 GiB"
+  capacity_min = "100 MiB"
+
+  constraint {
+    attribute = "$${attr.unique.hostname}"
+    value     = "jetson-orin-nano"
+  }
+
+  capability {
+    access_mode     = "single-node-writer"
+    attachment_mode = "file-system"
+  }
+}
+
 ### Firewall rules for services (applied via SSH)
 locals {
   firewall_rules = {

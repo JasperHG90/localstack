@@ -81,6 +81,9 @@ dashboards and the Cluster Overview, Nomad and SeaweedFS dashboards in
 OpenObserve, and everything in Grafana.
 OpenFGA, on loopback beside OpenObserve, holds its role bindings in the
 PostgreSQL drawn on the data diagram.
+`openobserve-watcher` checks OpenObserve's health from jetson-orin-nano and
+messages Telegram when it goes down or comes back, since OpenObserve's own
+alerts stop with it.
 Prometheus also scrapes Nomad, Consul,
 HAProxy, PostgreSQL, SeaweedFS, Tempo, OpenObserve, Bifrost and OpenViking. Those arrows
 are left out to keep the diagram readable.
