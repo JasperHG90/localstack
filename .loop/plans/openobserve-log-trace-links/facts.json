@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-log-trace-links",
-  "plan_hash": "598f4d4de2328186b35f2024699e6f0d184a5d528b124c0412792e488084954d",
+  "plan_hash": "dd49b2b914dcc6c7494904e525d24918477dd3bddf98ad2823293785c9cd2e0a",
   "problems": [
     {
       "id": "P1",
@@ -27,9 +27,11 @@
       "needs_index": [],
       "touches": [
         "deployments/infrastructure/services/alloy.hcl",
-        "cli/tests/test_alloy.py"
+        "cli/tests/test_alloy.py",
+        "deployments/applications/services/openobserve.hcl",
+        "cli/tests/test_openobserve.py"
       ],
-      "checked_by": "`uv run --directory cli pytest cli/tests/test_alloy.py` (the `nomad_alloc` source forwards to `loki.write.default` and to a `loki.process` with `stage.json` and `stage.labels` for `trace_id`, which forwards to the `nomad` stream's `otelcol.receiver.loki`; `loki.write.default` is byte for byte as before; the source keeps its label); after the apply, a JSON line with a known 32-hex `trace_id` from a test allocation found in the `nomad` stream with a `trace_id` column, and its link opening that trace",
+      "checked_by": "`uv run --directory cli pytest cli/tests/test_alloy.py cli/tests/test_openobserve.py` (the OpenObserve job sets `O2_SERVICE_STREAMS_ENABLED = \"false\"`; the `nomad_alloc` source forwards to `loki.write.default` and to a `loki.process` with `stage.json` and `stage.labels` for `trace_id`, which forwards to the `nomad` stream's `otelcol.receiver.loki`; `loki.write.default` is byte for byte as before; the source keeps its label); after the apply, a JSON line with a known 32-hex `trace_id` from a test allocation found in the `nomad` stream with a `trace_id` column, and its log detail showing \"View Trace\", which opens that trace",
       "seen_by": "operator"
     },
     {
