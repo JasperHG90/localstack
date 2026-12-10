@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-view",
-  "plan_hash": "ccecd07374fc38897427b5a1b9088f061f10cc3334327626ae42a9e50fe4e50c",
+  "plan_hash": "b8e052c76ba126e591759287347774e89c645635d67c6f5d221bd57acac24ec8",
   "problems": [
     {
       "id": "P1",
@@ -33,7 +33,7 @@
         ".okf/components/openviking-service.md",
         ".okf/components/openobserve.md"
       ],
-      "checked_by": "a test that the Dockerfile installs opentelemetry-instrumentation-psycopg and -dbapi at one pinned version with `--no-deps` into the venv's site-packages, that `openviking_image` names the new tag, and that the openviking task sets `PYTHONPATH` to the auto_instrumentation folder; after the apply, OpenObserve's default traces stream holds CLIENT spans from service openviking with `o2_db_system` postgresql, and after one rollup interval Infra > Databases lists the Postgres instance with namespace openviking and a non-empty query list; OpenObserve's memory peak in the first day is recorded and shows no OOM restart",
+      "checked_by": "a test that the Dockerfile installs opentelemetry-instrumentation-psycopg and -dbapi at 0.61b0 with `--no-deps` through `pip --python /app/.venv/bin/python` and no `--target`, that `openviking_image` names the new tag, and that the openviking task sets `PYTHONPATH` to the auto_instrumentation folder; after the apply, OpenObserve's default traces stream holds CLIENT spans from service openviking with `o2_db_system` postgresql, and after one rollup interval Infra > Databases lists the Postgres instance with namespace openviking and a non-empty query list (the instances view stays empty, a known gap); OpenObserve's memory peak in the first day is recorded and shows no OOM restart",
       "seen_by": "operator"
     }
   ]
