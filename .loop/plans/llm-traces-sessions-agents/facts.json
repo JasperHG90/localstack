@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "llm-traces-sessions-agents",
-  "plan_hash": "ec649ceef9abdd120816314936921020c657f30899aed73a37127877ae9d66c8",
+  "plan_hash": "fb986e97674cb742f0611dc9c9490883bb466a2924cb4880966448d46f55ff4c",
   "problems": [
     {
       "id": "P1",
@@ -15,7 +15,7 @@
   "goals": [
     {
       "id": "G1",
-      "text": "Every Bifrost LLM span in OpenObserve names the agent that made it, from its virtual key, set from git on every apply"
+      "text": "Every Bifrost call made after the push shows in OpenObserve's Agents view under its virtual key's name, set from git on every apply"
     },
     {
       "id": "G2",
@@ -25,7 +25,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "OpenObserve's agent mapping reads the agent from bifrost.virtual_key.name, pushed from git on every apply",
+      "change": "OpenObserve's agent mapping reads the agent from bifrost.virtual_key.name, pushed from git on every apply when it differs",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -39,12 +39,12 @@
         "deployments/applications/services.tf",
         "new:cli/tests/test_openobserve_agent_mapping.py"
       ],
-      "checked_by": "a pytest running the push script against a fake OpenObserve (PUT on a missing or changed mapping, nothing on a match), and after the apply an Agents view listing hermes and openviking",
+      "checked_by": "a pytest running the push script against a fake OpenObserve (one PUT of all four keys on a missing or changed mapping, no PUT on a match), and after the apply an Agents view listing hermes and openviking",
       "seen_by": "operator"
     },
     {
       "id": "O2",
-      "change": "Hermes's Bifrost provider plugin sends its session id as a per-request header that lands in gen_ai_conversation_id",
+      "change": "Hermes's Bifrost provider plugin sends its session id as x-bf-dim-gen_ai.conversation.id on every main-loop call",
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
@@ -61,7 +61,7 @@
     },
     {
       "id": "O3",
-      "change": "The OpenObserve knowledge page says how agents and sessions are filled",
+      "change": "The OpenObserve knowledge page says how agents and sessions are filled and lists the known gaps",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
