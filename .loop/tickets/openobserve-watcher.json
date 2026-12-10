@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-watcher",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -124,8 +124,14 @@
       "to": "building",
       "at": "2026-12-10T05:43:47+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-10T06:17:48+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-10T06:12:23+00:00"
+  "at": "2026-12-10T06:17:48+00:00"
 }
