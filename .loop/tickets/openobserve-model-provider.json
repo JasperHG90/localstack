@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-model-provider",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 2,
@@ -39,7 +39,7 @@
   "split": "j-20261211T112330+0000-680b52e8",
   "split_plan_hash": "fb73c17ad6c87970a7766a1b53b4a0c2e189fadbd2234cfc09796a61f67e2ce9",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "0a7234185200eeca44c91b8390198636f6b82490",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -155,8 +155,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "pass"
   },
   "plan_hash": "fb73c17ad6c87970a7766a1b53b4a0c2e189fadbd2234cfc09796a61f67e2ce9",
   "intent": {
@@ -200,8 +200,14 @@
       "to": "verifying",
       "at": "2026-12-11T11:53:30+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:56:53+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:53:35+00:00"
+  "at": "2026-12-11T11:56:53+00:00"
 }
