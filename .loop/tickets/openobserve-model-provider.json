@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/openobserve-model-provider-builder",
-    "hash": "eecd4e4ae2335e233a118302cd298fa76ccf608b4557a7a5e614ca5c8d804a91",
-    "at": "2026-12-11T11:15:12+00:00"
+    "hash": "c28aa7bb20c028f0e3eeb6c303c703cbfc9ae7b44f54bb293085963a8b1325d3",
+    "at": "2026-12-11T11:21:34+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -57,14 +57,39 @@
       "judgment": false
     },
     {
+      "id": "r6",
+      "behavior": "O3: services/openfga.hcl sets OPENFGA_AUTHN_METHOD=preshared in its server task with OPENFGA_AUTHN_PRESHARED_KEYS from a Vault template, services/openobserve.hcl sets O2_OPENFGA_AUTH_METHOD=api_token and renders O2_OPENFGA_API_TOKEN from Vault, and secrets.tf writes one random_password to both jobs' Vault prefixes",
+      "fails_when": "OpenFGA runs without preshared auth, the key reaches either jobspec as a literal, OpenObserve does not send it, or the two Vault copies do not come from the same random_password",
+      "command": "uv run --directory cli pytest tests/test_openobserve_providers.py -q -k openfga",
+      "judgment": false
+    },
+    {
       "id": "r5",
-      "behavior": "Live, after the apply: GET /api/default/providers lists Bifrost with isDefault true and endpoint on 127.0.0.1:18080; one POST /api/default/scorers/test LLM judge with a numeric score config returns success with a numeric valueNumeric; Bifrost's logs show that call on the openobserve virtual key as ollama/deepseek-v4.1-flash",
-      "fails_when": "the provider is missing or not default, the judge returns no numeric score, or Bifrost has no matching log entry on the openobserve key",
+      "behavior": "Live, after the apply: OpenFGA /stores on orangepi4a answers 401 without the key while OpenObserve serves its API; GET /api/default/providers lists Bifrost with isDefault true and endpoint on 127.0.0.1:18080; one POST /api/default/scorers/test LLM judge with a numeric score config returns success with a numeric valueNumeric; Bifrost's logs show that call on the openobserve virtual key as ollama/deepseek-v4.1-flash",
+      "fails_when": "OpenFGA answers a keyless call, the provider is missing or not default, the judge returns no numeric score, or Bifrost has no matching log entry on the openobserve key",
       "command": null,
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/openobserve-model-provider-builder",
+      "reason": "Plan review round 1 found the loopback SSRF setting exposes keyless OpenFGA; added r6 for OpenFGA's preshared key and an OpenFGA check to the live row r5.",
+      "diff": {
+        "added": [
+          "r6"
+        ],
+        "removed": [],
+        "changed": {
+          "r5": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-11T11:21:34+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -103,5 +128,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:21:12+00:00"
+  "at": "2026-12-11T11:21:34+00:00"
 }

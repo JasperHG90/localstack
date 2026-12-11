@@ -1,17 +1,17 @@
 ---
 type: eval
 title: 'Eval: openobserve-model-provider'
-description: 'Definition of done for openobserve-model-provider: 5 row(s).'
+description: 'Definition of done for openobserve-model-provider: 6 row(s).'
 tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:15:12+00:00'
+  at: '2026-12-11T11:21:34+00:00'
 slug: openobserve-model-provider
 signoff:
   signer: delegated:jasperginn@gmail.com/openobserve-model-provider-builder
-  hash: eecd4e4ae2335e233a118302cd298fa76ccf608b4557a7a5e614ca5c8d804a91
-  at: '2026-12-11T11:15:12+00:00'
+  hash: c28aa7bb20c028f0e3eeb6c303c703cbfc9ae7b44f54bb293085963a8b1325d3
+  at: '2026-12-11T11:21:34+00:00'
 verified: null
 ---
 
@@ -25,5 +25,7 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: a missing provider is not created, an existing one is POSTed again or not PUT, a body lacks the endpoint or the key, another provider is touched, or the key or password appears in argv, stdout or stderr
 - r4: O1: services/openobserve.hcl sets ZO_SSRF_ALLOW_LOOPBACK = "true", declares static port 18080, and runs a sidecar socat task (image pinned by digest) listening on 127.0.0.1:18080 and forwarding to the Bifrost address and port services.tf reads from data.consul_service.bifrost
   Fails when: the setting, the port, the sidecar, its loopback bind, its digest pin or the Consul-sourced target is missing
-- r5 (judgment): Live, after the apply: GET /api/default/providers lists Bifrost with isDefault true and endpoint on 127.0.0.1:18080; one POST /api/default/scorers/test LLM judge with a numeric score config returns success with a numeric valueNumeric; Bifrost's logs show that call on the openobserve virtual key as ollama/deepseek-v4.1-flash
-  Fails when: the provider is missing or not default, the judge returns no numeric score, or Bifrost has no matching log entry on the openobserve key
+- r6: O3: services/openfga.hcl sets OPENFGA_AUTHN_METHOD=preshared in its server task with OPENFGA_AUTHN_PRESHARED_KEYS from a Vault template, services/openobserve.hcl sets O2_OPENFGA_AUTH_METHOD=api_token and renders O2_OPENFGA_API_TOKEN from Vault, and secrets.tf writes one random_password to both jobs' Vault prefixes
+  Fails when: OpenFGA runs without preshared auth, the key reaches either jobspec as a literal, OpenObserve does not send it, or the two Vault copies do not come from the same random_password
+- r5 (judgment): Live, after the apply: OpenFGA /stores on orangepi4a answers 401 without the key while OpenObserve serves its API; GET /api/default/providers lists Bifrost with isDefault true and endpoint on 127.0.0.1:18080; one POST /api/default/scorers/test LLM judge with a numeric score config returns success with a numeric valueNumeric; Bifrost's logs show that call on the openobserve virtual key as ollama/deepseek-v4.1-flash
+  Fails when: OpenFGA answers a keyless call, the provider is missing or not default, the judge returns no numeric score, or Bifrost has no matching log entry on the openobserve key

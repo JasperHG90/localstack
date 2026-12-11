@@ -26,9 +26,15 @@
       "command": "uv run --directory cli pytest tests/test_openobserve_providers.py -q -k jobspec"
     },
     {
+      "id": "r6",
+      "behavior": "O3: services/openfga.hcl sets OPENFGA_AUTHN_METHOD=preshared in its server task with OPENFGA_AUTHN_PRESHARED_KEYS from a Vault template, services/openobserve.hcl sets O2_OPENFGA_AUTH_METHOD=api_token and renders O2_OPENFGA_API_TOKEN from Vault, and secrets.tf writes one random_password to both jobs' Vault prefixes",
+      "fails_when": "OpenFGA runs without preshared auth, the key reaches either jobspec as a literal, OpenObserve does not send it, or the two Vault copies do not come from the same random_password",
+      "command": "uv run --directory cli pytest tests/test_openobserve_providers.py -q -k openfga"
+    },
+    {
       "id": "r5",
-      "behavior": "Live, after the apply: GET /api/default/providers lists Bifrost with isDefault true and endpoint on 127.0.0.1:18080; one POST /api/default/scorers/test LLM judge with a numeric score config returns success with a numeric valueNumeric; Bifrost's logs show that call on the openobserve virtual key as ollama/deepseek-v4.1-flash",
-      "fails_when": "the provider is missing or not default, the judge returns no numeric score, or Bifrost has no matching log entry on the openobserve key",
+      "behavior": "Live, after the apply: OpenFGA /stores on orangepi4a answers 401 without the key while OpenObserve serves its API; GET /api/default/providers lists Bifrost with isDefault true and endpoint on 127.0.0.1:18080; one POST /api/default/scorers/test LLM judge with a numeric score config returns success with a numeric valueNumeric; Bifrost's logs show that call on the openobserve virtual key as ollama/deepseek-v4.1-flash",
+      "fails_when": "OpenFGA answers a keyless call, the provider is missing or not default, the judge returns no numeric score, or Bifrost has no matching log entry on the openobserve key",
       "judgment": true
     }
   ]
