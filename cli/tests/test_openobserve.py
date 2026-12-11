@@ -732,6 +732,14 @@ def test_agent_job_memory_is_a_hard_990_mb(agent_rendered: str) -> None:
     assert "memory_max" not in agent_rendered
 
 
+def test_agent_job_cannot_swap(agent_rendered: str) -> None:
+    """Without memory_swap the cap limits RAM only: live, the agent pushed 4 GB
+    into jetson's swap and never turned healthy. The spikes ran with
+    --memory-swap equal to the cap."""
+    config = _block(agent_rendered, r"^\s*config\s*\{")
+    assert re.search(r'^\s*memory_swap\s*=\s*"990m"\s*$', config, re.M)
+
+
 def test_agent_job_env_holds_the_gateway_and_traffic_settings(agent_env: dict[str, str]) -> None:
     assert {k: agent_env.get(k) for k in AGENT_ENV} == AGENT_ENV
 

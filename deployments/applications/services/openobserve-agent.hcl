@@ -103,6 +103,10 @@ job "openobserve-agent" {
         image        = "ghcr.io/openobserve/o2-ai@sha256:7b88425132b35aaf495550233a13e183c96b5d9fb1d1466ca0fd0c2c77ea04a5"
         ports        = ["http"]
         network_mode = "host"
+        ### Equal to memory, so no swap. Without it the cap limits RAM only: the
+        ### agent pushed 4 GB into jetson's swap and never turned healthy. The
+        ### spikes ran with --memory-swap equal to the cap.
+        memory_swap = "990m"
       }
 
       ### memory is the hard limit: oversubscription is off, so headroom above

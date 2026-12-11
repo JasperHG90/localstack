@@ -315,8 +315,10 @@ its runtime sizes itself to the limit (spike:openobserve-bifrost-llm/8, /9).
 orangepi4a had 40 MB of Nomad memory left beside OpenObserve, and firebat had
 no unallocated CPU. jetson had 1027 MB after otel-postgres, and 990 leaves
 room for the 32 MB openobserve-watcher. Memory oversubscription is off, so
-`memory = 990` is the hard limit. The margin is thin, and those runs used a
-fake gateway, so an OOM kill is the first thing to check if the agent
+`memory = 990` is the hard limit, and `memory_swap = "990m"` stops the
+agent from swapping. Without it the first live start pushed 4 GB into
+jetson's swap and never turned healthy. The margin is thin, and those runs
+used a fake gateway, so an OOM kill is the first thing to check if the agent
 restarts. Without a cap, the agent's opencode process grew to 9.6 GB
 (spike:openobserve-bifrost-llm/6).
 
