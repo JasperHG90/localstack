@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-model-provider",
-  "plan_hash": "50168524ebdd0f5ed3160d0a3e6ab44e50ce8d66c72f27b068497f9254d630b3",
+  "plan_hash": "fb73c17ad6c87970a7766a1b53b4a0c2e189fadbd2234cfc09796a61f67e2ce9",
   "problems": [
     {
       "id": "P1",
@@ -35,8 +35,12 @@
       "goal_index": 0,
       "fixes": "P2",
       "fixes_index": 1,
-      "needs": [],
-      "needs_index": [],
+      "needs": [
+        "O3"
+      ],
+      "needs_index": [
+        1
+      ],
       "touches": [
         "deployments/applications/services/openobserve.hcl",
         "deployments/applications/services.tf"
