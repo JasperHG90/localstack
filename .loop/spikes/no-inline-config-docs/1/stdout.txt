@@ -1,0 +1,6 @@
+deployments/applications/services/bifrost.hcl ["$schema"] json: SAME
+deployments/applications/services/hermes.hcl [model:] yaml: SAME
+  ${GITHUB_PERSONAL_ACCESS_TOKEN} kept: True
+deployments/applications/services/hermes.hcl [name: bifrost-provider] yaml: SAME
+deployments/applications/services/registry.hcl [version: 0.1] yaml: SAME
+  registry version line: ['"version": 0.1']
