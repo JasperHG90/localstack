@@ -85,8 +85,30 @@ applications root again to drop it. Emptying is the one irreversible step,
 and it runs only after Tempo is stopped and traces are seen arriving in
 OpenObserve from Alloy with no Tempo exporter.
 
+**Applying beside `grafana-loki-removal`.** Both tickets apply the same two
+roots against one live state, and each branch still defines what the other
+removes. So this ticket applies only from `main` after `ticket_land`, never
+from its worktree, and only from a saved plan
+(`.claude/skills/onboard-repo/SKILL.md`, section 4). Each saved plan may
+destroy only Tempo's resources and update in place only the jobs whose
+jobspec or Terraform this ticket edits (alloy, prometheus, backup-s3,
+seaweedfs for its IAM config, loki, ov-sync-consumer, embark, dash), plus the
+firewall `null_resource` replacements that run every apply. A plan that
+creates anything, or destroys or changes anything else, stops the apply: it
+means `grafana-loki-removal` applied from its branch before landing, and this
+ticket waits until that lands, rebases, and plans again. A `nomad_job`
+destroy leaves the job dead until Nomad's GC, so the check is "dead or
+absent". If Nomad refuses to delete `tempo_data` because the dead allocation
+still claims it, the builder runs `nomad system gc` and applies again.
+
+Editing comments in `loki.hcl`, `ov-sync-consumer.hcl`, `embark.hcl`,
+`backup-s3.hcl` and `alloy.hcl` re-registers those jobs; that is accepted, and
+the saved plans list them. The keyless-SeaweedFS how-tos use tempo as their
+worked example; they are rewritten around `loki` or `openobserve`, not just
+stripped of the word.
+
 The outcome that shows it worked: `terraform plan` in both roots shows no
-Tempo resource, `nomad job status tempo` finds no job, OpenObserve gets new
+Tempo resource, `nomad job status tempo` finds the job dead or absent, OpenObserve gets new
 embark and openviking spans after the apply, Alloy logs no exporter errors,
 and `grep -ril tempo deployments scripts cli docs .okf applications README.md`
 finds only history (decision records, `.okf/log.md`, spike citations),
@@ -108,7 +130,7 @@ Grafana files `grafana-loki-removal` deletes.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/tempo.hcl`
+- touches: `nomad job inspect`, `deployments/infrastructure/services/alloy.hcl`
 - checked by: an OpenObserve traces search counting spans per service for the last hour, and a grep of the jobspecs and live Nomad job definitions for Tempo's address, both recorded in the verdict
 - seen by: operator
 
@@ -117,8 +139,8 @@ Grafana files `grafana-loki-removal` deletes.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `deployments/applications/services.tf`, `deployments/applications/services/tempo.hcl`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `deployments/applications/services/embark.hcl`, `deployments/applications/services/dash/tiles.json`, `deployments/applications/openobserve/dashboards/cluster-overview.json`, `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/alloy.hcl`, `deployments/infrastructure/services/prometheus.hcl`, `deployments/infrastructure/services/backup-s3.hcl`, `cli/tests/test_alloy.py`, `cli/tests/test_openobserve_db_metrics.py`, `cli/tests/test_observability_s3_clients.py`, `cli/tests/test_seaweedfs_buckets.py`, `cli/tests/test_seaweedfs_iam_config.py`, `cli/tests/test_no_minio.py`, `cli/tests/test_backup_coverage.py`, `applications/dash/backend/tests/test_tiles.py`, `docs/reference/monitoring.md`, `docs/reference/edge-routes.md`, `docs/how-to/send-python-traces-to-tempo.md`, `docs/how-to/narrow-the-monitoring-firewall-rules.md`, `.okf/components/observability-pipeline.md`, `.okf/components/monitoring-stack.md`, `.okf/nodes/ubuntu.md`, `.okf/nodes/placement.md`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/observability.drawio`, `.okf/architecture/cluster-c4/observability.drawio.png`
-- checked by: a CLI test that no Terraform file or jobspec defines Tempo and Alloy's batch processor feeds only OpenObserve, `terraform plan` in both roots listing only Tempo resources destroyed and the jobs that named it updated, `uv run --directory cli pytest` (including `cli/tests/test_cluster_c4.py`), `just pre_commit`, `kmctl check`, the grep in the Intent, and after the apply: no tempo job, new embark and openviking spans in OpenObserve, no Alloy exporter errors
+- touches: `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/observability.drawio`, `.okf/architecture/cluster-c4/observability.drawio.png`, `.okf/architecture/deployment-layers.md`, `.okf/components/embark.md`, `.okf/components/gcs-backups.md`, `.okf/components/host-firewall.md`, `.okf/components/host-volumes.md`, `.okf/components/index.md`, `.okf/components/minio.md`, `.okf/components/monitoring-stack.md`, `.okf/components/observability-pipeline.md`, `.okf/components/openobserve.md`, `.okf/components/ov-sync-consumer.md`, `.okf/components/seaweedfs.md`, `.okf/components/terraform-roots.md`, `.okf/components/workload-identity-chain.md`, `.okf/nodes/firebat.md`, `.okf/nodes/index.md`, `.okf/nodes/jetson-orin-nano.md`, `.okf/nodes/orangepi4a.md`, `.okf/nodes/placement.md`, `.okf/nodes/radxa-dragon-q6a.md`, `.okf/nodes/ubuntu.md`, `.okf/proposals/agents-acting-on-behalf-of-a-person-through-vault.md`, `README.md`, `applications/dash/backend/tests/test_tiles.py`, `applications/openviking/Dockerfile.openviking`, `applications/ov-sync-consumer/main.go`, `new:cli/tests/test_tempo_removed.py`, `cli/tests/test_alloy.py`, `cli/tests/test_backup_coverage.py`, `cli/tests/test_no_minio.py`, `cli/tests/test_observability_s3_clients.py`, `cli/tests/test_openobserve_db_metrics.py`, `cli/tests/test_seaweedfs_buckets.py`, `cli/tests/test_seaweedfs_iam_config.py`, `deployments/applications/README.md`, `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/applications/openobserve/dashboards/cluster-overview.json`, `deployments/applications/secrets.tf`, `deployments/applications/services.tf`, `deployments/applications/services/dash/tiles.json`, `deployments/applications/services/embark.hcl`, `deployments/applications/services/loki.hcl`, `deployments/applications/services/ov-sync-consumer.hcl`, `deployments/applications/services/tempo.hcl`, `deployments/applications/storage.tf`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/alloy.hcl`, `deployments/infrastructure/services/backup-s3.hcl`, `deployments/infrastructure/services/prometheus.hcl`, `docs/README.md`, `docs/explanation/README.md`, `docs/explanation/why-monitoring-is-not-behind-the-edge.md`, `docs/explanation/workload-identity.md`, `docs/how-to/README.md`, `docs/how-to/give-a-job-keyless-seaweedfs-access.md`, `docs/how-to/give-an-aws-sdk-go-service-keyless-seaweedfs-access.md`, `docs/how-to/narrow-the-monitoring-firewall-rules.md`, `docs/how-to/send-python-traces-to-tempo.md`, `docs/how-to/send-traces-to-openobserve.md`, `docs/how-to/ship-python-logs-to-loki.md`, `docs/how-to/sign-in-to-grafana.md`, `docs/reference/README.md`, `docs/reference/edge-routes.md`, `docs/reference/gcs-backups.md`, `docs/reference/monitoring.md`, `docs/reference/openviking.md`, `docs/reference/python-observability.md`, `docs/reference/retrieval-quality.md`
+- checked by: a CLI test that no Terraform file or jobspec defines Tempo and Alloy's batch processor feeds only OpenObserve, `terraform plan` in both roots listing only Tempo resources destroyed and the jobs that named it updated, `uv run --directory cli pytest` (including `cli/tests/test_cluster_c4.py`), `just pre_commit`, `kmctl check`, the grep in the Intent, and after the apply: the tempo job dead or absent, new embark and openviking spans in OpenObserve, no Alloy exporter errors
 - seen by: operator
 
 ### O3: A draft decision record says OpenObserve replaces Tempo, without the soak
