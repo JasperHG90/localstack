@@ -10,8 +10,8 @@
   "blocker": null,
   "fix": null,
   "ask": null,
-  "split": null,
-  "split_plan_hash": null,
+  "split": "j-20261211T124029+0000-34a9e5ee",
+  "split_plan_hash": "ef17294f769175b34564297958638e625f1c396d61557583aff2539fd80a783f",
   "split_hold": false,
   "commit_sha": null,
   "closed_outside": false,
@@ -46,5 +46,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T10:23:58+00:00"
+  "at": "2026-12-11T12:40:30+00:00"
 }
