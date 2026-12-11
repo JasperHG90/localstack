@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "slug": "alloy-persistent-journal",
+  "plan_hash": "1026dd973b57f8a7d7f7a54a6c248e426eb89b3bced2ad0f605f2e8fe8ce7a8f",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "journald lines from three of five nodes never reach OpenObserve"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "every node's journald reaches OpenObserve"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "OpenObserve's journal stream gets lines from all five nodes",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/alloy.hcl"
+      ],
+      "checked_by": "a count of journal lines per host in OpenObserve after the apply",
+      "seen_by": "operator"
+    }
+  ]
+}
