@@ -1,0 +1,11 @@
+orangepi4a: reserved memory 3.3 GiB/3.3
+radxa-dragon-q6a: reserved memory 6.6 GiB/6.9
+ubuntu: reserved memory 3.2 GiB/3.2
+jetson-orin-nano: reserved memory 6.2 GiB/6.9
+firebat: reserved memory 6.5 GiB/15
+Memory Oversubscription           = false
+jetson-orin-nano alloy: RssAnon: 84204 kB RssFile: 45584 kB  oom_kill=0
+orangepi4a alloy: RssAnon: 66512 kB RssFile: 89344 kB  oom_kill=0
+radxa-dragon-q6a alloy: RssAnon: 81980 kB RssFile: 145888 kB  oom_kill=0
+ubuntu alloy: RssAnon: 54120 kB RssFile: 118412 kB  oom_kill=0
+firebat alloy: RssAnon: 51964 kB RssFile: 176556 kB  oom_kill=0
