@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The prose has the builder write a draft decision record (database metrics come from one single-instance contrib collector job, rejecting a firebat-only receiver inside otel-hostmetrics), but no outcome's touches names a new file under .okf/decisions/. plan.split reads touches, so the record belongs to no outcome. It should go in O2's touches, since O2 is the outcome that adds the third collector job.",
+      "anchor": ".loop/plans/openobserve-databases-metrics/README.md:114",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "O2's touches lists deployments/applications/services/openobserve.hcl, but the prose never changes that file and says 'OpenObserve needs no setting'. The fact says a change the prose does not describe. Either drop it from touches or say in the prose what changes in openobserve.hcl (for example a memory or env change), since plan.split decides on touches.",
+      "anchor": ".loop/plans/openobserve-databases-metrics/README.md:160",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "f43630e858d509e6f68e62e9e86eb526d0a2a91135922733ef61a116df2d7d60"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T09:08:12+00:00",
+  "checklist": null
+}
