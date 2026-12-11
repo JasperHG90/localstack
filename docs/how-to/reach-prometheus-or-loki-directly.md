@@ -1,5 +1,5 @@
 ---
-description: Reach the Prometheus UI or the Loki API without Grafana, through an SSH tunnel to the monitoring node.
+description: Reach the Prometheus UI or the Loki API through an SSH tunnel to the monitoring node.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services.tf
@@ -10,15 +10,17 @@ sources:
 
 ## Introduction
 
-Grafana covers the day-to-day. Three things it does not give you:
+OpenObserve covers the day-to-day. Prometheus and Loki have no route through
+the edge, so this tunnel is the only way to reach:
 
 - **Status > Targets**, which shows the real scrape failure text
-  (`connection refused`, `context deadline exceeded`, a TLS error). Grafana
-  can tell you `up == 0` but not why.
-- The **expression browser** with metric-name autocomplete, for working out a
-  query before putting it on a dashboard.
+  (`connection refused`, `context deadline exceeded`, a TLS error).
+  OpenObserve can tell you `up == 0` but not why.
+- The **expression browser** with metric-name autocomplete, for any metric
+  Prometheus does not remote-write to OpenObserve, or for working out a query
+  before putting it on a dashboard.
 - Loki's **HTTP API**, for scripted queries or checking `/ready` when the
-  ingester looks unhappy.
+  ingester looks unhappy. Loki runs until it is removed.
 
 This works from anywhere you can SSH to the node, LAN or tailnet, and needs
 no firewall change: the connection to Prometheus originates on

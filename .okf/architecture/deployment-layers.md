@@ -92,7 +92,7 @@ split is `.claude/rules/terraform-file-layout.md`.
 | Layer | Owns | Does not own |
 |---|---|---|
 | Ansible | packages and HashiStack versions (`bootstrap/inventory/group_vars/all.yml`), every Consul, Vault and Nomad config file, Consul ACL bootstrap, Vault init and unseal, Nomad ACL bootstrap, the Consul ACL policies and tokens Vault and Nomad use to reach Consul, the Nomad `developer` ACL policy, the `jwt-nomad` auth mount with its default role and the shared `nomad-workloads` policy, the `nomad/` and `consul/` engine mounts and their `config/access`, the Consul `deploy` ACL policy, the `bootstrap/` KV mount and its two secrets, Podman, the NVIDIA runtime, Tailscale, ufw's default policy plus the HashiStack ports, and the NetworkManager DNS fallback on radxa and orange_pi_4a (`configure_dns.yml`) | any Nomad job, any Vault policy other than `nomad-workloads` |
-| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all seventeen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, grafana, alloy, otel-hostmetrics, node-exporter, the three oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
+| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all sixteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the three oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
 | Applications root | the application jobs (hermes, loki, tempo, openobserve, openobserve-watcher, openobserve-agent, registry, embark, openviking, ov-dash, ov-sync-consumer, driftwatch, dash, registry-ui, bifrost), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), their KV secrets (`secrets.tf`), the Bifrost virtual keys, and their firewall rules | any Vault mount, auth method, policy or role, any host volume |
 
 Four placements surprise a first reader:
@@ -102,13 +102,13 @@ Four placements surprise a first reader:
   `openviking_data`, which is kept as the backup of
   OpenViking's old store. [Host volumes](/components/host-volumes.md) has the
   table and the node-pinning trap.
-- **Observability is split across the two roots.** Prometheus, Grafana, Alloy
-  and node-exporter are infrastructure jobs. Loki and Tempo are application
-  jobs, because their buckets are applications' (the comment above
+- **Observability is split across the two roots.** Prometheus, Alloy,
+  otel-hostmetrics and node-exporter are infrastructure jobs. Loki and Tempo
+  are application jobs, because their buckets are applications' (the comment
+  above
   `nomad_job.alloy` in `deployments/infrastructure/services.tf`).
-  Grafana and Alloy then reach Loki and Tempo by literal address
-  (`deployments/infrastructure/services/grafana.hcl:139,171`,
-  `deployments/infrastructure/services/alloy.hcl:77`).
+  Alloy then reaches Loki and Tempo by literal address
+  (`deployments/infrastructure/services/alloy.hcl:90,248`).
 - **The edge routes to applications from infrastructure.** HAProxy's backends
   are literals in `deployments/infrastructure/services/haproxy.hcl`, so
   putting an application behind the edge is an infrastructure change.

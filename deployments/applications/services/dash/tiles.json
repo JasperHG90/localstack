@@ -110,8 +110,8 @@
           }
         ],
         "fe": {
-          "url": "https://grafana.lab.orangecluster.nl/d/localstack-seaweedfs",
-          "label": "open dashboard"
+          "url": "https://openobserve.lab.orangecluster.nl/web/dashboards?org_identifier=default",
+          "label": "open dashboards"
         },
         "connect": {
           "protocol": "S3 API over HTTPS",
@@ -128,22 +128,6 @@
     "hint": "traces, metrics, logs, dashboards",
     "tiles": [
       {
-        "key": "grafana",
-        "name": "grafana",
-        "desc": "dashboards & metrics",
-        "color": "#f2762e",
-        "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M4 17 V12.5 L8.2 8.5 V17 Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M8.9 17 V6 L13.1 9.5 V17 Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M13.8 17 V4 L18 8 V17 Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>",
-        "jobs": [
-          {
-            "name": "grafana",
-            "node": "ubuntu"
-          }
-        ],
-        "fe": {
-          "url": "https://grafana.lab.orangecluster.nl"
-        }
-      },
-      {
         "key": "tempo",
         "name": "tempo",
         "desc": "trace store",
@@ -158,14 +142,14 @@
         "connect": {
           "protocol": "OTLP over gRPC (4319) or HTTP (4320) to the Alloy on your own node, which forwards every span to Tempo and OpenObserve.",
           "address": "127.0.0.1:4319 or 127.0.0.1:4320, from a job with host networking. Query API on ubuntu:3200.",
-          "auth": "None. Alloy listens on loopback only. Read traces in OpenObserve, or through Grafana's Tempo datasource until Tempo is removed.",
+          "auth": "None. Alloy listens on loopback only. Read traces in OpenObserve.",
           "example": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319 OTEL_SERVICE_NAME=myapp"
         }
       },
       {
         "key": "openobserve",
         "name": "openobserve",
-        "desc": "traces & llm insights",
+        "desc": "logs, traces, dashboards & alerts",
         "color": "#6b5fd3",
         "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 22 22\" fill=\"none\"><circle cx=\"11\" cy=\"11\" r=\"8.2\" stroke=\"currentColor\" stroke-width=\"1.6\"/><circle cx=\"11\" cy=\"11\" r=\"3.4\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg>",
         "jobs": [
@@ -202,7 +186,7 @@
         ],
         "connect": {
           "protocol": "Prometheus scrape over HTTP. Pull, not push: nothing is collected until Prometheus is told to come and get it.",
-          "address": "ubuntu:9090, cluster-internal only. No edge hostname, so read the data through Grafana's Prometheus datasource.",
+          "address": "ubuntu:9090, cluster-internal only. No edge hostname: read the charts in OpenObserve, which gets the metrics its dashboards and alerts query, or reach Prometheus itself through an SSH tunnel to ubuntu.",
           "auth": "None on the LAN. To get your service scraped, tag its Consul service `prometheus`; add a `metrics_path` service meta if your metrics are not on /metrics.",
           "example": "service {\n  name = \"myapp\"\n  port = \"http\"\n  tags = [\"prometheus\"]\n  meta { metrics_path = \"/internal/metrics\" }\n}"
         }
@@ -210,24 +194,24 @@
       {
         "key": "alerting",
         "name": "alerting",
-        "desc": "grafana alerts to telegram, delivery unchecked",
+        "desc": "openobserve alerts to telegram, delivery unchecked",
         "color": "#e11d48",
         "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M11 3 C7.9 3 6 5.2 6 8.3 C6 12.5 4.5 13.8 4.5 15 H17.5 C17.5 13.8 16 12.5 16 8.3 C16 5.2 14.1 3 11 3 Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M9.2 17.5 C9.6 18.5 10.2 19 11 19 C11.8 19 12.4 18.5 12.8 17.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
         "jobs": [
           {
-            "name": "grafana",
-            "node": "ubuntu"
+            "name": "openobserve",
+            "node": "orangepi4a"
           }
         ],
         "fe": {
-          "url": "https://grafana.lab.orangecluster.nl/alerting/list",
-          "label": "open alert rules"
+          "url": "https://openobserve.lab.orangecluster.nl/web/alerts?org_identifier=default",
+          "label": "open alerts"
         },
         "connect": {
-          "protocol": "Telegram bot, send-only. Grafana is the alert engine, so this tile's status is grafana's job and says nothing about whether a message arrived.",
+          "protocol": "Telegram bot, send-only. OpenObserve is the alert engine, so this tile's status is the openobserve job's and says nothing about whether a message arrived. openobserve-watcher, a periodic job, messages the same chat when OpenObserve itself goes down or comes back.",
           "address": "@OrangeClusterAlertBot, into the operator's private chat",
-          "auth": "Press Start in Telegram first: a bot cannot open a conversation, so a new bot sends into nothing until you do. Token in Vault at default/grafana/telegram, chat id in the telegram_alert_chat_id variable.",
-          "example": "Grafana > Alerting > Contact points > telegram-default > Test"
+          "auth": "Press Start in Telegram first: a bot cannot open a conversation, so a new bot sends into nothing until you do. Token in Vault at default/alerting/telegram, chat id in the applications root's telegram_alert_chat_id variable.",
+          "example": "curl -s https://api.telegram.org/bot<token>/sendMessage -d chat_id=<chat id> -d text=test"
         }
       }
     ]

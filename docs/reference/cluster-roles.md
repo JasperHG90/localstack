@@ -67,7 +67,7 @@ Documented, not enforced. Nothing validates it.
 
 Whether a level is per-app or per-resource is up to the service that adds the
 tier. Services express levels differently, and only the service knows its own
-constraint: SeaweedFS thinks in bucket policies, Grafana in org roles. Forcing
+constraint: SeaweedFS thinks in bucket policies, OpenObserve in roles. Forcing
 one shape here would be guessing on their behalf.
 
 Adding a tier is [How to add an app-user tier](../how-to/add-an-app-user-tier.md).
@@ -82,7 +82,7 @@ them, and the same list appears in the header comment of
 
 1. **An existing tier group**, `developer` or `admin`, when one already
    names who should get in. You still create your own assignment. Nomad does
-   this with `developer`. Dash, the registry UI, Grafana and the Hermes
+   this with `developer`. Dash, the registry UI, OpenObserve and the Hermes
    dashboard share the `operators` assignment, which names both groups.
 2. **A new entry in `local.app_user_groups`** when the service needs its own
    tier. This is the branch that keeps consumers on the scaffold.

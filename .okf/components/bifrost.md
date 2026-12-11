@@ -232,7 +232,7 @@ cluster nodes; after the apply Gemini answered a live call.
 
 From 2.6.0, `bifrost_upstream_latency_seconds` no longer counts the time a
 request waits in Bifrost's provider queue. That wait is
-`bifrost_provider_queue_wait_seconds`, so the latency panels in the Grafana
+`bifrost_provider_queue_wait_seconds`, so the latency panels on the Bifrost
 dashboard read lower than before.
 
 ## Invariants and what enforces them

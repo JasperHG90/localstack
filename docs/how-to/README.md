@@ -28,7 +28,7 @@
 - [How to move the Orange Pi OS to an NVMe drive](move-orange-pi-os-to-nvme.md): Move a running Orange Pi's operating system from its SD card to an NVMe drive and point the bootloader at it.
 - [How to narrow the monitoring firewall rules](narrow-the-monitoring-firewall-rules.md): Narrow who may connect to a monitoring port such as Prometheus or Loki, without ufw silently dropping rules, and delete the broad rule it replaces.
 - [How to publish and subscribe with the nats CLI](publish-and-subscribe-with-the-nats-cli.md): Send and receive fire-and-forget messages with core NATS pub/sub from the nats CLI.
-- [How to reach Prometheus or Loki directly](reach-prometheus-or-loki-directly.md): Reach the Prometheus UI or the Loki API without Grafana, through an SSH tunnel to the monitoring node.
+- [How to reach Prometheus or Loki directly](reach-prometheus-or-loki-directly.md): Reach the Prometheus UI or the Loki API through an SSH tunnel to the monitoring node.
 - [How to rebuild and deploy the dash images](rebuild-the-dash-images.md): Build, push and deploy new dash-backend and dash-frontend images.
 - [How to rebuild and deploy the registry-ui images](rebuild-the-registry-ui-images.md): Build, push and deploy new registry-ui backend and frontend images.
 - [How to recover a failed certificate renewal](recover-a-failed-certificate-renewal.md): Find out why an ACME certificate renewal for the edge failed before the 30-day margin runs out.
@@ -47,8 +47,6 @@
 - [How to send traces to OpenObserve](send-traces-to-openobserve.md): Post an OTLP span to Alloy's loopback receiver on a node, the way an app does, and find it in OpenObserve's UI.
 - [How to set up the nats CLI](set-up-the-nats-cli.md): Install the nats CLI, point a context at the cluster's broker, and check the connection.
 - [How to ship Python logs to Loki](ship-python-logs-to-loki.md): Get a Python service's logs into Loki as JSON by writing them to stdout for Alloy to ship.
-- [How to sign in to Grafana without Vault](sign-in-to-grafana-without-vault.md): Sign in to Grafana with the local admin account when Vault is down.
-- [How to sign in to Grafana](sign-in-to-grafana.md): Sign in to Grafana with Vault SSO, and what to check when the sign-in fails.
 - [How to sign in to Nomad with Vault](sign-in-to-nomad-with-vault.md): Sign in to the Nomad UI or CLI with your Vault login instead of a Nomad token.
 - [How to sync a folder to OpenViking from the devcontainer](sync-a-folder-to-openviking-from-the-devcontainer.md): Give the devcontainer your host OpenViking login, read-only, so ovsync can sync a folder without logging in again.
 - [How to sync a local folder to OpenViking with ovsq](sync-a-local-folder-to-openviking-with-ovsq.md): Mint 15-minute S3 credentials from your Vault session and sync a local folder into viking://user/jasper/resources/local/ with ovsq.

@@ -10,10 +10,10 @@ sources:
 
 ## Introduction
 
-Send a Python service's OpenTelemetry traces to Tempo, so you can search
-them in Grafana. Alloy runs on every node with an OTLP receiver on
-loopback and forwards what it gets to Tempo, so the app needs only the SDK
-and two environment variables, and no per-app Nomad wiring.
+Send a Python service's OpenTelemetry traces through Alloy, so you can search
+them in OpenObserve. Alloy runs on every node with an OTLP receiver on
+loopback and forwards what it gets to OpenObserve and Tempo, so the app needs
+only the SDK and two environment variables, and no per-app Nomad wiring.
 
 ## Prerequisites
 
@@ -48,8 +48,8 @@ bridge networking cannot reach it, so give the task host networking. Do not
 export straight to Tempo's own port instead: those spans never reach
 OpenObserve.
 
-`OTEL_SERVICE_NAME` becomes the service name Tempo indexes and the one you
-search on in Grafana, so set it per app rather than letting it default.
+`OTEL_SERVICE_NAME` becomes the service name you search on in OpenObserve,
+so set it per app rather than letting it default.
 
 ### Step 3: Run the app under auto-instrumentation
 
@@ -62,9 +62,9 @@ opentelemetry-instrument python -m myapp
 ### Step 4: Log the trace ID
 
 To link a trace back to its logs, log the trace ID under `trace_id` (see
-[Conventions](../reference/python-observability.md#conventions)). Grafana turns
-that field into a link to the trace in OpenObserve, and the Tempo datasource
-links from a span back to its logs.
+[Conventions](../reference/python-observability.md#conventions)). In
+OpenObserve's `nomad` log stream that field is its own column, and the log
+detail's "View Trace" button opens the trace.
 
 ## Additional resources
 

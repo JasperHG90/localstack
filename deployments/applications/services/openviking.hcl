@@ -169,12 +169,12 @@ job "openviking" {
         ###
         ### Nothing routes on this. HAProxy's ovapi backend is a static server
         ### line carrying its own check, so the check reaches the Consul
-        ### catalog and `localstack service` and stops there. The Grafana
+        ### catalog and `localstack service` and stops there. The OpenObserve
         ### readiness panels read OpenViking's own /metrics and never see it.
         ###
         ### Which means dropping check_restart dropped the only automatic
         ### answer to a stuck /ready. OpenVikingNotReady in
-        ### grafana/alert-rules.yaml replaces it, and covers only this case: a
+        ### openobserve/alerts/cluster-health.json replaces it, and covers only this case: a
         ### reachable OpenViking with a sick backend. A dead or wedged process
         ### reads as no data there, so OpenVikingDown (`up == 0`) beside it
         ### covers that half, and the `openviking alive` check above restarts
@@ -205,7 +205,7 @@ job "openviking" {
       ### bound, which nothing replaces: `check_restart` below is a
       ### steady-state wedge detector and its `grace = 60m` is chosen so that
       ### nothing acts during boot. A server that never binds is now caught by
-      ### OpenVikingDown in grafana/alert-rules.yaml, by paging a human; and
+      ### OpenVikingDown in openobserve/alerts/cluster-health.json, by paging a human; and
       ### honoring
       ### `OPENVIKING_SERVER_HOST`, `OPENVIKING_SERVER_PORT` and
       ### `OPENVIKING_WITH_BOT`, which are dead here since the flags are

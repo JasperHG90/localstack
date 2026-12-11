@@ -26,8 +26,6 @@ Each folder also has an index of its own pages:
 - [Get the operator password](how-to/get-the-operator-password.md)
 - [Rotate the Vault operator password](how-to/rotate-the-vault-operator-password.md)
 - [Sign in to Nomad with Vault](how-to/sign-in-to-nomad-with-vault.md)
-- [Sign in to Grafana](how-to/sign-in-to-grafana.md), or
-  [without Vault](how-to/sign-in-to-grafana-without-vault.md) when Vault is down
 - [Join and leave the admin group](how-to/join-and-leave-the-admin-group.md)
 - [Add an app-user tier](how-to/add-an-app-user-tier.md)
 - [Add a service that logs people in through Vault](how-to/add-a-vault-oidc-client.md)

@@ -43,7 +43,7 @@ def main():
 
 For FastAPI, use `prometheus-fastapi-instrumentator`. For sync frameworks, `prometheus-client` exposes a WSGI app you can mount.
 
-**Naming:** prefix metrics with the app name (`myapp_*`). Use `_total` suffix on counters, `_seconds` on time histograms. Grafana queries assume these conventions.
+**Naming:** prefix metrics with the app name (`myapp_*`). Use `_total` suffix on counters, `_seconds` on time histograms. Dashboard and alert queries assume these conventions.
 
 ### Step 2: Register a metrics service in the Nomad job
 

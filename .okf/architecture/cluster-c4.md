@@ -48,7 +48,7 @@ not run.
 
 ![Container diagram: edge and identity](cluster-c4/edge.drawio.png)
 
-Purple boxes are outside services. The S3, Grafana, Bifrost and OpenViking
+Purple boxes are outside services. The S3, Bifrost and OpenViking
 routes on HAProxy are drawn on the diagrams that hold their backends.
 OpenObserve appears twice: here behind its oauth2-proxy, and on the
 observability diagram with its bucket.
@@ -74,15 +74,15 @@ PostgreSQL, drawn on the data diagram.
 Purple boxes are outside services. OpenObserve stores traces next to Tempo
 until `tempo-removal` retires Tempo. Every producer sends spans to Alloy on
 its own node, and Alloy forwards each span to both. Alloy also sends every
-log line it pushes to Loki to OpenObserve, until `grafana-loki-removal`
+log line it pushes to Loki to OpenObserve, until `loki-removal`
 retires Loki. Prometheus remote-writes
 to OpenObserve only the metrics its dashboards and alerts query.
 `otel-hostmetrics` sends each node's CPU, memory, filesystem, load and network
 metrics to OpenObserve for its Infra > Hosts page, and `otel-postgres` sends
 firebat's Postgres samples and metrics for its Infra > Databases page. The
-operator reads trace
-dashboards and the Cluster Overview, Nomad and SeaweedFS dashboards in
-OpenObserve, and everything in Grafana.
+operator reads every dashboard, log, trace and alert in OpenObserve, which
+sends alerts to Telegram. Grafana, which used to query Prometheus, Loki and
+Tempo, was removed on 2026-12-11.
 OpenFGA, on loopback beside OpenObserve, holds its role bindings in the
 PostgreSQL drawn on the data diagram.
 `openobserve-watcher` checks OpenObserve's health from jetson-orin-nano and

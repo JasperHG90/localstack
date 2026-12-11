@@ -96,7 +96,6 @@ frontend https_in
     acl is_vault      hdr(host) -i vault.lab.orangecluster.nl
     acl is_nomad      hdr(host) -i nomad.lab.orangecluster.nl
     acl is_consul     hdr(host) -i consul.lab.orangecluster.nl
-    acl is_grafana    hdr(host) -i grafana.lab.orangecluster.nl
     acl is_bifrost    hdr(host) -i bifrost.lab.orangecluster.nl
     acl is_dash       hdr(host) -i dash.lab.orangecluster.nl
     acl is_registry   hdr(host) -i registry.lab.orangecluster.nl
@@ -110,7 +109,6 @@ frontend https_in
     use_backend vault      if is_vault
     use_backend nomad      if is_nomad
     use_backend consul     if is_consul
-    use_backend grafana    if is_grafana
     use_backend bifrost    if is_bifrost
     use_backend dash       if is_dash
     use_backend registry   if is_registry
@@ -138,9 +136,6 @@ backend nomad
 
 backend consul
     server consul1 192.168.2.30:8500 check
-
-backend grafana
-    server grafana1 192.168.2.47:3000 check
 
 # The registry runs on ubuntu, not here: it is stateless (blobs live in
 # SeaweedFS) and firebat had no CPU headroom left. It carries its own auth

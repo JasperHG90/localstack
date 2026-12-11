@@ -163,7 +163,7 @@ job "tempo" {
               path: /var/tempo/wal
 
         # The generator runs ONLY the local-blocks processor, which keeps
-        # recent spans queryable so Grafana can run TraceQL metrics over them.
+        # recent spans queryable for TraceQL metrics queries over them.
         # No span-metrics, no service-graphs, and so no remote_write and no
         # Prometheus change: nothing here writes a time series. What it buys is
         # the one thing span-metrics cannot do, aggregating a span ATTRIBUTE's
@@ -231,7 +231,7 @@ job "tempo" {
 
       # 768 is a ceiling this task fits inside, not headroom to grow into. Do
       # not raise it to fix an OOM: this node is a Pi 4B already carrying
-      # Prometheus, Loki, Grafana and Alloy, so there is nothing to raise it
+      # Prometheus, Loki and Alloy, so there is nothing to raise it
       # with. GOMEMLIMIT is what holds it under, and it is enough -- on
       # 2026-09-11 it settled at ~266 MiB replaying the same WAL the unbounded
       # config had been dying on every 18 seconds.

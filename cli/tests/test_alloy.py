@@ -47,7 +47,7 @@ TEMPO_EXPORTER = """
         """
 
 # The Loki writer as it stood before OpenObserve took logs. Loki keeps
-# receiving every line until `grafana-loki-removal`, so this block must not move.
+# receiving every line until `loki-removal`, so this block must not move.
 LOKI_WRITE = """
           endpoint {
             url = "http://192.168.2.47:3100/loki/api/v1/push"

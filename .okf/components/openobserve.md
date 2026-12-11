@@ -663,13 +663,14 @@ otherwise PUTs with the current `hash`. Every PUT changes the hash, so it does
 not PUT an unchanged one. Two dashboards with one title stop the apply.
 A UI edit lasts until the next apply.
 
-`Cluster Overview`, `Nomad` and `SeaweedFS` rebuild their Grafana twins with
+`Cluster Overview`, `Nomad` and `SeaweedFS` rebuild the Grafana dashboards of
+the same name, removed on 2026-12-11, with
 PromQL panels (`queryType: "promql"`, `stream_type: "metrics"`, the metric as
-`stream`). Nomad's description names the Grafana panels it leaves out: those
+`stream`). Nomad's description names the Grafana panels it left out: those
 for which Nomad emits no series. They have no template variables, so they show
 every job and node.
 
-Nine more rebuild the metric panels of Grafana's service dashboards:
+Nine more rebuild the metric panels of Grafana's former service dashboards:
 `Bifrost`, `Embark`, `Ingress`, `NATS`, `Node Detail`, `OpenViking`,
 `PostgreSQL`, `Retrieval Quality` and `Application Services`. They keep the
 panels that say whether a service is up, how much traffic it serves, how much
@@ -681,7 +682,7 @@ variable `bifrost_unmonitored_keys` in git-ignored tfvars, so the key names
 stay out of git and off every command line. A file with the placeholder and
 no value stops the push.
 
-Every Grafana Loki panel has a same-titled SQL panel (`queryType: "sql"`,
+Every Grafana Loki panel had a same-titled SQL panel (`queryType: "sql"`,
 `stream_type: "logs"`) on the `nomad` or `journal` stream, in the same-named
 file. `Logs` rebuilds Grafana's Logs Explorer with six of its eight panels.
 It leaves out "Live tail" and "Error tail", because OpenObserve's Logs page
@@ -707,16 +708,16 @@ Cluster alerts are OpenObserve PromQL alerts, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
-every five, 32 alerts in all: every Grafana rule but Tempo's three, with the
-same names. `terraform_data.openobserve_alerts` runs
+every five, 32 alerts in all: every rule Grafana had but Tempo's three, with
+the same names. `terraform_data.openobserve_alerts` runs
 `scripts/openobserve_push_alerts.sh` on every apply. It pushes the `telegram`
 template and destination from `telegram.json`, then each alert. The
 destination POSTs JSON to the Telegram Bot API through OrangeClusterAlertBot,
-with the token read from Vault at `default/grafana/telegram` and the chat from
+with the token read from Vault at `default/alerting/telegram` and the chat from
 `var.telegram_alert_chat_id`. Each message reads
 `[OpenObserve] [firing] NodeDown` and then the alert's `description`, which
-holds its severity, component and Grafana's text, with each series' labels
-filled in.
+holds its severity, component and the text of its Grafana original, with each
+series' labels filled in.
 
 The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
 
@@ -735,8 +736,12 @@ The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
   the absence of `up{job="prometheus"}` for 5 minutes, and `ScrapeJobMissing`
   and `HAProxyDown` stay quiet while it is absent.
 
-Grafana's rules keep running until `grafana-loki-removal`, so both send to
-the same chat, and the `[OpenObserve]` prefix tells them apart.
+Grafana's rules stopped when Grafana was removed on 2026-12-11
+([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
+Tempo's three alerts have no twin, so Tempo has no alert until
+`tempo-removal`. The operator writes the token at `default/alerting/telegram`
+by hand. After rotating it, run an applications apply so the push sends it to
+OpenObserve.
 
 ### What watches OpenObserve
 
@@ -753,7 +758,7 @@ the message, so a failed send is tried again on the next run. A missed
 message is never repeated, and an OpenObserve redeploy that spans a check
 sends both messages.
 
-The job cannot read `default/grafana/telegram`, so `secrets.tf` copies the
+The job cannot read `default/alerting/telegram`, so `secrets.tf` copies the
 bot token to `default/openobserve-watcher/telegram` with `data_json_wo`
 from an ephemeral read, and the token never enters state. After rotating the
 token, bump `data_json_wo_version`. A Nomad template writes the token into a
@@ -797,7 +802,8 @@ two secrets reaching each job only through its Vault template, and the
 agent's firewall callers. `cli/tests/test_bifrost_virtual_keys.py` pins the
 `openobserve` key to the one model.
 `cli/tests/test_openobserve_dashboards.py` pins the metrics dashboards'
-PromQL shape, a twin or a named reason for every Grafana metrics panel,
+PromQL shape, a twin or a named reason for every Grafana metrics panel in the
+frozen copy `cli/tests/fixtures/grafana_parity.json`,
 lowercase metric names, the keep list equal to the names they chart, the
 job-scoped keep and the `le` drop, no panel on a name without live series, and
 no template variables. It

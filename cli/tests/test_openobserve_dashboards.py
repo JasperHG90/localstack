@@ -609,7 +609,9 @@ def test_bifrost_dashboard_keeps_the_unmonitored_keys_placeholder() -> None:
 
 # ---- metrics dashboards (eval row r2 of loop ticket openobserve-metrics-dashboards) ----
 
-GRAFANA = REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana"
+# Grafana is gone since loop ticket `grafana-loki-removal`; the panel titles it
+# provisioned, by datasource, are frozen here.
+GRAFANA_PARITY = Path(__file__).resolve().parent / "fixtures" / "grafana_parity.json"
 PROMETHEUS = REPO_ROOT / "deployments" / "infrastructure" / "services" / "prometheus.hcl"
 SERVICE_DASHBOARDS = [
     "bifrost",
@@ -642,13 +644,10 @@ def _is_log_panel(panel: dict[str, Any]) -> bool:
     )
 
 
-def _grafana_panels(dashboard: dict[str, Any], datasource: str) -> list[dict[str, Any]]:
-    flat = [p for top in dashboard["panels"] for p in [top, *top.get("panels", [])]]
-    return [p for p in flat if (p.get("datasource") or {}).get("type") == datasource]
-
-
-def _grafana_metrics_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
-    return _grafana_panels(dashboard, "prometheus")
+def _grafana_titles(name: str, datasource: str) -> list[str]:
+    """Titles of Grafana's `name` dashboard panels that read `datasource`."""
+    titles: list[str] = json.loads(GRAFANA_PARITY.read_text())["dashboards"][name][datasource]
+    return titles
 
 
 @pytest.mark.parametrize("name", METRICS_DASHBOARDS)
@@ -670,8 +669,7 @@ def test_metrics_dashboard_is_v8_with_promql_panels_besides_its_log_panels(name:
 def test_metrics_dashboard_has_a_twin_or_a_reason_for_every_grafana_panel(name: str) -> None:
     ours = _load(DASHBOARDS / f"{name}.json")
     titles = {p["title"] for p in _panels(ours)}
-    for panel in _grafana_metrics_panels(_load(GRAFANA / f"{name}.json")):
-        title = panel["title"]
+    for title in _grafana_titles(name, "prometheus"):
         assert title in titles or f'"{title}"' in ours["description"], (name, title)
 
 
@@ -904,9 +902,8 @@ def _log_queries(name: str) -> list[tuple[str, str]]:
 
 
 def test_log_panel_dashboards_are_every_grafana_file_with_a_loki_panel() -> None:
-    with_loki = sorted(
-        path.stem for path in GRAFANA.glob("*.json") if _grafana_panels(_load(path), "loki")
-    )
+    dashboards = json.loads(GRAFANA_PARITY.read_text())["dashboards"]
+    with_loki = sorted(name for name, panels in dashboards.items() if panels["loki"])
     assert with_loki == LOG_DASHBOARDS
 
 
@@ -914,8 +911,7 @@ def test_log_panel_dashboards_are_every_grafana_file_with_a_loki_panel() -> None
 def test_grafana_log_panel_has_a_sql_twin_on_a_log_stream(name: str) -> None:
     ours = _load(DASHBOARDS / f"{name}.json")
     twins = {p["title"]: p for p in _log_panels(ours)}
-    for panel in _grafana_panels(_load(GRAFANA / f"{name}.json"), "loki"):
-        title = panel["title"]
+    for title in _grafana_titles(name, "loki"):
         if name == "logs" and title in UNTRANSLATED_LOG_PANELS:
             assert title not in twins, title
             assert f'"{title}"' in ours["description"], title

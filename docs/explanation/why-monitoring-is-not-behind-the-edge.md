@@ -3,7 +3,6 @@ description: Why Prometheus, Loki and Tempo have no route through the edge proxy
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/haproxy.hcl
-  - resource: deployments/infrastructure/services/grafana.hcl
   - resource: deployments/infrastructure/services/alloy.hcl
 ---
 
@@ -21,8 +20,8 @@ asked it, over a publicly-trusted certificate, with no password. The
 backend that did carry one was `phoenix`, and it went with the phoenix job.
 
 The ACLs and backends were removed rather than given a password. Nothing
-needed them: Grafana's datasources dial the node directly and Alloy pushes
-directly, so the only consumer of those routes was a human typing the URL.
+needed them: Alloy pushes directly and Prometheus remote-writes to
+OpenObserve, so the only consumer of those routes was a human typing the URL.
 Adding authentication would have protected a door with nothing behind it.
 
 The cost is Prometheus's own web UI. Reach it with an SSH tunnel when you
