@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:10:08+00:00'
+  at: '2026-12-11T11:10:18+00:00'
 slug: jobspec-bucket-refs
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike jobspec-bucket-refs/2
@@ -24,7 +24,7 @@ eval "$(localstack env 2>/dev/null)" && cd deployments/applications && for k in 
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+State holds `bucket` for all five referenced instances (openobserve, registry, ov-sync, loki, openviking-v2), each equal to its for_each key. `bucket` is also a configured argument (`each.key`), so it is known at plan time even for a new bucket. A reference therefore renders the same string the jobspec hardcodes today, and the nomad_job jobspecs stay byte-identical. Settles risk 1.
 
 ## Files
 
