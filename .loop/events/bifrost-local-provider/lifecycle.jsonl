@@ -15,3 +15,4 @@
 {"at": "2026-12-11T18:31:35+00:00", "binds": "8d4780833236385418a2037e7db6cc001599f179c2ba185bd266ab60d9679975", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "4c2fa7ee352bbff838c80577570185a9d87d6500"}
 {"at": "2026-12-11T18:35:15+00:00", "dispatched_at": "2026-12-11T18:31:35+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-11T18:35:02+00:00"}}
 {"at": "2026-12-11T18:35:30+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "60365ed6bd5a06f7eac03883ec2a220785144579"}
+{"at": "2026-12-11T18:38:12+00:00", "branch": "loop/bifrost-local-provider", "kind": "land", "schema_version": "1.1", "sha": "e5eabeccc7c06ce9a0e999993ebdd94c50cadb68"}

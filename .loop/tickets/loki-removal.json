@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "slug": "loki-removal",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
-  "review_rounds": 0,
+  "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/loki-removal",
   "branch": "loop/loki-removal",
   "stamps": [
-    "b9ba6df3023c01f450347d4194af20c03c9232fa67fc57822274d9adbb71ce0e"
+    "b9ba6df3023c01f450347d4194af20c03c9232fa67fc57822274d9adbb71ce0e",
+    "788213704242af8ce3786f13c786448e5a02039064d186cd862fd44aee2c5d1c"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/loki-removal-driver",
@@ -78,24 +79,24 @@
   "waivers": [],
   "overrides": [],
   "round": {
-    "kind": "plan",
-    "n": 2,
-    "binds": "ab8ed21795dc55317eecc32304865d350746674dbdb147437b02fb987a99384f",
-    "started_at": "2026-12-11T18:09:48+00:00",
+    "kind": "review",
+    "n": 1,
+    "binds": "788213704242af8ce3786f13c786448e5a02039064d186cd862fd44aee2c5d1c",
+    "started_at": "2026-12-11T18:37:05+00:00",
     "passes": [
-      "plan-reviewer"
+      "reviewer"
     ],
-    "tree": null,
-    "plan_hash": null,
-    "eval_hash": null,
+    "tree": "974d0b77793c5fb779f188a5c9250c2d3ca8130f",
+    "plan_hash": "ab8ed21795dc55317eecc32304865d350746674dbdb147437b02fb987a99384f",
+    "eval_hash": "9028fe089be8b092179b72b6b4ae676f6a1f1ef73c84acfe4a0dbd43d4f2b608",
     "scope": "full",
     "sent_back": [],
     "since": null,
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "pass"
+    "closed": false,
+    "outcome": null
   },
   "plan_hash": "ab8ed21795dc55317eecc32304865d350746674dbdb147437b02fb987a99384f",
   "intent": {
@@ -123,8 +124,14 @@
       "to": "building",
       "at": "2026-12-11T18:10:59+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T18:37:02+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:31:44+00:00"
+  "at": "2026-12-11T18:37:05+00:00"
 }
