@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-ollama-models",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/ollama-models/catalog_spike.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/ollama-models/catalog_spike.sh",
+      "copy": "files/catalog_spike.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "a11fe6dc6248d3348e8e15eaf29227d1fa58249f",
+  "fingerprint": "cb5edd4270ba331cc1f5f7352f74d62be56d66e045492cfa6c6b24a92447fef0",
+  "started_at": "2026-12-11T12:53:32+00:00",
+  "finished_at": "2026-12-11T12:53:33+00:00",
+  "duration_seconds": 0.962,
+  "timeout_seconds": 120.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
