@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-bifrost-llm",
-  "plan_hash": "59a852542d69ec5fb3a82b2f56234644206ccd3434bccfe7c988e66ec44bbff2",
+  "plan_hash": "6c849b7301676ff933ad448a31cc9bcc1143651a1bd926272f7a1c8db92f9659",
   "problems": [
     {
       "id": "P1",
@@ -19,13 +19,13 @@
     },
     {
       "id": "G2",
-      "text": "The operator knows what the SRE agent account can read and that the agent's LLM traffic leaves only through Bifrost"
+      "text": "The operator knows what the SRE agent account can read and where the agent sends data"
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "Terraform mints an openobserve Bifrost virtual key for deepseek-v4.1-flash and an internal secret, and writes both to Vault under the job's prefix",
+      "change": "Terraform mints an openobserve Bifrost virtual key for deepseek-v4.1-flash and a shared secret, and writes them to Vault under each job's prefix",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -38,12 +38,12 @@
         "deployments/applications/secrets.tf",
         "cli/tests/test_bifrost_virtual_keys.py"
       ],
-      "checked_by": "a test in `cli/tests/test_bifrost_virtual_keys.py` that the key names only ollama and `deepseek-v4.1-flash` and is written under `default/openobserve/`; `terraform plan` shows only the adds",
+      "checked_by": "a test in `cli/tests/test_bifrost_virtual_keys.py` that the key names only ollama and `deepseek-v4.1-flash`; a test in `cli/tests/test_openobserve.py` that the secret is written under `default/openobserve/` and the key and secret under `default/openobserve-agent/`; `terraform plan` shows only the adds and the two job updates",
       "seen_by": "nobody"
     },
     {
       "id": "O2",
-      "change": "An o2-ai agent task beside OpenObserve answers its AI assistant through Bifrost with deepseek-v4.1-flash",
+      "change": "An openobserve-agent job on jetson-orin-nano answers OpenObserve's AI assistant through Bifrost with deepseek-v4.1-flash",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -56,18 +56,17 @@
         0
       ],
       "touches": [
+        "new:deployments/applications/services/openobserve-agent.hcl",
         "deployments/applications/services/openobserve.hcl",
         "deployments/applications/services.tf",
-        "cli/tests/test_openobserve.py",
-        ".okf/components/openobserve.md",
-        ".okf/nodes/orangepi4a.md"
+        "cli/tests/test_openobserve.py"
       ],
-      "checked_by": "tests in `cli/tests/test_openobserve.py` that the agent image is pinned by digest, gateway mode points at Bifrost with `O2_AI_PROVIDER` unset, and the key and internal secret come only from Vault templates and appear nowhere as literals; a live assistant question that Bifrost logs on the `openobserve` key as `ollama/deepseek-v4.1-flash`",
+      "checked_by": "tests in `cli/tests/test_openobserve.py` that the agent image is the index digest alone, the job is held to jetson-orin-nano with `memory = 1100`, `cpu = 1000`, no `memory_max` and no `security_opt`, the env holds the gateway and traffic settings above with `O2_AI_PROVIDER` unset, OpenObserve's `O2_AGENT_URL` and the agent's `O2_TOOL_API_URL` name the LAN addresses, the firewall entry admits only `.29` and `.46` to 8004, and the key and secret come only from Vault templates and appear nowhere as literals; a live assistant question that Bifrost logs on the `openobserve` key as `ollama/deepseek-v4.1-flash`",
       "seen_by": "operator"
     },
     {
       "id": "O3",
-      "change": "The SRE agent account is described and the agent's egress is measured to go only to Bifrost and OpenObserve",
+      "change": "The SRE agent account, the agent's placement and its egress are recorded",
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
@@ -80,9 +79,10 @@
         1
       ],
       "touches": [
-        ".okf/components/openobserve.md"
+        ".okf/components/openobserve.md",
+        ".okf/nodes/jetson-orin-nano.md"
       ],
-      "checked_by": "a capture of the agent's outbound connections on orangepi4a during an assistant question and an AutoInvestigate run, showing only Bifrost and OpenObserve on loopback",
+      "checked_by": "the component page names the account, its role, what it reads, the agent's host, port and memory, the settings above and every outbound host the agent reached; the hosts come from a capture of the live agent's DNS queries and connections during an assistant question",
       "seen_by": "operator"
     }
   ]
