@@ -14,3 +14,4 @@
 {"at": "2026-12-11T09:03:17+00:00", "grant": "g20", "hash": "b278ff00a0dd2eb9405a0d31faf7152e25d0b4612a6ccd3107192b80c951aac6", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/nomad-log-job-label-driver", "step": "eval-sign"}
 {"at": "2026-12-11T09:03:26+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
 {"at": "2026-12-11T09:16:00+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-11T09:35:50+00:00", "kind": "spike-note", "n": 8, "replaced": false, "schema_version": "1.0"}
