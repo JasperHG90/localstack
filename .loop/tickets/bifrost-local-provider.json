@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/bifrost-local-provider",
   "branch": "loop/bifrost-local-provider",
-  "stamps": [],
+  "stamps": [
+    "8d4780833236385418a2037e7db6cc001599f179c2ba185bd266ab60d9679975"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/bifrost-local-provider-agent",
     "hash": "33f9203157c9b52535ee8dcdb7b80919b941519599d08cbb86619ce791f72ae2",
@@ -108,5 +110,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:18:31+00:00"
+  "at": "2026-12-11T18:31:26+00:00"
 }

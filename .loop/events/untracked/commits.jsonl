@@ -74,3 +74,4 @@
 {"ask": "j-20261211T110051+0000-a5e4dc8f", "at": "2026-12-11T11:15:37+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "ca177bc31329c5d839d78fc46552465fb39d4a23", "subject": "Turn OpenObserve's AI off until a lighter agent ships"}
 {"ask": "j-20261211T123541+0000-10e03ecb", "at": "2026-12-11T12:39:03+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "7497db858979535f9e462b026996126eb04fc238", "subject": "Accept decisions 0041, 0043, 0044 and 0048 to 0056"}
 {"at": "2026-12-11T18:10:10+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "e89bcf1fb340d68c165407f23d477527d55dfb4a", "subject": "Accept decision 0057"}
+{"ask": "j-20261211T182352+0000-eae62893", "at": "2026-12-11T18:29:01+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "def1dea50ac9d58f870bcd91534775abb49bda8b", "subject": "Move otel-postgres to ubuntu and raise OpenObserve and SeaweedFS CPU shares"}
