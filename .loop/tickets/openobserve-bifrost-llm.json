@@ -28,8 +28,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/bifrost-llm-driver",
-    "hash": "9931b2d2fb6ba2ab97d240737f6e8ef286c5848574e290a045250ce599391f3c",
-    "at": "2026-12-11T09:29:42+00:00"
+    "hash": "e8226eb26409b8e91d898eb72da523fe5e3a73dd83950d19c8675608c5d1a936",
+    "at": "2026-12-11T09:44:12+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -50,7 +50,7 @@
     },
     {
       "id": "r3",
-      "behavior": "O2: deployments/applications/services/openobserve-agent.hcl is job openobserve-agent held to jetson-orin-nano, podman with host networking, image ghcr.io/openobserve/o2-ai pinned by the v1.2.0 index digest alone, static port 8004 with O2_AI_PORT 8004, an HTTP /health check, an update block whose healthy_deadline is at least 10m, resources cpu 1000 and memory 1100 with no memory_max and no security_opt; its env sets the gateway (enabled, http://192.168.2.50:8080, model ollama/deepseek-v4.1-flash), O2_TOOL_API_URL http://192.168.2.29:5080/api/default/mcp, O2_REQUIRE_INTERNAL_SECRET true, title generation off, bash sandbox off, guard timeout 300, O2_DOCS_URL empty, LITELLM_LOCAL_MODEL_COST_MAP, OPENCODE_DISABLE_AUTOCOMPACT, OPENCODE_DISABLE_MODELS_FETCH and OPENCODE_DISABLE_LSP_DOWNLOAD, and no O2_AI_PROVIDER; services.tf registers it as nomad_job.openobserve_agent",
+      "behavior": "O2: deployments/applications/services/openobserve-agent.hcl is job openobserve-agent held to jetson-orin-nano, podman with host networking, image ghcr.io/openobserve/o2-ai pinned by the v1.2.0 index digest alone, static port 8004 with O2_AI_PORT 8004, an HTTP /health check, an update block whose healthy_deadline is at least 10m, resources cpu 1000 and memory 990 with no memory_max and no security_opt; its env sets the gateway (enabled, http://192.168.2.50:8080, model ollama/deepseek-v4.1-flash), O2_TOOL_API_URL http://192.168.2.29:5080/api/default/mcp, O2_REQUIRE_INTERNAL_SECRET true, title generation off, bash sandbox off, guard timeout 300, O2_DOCS_URL empty, LITELLM_LOCAL_MODEL_COST_MAP, OPENCODE_DISABLE_AUTOCOMPACT, OPENCODE_DISABLE_MODELS_FETCH and OPENCODE_DISABLE_LSP_DOWNLOAD, and no O2_AI_PROVIDER; services.tf registers it as nomad_job.openobserve_agent",
       "fails_when": "any of those facts differs, O2_AI_PROVIDER is set anywhere in the job, or the job is not registered from that file",
       "command": "uv run --directory cli pytest tests/test_openobserve.py -q -k agent_job",
       "judgment": false
@@ -84,7 +84,22 @@
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/bifrost-llm-driver",
+      "reason": "r3: memory 1100 to 990, because otel-postgres took 128 MB on jetson-orin-nano during the build (spike:openobserve-bifrost-llm/9, plan round 3 passed).",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r3": [
+            "behavior"
+          ]
+        }
+      },
+      "at": "2026-12-11T09:44:12+00:00"
+    }
+  ],
   "accepted_risks": [
     {
       "risk_hash": "18c9020fdb653a5e6fa8c3c4bebf91a624d6991bb9a0a4594753ddf36e4b2606",
@@ -166,5 +181,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:43:38+00:00"
+  "at": "2026-12-11T09:44:12+00:00"
 }
