@@ -8,6 +8,7 @@ sources:
   - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - resource: deployments/infrastructure/services/alloy.hcl
   - resource: deployments/infrastructure/services/otel-hostmetrics.hcl
+  - resource: deployments/applications/services/otel-postgres/config.yaml
   - resource: deployments/infrastructure/services/prometheus.hcl
   - resource: deployments/infrastructure/services/grafana/nomad.json
   - resource: deployments/applications/services/tempo.hcl
@@ -293,9 +294,12 @@ namespace `openviking` and the statements OpenViking runs, with call counts.
 OpenViking is the only service that sends the database spans this page needs,
 so other databases on the same Postgres do not appear. Statements show
 placeholders, never parameter values. The list refreshes every 15 minutes,
-with the latest spans shown live in between. The instances view stays empty,
-because it needs `postgresql_*` metrics, which nothing sends. Instance health
-is on the "PostgreSQL" dashboard.
+with the latest spans shown live in between. Filter on Database=`firebat`:
+rows under `192.168.2.30` are from before the rename and age out.
+
+The Metrics tab shows `firebat`'s Database load, Connections, Cache hit ratio
+and Deadlocks, sampled every 60 seconds by the `otel-postgres` job, beside
+firebat's CPU, memory and network. Server-side top queries are not collected.
 
 ## `localstack monitor`, and what it is not
 

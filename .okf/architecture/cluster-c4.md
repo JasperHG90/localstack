@@ -78,7 +78,9 @@ log line it pushes to Loki to OpenObserve, until `grafana-loki-removal`
 retires Loki. Prometheus remote-writes
 to OpenObserve only the metrics its dashboards and alerts query.
 `otel-hostmetrics` sends each node's CPU, memory, filesystem, load and network
-metrics to OpenObserve for its Infra > Hosts page. The operator reads trace
+metrics to OpenObserve for its Infra > Hosts page, and `otel-postgres` sends
+firebat's Postgres samples and metrics for its Infra > Databases page. The
+operator reads trace
 dashboards and the Cluster Overview, Nomad and SeaweedFS dashboards in
 OpenObserve, and everything in Grafana.
 OpenFGA, on loopback beside OpenObserve, holds its role bindings in the

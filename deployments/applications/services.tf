@@ -449,6 +449,23 @@ resource "nomad_job" "openobserve_watcher" {
   )
 }
 
+### Scrapes firebat's Postgres for OpenObserve's Infra > Databases Metrics tab.
+### Nomad parses the jobspec as HCL2, which reads the collector's own
+### `${env:...}` references as broken interpolations, so they are escaped to
+### `$${` here and Nomad hands the collector the file as written.
+resource "nomad_job" "otel_postgres" {
+  jobspec = templatefile(
+    "${path.module}/services/otel-postgres.hcl",
+    {
+      config_yaml              = replace(file("${path.module}/services/otel-postgres/config.yaml"), "$${", "$$${")
+      db_secret                = vault_kv_secret_v2.otel_postgres_db_credentials.path
+      openobserve_token_secret = vault_kv_secret_v2.otel_postgres_openobserve.path
+    }
+  )
+
+  depends_on = [postgresql_grant_role.otel_postgres_monitor, terraform_data.openobserve_otel_postgres_token]
+}
+
 ### OpenFGA: OpenObserve's role bindings, on loopback beside it on orangepi4a.
 resource "nomad_job" "openfga" {
   # Wait for the health check, so OpenObserve never starts before OpenFGA answers.

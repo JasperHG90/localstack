@@ -5,7 +5,8 @@ locals {
     "phoenix",
     "bifrost",
     "openviking",
-    "openfga"
+    "openfga",
+    "otel_postgres"
   ]
   databases = {
     ducklake = {
@@ -104,4 +105,11 @@ resource "postgresql_grant" "reader" {
   schema      = "public"
   object_type = "table"
   privileges  = ["SELECT"]
+}
+
+### The OpenTelemetry Collector's login (services/otel-postgres.hcl). pg_monitor
+### reads pg_stat_activity and the statistics views and writes nothing.
+resource "postgresql_grant_role" "otel_postgres_monitor" {
+  role       = postgresql_role.role["otel_postgres"].name
+  grant_role = "pg_monitor"
 }

@@ -1,0 +1,103 @@
+# OpenTelemetry Collector config for the otel-postgres job. services.tf loads
+# this file and the job renders it into local/config.yaml. The password and
+# token come from env, which the job renders from Vault into secrets/, so this
+# file holds no secret. Nomad renders it as a template: no double braces.
+#
+# Only what OpenObserve's Infra > Databases Metrics tab reads is on
+# (spike:openobserve-databases-metrics/2). Every metric the receiver turns on
+# by default is listed, because one left out stays on.
+
+extensions:
+  basic_auth/openobserve:
+    client_auth:
+      username: alloy
+      password: ${env:O2_TOKEN}
+
+receivers:
+  postgresql:
+    endpoint: 192.168.2.30:5432
+    transport: tcp
+    username: otel_postgres
+    password: ${env:PG_PASSWORD}
+    tls:
+      insecure: true
+    # Not the 10s default: OpenObserve peaked at 1444 MiB of its 1536 MiB
+    # limit at 10s and 1395 MiB at 60s (spike:openobserve-databases-metrics/3
+    # and /4).
+    collection_interval: 60s
+    metrics:
+      postgresql.backends: {enabled: true}
+      postgresql.connection.max: {enabled: true}
+      postgresql.blks_hit: {enabled: true}
+      postgresql.blks_read: {enabled: true}
+      postgresql.deadlocks: {enabled: true}
+      postgresql.bgwriter.buffers.allocated: {enabled: false}
+      postgresql.bgwriter.buffers.writes: {enabled: false}
+      postgresql.bgwriter.checkpoint.count: {enabled: false}
+      postgresql.bgwriter.duration: {enabled: false}
+      postgresql.bgwriter.maxwritten: {enabled: false}
+      postgresql.blocks_read: {enabled: false}
+      postgresql.commits: {enabled: false}
+      postgresql.database.count: {enabled: false}
+      postgresql.db_size: {enabled: false}
+      postgresql.index.scans: {enabled: false}
+      postgresql.index.size: {enabled: false}
+      postgresql.operations: {enabled: false}
+      postgresql.replication.data_delay: {enabled: false}
+      postgresql.rollbacks: {enabled: false}
+      postgresql.rows: {enabled: false}
+      postgresql.table.count: {enabled: false}
+      postgresql.table.size: {enabled: false}
+      postgresql.table.vacuum.count: {enabled: false}
+      postgresql.wal.age: {enabled: false}
+      postgresql.wal.lag: {enabled: false}
+    # Query samples read pg_stat_activity and fill Database load. Top queries
+    # need pg_stat_statements, which is not installed: on, it logs an error
+    # every 15s.
+    query_sample_collection:
+      max_rows_per_query: 1000
+    events:
+      db.server.query_sample: {enabled: true}
+      db.server.top_query: {enabled: false}
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 100
+    spike_limit_mib: 20
+  # The receiver names the instance after its endpoint host, 192.168.2.30.
+  # The host panels match the instance name against host.name, which is
+  # firebat, and Alloy renames the spans' peer to firebat to match.
+  resource/instance:
+    attributes:
+      - {key: server.address, value: firebat, action: upsert}
+      - {key: service.instance.id, value: "firebat:5432", action: upsert}
+  batch: {}
+
+exporters:
+  otlp_http/openobserve:
+    endpoint: http://192.168.2.29:5080/api/default
+    auth:
+      authenticator: basic_auth/openobserve
+  # OpenObserve turns logs in this stream into Databases rows on ingest.
+  otlp_http/dbm:
+    logs_endpoint: http://192.168.2.29:5080/api/default/v1/logs
+    headers:
+      stream-name: _o2_dbm_server
+    auth:
+      authenticator: basic_auth/openobserve
+
+service:
+  extensions: [basic_auth/openobserve]
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [postgresql]
+      processors: [memory_limiter, resource/instance, batch]
+      exporters: [otlp_http/openobserve]
+    logs:
+      receivers: [postgresql]
+      processors: [memory_limiter, resource/instance, batch]
+      exporters: [otlp_http/dbm]

@@ -445,8 +445,10 @@ def test_llm_span_transform_ignores_errors_in_span_context(llm_span_transform: s
 def test_llm_span_transform_holds_the_spike_statements_in_order(
     llm_span_transform: str,
 ) -> None:
+    """They come first. test_openobserve_db_metrics.py tests the database rename after them."""
     statements = _block(llm_span_transform, r"^\s*trace_statements\s*\{")
-    assert re.findall(r"`([^`]*)`", statements) == LLM_SPAN_STATEMENTS
+    found = re.findall(r"`([^`]*)`", statements)
+    assert found[: len(LLM_SPAN_STATEMENTS)] == LLM_SPAN_STATEMENTS
 
 
 def test_llm_span_transform_feeds_only_the_openobserve_exporter(llm_span_transform: str) -> None:

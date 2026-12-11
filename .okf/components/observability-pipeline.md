@@ -40,6 +40,10 @@ sources:
     resource: deployments/infrastructure/services/otel-hostmetrics.hcl
   - id: otel-hostmetrics-test
     resource: cli/tests/test_otel_hostmetrics.py
+  - id: otel-postgres-jobspec
+    resource: deployments/applications/services/otel-postgres.hcl
+  - id: otel-postgres-config
+    resource: deployments/applications/services/otel-postgres/config.yaml
   - id: openviking-config-check
     resource: scripts/check_openviking_config.py
 ---
@@ -62,6 +66,7 @@ original build plan, kept as history, is
 | `node-exporter` | infrastructure | system job, every node | 9100 | none |
 | `alloy` | infrastructure | system job, every node | 12345, OTLP 4319/4320 on loopback | read positions on `alloy_data`, one host volume per node |
 | `otel-hostmetrics` | infrastructure | system job, every node | none | none |
+| `otel-postgres` | applications | `jetson-orin-nano` (192.168.2.46) | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
 | `grafana` | infrastructure | `ubuntu` | 3000 | `grafana_data` host volume |
 | `loki` | applications | `ubuntu` | 3100, gRPC 9095 | `loki` SeaweedFS bucket, WAL on `loki_data` |
@@ -91,7 +96,9 @@ one Vault handoff: the infrastructure root writes KV
 `default/alloy/openobserve` with a placeholder, and the applications root
 patches the real token in. It patches the same token into
 `default/otel-hostmetrics/openobserve` for the host metrics collector, which
-may read only its own KV prefix.
+may read only its own KV prefix, and into `default/otel-postgres/openobserve`
+for the Postgres collector, whose placeholder the applications root writes
+because that job runs there.
 Moving Loki or Tempo off `ubuntu` means editing by hand, with no plan pointing
 at any of them: `grafana.hcl`, `alloy.hcl`, the `tempo` target in
 `prometheus.hcl`, the firewall rules, and the host volumes' node constraint.
@@ -130,6 +137,11 @@ over OTLP/HTTP to `192.168.2.29:5080` with Alloy's ingest-only token. Why a
 second agent instead of Alloy is the draft decision record
 [Host metrics come from an OpenTelemetry Collector
 job](/decisions/0049-host-metrics-come-from-an-opentelemetry-collector-job.md).
+
+Postgres metrics for the Databases page take a third route: `otel-postgres`
+runs the same image with only the postgresql receiver, as one allocation, and
+its config is a YAML file in git. See
+[OpenObserve](/components/openobserve.md#the-databases-page).
 
 **Logs.** Alloy replaced Promtail (end of life 2 March 2026) in `9a84f24`. It
 reads journald and every Nomad alloc's `*.std{out,err}.N` files, and derives
@@ -343,6 +355,7 @@ Why none of these services is behind the edge is
 | Alloy's Tempo exporter is unchanged while OpenObserve joins, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
 | Alloy's Loki writer is unchanged while each log source also feeds its own OpenObserve stream, and the source labels stay put | `cli/tests/test_alloy.py` |
 | The host metrics collector enables only the six metrics the Hosts page reads, under a hard 128 MB with `GOMEMLIMIT` and `memory_limiter` | `cli/tests/test_otel_hostmetrics.py` |
+| The Postgres collector enables only the five metrics and the query-sample event the Databases page reads, every 60 s, under a hard 128 MB | `cli/tests/test_openobserve_db_metrics.py` |
 | Named scrape jobs exist | `ScrapeJobMissing` |
 | The Bifrost scrape credential matches Bifrost's admin login | nothing but an infrastructure apply after each rotation |
 

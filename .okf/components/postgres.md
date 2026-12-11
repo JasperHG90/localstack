@@ -64,11 +64,17 @@ login, and a KV entry at `default/postgres/<role>`. Each database gets an owner,
   survive. Its KV entry stays for the same reason.
 - `bifrost`, an empty database Bifrost migrates itself for its config store.
 
+One role has no database: `otel_postgres`, the OpenTelemetry Collector's
+login for OpenObserve's Databases page, is granted `pg_monitor` by
+`postgresql_grant_role.otel_postgres_monitor` and nothing else, so it reads
+`pg_stat_activity` and the statistics views and writes nothing.
+
 A job cannot read `default/postgres/<role>`. The `nomad-workloads` Vault
 policy only grants a job `secret/data/<namespace>/<job_id>/*`
 (`bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2`), so
 every consumer gets a second copy of its password under its own prefix:
-`default/bifrost/db` and `default/openviking/db` for running jobs, and
+`default/bifrost/db`, `default/openviking/db` and `default/otel-postgres/db`
+for running jobs, and
 `default/phoenix/postgres` kept for a retired one. The `default/postgres/*`
 entries are for people.
 

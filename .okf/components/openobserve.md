@@ -35,6 +35,12 @@ sources:
     resource: cli/tests/test_openobserve.py
   - id: alloy-jobspec
     resource: deployments/infrastructure/services/alloy.hcl
+  - id: otel-postgres-jobspec
+    resource: deployments/applications/services/otel-postgres.hcl
+  - id: otel-postgres-config
+    resource: deployments/applications/services/otel-postgres/config.yaml
+  - id: db-metrics-test
+    resource: cli/tests/test_openobserve_db_metrics.py
   - id: mint-script
     resource: scripts/openobserve_mint_ingest_token.sh
   - id: alloy-test
@@ -174,9 +180,42 @@ No other service can send such spans by config. OpenFGA's Postgres spans are
 INTERNAL with no `db.*` attributes, Bifrost's GORM store has no OpenTelemetry
 plugin, and embark, the only Redis client, sends no traces.
 
-The instances view (`/db_monitoring/instances`) stays empty, because it is
-built from `postgresql_*` metrics, which nothing sends. Instance health stays
-on the Postgres dashboard. Statements carry placeholders, so OpenObserve holds
+The Metrics tab is filled by `otel-postgres`
+(`deployments/applications/services/otel-postgres.hcl`), one allocation of the
+OpenTelemetry Collector contrib image on jetson-orin-nano with only the
+postgresql receiver, logging in as `otel_postgres` (`pg_monitor` only). Its
+config is `deployments/applications/services/otel-postgres/config.yaml`; the
+password and Alloy's ingest token reach it as env from Vault. Every 60 s it
+sends query samples from `pg_stat_activity` as logs to
+`/api/default/v1/logs` with the header `stream-name: _o2_dbm_server`.
+OpenObserve stamps them `o2_dbm_kind=activity` on ingest, and Database load
+charts them by wait event. No OpenObserve setting is needed. Five metrics fill
+the other panels: `postgresql.backends` and `postgresql.connection.max`
+(Connections), `postgresql.blks_hit` and `postgresql.blks_read` (Cache hit
+ratio) and `postgresql.deadlocks` (Deadlocks)
+(spike:openobserve-databases-metrics/2). Top queries from the server need
+`pg_stat_statements`, which would mean restarting Postgres, so
+`db.server.top_query` is off; Top queries and Slowest calls still come from
+the spans. At the 10 s default OpenObserve peaked at 1444 MiB of its 1536 MiB
+(spike:openobserve-databases-metrics/3), and at 60 s it peaked at 1395 MiB,
+mostly from the 24 h log dashboards opened at the same time
+(spike:openobserve-databases-metrics/4). Both are over the 1380 MiB bar with no
+OOM kill, and the operator accepted that risk with the interval at 60 s.
+
+The page keys an instance by name, and the receiver and the spans must use the
+same one. The host panels match `host_name` against the instance, taken from
+the span's `net.peer.name` (spike:openobserve-databases-metrics/1), and the
+host metrics say `firebat`, while OpenViking's DSN says `192.168.2.30`. So the
+collector's resource processor sets `server.address=firebat` and
+`service.instance.id=firebat:5432`, and Alloy's `transform "openobserve"`
+rewrites `net.peer.name` (and `server.address` where present) from
+`192.168.2.30` to `firebat` on CLIENT spans with `db.system`, on the
+OpenObserve leg only. Filter on Database=firebat. Rows rolled up under
+`192.168.2.30` before the rename stay until retention drops them. Why a third
+collector job is the draft decision record
+[Database metrics come from one single-instance collector job](/decisions/0051-database-metrics-come-from-one-single-instance-collector-job.md).
+
+Statements carry placeholders, so OpenObserve holds
 table and column names, not document contents. At 2x OpenViking's peak with
 the page read every 30 s, OpenObserve peaked about 250 MiB above idle
 (spike:openobserve-databases-view/2), and with a day of logs and 24 h log
