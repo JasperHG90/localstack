@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tf-validate-offline",
-  "plan_hash": "02b319444c9cc55e2229e31d6b08892ed7626e04c2bbf2c563677369e50026bd",
+  "plan_hash": "9a80d0bea71b90de236fc8f78f3c49a960474b338f8318940d05a3e7ce33c5ec",
   "problems": [
     {
       "id": "P1",
@@ -30,7 +30,7 @@
         "cli/tests/test_tf_validate.py",
         ".okf/components/terraform-roots.md"
       ],
-      "checked_by": "stub tests of the call order and cleanup, and a real-terraform test with the network cut that shows the lock's pinned version installed and a hash mismatch refused",
+      "checked_by": "stub tests of the call order, cleanup and staged fill, and a real-terraform test with the network cut that shows the lock's pinned version installed and a hash mismatch refused",
       "seen_by": "operator"
     }
   ]
