@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "plan_hash": "c3af5638a08ad8b2692bfd56f11dc50aeb0318f7a088b076e285d6ecd864d4c4",
+  "plan_hash": "a53add524bcae9f97c443a193b3f704f1c5fa93b20af7ed7a0c615776b7e94b8",
   "problems": [
     {
       "id": "P1",
@@ -69,7 +69,7 @@
         ".okf/architecture/cluster-c4/observability.drawio",
         ".okf/architecture/cluster-c4/observability.drawio.png"
       ],
-      "checked_by": "`new:cli/tests/test_podman_socket_proxy.py` (image pinned by digest, loopback listener, only `-allowGET` set, with the path allowlist) and `cli/tests/test_cluster_c4.py`; on a node, a `POST` and a container-inspect `GET` through the proxy are refused while `containers/json` answers",
+      "checked_by": "`new:cli/tests/test_podman_socket_proxy.py` (image pinned by digest, `user = \"root\"`, loopback listener, only `-allowGET` set, with the path allowlist including `networks` and the `/v1.NN/` prefix) and `cli/tests/test_cluster_c4.py`; on a node, a `POST` and a container-inspect `GET` through the proxy are refused while `containers/json` answers",
       "seen_by": "calling code"
     },
     {
