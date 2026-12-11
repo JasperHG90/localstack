@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-metrics",
-  "plan_hash": "a6fee67cc15d68383f5f4374e6048459380225203921e3e9a145fdc7ec13f2b8",
+  "plan_hash": "88e64aaf11944f18801aa780626e49f02be23a3151a0d6b1af8eab89af5e07e1",
   "problems": [
     {
       "id": "P1",
@@ -73,7 +73,7 @@
     },
     {
       "id": "O3",
-      "change": "Database spans name the instance `firebat` on the OpenObserve leg, so the host panels match firebat's host metrics",
+      "change": "Database spans name the instance `firebat` on the OpenObserve leg, by rewriting `net.peer.name`, so the host panels match firebat's host metrics",
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
@@ -86,7 +86,7 @@
         "new:cli/tests/test_openobserve_db_metrics.py",
         ".okf/components/openobserve.md"
       ],
-      "checked_by": "a test that the OpenObserve transform rewrites `server.address` and `net.peer.name` from `192.168.2.30` to `firebat` only on CLIENT spans with `db.system`, and that the Tempo leg is untouched; after the apply, Infra > Databases lists the instance as `firebat`, its CPU, memory and network panels show data, and Top queries still lists OpenViking's statements",
+      "checked_by": "a test that the OpenObserve transform rewrites `net.peer.name` from `192.168.2.30` to `firebat` (and `server.address` only where present) only on CLIENT spans with `db.system`, and that the Tempo leg is untouched; after the apply, Infra > Databases lists the instance as `firebat`, its CPU, memory and network panels show data, and Top queries still lists OpenViking's statements",
       "seen_by": "operator"
     }
   ]
