@@ -17,3 +17,4 @@
 {"at": "2026-12-11T09:28:50+00:00", "dispatched_at": "2026-12-11T09:28:15+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-11T09:28:44+00:00"}}
 {"at": "2026-12-11T09:28:55+00:00", "kind": "unblock", "schema_version": "1.0"}
 {"at": "2026-12-11T09:29:42+00:00", "grant": "g20", "hash": "9931b2d2fb6ba2ab97d240737f6e8ef286c5848574e290a045250ce599391f3c", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/bifrost-llm-driver", "step": "eval-sign"}
+{"at": "2026-12-11T09:29:52+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
