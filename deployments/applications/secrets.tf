@@ -188,6 +188,16 @@ resource "vault_kv_secret_v2" "bifrost_db_credentials" {
   })
 }
 
+# The Postgres collector's pg_monitor login, under its job's own prefix.
+resource "vault_kv_secret_v2" "otel_postgres_db_credentials" {
+  mount = var.secret_mount
+  name  = "default/otel-postgres/db"
+  data_json = jsonencode({
+    username = postgresql_role.role["otel_postgres"].name
+    password = random_password.password["otel_postgres"].result
+  })
+}
+
 # OpenFGA Postgres credentials, under the openfga job's own prefix.
 resource "vault_kv_secret_v2" "openfga_db_credentials" {
   mount = var.secret_mount
@@ -459,6 +469,48 @@ resource "terraform_data" "openobserve_otel_hostmetrics_token" {
       var.secret_mount,
       vault_kv_secret_v2.openobserve_root.name,
       "default/otel-hostmetrics/openobserve",
+      "alloy",
+    ])
+  }
+}
+
+### The Postgres collector's copy of Alloy's token. Its job runs in this root,
+### so this root writes the placeholder the mint script patches (ADR 0044):
+### `vault kv patch` fails on a path that does not exist.
+resource "vault_kv_secret_v2" "otel_postgres_openobserve" {
+  mount = var.secret_mount
+  name  = "default/otel-postgres/openobserve"
+  data_json = jsonencode({
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
+### Same shape and ordering as openobserve_otel_hostmetrics_token above.
+resource "terraform_data" "openobserve_otel_postgres_token" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve, null_resource.firewall, terraform_data.openobserve_alloy_token]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_ingest_token.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      vault_kv_secret_v2.otel_postgres_openobserve.name,
       "alloy",
     ])
   }
