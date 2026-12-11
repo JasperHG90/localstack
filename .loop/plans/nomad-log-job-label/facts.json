@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "plan_hash": "28acd078f1f17654dafdfc66f0e1765c12c4825b0eb1096eafea0682b5c6b417",
+  "plan_hash": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d",
   "problems": [
     {
       "id": "P1",
@@ -102,7 +102,7 @@
         "deployments/infrastructure/services/alloy.hcl",
         "cli/tests/test_alloy.py"
       ],
-      "checked_by": "tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file \"nomad_alloc\"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, matches on `alloc_id` and copies only `nomad_job` from `discovery.file` reading nomad_allocs.json in the alloc dir, and that Alloy runs with `--stability.level=experimental`; then, after the apply, an OpenObserve query showing three distinct `nomad_job` values for `task=\"oauth2-proxy\"`, a Loki query for `nomad_job=\"oauth2-proxy\"` returning only the dash gate's lines, and no rise in Loki line counts per host at the apply",
+      "checked_by": "tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file \"nomad_alloc\"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, matches on `alloc_id` and copies only `nomad_job` from `discovery.file` reading nomad_allocs.json in the alloc dir, and that Alloy runs with `--stability.level=experimental`; then, after the apply, an OpenObserve query showing three distinct `nomad_job` values for `task=\"oauth2-proxy\"`, a Loki query for `nomad_job=\"oauth2-proxy\"` returning only the dash gate's lines, and no rise in Loki line counts per host at the apply; before the apply, `podman pull` of the pinned python digest succeeds on all five nodes, and after it all five alloy allocs run both tasks",
       "seen_by": "operator"
     },
     {
