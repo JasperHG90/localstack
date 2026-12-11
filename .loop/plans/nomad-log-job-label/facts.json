@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "plan_hash": "5e610f1318562dddd738af3466b8af6d43a03fb80737a3a32faa9138b729fa18",
+  "plan_hash": "28acd078f1f17654dafdfc66f0e1765c12c4825b0eb1096eafea0682b5c6b417",
   "problems": [
     {
       "id": "P1",
@@ -81,7 +81,7 @@
         "new:cli/tests/test_nomad_alloc_targets.py",
         "cli/tests/test_alloy.py"
       ],
-      "checked_by": "`new:cli/tests/test_nomad_alloc_targets.py` (against a real HTTP server on a Unix socket in a temp dir: the request carries the token and the node filter, the file holds one target per alloc with `alloc_id` and `nomad_job`, it is replaced by rename, an API error keeps the last good file; the script holds no `${` or `%{`) and tests in `cli/tests/test_alloy.py` (prestart sidecar on podman, image pinned by digest, `identity { env = true }`, `NODE_ID` from `${node.unique.id}`, template with `<<<<` delimiters rendering the file passed from `services.tf`, memory 16 for the sidecar and 112 for Alloy)",
+      "checked_by": "`new:cli/tests/test_nomad_alloc_targets.py` (against a real HTTP server on a Unix socket in a temp dir: the request carries the token, the node filter and `task_states=false`, the file holds one target per alloc with `alloc_id` and `nomad_job`, it is replaced by rename, an API error keeps the last good file; the script holds no `${` or `%{`) and tests in `cli/tests/test_alloy.py` (poststart sidecar on podman with `restart { mode = \"delay\" }`, image pinned by digest, `identity { env = true }`, `NODE_ID` from `${node.unique.id}`, template with `<<<<` delimiters whose data, after Terraform fills the variable, is the script file byte for byte, memory 20 and CPU 20 for the sidecar, memory 108 and CPU 180 for Alloy with `GOMEMLIMIT=92MiB`, totals 128 and 200)",
       "seen_by": "calling code"
     },
     {
@@ -129,7 +129,7 @@
     {
       "id": "O5",
       "change": "The Ansible Nomad templates carry the live extra_labels setting",
-      "kind": "support",
+      "kind": "behaviour",
       "goal": "G4",
       "goal_index": 3,
       "fixes": "P5",
@@ -140,8 +140,8 @@
         "bootstrap/roles/nomad_client/templates/nomad.hcl.j2",
         "bootstrap/roles/nomad_server/templates/nomad.hcl.j2"
       ],
-      "checked_by": "`ansible-playbook --check --diff` against one worker shows only a comment line differing in the node's Nomad config",
-      "seen_by": "nobody"
+      "checked_by": "`ansible-playbook --check --diff` against one worker shows only a comment line differing in the node's Nomad config, and `podman ps --filter label=com.hashicorp.nomad.job_name=embark` on jetson-orin-nano lists embark's container",
+      "seen_by": "operator"
     }
   ]
 }
