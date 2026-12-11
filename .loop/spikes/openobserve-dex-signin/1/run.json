@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-dex-signin",
+  "n": 1,
+  "command": "python3 /tmp/claude-1000/s/982613833943/scratchpad/spike-fulladmin/spike3_groups.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-fulladmin/spike3_groups.py",
+      "copy": "files/spike3_groups.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-fulladmin/common.py",
+      "copy": "files/common.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "9e6dbe8056de3a0e5621c85dec565b413492a00d",
+  "fingerprint": "cb5edd4270ba331cc1f5f7352f74d62be56d66e045492cfa6c6b24a92447fef0",
+  "started_at": "2026-12-11T12:41:30+00:00",
+  "finished_at": "2026-12-11T12:43:50+00:00",
+  "duration_seconds": 139.605,
+  "timeout_seconds": 900.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
