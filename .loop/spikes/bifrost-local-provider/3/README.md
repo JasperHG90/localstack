@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T18:15:50+00:00'
+  at: '2026-12-11T18:15:59+00:00'
 slug: bifrost-local-provider
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike bifrost-local-provider/3
@@ -24,7 +24,9 @@ grep -n 'secret/data/.*nomad_job_id' bootstrap/roles/nomad_server/templates/vaul
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The shared nomad-workloads policy grants read on `secret/data/<namespace>/<job_id>/*`, which for the bifrost job in `default` is `secret/data/default/bifrost/*`, so `default/bifrost/olmx-local` is already readable. The secret exists and has an `API_KEY` field (only the field name was checked; the value was not read out).
+
+Settles the risk: no policy change and no Terraform-managed secret. The template reads the path literally, as it does the ollama and gemini keys.
 
 ## Files
 
