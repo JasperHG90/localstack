@@ -80,26 +80,6 @@ resource "nomad_dynamic_host_volume" "prometheus_data" {
   }
 }
 
-resource "nomad_dynamic_host_volume" "loki_data" {
-  name      = "loki_data"
-  namespace = "default"
-  plugin_id = "mkdir"
-  node_pool = "default"
-
-  capacity_max = "10 GiB"
-  capacity_min = "2 GiB"
-
-  constraint {
-    attribute = "$${attr.unique.hostname}"
-    value     = "ubuntu"
-  }
-
-  capability {
-    access_mode     = "single-node-writer"
-    attachment_mode = "file-system"
-  }
-}
-
 ### embark's model artifacts and its own cache. Sized for ONNX weights: the
 ### embeddinggemma-q8 ModelKit alone is ~300 MiB unpacked, and a reranker sits
 ### beside it. Not a cache that can be thrown away cheaply -- losing it means
@@ -386,7 +366,7 @@ locals {
     # root. The rule that used to sit here opened 5000/5001 LAN-wide on this
     # host for a service that never ran.
     # Prometheus on ubuntu (rpi4b) — cluster-internal only. Its self-scrape and
-    # the SSH tunnel in docs/how-to/reach-prometheus-or-loki-directly.md both
+    # the SSH tunnel in docs/how-to/reach-prometheus-directly.md both
     # dial the node address from this same host. The query API has no
     # authentication, so it is not exposed to the LAN directly.
     prometheus = {
@@ -545,7 +525,6 @@ resource "nomad_job" "postgres" {
 ### to a folder of its own (applications root).
 locals {
   seaweedfs_keyless_jobs = {
-    loki               = "loki"
     registry           = "registry"
     "ov-sync-consumer" = "ov-sync"
     openobserve        = "openobserve"
@@ -739,12 +718,10 @@ resource "nomad_job" "prometheus" {
   }
 }
 
-### Alloy (system job, all nodes) — ships journald and Nomad task logs to Loki.
-### Replaced Promtail, which reached end of life on 2 March 2026. Loki itself
-### lives in the applications layer because it depends on the Loki bucket
-### and role (provisioned there and in local.seaweedfs_iam). It also forwards
-### loopback OTLP traces to OpenObserve, with the OpenObserve token
-### read from the KV path passed in here.
+### Alloy (system job, all nodes) — ships journald and Nomad task logs to
+### OpenObserve. Replaced Promtail, which reached end of life on 2 March 2026.
+### It also forwards loopback OTLP traces to OpenObserve, with the OpenObserve
+### token read from the KV path passed in here.
 resource "nomad_job" "alloy" {
   jobspec = templatefile(
     "${path.module}/services/alloy.hcl",

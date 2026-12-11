@@ -61,9 +61,9 @@ locals {
     }
     # OpenObserve on orangepi4a: UI and OTLP/HTTP ingest on one port. Its
     # oauth2-proxy runs on this node and dials it over lo, which ufw never
-    # filters. Alloy is a system job that exports traces here from every
-    # node, so, as with the loki rule below, each node address must stay on
-    # this list. .30 is also HAProxy's node.
+    # filters. Alloy is a system job that exports logs and traces here from
+    # every node, so each node address must stay on this list; dropping one
+    # stops that node's logs silently. .30 is also HAProxy's node.
     openobserve = {
       host     = "192.168.2.29"
       ssh_user = "orangepi"
@@ -89,22 +89,6 @@ locals {
       rules = [
         "allow from 192.168.2.30 to any port 8642 proto tcp",
         "allow from 192.168.2.30 to any port 9119 proto tcp",
-      ]
-    }
-    # Loki on ubuntu (rpi4b) — cluster nodes only. Alloy is a system job, so
-    # it ships from every node and each node address must stay on this list;
-    # dropping one stops that node's logs silently. 192.168.2.30 doubles as the
-    # HAProxy edge, which is how browsers reach Loki. The push and query APIs
-    # have no authentication, so the LAN-wide rule is gone.
-    loki = {
-      host     = "192.168.2.47"
-      ssh_user = "raspberry"
-      rules = [
-        "allow from 192.168.2.30 to any port 3100 proto tcp",
-        "allow from 192.168.2.29 to any port 3100 proto tcp",
-        "allow from 192.168.2.46 to any port 3100 proto tcp",
-        "allow from 192.168.2.47 to any port 3100 proto tcp",
-        "allow from 192.168.2.50 to any port 3100 proto tcp",
       ]
     }
     # embark on jetson-orin-nano. Three named callers, not the cluster: embark
@@ -304,22 +288,6 @@ resource "nomad_job" "hermes" {
   # Explicit dependency on the issued-key secret so terraform only deploys
   # Hermes after the Bifrost virtual key exists in Vault (operator-required).
   depends_on = [vault_kv_secret_v2.bifrost_hermes_key]
-}
-
-### Loki — central log aggregator on ubuntu (rpi4b), SeaweedFS-backed
-### Takes no secret path: loki exchanges its Workload Identity JWT through
-### the credential_process helper instead of being handed a key. Its role is
-### in SeaweedFS's IAM config (infrastructure root, local.seaweedfs_iam), and
-### the static key at default/loki/seaweedfs stays provisioned as a rollback
-### path that is not rendered into the job.
-resource "nomad_job" "loki" {
-  jobspec = templatefile(
-    "${path.module}/services/loki.hcl",
-    {
-      s3_host   = data.consul_service.seaweedfs.service[0].node_address
-      s3_bucket = aws_s3_bucket.seaweedfs["loki"].bucket
-    }
-  )
 }
 
 ### OpenObserve — trace store on orangepi4a, SeaweedFS-backed.
@@ -564,7 +532,7 @@ resource "nomad_job" "dex" {
 
 ### OCI registry — container images and, via KitOps ModelKits, model
 ### weights. Blobs live in the `registry` SeaweedFS bucket, so this belongs in
-### this root alongside Loki.
+### this root.
 ###
 ### Runs on ubuntu. It holds no local state, so placement is a capacity
 ### question, and firebat -- HAProxy's own node, which would have made the

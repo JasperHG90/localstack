@@ -31,8 +31,8 @@ job "registry" {
     task "registry" {
       driver = "podman"
 
-      ### KEEPS `vault {}`, unlike loki: the htpasswd below is a second Vault
-      ### use that outlives the S3 key.
+      ### KEEPS `vault {}`: the htpasswd below is a second Vault use that
+      ### outlives the S3 key.
       vault {}
 
       ### Keyless SeaweedFS access. Field-by-field rationale is in
@@ -47,8 +47,8 @@ job "registry" {
         change_mode = "noop"
       }
 
-      ### Same shape as loki: aws-sdk-go v1 cannot be pointed at a non-AWS
-      ### STS, so the SDK runs local/s3-creds.sh and re-runs it on expiry.
+      ### aws-sdk-go v1 cannot be pointed at a non-AWS STS, so the SDK runs
+      ### local/s3-creds.sh and re-runs it on expiry.
       ###
       ### AWS_CONFIG_FILE is NOT optional. Without it the SDK reads
       ### $HOME/.aws/config, which does not exist here, and every request

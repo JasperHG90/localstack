@@ -119,8 +119,9 @@ not working from nothing.
 
 - **Fifteen hold the default `nomad-workloads` role** (`Role: ""`):
   `backup-minio`, `backup-postgres`, `bifrost`, `grafana`, `haproxy`,
-  `hermes`, `loki`, the memory server, `minio`, `mlflow`, `phoenix`, `postgres`,
-  `prometheus`, `talat-consumer`, `talat-shim`.
+  `hermes`, `loki` (removed on 2026-12-11), the memory server, `minio`,
+  `mlflow`, `phoenix`, `postgres`, `prometheus`, `talat-consumer`,
+  `talat-shim`.
 - **One, `acme`, has a dedicated JWT role** (`Role: acme`), adding
   `acme-tls-write` (create and update on `secret/data/default/haproxy/tls`).
 - **Three carry no `vault` block and hold nothing:** `nats`, `node-exporter`,

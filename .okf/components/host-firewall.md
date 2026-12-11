@@ -34,7 +34,7 @@ on the live hosts, are [ufw rules outside user.rules](/practices/ufw-rules-outsi
 | --- | --- | --- | --- |
 | Ansible `firewall` role | `bootstrap/roles/firewall/tasks/main.yml`, ports in `bootstrap/playbooks/configure_network.yml` | SSH, Consul, Vault, Nomad, the Nomad dynamic range `20000:32000` | `configure_network.yml`, step 9 of `just bootstrap` |
 | `null_resource.firewall`, infrastructure root | `local.firewall_rules` in `deployments/infrastructure/services.tf` | Postgres, postgres_exporter, SeaweedFS, HAProxy, Prometheus, node-exporter, Redis, NATS, oauth2-proxy, and 8080 on ubuntu open to the LAN and tailnet (`nomad_pack_applications_ubuntu`) | every `terraform apply` |
-| `null_resource.firewall`, applications root | `local.firewall_rules` in `deployments/applications/services.tf` | ov-dash, OpenObserve, Hermes, Loki, embark, registry, Bifrost, dash, OpenViking, driftwatch | only when an entry's `rules` or `host` change |
+| `null_resource.firewall`, applications root | `local.firewall_rules` in `deployments/applications/services.tf` | ov-dash, OpenObserve, Hermes, embark, registry, Bifrost, dash, OpenViking, driftwatch | only when an entry's `rules` or `host` change |
 
 The Ansible role also sets default deny inbound, allow outbound,
 `DEFAULT_FORWARD_POLICY="ACCEPT"`, which leaves forwarded traffic such as
@@ -73,8 +73,8 @@ when it was written and is not now.
 - **Removing an entry removes nothing on the host.** Neither root has a
   destroy provisioner. `terraform plan` reporting a destroy says nothing about
   the host. N2 destroyed the dnsmasq entry and ports 53/udp and 53/tcp stayed
-  open. N1 narrowed Prometheus and Loki and the broad rules stayed live, which
-  made the change look done while changing nothing. `minio-removal` deleted
+  open. N1 narrowed Prometheus and Loki and the broad rules were left live,
+  which made the change look done while changing nothing. `minio-removal` deleted
   MinIO's 9000 and 9001 rules on orangepi4a by hand for the same reason.
   Finish every narrowing on
   the host, and delete by rule spec, not by number, because
@@ -122,9 +122,9 @@ node. The comment above each entry names each caller and why, and that list
 is the only record of who is expected to connect. Adding a caller means
 adding a rule, or its connection times out with no error at the service.
 
-Loki and OpenObserve list every node on purpose. Alloy pushes logs to Loki
-and logs and traces to OpenObserve from every node, so dropping one address
-silently stops that node's data.
+OpenObserve lists every node on purpose. Alloy pushes logs and traces to
+OpenObserve from every node, so dropping one address silently stops that
+node's data.
 
 ## Planned, not built
 

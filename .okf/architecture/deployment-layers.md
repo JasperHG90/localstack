@@ -92,22 +92,22 @@ split is `.claude/rules/terraform-file-layout.md`.
 | Layer | Owns | Does not own |
 |---|---|---|
 | Ansible | packages and HashiStack versions (`bootstrap/inventory/group_vars/all.yml`), every Consul, Vault and Nomad config file, Consul ACL bootstrap, Vault init and unseal, Nomad ACL bootstrap, the Consul ACL policies and tokens Vault and Nomad use to reach Consul, the Nomad `developer` ACL policy, the `jwt-nomad` auth mount with its default role and the shared `nomad-workloads` policy, the `nomad/` and `consul/` engine mounts and their `config/access`, the Consul `deploy` ACL policy, the `bootstrap/` KV mount and its two secrets, Podman, the NVIDIA runtime, Tailscale, ufw's default policy plus the HashiStack ports, and the NetworkManager DNS fallback on radxa and orange_pi_4a (`configure_dns.yml`) | any Nomad job, any Vault policy other than `nomad-workloads` |
-| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all fifteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the three oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
-| Applications root | the application jobs (hermes, loki, openobserve, openobserve-watcher, registry, embark, openviking, ov-dash, ov-sync-consumer, driftwatch, dash, registry-ui, bifrost), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), their KV secrets (`secrets.tf`), the Bifrost virtual keys, and their firewall rules | any Vault mount, auth method, policy or role, any host volume |
+| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all fourteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the three oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
+| Applications root | the application jobs (hermes, openobserve, openobserve-watcher, registry, embark, openviking, ov-dash, ov-sync-consumer, driftwatch, dash, registry-ui, bifrost), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), their KV secrets (`secrets.tf`), the Bifrost virtual keys, and their firewall rules | any Vault mount, auth method, policy or role, any host volume |
 
 Four placements surprise a first reader:
 
-- **Host volumes are all in infrastructure**, including nine reserved
-  for application jobs, eight of them mounted today. No job mounts
+- **Host volumes are all in infrastructure**, including eight reserved
+  for application jobs, seven of them mounted today. No job mounts
   `openviking_data`, which is kept as the backup of
   OpenViking's old store. [Host volumes](/components/host-volumes.md) has the
   table and the node-pinning trap.
 - **Observability is split across the two roots.** Prometheus, Alloy,
-  otel-hostmetrics and node-exporter are infrastructure jobs. Loki is an
-  application job, because its bucket is applications' (the comment above
-  `nomad_job.alloy` in `deployments/infrastructure/services.tf`).
-  Alloy then reaches Loki by literal address
-  (`deployments/infrastructure/services/alloy.hcl:91`).
+  otel-hostmetrics and node-exporter are infrastructure jobs. OpenObserve is
+  an application job, because its bucket is applications'. Alloy then
+  reaches OpenObserve by literal address
+  (`deployments/infrastructure/services/alloy.hcl`).
+  Loki, the log store split the same way, was removed on 2026-12-11.
 - **The edge routes to applications from infrastructure.** HAProxy's backends
   are literals in `deployments/infrastructure/services/haproxy.hcl`, so
   putting an application behind the edge is an infrastructure change.
@@ -178,7 +178,7 @@ already be running when the plan starts. So:
 - anything written through those providers belongs in applications: buckets,
   IAM, Postgres roles and databases, Bifrost keys
 - a job that needs one of those objects follows it into applications, which is
-  why Loki is not beside Prometheus
+  why OpenObserve is not beside Prometheus
 
 On top of that, infrastructure holds all Vault configuration and the shared
 plumbing an application would otherwise rebuild (the edge, metrics, NATS,
@@ -203,9 +203,9 @@ Ansible's output. Every handoff is a name.
 | SeaweedFS and Postgres admin credentials | infrastructure `secrets.tf`, applications | `ephemeral "vault_kv_secret_v2"` at `default/seaweedfs/admin` and `default/postgres/localstack` |
 | OIDC client ids | infrastructure `oidc.tf`, applications | `data "vault_identity_oidc_client_creds"` for `hermes-dashboard` (`deployments/applications/services.tf`) |
 | Host volumes and JWT roles | infrastructure, applications jobs | the name in the jobspec |
-| SeaweedFS access by workload identity (loki, registry, ov-sync-consumer, openobserve) | infrastructure `local.seaweedfs_iam` in `services.tf`, applications jobs | each job asks for the role `arn:aws:iam::role/<job id>`, whose trust policy requires that job's `nomad_job_id` and `sub`. The job's `identity` block must carry `aud = ["seaweedfs"]`, the provider `clientId` in `local.seaweedfs_iam` |
+| SeaweedFS access by workload identity (registry, ov-sync-consumer, openobserve) | infrastructure `local.seaweedfs_iam` in `services.tf`, applications jobs | each job asks for the role `arn:aws:iam::role/<job id>`, whose trust policy requires that job's `nomad_job_id` and `sub`. The job's `identity` block must carry `aud = ["seaweedfs"]`, the provider `clientId` in `local.seaweedfs_iam` |
 | SeaweedFS access by Vault identity token (`ci-<caller>`, `local-ov-sync`) | infrastructure `oidc.tf`, `identity.tf`, `machine_roles.tf`, `local.seaweedfs_iam` in `services.tf`; the openviking-sync action and `localstack token s3 local-ov-sync` | the role name is both the Vault identity-token role and the SeaweedFS role. `ci-*` trusts `ci_repository`; `local-ov-sync` trusts `local_ov_sync` and the operator entity's `sub`. `JasperHG90/local/` in the consumer's `prefixes` (applications `services.tf`) must match `local.local_ov_sync_prefix` |
-| Loki, dash, registry-ui, every edge backend | applications, infrastructure jobs | literal addresses in infrastructure jobspecs |
+| OpenObserve, dash, registry-ui, every edge backend | applications, infrastructure jobs | literal addresses in infrastructure jobspecs |
 | Alloy's OpenObserve ingestion token | applications `secrets.tf`, the infrastructure `alloy` job | infrastructure `secrets.tf` writes KV `default/alloy/openobserve` with the placeholder `unset` and ignores later changes. Applications' `terraform_data.openobserve_alloy_token` mints the token in OpenObserve and patches it in with `vault kv patch`. The path is a literal in both roots, and `cli/tests/test_alloy.py` and `cli/tests/test_openobserve.py` pin both sides. `terraform_data.openobserve_otel_hostmetrics_token` patches the same token into `default/otel-hostmetrics/openobserve` for the `otel-hostmetrics` job, pinned by `cli/tests/test_otel_hostmetrics.py` |
 
 The literals kept equal by hand, each guarded only by a comment beside it, are

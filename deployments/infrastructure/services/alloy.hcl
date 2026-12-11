@@ -105,12 +105,6 @@ job "alloy" {
           format = "logfmt"
         }
 
-        loki.write "default" {
-          endpoint {
-            url = "http://192.168.2.47:3100/loki/api/v1/push"
-          }
-        }
-
         // ---- journald ----
         // forward_to is empty on purpose: this component exists only to
         // export `rules`, which loki.source.journal consumes.
@@ -143,7 +137,7 @@ job "alloy" {
             job  = "journald",
             host = "{{ env "node.unique.name" }}",
           }
-          forward_to = [loki.write.default.receiver, otelcol.receiver.loki.journal.receiver]
+          forward_to = [otelcol.receiver.loki.journal.receiver]
         }
 
         // ---- Nomad task logs ----
@@ -205,12 +199,11 @@ job "alloy" {
           targets            = discovery.file.nomad_allocs.targets
           target_match_label = "alloc_id"
           labels_to_copy     = ["nomad_job"]
-          forward_to         = [loki.write.default.receiver, loki.process.nomad_trace_id.receiver]
+          forward_to         = [loki.process.nomad_trace_id.receiver]
         }
 
         // Lifts a JSON line's top-level trace_id into a label, which the
-        // receiver turns into a column OpenObserve links to its trace. Only
-        // the OpenObserve leg: a trace id per line is too many Loki labels.
+        // receiver turns into a column OpenObserve links to its trace.
         // A line that is not JSON, or has no trace_id, passes unchanged.
         loki.process "nomad_trace_id" {
           stage.json {

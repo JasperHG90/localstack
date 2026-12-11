@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 JOBSPEC = REPO_ROOT / "deployments" / "infrastructure" / "services" / "backup-s3.hcl"
 APP_STORAGE = REPO_ROOT / "deployments" / "applications" / "storage.tf"
 
-# The durable buckets. loki keeps 30 days and is left out on purpose.
+# The durable buckets. openobserve keeps 30 days and is left out on purpose.
 EXPECTED_BUCKETS = {"openviking", "openviking-v2", "registry", "models", "datalake"}
 
 SYNC_LINE = re.compile(

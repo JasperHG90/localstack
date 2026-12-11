@@ -1,9 +1,8 @@
 ---
-description: Who can reach Prometheus and Loki, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
+description: Who can reach Prometheus, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services.tf
-  - resource: deployments/applications/services.tf
   - resource: deployments/infrastructure/services/alloy.hcl
   - resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
   - resource: deployments/infrastructure/services/otel-hostmetrics.hcl
@@ -26,30 +25,29 @@ sources:
 
 ## Who can reach the monitoring stack
 
-Prometheus and Loki are reachable only from inside the cluster. Both serve
-their query APIs with no authentication, so there are two barriers rather than
-one: their firewall rules admit only the callers that need them, and neither is
-routed through the edge proxy. Going to `192.168.2.47:9090` or
-`192.168.2.47:3100` from an ordinary LAN device fails, and so does asking
-HAProxy for them.
+Prometheus is reachable only from inside the cluster. It serves its query API
+with no authentication, so there are two barriers rather than one: its
+firewall rule admits only the callers that need it, and it is not routed
+through the edge proxy. Going to `192.168.2.47:9090` from an ordinary LAN
+device fails, and so does asking HAProxy for it.
 
 **You read the data in OpenObserve.** It holds the logs, the traces and the
 metrics its dashboards and alerts query, at
 `https://openobserve.lab.orangecluster.nl` behind Vault SSO. Grafana, which
-used to front them, was removed on 2026-12-11. Prometheus's own UI and
-Loki's API are reachable only through an SSH tunnel to the node.
+used to front them, was removed on 2026-12-11, and so was Loki, the log store
+beside it. Prometheus's own UI is reachable only through an SSH tunnel to the
+node.
 
 | Service | Port | Who may connect |
 |---|---|---|
 | Prometheus | 9090 | `192.168.2.47` (the same node, which the SSH tunnel dials from) and `192.168.2.30` (the edge, which routes nothing to it) |
-| Loki | 3100 | all five node addresses, because Alloy is a `system` job and ships from every node |
 
 Prometheus scraping needs no inbound rule. It dials outward to its targets.
 
-Why none of them is routed through the edge proxy is in
+Why it is not routed through the edge proxy is in
 [Why monitoring is not behind the edge](../explanation/why-monitoring-is-not-behind-the-edge.md).
-To reach Prometheus or Loki itself, see
-[How to reach Prometheus or Loki directly](../how-to/reach-prometheus-or-loki-directly.md).
+To reach Prometheus itself, see
+[How to reach Prometheus directly](../how-to/reach-prometheus-directly.md).
 
 ## Retrieval quality has its own page
 
@@ -140,31 +138,30 @@ on its log lines:
 - From a span to the logs: search the `nomad` stream for the span's
   `trace_id`.
 
-OpenObserve keeps traces for 30 days, matching Loki, so a trace and the logs
-that reference it expire together.
+OpenObserve keeps traces and logs for 30 days, so a trace and the logs that
+reference it expire together.
 
 To send a test span and find it in the UI, see
 [How to send traces to OpenObserve](../how-to/send-traces-to-openobserve.md).
 
 ## Logs in OpenObserve
 
-Alloy sends every log line it ships to Loki to OpenObserve as well, into
-two log streams. Each Loki label is a column, and the line is in `body`.
+Alloy sends every log line it ships to OpenObserve, into two log streams.
+Each label Alloy attaches is a column, and the line is in `body`.
 
 | Stream | Source | Columns to filter on |
 |---|---|---|
 | `nomad` | Nomad task stdout and stderr | `host`, `task`, `nomad_job`, `alloc_id`, `stream` |
 | `journal` | journald on each node | `host`, `unit`, `nodename`, `level` |
 
-Loki keeps receiving every line until it is removed. Retention is 30 days in
-both.
+Retention is 30 days. Loki also held these lines until it was removed on
+2026-12-11, and its copy was deleted with it.
 
 `nomad_job` is the Nomad job that ran the task, so it tells apart tasks that
-share a name, such as the three `oauth2-proxy` tasks. Loki has the same
-label, and `job` stays `nomad` there. The `nomad-allocs` task in the Alloy job
-lists its node's allocations every 10 seconds, so a new allocation's lines
-carry `nomad_job` within about 25 seconds. Lines read before that, or in the
-first moments after Alloy restarts, ship without it.
+share a name, such as the three `oauth2-proxy` tasks. The `nomad-allocs` task
+in the Alloy job lists its node's allocations every 10 seconds, so a new
+allocation's lines carry `nomad_job` within about 25 seconds. Lines read
+before that, or in the first moments after Alloy restarts, ship without it.
 
 The "Logs" dashboard in the `lab` folder charts log volume overall, by task
 and by host, errors per task, and the 20 noisiest journald units and Nomad

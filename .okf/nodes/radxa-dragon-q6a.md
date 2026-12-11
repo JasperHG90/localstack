@@ -86,7 +86,7 @@ Host volumes: `hermes_data` (1 to 5 GiB), `openviking_data_v2` and the unused
 | `hermes` 8642 from `.30` and `.46`, 9119 from `.30`, `bifrost` 8080 from the LAN, `dash` 8000 from `.50`, `openviking` 1933 from `.50`, `.30`, `.47` and `.29`, `driftwatch` 8010 from `.50` and `.47` | `deployments/applications/services.tf` |
 
 As a caller, `192.168.2.50` is admitted by embark (8000) on the Jetson, for
-Bifrost and driftwatch, and by Loki on ubuntu.
+Bifrost and driftwatch, and by OpenObserve on orangepi4a.
 
 Vault on firebat also has to reach Redis here, at `192.168.2.50:6379` from
 `deployments/infrastructure/database.tf`. The `redis` entry lists `.30` for

@@ -24,8 +24,6 @@ sources:
     resource: deployments/applications/secrets.tf
   - id: buckets-test
     resource: cli/tests/test_seaweedfs_buckets.py
-  - id: loki-jobspec
-    resource: deployments/applications/services/loki.hcl
   - id: registry-jobspec
     resource: deployments/applications/services/registry.hcl
   - id: alert-rules
@@ -153,30 +151,21 @@ only. `localstack token s3 local-ov-sync` mints the 15-minute session
 
 ## Who uses it
 
-Loki stores in its `loki` bucket here since
-2026-10-20 ([the observability pipeline](/components/observability-pipeline.md)).
-It logs in keylessly with a `seaweedfs` identity whose JWT is at
+The OCI registry stores in the `registry` bucket here since 2026-10-20
+([container registry](/components/container-registry.md)). It logs in
+keylessly with a `seaweedfs` identity whose JWT is at
 `secrets/nomad_seaweedfs.jwt`, and finds the server through
 `data.consul_service.seaweedfs`, passed to the jobspec as `s3_host`. Its
-`credential_process` helper,
-`local/s3-creds.sh`, POSTs `RoleArn=arn:aws:iam::role/loki` and
-`RoleSessionName=loki` to SeaweedFS's STS. Its static key at
-`default/loki/seaweedfs` is the rollback path
-and is not rendered into the job.
+`credential_process` helper, `local/s3-creds.sh`, POSTs
+`RoleArn=arn:aws:iam::role/registry` and `RoleSessionName=registry` to
+SeaweedFS's STS. Its `regionendpoint` is `http://<s3_host>:8333`, from the
+same Consul lookup. Its bucket was restored from GCS, not started empty, and
+the 725 zero-byte `dir/` markers the restore wrote were deleted afterwards.
+Its static key at `default/registry/seaweedfs` is a rollback path the job
+does not read.
 
-The `loki` bucket and the trace store's bucket started empty. Logs and
-traces written before the cutover were not migrated, by operator choice, and
-were deleted with MinIO's `minio_data` volume in `minio-volume-destroy`.
-
-The OCI registry stores in the `registry` bucket here since 2026-10-20
-([container registry](/components/container-registry.md)). It logs in the
-same way as loki: a `seaweedfs` identity, the JWT at
-`secrets/nomad_seaweedfs.jwt`, and a `local/s3-creds.sh` helper that POSTs
-`RoleArn=arn:aws:iam::role/registry` and `RoleSessionName=registry`. Its
-`regionendpoint` is `http://<s3_host>:8333`, from the same Consul lookup.
-Its bucket was restored from GCS, not started empty, and the 725 zero-byte
-`dir/` markers the restore wrote were deleted afterwards. Its static key at
-`default/registry/seaweedfs` is a rollback path the job does not read.
+Loki kept its logs in a `loki` bucket here the same way until it was
+removed on 2026-12-11, and the bucket was emptied and deleted with it.
 
 The devcontainer's `mc` alias is `s3`, set from `AWS_ENDPOINT_URL_S3`,
 `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `.devcontainer/.env`, which

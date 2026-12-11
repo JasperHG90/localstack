@@ -64,9 +64,9 @@ def test_no_service_file_hardcodes_a_bucket_name() -> None:
             continue
         keys += len(_bucket_values(text))
         offenders += [f"{path.relative_to(REPO_ROOT)}: {b}" for b in _hardcoded(text, buckets)]
-    if keys < 5:
+    if keys < 4:
         pytest.fail(
-            f"found {keys} bucket keys under {SERVICES}, want 5 or more: the check is vacuous"
+            f"found {keys} bucket keys under {SERVICES}, want 4 or more: the check is vacuous"
         )
     assert not offenders, (
         'pass aws_s3_bucket.seaweedfs["<name>"].bucket into the template in '
@@ -79,12 +79,12 @@ def test_no_service_file_hardcodes_a_bucket_name() -> None:
     [
         '        ZO_S3_BUCKET_NAME = "openobserve"',
         "            bucket: registry",
-        "            bucketnames: loki",
+        "            bucketnames: models",
         '        "bucket": "openviking-v2",',
     ],
 )
 def test_detects_a_literal_bucket_name(line: str) -> None:
-    assert _hardcoded(line, {"openobserve", "registry", "loki", "openviking-v2"})
+    assert _hardcoded(line, {"openobserve", "registry", "models", "openviking-v2"})
 
 
 @pytest.mark.parametrize(

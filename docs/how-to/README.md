@@ -21,15 +21,15 @@
 - [How to expose Python metrics to Prometheus](expose-python-metrics-to-prometheus.md): Expose a Python service's metrics and register them in Consul so Prometheus scrapes them with no config change.
 - [How to get the operator password](get-the-operator-password.md): Read the Vault operator password out of band once, so localstack login can prompt for it.
 - [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with ov-sync-consumer as the example.
-- [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as loki and the registry do.
+- [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as the registry does.
 - [How to group Claude Code sessions in OpenObserve](group-claude-code-sessions-in-openobserve.md): Install the Claude Code wrapper so each launch shows as one session, with its tokens, under its agent in OpenObserve.
 - [How to install the localstack CLI](install-the-localstack-cli.md): Install the released localstack CLI on any machine with uv, check its version, and log in to Vault.
 - [How to join and leave the admin group](join-and-leave-the-admin-group.md): Join the Vault admin group for an incident and leave it afterward, without wiping the group's other members.
 - [How to log in to Vault](log-in-to-vault.md): Log in to Vault as yourself with userpass and a TOTP passcode, so your token carries the identity that group membership and OIDC assignments need.
 - [How to move the Orange Pi OS to an NVMe drive](move-orange-pi-os-to-nvme.md): Move a running Orange Pi's operating system from its SD card to an NVMe drive and point the bootloader at it.
-- [How to narrow the monitoring firewall rules](narrow-the-monitoring-firewall-rules.md): Narrow who may connect to a monitoring port such as Prometheus or Loki, without ufw silently dropping rules, and delete the broad rule it replaces.
+- [How to narrow the monitoring firewall rules](narrow-the-monitoring-firewall-rules.md): Narrow who may connect to a monitoring port such as Prometheus, without ufw silently dropping rules, and delete the broad rule it replaces.
 - [How to publish and subscribe with the nats CLI](publish-and-subscribe-with-the-nats-cli.md): Send and receive fire-and-forget messages with core NATS pub/sub from the nats CLI.
-- [How to reach Prometheus or Loki directly](reach-prometheus-or-loki-directly.md): Reach the Prometheus UI or the Loki API through an SSH tunnel to the monitoring node.
+- [How to reach Prometheus directly](reach-prometheus-directly.md): Reach the Prometheus UI through an SSH tunnel to the monitoring node.
 - [How to rebuild and deploy the dash images](rebuild-the-dash-images.md): Build, push and deploy new dash-backend and dash-frontend images.
 - [How to rebuild and deploy the registry-ui images](rebuild-the-registry-ui-images.md): Build, push and deploy new registry-ui backend and frontend images.
 - [How to recover a failed certificate renewal](recover-a-failed-certificate-renewal.md): Find out why an ACME certificate renewal for the edge failed before the 30-day margin runs out.
@@ -46,7 +46,7 @@
 - [How to save something to OpenViking through Hermes](save-something-to-openviking-through-hermes.md): Ask Hermes on Telegram to save a link, a note or a voice note into the right folder of your OpenViking resources.
 - [How to send traces to OpenObserve](send-traces-to-openobserve.md): Post an OTLP span to Alloy's loopback receiver on a node, the way an app does, and find it in OpenObserve's UI.
 - [How to set up the nats CLI](set-up-the-nats-cli.md): Install the nats CLI, point a context at the cluster's broker, and check the connection.
-- [How to ship Python logs to Loki](ship-python-logs-to-loki.md): Get a Python service's logs into Loki as JSON by writing them to stdout for Alloy to ship.
+- [How to ship Python logs to OpenObserve](ship-python-logs-to-openobserve.md): Get a Python service's logs into OpenObserve as JSON by writing them to stdout for Alloy to ship.
 - [How to sign in to Nomad with Vault](sign-in-to-nomad-with-vault.md): Sign in to the Nomad UI or CLI with your Vault login instead of a Nomad token.
 - [How to sync a folder to OpenViking from the devcontainer](sync-a-folder-to-openviking-from-the-devcontainer.md): Give the devcontainer your host OpenViking login, read-only, so ovsync can sync a folder without logging in again.
 - [How to sync a local folder to OpenViking with ovsq](sync-a-local-folder-to-openviking-with-ovsq.md): Mint 15-minute S3 credentials from your Vault session and sync a local folder into viking://user/jasper/resources/local/ with ovsq.

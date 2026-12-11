@@ -195,7 +195,7 @@ listed with no files. How the consumer decides all this is in
 
 | Signal | Where it goes | How |
 |---|---|---|
-| Logs | Loki on `192.168.2.47:3100` | `alloy`, a Nomad system job, tails every alloc's stdout/stderr. No per-service config |
+| Logs | OpenObserve's `nomad` stream | `alloy`, a Nomad system job, tails every alloc's stdout/stderr. No per-service config |
 | Metrics | Prometheus on `192.168.2.47:9090` | `server.observability.metrics`, scraped from `192.168.2.50:1933/metrics` |
 | Traces | Alloy on `127.0.0.1:4319`, which forwards to OpenObserve | `server.observability.traces`, OTLP gRPC |
 

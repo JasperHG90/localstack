@@ -441,7 +441,7 @@
               "joins": []
             },
             {
-              "query": "count by (exported_job) (count by (exported_job, alloc_id) (nomad_client_allocs_memory_rss{exported_job=~\"vault|registry|hermes|loki|alloy|redis\"}))",
+              "query": "count by (exported_job) (count by (exported_job, alloc_id) (nomad_client_allocs_memory_rss{exported_job=~\"vault|registry|hermes|alloy|redis\"}))",
               "vrlFunctionQuery": "",
               "customQuery": true,
               "fields": {
