@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "stage": "ready",
-  "attempts": 1,
+  "stage": "building",
+  "attempts": 2,
   "plan_rounds": 4,
   "review_rounds": 0,
   "extra_plan_rounds": 1,
@@ -180,8 +180,14 @@
       "to": "ready",
       "at": "2026-12-11T10:52:17+00:00",
       "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-11T10:52:45+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T10:52:42+00:00"
+  "at": "2026-12-11T10:52:45+00:00"
 }
