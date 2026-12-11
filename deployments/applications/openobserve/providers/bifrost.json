@@ -2,6 +2,5 @@
   "name": "Bifrost",
   "providerType": "openai",
   "defaultModel": "ollama/deepseek-v4.1-flash",
-  "availableModels": ["ollama/deepseek-v4.1-flash"],
   "isDefault": true
 }

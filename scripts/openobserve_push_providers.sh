@@ -4,8 +4,11 @@
 # (deployments/applications/services.tf) on every apply. The tunnel, the root
 # login and the health wait work as in openobserve_push_alerts.sh.
 #
-# Each file in the folder is one provider without its endpoint or key: the
-# script adds the endpoint from its argument and the key from Vault. It finds a
+# Each file in the folder is one provider without its endpoint, key or model
+# list: the script adds the endpoint from its argument, the key from Vault, and
+# as availableModels every ollama/ model in Bifrost's catalog, read on each run
+# so the list cannot go stale. OpenObserve refuses a scorer on a model outside
+# that list (spike:openobserve-ollama-models/2). It finds a
 # provider by name, POSTs a missing one and PUTs an existing one by id. It PUTs
 # on every run because OpenObserve masks the stored key, so a rotated key
 # cannot be told from an unchanged one (spike:openobserve-model-provider/1).
@@ -15,8 +18,8 @@
 
 set -euo pipefail
 
-if [ "$#" -ne 7 ]; then
-  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <providers_dir> <endpoint> <key_kv_path>" >&2
+if [ "$#" -ne 8 ]; then
+  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <providers_dir> <endpoint> <key_kv_path> <bifrost_url>" >&2
   exit 64
 fi
 ssh_target=$1
@@ -26,6 +29,7 @@ root_path=$4
 providers=$5
 endpoint=$6
 key_path=$7
+bifrost=$8
 
 email=$(vault kv get -mount="$kv_mount" -field=email "$root_path")
 password=$(vault kv get -mount="$kv_mount" -field=password "$root_path")
@@ -43,6 +47,17 @@ close_tunnel() {
   rm -rf "$dir"
 }
 trap close_tunnel EXIT
+
+# Bifrost lists every catalog model of the key's providers, whatever models
+# the key allows (spike:openobserve-ollama-models/1). The key goes to curl on
+# stdin.
+printf 'header = "Authorization: Bearer %s"\n' "$api_key" |
+  curl -K - -fsS --max-time 30 "$bifrost/v1/models" >"$dir/catalog.json"
+jq '[.data[].id | select(startswith("ollama/"))] | sort' "$dir/catalog.json" >"$dir/models.json"
+if [ "$(jq length "$dir/models.json")" -eq 0 ]; then
+  echo "bifrost's catalog at $bifrost lists no ollama/ models" >&2
+  exit 1
+fi
 
 # The backgrounded master must not hold Terraform's output pipes open, or
 # local-exec waits on it.
@@ -77,8 +92,14 @@ url=http://localhost/api/default/providers
 as_root "$url" >"$dir/stored.json"
 for file in "$providers"/*.json; do
   name=$(jq -r .name "$file")
+  default=$(jq -r .defaultModel "$file")
+  if ! jq -e --arg m "$default" 'index($m)' "$dir/models.json" >/dev/null; then
+    echo "provider $name: default model $default is not in bifrost's catalog" >&2
+    exit 1
+  fi
   # The key reaches jq through the environment, so it stays off argv.
-  API_KEY=$api_key jq --arg e "$endpoint" '. + {endpoint: $e, authConfig: {api_key: env.API_KEY}}' \
+  API_KEY=$api_key jq --arg e "$endpoint" --slurpfile models "$dir/models.json" \
+    '. + {availableModels: $models[0], endpoint: $e, authConfig: {api_key: env.API_KEY}}' \
     "$file" >"$dir/body.json"
   id=$(jq -r --arg n "$name" '[.list[] | select(.name == $n)][0].id // empty' "$dir/stored.json")
   if [ -z "$id" ]; then

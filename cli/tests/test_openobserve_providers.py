@@ -8,6 +8,13 @@ below copies come from spike:openobserve-model-provider/1 against OpenObserve
 Enterprise at the production digest: GET lists `{"list": [...]}`, POST creates,
 PUT /{id} updates in place, and the stored key is masked in every answer.
 
+Loop ticket `openobserve-ollama-models`. The file carries no model list: the
+script fills `availableModels` from Bifrost's `GET /v1/models` on the
+openobserve key, keeping the `ollama/` ids, because OpenObserve refuses a
+scorer on a model outside that list (spike:openobserve-ollama-models/2) and
+the catalog answers on the key whatever models it allows
+(spike:openobserve-ollama-models/1).
+
 OpenObserve's SSRF guard refuses a provider on a private IP, so the provider
 calls a socat sidecar on 127.0.0.1:18080 that forwards to Bifrost, with
 ZO_SSRF_ALLOW_LOOPBACK on (same spike).
@@ -32,6 +39,14 @@ JOBSPEC = APPS / "services" / "openobserve.hcl"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_providers.sh"
 API = "/api/default/providers"
 ENDPOINT = "http://127.0.0.1:18080/v1"
+BIFROST_URL = "http://192.168.2.50:8080"
+CATALOG = [
+    "ollama/glm-5.3",
+    "gemini/gemini-3-pro",
+    "ollama/deepseek-v4.1-flash",
+    "ollama/clef:27b",
+]
+OLLAMA_MODELS = ["ollama/clef:27b", "ollama/deepseek-v4.1-flash", "ollama/glm-5.3"]
 MODEL = "ollama/deepseek-v4.1-flash"
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
@@ -66,7 +81,6 @@ def test_file_defines_bifrost_as_the_default_openai_provider() -> None:
         "name": "Bifrost",
         "providerType": "openai",
         "defaultModel": MODEL,
-        "availableModels": [MODEL],
         "isDefault": True,
     }
 
@@ -82,7 +96,7 @@ def test_file_default_model_is_allowed_on_the_openobserve_virtual_key() -> None:
     provider, model = MODEL.split("/", 1)
     configs = re.findall(r"\{\s*provider\s*=\s*\"(\w+)\",\s*allowed_models\s*=\s*\[([^\]]*)\]", key)
     allowed = {(p, m.strip().strip('"')) for p, models in configs for m in models.split(",")}
-    assert (provider, model) in allowed
+    assert (provider, model) in allowed or (provider, "*") in allowed
 
 
 # ---- the Terraform that runs the push ----
@@ -109,13 +123,15 @@ def test_terraform_push_runs_on_every_apply_after_the_openobserve_job() -> None:
     assert "nomad_job.openobserve" in {d.strip() for d in depends.group(1).split(",")}
 
 
-def test_terraform_provisioner_passes_folder_endpoint_and_key_path() -> None:
+def test_terraform_provisioner_passes_folder_endpoints_and_key_path() -> None:
     provisioner = _block(_push_resource(), r'^\s*provisioner "local-exec"')
     assert "scripts/openobserve_push_providers.sh" in provisioner
     assert "vault_kv_secret_v2.openobserve_root.name" in provisioner
     assert "openobserve/providers" in provisioner
     assert f'"{ENDPOINT}"' in provisioner
     assert "vault_kv_secret_v2.openobserve_bifrost.name" in provisioner
+    assert "null_resource.bifrost_ready.triggers.endpoint" in provisioner
+    assert not re.search(r"192\.168\.2\.50", provisioner)
 
 
 def test_terraform_key_secret_carries_the_openobserve_virtual_key() -> None:
@@ -202,6 +218,17 @@ elif name == "curl":
     if path == "/healthz":
         sys.exit(0)
     config = sys.stdin.read() if "-K" in args else ""
+    if path == "/v1/models":
+        bearer = f'header = "Authorization: Bearer {os.environ["STUB_KEY"]}"'
+        with (state / "requests.jsonl").open("a") as log:
+            log.write(json.dumps({"method": "GET", "path": path, "url": url,
+                                  "key_on_stdin": bearer in config}) + "\n")
+        if bearer not in config or os.environ.get("STUB_CATALOG_FAIL"):
+            sys.exit(22)
+        catalog = json.loads((state / "catalog.json").read_text())
+        models = [{"id": i, "owned_by": i.split("/")[0]} for i in catalog]
+        sys.stdout.write(json.dumps({"data": models}))
+        sys.exit(0)
     login = f'user = "{os.environ["STUB_EMAIL"]}:{os.environ["STUB_PASSWORD"]}"'
     if login not in config:
         sys.exit(22)
@@ -262,6 +289,7 @@ class _Fake:
         for directory in (self.bin, self.state):
             directory.mkdir()
         self.seed([])
+        self.catalog(CATALOG)
         stub = _STUB.replace("__PYTHON__", sys.executable)
         for command in ("vault", "ssh", "curl", "sleep"):
             (self.bin / command).write_text(stub)
@@ -277,11 +305,16 @@ class _Fake:
     def seed(self, stored: list[dict[str, Any]]) -> None:
         (self.state / "providers.json").write_text(json.dumps(stored))
 
+    def catalog(self, ids: list[str]) -> None:
+        (self.state / "catalog.json").write_text(json.dumps(ids))
+
     def stored(self) -> list[dict[str, Any]]:
         loaded: list[dict[str, Any]] = json.loads((self.state / "providers.json").read_text())
         return loaded
 
-    def run(self, refuse_writes: bool = False) -> subprocess.CompletedProcess[str]:
+    def run(
+        self, refuse_writes: bool = False, catalog_fails: bool = False
+    ) -> subprocess.CompletedProcess[str]:
         for log in ("requests.jsonl", "argv.jsonl"):
             (self.state / log).unlink(missing_ok=True)
         env = {
@@ -294,6 +327,8 @@ class _Fake:
         }
         if refuse_writes:
             env["STUB_REFUSE"] = "1"
+        if catalog_fails:
+            env["STUB_CATALOG_FAIL"] = "1"
         return subprocess.run(
             [
                 "bash",
@@ -305,6 +340,7 @@ class _Fake:
                 str(PROVIDERS),
                 ENDPOINT,
                 "default/openobserve/bifrost",
+                BIFROST_URL,
             ],
             env=env,
             stdin=subprocess.DEVNULL,
@@ -328,7 +364,12 @@ def fake(tmp_path: Path) -> _Fake:
 
 
 def _want() -> dict[str, Any]:
-    return {**_bifrost(), "endpoint": ENDPOINT, "authConfig": {"api_key": BIFROST_KEY}}
+    return {
+        **_bifrost(),
+        "availableModels": OLLAMA_MODELS,
+        "endpoint": ENDPOINT,
+        "authConfig": {"api_key": BIFROST_KEY},
+    }
 
 
 def test_push_creates_the_provider_with_endpoint_and_key_on_a_fresh_org(fake: _Fake) -> None:
@@ -369,6 +410,51 @@ def test_push_keeps_the_key_and_password_off_command_lines_and_output(fake: _Fak
         assert secret not in fake.argv()
         assert secret not in result.stdout
         assert secret not in result.stderr
+
+
+def test_push_fills_available_models_from_the_bifrost_catalog(fake: _Fake) -> None:
+    fake.catalog(["ollama/zeta", "embark/embedding", MODEL, "ollama/alpha:7b", "gemini/x"])
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    [post] = fake.requests("POST")
+    assert post["body"]["availableModels"] == ["ollama/alpha:7b", MODEL, "ollama/zeta"]
+    assert post["body"]["defaultModel"] == MODEL
+    [catalog] = [r for r in fake.requests("GET") if r["path"] == "/v1/models"]
+    assert catalog["url"] == f"{BIFROST_URL}/v1/models"
+
+
+def test_push_sends_the_key_to_bifrost_on_stdin(fake: _Fake) -> None:
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    [catalog] = [r for r in fake.requests("GET") if r["path"] == "/v1/models"]
+    assert catalog["key_on_stdin"]
+
+
+@pytest.mark.parametrize(
+    "catalog",
+    [[], ["gemini/x", "embark/embedding"], ["ollama/glm-5.3"]],
+    ids=["empty", "no-ollama", "no-default"],
+)
+def test_push_fails_when_the_catalog_lacks_models(fake: _Fake, catalog: list[str]) -> None:
+    fake.catalog(catalog)
+    result = fake.run()
+    assert result.returncode != 0
+    assert not fake.requests("POST")
+    assert not fake.requests("PUT")
+
+
+def test_push_fails_when_the_catalog_lacks_the_default_model_and_names_it(fake: _Fake) -> None:
+    fake.catalog(["ollama/glm-5.3"])
+    result = fake.run()
+    assert result.returncode != 0
+    assert MODEL in result.stderr
+
+
+def test_push_fails_when_the_catalog_call_fails(fake: _Fake) -> None:
+    result = fake.run(catalog_fails=True)
+    assert result.returncode != 0
+    assert not fake.requests("POST")
+    assert not fake.requests("PUT")
 
 
 def test_push_fails_when_openobserve_refuses_the_write(fake: _Fake) -> None:

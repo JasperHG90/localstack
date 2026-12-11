@@ -48,8 +48,8 @@ def test_kmctl_ci_key() -> None:
     assert re.search(r"depends_on\s*=\s*\[null_resource\.bifrost_ready\]", block)
 
 
-def test_openobserve_key_reaches_only_deepseek_v4_1_flash() -> None:
-    """OpenObserve's AI agent uses one model, so its key names only that one."""
+def test_openobserve_key_allows_every_ollama_model() -> None:
+    """OpenObserve's judges may pick any Ollama model Bifrost serves."""
     block = _block(SERVICES_TF.read_text(), 'resource "bifrost_virtual_key" "openobserve" {')
     assert re.search(r'^\s*name\s*=\s*"openobserve"\s*$', block, flags=re.M)
 
@@ -59,7 +59,7 @@ def test_openobserve_key_reaches_only_deepseek_v4_1_flash() -> None:
     assert re.search(r'provider = "ollama"', config)
     models = re.search(r"allowed_models = \[([^\]]*)\]", config)
     assert models, config
-    assert re.findall(r'"([^"]+)"', models.group(1)) == ["deepseek-v4.1-flash"]
+    assert re.findall(r'"([^"]+)"', models.group(1)) == ["*"]
     assert re.search(r'key_ids = \["\*"\]', config)
 
     assert re.search(r"depends_on\s*=\s*\[null_resource\.bifrost_ready\]", block)

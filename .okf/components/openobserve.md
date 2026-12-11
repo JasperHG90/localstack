@@ -338,12 +338,12 @@ plugins from npm. Without a cap, opencode grew to 9.6 GB
 (spike:openobserve-bifrost-llm/6). Stub ticket `openobserve-agent-memory`
 holds the follow-up.
 
-**What stays.** `bifrost_virtual_key.openobserve`, which allows only
-`ollama/deepseek-v4.1-flash` and which the model provider now uses too, and `random_password.openobserve_agent_secret`
-written to Vault twice, because a job reads only its own prefix:
-`default/openobserve/agent` holds the shared secret for OpenObserve, and
-`default/openobserve-agent/agent` holds the Bifrost key and the secret for the
-agent.
+**What stays.** `bifrost_virtual_key.openobserve`, which allows every ollama
+model and which the model provider now uses too, and
+`random_password.openobserve_agent_secret` written to Vault twice, because a
+job reads only its own prefix: `default/openobserve/agent` holds the shared
+secret for OpenObserve, and `default/openobserve-agent/agent` holds the Bifrost
+key and the secret for the agent.
 
 **Turning it back on.** Restore `deployments/applications/services/openobserve-agent.hcl`
 from git (`git show 400d98531:deployments/applications/services/openobserve-agent.hcl`,
@@ -384,14 +384,27 @@ every chat turn failed (spike:openobserve-bifrost-llm/8).
 
 OpenObserve's LLM judges, scorers, online evaluations and playground call the
 org's default model provider. That is Bifrost, as an `openai` provider with
-`ollama/deepseek-v4.1-flash` as its default and only model, on the `openobserve`
-virtual key. `deployments/applications/openobserve/providers/bifrost.json`
-holds it without endpoint or key, and `scripts/openobserve_push_providers.sh`
+`ollama/deepseek-v4.1-flash` as its default, on the `openobserve` virtual key,
+which allows every ollama model (`allowed_models = ["*"]`).
+`deployments/applications/openobserve/providers/bifrost.json` holds it without
+endpoint, key or model list, and `scripts/openobserve_push_providers.sh`
 registers it on every apply (`terraform_data.openobserve_providers`). The
 script finds the provider by name, POSTs it when missing and PUTs it by id
 otherwise. It PUTs on every run, because OpenObserve masks the stored key and
 a rotated key cannot be seen any other way. It adds the endpoint from its
 argument and the key from `default/openobserve/bifrost`, passed in a body file.
+
+**The model list.** OpenObserve enforces a provider's `availableModels`: a
+scorer naming a model outside it gets a 400 before any call
+(spike:openobserve-ollama-models/2). So on every apply the script reads
+Bifrost's catalog, `GET /v1/models` on the openobserve key at the address
+`null_resource.bifrost_ready` polls, and sends the `ollama/` ids, sorted, as
+`availableModels`. Bifrost lists every catalog model of the key's providers
+whatever models the key allows, 27 ollama ids on 2026-12-11
+(spike:openobserve-ollama-models/1). The key reaches curl on stdin. The apply
+fails when the catalog call fails, lists no ollama model, or lacks the
+default model. A model added to Bifrost's catalog reaches OpenObserve on the
+next apply of the applications root.
 
 OpenObserve cannot read Vault or a secret reference for provider auth. It
 keeps the key encrypted in its own database (spike:openobserve-model-provider/2).
@@ -839,8 +852,8 @@ token's path through Vault and the keep rule's case.
 `cli/tests/test_openobserve.py` also pins AI off: `O2_AI_ENABLED=false`, no
 agent job, firewall entry or agent wiring, no agent secret name anywhere in
 `deployments/`, and the kept secret and its two Vault writes.
-`cli/tests/test_bifrost_virtual_keys.py` pins the `openobserve` key to the one
-model.
+`cli/tests/test_bifrost_virtual_keys.py` pins the `openobserve` key to ollama
+`*`.
 `cli/tests/test_openobserve_dashboards.py` pins the metrics dashboards'
 PromQL shape, a twin or a named reason for every Grafana metrics panel in the
 frozen copy `cli/tests/fixtures/grafana_parity.json`,
@@ -858,9 +871,11 @@ match, and no root password on a command line.
 `cli/tests/test_openobserve_providers.py` pins the Bifrost provider file, its
 push on every apply, the forwarder task and `ZO_SSRF_ALLOW_LOOPBACK`, and
 OpenFGA's preshared key in both jobspecs and Vault. It runs the push script
-against a fake API: create when missing, PUT by id when present, no second
-provider, and neither the Bifrost key nor the root password on a command line
-or in output.
+against a fake API and a fake Bifrost catalog: create when missing, PUT by id
+when present, no second provider, `availableModels` equal to the catalog's
+sorted `ollama/` ids, a failed push on an empty catalog, a catalog without the
+default model or a failed catalog call, and neither the Bifrost key nor the
+root password on a command line or in output.
 `cli/tests/test_hermes_bifrost_session.py` loads Hermes's Bifrost plugin from
 the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the

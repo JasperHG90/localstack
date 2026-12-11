@@ -412,7 +412,9 @@ resource "terraform_data" "openobserve_genai_settings" {
 ### alerts above. Bifrost is the default, so LLM judges, scorers and
 ### evaluations call it. The provider reaches Bifrost through the forwarder on
 ### 127.0.0.1:18080 in services/openobserve.hcl: OpenObserve refuses a
-### provider on a private IP (spike:openobserve-model-provider/1).
+### provider on a private IP (spike:openobserve-model-provider/1). The script
+### fills the provider's model list from Bifrost's catalog at the address
+### bifrost_ready polls, from this machine.
 resource "terraform_data" "openobserve_providers" {
   triggers_replace = timestamp()
 
@@ -428,6 +430,7 @@ resource "terraform_data" "openobserve_providers" {
       "${abspath(path.module)}/openobserve/providers",
       "http://127.0.0.1:18080/v1",
       vault_kv_secret_v2.openobserve_bifrost.name,
+      null_resource.bifrost_ready.triggers.endpoint,
     ])
   }
 }
@@ -1090,16 +1093,16 @@ resource "bifrost_virtual_key" "router" {
 }
 
 # OpenObserve's key: its model provider (terraform_data.openobserve_providers)
-# sends it, and the o2-ai agent would. It names its one model instead of "*",
-# as the kmctl-ci key below does, so a leaked copy reaches only that model. AI is
-# off and the agent job removed (o2-ai's opencode was OOM-killed at 990 MB on
-# jetson); the agent's Vault secrets in secrets.tf stay so turning it back
-# on restores only the job, its firewall entry and OpenObserve's wiring.
+# sends it, and the o2-ai agent would. It allows every ollama model, because
+# the provider offers every one in Bifrost's catalog for judges and scorers to
+# pick. AI is off and the agent job removed (o2-ai's opencode was OOM-killed
+# at 990 MB on jetson); the agent's Vault secrets in secrets.tf stay so turning
+# it back on restores only the job, its firewall entry and OpenObserve's wiring.
 resource "bifrost_virtual_key" "openobserve" {
   name = "openobserve"
 
   provider_configs = [
-    { provider = "ollama", allowed_models = ["deepseek-v4.1-flash"], key_ids = ["*"], weight = 1 }
+    { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
   ]
 
   depends_on = [null_resource.bifrost_ready]

@@ -104,8 +104,9 @@ also logs in to Vault, because its workflow still names a Vault role, but
 that role carries only the `default` policy
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)).
 
-`bifrost_virtual_key.openobserve` names only `deepseek-v4.1-flash` on
-`ollama`, for OpenObserve's AI agent, which would read it from Vault at
+`bifrost_virtual_key.openobserve` allows every model on `ollama`. OpenObserve's
+model provider sends it, offering every ollama model in Bifrost's catalog to
+judges and scorers, and OpenObserve's AI agent would read it from Vault at
 `default/openobserve-agent/agent`. AI is off and the agent job removed, but
 the key stays so turning it back on is a small change
 ([OpenObserve](/components/openobserve.md#the-ai-assistant)).
