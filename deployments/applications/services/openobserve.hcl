@@ -5,8 +5,8 @@
 ### Roles are checked against OpenFGA on loopback (openfga.hcl).
 ###
 ### The UI and OTLP/HTTP ingest share port 5080. Browsers reach it only through
-### oauth2-proxy-openobserve (infrastructure root); OpenObserve's own login sits
-### behind that.
+### oauth2-proxy-openobserve (infrastructure root). Behind that, OpenObserve
+### signs people in through Dex (dex.hcl) or with the root password.
 job "openobserve" {
   datacenters = ["localstack"]
   type        = "service"
@@ -109,6 +109,35 @@ job "openobserve" {
         ### one exception it has (spike:openobserve-model-provider/1). It also
         ### opens 127.0.0.1 to webhooks, hence OpenFGA's key in openfga.env.
         ZO_SSRF_ALLOW_LOOPBACK = "true"
+        ### Sign-in through Dex, which signs people in through Vault: Vault's
+        ### opaque access token is not a JWT, so OpenObserve cannot use Vault
+        ### directly (spike:openobserve-enterprise/3 and 4). The issuer is the
+        ### public URL, so OpenObserve's own token and key calls loop through
+        ### the edge. A Vault group reaches only a custom role of the same
+        ### name, so group `fulladmin` maps to that role and everyone else is
+        ### a viewer (spike:openobserve-enterprise/10). Native login keeps the
+        ### root password working. If Dex's database is lost, restart this
+        ### job: OpenObserve caches Dex's keys and never refetches on an
+        ### unknown one (spike:openobserve-enterprise/11).
+        O2_DEX_ENABLED              = "true"
+        O2_DEX_BASE_URL             = "${dex_issuer}"
+        O2_DEX_CLIENT_ID            = "openobserve"
+        O2_DEX_REDIRECT_URL         = "${dex_redirect_url}"
+        O2_CALLBACK_URL             = "https://openobserve.lab.orangecluster.nl/web/cb"
+        O2_DEX_SCOPES               = "openid profile email groups offline_access"
+        O2_DEX_GROUP_CLAIM          = "groups"
+        O2_DEX_DEFAULT_ORG          = "default"
+        O2_DEX_DEFAULT_ROLE         = "viewer"
+        O2_MAP_GROUP_TO_ROLE        = "true"
+        O2_DEX_NATIVE_LOGIN_ENABLED = "true"
+      }
+
+      template {
+        data        = <<-EOH
+        O2_DEX_CLIENT_SECRET="{{ with secret "${dex_client_secret}" }}{{ .Data.data.secret }}{{ end }}"
+        EOH
+        destination = "secrets/dex.env"
+        env         = true
       }
 
       template {

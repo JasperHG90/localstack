@@ -104,6 +104,7 @@ frontend https_in
     acl is_ovdash     hdr(host) -i openviking.lab.orangecluster.nl
     acl is_hermesgw   hdr(host) -i hermes-gateway.lab.orangecluster.nl
     acl is_openobserve hdr(host) -i openobserve.lab.orangecluster.nl
+    acl is_dex         hdr(host) -i dex.lab.orangecluster.nl
 
     use_backend s3         if is_s3
     use_backend vault      if is_vault
@@ -117,6 +118,7 @@ frontend https_in
     use_backend ovdash     if is_ovdash
     use_backend hermesgw   if is_hermesgw
     use_backend openobserve if is_openobserve
+    use_backend dex         if is_dex
 
 frontend stats
     bind *:8404
@@ -210,6 +212,12 @@ backend hermesgw
 # 5080 directly. OpenObserve has a login of its own behind the proxy.
 backend openobserve
     server openobserve1 192.168.2.29:4183 check
+
+# dex: OpenObserve's sign-in through Vault, on ubuntu. No proxy in front: Dex
+# is itself a sign-in page, and OpenObserve calls its token and key endpoints
+# through this route.
+backend dex
+    server dex1 192.168.2.47:5556 check
         EOH
         destination = "local/haproxy.cfg"
       }

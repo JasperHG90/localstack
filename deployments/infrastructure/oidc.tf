@@ -285,6 +285,7 @@ locals {
     vault_identity_oidc_client.oauth2_proxy.client_id,
     vault_identity_oidc_client.ov_dash.client_id,
     vault_identity_oidc_client.hermes_dashboard.client_id,
+    vault_identity_oidc_client.dex.client_id,
   ]
 }
 
@@ -724,4 +725,43 @@ resource "vault_identity_oidc_client" "hermes_dashboard" {
 resource "vault_identity_oidc_key_allowed_client_id" "hermes_dashboard" {
   key_name          = vault_identity_oidc_key.hermes_dashboard.name
   allowed_client_id = vault_identity_oidc_client.hermes_dashboard.client_id
+}
+
+### --- Dex: OpenObserve's sign-in ------------------------------------------
+### OpenObserve signs people in only through Dex (O2_DEX_*), and cannot take
+### Vault's tokens directly: it decodes the access token as a JWT, and Vault's
+### is opaque (spike:openobserve-enterprise/3 and 4). So Dex, in the
+### applications root, is a client of this provider, and OpenObserve is a
+### client of Dex.
+###
+### Operators only, like the other single sign-on surfaces. Group `fulladmin`
+### (identity.tf) rides along in the `groups` claim and makes its members full
+### admins in OpenObserve.
+###
+### Must equal the applications root's `local.dex_issuer` + /callback. Dex
+### builds its callback from that issuer, and Vault refuses a callback it does
+### not hold.
+locals {
+  dex_redirect_url = "https://dex.lab.orangecluster.nl/dex/callback"
+}
+
+### Confidential: Dex holds the secret, read from default/dex/vault-client
+### (secrets.tf).
+resource "vault_identity_oidc_client" "dex" {
+  name = "dex"
+  key  = vault_identity_oidc_key.lab.name
+
+  redirect_uris = [
+    local.dex_redirect_url,
+  ]
+
+  assignments      = [vault_identity_oidc_assignment.operators.name]
+  client_type      = "confidential"
+  id_token_ttl     = 3600
+  access_token_ttl = 3600
+}
+
+resource "vault_identity_oidc_key_allowed_client_id" "dex" {
+  key_name          = vault_identity_oidc_key.lab.name
+  allowed_client_id = vault_identity_oidc_client.dex.client_id
 }

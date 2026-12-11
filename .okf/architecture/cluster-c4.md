@@ -51,7 +51,9 @@ not run.
 Purple boxes are outside services. The S3, Bifrost and OpenViking
 routes on HAProxy are drawn on the diagrams that hold their backends.
 OpenObserve appears twice: here behind its oauth2-proxy, and on the
-observability diagram with its bucket.
+observability diagram with its bucket. Dex, on ubuntu, signs people in to
+OpenObserve through Vault; both its calls to Vault and OpenObserve's calls to
+it go through HAProxy.
 
 ## Containers: data and the ov-sync path
 

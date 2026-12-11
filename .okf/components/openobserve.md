@@ -1,8 +1,8 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
-tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy, with sign-in through Dex and Vault or its root login behind that, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, dex, orangepi4a, openfga, enterprise]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -17,6 +17,10 @@ sources:
     resource: cli/tests/test_openfga.py
   - id: proxy-jobspec
     resource: deployments/infrastructure/services/oauth2-proxy-openobserve.hcl
+  - id: dex-jobspec
+    resource: deployments/applications/services/dex.hcl
+  - id: admin-role-script
+    resource: scripts/openobserve_push_admin_role.sh
   - id: app-services
     resource: deployments/applications/services.tf
   - id: app-secrets
@@ -469,6 +473,10 @@ working across the swap from the open-source build
 | `nomad_job.openfga` | applications | orangepi4a, literal constraint | 8080 HTTP, 8081 gRPC, 2112 metrics, all on `127.0.0.1` |
 | Postgres database and role `openfga`, KV `default/openfga/postgres` | applications | firebat, Vault | |
 | `nomad_job.oauth2_proxy_openobserve` | infrastructure | orangepi4a | 4183 |
+| `nomad_job.dex`, Postgres database and role `dex`, KV `default/dex/postgres` | applications | ubuntu, see [Dex](/components/dex.md) | 5556 |
+| `random_password.dex_openobserve_client`, KV `default/dex/openobserve-client` and `default/openobserve/dex` | applications | Vault | |
+| `terraform_data.openobserve_admin_role`, keeps custom role `fulladmin` | applications | runs `scripts/openobserve_push_admin_role.sh` on every apply | |
+| `vault_identity_group.fulladmin`, the operator | infrastructure | Vault | |
 | `nomad_dynamic_host_volume.openobserve_data` | infrastructure | orangepi4a | mounted at `/data`, `ZO_DATA_DIR` |
 | role `openobserve` in `local.seaweedfs_keyless_jobs` | infrastructure | SeaweedFS IAM config | |
 | bucket `openobserve` in `local.buckets` | applications | SeaweedFS | |
@@ -547,13 +555,36 @@ them.
 
 ## Sign-in
 
-A browser passes two logins. The proxy signs the person in through Vault's
-`lab` provider, using the `oauth2-proxy` OIDC client that dash and registry-ui
-already share, with this proxy's redirect URI added to it. OpenObserve then
-asks for its own login. `OAUTH2_PROXY_PASS_BASIC_AUTH=false` keeps the proxy
-from replacing the browser's `Authorization` header, which would break that
-second login. `scripts/check_oauth2_proxy_guard.py` refuses a skip-auth key in
-the proxy's jobspec.
+The proxy still signs a browser in through Vault's `lab` provider first,
+using the `oauth2-proxy` OIDC client that dash and registry-ui already share.
+`OAUTH2_PROXY_PASS_BASIC_AUTH=false` keeps the proxy from replacing the
+browser's `Authorization` header. `scripts/check_oauth2_proxy_guard.py`
+refuses a skip-auth key in the proxy's jobspec. Loop ticket
+`openobserve-proxy-removal` removes the proxy once the operator has signed in
+through Dex in a browser and said so ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
+
+Behind the proxy, OpenObserve offers two logins. "Login with SSO" goes to
+[Dex](/components/dex.md), which signs the person in through Vault and hands
+OpenObserve a JWT. OpenObserve cannot use Vault directly: it reads the access
+token as a JWT, and Vault's is opaque (spike:openobserve-enterprise/3 and 4).
+The root password login stays on (`O2_DEX_NATIVE_LOGIN_ENABLED`), so root and
+every ingest token work whether Dex is up or not.
+
+Roles come from the `groups` claim with `O2_MAP_GROUP_TO_ROLE=true`. A group
+reaches only a custom role of the same name: Vault group `admin` never
+reaches the built-in admin, a custom role may not be named `admin`, and root
+cannot promote an SSO user (spike:openobserve-enterprise/10). So
+`terraform_data.openobserve_admin_role` keeps custom role `fulladmin` with
+AllowAll on every resource type `GET /api/default/resources` lists (75 at
+v1.2.0), and Vault group `fulladmin` holds the operator. Everyone else lands
+as `viewer`. The user's base role still reads `viewer` in the users list;
+the custom role is what grants the rights (spike:openobserve-dex-signin/1).
+
+**If the `dex` database is lost or recreated, restart OpenObserve.** Dex
+then makes a new signing key, and OpenObserve keeps the old key set cached
+for up to six hours without refetching on an unknown key, so every SSO
+sign-in fails with 401 "No matching JWK found" until it restarts
+(spike:openobserve-enterprise/11).
 
 The root user comes from `default/openobserve/root`, rendered into the job by
 a Vault template. OpenObserve creates it on the first start only: rotating the
@@ -700,7 +731,8 @@ from the list drops its spans with no error, and
 also HAProxy's node, where `openobserve-ci-ingest` will route CI ingest, and
 `192.168.2.47` is also Prometheus's node, which scrapes `/metrics` there. The proxy dials
 OpenObserve on loopback, which ufw does not filter. `oauth2_proxy_openobserve`
-in the infrastructure root admits `192.168.2.30` to 4183.
+in the infrastructure root admits `192.168.2.30` to 4183. OpenObserve calls Dex through the edge on 443, so it needs no rule of
+its own.
 
 ## Dashboards
 

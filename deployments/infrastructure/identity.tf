@@ -674,6 +674,24 @@ resource "vault_identity_group" "admin" {
   }
 }
 
+### OpenObserve's full admins. OpenObserve maps a group in the `groups` claim
+### only to a custom role of the same name, a custom role may not be named
+### `admin`, and an SSO user cannot hold the built-in admin role
+### (spike:openobserve-enterprise/10). So the applications root keeps custom
+### role `fulladmin` with every permission, and membership here grants it at
+### the next sign-in through Dex.
+###
+### Not an app-user tier below: the name has to match the OpenObserve role,
+### and those tiers all land in the smoke client's assignment. No policy: it
+### grants nothing in Vault.
+resource "vault_identity_group" "fulladmin" {
+  name     = "fulladmin"
+  type     = "internal"
+  policies = []
+
+  member_entity_ids = [vault_identity_entity.operator.id]
+}
+
 ### --- the app-user scaffold ---------------------------------------------------
 
 ### Per-application user tiers. F2 built the extension point and shipped it

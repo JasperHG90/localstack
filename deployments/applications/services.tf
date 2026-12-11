@@ -23,6 +23,15 @@ locals {
   ### Vault advertises and to the issuer in the human's client config, or
   ### provider selection by `iss` fails.
   vault_oidc_issuer = "https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab"
+
+  ### Dex's issuer, which OpenObserve also uses for its own token and key
+  ### calls, so they loop through the edge (spike:openobserve-enterprise/11).
+  ### The infrastructure root's Vault client for Dex holds the callback below
+  ### it; nothing links the two roots but this string.
+  dex_issuer = "https://dex.lab.orangecluster.nl/dex"
+
+  ### Must be in Dex's static client and in OpenObserve's O2_DEX_REDIRECT_URL.
+  openobserve_dex_redirect_url = "https://openobserve.lab.orangecluster.nl/config/redirect"
 }
 
 ### The cross-root channel: the Hermes dashboard's public client is created in
@@ -128,6 +137,14 @@ locals {
       host     = "192.168.2.47"
       ssh_user = "raspberry"
       rules    = ["allow from 192.168.2.30 to any port 5000 proto tcp"]
+    }
+    # Dex on ubuntu. Single caller: every browser and OpenObserve itself reach
+    # it through dex.lab.orangecluster.nl, so only HAProxy dials 5556. Its
+    # health check uses the telemetry listener on loopback.
+    dex = {
+      host     = "192.168.2.47"
+      ssh_user = "raspberry"
+      rules    = ["allow from 192.168.2.30 to any port 5556 proto tcp"]
     }
     # Bifrost LLM gateway on radxa-dragon-q6a — single OpenAI-compatible endpoint for all agent consumers (ADR-001)
     bifrost = {
@@ -327,13 +344,17 @@ resource "nomad_job" "openobserve" {
       # The deploy token's Consul policy reads only seaweedfs and postgres-db
       # (bootstrap/playbooks/enable_consul_secrets.yml), so Bifrost's address
       # comes from the endpoint this root already polls.
-      bifrost_address = trimprefix(null_resource.bifrost_ready.triggers.endpoint, "http://")
+      bifrost_address   = trimprefix(null_resource.bifrost_ready.triggers.endpoint, "http://")
+      dex_issuer        = local.dex_issuer
+      dex_redirect_url  = local.openobserve_dex_redirect_url
+      dex_client_secret = vault_kv_secret_v2.openobserve_dex_client.path
     }
   )
 
   # OpenObserve panics at start when OpenFGA does not answer, so it registers
-  # only once nomad_job.openfga is healthy.
-  depends_on = [nomad_job.openfga]
+  # only once nomad_job.openfga is healthy. Dex goes first too, so a sign-in
+  # never meets an OpenObserve pointing at a Dex that is not there yet.
+  depends_on = [nomad_job.openfga, nomad_job.dex]
 }
 
 ### OpenObserve dashboards are JSON files in openobserve/dashboards/. OpenObserve
@@ -435,6 +456,28 @@ resource "terraform_data" "openobserve_providers" {
   }
 }
 
+### Custom role `fulladmin`, which Vault group `fulladmin` (infrastructure
+### root, identity.tf) maps to when its members sign in through Dex. An SSO
+### user cannot hold the built-in admin role (spike:openobserve-enterprise/10),
+### so the script grants this one AllowAll on every resource type, on every
+### apply like the pushes above (spike:openobserve-dex-signin/1).
+resource "terraform_data" "openobserve_admin_role" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_push_admin_role.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "fulladmin",
+    ])
+  }
+}
+
 ### Checks OpenObserve from jetson-orin-nano every five minutes and tells
 ### Telegram when it goes down or comes back, since OpenObserve's own alerts
 ### stop with it. Needs the openobserve_watcher_state host volume, so apply the
@@ -479,6 +522,40 @@ resource "nomad_job" "openfga" {
       db_secret      = vault_kv_secret_v2.openfga_db_credentials.path
       postgres_host  = data.consul_service.postgres.service[0].node_address
       fga_key_secret = vault_kv_secret_v2.openfga_preshared_key.path
+    }
+  )
+
+  depends_on = [postgresql_database.database]
+}
+
+### Dex: OpenObserve's sign-in through Vault (services/dex.hcl). The config is
+### services/dex/config.yaml. It holds no secret: Dex expands $DEX_* in its
+### storage and connector config, and the jobspec fills them from Vault.
+### insecureSkipEmailVerified is there because Vault's email claim carries no
+### email_verified, and insecureEnableGroups passes Vault's `groups` claim on
+### to OpenObserve, which maps group `fulladmin` to its custom role.
+resource "nomad_job" "dex" {
+  # Wait for the health check, so OpenObserve never restarts onto a Dex that
+  # is not answering yet.
+  detach = false
+
+  jobspec = templatefile(
+    "${path.module}/services/dex.hcl",
+    {
+      config_yaml = trimspace(yamlencode(yamldecode(templatefile(
+        "${path.module}/services/dex/config.yaml",
+        {
+          postgres_host            = data.consul_service.postgres.service[0].node_address
+          dex_issuer               = local.dex_issuer
+          openobserve_redirect_url = local.openobserve_dex_redirect_url
+          vault_oidc_issuer        = local.vault_oidc_issuer
+        }
+      ))))
+      db_secret                 = vault_kv_secret_v2.dex_db_credentials.path
+      openobserve_client_secret = vault_kv_secret_v2.dex_openobserve_client.path
+      # Written by the infrastructure root (secrets.tf there), so apply that
+      # root first.
+      vault_client_secret = "${var.secret_mount}/data/default/dex/vault-client"
     }
   )
 

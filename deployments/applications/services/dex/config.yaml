@@ -1,0 +1,36 @@
+issuer: ${dex_issuer}
+storage:
+  type: postgres
+  config:
+    host: ${postgres_host}
+    port: 5432
+    database: dex
+    user: $DEX_DB_USER
+    password: $DEX_DB_PASSWORD
+    ssl:
+      mode: disable
+web:
+  http: 0.0.0.0:5556
+telemetry:
+  http: 127.0.0.1:5558
+oauth2:
+  skipApprovalScreen: true
+staticClients:
+  - id: openobserve
+    name: OpenObserve
+    secretEnv: DEX_OPENOBSERVE_CLIENT_SECRET
+    redirectURIs:
+      - ${openobserve_redirect_url}
+connectors:
+  - type: oidc
+    id: vault
+    name: Vault
+    config:
+      issuer: ${vault_oidc_issuer}
+      clientID: $DEX_VAULT_CLIENT_ID
+      clientSecret: $DEX_VAULT_CLIENT_SECRET
+      redirectURI: ${dex_issuer}/callback
+      scopes: [openid, email, groups]
+      insecureSkipEmailVerified: true
+      insecureEnableGroups: true
+      userNameKey: email
