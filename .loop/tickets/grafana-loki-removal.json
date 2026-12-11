@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "grafana-loki-removal",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -126,8 +126,14 @@
       "to": "building",
       "at": "2026-12-11T10:35:09+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T11:05:50+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:05:10+00:00"
+  "at": "2026-12-11T11:05:50+00:00"
 }
