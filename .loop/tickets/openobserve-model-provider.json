@@ -3,7 +3,7 @@
   "slug": "openobserve-model-provider",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 2,
+  "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -95,9 +95,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 2,
-    "binds": "50168524ebdd0f5ed3160d0a3e6ab44e50ce8d66c72f27b068497f9254d630b3",
-    "started_at": "2026-12-11T11:21:39+00:00",
+    "n": 3,
+    "binds": "fb73c17ad6c87970a7766a1b53b4a0c2e189fadbd2234cfc09796a61f67e2ce9",
+    "started_at": "2026-12-11T11:23:35+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -110,10 +110,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "50168524ebdd0f5ed3160d0a3e6ab44e50ce8d66c72f27b068497f9254d630b3",
+  "plan_hash": "fb73c17ad6c87970a7766a1b53b4a0c2e189fadbd2234cfc09796a61f67e2ce9",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -128,5 +128,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:23:30+00:00"
+  "at": "2026-12-11T11:23:35+00:00"
 }

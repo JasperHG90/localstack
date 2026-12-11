@@ -67,6 +67,7 @@ So:
   `O2_OPENFGA_API_TOKEN` (spike:openobserve-model-provider/3). The other
   loopback listeners give a user no write path they lack today
   (spike:openobserve-model-provider/4).
+  The forwarder and the loopback setting need the key first, so O1 needs O3.
 - `new:cli/tests/test_openobserve_providers.py` runs the script against a fake
   OpenObserve and checks the file, the Terraform and the jobspec.
 - A draft decision record for the loopback forwarder and
@@ -98,7 +99,7 @@ the call on the `openobserve` key as ollama/deepseek-v4.1-flash.
 - kind: support
 - goal: G1
 - fixes: P2
-- needs: none
+- needs: O3
 - touches: `deployments/applications/services/openobserve.hcl`, `deployments/applications/services.tf`
 - checked by: tests on the rendered jobspec, and a live provider test call after the apply
 - seen by: nobody
@@ -126,4 +127,4 @@ the call on the `openobserve` key as ollama/deepseek-v4.1-flash.
 - R1: OpenObserve at the production digest might refuse Bifrost as a provider, or its judge might not score through Bifrost on the openobserve key. Settled by spike:openobserve-model-provider/1: a LAN endpoint is refused by the SSRF guard, a loopback forwarder with `ZO_SSRF_ALLOW_LOOPBACK=true` is accepted, and a judge with a numeric score config scored 3 of 3 times once its template named the output keys.
 - R2: If OpenObserve could read provider auth from Vault or a secret reference, pasting the key through the API would be the wrong design. Settled by spike:openobserve-model-provider/2: auth is a literal `api_key` and OpenObserve has no Vault setting.
 - R3: The loopback setting would expose OpenFGA's keyless API to OpenObserve users (plan review round 1, p1). Settled by spike:openobserve-model-provider/3: OpenFGA v1.23.0 with a preshared key refuses keyless calls and keeps /healthz open, and OpenObserve at the production digest authenticates with `O2_OPENFGA_AUTH_METHOD=api_token`.
-- R4: Another loopback listener on orangepi4a might give OpenObserve users a write path they lack today. Settled by spike:openobserve-model-provider/4: listeners bound to all addresses are already reachable from the LAN, and with OpenFGA keyed, the 127.0.0.1 listeners left are OpenFGA's read-only metrics, Alloy's OTLP receivers (ingest an editor already has) and the resolver.
+- R4: Another loopback listener on orangepi4a might give OpenObserve users a write path they lack today. Settled by spike:openobserve-model-provider/4: the listeners bound to all addresses each need a login (Nomad, Consul, oauth2-proxy, ov-dash, OpenObserve) or serve only reads (node_exporter, Alloy's UI), and with OpenFGA keyed, the 127.0.0.1 listeners left are OpenFGA's read-only metrics, Alloy's OTLP receivers (ingest an editor already has) and the resolver.
