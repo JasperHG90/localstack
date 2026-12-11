@@ -211,8 +211,8 @@ log stream returns an answer, and Bifrost logs that call as
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `cli/tests/test_bifrost_virtual_keys.py`
-- checked by: a test in `cli/tests/test_bifrost_virtual_keys.py` that the key names only ollama and `deepseek-v4.1-flash`; a test in `cli/tests/test_openobserve.py` that the secret is written under `default/openobserve/` and the key and secret under `default/openobserve-agent/`; `terraform plan` shows only the adds and the two job updates
+- touches: `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `cli/tests/test_bifrost_virtual_keys.py`, `cli/tests/test_openobserve.py`
+- checked by: a test in `cli/tests/test_bifrost_virtual_keys.py` that the key names only ollama and `deepseek-v4.1-flash`; a test in `cli/tests/test_openobserve.py` that the secret is written under `default/openobserve/` and the key and secret under `default/openobserve-agent/`; `terraform plan` for these resources shows only the virtual key, the password and the two KV writes as adds
 - seen by: nobody
 
 ### O2: An openobserve-agent job on jetson-orin-nano answers OpenObserve's AI assistant through Bifrost with deepseek-v4.1-flash
