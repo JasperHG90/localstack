@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/tempo-removal",
   "branch": "loop/tempo-removal",
-  "stamps": [],
+  "stamps": [
+    "a8aa2f6ce9404154a2eba1d9e969d9744da1102b897e55a23fe307a12258b698"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
     "hash": "26c022856bad57cce794063b0d8b3bd500ce83e7d7391770e6a8ba550c0ab491",
@@ -147,5 +149,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:12:01+00:00"
+  "at": "2026-12-11T11:28:01+00:00"
 }
