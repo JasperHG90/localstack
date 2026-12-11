@@ -50,6 +50,7 @@ Every job below is pinned by a literal `value = "ubuntu"` in its jobspec.
 | `loki` (500 MHz, 512 MB) | 3100, gRPC 9095 | Same stack. |
 | `registry` (100 MHz, 256 MB) | 5000, debug 5001 | Stateless, so placement was a capacity question. firebat refused it, and next to SeaweedFS it would save nothing (`registry.hcl`, commit `f1091dc`). See [container registry](/components/container-registry.md). |
 | `dex` (100 MHz, 64 MB) | 5556, telemetry 5558 on `127.0.0.1` | Stateless, and orangepi4a beside OpenObserve had about 8 MB of Nomad memory left on 2026-12-11. Reached only through the edge. See [Dex](/components/dex.md). |
+| `otel-postgres` (100 MHz, 128 MB) | none | Scrapes firebat's Postgres for OpenObserve's Infra > Databases page. firebat's CPU is fully reserved; the operator moved it here from jetson-orin-nano on 2026-12-11. See [OpenObserve](/components/openobserve.md#the-databases-page). |
 | `acme` (periodic, 04:00 daily) | none | Pinned with its `acme_lego_state` volume. See [the ACME job](/components/acme-certificate-job.md). |
 
 The system jobs `node-exporter` and `alloy` run here too. `registry.hcl`

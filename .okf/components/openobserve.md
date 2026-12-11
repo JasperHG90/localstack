@@ -200,7 +200,7 @@ plugin, and embark, the only Redis client, sends no traces.
 
 The Metrics tab is filled by `otel-postgres`
 (`deployments/applications/services/otel-postgres.hcl`), one allocation of the
-OpenTelemetry Collector contrib image on jetson-orin-nano with only the
+OpenTelemetry Collector contrib image on ubuntu with only the
 postgresql receiver, logging in as `otel_postgres` (`pg_monitor` only). Its
 config is `deployments/applications/services/otel-postgres/config.yaml`; the
 password and Alloy's ingest token reach it as env from Vault. Every 60 s it

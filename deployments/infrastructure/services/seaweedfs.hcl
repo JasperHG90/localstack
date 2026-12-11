@@ -194,8 +194,10 @@ job "seaweedfs" {
         destination = "/data"
       }
 
+      ### cpu is a share, not a ceiling: nothing sets cpu_hard_limit. 2000
+      ### lets SeaweedFS win when orangepi4a is busy.
       resources {
-        cpu    = 1000
+        cpu    = 2000
         memory = 512
       }
     }

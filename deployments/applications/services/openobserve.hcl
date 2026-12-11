@@ -194,8 +194,10 @@ job "openobserve" {
       ### at 1536 the same searches peaked near 1240 MiB with no OOM
       ### (spike:openobserve-log-dashboards/4, spike:openobserve-logs/8 and 9).
       ### OpenObserve sizes its caches from the limit, so no ZO_* change.
+      ### cpu is a share, not a ceiling: nothing sets cpu_hard_limit. 2000
+      ### lets OpenObserve win when orangepi4a is busy.
       resources {
-        cpu    = 500
+        cpu    = 2000
         memory = 1536
       }
     }

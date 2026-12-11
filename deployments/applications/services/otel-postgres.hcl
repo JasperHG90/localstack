@@ -7,11 +7,11 @@ job "otel-postgres" {
     count = 1
 
     ### firebat runs the Postgres it scrapes, but its CPU is fully reserved.
-    ### On 2026-12-11 jetson-orin-nano had 1155 MB and 5368 MHz unallocated,
-    ### more than any other node with room.
+    ### ubuntu (192.168.2.47) is on OpenObserve's 5080 allow list, and the
+    ### operator chose it over jetson-orin-nano on 2026-12-11.
     constraint {
       attribute = "$${attr.unique.hostname}"
-      value     = "jetson-orin-nano"
+      value     = "ubuntu"
     }
 
     task "otel-postgres" {
