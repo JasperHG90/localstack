@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T10:29:26+00:00'
+  at: '2026-12-11T10:29:47+00:00'
 slug: nomad-log-job-label
 n: 10
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike nomad-log-job-label/10
@@ -24,7 +24,11 @@ python3 /tmp/claude-1000/s/982613833943/scratchpad/live/spike10/r_file_enrich.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 1, local docker, Alloy v1.19.2. Superseded by spike:nomad-log-job-label/11, which separates the startup case.
+
+- A file rewritten by tmp-then-rename was picked up and a new line of that alloc carried `nomad_job` within 4.5 s.
+- An unmatched line passed without `nomad_job`.
+- The one matched line checked, M1, was already in the log file when Alloy started, and it shipped without `nomad_job`. That looks like a startup race (the file source reads the backlog before discovery.file publishes its first targets), not a failure of the enrich step. The run checked no line appended after startup, so it could not tell the two apart.
 
 ## Files
 
