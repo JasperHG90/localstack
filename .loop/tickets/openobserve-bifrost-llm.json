@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-bifrost-llm",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": {
-    "code": "plan-invalidated",
-    "message": "otel-postgres landed on jetson-orin-nano (128 MB) while this ticket was building, leaving 1027 MB unallocated, so the plan's memory = 1100 no longer fits. spike:openobserve-bifrost-llm/9 ran the agent under a hard 990 MiB cap (peak 894 MiB, no OOM). Replanning to memory = 990.",
-    "plan_hash": "71c59b047a0d0c937e33a0a0bb2e33580549d33022098bc3edf500f2ca7db425",
-    "at": "2026-12-11T09:42:16+00:00",
-    "resign_eval": false
-  },
+  "blocker": null,
   "fix": null,
   "ask": "j-20261211T072853+0000-45927417",
   "split": "j-20261211T094234+0000-7ea8b67e",
@@ -178,8 +172,14 @@
       "to": "blocked",
       "at": "2026-12-11T09:42:16+00:00",
       "by": "block"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-11T09:44:19+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:44:12+00:00"
+  "at": "2026-12-11T09:44:19+00:00"
 }
