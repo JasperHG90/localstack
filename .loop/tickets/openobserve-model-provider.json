@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/openobserve-model-provider-builder",
-    "hash": "c28aa7bb20c028f0e3eeb6c303c703cbfc9ae7b44f54bb293085963a8b1325d3",
-    "at": "2026-12-11T11:21:34+00:00"
+    "hash": "40e255f50dc10db9696bb35a1b84384e0af744d7f8c3c2fd6234203ad341b7db",
+    "at": "2026-12-11T11:30:46+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -51,8 +51,8 @@
     },
     {
       "id": "r4",
-      "behavior": "O1: services/openobserve.hcl sets ZO_SSRF_ALLOW_LOOPBACK = \"true\", declares static port 18080, and runs a sidecar socat task (image pinned by digest) listening on 127.0.0.1:18080 and forwarding to the Bifrost address and port services.tf reads from data.consul_service.bifrost",
-      "fails_when": "the setting, the port, the sidecar, its loopback bind, its digest pin or the Consul-sourced target is missing",
+      "behavior": "O1: services/openobserve.hcl sets ZO_SSRF_ALLOW_LOOPBACK = \"true\", declares static port 18080, and runs a sidecar socat task (image pinned by digest) listening on 127.0.0.1:18080 and forwarding to the Bifrost address services.tf takes from null_resource.bifrost_ready's endpoint",
+      "fails_when": "the setting, the port, the sidecar, its loopback bind, its digest pin or that target is missing",
       "command": "uv run --directory cli pytest tests/test_openobserve_providers.py -q -k jobspec",
       "judgment": false
     },
@@ -88,6 +88,21 @@
         }
       },
       "at": "2026-12-11T11:21:34+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/openobserve-model-provider-builder",
+      "reason": "Building found the deploy token's Consul policy cannot read the bifrost service, so r4's forwarder target is the endpoint null_resource.bifrost_ready already holds instead of a data.consul_service lookup.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r4": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-11T11:30:46+00:00"
     }
   ],
   "accepted_risks": [],
@@ -140,5 +155,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:24:20+00:00"
+  "at": "2026-12-11T11:30:46+00:00"
 }
