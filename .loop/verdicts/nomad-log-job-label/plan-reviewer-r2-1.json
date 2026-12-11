@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O3's check and the stated outcome expected three distinct nomad_job values for the oauth2-proxy tasks, but under gradual coverage nothing in the apply recreates those containers.",
+      "anchor": ".loop/plans/nomad-log-job-label/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "13d093697b57f54714ac63bdeaa7d3467da00eab5044720a54916a586efccc85"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T09:02:39+00:00",
+  "checklist": null
+}
