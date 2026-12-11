@@ -45,7 +45,8 @@ job "loki" {
       }
 
       ### Loki reaches SeaweedFS through aws-sdk-go v1, which has no way to be
-      ### pointed at a non-AWS STS, so it cannot use tempo's provider. Instead
+      ### pointed at a non-AWS STS, so it cannot use the web identity provider
+      ### ov-sync-consumer uses. Instead
       ### the SDK runs local/s3-creds.sh, which performs the exchange and
       ### prints credentials; the SDK re-runs it when they expire.
       ###
@@ -55,9 +56,10 @@ job "loki" {
       ### NoCredentialProviders. AWS_SDK_LOAD_CONFIG is what puts the config
       ### file on the SDK's list at all.
       ###
-      ### AWS_WEB_IDENTITY_TOKEN_FILE must NOT be set, even though tempo sets
-      ### it: aws-sdk-go checks it BEFORE the shared config and would pre-empt
-      ### the helper, failing with "role ARN is not set".
+      ### AWS_WEB_IDENTITY_TOKEN_FILE must NOT be set, even though
+      ### ov-sync-consumer sets it: aws-sdk-go checks it BEFORE the shared
+      ### config and would pre-empt the helper, failing with "role ARN is not
+      ### set".
       env {
         AWS_SDK_LOAD_CONFIG = "1"
         AWS_CONFIG_FILE     = "/local/aws-config"

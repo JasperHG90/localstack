@@ -22,9 +22,6 @@ from tests.test_backup_coverage import _declared_buckets
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVICES = REPO_ROOT / "deployments" / "applications" / "services"
 
-# Ticket tempo-removal deletes this file; the entry is inert once it is gone.
-EXEMPT = {"tempo.hcl"}
-
 # A key with `bucket` in its name, set with `=` (HCL) or `:` (YAML, JSON).
 BUCKET_KEY = re.compile(r"""(?i)^\s*["']?[\w.-]*bucket[\w.-]*["']?\s*[:=]\s*(.*?)\s*,?\s*$""")
 LITERAL = re.compile(r"""^["']?([A-Za-z0-9_-]+)["']?$""")
@@ -53,7 +50,7 @@ def _hardcoded(text: str, buckets: set[str]) -> list[str]:
 
 
 def _service_files() -> list[Path]:
-    return [p for p in sorted(SERVICES.rglob("*")) if p.is_file() and p.name not in EXEMPT]
+    return [p for p in sorted(SERVICES.rglob("*")) if p.is_file()]
 
 
 def test_no_service_file_hardcodes_a_bucket_name() -> None:

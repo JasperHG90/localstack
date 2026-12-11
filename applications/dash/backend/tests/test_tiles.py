@@ -206,7 +206,7 @@ EXPECTED_GROUPS = ["platform", "storage", "telemetry", "events", "agentic", "art
 EXPECTED_TILES = {
     "platform": ["nomad", "consul", "vault"],
     "storage": ["postgres", "redis", "seaweedfs"],
-    "telemetry": ["tempo", "openobserve", "prometheus", "alerting"],
+    "telemetry": ["openobserve", "prometheus", "alerting"],
     "events": ["nats"],
     "agentic": ["bifrost", "hermes", "openviking", "ov-dash"],
     "artifacts": ["registry"],

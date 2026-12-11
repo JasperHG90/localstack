@@ -1,10 +1,11 @@
 ---
-description: Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with tempo as the example.
+description: Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with ov-sync-consumer as the example.
 stale_after: 2027-04-20
 sources:
   - resource: deployments/infrastructure/services.tf
   - resource: deployments/applications/services.tf
-  - resource: deployments/applications/services/tempo.hcl
+  - resource: deployments/applications/services/ov-sync-consumer.hcl
+  - resource: applications/ov-sync-consumer/main.go
   - resource: deployments/applications/storage.tf
 ---
 
@@ -15,8 +16,8 @@ sources:
 Let a Nomad job use its bucket with no static S3 key. The job trades its
 Workload Identity JWT at SeaweedFS's STS for credentials that last an hour,
 through a role that only that job can assume. Use this page when the job's S3
-client is minio-go, which does the exchange itself. Tempo is the worked
-example.
+client is minio-go, which does the exchange itself. ov-sync-consumer is the
+worked example.
 
 A service built on aws-sdk-go v1 needs a helper script instead:
 [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md).
@@ -39,10 +40,10 @@ bucket:
 
 ```hcl
 seaweedfs_keyless_jobs = {
-  tempo              = "tempo"
   loki               = "loki"
   registry           = "registry"
   "ov-sync-consumer" = "ov-sync"
+  openobserve        = "openobserve"
   <job>              = "<bucket>"
 }
 ```
@@ -67,7 +68,7 @@ running.
 
 ### Step 3: Give the job a named identity for the seaweedfs audience
 
-In the task, beside tempo's in `deployments/applications/services/tempo.hcl`:
+In the task, as in `deployments/applications/services/ov-sync-consumer.hcl`:
 
 ```hcl
 identity {
@@ -86,35 +87,42 @@ unset or set it to `root`: Nomad makes the JWT unreadable to a non-root user.
 ### Step 4: Point minio-go at SeaweedFS's STS
 
 Pass `s3_host` into the jobspec from the job's `nomad_job` in
-`deployments/applications/services.tf`, as `nomad_job.tempo` does:
+`deployments/applications/services.tf`, as `nomad_job.ov_sync_consumer` does:
 
 ```hcl
 { s3_host = data.consul_service.seaweedfs.service[0].node_address }
 ```
 
-Then set three variables on the task:
+Then set the S3 endpoint, the token file and the role on the task:
 
 ```hcl
 env {
+  S3_ENDPOINT                 = "${s3_host}:8333"
   AWS_WEB_IDENTITY_TOKEN_FILE = "/secrets/nomad_seaweedfs.jwt"
   AWS_ROLE_ARN                = "arn:aws:iam::role/<job>"
-  TEST_IAM_ENDPOINT           = "http://${s3_host}:8333"
 }
 ```
 
-Both of the following fail with no error. minio-go falls back to anonymous
-S3, and SeaweedFS denies it:
+The app builds its credentials from these, as
+`applications/ov-sync-consumer/main.go` does. It calls
+`credentials.NewSTSWebIdentity` with `"http://"+S3_ENDPOINT`, the token file
+and the role ARN, and hands the result to `minio.New`. The STS URL needs its
+`http://`, and the S3 endpoint passed to `minio.New` stays schemeless.
+
+An app you cannot change does the same exchange from minio-go's default chain
+once you also set `TEST_IAM_ENDPOINT = "http://${s3_host}:8333"`. Both of the
+following then fail with no error. minio-go falls back to anonymous S3, and
+SeaweedFS denies it:
 
 - **`AWS_ROLE_ARN` is required.** minio-go sends a `RoleArn` and a
   `RoleSessionName` only when it is set, and SeaweedFS refuses an exchange
   without them.
 - **`TEST_IAM_ENDPOINT` needs its `http://`.** Without the scheme minio-go
-  makes no STS call at all. The S3 `endpoint` in the job's own storage config
-  stays schemeless (`${s3_host}:8333`).
+  makes no STS call at all.
 
 ### Step 5: Remove every static credential
 
-minio-go tries static config, then `AWS_ACCESS_KEY_ID` and
+minio-go's default chain tries static config, then `AWS_ACCESS_KEY_ID` and
 `AWS_SECRET_ACCESS_KEY`, then `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`,
 `MINIO_ACCESS_KEY` and `MINIO_SECRET_KEY`, then files, and web identity last.
 Leave any of these set and the job keeps using that key while every check

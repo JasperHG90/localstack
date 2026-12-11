@@ -25,7 +25,7 @@ job "ov-sync-consumer" {
         role = "ov-sync-consumer"
       }
 
-      ### Keyless SeaweedFS access, as tempo does it
+      ### Keyless SeaweedFS access
       ### (docs/how-to/give-a-job-keyless-seaweedfs-access.md). The task runs
       ### as root, the image's default, so it can read the JWT.
       identity {

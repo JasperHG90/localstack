@@ -1,7 +1,7 @@
 ---
 type: component
 title: Monitoring stack original build plan
-description: "The original build plan for Prometheus, Grafana and node-exporter, kept as history. It placed the stack on firebat, but the stack shipped on ubuntu (192.168.2.47) alongside Loki and Promtail, and later gained Tempo and swapped Promtail for Alloy, so its addresses and file lists are not current state. Grafana was removed on 2026-12-11."
+description: "The original build plan for Prometheus, Grafana and node-exporter, kept as history. It placed the stack on firebat, but the stack shipped on ubuntu (192.168.2.47) alongside Loki and Promtail, and later gained a trace store and swapped Promtail for Alloy, so its addresses and file lists are not current state. Grafana and that trace store were removed on 2026-12-11."
 tags: [monitoring, prometheus, grafana, history]
 status: deprecated
 generated:
@@ -19,9 +19,13 @@ sources:
 This is the original build plan for the stack. Treat the
 addresses and file lists below as history rather than as current state. The
 commit that built it also added Loki and Promtail, and `9a84f24` later added
-Tempo and replaced Promtail with Alloy. Grafana was removed on 2026-12-11
+a trace store and replaced Promtail with Alloy. Grafana was removed on
+2026-12-11
 ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)),
-leaving OpenObserve as the only dashboard and alert UI. The current stack is
+leaving OpenObserve as the only dashboard and alert UI, and the trace store the
+same day
+([ADR 0054](/decisions/0054-remove-tempo-without-a-soak-openobserve-is-the-only-trace-store.md)),
+leaving OpenObserve as the only trace store. The current stack is
 [The observability pipeline](/components/observability-pipeline.md), and what
 each service exposes to a user is `docs/reference/monitoring.md`.
 

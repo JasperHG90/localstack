@@ -22,7 +22,6 @@ SEAWEEDFS_BUCKETS = {
     "openviking",
     "openviking-v2",
     "loki",
-    "tempo",
     "ov-sync",
     "openobserve",
 }

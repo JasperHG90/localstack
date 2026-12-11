@@ -433,13 +433,3 @@ def test_rename_sets_server_address_only_where_present(openobserve_transform: st
     assert 'attributes["db.system"] != nil' in server
     assert 'attributes["server.address"] == "192.168.2.30"' in server
     assert len(statements) == 2
-
-
-def test_rename_leaves_the_tempo_leg_raw(alloy: str) -> None:
-    batch = _block(alloy, r'^\s*otelcol\.processor\.batch "default"')
-    traces = re.search(r"traces\s*=\s*\[([^\]]*)\]", batch)
-    assert traces
-    assert {t.strip() for t in traces.group(1).split(",")} == {
-        "otelcol.exporter.otlp.tempo.input",
-        "otelcol.processor.transform.openobserve.input",
-    }

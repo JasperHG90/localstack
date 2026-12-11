@@ -13,10 +13,10 @@ sources:
 ## Introduction
 
 aws-sdk-go v1 cannot be pointed at a non-AWS STS, so a service built on it
-cannot do the exchange the way tempo does. Instead a small helper script trades
-the job's Workload Identity JWT at SeaweedFS's STS and prints credentials as
-JSON, and the SDK runs it through `credential_process` and re-runs it when they
-expire. Loki and the OCI registry work this way.
+cannot do the exchange the way ov-sync-consumer does. Instead a small helper
+script trades the job's Workload Identity JWT at SeaweedFS's STS and prints
+credentials as JSON, and the SDK runs it through `credential_process` and
+re-runs it when they expire. Loki and the OCI registry work this way.
 
 For a service built on minio-go, use
 [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md).
@@ -123,7 +123,8 @@ Remove `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `MINIO_ROOT_USER`,
 `MINIO_ROOT_PASSWORD`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, the legacy
 `AWS_ACCESS_KEY` and `AWS_SECRET_KEY`, and `AWS_WEB_IDENTITY_TOKEN_FILE`.
 
-The last one is the trap, because tempo sets it and it is the one you copy.
+The last one is the trap, because ov-sync-consumer sets it and it is the one
+you copy.
 aws-sdk-go reads it before the config file, so with it set the service fails
 at start with `WebIdentityErr: role ARN is not set`, however correct the
 helper is.

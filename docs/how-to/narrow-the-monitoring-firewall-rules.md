@@ -18,7 +18,7 @@ monitoring port, as the table in the
 narrowing a rule in Terraform does not remove the old permissive one. The
 broad rule must be deleted by hand or the change is cosmetic while looking
 applied. Both roots have one: the infrastructure root holds the Prometheus
-and node-exporter rules, and the applications root holds Loki's and Tempo's.
+and node-exporter rules, and the applications root holds Loki's.
 
 ## Prerequisites
 
@@ -106,7 +106,7 @@ whatever else is pending in this root.
 
 ### Step 3: Apply the applications root
 
-Then the applications root, for Loki and Tempo. Its `just apply` loads the
+Then the applications root, for Loki. Its `just apply` loads the
 session's tokens itself:
 
 ```bash

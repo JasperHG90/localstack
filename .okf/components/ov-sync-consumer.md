@@ -327,7 +327,7 @@ The OpenViking token is a Vault identity token minted from
 `identity/oidc/token/openviking-ov-sync-consumer`, as hermes mints its own,
 with `change_mode = "noop"` and read on every request. The S3 credential
 comes from minio-go's web identity exchange under role
-`arn:aws:iam::role/ov-sync-consumer`, as tempo does it.
+`arn:aws:iam::role/ov-sync-consumer`.
 
 ## Apply order
 

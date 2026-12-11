@@ -1,8 +1,8 @@
 ---
 type: node
 title: ubuntu, the observability node
-description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, Loki, Tempo, the OCI registry and the nightly ACME renewal. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
-tags: [node, ubuntu, raspberry-pi, arm64, prometheus, loki, tempo, registry, acme]
+description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, Loki, the OCI registry and the nightly ACME renewal. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
+tags: [node, ubuntu, raspberry-pi, arm64, prometheus, loki, registry, acme]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -16,16 +16,12 @@ sources:
     resource: deployments/applications/services.tf
   - id: registry-jobspec
     resource: deployments/applications/services/registry.hcl
-  - id: tempo-jobspec
-    resource: deployments/applications/services/tempo.hcl
   - id: acme-jobspec
     resource: deployments/infrastructure/services/acme.hcl
   - id: alloy-jobspec
     resource: deployments/infrastructure/services/alloy.hcl
   - id: registry-added
     resource: deployments/applications/services/registry.hcl
-  - id: tempo-added
-    resource: deployments/applications/services/tempo.hcl
 ---
 
 # ubuntu, the observability node
@@ -40,7 +36,7 @@ board. The cross-node picture is [node placement](/nodes/placement.md).
 | Address | `192.168.2.47` | same |
 | Board | Raspberry Pi 4B (from the inventory name) | same |
 | OS and arch | Ubuntu noble, arm64 | U1 plan |
-| CPU, RAM | 4 CPUs. 2.6 GiB available on 2026-08-22, before Tempo and the registry arrived on 2026-09-01. Total not recorded | SY1 plan review |
+| CPU, RAM | 4 CPUs. 2.6 GiB available on 2026-08-22, before a trace store and the registry arrived on 2026-09-01. The trace store has since left. Total not recorded | SY1 plan review |
 | Nomad | client, pool `default`, no node class, worker reservation | [placement](/nodes/placement.md) |
 | Tailnet | not on it, `tailscaled` stopped | `bootstrap/playbooks/configure_tailscale.yml` |
 
@@ -52,16 +48,16 @@ Every job below is pinned by a literal `value = "ubuntu"` in its jobspec.
 |---|---|---|
 | `prometheus` (1000 MHz, 1024 MB) | 9090 | The monitoring stack was planned for firebat and shipped here. [The original build plan](/components/monitoring-stack.md) records the change. |
 | `loki` (500 MHz, 512 MB) | 3100, gRPC 9095 | Same stack. |
-| `tempo` (500 MHz, 768 MB) | 3200, gRPC 9096, OTLP 4317 and 4318 | "Colocated with the rest of the observability stack" (commit `9a84f24`). |
 | `registry` (100 MHz, 256 MB) | 5000, debug 5001 | Stateless, so placement was a capacity question. firebat refused it, and next to SeaweedFS it would save nothing (`registry.hcl`, commit `f1091dc`). See [container registry](/components/container-registry.md). |
 | `acme` (periodic, 04:00 daily) | none | Pinned with its `acme_lego_state` volume. See [the ACME job](/components/acme-certificate-job.md). |
 
 The system jobs `node-exporter` and `alloy` run here too. `registry.hcl`
 put the node's commitment at about 3050 MHz and 2.7 GB, before Grafana's
-500 MHz and 256 MB left on 2026-12-11.
+500 MHz and 256 MB and the trace store's 500 MHz and 768 MB left on
+2026-12-11.
 
 Host volumes: `prometheus_data` (5 to 50 GiB),
-`loki_data` and `tempo_data` (2 to 10 GiB each, unflushed data only), and
+`loki_data` (2 to 10 GiB, unflushed data only), and
 `acme_lego_state` (100 MiB to 1 GiB).
 
 ## Firewall rules that name this node
@@ -71,7 +67,7 @@ Host volumes: `prometheus_data` (5 to 50 GiB),
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `prometheus` 9090 from `.47` and `.30`, `node_exporter_ubuntu` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `nomad_pack_applications_ubuntu` 8080 from the LAN and the tailnet. No job here listens on 8080 | same |
-| `loki` 3100 and Tempo's 4317 and 4318 from all five node addresses, Tempo's 3200 from `.47` and `.30`, `registry` 5000 from `.30` | `deployments/applications/services.tf` |
+| `loki` 3100 from all five node addresses, `registry` 5000 from `.30` | `deployments/applications/services.tf` |
 
 `192.168.2.47` is also the source address that Prometheus scrapes from, so
 rules on the other nodes admit it: node-exporter on all five, postgres_exporter
@@ -81,18 +77,16 @@ rewriting each of those.
 
 ## What dials it by literal address
 
-- Alloy on every node pushes logs to `192.168.2.47:3100` and traces to
-  `192.168.2.47:4317` (`alloy.hcl`).
+- Alloy on every node pushes logs to `192.168.2.47:3100` (`alloy.hcl`).
 - Prometheus's own scrape targets and HAProxy's `registry` backend.
 - `docs/reference/monitoring.md` and the how-to pages under `docs/how-to/`
   tell users to send telemetry to this address.
 
 ## Quirks and traps
 
-- **Two ports collided.** Loki holds gRPC 9095 under `network_mode = "host"`,
-  so Tempo's gRPC moved to 9096. Alloy takes OTLP on 4319 and 4320 because
-  Tempo holds 4317 and 4318 here, and a system job that claimed them would
-  fail to place on this node.
+- **Alloy's OTLP ports are 4319 and 4320.** Another job held 4317 and 4318
+  here when Alloy arrived, and a system job that claims a held port fails to
+  place on that node. Every producer now sends to 4319 and 4320.
 - **Rules outside `user.rules`.** N1 found live ufw rules here, Grafana's
   (since removed) among them, that were in the chain and not in the file, so any ufw write
   could drop them. See
@@ -106,7 +100,7 @@ rewriting each of those.
 
 - No new metrics in OpenObserve, so its metric dashboards go flat and only
   `PrometheusDown` fires. Logs and traces from the other nodes still reach
-  OpenObserve, but this node's own logs stop, and Loki and Tempo stop.
+  OpenObserve, but this node's own logs stop, and Loki stops.
 - The registry stops: embark cannot pull a model on its next start, and
   registry-ui shows nothing.
 - Certificate renewal stops. `run --renew-days 30` gives about 30 days

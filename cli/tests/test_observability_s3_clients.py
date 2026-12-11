@@ -1,10 +1,9 @@
-"""Drift tests: Loki and Tempo log in to SeaweedFS keylessly, and OpenObserve
-watches SeaweedFS.
+"""Drift tests: Loki logs in to SeaweedFS keylessly, and OpenObserve watches
+SeaweedFS.
 
-Each client fails quietly when one setting goes missing: without
-`AWS_ROLE_ARN`, Tempo's minio-go falls back to anonymous S3 with no error,
-and without `RoleArn` and `RoleSessionName`, SeaweedFS refuses loki's
-exchange (spike:seaweedfs-workload-identity/3).
+The client fails quietly when one setting goes missing: without `RoleArn` and
+`RoleSessionName`, SeaweedFS refuses loki's exchange
+(spike:seaweedfs-workload-identity/3).
 """
 
 import json
@@ -18,7 +17,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 APP_SERVICES = REPO_ROOT / "deployments" / "applications" / "services"
 OPENOBSERVE = REPO_ROOT / "deployments" / "applications" / "openobserve"
 LOKI = APP_SERVICES / "loki.hcl"
-TEMPO = APP_SERVICES / "tempo.hcl"
 
 
 def _identity(jobspec: str) -> str:
@@ -28,16 +26,14 @@ def _identity(jobspec: str) -> str:
     return block.group(1)
 
 
-@pytest.mark.parametrize("jobspec", [LOKI, TEMPO], ids=["loki", "tempo"])
-def test_identity_is_for_seaweedfs(jobspec: Path) -> None:
-    identity = _identity(jobspec.read_text())
+def test_identity_is_for_seaweedfs() -> None:
+    identity = _identity(LOKI.read_text())
     assert re.search(r'aud\s*=\s*\["seaweedfs"\]', identity)
     assert 'filepath    = "secrets/nomad_seaweedfs.jwt"' in identity
 
 
-@pytest.mark.parametrize("jobspec", [LOKI, TEMPO], ids=["loki", "tempo"])
-def test_no_hardcoded_old_store_endpoint(jobspec: Path) -> None:
-    text = jobspec.read_text()
+def test_no_hardcoded_old_store_endpoint() -> None:
+    text = LOKI.read_text()
     assert "192.168.2.29:9000" not in text
     assert "${s3_host}:8333" in text
 
@@ -49,13 +45,6 @@ def test_loki_helper_names_its_role_and_session() -> None:
     assert "RoleArn=arn:aws:iam::role/loki" in url.group(0)
     assert "RoleSessionName=loki" in url.group(0)
     assert "cat /secrets/nomad_seaweedfs.jwt" in text
-
-
-def test_tempo_sets_its_role_arn() -> None:
-    text = TEMPO.read_text()
-    assert re.search(r'AWS_ROLE_ARN\s*=\s*"arn:aws:iam::role/tempo"', text)
-    assert re.search(r'AWS_WEB_IDENTITY_TOKEN_FILE\s*=\s*"/secrets/nomad_seaweedfs\.jwt"', text)
-    assert re.search(r'TEST_IAM_ENDPOINT\s*=\s*"http://\$\{s3_host\}:8333"', text)
 
 
 def _cluster_alerts() -> dict[str, str]:

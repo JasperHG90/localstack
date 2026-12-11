@@ -16,9 +16,8 @@ sources:
 
 This sends one OTLP span to Alloy on a node, the same path an app on the
 cluster uses, and finds it in OpenObserve. Use it to check that traces reach
-OpenObserve, or to try a payload before you point an app at Alloy. Alloy
-forwards the same span to Tempo, and the app needs no credential: Alloy
-holds the OpenObserve token.
+OpenObserve, or to try a payload before you point an app at Alloy. The app
+needs no credential: Alloy holds the OpenObserve token.
 
 ## Prerequisites
 

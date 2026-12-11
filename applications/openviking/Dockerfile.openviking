@@ -34,8 +34,8 @@ FROM ${BASE_IMAGE}
 # Both carry OpenTelemetry spans as of this pin, and neither configures an
 # exporter: they take the process-global TracerProvider OpenViking's server
 # installs from ov.conf's observability.traces block. So the spans need no
-# jobspec change to reach Tempo, and with tracing off they are non-recording
-# and cost nothing. ov_retrieval's spans carry an `outcome` attribute naming
+# jobspec change to reach OpenObserve, and with tracing off they are
+# non-recording and cost nothing. ov_retrieval's spans carry an `outcome` attribute naming
 # why a hybrid pass declined to run, which is the one thing the Prometheus
 # metrics cannot report -- see docs/reference/retrieval-quality.md.
 #

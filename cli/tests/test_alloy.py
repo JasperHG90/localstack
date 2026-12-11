@@ -1,8 +1,9 @@
 """Drift tests for the Alloy system job.
 
 Eval rows r1 and r2 of loop ticket `openobserve-alloy-traces`: Alloy sends
-traces to OpenObserve beside Tempo, with an ingest-only token it reads from
-Vault. The infrastructure root writes a placeholder token at KV
+traces to OpenObserve, with an ingest-only token it reads from Vault. Eval
+row r2 of loop ticket `tempo-removal`: OpenObserve is the only trace
+exporter. The infrastructure root writes a placeholder token at KV
 `default/alloy/openobserve` and ignores later changes, because the applications
 root patches the real token in. Alloy reads it from a file under `secrets/`,
 which `nomad alloc fs` cannot read, and restarts when it changes.
@@ -40,20 +41,6 @@ POLLER_SCRIPT = INFRA / POLLER_PATH
 KV_NAME = "default/alloy/openobserve"
 ALLOY_NODES = {"firebat", "jetson-orin-nano", "orangepi4a", "radxa-dragon-q6a", "ubuntu"}
 OPENOBSERVE_ENDPOINT = "http://192.168.2.29:5080/api/default"
-
-# The Tempo exporter as it stood before OpenObserve joined. Tempo keeps
-# receiving every span until `tempo-removal`, so this block must not move.
-TEMPO_EXPORTER = """
-          client {
-            endpoint = "192.168.2.47:4317"
-
-            // Tempo's OTLP listener is plaintext gRPC on the LAN, the same
-            // shape as the Loki push above.
-            tls {
-              insecure = true
-            }
-          }
-        """
 
 # The Loki writer as it stood before OpenObserve took logs. Loki keeps
 # receiving every line until `loki-removal`, so this block must not move.
@@ -216,19 +203,13 @@ def test_local_file_reads_the_secret_file_as_a_secret(
 # ---- r2: the second exporter ----
 
 
-def test_tempo_exporter_is_unchanged(config: str) -> None:
-    assert _block(config, r'^\s*otelcol\.exporter\.otlp "tempo"') == TEMPO_EXPORTER
-
-
-def test_batch_processor_feeds_tempo_and_openobserve(config: str) -> None:
+def test_batch_processor_feeds_only_openobserve(config: str) -> None:
+    assert not re.search(r'^\s*otelcol\.exporter\.otlp "', config, re.M), "a gRPC trace exporter"
     batch = _block(config, r'^\s*otelcol\.processor\.batch "default"')
     traces = re.search(r"traces\s*=\s*\[([^\]]*)\]", batch)
     assert traces
-    exporters = {item.strip() for item in traces.group(1).split(",") if item.strip()}
-    assert exporters == {
-        "otelcol.exporter.otlp.tempo.input",
-        "otelcol.processor.transform.openobserve.input",
-    }
+    exporters = [item.strip() for item in traces.group(1).split(",") if item.strip()]
+    assert exporters == ["otelcol.processor.transform.openobserve.input"]
 
 
 def test_openobserve_exporter_posts_to_the_default_org(config: str) -> None:
@@ -472,15 +453,12 @@ def test_llm_span_transform_feeds_only_the_openobserve_exporter(llm_span_transfo
     assert _list_attr(output, "traces") == ["otelcol.exporter.otlphttp.openobserve.input"]
 
 
-def test_llm_span_transform_is_the_only_way_into_openobserve_and_not_into_tempo(
-    config: str,
-) -> None:
+def test_llm_span_transform_is_the_only_way_into_openobserve(config: str) -> None:
     feeds_openobserve = re.findall(r"otelcol\.exporter\.otlphttp\.openobserve\.input", config)
     assert len(feeds_openobserve) == 1, "only the transform may feed the trace exporter"
     batch = _block(config, r'^\s*otelcol\.processor\.batch "default"')
     output = _block(batch, r"^\s*output\s*\{")
-    assert "otelcol.exporter.otlp.tempo.input" in _list_attr(output, "traces")
-    assert "otelcol.processor.transform.openobserve.input" in _list_attr(output, "traces")
+    assert _list_attr(output, "traces") == ["otelcol.processor.transform.openobserve.input"]
 
 
 # ---- openobserve-log-trace-links r2: trace_id becomes a nomad column ----

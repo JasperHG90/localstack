@@ -101,8 +101,8 @@ proprietary EULA that requires telemetry
 ([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
 It runs with no license key. It took the orangepi4a slot MLflow left
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md),
-[MLflow](/components/mlflow.md)). It runs next to Tempo until `tempo-removal`:
-every producer sends to Alloy, and Alloy sends every span to both
+[MLflow](/components/mlflow.md)). It is the only trace store: every
+producer sends to Alloy, and Alloy sends every span here
 ([the observability pipeline](/components/observability-pipeline.md)).
 It also holds a copy of the metrics its dashboards and alerts query, which
 Prometheus remote-writes.
@@ -154,7 +154,7 @@ keys, `gen_ai.operation.name` and `gen_ai.request.model` among them, and
 Bifrost puts such keys on both spans. An `otelcol.processor.transform
 "openobserve"` in `deployments/infrastructure/services/alloy.hcl`, on the
 OpenObserve leg only, removes them from Bifrost's root SERVER span, so each
-call counts once, as its `chat <model>` span. Tempo still gets the raw spans.
+call counts once, as its `chat <model>` span.
 The transform keeps a root whose `bifrost.error.type` starts with `policy_`:
 Bifrost makes no chat span for a call it refuses (a blocked model or an
 unknown key), so that root is the call's only LLM span
@@ -466,7 +466,7 @@ Two settings fail quietly or loudly if changed:
 
 The bucket is not in `seaweedfs_durable_buckets`, so `backup-s3` does not
 copy it. Traces are kept 30 days (`ZO_COMPACT_DATA_RETENTION_DAYS`), the same
-as Loki and Tempo, whose buckets are also left out. Losing orangepi4a loses
+as Loki, whose bucket is also left out. Losing orangepi4a loses
 them.
 
 ## Sign-in
@@ -504,7 +504,7 @@ The token crosses both roots:
    into Alloy's jobspec. Alloy renders the token into `secrets/openobserve_token`
    and reads it with `local.file` (`is_secret = true`). Until the token is
    minted OpenObserve answers 401 and only Alloy's OpenObserve leg drops its
-   batches. Tempo and Loki keep receiving.
+   batches. Loki keeps receiving logs.
 2. The applications root's `terraform_data.openobserve_alloy_token` runs
    `scripts/openobserve_mint_ingest_token.sh` on every apply. It opens an SSH
    tunnel to `127.0.0.1:5080` on orangepi4a, waits up to two minutes for
@@ -676,9 +676,9 @@ opens on the last hour, which keeps memory far below the limit described
 above. `cli/tests/test_openobserve_dashboards.py` pins the titles, the two
 forms and the 1-hour default.
 
-`OpenViking traces` rebuilds Tempo's five TraceQL panels in SQL on the
-`default` traces stream. Dotted span attributes become underscored columns,
-and integer attributes arrive as strings, so the averages `CAST` them
+`OpenViking traces` rebuilds the five TraceQL panels of the old trace store in
+SQL on the `default` traces stream. Dotted span attributes become underscored
+columns, and integer attributes arrive as strings, so the averages `CAST` them
 (spike:tempo-to-openobserve/1). `duration` is in microseconds.
 
 ## Alerts
@@ -687,8 +687,8 @@ Cluster alerts are OpenObserve PromQL alerts, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
-every five, 32 alerts in all: every rule Grafana had but Tempo's three, with
-the same names. `terraform_data.openobserve_alerts` runs
+every five, 32 alerts in all, with the names Grafana's rules had.
+`terraform_data.openobserve_alerts` runs
 `scripts/openobserve_push_alerts.sh` on every apply. It pushes the `telegram`
 template and destination from `telegram.json`, then each alert. The
 destination POSTs JSON to the Telegram Bot API through OrangeClusterAlertBot,
@@ -717,8 +717,7 @@ The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
 
 Grafana's rules stopped when Grafana was removed on 2026-12-11
 ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
-Tempo's three alerts have no twin, so Tempo has no alert until
-`tempo-removal`. The operator writes the token at `default/alerting/telegram`
+The operator writes the token at `default/alerting/telegram`
 by hand. After rotating it, run an applications apply so the push sends it to
 OpenObserve.
 
@@ -796,7 +795,7 @@ match, and no root password on a command line.
 `cli/tests/test_hermes_bifrost_session.py` loads Hermes's Bifrost plugin from
 the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
-restart on change and the unchanged Tempo exporter.
+restart on change, and that the batch processor feeds OpenObserve only.
 `cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the
 proxy, never to 5080.
 

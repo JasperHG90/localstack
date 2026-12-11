@@ -94,12 +94,12 @@ two reasons:
 - **HAProxy is the only caller** of oauth2-proxy (4180, 4181, 4183), ov-dash
   (4182), the Hermes dashboard (9119) and the registry (5000).
 - **HAProxy is one of several callers** of OpenViking 1933 (the `ovapi`
-  backend). `.30` is also admitted to hermes 8642, Tempo's query API 3200
-  and Prometheus 9090, but HAProxy has no backend for any of them
+  backend). `.30` is also admitted to hermes 8642 and
+  Prometheus 9090, but HAProxy has no backend for either
   (`deployments/infrastructure/services/haproxy.hcl`), so those rules serve
   some other caller on firebat or are left over. Nobody has checked which.
-- **firebat's own Alloy** is why `.30` is on Loki 3100 and Tempo's OTLP
-  4317 and 4318, which admit all five nodes.
+- **firebat's own Alloy** is why `.30` is on Loki 3100, which admits all
+  five nodes.
 
 Moving the edge off this address means rewriting the first two groups. The
 third stays as long as Alloy runs here.
@@ -190,9 +190,9 @@ any part of it:
 - No edge: every `*.lab.orangecluster.nl` name stops answering, and off-site
   access through the tailnet ends with it. SeaweedFS trusts Nomad's issuer
   at `https://nomad.lab.orangecluster.nl`, through this edge to the Nomad
-  server here, so loki, tempo and the registry cannot trade their workload
-  identity for fresh S3 credentials either (`local.seaweedfs_iam` in
-  `deployments/infrastructure/services.tf`).
+  server here, so loki, the registry, ov-sync-consumer and openobserve
+  cannot trade their workload identity for fresh S3 credentials either
+  (`local.seaweedfs_iam` in `deployments/infrastructure/services.tf`).
 - No Postgres: OpenViking, Bifrost's config store and every other database
   consumer fails.
 

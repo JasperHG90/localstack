@@ -73,4 +73,4 @@ attaches automatically.
 ## Additional resources
 
 - [Python service observability reference](../reference/python-observability.md)
-- [How to send Python traces to Tempo](send-python-traces-to-tempo.md)
+- [How to send traces to OpenObserve](send-traces-to-openobserve.md)
