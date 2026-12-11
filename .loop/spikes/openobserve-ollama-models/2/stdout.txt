@@ -1,0 +1,12 @@
+{"build_type":"enterprise","commit_hash":"511456cd4a3169fc131b18ff3d8f59206df0ec5a"}
+{"name":"Bifrost","defaultModel":"ollama/deepseek-v4.1-flash","availableModels":["ollama/deepseek-v4.1-flash"]}
+== no params.model (provider default)
+HTTP 200 {"success":true,"valueNumeric":1.0,"modelUsed":"deepseek-v4.1-flash","error":null,"message":null}
+== params.model = listed ollama/deepseek-v4.1-flash
+HTTP 200 {"success":true,"valueNumeric":1.0,"modelUsed":"deepseek-v4.1-flash","error":null,"message":null}
+== params.model = unlisted ollama/glm-5.3
+HTTP 400 {"success":null,"valueNumeric":null,"modelUsed":null,"error":null,"message":"Invalid LLM provider config: Model 'ollama/glm-5.3' is not available for provider 'Bifrost'. Available models: ollama/deepseek-v4.1-flash"}
+== params.model = unlisted ollama/not-a-model
+HTTP 400 {"success":null,"valueNumeric":null,"modelUsed":null,"error":null,"message":"Invalid LLM provider config: Model 'ollama/not-a-model' is not available for provider 'Bifrost'. Available models: ollama/deepseek-v4.1-flash"}
+== does saving a scorer with an unlisted model pass validation?
+POST /scorers -> HTTP 422 
