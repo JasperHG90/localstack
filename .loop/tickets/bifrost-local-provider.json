@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "bifrost-local-provider",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261211T181751+0000-591da2a8",
   "split_plan_hash": "fd4d183f7c0d1ed2cde9211e351ff5da3cd5ec86dcfb1d9f02656abec5b292e4",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "60365ed6bd5a06f7eac03883ec2a220785144579",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -113,8 +113,14 @@
       "to": "verifying",
       "at": "2026-12-11T18:31:31+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T18:35:30+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:35:15+00:00"
+  "at": "2026-12-11T18:35:30+00:00"
 }
