@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T18:15:39+00:00'
+  at: '2026-12-11T18:15:47+00:00'
 slug: bifrost-local-provider
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike bifrost-local-provider/2
@@ -24,7 +24,9 @@ B=/tmp/claude-1000/s/982613833943/scratchpad/src/bifrost; cd $B && git describe 
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+`AllowedRequests` at transports/v2.7.0 is a struct of plain bools with no custom UnmarshalJSON, so a key left out of config.json is false. Only a nil `allowed_requests` allows everything. The key for retrieving one model is `model_retrieve`, not `retrieve_model`; `decisions` and `live` are spelled as the operator listed. Every other name the operator gave matches a field.
+
+Settles the risk: config.json names the 13 ON keys as true and the operator's OFF keys as false; every key it leaves out is off.
 
 ## Files
 
