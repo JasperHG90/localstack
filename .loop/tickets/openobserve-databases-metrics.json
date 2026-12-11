@@ -25,7 +25,14 @@
   "budget_base": null,
   "signed_rows": [],
   "resigns": [],
-  "accepted_risks": [],
+  "accepted_risks": [
+    {
+      "risk_hash": "c11b628ee54b2ff7fa24562aebabc4ecb5583d32269067615f85202f63b2dcb1",
+      "reason": "Peak 1444 MiB under the 1536 MiB hard limit, no OOM (spike:openobserve-databases-metrics/3); collection interval goes to 60s; the after-apply check watches memory",
+      "by": "human:jasperginn@gmail.com",
+      "at": "2026-12-11T09:04:52+00:00"
+    }
+  ],
   "waivers": [],
   "overrides": [],
   "round": null,
@@ -44,5 +51,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T07:56:27+00:00"
+  "at": "2026-12-11T09:04:52+00:00"
 }

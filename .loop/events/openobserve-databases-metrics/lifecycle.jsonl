@@ -2,3 +2,4 @@
 {"at": "2026-12-11T07:51:55+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T07:57:02+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T08:39:23+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-11T09:04:52+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "Peak 1444 MiB under the 1536 MiB hard limit, no OOM (spike:openobserve-databases-metrics/3); collection interval goes to 60s; the after-apply check watches memory", "risk": 4, "schema_version": "1.0"}
