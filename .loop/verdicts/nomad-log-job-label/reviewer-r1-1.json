@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "A prose line in the new observability-pipeline paragraph is 120 characters wide, against the repo's 80-column markdown wrap; the paragraph was not reflowed after the ADR link was inserted.",
+      "anchor": ".okf/components/observability-pipeline.md:193",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "c7b0cfc3c41c1e3402a2df8e929690d2f56e2305d482312a8ed4f86b51d1e30d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:12:15+00:00",
+  "checklist": null
+}
