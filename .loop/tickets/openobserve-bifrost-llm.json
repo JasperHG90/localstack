@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-bifrost-llm",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 2,
   "plan_rounds": 3,
   "review_rounds": 0,
@@ -186,8 +186,14 @@
       "to": "building",
       "at": "2026-12-11T09:44:23+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T09:47:19+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:47:13+00:00"
+  "at": "2026-12-11T09:47:19+00:00"
 }
