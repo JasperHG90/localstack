@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:09:38+00:00'
+  at: '2026-12-11T11:10:15+00:00'
 slug: jobspec-bucket-refs
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike jobspec-bucket-refs/1
@@ -24,7 +24,7 @@ cd deployments/applications && for k in openobserve registry ov-sync loki openvi
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Settles nothing: the shell had no Consul token, so `terraform state show` got 403 on `terraform/applications`. Rerun with the session loaded as spike:jobspec-bucket-refs/2.
 
 ## Files
 
