@@ -55,6 +55,18 @@ So:
   virtual key (which already allows only ollama/deepseek-v4.1-flash) to
   `default/openobserve/bifrost`, a path this ticket owns, so turning the o2-ai
   agent's secrets off later cannot break the provider.
+- `ZO_SSRF_ALLOW_LOOPBACK` opens every 127.0.0.1 listener on orangepi4a to
+  any OpenObserve user who can set an outbound URL. One of them is OpenFGA,
+  which has no key today because only the node reaches it. So OpenFGA gets a
+  preshared key: `deployments/applications/secrets.tf` generates it and writes
+  it under both jobs' Vault prefixes (`default/openfga/` and
+  `default/openobserve/`).
+  `deployments/applications/services/openfga.hcl` sets
+  `OPENFGA_AUTHN_METHOD=preshared` with the key from a Vault template, and
+  OpenObserve sends it with `O2_OPENFGA_AUTH_METHOD=api_token` and
+  `O2_OPENFGA_API_TOKEN` (spike:openobserve-model-provider/3). The other
+  loopback listeners give a user no write path they lack today
+  (spike:openobserve-model-provider/4).
 - `new:cli/tests/test_openobserve_providers.py` runs the script against a fake
   OpenObserve and checks the file, the Terraform and the jobspec.
 - A draft decision record for the loopback forwarder and
@@ -73,10 +85,12 @@ the call on the `openobserve` key as ollama/deepseek-v4.1-flash.
 
 - P1: OpenObserve has no model provider, so its LLM judges, scorers and evaluations have nothing to call
 - P2: OpenObserve's SSRF guard refuses a provider on Bifrost's LAN address
+- P3: OpenFGA's loopback API has no key, so allowing loopback URLs in OpenObserve would let its users rewrite role bindings
 
 ## Goals
 
 - G1: OpenObserve's LLM features call Bifrost by default, as ollama/deepseek-v4.1-flash on the openobserve key from Vault, and every apply restores that
+- G2: Reaching Bifrost over loopback gives no OpenObserve user a new write path on orangepi4a
 
 ## Outcomes
 
@@ -89,11 +103,20 @@ the call on the `openobserve` key as ollama/deepseek-v4.1-flash.
 - checked by: tests on the rendered jobspec, and a live provider test call after the apply
 - seen by: nobody
 
+### O3: OpenFGA refuses calls without a preshared key, which OpenObserve sends
+- kind: support
+- goal: G2
+- fixes: P3
+- needs: none
+- touches: `deployments/applications/services/openfga.hcl`, `deployments/applications/services/openobserve.hcl`, `deployments/applications/secrets.tf`, `deployments/applications/services.tf`
+- checked by: tests on both jobspecs and the secrets, and live: OpenFGA's /stores answers 401 without the key on the node while OpenObserve serves logins
+- seen by: nobody
+
 ### O2: Every apply registers Bifrost as OpenObserve's default provider with the key from Vault
 - kind: behaviour
 - goal: G1
 - fixes: P1
-- needs: O1
+- needs: O1, O3
 - touches: `new:deployments/applications/openobserve/providers/bifrost.json`, `new:scripts/openobserve_push_providers.sh`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `new:cli/tests/test_openobserve_providers.py`
 - checked by: the push script against a fake OpenObserve in `new:cli/tests/test_openobserve_providers.py`, and live: the provider lists as default, one judge run scores, Bifrost logs the call on the openobserve key
 - seen by: operator
@@ -102,3 +125,5 @@ the call on the `openobserve` key as ollama/deepseek-v4.1-flash.
 
 - R1: OpenObserve at the production digest might refuse Bifrost as a provider, or its judge might not score through Bifrost on the openobserve key. Settled by spike:openobserve-model-provider/1: a LAN endpoint is refused by the SSRF guard, a loopback forwarder with `ZO_SSRF_ALLOW_LOOPBACK=true` is accepted, and a judge with a numeric score config scored 3 of 3 times once its template named the output keys.
 - R2: If OpenObserve could read provider auth from Vault or a secret reference, pasting the key through the API would be the wrong design. Settled by spike:openobserve-model-provider/2: auth is a literal `api_key` and OpenObserve has no Vault setting.
+- R3: The loopback setting would expose OpenFGA's keyless API to OpenObserve users (plan review round 1, p1). Settled by spike:openobserve-model-provider/3: OpenFGA v1.23.0 with a preshared key refuses keyless calls and keeps /healthz open, and OpenObserve at the production digest authenticates with `O2_OPENFGA_AUTH_METHOD=api_token`.
+- R4: Another loopback listener on orangepi4a might give OpenObserve users a write path they lack today. Settled by spike:openobserve-model-provider/4: listeners bound to all addresses are already reachable from the LAN, and with OpenFGA keyed, the 127.0.0.1 listeners left are OpenFGA's read-only metrics, Alloy's OTLP receivers (ingest an editor already has) and the resolver.
