@@ -8,7 +8,32 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "2475f1d6240e6fe1a0ef8fb3c8fa06363fa7f3f4e866947b2cbaad5ec7506632",
+    "tree": "baf705fcb86fac3da42445433893f9b4908ff57c",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261211T180151+0000-0d2fe32e",
+        "paths": [
+          "scripts/tf_validate.sh"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261211T180151+0000-156f4cb2",
+        "paths": [
+          "cli/tests/test_tf_validate.py"
+        ]
+      }
+    ],
+    "at": "2026-12-11T18:01:51+00:00"
+  },
   "ask": null,
   "split": "j-20261211T174536+0000-bb5d8780",
   "split_plan_hash": "9a80d0bea71b90de236fc8f78f3c49a960474b338f8318940d05a3e7ce33c5ec",
@@ -140,5 +165,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:01:44+00:00"
+  "at": "2026-12-11T18:01:51+00:00"
 }
