@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T12:53:33+00:00'
+  at: '2026-12-11T12:53:44+00:00'
 slug: openobserve-ollama-models
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-ollama-models/1
@@ -24,7 +24,9 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/ollama-models/catalog_spike.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Live Bifrost answers `GET /v1/models` on the openobserve virtual key (sent as `Authorization: Bearer`, through curl's stdin) with 200 and 27 ids, all `ollama/...`, shaped `{"data":[{"id","created","owned_by"}],...}`. The key today allows only `deepseek-v4.1-flash`, yet the list holds all 27: Bifrost filters `/v1/models` by the key's providers (only ollama shows) but not by `allowed_models`. Without a key it answers 401 `virtual_key_required`.
+
+So the push script can read the catalog at apply time with the openobserve key and filter ids on the `ollama/` prefix, and the result does not depend on whether the key change has applied yet. Once the key allows `*`, the wildcard admits exactly the catalog models (services.tf comment on the hermes key), so every listed id is one the key may call. Settles R1. It does not prove every listed model answers; the live scorer test on a non-deepseek model checks one.
 
 ## Files
 
