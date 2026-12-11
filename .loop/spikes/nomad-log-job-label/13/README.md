@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T10:38:57+00:00'
+  at: '2026-12-11T10:40:51+00:00'
 slug: nomad-log-job-label
 n: 13
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike nomad-log-job-label/13
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/live/spike13/memory_evidence.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 0, but its poller half is wrong and superseded by spike:nomad-log-job-label/14: the process match picked the shell running the loop (RssAnon 84 kB), not the poller. Its Alloy half matches spike 14: no kernel OOM kill of Alloy in 7 days on any node, and Alloy's Go heap in use was 35 to 66 MiB.
 
 ## Files
 
