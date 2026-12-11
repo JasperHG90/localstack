@@ -1,8 +1,8 @@
 ---
 type: node
 title: ubuntu, the observability node
-description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, Loki, the OCI registry and the nightly ACME renewal. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
-tags: [node, ubuntu, raspberry-pi, arm64, prometheus, loki, registry, acme]
+description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, the OCI registry and the nightly ACME renewal. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
+tags: [node, ubuntu, raspberry-pi, arm64, prometheus, registry, acme]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -47,7 +47,6 @@ Every job below is pinned by a literal `value = "ubuntu"` in its jobspec.
 | Job | Ports | Why here |
 |---|---|---|
 | `prometheus` (1000 MHz, 1024 MB) | 9090 | The monitoring stack was planned for firebat and shipped here. [The original build plan](/components/monitoring-stack.md) records the change. |
-| `loki` (500 MHz, 512 MB) | 3100, gRPC 9095 | Same stack. |
 | `registry` (100 MHz, 256 MB) | 5000, debug 5001 | Stateless, so placement was a capacity question. firebat refused it, and next to SeaweedFS it would save nothing (`registry.hcl`, commit `f1091dc`). See [container registry](/components/container-registry.md). |
 | `dex` (100 MHz, 64 MB) | 5556, telemetry 5558 on `127.0.0.1` | Stateless, and orangepi4a beside OpenObserve had about 8 MB of Nomad memory left on 2026-12-11. Reached only through the edge. See [Dex](/components/dex.md). |
 | `otel-postgres` (100 MHz, 128 MB) | none | Scrapes firebat's Postgres for OpenObserve's Infra > Databases page. firebat's CPU is fully reserved; the operator moved it here from jetson-orin-nano on 2026-12-11. See [OpenObserve](/components/openobserve.md#the-databases-page). |
@@ -55,12 +54,11 @@ Every job below is pinned by a literal `value = "ubuntu"` in its jobspec.
 
 The system jobs `node-exporter` and `alloy` run here too. `registry.hcl`
 put the node's commitment at about 3050 MHz and 2.7 GB, before Grafana's
-500 MHz and 256 MB and the trace store's 500 MHz and 768 MB left on
-2026-12-11.
+500 MHz and 256 MB, the trace store's 500 MHz and 768 MB, and
+Loki's 500 MHz and 512 MB were removed on 2026-12-11.
 
-Host volumes: `prometheus_data` (5 to 50 GiB),
-`loki_data` (2 to 10 GiB, unflushed data only), and
-`acme_lego_state` (100 MiB to 1 GiB).
+Host volumes: `prometheus_data` (5 to 50 GiB) and `acme_lego_state` (100 MiB
+to 1 GiB).
 
 ## Firewall rules that name this node
 
@@ -69,7 +67,7 @@ Host volumes: `prometheus_data` (5 to 50 GiB),
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `prometheus` 9090 from `.47` and `.30`, `node_exporter_ubuntu` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `nomad_pack_applications_ubuntu` 8080 from the LAN and the tailnet. No job here listens on 8080 | same |
-| `loki` 3100 from all five node addresses, `registry` 5000 from `.30`, `dex` 5556 from `.30` | `deployments/applications/services.tf` |
+| `registry` 5000 from `.30`, `dex` 5556 from `.30` | `deployments/applications/services.tf` |
 
 `192.168.2.47` is also the source address that Prometheus scrapes from, so
 rules on the other nodes admit it: node-exporter on all five, postgres_exporter
@@ -79,10 +77,9 @@ rewriting each of those.
 
 ## What dials it by literal address
 
-- Alloy on every node pushes logs to `192.168.2.47:3100` (`alloy.hcl`).
 - Prometheus's own scrape targets and HAProxy's `registry` backend.
-- `docs/reference/monitoring.md` and the how-to pages under `docs/how-to/`
-  tell users to send telemetry to this address.
+- `docs/reference/monitoring.md` and `docs/how-to/reach-prometheus-directly.md`
+  tell users to reach Prometheus at this address.
 
 ## Quirks and traps
 
@@ -102,7 +99,7 @@ rewriting each of those.
 
 - No new metrics in OpenObserve, so its metric dashboards go flat and only
   `PrometheusDown` fires. Logs and traces from the other nodes still reach
-  OpenObserve, but this node's own logs stop, and Loki stops.
+  OpenObserve, but this node's own logs stop.
 - The registry stops: embark cannot pull a model on its next start, and
   registry-ui shows nothing.
 - Certificate renewal stops. `run --renew-days 30` gives about 30 days

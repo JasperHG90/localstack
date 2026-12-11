@@ -25,7 +25,7 @@ job "backup-s3" {
         ### Every bucket is attempted, and one failed sync still fails the run.
         ### The GCS prefix minio/ is named after the store this job first
         ### backed up, and kept so the backup history carries on.
-        ### loki keeps 30 days and is not backed up.
+        ### openobserve keeps 30 days and is not backed up.
         ### OpenViking stores each directory as a zero-byte key ending in `/`.
         ### Without the two marker flags rclone drops them, empty directories
         ### vanish on restore, and `rclone check` still passes

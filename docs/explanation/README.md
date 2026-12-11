@@ -10,5 +10,5 @@
 - [The retrieval-quality canary](retrieval-quality-canary.md): Why driftwatch dials embark directly, and what a canary over a fixed corpus cannot tell you.
 - [Two-factor auth on Vault logins](vault-login-mfa.md): Why the TOTP second factor is on the Vault userpass login, and what it leaves uncovered.
 - [Vault OIDC tokens, and what a relying party has to know](vault-oidc-tokens.md): What a service that verifies Vault OIDC tokens itself has to know, and how to revoke a long-lived ID token.
-- [Why monitoring is not behind the edge](why-monitoring-is-not-behind-the-edge.md): Why Prometheus and Loki have no route through the edge proxy, and what that costs.
+- [Why monitoring is not behind the edge](why-monitoring-is-not-behind-the-edge.md): Why Prometheus has no route through the edge proxy, and what that costs.
 - [Nomad Workload Identity and the Vault JWT trust chain](workload-identity.md): How a Nomad task's Workload Identity JWT, or a GitHub workflow's Vault identity token, becomes a scoped Vault token or SeaweedFS credential, and the conventions a new consumer follows.

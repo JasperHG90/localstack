@@ -13,9 +13,10 @@ read positions on a per-node `alloy_data` host volume, so a re-registration
 does not re-ship old logs. A system job skips a node that lacks the volume
 without an error, so the hostname list is pinned here.
 
-Eval rows r1 to r3 of loop ticket `openobserve-logs`: both log sources also
-send every line to OpenObserve, one stream per source, beside an unchanged
-Loki writer.
+Eval rows r1 to r3 of loop ticket `openobserve-logs`: both log sources send
+every line to OpenObserve, one stream per source. The Loki writer was removed
+in loop ticket `loki-removal` (its eval row r2), so OpenObserve is their only
+destination.
 
 Eval rows r1, r3 and r4 of loop ticket `nomad-log-job-label`: every Nomad
 task line gains a `nomad_job` label after the file source. A sidecar lists the
@@ -41,14 +42,6 @@ POLLER_SCRIPT = INFRA / POLLER_PATH
 KV_NAME = "default/alloy/openobserve"
 ALLOY_NODES = {"firebat", "jetson-orin-nano", "orangepi4a", "radxa-dragon-q6a", "ubuntu"}
 OPENOBSERVE_ENDPOINT = "http://192.168.2.29:5080/api/default"
-
-# The Loki writer as it stood before OpenObserve took logs. Loki keeps
-# receiving every line until `loki-removal`, so this block must not move.
-LOKI_WRITE = """
-          endpoint {
-            url = "http://192.168.2.47:3100/loki/api/v1/push"
-          }
-        """
 
 # OpenObserve stream name -> the log source that feeds it.
 LOG_STREAMS = {
@@ -309,7 +302,7 @@ def test_storage_keeps_the_log_source_labels(config: str) -> None:
     assert re.findall(r'^\s*loki\.source\.journal "([^"]+)"', config, re.M) == ["journal"]
 
 
-# ---- openobserve-logs r1: each source keeps Loki and gains a stream ----
+# ---- openobserve-logs r1, loki-removal r2: each source feeds its stream ----
 
 
 def _forward_to(body: str) -> set[str]:
@@ -318,16 +311,11 @@ def _forward_to(body: str) -> set[str]:
     return {item.strip() for item in match.group(1).split(",") if item.strip()}
 
 
-def test_openobserve_journal_source_forwards_to_loki_write_and_own_stream(config: str) -> None:
+def test_openobserve_journal_source_forwards_only_to_its_stream(config: str) -> None:
     """LOG_STREAMS finds the source by its label, so a renamed source fails here too."""
     assert _forward_to(_block(config, LOG_STREAMS["journal"])) == {
-        "loki.write.default.receiver",
         "otelcol.receiver.loki.journal.receiver",
     }
-
-
-def test_openobserve_loki_write_is_unchanged(config: str) -> None:
-    assert _block(config, r'^\s*loki\.write "default"') == LOKI_WRITE
 
 
 # ---- openobserve-logs r2: receiver, batch, exporter per stream ----
@@ -469,13 +457,9 @@ def trace_id_process(config: str) -> str:
     return _block(config, r'^\s*loki\.process "nomad_trace_id"')
 
 
-def test_trace_id_nomad_source_forwards_to_loki_write_and_the_process(config: str) -> None:
-    """Loki stays unparsed: only the OpenObserve leg goes through the process.
-
-    Since `nomad-log-job-label` both legs leave the source through loki.enrich.
-    """
+def test_trace_id_nomad_enrich_forwards_only_to_the_process(config: str) -> None:
+    """Since `nomad-log-job-label` the nomad lines leave the source through loki.enrich."""
     assert _forward_to(_block(config, r'^\s*loki\.enrich "nomad_job"')) == {
-        "loki.write.default.receiver",
         "loki.process.nomad_trace_id.receiver",
     }
 
@@ -505,10 +489,6 @@ def test_trace_id_reaches_the_nomad_receiver_only_through_the_process(config: st
 def test_trace_id_process_is_the_only_one_and_the_journal_gets_none(config: str) -> None:
     assert re.findall(r'^\s*loki\.process "([^"]+)"', config, re.M) == ["nomad_trace_id"]
     assert "loki.process" not in _block(config, LOG_STREAMS["journal"])
-
-
-def test_trace_id_loki_write_is_unchanged(config: str) -> None:
-    assert _block(config, r'^\s*loki\.write "default"') == LOKI_WRITE
 
 
 def test_trace_id_nomad_source_keeps_its_label(config: str) -> None:
@@ -606,11 +586,8 @@ def test_nomad_job_enrich_matches_alloc_id_and_copies_only_nomad_job(enrich: str
     assert _list_attr(enrich, "labels_to_copy") == ['"nomad_job"']
 
 
-def test_nomad_job_enrich_feeds_loki_and_the_openobserve_leg(enrich: str) -> None:
-    assert _forward_to(enrich) == {
-        "loki.write.default.receiver",
-        "loki.process.nomad_trace_id.receiver",
-    }
+def test_nomad_job_enrich_feeds_only_the_openobserve_leg(enrich: str) -> None:
+    assert _forward_to(enrich) == {"loki.process.nomad_trace_id.receiver"}
 
 
 def test_nomad_job_discovery_file_reads_the_pollers_file(config: str) -> None:

@@ -76,8 +76,8 @@ PostgreSQL, drawn on the data diagram.
 Purple boxes are outside services. OpenObserve is the only trace store.
 Every producer sends spans to Alloy on its own node, and Alloy forwards each
 span to OpenObserve. Alloy also sends every
-log line it pushes to Loki to OpenObserve, until `loki-removal`
-retires Loki. Prometheus remote-writes
+log line to OpenObserve, the only log store since Loki was removed on
+2026-12-11. Prometheus remote-writes
 to OpenObserve only the metrics its dashboards and alerts query.
 `otel-hostmetrics` sends each node's CPU, memory, filesystem, load and network
 metrics to OpenObserve for its Infra > Hosts page, and `otel-postgres` sends

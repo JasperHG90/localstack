@@ -110,8 +110,8 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
   directory keys, so copies made before 2026-10-20 have no empty directories.
   The first run with the marker flags (2026-10-20) restored them, and a
   per-key comparison found every MinIO file and directory in GCS
-  (`spike:backup-durable-buckets/3`). Logs and traces (`loki`, `openobserve`,
-  30 days each) and `ov-sync`, which CI and ovsq rebuild from their sources,
+  (`spike:backup-durable-buckets/3`). Logs and traces (`openobserve`, 30
+  days) and `ov-sync`, which CI and ovsq rebuild from their sources,
   have no off-site copy. Two MinIO buckets of retired services, among them
   `mlflow-artifacts`, were not carried over.
 - Since 2026-10-20 the sync reads SeaweedFS, where OpenViking and the

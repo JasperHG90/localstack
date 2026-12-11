@@ -1,7 +1,7 @@
 ---
 type: practice
 title: ufw rules outside user.rules
-description: "Any ufw write rebuilds the ufw-user-input chain from /etc/ufw/user.rules, so a live rule missing from that file vanishes on the next write, and narrowing a rule through Terraform never removes the old one. Measured on 2026-07-26 while narrowing the Prometheus and Loki rules."
+description: "Any ufw write rebuilds the ufw-user-input chain from /etc/ufw/user.rules, so a live rule missing from that file vanishes on the next write, and narrowing a rule through Terraform never removes the old one. Measured on 2026-07-26 while narrowing the Prometheus and Loki rules, when Loki still ran."
 tags: [ufw, firewall, terraform, monitoring]
 status: stable
 generated:

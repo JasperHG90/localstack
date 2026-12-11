@@ -21,7 +21,6 @@ SEAWEEDFS_BUCKETS = {
     "registry",
     "openviking",
     "openviking-v2",
-    "loki",
     "ov-sync",
     "openobserve",
 }

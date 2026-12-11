@@ -63,10 +63,10 @@ Each folder also has an index of its own pages:
 
 **Monitoring and observability**
 
-- [Reach Prometheus or Loki directly](how-to/reach-prometheus-or-loki-directly.md)
+- [Reach Prometheus directly](how-to/reach-prometheus-directly.md)
 - [Narrow the monitoring firewall rules](how-to/narrow-the-monitoring-firewall-rules.md)
 - [Expose Python metrics to Prometheus](how-to/expose-python-metrics-to-prometheus.md)
-- [Ship Python logs to Loki](how-to/ship-python-logs-to-loki.md)
+- [Ship Python logs to OpenObserve](how-to/ship-python-logs-to-openobserve.md)
 - [Send traces to OpenObserve](how-to/send-traces-to-openobserve.md)
 - [Group Claude Code sessions in OpenObserve](how-to/group-claude-code-sessions-in-openobserve.md)
 - [Add an LLM judge in OpenObserve](how-to/add-an-llm-judge-in-openobserve.md)

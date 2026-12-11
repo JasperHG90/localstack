@@ -26,7 +26,7 @@ sources:
 
 A stateful job on this cluster keeps its data in a `nomad_dynamic_host_volume`
 with `plugin_id = "mkdir"`, `single-node-writer` and `file-system` attachment.
-All fifteen, counting `alloy_data` once, are in the
+All fourteen, counting `alloy_data` once, are in the
 `### Dynamic Host Volumes` part of `deployments/infrastructure/services.tf`,
 whichever root runs the job that mounts them.
 
@@ -38,7 +38,6 @@ whichever root runs the job that mounts them.
 | `seaweedfs_data` | orangepi4a | seaweedfs | infrastructure |
 | `prometheus_data`, `acme_lego_state` | ubuntu | prometheus, acme | infrastructure |
 | `nats_data` | radxa-dragon-q6a | nats | infrastructure |
-| `loki_data` | ubuntu | loki | applications |
 | `embark_data`, `openobserve_watcher_state` | jetson-orin-nano | embark, openobserve-watcher | applications |
 | `openobserve_data` | orangepi4a | openobserve | applications |
 | `hermes_data`, `openviking_data_v2`, `driftwatch_data`, `registry_ui_data` | radxa-dragon-q6a | hermes, openviking, driftwatch, registry-ui | applications |
@@ -52,7 +51,7 @@ losing it matters. Read it before resizing or moving one.
 
 - **Volume and job name the same node, twice.** The volume's `constraint` is a
   literal hostname in `services.tf`. The job pins itself separately, with a
-  literal in its own jobspec (postgres, loki, registry-ui) or a `*_hostname`
+  literal in its own jobspec (postgres, registry-ui) or a `*_hostname`
   value in `deployments/applications/services.tf` (for example
   `embark_hostname`). A
   volume does not follow its job, so moving one without the other leaves the
@@ -65,10 +64,10 @@ losing it matters. Read it before resizing or moving one.
   exists fails to place.
 - **Volumes belong to root.** The `mkdir` plugin creates each directory as
   `root:root 0700` (recorded in `embark.hcl`). A task whose image runs as
-  another user cannot read or write it, so loki, prometheus,
+  another user cannot read or write it, so prometheus,
   nats and embark's two tasks set `user = "root"`, hermes sets
-  `user = "0"`, and alloy's image already runs as uid 0. A new stateful job needs the same, or its own fix. Root has a
-  second use: loki runs as root also so it can read its own identity file.
+  `user = "0"`, and alloy's image already runs as uid 0. A new stateful job
+  needs the same, or its own fix.
 - **The deployer needs two grants.** `nomad_acl_policy.deploy` in
   `deployments/infrastructure/machine_roles.tf` carries the namespace
   capabilities `host-volume-create/register/read/write/delete`, which manage
@@ -103,8 +102,7 @@ losing it matters. Read it before resizing or moving one.
 ## Where the data really is
 
 Several volumes hold working state rather than the store itself, and their
-comments say so: `loki_data` holds what has not yet been
-flushed to SeaweedFS, `openviking_data_v2` holds scratch while vectors are in
+comments say so: `openviking_data_v2` holds scratch while vectors are in
 Postgres and blobs in SeaweedFS, and `registry_ui_data` holds a digest-keyed cache.
 `embark_data` holds ModelKits that can be pulled again, at the cost of a slow
 start. `acme_lego_state` is the one whose loss has an outside cost: without it

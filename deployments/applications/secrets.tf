@@ -639,7 +639,7 @@ resource "terraform_data" "openobserve_prometheus_token" {
 ### a bare `vault {}` reads only `default/<job id>/*`, so each key sits under
 ### its job's own prefix.
 resource "vault_kv_secret_v2" "seaweedfs_credentials" {
-  for_each = toset(["loki", "registry", "openviking"])
+  for_each = toset(["registry", "openviking"])
   mount    = var.secret_mount
   name     = "default/${each.key}/seaweedfs"
   data_json = jsonencode({

@@ -1,31 +1,30 @@
 ---
-description: Narrow who may connect to a monitoring port such as Prometheus or Loki, without ufw silently dropping rules, and delete the broad rule it replaces.
+description: Narrow who may connect to a monitoring port such as Prometheus, without ufw silently dropping rules, and delete the broad rule it replaces.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services.tf
-  - resource: deployments/applications/services.tf
 ---
 
 # How to narrow the monitoring firewall rules
 
 ## Introduction
 
-Use this when you narrow who may connect to Prometheus, Loki or another
+Use this when you narrow who may connect to Prometheus or another
 monitoring port, as the table in the
 [monitoring stack reference](../reference/monitoring.md) records.
 
 `null_resource.firewall` runs `ufw allow` and has no destroy provisioner, so
 narrowing a rule in Terraform does not remove the old permissive one. The
 broad rule must be deleted by hand or the change is cosmetic while looking
-applied. Both roots have one: the infrastructure root holds the Prometheus
-and node-exporter rules, and the applications root holds Loki's.
+applied. The infrastructure root holds the Prometheus and node-exporter
+rules.
 
 ## Prerequisites
 
 - `sudo` on `192.168.2.47` and `192.168.2.30`.
 - A `localstack login` session, so `eval "$(localstack env)"` can give
   `terraform` the Vault, Nomad and Consul tokens.
-- A non-cluster LAN device, for the check in step 5.
+- A non-cluster LAN device, for the check in step 4.
 
 ## Directions
 
@@ -59,9 +58,8 @@ are the same machine, `.47` to `.47` routes over `lo`
 `ufw-before-input` (`-A ufw-before-input -i lo -j ACCEPT`) before the user
 chain is consulted. The scrape keeps working and `NodeDown`
 (`deployments/applications/openobserve/alerts/cluster-health.json`) stays
-quiet. The same is true of the `192.168.2.47` entries for 9090 and 3100:
-they match the shape of the neighboring rules and carry no traffic that
-needs them.
+quiet. The same is true of the `192.168.2.47` entry for 9090: it matches
+the shape of the neighboring rules and carries no traffic that needs it.
 
 `192.168.2.30` has had one such rule of its own, `9187` from `192.168.2.47`.
 That one is between different machines, so it is real.
@@ -104,17 +102,7 @@ first's rule. Serialized invocations are safe, which is why the order among them
 does not matter above. Check the plan before confirming: it also carries
 whatever else is pending in this root.
 
-### Step 3: Apply the applications root
-
-Then the applications root, for Loki. Its `just apply` loads the
-session's tokens itself:
-
-```bash
-cd deployments/applications
-just apply
-```
-
-### Step 4: Delete the superseded broad rules
+### Step 3: Delete the superseded broad rules
 
 Last, delete the broad rule each narrowed entry replaced, on the host it
 was on. Nothing in Terraform does this, and skipping it leaves the change
@@ -125,21 +113,20 @@ cosmetic. Pass the old rule's exact spec. ufw reports
 sudo ufw delete allow from <old source> to any port <port> proto tcp
 ```
 
-The narrowing of Prometheus (9090) and Loki (3100) has landed in Terraform,
-and these were the broad rules it replaced on `192.168.2.47`. Run them if
+The narrowing of Prometheus (9090) has landed in Terraform, and these were
+the broad rules it replaced on `192.168.2.47`. Run them if
 `sudo ufw status` still lists them:
 
 ```bash
 sudo ufw delete allow from 192.168.0.0/16 to any port 9090 proto tcp
 sudo ufw delete allow from 100.64.0.0/10 to any port 9090 proto tcp
-sudo ufw delete allow from 192.168.0.0/16 to any port 3100 proto tcp
 ```
 
 Delete by rule spec rather than by index: `ufw status numbered` renumbers
 after every deletion, so a list of index numbers goes stale as you work
 through it.
 
-### Step 5: Confirm from a non-cluster LAN device
+### Step 4: Confirm from a non-cluster LAN device
 
 Confirm afterwards from a non-cluster LAN device, since a rule
 still listed in `ufw status` is the whole failure this page exists to
@@ -147,7 +134,6 @@ prevent:
 
 ```bash
 curl -sS --max-time 5 'http://192.168.2.47:9090/api/v1/query?query=up'  # must fail
-curl -sS --max-time 5 http://192.168.2.47:3100/loki/api/v1/labels       # must fail
 ```
 
 ## Additional resources

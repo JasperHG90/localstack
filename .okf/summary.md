@@ -85,11 +85,13 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
 - [OpenObserve](/components/openobserve.md) replaced MLflow
   ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md))
-  and is the only trace store
-  ([ADR 0054](/decisions/0054-remove-tempo-without-a-soak-openobserve-is-the-only-trace-store.md)),
+  and is the only trace
+  ([ADR 0054](/decisions/0054-remove-tempo-without-a-soak-openobserve-is-the-only-trace-store.md))
+  and log store
+  ([ADR 0058](/decisions/0058-remove-loki-openobserve-is-the-only-log-store.md)),
   on Enterprise
   ([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
-  Dashboards and alerts: JSON in git
+  Dashboards, alerts: JSON in git
   ([ADR 0046](/decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md),
   [ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)),
   fed only queried metrics
@@ -98,7 +100,7 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
   Judges reach Bifrost over loopback
   ([ADR 0055](/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md));
-  sign-in goes through Dex
+  sign-in uses Dex
   ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never

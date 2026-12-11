@@ -40,7 +40,6 @@ bucket:
 
 ```hcl
 seaweedfs_keyless_jobs = {
-  loki               = "loki"
   registry           = "registry"
   "ov-sync-consumer" = "ov-sync"
   openobserve        = "openobserve"

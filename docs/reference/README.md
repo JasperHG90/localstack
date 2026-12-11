@@ -12,10 +12,10 @@
 - [HAProxy Reverse Proxy](edge-routes.md): Every hostname the HAProxy edge serves, the backend and port behind it, who may reach it, and the edge's ports and certificate.
 - [Nightly GCS Backup Jobs](gcs-backups.md): What the two nightly jobs copy to Google Cloud Storage, where their credentials come from, and how the GCS bucket is set up.
 - [GitHub Actions](github-actions.md): The lab-auth and openviking-sync actions: their inputs, outputs, what they export and what the calling job must set.
-- [Monitoring stack](monitoring.md): Who can reach Prometheus and Loki, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
+- [Monitoring stack](monitoring.md): Who can reach Prometheus, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
 - [NATS and JetStream](nats.md): Connection facts, JetStream limits and subject conventions for the cluster's NATS broker.
 - [OpenViking](openviking.md): Where OpenViking runs, how its retrieval differs from stock, how callers authenticate with Vault tokens, and what its config guard asserts.
-- [Python service observability](python-observability.md): How a Python service on the cluster reaches Prometheus, Loki and OpenObserve, and the naming conventions that make the links work.
+- [Python service observability](python-observability.md): How a Python service on the cluster reaches Prometheus and OpenObserve, and the naming conventions that make the links work.
 - [registry-ui: what the cluster registry holds](registry-ui.md): What registry-ui shows, who may sign in to it, how it reads the registry, and how its backend is tested.
 - [Retrieval quality](retrieval-quality.md): The three retrieval dashboards, the driftwatch canary metrics they read, and the alerts that compare each run against the last fortnight.
 - [TLS certificates](tls-certificates.md): How the wildcard edge certificate is issued, renewed, stored in Vault and served, and why the lego state volume matters.

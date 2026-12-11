@@ -75,7 +75,7 @@ Alloy's read positions.
 | [`firebat`](/nodes/firebat.md) | haproxy, postgres | `postgres` |
 | [`orangepi4a`](/nodes/orangepi4a.md) | seaweedfs (with the ov-sync receiver as a sidecar), ov-dash, openobserve, openfga, oauth2-proxy-openobserve | `seaweedfs_data`, `openobserve_data` |
 | [`jetson-orin-nano`](/nodes/jetson-orin-nano.md) | embark, openobserve-watcher, otel-postgres | `embark_data`, `openobserve_watcher_state` |
-| [`ubuntu`](/nodes/ubuntu.md) | prometheus, loki, registry, acme | `prometheus_data`, `loki_data`, `acme_lego_state` |
+| [`ubuntu`](/nodes/ubuntu.md) | prometheus, registry, acme | `prometheus_data`, `acme_lego_state` |
 | [`radxa-dragon-q6a`](/nodes/radxa-dragon-q6a.md) | hermes, bifrost, openviking, dash, registry-ui, driftwatch, ov-sync-consumer, redis, nats, both oauth2-proxy jobs, backup-postgres, backup-s3 and restore-s3 | `hermes_data`, `openviking_data_v2`, `openviking_data` (unused), `driftwatch_data`, `registry_ui_data`, `nats_data` |
 
 Why each node holds what it does, and what stops when it goes down, is on

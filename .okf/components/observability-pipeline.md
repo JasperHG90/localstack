@@ -1,8 +1,8 @@
 ---
 type: component
 title: The observability pipeline
-description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Loki, OpenObserve, Alloy, node-exporter and the host metrics collector, why they split across both roots, and the traps that shaped Alloy's ports, the collector's memory, the keyless SeaweedFS access and the alert rules."
-tags: [monitoring, prometheus, loki, openobserve, alloy, alerting, observability]
+description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, OpenObserve, Alloy, node-exporter and the host metrics collector, why they split across both roots, and the traps that shaped Alloy's ports, the collector's memory, the keyless SeaweedFS access and the alert rules."
+tags: [monitoring, prometheus, openobserve, alloy, alerting, observability]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -18,8 +18,6 @@ sources:
     resource: deployments/infrastructure/services/alloy.hcl
   - id: alloy-nomad-alloc-targets
     resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
-  - id: loki-jobspec
-    resource: deployments/applications/services/loki.hcl
   - id: openobserve-jobspec
     resource: deployments/applications/services/openobserve.hcl
   - id: infra-services
@@ -50,14 +48,16 @@ sources:
 
 # The observability pipeline
 
-Seven Nomad jobs collect and show what the cluster does. Four of them are in
-the infrastructure root and three in the applications root. Grafana was
+Six Nomad jobs collect and show what the cluster does. Four of them are in
+the infrastructure root and two in the applications root. Grafana was
 removed on 2026-12-11
 ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)),
 which left OpenObserve the only dashboard and alert UI. The trace store beside
 it went the same day
 ([ADR 0054](/decisions/0054-remove-tempo-without-a-soak-openobserve-is-the-only-trace-store.md)),
-which left OpenObserve the only trace store. Apart from the host
+which left OpenObserve the only trace store. Loki was removed the same day
+([ADR 0058](/decisions/0058-remove-loki-openobserve-is-the-only-log-store.md)),
+which left it the only log store. Apart from the host
 volumes, no Terraform reference connects the two halves: every other link
 between them is a literal node address, or the literal KV path of an
 OpenObserve token.
@@ -74,27 +74,25 @@ original build plan, kept as history, is
 | `otel-hostmetrics` | infrastructure | system job, every node | none | none |
 | `otel-postgres` | applications | `jetson-orin-nano` (192.168.2.46) | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
-| `loki` | applications | `ubuntu` | 3100, gRPC 9095 | `loki` SeaweedFS bucket, WAL on `loki_data` |
 | `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, behind oauth2-proxy on 4183 | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
 
 The jobspecs are under `deployments/infrastructure/services/` and
-`deployments/applications/services/`. All four of their host volumes are
+`deployments/applications/services/`. All three of their host volumes are
 `nomad_dynamic_host_volume` resources in
-`deployments/infrastructure/services.tf`, including the two that Loki and
-OpenObserve mount.
+`deployments/infrastructure/services.tf`, including the one OpenObserve
+mounts.
 
 ## Why the stack spans two roots
 
-Loki and OpenObserve are in the applications root because their buckets are
-there (`deployments/applications/storage.tf`). Their host volumes, and the
-SeaweedFS roles they log in through (`local.seaweedfs_iam`), are in the
-infrastructure root. So the apply order is
+OpenObserve is in the applications root because its bucket is there
+(`deployments/applications/storage.tf`). Its host volume, and the SeaweedFS
+role it logs in through (`local.seaweedfs_iam`), are in the infrastructure
+root. So the apply order is
 infrastructure first, then applications. Applying applications first registers
 a job whose volume does not exist yet, and the alloc waits.
 
-The rest crosses the roots by literal address. Alloy pushes to
-`192.168.2.47:3100/loki/api/v1/push` and exports traces to OpenObserve at
-`192.168.2.29:5080`. Alloy's OpenObserve token is the
+The rest crosses the roots by literal address. Alloy exports logs and
+traces to OpenObserve at `192.168.2.29:5080`. Alloy's OpenObserve token is the
 one Vault handoff: the infrastructure root writes KV
 `default/alloy/openobserve` with a placeholder, and the applications root
 patches the real token in. It patches the same token into
@@ -102,9 +100,10 @@ patches the real token in. It patches the same token into
 may read only its own KV prefix, and into `default/otel-postgres/openobserve`
 for the Postgres collector, whose placeholder the applications root writes
 because that job runs there.
-Moving Loki off `ubuntu` means editing by hand, with no plan pointing at any
-of them: `alloy.hcl`, the firewall rules, and the host volume's node
-constraint. No producer names a trace store: every one sends to Alloy on
+Moving OpenObserve off `orangepi4a` means editing by hand, with no plan
+pointing at any of them: `alloy.hcl`, the two collectors' `config.yaml`,
+Prometheus's remote write, the firewall rules, and the host volume's node
+constraint. No workload names a trace store: every one sends to Alloy on
 loopback.
 
 ## How each signal travels
@@ -155,27 +154,27 @@ read positions on `alloy_data`, a host volume on each of the five nodes
 mounted at `/var/lib/alloy`, so a restart or a re-registration resumes
 rather than re-ships. Before, the positions sat in the alloc dir, and every
 re-registration replaced the allocation, started with none and re-shipped all
-alloc logs and 12 hours of journald. On 2026-12-09 that replay OOM-killed Loki
-three times. A SIGKILL or OOM kill still replays the seconds read since the
-last timed save. Alloy is a system job and skips a node with no `alloy_data`
-without an error, so `cli/tests/test_alloy.py` pins the five hostnames.
+alloc logs and 12 hours of journald. On 2026-12-09 that replay OOM-killed
+Loki, which ran then, three times. A SIGKILL or OOM kill still replays the
+seconds read since the last timed save. Alloy is a system job and skips a node
+with no `alloy_data` without an error, so `cli/tests/test_alloy.py` pins the five hostnames.
 
-Each source sends every line to two places: Loki on `ubuntu`, through the
-one `loki.write "default"`, and OpenObserve on `orangepi4a`, through an
+Each source sends every line to OpenObserve on `orangepi4a`, through an
 `otelcol.receiver.loki`, a batch processor and an OTLP/HTTP exporter of its
-own. Alloc-file lines go to OpenObserve's `nomad` stream and journald lines
-to `journal`, with the Loki labels as columns (spike:openobserve-logs/1).
+own. The `loki.source`, `loki.enrich` and `loki.process` component names are
+Alloy's log pipeline. The Loki service was removed on 2026-12-11. Alloc-file
+lines go to OpenObserve's `nomad` stream and journald lines to `journal`, with
+Alloy's labels as columns (spike:openobserve-logs/1).
 Streams are per source, never per job or node, because each stream costs
 OpenObserve memory and a column costs none. The exporters reuse the trace
-leg's ingest-only token, and a 401 or a stopped OpenObserve drops or retries
-only that leg. Each exporter retries for 15 minutes and queues 1,000 batches
-of at most 2,000 lines, enough for a 10-minute outage at the cluster's about
-53 lines/s with no line lost (spike:openobserve-logs/6). Loki keeps getting
-every line until `loki-removal` retires it. Since Grafana went, Loki's only
-reader is the SSH tunnel in
-`docs/how-to/reach-prometheus-or-loki-directly.md`.
+leg's ingest-only token. Each exporter retries for 15 minutes and queues
+1,000 batches of at most 2,000 lines, enough for a 10-minute outage at the
+cluster's about 53 lines/s with no line lost (spike:openobserve-logs/6). A
+longer outage, or a 401, loses lines: no second store keeps a copy.
+Loki had one until it was removed on 2026-12-11, and its 30 days of logs were
+deleted with it.
 
-Alloc-file lines on both legs also carry `nomad_job`, the Nomad job name,
+Alloc-file lines also carry `nomad_job`, the Nomad job name,
 because three jobs run a task called `oauth2-proxy`. The label is added after
 `loki.source.file "nomad_alloc"`, by a `loki.enrich` that matches each line's
 `alloc_id`, never on the file targets. Alloy v1.19.2 keys read positions by
@@ -201,14 +200,12 @@ sidecar's 20 MB and 20 MHz come out of Alloy's share, because orangepi4a and
 ubuntu have no memory left to reserve, and Alloy runs with `GOMEMLIMIT=92MiB`
 under its 108 MB (spike:nomad-log-job-label/14). A sidecar that crashes restarts
 with a delay and leaves Alloy running, but one whose image fails to pull fails
-the whole allocation (spike:nomad-log-job-label/16). `nomad_job` adds no Loki
-streams in steady state, because `alloc_id` is already a label.
+the whole allocation (spike:nomad-log-job-label/16).
 
-On the way to the `nomad` stream only, `loki.process "nomad_trace_id"` lifts
+On the way to the `nomad` stream, `loki.process "nomad_trace_id"` lifts
 a JSON line's top-level `trace_id` into a label, which becomes a column
 (spike:openobserve-log-trace-links/1). A line that is not JSON, or has none,
-passes unchanged, and `"trace_id":""` lands as an empty string. Loki's leg
-stays unparsed, because a label per trace id is too many Loki streams.
+passes unchanged, and `"trace_id":""` lands as an empty string.
 OpenObserve's log detail shows "View Trace" for that column only with
 `O2_SERVICE_STREAMS_ENABLED = "false"` in its job, which drops the
 "Correlated" tabs (spike:openobserve-log-trace-links/2). Journald lines are
@@ -217,11 +214,11 @@ not parsed: no unit writes trace ids there.
 Journald's `max_age` is `1h`: with a lost cursor Alloy re-reads one hour,
 where it used to re-read 12. OpenObserve refuses records older than 5 hours
 inside an HTTP 200, so Alloy would count an old replay delivered and lose it
-without a log line (spike:openobserve-logs/3). The same bound applies to
-Loki's leg: if Alloy is down for over an hour while its node stays up, older
-journald lines are lost on both. Positions are keyed by component name, and
-renaming `loki.source.file "nomad_alloc"` or `loki.source.journal "journal"`
-re-ships everything. `cli/tests/test_alloy.py` pins both labels.
+without a log line (spike:openobserve-logs/3). So if Alloy is down for over
+an hour while its node stays up, older journald lines are lost. Positions are
+keyed by component name, and renaming `loki.source.file "nomad_alloc"` or
+`loki.source.journal "journal"` re-ships everything. `cli/tests/test_alloy.py`
+pins both labels.
 
 **Traces.** A workload that follows the cluster convention sends OTLP to
 `127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch
@@ -263,21 +260,17 @@ token and its dashboards are built is
   within 0.3 points of node_exporter's MemAvailable figure and its `/` size
   within 0.01% of `node_filesystem_size_bytes`, from exactly six `system_*`
   streams.
-- **Keyless SeaweedFS access differs per client library.** Loki and
-  OpenObserve each mount a Workload Identity JWT with audience `seaweedfs` and
-  trade it at SeaweedFS's STS for a role named after the job. Each role lives
-  in `local.seaweedfs_iam` in
+- **Keyless SeaweedFS access.** OpenObserve mounts a Workload Identity JWT
+  with audience `seaweedfs` and trades it at SeaweedFS's STS for a role named
+  after the job. The role is in `local.seaweedfs_iam` in
   `deployments/infrastructure/services.tf` and trusts only its own job's
   `nomad_job_id` and `sub` ([ADR 0017](/decisions/0017-seaweedfs-keyless-roles-bound-per-job.md)).
   OpenObserve's client reads the standard web-identity variables (see
-  [OpenObserve](/components/openobserve.md#keyless-storage)). Loki vendors
-  aws-sdk-go v1, which cannot target a non-AWS
-  STS, so R13 gave it a `credential_process` helper, now at
-  `local/s3-creds.sh`, which sends `RoleArn=arn:aws:iam::role/loki` and
-  `RoleSessionName=loki`. `AWS_CONFIG_FILE` must be set and
-  `AWS_WEB_IDENTITY_TOKEN_FILE` must not be. The static key at
-  `default/loki/seaweedfs` stays in Vault as the rollback path. Loki has no
-  `vault {}` block.
+  [OpenObserve](/components/openobserve.md#keyless-storage)). A client built
+  on aws-sdk-go v1 cannot do that and needs a `credential_process` helper
+  instead, as the registry has:
+  `docs/how-to/give-an-aws-sdk-go-service-keyless-seaweedfs-access.md`.
+
 ## Alerts
 
 Alerts go to one Telegram chat through OrangeClusterAlertBot, a send-only bot
@@ -315,13 +308,13 @@ the files to other jobs:
 
 ## Firewall
 
-Prometheus and Loki answer without authentication, so their ufw rules name
-callers (N1). The Prometheus and node-exporter rules are in
-`local.firewall_rules` in `deployments/infrastructure/services.tf`. The Loki
-rule is in the same local in `deployments/applications/services.tf`.
-Loki's push port and OpenObserve's 5080 admit all five
-node addresses, because every node ships. OpenObserve authenticates, but
-Alloy still needs the port open from each node.
+Prometheus answers without authentication, so its ufw rule names callers
+(N1). The Prometheus and node-exporter rules are in `local.firewall_rules` in
+`deployments/infrastructure/services.tf`. OpenObserve's 5080 rule, in the same
+local in `deployments/applications/services.tf`, admits all five node
+addresses, because every node ships. OpenObserve authenticates, but Alloy
+still needs the port open from each node. Loki's push rule on 3100 had the
+same five addresses and was removed with Loki on 2026-12-11.
 Grafana's LAN and tailnet rule on 3000 went with Grafana on 2026-12-11.
 
 Every rule is one-way: `null_resource.firewall` runs `ufw allow` on create and
@@ -336,11 +329,10 @@ Why none of these services is behind the edge is
 
 | Must stay true | Enforced by |
 |---|---|
-| The `loki` and `openobserve` roles in `local.seaweedfs_iam` trust their job's `nomad_job_id` and `sub`, and each job asks for its own role ARN | nothing, and a mismatch fails the STS exchange at runtime |
-| Every node address stays on the Loki push rule | nothing, and a missing node's data stops silently |
+| The `openobserve` role in `local.seaweedfs_iam` trusts its job's `nomad_job_id` and `sub`, and the job asks for its own role ARN | nothing, and a mismatch fails the STS exchange at runtime |
 | Every node address stays on the OpenObserve 5080 rule | `cli/tests/test_openobserve.py` |
 | Alloy sends traces only to OpenObserve, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
-| Alloy's Loki writer is unchanged while each log source also feeds its own OpenObserve stream, and the source labels stay put | `cli/tests/test_alloy.py` |
+| Each log source feeds only its own OpenObserve stream, and the source labels stay put | `cli/tests/test_alloy.py` |
 | The Nomad file targets and their labels stay unchanged, `nomad_job` is added after the source, and the poller's policy grants only `read-job` | `cli/tests/test_alloy.py`, `cli/tests/test_nomad_alloc_targets.py` |
 | The host metrics collector enables only the six metrics the Hosts page reads, under a hard 128 MB with `GOMEMLIMIT` and `memory_limiter` | `cli/tests/test_otel_hostmetrics.py` |
 | The Postgres collector enables only the five metrics and the query-sample event the Databases page reads, every 60 s, under a hard 128 MB | `cli/tests/test_openobserve_db_metrics.py` |

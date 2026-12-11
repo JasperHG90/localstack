@@ -1,10 +1,9 @@
 ---
-description: Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as loki and the registry do.
+description: Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as the registry does.
 stale_after: 2027-04-20
 sources:
   - resource: deployments/infrastructure/services.tf
   - resource: deployments/applications/services.tf
-  - resource: deployments/applications/services/loki.hcl
   - resource: deployments/applications/services/registry.hcl
 ---
 
@@ -16,7 +15,7 @@ aws-sdk-go v1 cannot be pointed at a non-AWS STS, so a service built on it
 cannot do the exchange the way ov-sync-consumer does. Instead a small helper
 script trades the job's Workload Identity JWT at SeaweedFS's STS and prints
 credentials as JSON, and the SDK runs it through `credential_process` and
-re-runs it when they expire. Loki and the OCI registry work this way.
+re-runs it when they expire. The OCI registry works this way.
 
 For a service built on minio-go, use
 [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md).
@@ -33,10 +32,9 @@ For a service built on minio-go, use
 
 ### Step 1: Check the image can run the helper
 
-The container needs a shell and an HTTP client. Loki
-(`docker.io/grafana/loki:3.4.2`, whose busybox has `sh` and `wget`) and the
-registry (`docker.io/library/registry:3.1.1`, Alpine) both have them, and both
-run as root, which lets the task read its own JWT. A `scratch` image has
+The container needs a shell and an HTTP client. The registry
+(`docker.io/library/registry:3.1.1`, Alpine, with `sh` and `wget`) has both,
+and runs as root, which lets the task read its own JWT. A `scratch` image has
 neither, and would need the exchange moved to a sidecar.
 
 ### Step 2: Add a role for the job
@@ -88,7 +86,7 @@ env {
 request fails with `NoCredentialProviders`.
 
 Pass `s3_host` into the jobspec from the job's `nomad_job` in
-`deployments/applications/services.tf`, as `nomad_job.loki` does:
+`deployments/applications/services.tf`, as `nomad_job.registry` does:
 
 ```hcl
 { s3_host = data.consul_service.seaweedfs.service[0].node_address }
@@ -96,7 +94,7 @@ Pass `s3_host` into the jobspec from the job's `nomad_job` in
 
 ### Step 6: Add the helper and the config file that names it
 
-Copy the two templates from `deployments/applications/services/loki.hcl`:
+Copy the two templates from `deployments/applications/services/registry.hcl`:
 the helper at `local/s3-creds.sh` with `perms = "0755"`, and `local/aws-config`
 holding:
 
@@ -115,7 +113,8 @@ body=$(wget -q -O - --post-data='' \
 SeaweedFS refuses the exchange without both. The helper must print one JSON
 document with `"Version":1` and nothing else, in under 60 seconds and 8 KiB.
 A non-zero exit reaches the service as `ProcessProviderExecutionError`, so
-loki's helper exits 1 rather than print a credential with an empty field.
+the registry's helper exits 1 rather than print a credential with an empty
+field.
 
 ### Step 7: Keep nine credential names absent
 

@@ -1,20 +1,19 @@
 ---
-description: "Get a Python service's logs into Loki as JSON by writing them to stdout for Alloy to ship."
+description: "Get a Python service's logs into OpenObserve as JSON by writing them to stdout for Alloy to ship."
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/alloy.hcl
 ---
 
-# How to ship Python logs to Loki
+# How to ship Python logs to OpenObserve
 
 ## Introduction
 
-Get a Python service's logs into Loki and OpenObserve as JSON you can query
-in OpenObserve.
-Alloy runs as a `system` job on every node and tails Nomad's per-task log
-files under `/opt/nomad/data/alloc/*/alloc/logs/`, so anything your app
-writes to stdout or stderr ends up in Loki with no HTTP push and no extra
-dependency.
+Get a Python service's logs into OpenObserve as JSON you can search on its
+Logs page. Alloy runs as a `system` job on every node and tails Nomad's
+per-task log files under `/opt/nomad/data/alloc/*/alloc/logs/`, so anything
+your app writes to stdout or stderr ends up in OpenObserve's `nomad` stream
+with no HTTP push and no extra dependency.
 
 ## Prerequisites
 
@@ -52,23 +51,29 @@ This produces:
 {"timestamp": "...", "level": "INFO", "name": "myapp", "message": "started", "port": 8080, "version": "1.2.3"}
 ```
 
-Alloy ships the line as-is with the labels `job="nomad"`, `host` (the
-node), `alloc_id`, `task` and `stream` (`stdout` or `stderr`). LogQL parses
-the JSON at query time, so `{job="nomad"} |= "error" | json | level="ERROR"`
-works with no shipper-side config.
-
-Alloy sends the same line to OpenObserve's `nomad` stream as well, with
-those labels as columns and the line in `body`. Filter on `host` and `task`
-on OpenObserve's Logs page.
+Alloy ships the line as-is into the `nomad` stream. The line is in `body`,
+and `host` (the node), `task`, `nomad_job`, `alloc_id` and `stream`
+(`stdout` or `stderr`) are columns. A top-level `trace_id` in the JSON
+becomes its own column too.
 
 **Don't log to files.** Logging to a file inside the container loses the
 logs when the alloc restarts and bypasses Alloy entirely. Log to stdout
 only.
 
-**Direct Loki push (avoid).** `python-logging-loki` lets the app push
-directly to `http://192.168.2.47:3100/loki/api/v1/push`. Skip it: it adds a
-network failure mode, complicates secrets, and loses the labels Alloy
-attaches automatically.
+### Step 3: Find the lines in OpenObserve
+
+Open the Logs page at `https://openobserve.lab.orangecluster.nl`, pick the
+`nomad` stream, turn on SQL mode and run:
+
+```sql
+SELECT _timestamp, host, task, body FROM "nomad"
+WHERE nomad_job = 'myapp' AND regexp_like(body, '"level": "ERROR"')
+ORDER BY _timestamp DESC LIMIT 100
+```
+
+You should see your service's error lines, newest first. A new allocation's
+lines carry `nomad_job` within about 25 seconds of it starting. Until then,
+filter on `task` instead.
 
 ## Additional resources
 

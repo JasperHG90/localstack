@@ -11,12 +11,6 @@ locals {
         { "name" = "ducklake_reader", generate_access_key = true }
       ]
     }
-    loki = {
-      writers = [
-        { "name" = "loki", generate_access_key = true }
-      ],
-      readers = []
-    }
     # Model weights (LLMs, embedding models). Split reader/writer like
     # datalake rather than single-writer like the service buckets above:
     # models are pushed rarely by an operator and pulled often by jobs, so
@@ -59,8 +53,8 @@ locals {
       readers = []
     }
     # OpenObserve's traces, read and written keylessly through its role in
-    # local.seaweedfs_keyless_jobs (infrastructure root). Kept 30 days and,
-    # like loki, not in the durable list below.
+    # local.seaweedfs_keyless_jobs (infrastructure root). Kept 30 days, so
+    # not in the durable list below.
     openobserve = {
       writers = []
       readers = []

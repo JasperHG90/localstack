@@ -1,7 +1,7 @@
 # deployments/applications
 
 This Terraform root runs the application jobs, their databases and roles,
-SeaweedFS buckets, Vault KV secrets, the registry, Loki and OpenObserve. It
+SeaweedFS buckets, Vault KV secrets, the registry and OpenObserve. It
 reads services the [infrastructure root](../infrastructure/README.md) runs, so
 when a change spans both roots, deploy that one first.
 

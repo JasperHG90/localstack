@@ -244,8 +244,8 @@ Audience registry:
 ## Keyless SeaweedFS access
 
 A Nomad job can use its bucket with no static S3 key: it trades its Workload
-Identity JWT at SeaweedFS's STS for credentials that last an hour. Loki, the
-OCI registry, ov-sync-consumer and OpenObserve work this way. Two callers
+Identity JWT at SeaweedFS's STS for credentials that last an hour. The OCI
+registry, ov-sync-consumer and OpenObserve work this way. Two callers
 outside Nomad trade a Vault identity token at the same STS instead: CI workflows
 (`ci-<key>` roles) and the operator's local ovsq runs (`local-ov-sync`), both
 for 15 minutes.
@@ -256,9 +256,9 @@ Every other S3 client holds a static key that
 makes `access_key` and `secret_key` mandatory for an s3 backend and its S3
 client drops the session token STS credentials require. See
 `.okf/decisions/0007-openviking-static-key-has-no-claim-policy.md`. The
-`backup-s3` and `restore-s3` jobs read static keys too. Loki and the registry
-also have a static key under `default/<job>/seaweedfs`, kept as a
-rollback path that their jobs do not read.
+`backup-s3` and `restore-s3` jobs read static keys too. The registry also has
+a static key under `default/registry/seaweedfs`, kept as a rollback path that
+its job does not read.
 
 **What SeaweedFS trusts.** The `seaweedfs` job renders `secrets/iam.json` from
 `local.seaweedfs_iam` in `deployments/infrastructure/services.tf`. It names

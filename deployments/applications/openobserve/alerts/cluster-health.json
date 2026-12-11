@@ -200,7 +200,7 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[critical] [seaweedfs] SeaweedFS is unreachable on orangepi4a. Prometheus cannot scrape SeaweedFS metrics on 192.168.2.29:9327 for 5m. Every bucket is then down: Loki and OpenObserve cannot flush, OpenViking loses its blob store and the registry cannot serve a blob. Check the seaweedfs alloc and the seaweedfs_data host volume.",
+    "description": "[critical] [seaweedfs] SeaweedFS is unreachable on orangepi4a. Prometheus cannot scrape SeaweedFS metrics on 192.168.2.29:9327 for 5m. Every bucket is then down: OpenObserve cannot flush, OpenViking loses its blob store and the registry cannot serve a blob. Check the seaweedfs alloc and the seaweedfs_data host volume.",
     "pending_period_sec": 300,
     "query_condition": {
       "type": "promql",

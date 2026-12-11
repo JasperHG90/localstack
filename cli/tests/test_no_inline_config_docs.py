@@ -22,9 +22,7 @@ DEPLOYMENTS = REPO_ROOT / "deployments"
 ROOTS = ("applications", "infrastructure")
 
 # Jobs another ticket is deleting; drop each line when its ticket lands.
-BEING_REMOVED = {
-    "deployments/applications/services/loki.hcl": "loki-removal",
-}
+BEING_REMOVED: dict[str, str] = {}
 
 HEREDOC = re.compile(r"<<-?([A-Za-z_]+)[ \t]*\n(.*?)^[ \t]*\1[ \t]*$", re.S | re.M)
 # A consul-template action or a Vault identity-template placeholder.

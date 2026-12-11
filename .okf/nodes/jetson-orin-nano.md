@@ -94,7 +94,7 @@ last result).
 | Still live, no longer declared, checked on the node 2026-11-24: 6006 and 4317 from the LAN, 8100 from `.47`. Nothing listens on them. An old LAN-wide 8000 rule is gone | `ufw status` on the node |
 
 As a caller, `192.168.2.46` is admitted by Redis (6379) on radxa for embark's
-cache, and by Loki on ubuntu. An older rule for hermes 8642 on
+cache, and by OpenObserve on orangepi4a. An older rule for hermes 8642 on
 radxa, from a retired caller here, left Terraform in ticket `docs-refresh`.
 Firewall rules only add, so it stays on radxa until someone runs `sudo ufw
 delete allow from 192.168.2.46 to any port 8642 proto tcp` there.

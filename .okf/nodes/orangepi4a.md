@@ -1,7 +1,7 @@
 ---
 type: node
 title: orangepi4a, the storage node
-description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume, runs ov-dash in the room the retired phoenix job left, and runs OpenObserve, its OpenFGA and its oauth2-proxy in the room MLflow left. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket and every trace, so Loki cannot flush and the registry cannot serve a blob."
+description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume, runs ov-dash in the room the retired phoenix job left, and runs OpenObserve, its OpenFGA and its oauth2-proxy in the room MLflow left. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket, every trace and every log line, so the registry cannot serve a blob."
 tags: [node, orangepi4a, orange-pi, arm64, minio, ov-dash, openobserve, storage, nvme]
 status: stable
 generated:
@@ -102,9 +102,9 @@ History: the `phoenix` tracing job ran here until `74fc590` retired it on
 | `openobserve` 5080 from all five node addresses, for Alloy | `deployments/applications/services.tf` |
 | `oauth2_proxy_openobserve` 4183 from `.30` only | `deployments/infrastructure/services.tf` |
 
-As a caller, `192.168.2.29` is admitted by Loki (3100) on ubuntu, for this
-node's Alloy, and by OpenViking (1933) on radxa, for
-ov-dash.
+As a caller, `192.168.2.29` is admitted by OpenViking (1933) on radxa, for
+ov-dash. This node's Alloy ships to OpenObserve here, on the `openobserve`
+rule above.
 
 ## What dials it by literal address
 
@@ -112,8 +112,8 @@ The applications root looks SeaweedFS up in the Consul catalog
 (`data.consul_service.seaweedfs`), but several jobs also write `192.168.2.29`
 out by hand, so a move does not follow the lookup:
 
-- `loki.hcl` and `registry.hcl` follow the lookup: since
-  2026-10-20 both take `s3_host` from `data.consul_service.seaweedfs`
+- `registry.hcl` follows the lookup: since
+  2026-10-20 it takes `s3_host` from `data.consul_service.seaweedfs`
   for the STS exchange and the S3 endpoint on 8333, and name no address by
   hand.
 - `backup-s3`'s and `restore-s3`'s `seaweedfs_host`, and the `seaweedfs`
@@ -168,15 +168,15 @@ and names no literal.
 
 ## If orangepi4a goes down
 
-- Every bucket is gone: Loki cannot flush to object storage,
-  the registry cannot serve a blob, so embark cannot pull a model on its next
-  start, OpenViking loses its blob store, and `backup-s3` fails.
+- Every bucket is gone: the registry cannot serve a blob, so embark cannot
+  pull a model on its next start, OpenViking loses its blob store, and
+  `backup-s3` fails.
 - `s3.lab` (SeaweedFS), `openviking.lab` (ov-dash) and `openobserve.lab`
-  stop answering, and OpenObserve's traces are gone with the bucket.
+  stop answering, and OpenObserve's traces and logs are gone with the bucket.
 - `seaweedfs_data` is on this node only. The nightly backup copies the five
   durable buckets from SeaweedFS to GCS
   ([GCS backups](/components/gcs-backups.md)), so a restore loses at most a
-  day. `loki` and `openobserve` have no copy.
+  day. `openobserve` has no copy.
 
 Related: [host volumes](/components/host-volumes.md),
 [the host firewall](/components/host-firewall.md),

@@ -1,17 +1,16 @@
 ---
-description: Reach the Prometheus UI or the Loki API through an SSH tunnel to the monitoring node.
+description: Reach the Prometheus UI through an SSH tunnel to the monitoring node.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services.tf
-  - resource: deployments/applications/services.tf
 ---
 
-# How to reach Prometheus or Loki directly
+# How to reach Prometheus directly
 
 ## Introduction
 
-OpenObserve covers the day-to-day. Prometheus and Loki have no route through
-the edge, so this tunnel is the only way to reach:
+OpenObserve covers the day-to-day. Prometheus has no route through the edge,
+so this tunnel is the only way to reach:
 
 - **Status > Targets**, which shows the real scrape failure text
   (`connection refused`, `context deadline exceeded`, a TLS error).
@@ -19,12 +18,10 @@ the edge, so this tunnel is the only way to reach:
 - The **expression browser** with metric-name autocomplete, for any metric
   Prometheus does not remote-write to OpenObserve, or for working out a query
   before putting it on a dashboard.
-- Loki's **HTTP API**, for scripted queries or checking `/ready` when the
-  ingester looks unhappy. Loki runs until it is removed.
 
 This works from anywhere you can SSH to the node, LAN or tailnet, and needs
-no firewall change: the connection to Prometheus originates on
-`192.168.2.47` itself, which is already on its own allow-list.
+no firewall change: the connection to Prometheus starts on `192.168.2.47`
+itself, which is already on its own allow-list.
 
 ## Prerequisites
 
@@ -34,26 +31,24 @@ no firewall change: the connection to Prometheus originates on
 
 ### Step 1: Open an SSH tunnel
 
-Forward both ports over SSH. The tunnel exists only while the command runs,
-so nothing is left open afterwards:
+Forward the port over SSH. The tunnel exists only while the command runs, so
+nothing is left open afterwards:
 
 ```bash
-ssh -L 9090:192.168.2.47:9090 -L 3100:192.168.2.47:3100 raspberry@192.168.2.47
+ssh -L 9090:192.168.2.47:9090 raspberry@192.168.2.47
 ```
 
-If port 9090 or 3100 is already taken locally, pick any free local port: the
+If port 9090 is already taken locally, pick any free local port: the
 left-hand number is yours, the right-hand pair is the target. `-L
 19090:192.168.2.47:9090` then serves on `http://localhost:19090`.
 
-### Step 2: Query Prometheus or Loki
+### Step 2: Query Prometheus
 
 Then, in another shell or a browser:
 
 ```bash
-open http://localhost:9090/targets              # scrape health, with error text
-open http://localhost:9090/query                # expression browser (/graph redirects here)
-curl -s http://localhost:3100/ready             # Loki readiness
-curl -s --get http://localhost:3100/loki/api/v1/labels   # Loki label list
+open http://localhost:9090/targets   # scrape health, with error text
+open http://localhost:9090/query     # expression browser (/graph redirects here)
 ```
 
 ### Step 3: Close the tunnel

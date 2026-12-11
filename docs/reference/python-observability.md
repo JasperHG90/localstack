@@ -1,5 +1,5 @@
 ---
-description: How a Python service on the cluster reaches Prometheus, Loki and OpenObserve, and the naming conventions that make the links work.
+description: How a Python service on the cluster reaches Prometheus and OpenObserve, and the naming conventions that make the links work.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/prometheus.hcl
@@ -10,8 +10,8 @@ sources:
 
 # Python service observability
 
-How a Python service deployed on this cluster is wired into Prometheus, Loki
-and OpenObserve. Assumes the monitoring stack from
+How a Python service deployed on this cluster is wired into Prometheus and
+OpenObserve. Assumes the monitoring stack from
 [Monitoring stack](monitoring.md) is up.
 
 ## Summary
@@ -30,7 +30,7 @@ and OpenObserve. Assumes the monitoring stack from
 
 The steps for each are in
 [How to expose Python metrics to Prometheus](../how-to/expose-python-metrics-to-prometheus.md),
-[How to ship Python logs to Loki](../how-to/ship-python-logs-to-loki.md) and
+[How to ship Python logs to OpenObserve](../how-to/ship-python-logs-to-openobserve.md) and
 [How to send traces to OpenObserve](../how-to/send-traces-to-openobserve.md).
 
 ## OpenObserve
@@ -42,7 +42,7 @@ The steps for each are in
   `rate(myapp_requests_total{status="500"}[5m])`. OpenObserve holds only the
   metric names on Prometheus's keep list, in lowercase. Any other metric is
   in Prometheus only: query it through the SSH tunnel in
-  [How to reach Prometheus or Loki directly](../how-to/reach-prometheus-or-loki-directly.md).
+  [How to reach Prometheus directly](../how-to/reach-prometheus-directly.md).
 - **Logs:** the Logs page, `nomad` stream. Filter by Nomad task on the `task`
   column.
 - **Traces:** the Traces page. Search by service name, or paste a trace ID.
@@ -72,4 +72,5 @@ until the next apply. See
 - [Monitoring stack](monitoring.md): who can reach each service, and where
   alerts go.
 - Prometheus Consul SD: <https://prometheus.io/docs/prometheus/latest/configuration/configuration/#consul_sd_config>
-- Alloy `loki.source.file`: <https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.file/>
+- Alloy components, among them `loki.source.file`, which tails the alloc
+  logs: <https://grafana.com/docs/alloy/latest/reference/components/>

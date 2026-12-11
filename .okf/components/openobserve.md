@@ -549,9 +549,8 @@ Two settings fail quietly or loudly if changed:
   path-style buckets.
 
 The bucket is not in `seaweedfs_durable_buckets`, so `backup-s3` does not
-copy it. Traces are kept 30 days (`ZO_COMPACT_DATA_RETENTION_DAYS`), the same
-as Loki, whose bucket is also left out. Losing orangepi4a loses
-them.
+copy it. Traces and logs are kept 30 days (`ZO_COMPACT_DATA_RETENTION_DAYS`).
+Losing orangepi4a loses them.
 
 ## Sign-in
 
@@ -610,8 +609,8 @@ The token crosses both roots:
    `token = "unset"` and `ignore_changes = [data_json]`, and passes the path
    into Alloy's jobspec. Alloy renders the token into `secrets/openobserve_token`
    and reads it with `local.file` (`is_secret = true`). Until the token is
-   minted OpenObserve answers 401 and only Alloy's OpenObserve leg drops its
-   batches. Loki keeps receiving logs.
+   minted OpenObserve answers 401 and Alloy drops its batches. No other store
+   catches those lines, since Loki was removed on 2026-12-11.
 2. The applications root's `terraform_data.openobserve_alloy_token` runs
    `scripts/openobserve_mint_ingest_token.sh` on every apply. It opens an SSH
    tunnel to `127.0.0.1:5080` on orangepi4a, waits up to two minutes for
@@ -647,8 +646,8 @@ infrastructure root's refresh never copies the patched token into its state.
 `ignore_changes` alone would stop the write-back but not that read.
 
 The cost: Alloy now has a `vault {}` block, so an Alloy allocation cannot
-start while Vault is sealed or down, and that node's logs stop reaching Loki
-and OpenObserve until it can. After a power cut, unseal Vault
+start while Vault is sealed or down, and that node's logs stop reaching
+OpenObserve until it can. After a power cut, unseal Vault
 (`just unseal_vault`) before expecting logs. Before this, log shipping did
 not depend on Vault.
 
