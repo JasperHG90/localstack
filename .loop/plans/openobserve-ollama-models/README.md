@@ -45,14 +45,20 @@ script keeps for the root login. Bifrost's address is
 `null_resource.bifrost_ready.triggers.endpoint`, passed as a new argument
 (the deploy token's Consul policy cannot read `bifrost`); the push runs on the
 operator's machine like `bifrost_ready` itself, so it reaches Bifrost's LAN
-address directly. An empty catalog fails the apply. `bifrost.json` drops its
+address directly. An empty catalog fails the apply, and so does a catalog
+without the file's `defaultModel`, with a message naming it, so a model
+dropped upstream fails clearly instead of as an OpenObserve 400. `bifrost.json` drops its
 `availableModels` and keeps `defaultModel: ollama/deepseek-v4.1-flash`.
 
 `cli/tests/test_openobserve_providers.py` gains a fake Bifrost catalog in its
 curl stand-in: the pushed body carries the catalog's ollama ids, a non-ollama
 id is dropped, an empty catalog fails the push, and the key stays off every
 command line. `cli/tests/test_bifrost_virtual_keys.py` pins the key to
-ollama `*`. `.okf/components/openobserve.md` and
+ollama `*`, and `test_file_default_model_is_allowed_on_the_openobserve_virtual_key`
+in `cli/tests/test_openobserve_providers.py`, which today looks for the
+literal pair `("ollama", "deepseek-v4.1-flash")`, accepts `*` or the named
+model for the default model's provider, so the key change alone keeps the
+gate green. `.okf/components/openobserve.md` and
 `docs/how-to/add-an-llm-judge-in-openobserve.md` say the provider offers
 every ollama model and that availableModels is enforced.
 
@@ -77,8 +83,8 @@ through Bifrost on the openobserve key.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services.tf`, `cli/tests/test_bifrost_virtual_keys.py`
-- checked by: a test pinning ollama `allowed_models = ["*"]` on the key, and the live scorer test on a non-deepseek model
+- touches: `deployments/applications/services.tf`, `cli/tests/test_bifrost_virtual_keys.py`, `cli/tests/test_openobserve_providers.py`
+- checked by: a test pinning ollama `allowed_models = ["*"]` on the key, the default-model test accepting `*`, and the live scorer test on a non-deepseek model
 - seen by: nobody
 
 ### O2: Every apply registers the provider with every ollama model in Bifrost's catalog
