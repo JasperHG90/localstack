@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O1's checked_by named two job updates O1 does not make, and its touches left out cli/tests/test_openobserve.py, which its check relies on.",
+      "anchor": ".loop/plans/openobserve-bifrost-llm/README.md:214",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "71c59b047a0d0c937e33a0a0bb2e33580549d33022098bc3edf500f2ca7db425"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T09:28:44+00:00",
+  "checklist": null
+}
