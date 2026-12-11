@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/grafana-loki-removal",
   "branch": "loop/grafana-loki-removal",
   "stamps": [
-    "5fbac3b6d699d56aff40e6a89ea18e1afe0d2d0ed77b0b19f0c32d5a6418f713"
+    "5fbac3b6d699d56aff40e6a89ea18e1afe0d2d0ed77b0b19f0c32d5a6418f713",
+    "dc4f87a440386954113b41b30e2ded78685ec16a08017559d47bc18a9009954d"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/grafana-removal-driver",
@@ -128,5 +129,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:01:46+00:00"
+  "at": "2026-12-11T11:05:10+00:00"
 }
