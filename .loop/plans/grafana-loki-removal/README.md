@@ -58,13 +58,24 @@ never removes the rule (`.okf/components/terraform-roots.md`); and the
 infrastructure variables only Grafana read, `telegram_alert_chat_id` and
 `bifrost_unmonitored_keys`. Comments elsewhere that name Grafana as a live
 thing are corrected: the `.tf` comments, jobspec comments in `embark.hcl`,
-`loki.hcl`, `tempo.hcl` and `alloy.hcl` only where a line already changes for
-another reason, and the `monitor.py` docstring. Tests that read Grafana's files
-are rewritten to pin what OpenObserve must hold without them
-(`cli/tests/test_openobserve_alerts.py`, `cli/tests/test_openobserve_dashboards.py`)
-or deleted with the thing they test (`cli/tests/test_grafana_openobserve_links.py`).
-Captured fixtures under `cli/tests/fixtures/capture/` and the TUI snapshots
-are history and stay.
+`loki.hcl` and `tempo.hcl`, and the `monitor.py` docstring. `alloy.hcl` is not
+touched. The two removed variables leave
+`deployments/infrastructure/vars/prod.tfvars.example`.
+
+Tests that read Grafana's files keep their guard on a frozen copy:
+`new:cli/tests/fixtures/grafana_parity.json` holds each Grafana rule's group,
+`for`, severity, component, summary and description, and each Grafana
+dashboard's panel titles by datasource, generated once from `main` before the
+files go. `cli/tests/test_openobserve_alerts.py` and
+`cli/tests/test_openobserve_dashboards.py` read it instead of the Grafana
+folder. `cli/tests/test_observability_s3_clients.py` checks the SeaweedFS
+alerts and dashboard in OpenObserve instead of Grafana.
+`cli/tests/test_openobserve_watcher.py` and `cli/tests/test_openobserve_alerts.py`
+pin the new token path. `cli/tests/test_no_minio.py` drops its
+`alert-rules.yaml` allowance. `cli/tests/test_grafana_openobserve_links.py` is
+deleted with the derived fields it tests. Captured fixtures under
+`cli/tests/fixtures/capture/`, `cli/tests/fixtures/haproxy_cfg.py` and the TUI
+snapshots are history and stay.
 
 **The alert bot token moves.** OrangeClusterAlertBot's token is hand-written
 at `default/grafana/telegram` and read by `terraform_data.openobserve_alerts`
@@ -104,10 +115,22 @@ logs, traces, dashboards and alerts. The live job list (read 2026-12-11 with
 `localstack service` and `nomad job allocs`) matches every remaining tile's job
 and node. A test fails when `tiles.json` names Grafana again.
 
+The frontend names Grafana too: the footnote in
+`applications/dash/frontend/index.html` says "Per-service history and latency
+live in Grafana." That text is baked into the `dash-frontend` image, so it
+becomes "live in OpenObserve", `dash_frontend_version` in
+`deployments/applications/services.tf` goes from 0.3.0 to 0.3.1, and the image
+is built and pushed with `just rebuild-frontend` in `applications/dash/`, the
+path `docs/how-to/rebuild-the-dash-images.md` gives, before the applications
+apply. The backend image does not change.
+
 **Knowledge.** A draft decision record: Grafana is removed without the soak,
 OpenObserve is the only dashboard and alert UI, Loki waits for its own ticket.
-The `docs/` pages and `.okf/` pages (summary, components, architecture, nodes)
-that describe Grafana as running are updated or removed; `kmctl check` passes.
+Every `docs/` page and `.okf/` page (summary, components, architecture,
+nodes, practices that state current state) that describes Grafana as running,
+or names the old token path, is updated; the two Grafana sign-in how-tos are
+deleted. Accepted decision records and `.okf/log.md` are history and stay.
+`kmctl check` passes.
 
 **Applied live.** Both roots from saved, checked plans (the path in
 `.claude/skills/onboard-repo/SKILL.md`): infrastructure first, then
@@ -117,8 +140,8 @@ The outcome that shows it worked: `nomad job status grafana` finds no job,
 `https://grafana.lab.orangecluster.nl` no longer reaches a Grafana backend,
 a test message sent with the token read from `default/alerting/telegram`
 reaches the alert chat, the dash shows no Grafana tile, and
-`grep -ril grafana deployments scripts cli/src` finds only comments that
-describe history.
+`grep -ril grafana deployments scripts cli/src applications` finds only
+comments that describe history.
 
 ## Problems
 
@@ -137,8 +160,8 @@ describe history.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/openobserve/dashboards/services.json`, `deployments/applications/openobserve/alerts/cluster-health.json`, `cli/tests/test_openobserve_alerts.py`, `cli/tests/test_openobserve_dashboards.py`
-- checked by: the twin count in this plan's Intent, and the rewritten OpenObserve tests pinning the 13 dashboards and 32 alert names without reading Grafana's files
+- touches: `new:cli/tests/fixtures/grafana_parity.json`, `cli/tests/test_openobserve_alerts.py`, `cli/tests/test_openobserve_dashboards.py`, `cli/tests/test_observability_s3_clients.py`
+- checked by: the twin count in this plan's Intent, and the OpenObserve tests checking the 13 dashboards and 32 alerts against the frozen copy without reading Grafana's files
 - seen by: operator
 
 ### O2: Grafana and everything that exists only for it are removed, and the alert bot token reads from a neutral path
@@ -146,7 +169,7 @@ describe history.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/grafana.hcl`, `deployments/infrastructure/secrets.tf`, `deployments/infrastructure/oidc.tf`, `deployments/infrastructure/variables.tf`, `deployments/infrastructure/services/haproxy.hcl`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `cli/tests/test_grafana_openobserve_links.py`, `cli/src/localstack_cli/commands/monitor.py`
+- touches: `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/grafana.hcl`, `deployments/infrastructure/secrets.tf`, `deployments/infrastructure/oidc.tf`, `deployments/infrastructure/identity.tf`, `deployments/infrastructure/variables.tf`, `deployments/infrastructure/vars/prod.tfvars.example`, `deployments/infrastructure/services/haproxy.hcl`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `deployments/applications/services/embark.hcl`, `deployments/applications/services/tempo.hcl`, `new:cli/tests/test_grafana_removed.py`, `cli/tests/test_grafana_openobserve_links.py`, `cli/tests/test_openobserve_watcher.py`, `cli/tests/test_no_minio.py`, `cli/src/localstack_cli/commands/monitor.py`
 - checked by: a CLI test that no Terraform file, jobspec or edge config defines Grafana and both readers use `default/alerting/telegram`, `terraform plan` in both roots listing only Grafana resources destroyed and the token path changed, the CLI suite, `just pre_commit`, and live checks after apply
 - seen by: operator
 
@@ -155,8 +178,8 @@ describe history.
 - goal: G2
 - fixes: P2
 - needs: O2
-- touches: `deployments/applications/services/dash/tiles.json`, `docs/reference/dash.md`
-- checked by: a CLI test that `tiles.json` names no Grafana and the alerting tile watches `openobserve`, and the live dash after apply
+- touches: `deployments/applications/services/dash/tiles.json`, `applications/dash/frontend/index.html`, `deployments/applications/services.tf`
+- checked by: a CLI test that `tiles.json` and the frontend name no Grafana, the alerting tile watches `openobserve`, and the frontend tag moved past 0.3.0; the pushed image; and the live dash after apply
 - seen by: operator
 
 ### O4: The decision is recorded and docs and knowledge describe the cluster without Grafana
@@ -164,7 +187,7 @@ describe history.
 - goal: G1
 - fixes: P1
 - needs: O2
-- touches: `.okf/summary.md`, `.okf/components/monitoring-stack.md`, `.okf/components/observability-pipeline.md`, `.okf/architecture/cluster-c4.md`, `.okf/nodes/ubuntu.md`, `docs/reference/monitoring.md`, `docs/how-to/sign-in-to-grafana.md`
+- touches: `.okf/summary.md`, `.okf/components/*.md`, `.okf/architecture/*.md`, `.okf/architecture/cluster-c4/*.drawio`, `.okf/nodes/*.md`, `.okf/practices/*.md`, `docs/reference/*.md`, `docs/how-to/*.md`, `docs/explanation/*.md`, `docs/how-to/sign-in-to-grafana.md`, `docs/how-to/sign-in-to-grafana-without-vault.md`, `README.md`
 - checked by: `kmctl check`, and a reviewer reading the changed pages
 - seen by: operator
 
