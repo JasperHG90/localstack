@@ -21,7 +21,8 @@
   "branch": "loop/tempo-removal",
   "stamps": [
     "a8aa2f6ce9404154a2eba1d9e969d9744da1102b897e55a23fe307a12258b698",
-    "54a4947f3e34dc6452bc6f3fb500d000ebad58ee953fc5751d503d574d23b57b"
+    "54a4947f3e34dc6452bc6f3fb500d000ebad58ee953fc5751d503d574d23b57b",
+    "7e6b635eaa5c353ee1ddbb677064c3ce7abaeab13738b7ec32c35f2717e5b08c"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
@@ -176,5 +177,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:45:02+00:00"
+  "at": "2026-12-11T11:50:59+00:00"
 }
