@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-proxy-removal",
+  "stage": "stub",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": null,
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "d5133f5e590131e49f32e285c31a6e9bff36753f916473de06a52215a20a2bb9",
+  "intent": {
+    "epic": null,
+    "depends_on": [
+      "openobserve-dex-signin"
+    ],
+    "priority": null
+  },
+  "history": [],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T12:44:44+00:00"
+}
