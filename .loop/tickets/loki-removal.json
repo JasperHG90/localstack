@@ -3,7 +3,7 @@
   "slug": "loki-removal",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "54f62ded3d60098e33e0c2deefcf96a322876579ae04b75560d1a849deb18f33",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "d10b3118e9045f5e915f675baf96c5ad2ab574c17c19788ac399a5efd81e2930",
+    "started_at": "2026-12-11T18:07:23+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "d10b3118e9045f5e915f675baf96c5ad2ab574c17c19788ac399a5efd81e2930",
   "intent": {
     "epic": "grafana-to-openobserve",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:07:17+00:00"
+  "at": "2026-12-11T18:07:23+00:00"
 }
