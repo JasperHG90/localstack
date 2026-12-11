@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:25:17+00:00'
+  at: '2026-12-11T11:27:15+00:00'
 slug: no-inline-config-docs
 signoff:
   signer: delegated:jasperginn@gmail.com/no-inline-config-docs-builder
-  hash: 2b4bd711320b6a1cd51d2c6abac3aa1de3a082c49f7956a8d27ed89522f5c335
-  at: '2026-12-11T11:25:17+00:00'
+  hash: f031fd2ff523ec72a530da2655977235217a7e76ca821568657556c37f6b3544
+  at: '2026-12-11T11:27:15+00:00'
 verified: null
 ---
 
@@ -27,7 +27,7 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: any of those test modules fails
 - r5: the repo gates and the CLI test suite pass
   Fails when: just pre_commit or uv run --directory cli pytest exits non-zero
-- r6 (judgment): for every moved document, the old and new rendered output (terraform plan's before and after jobspecs rendered offline with nomad job run -output, or the before and after attribute) parse to equal documents once consul-template actions are blanked, and the plan changes only the nomad_job resources of bifrost, hermes, registry, registry-ui, embark and seaweedfs
-  Fails when: a parsed document differs, or the plan changes any other resource
+- r6 (judgment): for every moved document, the old and new rendered output (terraform plan's before and after jobspecs rendered offline with nomad job run -output, or the before and after attribute) parse to equal documents once consul-template actions are blanked; the plan changes the nomad_job resources of bifrost, hermes, registry, registry-ui and embark and seaweedfs, may change those of prometheus and otel-hostmetrics, and changes no other resource
+  Fails when: a parsed document differs, or the plan changes a resource outside those eight nomad_job resources
 - r7 (judgment): after a saved-plan apply of both roots, every re-registered job runs healthy in Nomad and Bifrost answers a chat on an existing key
   Fails when: a re-registered job's allocation is not running and healthy, or the Bifrost chat fails

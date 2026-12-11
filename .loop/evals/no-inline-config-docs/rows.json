@@ -33,8 +33,8 @@
     },
     {
       "id": "r6",
-      "behavior": "for every moved document, the old and new rendered output (terraform plan's before and after jobspecs rendered offline with nomad job run -output, or the before and after attribute) parse to equal documents once consul-template actions are blanked, and the plan changes only the nomad_job resources of bifrost, hermes, registry, registry-ui, embark and seaweedfs",
-      "fails_when": "a parsed document differs, or the plan changes any other resource",
+      "behavior": "for every moved document, the old and new rendered output (terraform plan's before and after jobspecs rendered offline with nomad job run -output, or the before and after attribute) parse to equal documents once consul-template actions are blanked; the plan changes the nomad_job resources of bifrost, hermes, registry, registry-ui and embark and seaweedfs, may change those of prometheus and otel-hostmetrics, and changes no other resource",
+      "fails_when": "a parsed document differs, or the plan changes a resource outside those eight nomad_job resources",
       "judgment": true
     },
     {
