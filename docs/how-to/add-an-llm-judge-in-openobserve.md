@@ -3,6 +3,7 @@ description: "Write an OpenObserve LLM-judge scorer that scores through Bifrost,
 stale_after: 2027-03-11
 sources:
   - resource: deployments/applications/openobserve/providers/bifrost.json
+  - resource: scripts/openobserve_push_providers.sh
 ---
 
 # How to add an LLM judge in OpenObserve
@@ -10,17 +11,18 @@ sources:
 ## Introduction
 
 An LLM judge is a scorer that asks a model to grade an LLM response. In
-OpenObserve, every judge calls Bifrost, the default provider, as
-`ollama/deepseek-v4.1-flash`. Follow these steps to add a judge that returns a
-score you can chart, and to test it before you save it.
+OpenObserve, every judge calls Bifrost, the default provider. A judge can use
+any Ollama model Bifrost serves, and uses `ollama/deepseek-v4.1-flash` when you
+pick none. Follow these steps to add a judge that returns a score you can
+chart, and to test it before you save it.
 
 ## Prerequisites
 
 - An OpenObserve login at <https://openobserve.lab.orangecluster.nl>. The root
   login is in Vault at `default/openobserve/root`
   ([How to log in to Vault](log-in-to-vault.md)).
-- The `Bifrost` provider, which every Terraform apply registers. It is listed
-  under Settings, Providers.
+- The `Bifrost` provider, which every Terraform apply registers with every
+  Ollama model in Bifrost's catalog. It is listed under Settings, Providers.
 
 ## Directions
 
@@ -34,8 +36,10 @@ shape of score to return.
 ### Step 2: Create the LLM judge
 
 Open Evaluate, then Scorers, choose New scorer, and pick the LLM judge. Select
-`Bifrost` as the provider and the score config from step 1. Leave the model
-empty to use `ollama/deepseek-v4.1-flash`.
+`Bifrost` as the provider and the score config from step 1. Pick a model from
+the list, or leave it empty to use `ollama/deepseek-v4.1-flash`. A model Bifrost
+added since the last apply of the applications root is not in the list yet,
+and OpenObserve refuses a model outside it.
 
 ### Step 3: Write a template that names the output keys
 
@@ -50,16 +54,17 @@ Reply as JSON with keys "score" (a number from 0 to 1) and "reasoning" (one sent
 ```
 
 Keep that last line. OpenObserve asks for `score` and `reasoning`, but
-deepseek-v4.1-flash does not follow that request alone: without the line it
-often answers `{"rating": 1}`, and the judge records no score.
+deepseek-v4.1-flash does not follow that request alone, and other models may
+not either: without the line it often answers `{"rating": 1}`, and the judge
+records no score.
 
 ### Step 4: Run a test
 
 In Test this scorer, fill in a value for each variable and choose Run test.
-The panel shows Success, a Score, the Reasoning and the Model
-`deepseek-v4.1-flash`. If Score is empty, open Raw response: a key other than
-`score` means step 3's last line is missing. Save the scorer once the test
-scores.
+The panel shows Success, a Score, the Reasoning and the Model you picked,
+without its `ollama/` prefix. If Score is empty, open Raw response: a key
+other than `score` means step 3's last line is missing. Save the scorer once
+the test scores.
 
 ## Additional resources
 
