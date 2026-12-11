@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "tf-validate-offline",
+  "n": 3,
+  "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/bin/corrupt_cache.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/bin/corrupt_cache.sh",
+      "copy": "files/corrupt_cache.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "9dda84a2384522c4543636ece3c7dcffd6e1d3d0",
+  "fingerprint": "72cc6c573890f6334e1e267e38b00cc545db41af1a337509a32eab334a4135bf",
+  "started_at": "2026-12-11T17:41:19+00:00",
+  "finished_at": "2026-12-11T17:41:20+00:00",
+  "duration_seconds": 1.481,
+  "timeout_seconds": 600.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
