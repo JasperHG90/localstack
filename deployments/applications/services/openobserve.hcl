@@ -29,6 +29,9 @@ job "openobserve" {
       port "grpc" {
         static = 5081
       }
+      port "bifrost" {
+        static = 18080
+      }
     }
 
     volume "openobserve_data" {
@@ -91,6 +94,7 @@ job "openobserve" {
         ZO_TELEMETRY                     = "true"
         O2_OPENFGA_ENABLED               = "true"
         O2_OPENFGA_BASE_URL              = "http://127.0.0.1:8080"
+        O2_OPENFGA_AUTH_METHOD           = "api_token"
         O2_SERVICE_STREAMS_ENABLED       = "false"
         RUST_LOG                         = "warn"
         AWS_WEB_IDENTITY_TOKEN_FILE      = "/secrets/nomad_seaweedfs.jwt"
@@ -100,6 +104,19 @@ job "openobserve" {
         ### Off until a lighter agent ships: o2-ai's opencode was OOM-killed at
         ### 990 MB on jetson-orin-nano (.okf/components/openobserve.md).
         O2_AI_ENABLED = "false"
+        ### The model provider calls Bifrost through the bifrost-forwarder task
+        ### below: the SSRF guard refuses every private IP, and loopback is the
+        ### one exception it has (spike:openobserve-model-provider/1). It also
+        ### opens 127.0.0.1 to webhooks, hence OpenFGA's key in openfga.env.
+        ZO_SSRF_ALLOW_LOOPBACK = "true"
+      }
+
+      template {
+        data        = <<-EOH
+        O2_OPENFGA_API_TOKEN="{{ with secret "${fga_key_secret}" }}{{ .Data.data.key }}{{ end }}"
+        EOH
+        destination = "secrets/openfga.env"
+        env         = true
       }
 
       ### OpenObserve creates the root user from these on its first start
@@ -151,6 +168,31 @@ job "openobserve" {
       resources {
         cpu    = 500
         memory = 1536
+      }
+    }
+
+    ### Forwards 127.0.0.1:18080 to Bifrost, for OpenObserve's model provider
+    ### (terraform_data.openobserve_providers).
+    task "bifrost-forwarder" {
+      driver = "podman"
+
+      lifecycle {
+        hook    = "prestart"
+        sidecar = true
+      }
+
+      config {
+        ### Pinned by digest ALONE (alpine/socat, latest on 2026-12-11).
+        image        = "docker.io/alpine/socat@sha256:0e7fa20211dba39c1759e602901c4b0121a17ab626cdce7f2c001ad73a5f6771"
+        args         = ["tcp-listen:18080,bind=127.0.0.1,fork,reuseaddr", "tcp-connect:${bifrost_address}"]
+        ports        = ["bifrost"]
+        network_mode = "host"
+      }
+
+      ### socat used 8 MiB forwarding a request in a local container.
+      resources {
+        cpu    = 20
+        memory = 32
       }
     }
   }

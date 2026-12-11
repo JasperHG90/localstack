@@ -79,7 +79,8 @@ ENTERPRISE_IMAGE = (
 
 def test_image_is_the_enterprise_build_pinned_by_index_digest(jobspec: str) -> None:
     """ECR, because o2cr.ai refuses anonymous pulls (spike:openobserve-enterprise/1)."""
-    images = re.findall(r'^\s*image\s*=\s*"([^"]+)"', jobspec, re.M)
+    task = _block(jobspec, r'^\s*task "openobserve"')
+    images = re.findall(r'^\s*image\s*=\s*"([^"]+)"', task, re.M)
     assert images == [ENTERPRISE_IMAGE]
 
 
@@ -226,7 +227,7 @@ def test_root_password_is_written_to_vault_kv() -> None:
     kv = _block(secrets, r'^resource "vault_kv_secret_v2" "openobserve_root"')
     assert re.search(r'name\s*=\s*"default/openobserve/root"', kv)
     assert "password = random_password.openobserve_root.result" in kv
-    assert "root_secret = vault_kv_secret_v2.openobserve_root.path" in _job_call()
+    assert re.search(r"root_secret\s*=\s*vault_kv_secret_v2\.openobserve_root\.path", _job_call())
 
 
 def test_root_password_is_rendered_from_vault_never_a_literal(jobspec: str) -> None:

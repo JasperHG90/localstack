@@ -72,6 +72,7 @@ Each folder also has an index of its own pages:
 - [Send Python traces to Tempo](how-to/send-python-traces-to-tempo.md)
 - [Send traces to OpenObserve](how-to/send-traces-to-openobserve.md)
 - [Group Claude Code sessions in OpenObserve](how-to/group-claude-code-sessions-in-openobserve.md)
+- [Add an LLM judge in OpenObserve](how-to/add-an-llm-judge-in-openobserve.md)
 - [Respond to a retrieval-quality alert](how-to/respond-to-a-retrieval-quality-alert.md)
 - [Re-seed the driftwatch baseline](how-to/reseed-the-driftwatch-baseline.md)
 

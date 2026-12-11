@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping and model prices pushed from git, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -91,6 +91,12 @@ sources:
     resource: cli/tests/test_claude_bifrost_session.py
   - id: openviking-db-tracing-test
     resource: cli/tests/test_openviking_db_tracing.py
+  - id: providers-push
+    resource: scripts/openobserve_push_providers.sh
+  - id: providers-file
+    resource: deployments/applications/openobserve/providers/bifrost.json
+  - id: providers-test
+    resource: cli/tests/test_openobserve_providers.py
 ---
 
 # OpenObserve, the trace and dashboard-metrics store
@@ -325,7 +331,7 @@ plugins from npm. Without a cap, opencode grew to 9.6 GB
 holds the follow-up.
 
 **What stays.** `bifrost_virtual_key.openobserve`, which allows only
-`ollama/deepseek-v4.1-flash`, and `random_password.openobserve_agent_secret`
+`ollama/deepseek-v4.1-flash` and which the model provider now uses too, and `random_password.openobserve_agent_secret`
 written to Vault twice, because a job reads only its own prefix:
 `default/openobserve/agent` holds the shared secret for OpenObserve, and
 `default/openobserve-agent/agent` holds the Bifrost key and the secret for the
@@ -366,6 +372,41 @@ and npm:
 No setting stops the npm installs: with `registry.npmjs.org` unreachable,
 every chat turn failed (spike:openobserve-bifrost-llm/8).
 
+## The model provider
+
+OpenObserve's LLM judges, scorers, online evaluations and playground call the
+org's default model provider. That is Bifrost, as an `openai` provider with
+`ollama/deepseek-v4.1-flash` as its default and only model, on the `openobserve`
+virtual key. `deployments/applications/openobserve/providers/bifrost.json`
+holds it without endpoint or key, and `scripts/openobserve_push_providers.sh`
+registers it on every apply (`terraform_data.openobserve_providers`). The
+script finds the provider by name, POSTs it when missing and PUTs it by id
+otherwise. It PUTs on every run, because OpenObserve masks the stored key and
+a rotated key cannot be seen any other way. It adds the endpoint from its
+argument and the key from `default/openobserve/bifrost`, passed in a body file.
+
+OpenObserve cannot read Vault or a secret reference for provider auth. It
+keeps the key encrypted in its own database (spike:openobserve-model-provider/2).
+
+**Why loopback.** The SSRF guard refuses a provider on any private IP, and
+`ZO_SSRF_ALLOWED_CIDRS` covers only send-only destinations
+(spike:openobserve-model-provider/1). So the `bifrost-forwarder` task, socat
+in OpenObserve's group, forwards `127.0.0.1:18080` to Bifrost at the address
+`null_resource.bifrost_ready` polls, and OpenObserve runs with
+`ZO_SSRF_ALLOW_LOOPBACK=true`. The deploy token's Consul policy cannot read the
+`bifrost` service, so the address is not a Consul lookup. Loopback reach is
+why OpenFGA now takes a key (see Roles). It also lets a webhook reach Bifrost
+through the forwarder, where Bifrost's own virtual key and admin login still
+apply. ADR 0052 records the choice and what
+else a user can reach on loopback.
+
+**Writing a judge.** OpenObserve asks for a strict JSON schema
+(`score`, `reasoning`), but deepseek-v4.1-flash through Bifrost does not
+enforce it: without the keys named in the template, 2 of 3 runs answered
+`{"rating": 1}` and gave no score. A template that names `score` and
+`reasoning` scored 3 of 3 (spike:openobserve-model-provider/1). See
+[How to add an LLM judge in OpenObserve](../../docs/how-to/add-an-llm-judge-in-openobserve.md).
+
 ## Roles
 
 Enterprise checks every role against an OpenFGA server. With
@@ -373,8 +414,15 @@ Enterprise checks every role against an OpenFGA server. With
 (spike:openobserve-enterprise/2), so `nomad_job.openobserve` depends on
 `nomad_job.openfga`, which waits for its health check (`detach = false`).
 OpenFGA runs on the same node with host networking and binds HTTP (8080),
-gRPC (8081) and metrics (2112) to `127.0.0.1`, with the playground off. Only
-OpenObserve reaches it, so it has no key and no firewall rule. A prestart
+gRPC (8081) and metrics (2112) to `127.0.0.1`, with the playground off. Nothing
+off the node reaches it, so it has no firewall rule. It requires a preshared
+key (`OPENFGA_AUTHN_METHOD=preshared`), because OpenObserve's webhooks can reach
+loopback since the model provider needed it. OpenObserve sends the key with
+`O2_OPENFGA_AUTH_METHOD=api_token` and `O2_OPENFGA_API_TOKEN`. Without it,
+OpenObserve gets 401 and panics at start. `/healthz` needs no key, so the
+Consul check still passes (spike:openobserve-model-provider/3). One
+`random_password.openfga_preshared_key` is written to `default/openfga/preshared`
+and `default/openobserve/openfga`, one per job's prefix. A prestart
 task runs `openfga migrate` against its Postgres database.
 
 OpenObserve writes one store, `openobserve`, and its model on first start,
@@ -392,8 +440,11 @@ working across the swap from the open-source build
 
 | Piece | Root | Where | Port |
 |---|---|---|---|
-| `nomad_job.openobserve` | applications | orangepi4a, literal constraint | 5080 UI and OTLP/HTTP, 5081 gRPC (declared, nothing uses it) |
-| `bifrost_virtual_key.openobserve`, `random_password.openobserve_agent_secret`, KV `default/openobserve/agent` and `default/openobserve-agent/agent`, kept while AI is off | applications | Bifrost, Vault | |
+| `nomad_job.openobserve` | applications | orangepi4a, literal constraint | 5080 UI and OTLP/HTTP, 5081 gRPC (declared, nothing uses it), 18080 the `bifrost-forwarder` task on `127.0.0.1` |
+| `bifrost_virtual_key.openobserve`, KV `default/openobserve/bifrost` | applications | Bifrost, Vault | |
+| `terraform_data.openobserve_providers`, registers the Bifrost provider | applications | runs `scripts/openobserve_push_providers.sh` on every apply | |
+| `random_password.openobserve_agent_secret`, KV `default/openobserve/agent` and `default/openobserve-agent/agent`, kept while AI is off | applications | Vault | |
+| `random_password.openfga_preshared_key`, KV `default/openfga/preshared` and `default/openobserve/openfga` | applications | Vault | |
 | `nomad_job.openfga` | applications | orangepi4a, literal constraint | 8080 HTTP, 8081 gRPC, 2112 metrics, all on `127.0.0.1` |
 | Postgres database and role `openfga`, KV `default/openfga/postgres` | applications | firebat, Vault | |
 | `nomad_job.oauth2_proxy_openobserve` | infrastructure | orangepi4a | 4183 |
@@ -432,6 +483,10 @@ and 475 MiB after LLM queries on a near-empty local instance
 (spike:mlflow-to-openobserve/1). Measured on orangepi4a on 2026-12-09,
 minutes after the Enterprise build started, with traces only: OpenObserve
 used 324 MiB and OpenFGA 44 MiB (Nomad allocation stats).
+
+The `bifrost-forwarder` task reserves 32 MB and 20 MHz. socat used 8 MiB
+forwarding a request in a local container, and a dry-run `nomad job plan`
+placed it on orangepi4a on 2026-12-11.
 
 OpenObserve sizes its query memory pool and memtable from the cgroup limit,
 so the reservation is also what it plans against.
@@ -787,6 +842,12 @@ Bifrost's unmonitored keys from the environment.
 keys and its push on every apply, and runs the push script against a fake API:
 a PUT of the whole file on a fresh, missing or differing mapping, none on a
 match, and no root password on a command line.
+`cli/tests/test_openobserve_providers.py` pins the Bifrost provider file, its
+push on every apply, the forwarder task and `ZO_SSRF_ALLOW_LOOPBACK`, and
+OpenFGA's preshared key in both jobspecs and Vault. It runs the push script
+against a fake API: create when missing, PUT by id when present, no second
+provider, and neither the Bifrost key nor the root password on a command line
+or in output.
 `cli/tests/test_hermes_bifrost_session.py` loads Hermes's Bifrost plugin from
 the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the

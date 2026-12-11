@@ -94,6 +94,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md)).
   Alerts: JSON in git too
   ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
+  LLM judges call Bifrost over loopback, so OpenFGA is keyed
+  ([ADR 0052](/decisions/0052-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
   rolled out.

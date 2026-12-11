@@ -235,6 +235,31 @@ resource "vault_kv_secret_v2" "openfga_db_credentials" {
   })
 }
 
+### OpenFGA's preshared key. OpenObserve allows loopback URLs so its model
+### provider can reach the Bifrost forwarder, and that also lets its users
+### point a webhook at OpenFGA on 127.0.0.1, so OpenFGA no longer runs keyless
+### (spike:openobserve-model-provider/3). Written under both jobs' prefixes.
+resource "random_password" "openfga_preshared_key" {
+  length  = 48
+  special = false
+}
+
+resource "vault_kv_secret_v2" "openfga_preshared_key" {
+  mount = var.secret_mount
+  name  = "default/openfga/preshared"
+  data_json = jsonencode({
+    key = random_password.openfga_preshared_key.result
+  })
+}
+
+resource "vault_kv_secret_v2" "openobserve_openfga_key" {
+  mount = var.secret_mount
+  name  = "default/openobserve/openfga"
+  data_json = jsonencode({
+    key = random_password.openfga_preshared_key.result
+  })
+}
+
 ### OpenViking
 ###
 ### Split across two prefixes on purpose. What the JOB reads sits under
@@ -448,6 +473,19 @@ resource "vault_kv_secret_v2" "openobserve_root" {
   data_json = jsonencode({
     email    = "root@lab.orangecluster.nl"
     password = random_password.openobserve_root.result
+  })
+}
+
+### The Bifrost key OpenObserve's model provider sends, read by
+### scripts/openobserve_push_providers.sh at apply time. OpenObserve keeps
+### provider keys in its own database and cannot read Vault
+### (spike:openobserve-model-provider/2). Its own path, so retiring the o2-ai
+### agent's secrets cannot break the provider.
+resource "vault_kv_secret_v2" "openobserve_bifrost" {
+  mount = var.secret_mount
+  name  = "default/openobserve/bifrost"
+  data_json = jsonencode({
+    api_key = bifrost_virtual_key.openobserve.value
   })
 }
 

@@ -3,7 +3,8 @@
 ### panics at start, so nomad_job.openobserve depends on this job.
 ###
 ### Same node as OpenObserve, host networking, every listener on 127.0.0.1:
-### nothing off the node can reach it, so it needs no key and no firewall rule.
+### nothing off the node can reach it, so it needs no firewall rule. It still
+### takes a preshared key, because OpenObserve's webhooks can reach loopback.
 ### OpenFGA binds all addresses by default, and the playground (3000) is off.
 ###
 ### Postgres, not memory: memory storage drops every role binding on restart.
@@ -80,6 +81,18 @@ job "openfga" {
         OPENFGA_GRPC_ADDR          = "127.0.0.1:8081"
         OPENFGA_METRICS_ADDR       = "127.0.0.1:2112"
         OPENFGA_PLAYGROUND_ENABLED = "false"
+        OPENFGA_AUTHN_METHOD       = "preshared"
+      }
+
+      ### OpenObserve allows loopback URLs for its model provider, so its users
+      ### could point a webhook here; the key keeps them out. /healthz needs no
+      ### key, so the check below still passes (spike:openobserve-model-provider/3).
+      template {
+        data        = <<-EOH
+        OPENFGA_AUTHN_PRESHARED_KEYS={{ with secret "${fga_key_secret}" }}{{ .Data.data.key }}{{ end }}
+        EOH
+        destination = "secrets/authn.env"
+        env         = true
       }
 
       template {
