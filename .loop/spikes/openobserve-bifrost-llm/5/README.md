@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T08:02:46+00:00'
+  at: '2026-12-11T08:06:35+00:00'
 slug: openobserve-bifrost-llm
 n: 5
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-bifrost-llm/5
@@ -24,7 +24,7 @@ uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r1/o2ai_r
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Superseded by spike:openobserve-bifrost-llm/6. The registry checks passed: arm64 digest `sha256:9e39b642...`, anonymous blob HEAD 200. The memory sampler read `memory.current`, which counts page cache, so its "peak 1536 MiB" is just the cap filling with cache and does not measure the heap. The orangepi4a MemAvailable query had a quoting bug and crashed, which caused the exit 1. Unallocated Nomad memory printed fine: orangepi4a 40 MB. Do not cite this one.
 
 ## Files
 
