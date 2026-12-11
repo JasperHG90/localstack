@@ -4,3 +4,4 @@
 {"at": "2026-12-11T10:32:20+00:00", "dispatched_at": "2026-12-11T10:29:16+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-11T10:31:52+00:00"}}
 {"at": "2026-12-11T10:33:22+00:00", "binds": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-11T10:34:20+00:00", "dispatched_at": "2026-12-11T10:33:22+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-11T10:34:08+00:00"}}
+{"at": "2026-12-11T10:34:26+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
