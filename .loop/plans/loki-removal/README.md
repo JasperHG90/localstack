@@ -96,17 +96,25 @@ holds) over the window that stream reaches. R1 below.
   `docs/` and `.okf/` page that names Loki as running (summary, components,
   nodes, architecture, the observability C4 diagram and its PNG) is updated.
   `assets/` diagrams are out of scope, as they were for Grafana and Tempo.
+  History stays: decision records, `.okf/log.md`, citations of past loop
+  tickets and spikes whose names contain `loki` (for example
+  `R13-rollout-loki-registry-keyless-minio` in the component pages'
+  sources), the retired MinIO page `.okf/components/minio.md`, and a
+  sentence that says Loki was routed, ran or was removed in the past tense.
   A draft kmctl decision record says OpenObserve is the only log store and
   Loki's 30 days of logs were deleted on the operator's word.
 
 The dash has no Loki tile (`deployments/applications/services/dash/tiles.json`
 names none), so the dash does not change; the live check confirms it.
 
-**Applying, without rolling Dex back.** `openobserve-dex-signin` is applied
-live but not on `main`, so a full plan from `main` would destroy Dex. Every
-apply here is a saved plan with `-target` limited to this ticket's resources
-(`.claude/skills/onboard-repo/SKILL.md`, section 4), from this ticket's
-worktree before landing, in this order:
+**Applying, one step at a time.** `openobserve-dex-signin` was applied live
+before it landed; it is on `main` since `29ccd1bde`, so a plan from this
+branch after a rebase no longer rolls Dex back. Every apply is still a saved
+plan with `-target` limited to this ticket's resources
+(`.claude/skills/onboard-repo/SKILL.md`, section 4), because the order below
+matters and a full plan would also pick up any other ticket applied from its
+branch. The applies run from this ticket's worktree, rebased on `main`,
+before landing, in this order:
 
 1. Infrastructure, `-target=nomad_job.alloy`: Alloy stops writing to Loki.
    Check every Alloy alloc runs with no write errors and OpenObserve's
@@ -125,14 +133,16 @@ worktree before landing, in this order:
    Last, because restarting SeaweedFS would fail an applications plan that
    reads IAM. If Nomad refuses to delete `loki_data` while the dead alloc
    claims it, run `nomad system gc` and apply again.
-6. Delete the five port-3100 ufw rules on ubuntu (192.168.2.47) by hand:
+6. Delete the five port-3100 ufw rules on ubuntu (192.168.2.47), and any rule
+   there for Loki's gRPC port 9095, by hand:
    destroying `null_resource.firewall["loki"]` removes no rule
    (`.okf/components/terraform-roots.md`).
 
 Each saved plan may hold only the resources its step names, each destroyed or
-updated as described. Anything else stops the apply. Before landing the
-branch is rebased on `main` and the targeted plans are re-run to show no
-Loki resource remains.
+updated as described. Anything else stops the apply. After the last
+step, a full plan in each root (not applied) shows no Loki resource, and
+every other change it lists is accounted for in the verdict. The branch is
+rebased on `main` right before landing.
 
 The outcome that shows it worked: `nomad job status loki` shows it dead or
 absent; every Alloy alloc runs with no write errors; OpenObserve's `nomad`
@@ -164,7 +174,7 @@ roots show no Loki resource; and `cli/tests/test_loki_removed.py` passes.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `deployments/applications/services.tf`, `deployments/applications/services/loki.hcl`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `deployments/applications/README.md`, `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/applications/openobserve/dashboards/cluster-overview.json`, `deployments/applications/services/embark.hcl`, `deployments/applications/services/registry.hcl`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/alloy.hcl`, `deployments/infrastructure/services/backup-s3.hcl`, `new:cli/tests/test_loki_removed.py`, `cli/tests/test_alloy.py`, `cli/tests/test_observability_s3_clients.py`, `cli/tests/test_seaweedfs_buckets.py`, `cli/tests/test_seaweedfs_iam_config.py`, `cli/tests/test_backup_coverage.py`, `cli/tests/test_no_inline_config_docs.py`, `cli/tests/test_jobspec_bucket_refs.py`, `docs/how-to/reach-prometheus-or-loki-directly.md`, `new:docs/how-to/reach-prometheus-directly.md`, `docs/how-to/ship-python-logs-to-loki.md`, `new:docs/how-to/ship-python-logs-to-openobserve.md`, `docs/how-to/give-an-aws-sdk-go-service-keyless-seaweedfs-access.md`, `docs/how-to/give-a-job-keyless-seaweedfs-access.md`, `docs/how-to/narrow-the-monitoring-firewall-rules.md`, `docs/explanation/workload-identity.md`, `docs/explanation/why-monitoring-is-not-behind-the-edge.md`, `docs/reference/monitoring.md`, `docs/reference/python-observability.md`, `docs/reference/edge-routes.md`, `docs/reference/gcs-backups.md`, `docs/reference/openviking.md`, `docs/README.md`, `README.md`, `.okf/summary.md`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/observability.drawio`, `.okf/architecture/deployment-layers.md`, `.okf/components/observability-pipeline.md`, `.okf/components/monitoring-stack.md`, `.okf/components/openobserve.md`, `.okf/components/seaweedfs.md`, `.okf/components/host-firewall.md`, `.okf/components/host-volumes.md`, `.okf/nodes/ubuntu.md`
+- touches: `deployments/applications/services.tf`, `deployments/applications/services/loki.hcl`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `deployments/applications/README.md`, `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/applications/openobserve/dashboards/cluster-overview.json`, `deployments/applications/services/embark.hcl`, `deployments/applications/services/registry.hcl`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/alloy.hcl`, `deployments/infrastructure/services/backup-s3.hcl`, `new:cli/tests/test_loki_removed.py`, `cli/tests/test_alloy.py`, `cli/tests/test_observability_s3_clients.py`, `cli/tests/test_seaweedfs_buckets.py`, `cli/tests/test_seaweedfs_iam_config.py`, `cli/tests/test_backup_coverage.py`, `cli/tests/test_no_inline_config_docs.py`, `cli/tests/test_jobspec_bucket_refs.py`, `docs/how-to/reach-prometheus-or-loki-directly.md`, `new:docs/how-to/reach-prometheus-directly.md`, `docs/how-to/ship-python-logs-to-loki.md`, `new:docs/how-to/ship-python-logs-to-openobserve.md`, `docs/how-to/give-an-aws-sdk-go-service-keyless-seaweedfs-access.md`, `docs/how-to/give-a-job-keyless-seaweedfs-access.md`, `docs/how-to/narrow-the-monitoring-firewall-rules.md`, `docs/explanation/workload-identity.md`, `docs/explanation/why-monitoring-is-not-behind-the-edge.md`, `docs/reference/monitoring.md`, `docs/reference/python-observability.md`, `docs/reference/edge-routes.md`, `docs/reference/gcs-backups.md`, `docs/reference/openviking.md`, `docs/README.md`, `README.md`, `.okf/summary.md`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/observability.drawio`, `.okf/architecture/deployment-layers.md`, `.okf/components/observability-pipeline.md`, `.okf/components/monitoring-stack.md`, `.okf/components/openobserve.md`, `.okf/components/seaweedfs.md`, `.okf/components/host-firewall.md`, `.okf/components/host-volumes.md`, `.okf/components/terraform-roots.md`, `.okf/components/workload-identity-chain.md`, `.okf/components/gcs-backups.md`, `.okf/components/edge-proxy.md`, `.okf/components/container-registry.md`, `.okf/components/tailscale-subnet-router.md`, `.okf/components/index.md`, `.okf/nodes/ubuntu.md`, `.okf/nodes/firebat.md`, `.okf/nodes/jetson-orin-nano.md`, `.okf/nodes/orangepi4a.md`, `.okf/nodes/radxa-dragon-q6a.md`, `.okf/nodes/placement.md`, `.okf/nodes/index.md`, `.okf/practices/plan-premise-sweep.md`, `.okf/practices/ufw-rules-outside-user-rules.md`
 - checked by: `cli/tests/test_loki_removed.py`, `uv run --directory cli pytest`, `just pre_commit`, `kmctl check`, the targeted saved plans, and after the apply: the loki job dead or absent, Alloy healthy with no write errors, new `nomad` lines with `nomad_job` and new `journald` lines in OpenObserve, no Loki tile on the dash
 - seen by: operator
 
