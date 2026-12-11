@@ -21,7 +21,8 @@
   "branch": "loop/tf-validate-offline",
   "stamps": [
     "ab82730a1ed5f39a3b46d6ad2f539fba2b75f9fee052b37a51f174d10c1aebb4",
-    "d7cf42476a3a4052314732ab6fd653e70b7f8a29530beed16ce7f6c04750d41b"
+    "d7cf42476a3a4052314732ab6fd653e70b7f8a29530beed16ce7f6c04750d41b",
+    "2475f1d6240e6fe1a0ef8fb3c8fa06363fa7f3f4e866947b2cbaad5ec7506632"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/tf-validate-offline-driver",
@@ -139,5 +140,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T17:59:03+00:00"
+  "at": "2026-12-11T18:01:44+00:00"
 }
