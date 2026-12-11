@@ -12,7 +12,7 @@ tags: [summary]
 
 ## The project
 
-This repository builds and runs one personal homelab: five computers
+This repository builds one personal homelab: five computers
 running Consul, Vault, Nomad and Podman. The
 operator runs it for the household and their work, and a few Vault users
 reach its web apps through single sign-on.
@@ -35,8 +35,8 @@ Jobs prove who they are to Vault through [the workload identity
 chain](/components/workload-identity-chain.md), and people sign in through
 [Vault's OIDC provider](/components/vault-oidc-provider.md). One [HAProxy
 edge](/components/edge-proxy.md) on firebat terminates TLS for every lab name.
-The [localstack CLI](/components/localstack-cli.md) logs the operator in,
-brokers short-lived tokens, and only reads the cluster.
+The [localstack CLI](/components/localstack-cli.md) logs the operator in
+and brokers short-lived tokens.
 
 ## What it has settled
 
@@ -55,7 +55,7 @@ MFA names the userpass mount so other sign-in paths keep working
 The household must not depend on the cluster, so lab names resolve from
 public DNS ([ADR 0003](/decisions/0003-lab-names-resolve-from-public-dns.md)).
 The practices teach one lesson: a passing validate, a catalog
-entry or an applied-looking rule is not proof. [Write-only credential
+entry or an applied-looking rule proves nothing. [Write-only credential
 chains](/practices/terraform-write-only-credentials.md), [ufw
 rules](/practices/ufw-rules-outside-user-rules.md) and [vision
 models](/practices/openviking-vision-models.md) each failed quietly until
@@ -66,7 +66,7 @@ measured.
 All eleven manifesto invariants have a passing test. Open gaps:
 
 - [SeaweedFS](/components/seaweedfs.md) replaced
-  [MinIO](/components/minio.md) on 2026-10-20, moving through the
+  [MinIO](/components/minio.md) on 2026-10-20, through the
   [GCS backups](/components/gcs-backups.md)
   ([ADR 0018](/decisions/0018-remove-minio.md)).
 - OpenViking started over on a new bucket, schema and volume as
@@ -97,7 +97,9 @@ All eleven manifesto invariants have a passing test. Open gaps:
   Grafana: removed
   ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
   Judges reach Bifrost over loopback
-  ([ADR 0055](/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md)).
+  ([ADR 0055](/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md));
+  sign-in goes through Dex
+  ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
   rolled out.

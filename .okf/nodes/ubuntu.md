@@ -49,6 +49,7 @@ Every job below is pinned by a literal `value = "ubuntu"` in its jobspec.
 | `prometheus` (1000 MHz, 1024 MB) | 9090 | The monitoring stack was planned for firebat and shipped here. [The original build plan](/components/monitoring-stack.md) records the change. |
 | `loki` (500 MHz, 512 MB) | 3100, gRPC 9095 | Same stack. |
 | `registry` (100 MHz, 256 MB) | 5000, debug 5001 | Stateless, so placement was a capacity question. firebat refused it, and next to SeaweedFS it would save nothing (`registry.hcl`, commit `f1091dc`). See [container registry](/components/container-registry.md). |
+| `dex` (100 MHz, 64 MB) | 5556, telemetry 5558 on `127.0.0.1` | Stateless, and orangepi4a beside OpenObserve had about 8 MB of Nomad memory left on 2026-12-11. Reached only through the edge. See [Dex](/components/dex.md). |
 | `acme` (periodic, 04:00 daily) | none | Pinned with its `acme_lego_state` volume. See [the ACME job](/components/acme-certificate-job.md). |
 
 The system jobs `node-exporter` and `alloy` run here too. `registry.hcl`
@@ -67,7 +68,7 @@ Host volumes: `prometheus_data` (5 to 50 GiB),
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `prometheus` 9090 from `.47` and `.30`, `node_exporter_ubuntu` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `nomad_pack_applications_ubuntu` 8080 from the LAN and the tailnet. No job here listens on 8080 | same |
-| `loki` 3100 from all five node addresses, `registry` 5000 from `.30` | `deployments/applications/services.tf` |
+| `loki` 3100 from all five node addresses, `registry` 5000 from `.30`, `dex` 5556 from `.30` | `deployments/applications/services.tf` |
 
 `192.168.2.47` is also the source address that Prometheus scrapes from, so
 rules on the other nodes admit it: node-exporter on all five, postgres_exporter

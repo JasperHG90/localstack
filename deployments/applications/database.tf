@@ -6,7 +6,8 @@ locals {
     "bifrost",
     "openviking",
     "openfga",
-    "otel_postgres"
+    "otel_postgres",
+    "dex"
   ]
   ### postgresql_role sets a role's memberships to exactly what roles names,
   ### so a membership granted by postgresql_grant_role must be named here too.
@@ -41,6 +42,13 @@ locals {
     # `openfga migrate`, so an empty DB is enough.
     openfga = {
       owner      = "openfga"
+      readers    = []
+      extensions = []
+    }
+    # Dex's signing keys, sessions and refresh tokens (services/dex.hcl). Dex
+    # creates its own tables on start.
+    dex = {
+      owner      = "dex"
       readers    = []
       extensions = []
     }

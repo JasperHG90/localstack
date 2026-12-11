@@ -357,6 +357,24 @@ resource "vault_kv_secret_v2" "oauth2_proxy_openobserve_cookie_secret" {
   }
 }
 
+### Dex's Vault client, under the dex job's own prefix, which is all a bare
+### `vault {}` reads. The applications root renders it into Dex's environment.
+resource "vault_kv_secret_v2" "dex_vault_client" {
+  mount = vault_mount.kvv2.path
+  name  = "default/dex/vault-client"
+  data_json = jsonencode({
+    client_id     = vault_identity_oidc_client.dex.client_id
+    client_secret = vault_identity_oidc_client.dex.client_secret
+  })
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+}
+
 ### Alloy's OpenObserve ingestion token. This root writes the path so Alloy's
 ### template has something to render. The applications root mints the real
 ### token and patches it in (terraform_data.openobserve_alloy_token), so this

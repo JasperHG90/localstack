@@ -118,6 +118,9 @@ The file holds no `http-request auth` any more. Each backend is one of these:
 - **An oauth2-proxy gate**: dash, registry-ui, openobserve.
 - **Native OIDC against Vault**: hermes-gateway, openviking (ov-dash). The
   `grafana` route went with Grafana on 2026-12-11.
+- **An OIDC provider in its own right**: dex, which signs people in
+  through Vault for OpenObserve and calls back to it through this edge
+  ([Dex](/components/dex.md)). No gate in front: it is a sign-in page.
 - **The service's own credential**: bifrost, openviking-api, the
   S3 API (`s3.lab`, SeaweedFS on `192.168.2.29:8333` since 2026-10-20),
   registry (htpasswd, because podman and docker
@@ -143,7 +146,9 @@ why OpenViking lost its proxy, and port 4182 now belongs to ov-dash.
 - **OpenObserve's proxy is on orangepi4a.** radxa has no memory to spare,
   so it runs beside OpenObserve and dials 5080 on loopback. It sets
   `OAUTH2_PROXY_PASS_BASIC_AUTH=false`, because OpenObserve keeps a login of
-  its own ([OpenObserve](/components/openobserve.md)).
+  its own ([OpenObserve](/components/openobserve.md)). Behind it, OpenObserve
+  signs people in through Dex; loop ticket `openobserve-proxy-removal` takes
+  this proxy away once the operator has confirmed a browser sign-in.
 - **One client, three jobs.** `vault_identity_oidc_client.oauth2_proxy` holds
   every redirect URI and every proxy uses its credentials. The secrets are
   written once per job, under `default/oauth2-proxy/*`,

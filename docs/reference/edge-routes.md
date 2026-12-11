@@ -33,12 +33,15 @@ to the HTTPS URL.
 | `openviking.lab.orangecluster.nl` | orangepi4a (192.168.2.29) | 4182 |
 | `hermes-gateway.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 9119 |
 | `openobserve.lab.orangecluster.nl` | orangepi4a (192.168.2.29) | 4183 (oauth2-proxy in front of OpenObserve) |
+| `dex.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 5556 (Dex, OpenObserve's sign-in through Vault) |
 
 `bifrost` authenticates with its own native `governance.auth_config` (admin
 creds from Vault), so HAProxy no longer gates it. `dash`, `registry-ui` and
 `openobserve` each sit behind their own oauth2-proxy instance, on 4180, 4181
-and 4183, all gated by Vault SSO. OpenObserve then asks for its own login, so a
-person signs in twice. Vault admits only members of `developer` or `admin`,
+and 4183, all gated by Vault SSO. OpenObserve then asks for its own login:
+"Login with SSO" goes through `dex` and Vault again, or the root user signs in
+with its password. `dex` has no gate in front because it is itself a sign-in
+page, and OpenObserve calls its token and key endpoints through this route. Vault admits only members of `developer` or `admin`,
 through the `operators` assignment in `deployments/infrastructure/oidc.tf`. The
 proxies are network gates and forward no Vault ID token: each service decides
 for itself who the caller is. `openviking-api` skips the proxy for the same reason `bifrost`

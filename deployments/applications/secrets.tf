@@ -260,6 +260,41 @@ resource "vault_kv_secret_v2" "openobserve_openfga_key" {
   })
 }
 
+# Dex's Postgres credentials, under the dex job's own prefix.
+resource "vault_kv_secret_v2" "dex_db_credentials" {
+  mount = var.secret_mount
+  name  = "default/dex/postgres"
+  data_json = jsonencode({
+    username = postgresql_role.role["dex"].name
+    password = random_password.password["dex"].result
+  })
+}
+
+### The secret OpenObserve presents to Dex as client `openobserve`. Written
+### under both jobs' prefixes, because a bare `vault {}` reads only its own.
+### Dex's other secret, its Vault client, comes from the infrastructure root
+### at default/dex/vault-client.
+resource "random_password" "dex_openobserve_client" {
+  length  = 48
+  special = false
+}
+
+resource "vault_kv_secret_v2" "dex_openobserve_client" {
+  mount = var.secret_mount
+  name  = "default/dex/openobserve-client"
+  data_json = jsonencode({
+    secret = random_password.dex_openobserve_client.result
+  })
+}
+
+resource "vault_kv_secret_v2" "openobserve_dex_client" {
+  mount = var.secret_mount
+  name  = "default/openobserve/dex"
+  data_json = jsonencode({
+    secret = random_password.dex_openobserve_client.result
+  })
+}
+
 ### OpenViking
 ###
 ### Split across two prefixes on purpose. What the JOB reads sits under

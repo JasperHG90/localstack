@@ -149,6 +149,18 @@ def test_the_openobserve_host_routes_through_its_oauth2_proxy() -> None:
     assert route.backend_host == "192.168.2.29"
 
 
+def test_the_dex_host_routes_to_dex_on_ubuntu() -> None:
+    """Dex runs on ubuntu, not beside OpenObserve, and only the edge reaches it."""
+    routes = {r.hostname: r for r in parse_routes((INFRA / "services" / "haproxy.hcl").read_text())}
+    route = routes["dex.lab.orangecluster.nl"]
+    dex = (INFRA.parent / "applications" / "services" / "dex.hcl").read_text()
+
+    assert route.backend_host == "192.168.2.47"
+    assert re.search(r'value\s*=\s*"ubuntu"', dex)
+    listen = re.search(r'port "http"\s*\{\s*static\s*=\s*(\d+)', dex)
+    assert listen and route.backend_port == int(listen.group(1))
+
+
 def test_the_openobserve_proxy_keeps_the_browsers_own_authorization() -> None:
     """oauth2-proxy replaces Authorization by default, which breaks OpenObserve's login."""
     assert 'OAUTH2_PROXY_PASS_BASIC_AUTH="false"' in OPENOBSERVE_PROXY.read_text()
