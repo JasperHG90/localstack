@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The plan had no rule for the order of applies beside grafana-loki-removal, so either ticket could re-create what the other destroyed.",
+      "anchor": ".loop/plans/tempo-removal/README.md:88",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "O2's touches left out many files that the prose and r4 require changing.",
+      "anchor": ".loop/plans/tempo-removal/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "48569bdf72cefad482170d9945196a5788d666763857db8dcaa0328d6cd85e0c"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:11:40+00:00",
+  "checklist": null
+}
