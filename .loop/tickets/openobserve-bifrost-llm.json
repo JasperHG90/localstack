@@ -43,6 +43,12 @@
       "reason": "Operator accepts; checked at the live apply",
       "by": "human:jasperginn@gmail.com",
       "at": "2026-12-11T09:05:00+00:00"
+    },
+    {
+      "risk_hash": "331a09187a6059f56eacbf12052b3a097f97c086ae263fc84dff19a743cc80c3",
+      "reason": "Operator accepts; egress gets recorded at the apply",
+      "by": "human:jasperginn@gmail.com",
+      "at": "2026-12-11T09:05:03+00:00"
     }
   ],
   "waivers": [],
@@ -69,5 +75,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:05:00+00:00"
+  "at": "2026-12-11T09:05:03+00:00"
 }
