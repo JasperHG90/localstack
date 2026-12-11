@@ -21,7 +21,8 @@
   "branch": "loop/grafana-loki-removal",
   "stamps": [
     "5fbac3b6d699d56aff40e6a89ea18e1afe0d2d0ed77b0b19f0c32d5a6418f713",
-    "dc4f87a440386954113b41b30e2ded78685ec16a08017559d47bc18a9009954d"
+    "dc4f87a440386954113b41b30e2ded78685ec16a08017559d47bc18a9009954d",
+    "a18212c2b0cd283797d932cbd652c1b435e440f712720744e80908ce041cce5c"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/grafana-removal-driver",
@@ -141,5 +142,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:13:18+00:00"
+  "at": "2026-12-11T11:17:49+00:00"
 }
