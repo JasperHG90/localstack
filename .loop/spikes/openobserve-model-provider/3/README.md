@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:19:50+00:00'
+  at: '2026-12-11T11:20:03+00:00'
 slug: openobserve-model-provider
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-model-provider/3
@@ -24,7 +24,13 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/spike/fga_spike.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+OpenFGA v1.23.0 (production digest) and OpenObserve Enterprise (production digest) ran in one network namespace, as with host networking on orangepi4a. OpenFGA had `OPENFGA_AUTHN_METHOD=preshared`.
+
+- Without a token, OpenObserve gets 401 `bearer_token_missing` from OpenFGA and panics at start.
+- With `O2_OPENFGA_AUTH_METHOD=api_token` and `O2_OPENFGA_API_TOKEN=<key>`, OpenObserve starts and its API answers (GET /api/default/providers 200). Both env names are in the binary's config strings.
+- With the key, OpenFGA's `/stores` answers 401 without it and 200 with it. `/healthz` answers 200 without a key, so the Consul check on the node keeps working.
+
+This settles the plan-review finding p1, which said `ZO_SSRF_ALLOW_LOOPBACK` would expose OpenFGA's keyless loopback API. OpenFGA takes a preshared key from Vault, and OpenObserve sends it. `ZO_SSRF_ALLOW_LOOPBACK` stays the way to reach the forwarder. The spike did not measure the live cutover. Terraform updates OpenFGA before OpenObserve, because `nomad_job.openobserve` depends on `nomad_job.openfga`, so OpenObserve's authz checks may fail for up to a minute between the two restarts.
 
 ## Files
 
