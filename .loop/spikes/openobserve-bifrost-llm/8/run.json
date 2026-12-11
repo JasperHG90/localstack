@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-bifrost-llm",
+  "n": 8,
+  "command": "python3 -I /tmp/claude-1000/s/982613833943/scratchpad/o2ai-r134/o2ai_r134.py --cap 1100 --cpu 1000 --env O2_OPENCODE_GUARD_BANNER_TIMEOUT=300",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/o2ai-r134/o2ai_r134.py",
+      "copy": "files/o2ai_r134.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/o2ai-r134/fakegw.py",
+      "copy": "files/fakegw.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "5c78d87b16e3c87f51a3c1f5439161dcd7a1ebde",
+  "fingerprint": "a979aa8a4466e9ec1401e6ca52d767009de90f3da937c935599e9d3a505ea412",
+  "started_at": "2026-12-11T09:21:36+00:00",
+  "finished_at": "2026-12-11T09:24:43+00:00",
+  "duration_seconds": 187.784,
+  "timeout_seconds": 590.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
