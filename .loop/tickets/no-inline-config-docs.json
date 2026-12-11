@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "slug": "no-inline-config-docs",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 3,
-  "review_rounds": 0,
+  "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/no-inline-config-docs",
   "branch": "loop/no-inline-config-docs",
-  "stamps": [],
+  "stamps": [
+    "04229f03be5fe22a54b814cdd9654ffb9050fc1332640fb9ecdb8eb0cb9aaef2"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/no-inline-config-docs-builder",
     "hash": "f031fd2ff523ec72a530da2655977235217a7e76ca821568657556c37f6b3544",
@@ -125,24 +127,24 @@
   "waivers": [],
   "overrides": [],
   "round": {
-    "kind": "plan",
-    "n": 3,
-    "binds": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
-    "started_at": "2026-12-11T11:27:18+00:00",
+    "kind": "review",
+    "n": 1,
+    "binds": "04229f03be5fe22a54b814cdd9654ffb9050fc1332640fb9ecdb8eb0cb9aaef2",
+    "started_at": "2026-12-11T11:46:23+00:00",
     "passes": [
-      "plan-reviewer"
+      "reviewer"
     ],
-    "tree": null,
-    "plan_hash": null,
-    "eval_hash": null,
+    "tree": "d993dc3449f16f6c0b7e37993a3f9cc6a839811e",
+    "plan_hash": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
+    "eval_hash": "f031fd2ff523ec72a530da2655977235217a7e76ca821568657556c37f6b3544",
     "scope": "full",
     "sent_back": [],
     "since": null,
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "pass"
+    "closed": false,
+    "outcome": null
   },
   "plan_hash": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
   "intent": {
@@ -168,8 +170,14 @@
       "to": "building",
       "at": "2026-12-11T11:27:56+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T11:46:22+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:27:56+00:00"
+  "at": "2026-12-11T11:46:23+00:00"
 }

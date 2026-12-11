@@ -24,7 +24,7 @@
     },
     {
       "id": "r4",
-      "behavior": "Outside history (decision records, .okf/log.md, .loop/, spike and ticket names), the files grafana-loki-removal deletes, and words that merely contain the letters (tempfile, Temporal, contemporary), no tracked file under deployments, scripts, cli, docs, .okf, applications or README.md names Tempo.",
+      "behavior": "Outside history (decision records, .okf/log.md, .loop/, spike and ticket names, links to decision records, the frozen Grafana parity record in cli/tests/fixtures/grafana_parity.json and the test that reads it) and words that merely contain the letters (tempfile, Temporal, contemporary), no tracked file under deployments, scripts, cli, docs, .okf, applications or README.md names Tempo.",
       "fails_when": "a tracked file outside that list still mentions Tempo as a word",
       "command": "uv run --directory cli pytest tests/test_tempo_removed.py -q -k mentions",
       "judgment": false
