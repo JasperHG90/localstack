@@ -35,18 +35,25 @@ The agent is its own Nomad job, `openobserve-agent`, in
 `nomad_job.openobserve_agent` in `deployments/applications/services.tf` and
 held to jetson-orin-nano by a hostname constraint. It cannot sit beside
 OpenObserve: orangepi4a has 40 MB of unallocated Nomad memory and the agent
-peaks near 1 GiB (spike:openobserve-bifrost-llm/6). Live Prometheus on
-2026-12-11 (spike:openobserve-bifrost-llm/8) gave firebat 9115 MB of free
-memory but 0 MHz of unallocated CPU, so Nomad cannot place even a small CPU
-reservation there. jetson-orin-nano has 1155 MB and 5368 MHz unallocated.
+peaks near 900 MiB (spike:openobserve-bifrost-llm/6). Live Prometheus on
+2026-12-11 gave firebat 9115 MB of free memory but 0 MHz of unallocated CPU,
+so Nomad cannot place even a small CPU reservation there
+(spike:openobserve-bifrost-llm/8, spike:openobserve-bifrost-llm/9).
+jetson-orin-nano had 1155 MB and 5368 MHz unallocated, then 1027 MB and
+5268 MHz once `otel-postgres` (ticket openobserve-databases-metrics) landed
+there at 128 MB during this ticket's build (spike /9).
 Memory oversubscription is off on this cluster (`.okf/nodes/jetson-orin-nano.md`,
 measured with embark), so `memory` is the hard cgroup limit and `memory_max`
 grants nothing: the reservation itself has to cover the peak. The task sets
-`memory = 1100` and `cpu = 1000`, with no `memory_max`. Under a hard 1100 MiB
-cap with the env below, the agent peaked at 920 MiB anon through startup, one
-question and one AutoInvestigate run, with no OOM kill (spike /8). 1100 leaves 55 MB unallocated on the node, enough for the
-32 MB openobserve-watcher batch job that also runs there. The image is 3.1 GiB
-unpacked; jetson has 272 GB free on `/`.
+`memory = 990` and `cpu = 1000`, with no `memory_max`. Under a hard 990 MiB
+cap with the env below, the agent peaked at 894 MiB anon through startup, one
+question and one AutoInvestigate run, with no OOM kill (spike /9); under
+1100 MiB it peaked at 920 (spike /8), so its runtime sizes itself to the cap.
+990 leaves 37 MB unallocated on the node, enough for the 32 MB
+openobserve-watcher batch job that also runs there. The margin under the cap
+is thin (96 MiB with a fake gateway), so an OOM kill is the first thing to
+check if the agent restarts. The image is 3.1 GiB unpacked; jetson has 272 GB
+free on `/`.
 
 A separate job, not a second group in the `openobserve` job, so an agent that
 fails to place or start never holds up OpenObserve's own deployment
@@ -221,7 +228,7 @@ log stream returns an answer, and Bifrost logs that call as
 - fixes: P1
 - needs: O1
 - touches: `new:deployments/applications/services/openobserve-agent.hcl`, `deployments/applications/services/openobserve.hcl`, `deployments/applications/services.tf`, `cli/tests/test_openobserve.py`
-- checked by: tests in `cli/tests/test_openobserve.py` that the agent image is the index digest alone, the job is held to jetson-orin-nano with `memory = 1100`, `cpu = 1000`, no `memory_max` and no `security_opt`, the env holds the gateway and traffic settings above with `O2_AI_PROVIDER` unset, OpenObserve's `O2_AGENT_URL` and the agent's `O2_TOOL_API_URL` name the LAN addresses, the firewall entry admits only `.29` and `.46` to 8004, and the key and secret come only from Vault templates and appear nowhere as literals; a live assistant question that Bifrost logs on the `openobserve` key as `ollama/deepseek-v4.1-flash`
+- checked by: tests in `cli/tests/test_openobserve.py` that the agent image is the index digest alone, the job is held to jetson-orin-nano with `memory = 990`, `cpu = 1000`, no `memory_max` and no `security_opt`, the env holds the gateway and traffic settings above with `O2_AI_PROVIDER` unset, OpenObserve's `O2_AGENT_URL` and the agent's `O2_TOOL_API_URL` name the LAN addresses, the firewall entry admits only `.29` and `.46` to 8004, and the key and secret come only from Vault templates and appear nowhere as literals; a live assistant question that Bifrost logs on the `openobserve` key as `ollama/deepseek-v4.1-flash`
 - seen by: operator
 
 ### O3: The SRE agent account, the agent's placement and its egress are recorded
@@ -240,3 +247,4 @@ log stream returns an answer, and Bifrost logs that call as
 - R3: OpenObserve v1.2.0 may refuse to turn AI on without a license key, which we run without (ADR 0045), or the current o2-ai image may not speak to v1.2.0. Waiting on a spike.
 - R4: The closed-source agent may contact hosts other than Bifrost and OpenObserve (telemetry, a license check, a vendor service), which would break G2. Waiting on a spike.
 - R5: `deepseek-v4.1-flash` may not handle the tool calls the agent makes through Bifrost. Settled: through live Bifrost it returned valid OpenAI tool calls on two turns (spike:openobserve-bifrost-llm/1, spike:openobserve-bifrost-llm/3) and, given the current time, finished a tool loop with a text answer built from the tool result (spike:openobserve-bifrost-llm/4). Limits: 2 tools, not the agent's full MCP set.
+- R6: The agent may need more memory than jetson-orin-nano has left. Settled for startup, a question and an AutoInvestigate run: peak 894 MiB anon under a hard 990 MiB cap with no OOM kill, and live Prometheus showed 1027 MB unallocated there (spike:openobserve-bifrost-llm/9). Not measured: real model replies, which may raise the peak.

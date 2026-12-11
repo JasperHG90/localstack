@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-bifrost-llm",
-  "plan_hash": "71c59b047a0d0c937e33a0a0bb2e33580549d33022098bc3edf500f2ca7db425",
+  "plan_hash": "a4559b8b90633b882905df8ea3300538b68e9abaf29a31f95959aecf6de97290",
   "problems": [
     {
       "id": "P1",
@@ -62,7 +62,7 @@
         "deployments/applications/services.tf",
         "cli/tests/test_openobserve.py"
       ],
-      "checked_by": "tests in `cli/tests/test_openobserve.py` that the agent image is the index digest alone, the job is held to jetson-orin-nano with `memory = 1100`, `cpu = 1000`, no `memory_max` and no `security_opt`, the env holds the gateway and traffic settings above with `O2_AI_PROVIDER` unset, OpenObserve's `O2_AGENT_URL` and the agent's `O2_TOOL_API_URL` name the LAN addresses, the firewall entry admits only `.29` and `.46` to 8004, and the key and secret come only from Vault templates and appear nowhere as literals; a live assistant question that Bifrost logs on the `openobserve` key as `ollama/deepseek-v4.1-flash`",
+      "checked_by": "tests in `cli/tests/test_openobserve.py` that the agent image is the index digest alone, the job is held to jetson-orin-nano with `memory = 990`, `cpu = 1000`, no `memory_max` and no `security_opt`, the env holds the gateway and traffic settings above with `O2_AI_PROVIDER` unset, OpenObserve's `O2_AGENT_URL` and the agent's `O2_TOOL_API_URL` name the LAN addresses, the firewall entry admits only `.29` and `.46` to 8004, and the key and secret come only from Vault templates and appear nowhere as literals; a live assistant question that Bifrost logs on the `openobserve` key as `ollama/deepseek-v4.1-flash`",
       "seen_by": "operator"
     },
     {
