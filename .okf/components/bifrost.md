@@ -26,6 +26,10 @@ sources:
     resource: scripts/bifrost_smoke.py
   - id: bifrost-otel-test
     resource: cli/tests/test_bifrost_otel.py
+  - id: bifrost-router-test
+    resource: cli/tests/test_bifrost_router.py
+  - id: bifrost-virtual-keys-test
+    resource: cli/tests/test_bifrost_virtual_keys.py
 ---
 
 # Bifrost, the model gateway
@@ -33,8 +37,8 @@ sources:
 Bifrost is the one OpenAI-compatible endpoint the cluster's agents call for
 chat, embeddings and rerank. It runs as job `bifrost` on `radxa-dragon-q6a`
 (192.168.2.50), port 8080, host networking, image
-`docker.io/maximhq/bifrost:v2.7.0`. It routes to Ollama Cloud, Gemini, Typesafe and
-[embark](/components/embark.md). Hermes and OpenViking run on the same node
+`docker.io/maximhq/bifrost:v2.7.0`. It routes to Ollama Cloud, Gemini, Typesafe,
+[embark](/components/embark.md) and the operator's LAN LLM server (`local`). Hermes and OpenViking run on the same node
 and call it at the node address or over loopback. Port 8080 is open to the
 whole LAN, and Prometheus dials it directly. The edge serves it as
 `bifrost.lab.orangecluster.nl`, and that HAProxy backend carries no basic auth
@@ -52,7 +56,7 @@ because Bifrost authenticates its own callers.
 | embark's key, copied for Bifrost to use | `default/bifrost/embark`, same file |
 | Config store database | `bifrost` role and database in `deployments/applications/database.tf`, credential at `default/bifrost/db` |
 | Prometheus's copy of the admin login | `default/prometheus/bifrost-admin` in `deployments/infrastructure/secrets.tf` |
-| Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-xebia`, `gemini`, `typesafe`, `credentials` |
+| Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-xebia`, `gemini`, `typesafe`, `credentials`, `olmx-local` |
 | Firewall | `local.firewall_rules.bifrost` in `deployments/applications/services.tf`: port 8080 open to `192.168.0.0/16` |
 | LLM traces | the `otel` entry in config.json's `plugins`, sending to Alloy on `127.0.0.1:4319`; see [OpenObserve](/components/openobserve.md#bifrosts-llm-spans) |
 
@@ -83,7 +87,7 @@ and until then Prometheus scrapes with the old password and reads 401.
 ## Virtual keys, most of them Terraform resources
 
 `bifrost_virtual_key.hermes` and `.openviking` each allow every model
-on every upstream key for the `embark`, `gemini` and `ollama` providers. Each
+on every upstream key for the `embark`, `gemini`, `local` and `ollama` providers. Each
 key's value is set on create, sensitive, and written to a KV secret under its
 consumer's own prefix, because the `nomad-workloads` role lets a job read
 nothing else.
@@ -135,10 +139,12 @@ This block has three traps:
 ## Providers and config.json
 
 `config.json` is rendered from the jobspec on every alloc. It is not
-authoritative for deletions: `source_of_truth` defaults to `split`, and the
-merge keeps any provider key the Postgres store holds that the file omits. A
-key dropped from the file keeps routing until it is also deleted with
-`DELETE /api/providers/{provider}/keys/{key_id}`. `687ab85` dropped two dead
+authoritative for deletions: `source_of_truth` defaults to `split`. While a
+provider's settings in the file (everything but its keys) are unchanged, the
+merge keeps any key the Postgres store holds that the file omits; changing
+those settings drops such keys. A key dropped on its own keeps routing until
+it is also deleted with `DELETE /api/providers/{provider}/keys/{key_id}`, and
+a provider made in the admin UI and absent from the file is never pruned. `687ab85` dropped two dead
 Ollama keys from the file and recorded that the API delete was still owed, and
 that their seeded Vault secrets remain. The config store is Postgres
 so virtual keys survive restarts. The logs store is SQLite on the container's
@@ -150,7 +156,23 @@ provider with `base_provider_type = "openai"`, pointed at
 `http://192.168.2.46:8000`, with only `embedding` and `rerank` allowed so other
 request types are refused at the gateway rather than routed to a 404. It needs
 `allow_private_network = true`: from 1.5.9 Bifrost refuses RFC1918
-destinations, and every other provider is public.
+destinations.
+
+`local` is the operator's LAN LLM server, `http://192.168.2.8:8080`, the same
+shape as embark: `base_provider_type = "openai"`, `allow_private_network`,
+embark's 60 s timeout and two retries. Its key is `env.LOCAL_API_KEY`, which
+the jobspec fills from `secret/default/bifrost/olmx-local` (`API_KEY`), seeded
+by hand and readable through the `nomad-workloads` grant on
+`default/bifrost/*`. Its `allowed_requests` turn on list and retrieve model,
+text and chat completion, the responses family and `count_tokens`, each
+streaming variant included, and nothing else; `list_models` must stay on,
+because a key's `"*"` admits only models in the provider's catalog. Callers
+send `local/<model>`. The operator first made it in the admin UI as `Local`,
+but Bifrost lowercases every provider name in config.json while model prefixes
+are case-sensitive, so the file can only declare `local`
+(`spike:bifrost-local-provider/1`). A UI-made `Local` would sit beside it as a
+second provider until deleted by hand, and virtual keys made by hand that
+named `Local` must be moved to `local`.
 
 Jev is the built-in `typesafe` provider with no `base_url`: the provider
 adds `/v1/systemone` itself, and a non-default base turns off its built-in
@@ -251,6 +273,8 @@ dashboard read lower than before.
 | A removed provider key stops routing | nothing, so delete it through the API |
 | Auth, metrics auth and embark reach hold across upgrades | `scripts/bifrost_smoke.py`, run by hand |
 | The hand-made virtual keys still exist | `scripts/bifrost_smoke.py` only |
+| `local` keeps its address, its Vault-fed key and exactly the operator's request types | `cli/tests/test_bifrost_router.py` |
+| Every Terraform key open to all of embark is open to all of `local`, in byte order | `cli/tests/test_bifrost_virtual_keys.py` |
 | The otel plugin stays on and points at Alloy; turning it off takes `"enabled": false`, not deleting the entry | `cli/tests/test_bifrost_otel.py` |
 
 ## Not built

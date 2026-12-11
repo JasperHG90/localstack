@@ -1037,11 +1037,13 @@ resource "nomad_job" "bifrost" {
       #   vault kv put secret/default/bifrost/gemini          GOOGLE_API_KEY=...
       #   vault kv put secret/default/bifrost/credentials username=... password=...
       #   vault kv put secret/default/bifrost/typesafe        TYPESAFE_API_KEY=...
+      #   vault kv put secret/default/bifrost/olmx-local      API_KEY=...
       ollama_personal_secret     = "${var.secret_mount}/data/default/bifrost/ollama-personal"
       ollama_xebia_secret        = "${var.secret_mount}/data/default/bifrost/ollama-xebia"
       gemini_secret              = "${var.secret_mount}/data/default/bifrost/gemini"
       bifrost_credentials_secret = "${var.secret_mount}/data/default/bifrost/credentials"
       typesafe_secret            = "${var.secret_mount}/data/default/bifrost/typesafe"
+      local_secret               = "${var.secret_mount}/data/default/bifrost/olmx-local"
       # config_store is Postgres (see bifrost.hcl); the bifrost role/DB are
       # provisioned in database.tf and the creds stored at default/bifrost/db.
       bifrost_postgres_host = data.consul_service.postgres.service[0].node_address
@@ -1103,7 +1105,7 @@ resource "null_resource" "bifrost_ready" {
   }
 }
 
-# Hermes virtual key: allow-all on ollama + gemini + embark. allowed_models=["*"] is the
+# Hermes virtual key: allow-all on ollama + gemini + embark + local. allowed_models=["*"] is the
 # wildcard (Bifrost IsUnrestricted); key_ids=["*"] allows all upstream keys.
 # Note: the wildcard does NOT bypass Bifrost's model catalog — a requested model
 # must still exist in the catalog for the provider (plugins/governance/resolver.go
@@ -1121,6 +1123,7 @@ resource "bifrost_virtual_key" "hermes" {
   provider_configs = [
     { provider = "embark", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
     { provider = "gemini", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
+    { provider = "local", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
     { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
   ]
 
@@ -1142,6 +1145,7 @@ resource "bifrost_virtual_key" "openviking" {
   provider_configs = [
     { provider = "embark", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
     { provider = "gemini", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
+    { provider = "local", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
     { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
   ]
 

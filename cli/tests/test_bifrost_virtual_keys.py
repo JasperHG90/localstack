@@ -63,3 +63,33 @@ def test_openobserve_key_allows_every_ollama_model() -> None:
     assert re.search(r'key_ids = \["\*"\]', config)
 
     assert re.search(r"depends_on\s*=\s*\[null_resource\.bifrost_ready\]", block)
+
+
+def _provider_configs(block: str) -> dict[str, str]:
+    configs = {}
+    for line in re.findall(r"\{ provider = .*?\}(?=,?\n)", block):
+        provider = re.search(r'provider = "([^"]+)"', line)
+        assert provider, line
+        configs[provider.group(1)] = line
+    return configs
+
+
+def test_keys_allowing_embark_also_allow_local() -> None:
+    """Every key open to all of embark is open to all of the local LLM server.
+
+    Bifrost returns provider_configs in byte order, so `local` sits between
+    `gemini` and `ollama` (spike:bifrost-local-provider/4).
+    """
+    text = SERVICES_TF.read_text()
+    wildcard = 'allowed_models = ["*"]'
+    matched = 0
+    for name in re.findall(r'resource "bifrost_virtual_key" "([a-z_]+)"', text):
+        block = _block(text, f'resource "bifrost_virtual_key" "{name}" {{')
+        configs = _provider_configs(block)
+        if wildcard not in configs.get("embark", ""):
+            continue
+        matched += 1
+        assert wildcard in configs.get("local", ""), name
+        assert 'key_ids = ["*"]' in configs["local"], name
+        assert list(configs) == sorted(configs), name
+    assert matched >= 2
