@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "no-inline-config-docs",
-  "plan_hash": "5b891317673192c09722409613bcc2c30f5a93be0daa39215841b00ad71acdd8",
+  "plan_hash": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
   "problems": [
     {
       "id": "P1",
@@ -69,7 +69,7 @@
         "cli/tests/test_otel_hostmetrics.py",
         "cli/tests/test_seaweedfs_jobspec.py"
       ],
-      "checked_by": "the updated per-job tests reading the new files, terraform plan in both roots touching only the six named nomad_job resources, and a scratch comparison that parses each job's old and new template output",
+      "checked_by": "the updated per-job tests reading the new files, terraform plan in both roots touching only the moved jobs' nomad_job resources, and a scratch comparison that parses each job's old and new template output",
       "seen_by": "operator"
     },
     {
