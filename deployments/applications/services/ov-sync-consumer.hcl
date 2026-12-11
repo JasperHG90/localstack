@@ -61,7 +61,7 @@ job "ov-sync-consumer" {
         OV_TOKEN_FILE               = "/secrets/ov_token"
         OV_SYNC_MAP_FILE            = "/local/prefixes.json"
         S3_ENDPOINT                 = "${s3_host}:8333"
-        S3_BUCKET                   = "ov-sync"
+        S3_BUCKET                   = "${s3_bucket}"
         AWS_WEB_IDENTITY_TOKEN_FILE = "/secrets/nomad_seaweedfs.jwt"
         AWS_ROLE_ARN                = "arn:aws:iam::role/ov-sync-consumer"
 

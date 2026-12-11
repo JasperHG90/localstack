@@ -318,7 +318,10 @@ resource "nomad_job" "hermes" {
 resource "nomad_job" "loki" {
   jobspec = templatefile(
     "${path.module}/services/loki.hcl",
-    { s3_host = data.consul_service.seaweedfs.service[0].node_address }
+    {
+      s3_host   = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket = aws_s3_bucket.seaweedfs["loki"].bucket
+    }
   )
 }
 
@@ -353,12 +356,13 @@ resource "nomad_job" "openobserve" {
     {
       root_secret = vault_kv_secret_v2.openobserve_root.path
       s3_host     = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket   = aws_s3_bucket.seaweedfs["openobserve"].bucket
     }
   )
 
   # OpenObserve panics at start when OpenFGA does not answer, so it registers
   # only once nomad_job.openfga is healthy.
-  depends_on = [aws_s3_bucket.seaweedfs, nomad_job.openfga]
+  depends_on = [nomad_job.openfga]
 }
 
 ### OpenObserve dashboards are JSON files in openobserve/dashboards/. OpenObserve
@@ -507,6 +511,7 @@ resource "nomad_job" "registry" {
     {
       registry_auth_secret = vault_kv_secret_v2.registry_auth.path
       s3_host              = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket            = aws_s3_bucket.seaweedfs["registry"].bucket
     }
   )
 }
@@ -594,7 +599,8 @@ resource "nomad_job" "embark" {
 ### templatefile, which reads only `${` and `%{`, and are resolved by Nomad's
 ### own template engine against the secret variables openviking.hcl binds.
 ###
-### Only values Terraform discovers at plan time are substituted. Every static
+### Only values Terraform discovers at plan time are substituted, and the
+### bucket name, which aws_s3_bucket.seaweedfs (storage.tf) owns. Every static
 ### address stays in the document, where check_openviking_config.py can assert
 ### it; a token there would hide the setting the check exists for.
 locals {
@@ -602,6 +608,7 @@ locals {
     "${path.module}/services/openviking/ov.conf.json",
     {
       s3_endpoint   = "http://${data.consul_service.seaweedfs.service[0].node_address}:8333"
+      s3_bucket     = aws_s3_bucket.seaweedfs["openviking-v2"].bucket
       postgres_host = data.consul_service.postgres.service[0].node_address
     }
   )))
@@ -654,13 +661,13 @@ resource "nomad_job" "openviking" {
   # The database must exist before the adapter creates its tables, and the
   # Bifrost key before the config template renders. No role dependency: this
   # job authenticates to SeaweedFS with a static key (see secrets.tf). The
-  # bucket and the key's policy must exist before the first boot writes to
-  # the bucket. Moving the policy to a new bucket replaces it, and the key's
-  # secret does not change, so nothing else orders the job after it.
+  # bucket comes in through the ov.conf reference; the key's policy must also
+  # exist before the first boot writes to the bucket. Moving the policy to a
+  # new bucket replaces it, and the key's secret does not change, so nothing
+  # else orders the job after it.
   depends_on = [
     postgresql_database.database,
     vault_kv_secret_v2.bifrost_openviking_key,
-    aws_s3_bucket.seaweedfs,
     aws_iam_user_policy.seaweedfs,
   ]
 }
@@ -766,6 +773,7 @@ resource "nomad_job" "ov_sync_consumer" {
       ov_sync_consumer_image = "ghcr.io/jasperhg90/ov-sync-consumer:v0.2.2"
 
       s3_host         = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket       = aws_s3_bucket.seaweedfs["ov-sync"].bucket
       openviking_host = "192.168.2.50"
       nats_url        = "nats://192.168.2.50:4222"
 
