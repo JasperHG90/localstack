@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loki-removal",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -95,8 +95,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "ab8ed21795dc55317eecc32304865d350746674dbdb147437b02fb987a99384f",
   "intent": {
@@ -130,8 +130,14 @@
       "to": "verifying",
       "at": "2026-12-11T18:37:02+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T18:43:56+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:37:05+00:00"
+  "at": "2026-12-11T18:43:56+00:00"
 }
