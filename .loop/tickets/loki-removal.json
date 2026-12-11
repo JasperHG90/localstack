@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loki-removal",
-  "stage": "stub",
+  "stage": "planning",
   "attempts": 0,
   "plan_rounds": 0,
   "review_rounds": 0,
@@ -37,7 +37,14 @@
     ],
     "priority": null
   },
-  "history": [],
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-11T17:56:00+00:00",
+      "by": "promote"
+    }
+  ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T10:34:29+00:00"
+  "at": "2026-12-11T17:56:00+00:00"
 }
