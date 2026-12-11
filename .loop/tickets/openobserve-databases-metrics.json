@@ -3,7 +3,7 @@
   "slug": "openobserve-databases-metrics",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -35,8 +35,27 @@
   ],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "74524530f9806b6a707a3e714e56a9a2a14aeaed8e3cf72218d464a325d02f9e",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "f43630e858d509e6f68e62e9e86eb526d0a2a91135922733ef61a116df2d7d60",
+    "started_at": "2026-12-11T09:06:54+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "f43630e858d509e6f68e62e9e86eb526d0a2a91135922733ef61a116df2d7d60",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -51,5 +70,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:06:42+00:00"
+  "at": "2026-12-11T09:06:54+00:00"
 }
