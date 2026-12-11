@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 4,
   "review_rounds": 3,
@@ -29,7 +29,7 @@
   "split": "j-20261211T104847+0000-570f9952",
   "split_plan_hash": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "aae98d48626d83a5d8a1852fa07a0cd95b321072",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -160,8 +160,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "pass"
   },
   "plan_hash": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d",
   "intent": {
@@ -235,8 +235,14 @@
       "to": "verifying",
       "at": "2026-12-11T11:32:55+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:40:27+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:32:58+00:00"
+  "at": "2026-12-11T11:40:27+00:00"
 }
