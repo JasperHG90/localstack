@@ -19,3 +19,4 @@
 {"at": "2026-12-11T17:59:03+00:00", "dispatched_at": "2026-12-11T17:54:18+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-11T17:58:48+00:00"}}
 {"at": "2026-12-11T18:01:44+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
 {"at": "2026-12-11T18:02:04+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "08b6fb22d76bcd0d0a392f10c47bbcaaee4f5d24"}
+{"at": "2026-12-11T18:04:42+00:00", "branch": "loop/tf-validate-offline", "kind": "land", "schema_version": "1.1", "sha": "d6c444439e20358c88162c09dff7ccb3d8e8b72c"}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "loki-removal",
+  "n": 1,
+  "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-r2/check_loki_key.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-r2/check_loki_key.py",
+      "copy": "files/check_loki_key.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "d98bdb9e4c9062521adce6d6d264afd0fb0778a8",
+  "fingerprint": "72cc6c573890f6334e1e267e38b00cc545db41af1a337509a32eab334a4135bf",
+  "started_at": "2026-12-11T18:02:10+00:00",
+  "finished_at": "2026-12-11T18:02:18+00:00",
+  "duration_seconds": 7.863,
+  "timeout_seconds": 600.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

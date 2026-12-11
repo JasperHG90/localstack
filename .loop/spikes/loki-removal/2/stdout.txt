@@ -1,0 +1,9 @@
+list loki recursive: exit=0 errors=0
+loki bucket: 16482 objects, 1399285741 bytes (1.30 GiB)
+mc du: size=1399285741 bytes (1.30 GiB) objects=16482
+list buckets: exit=0 visible=1 loki_visible=True others=0
+put probe: exit=0 
+stat probe after put: exit=0
+rm probe: exit=0 
+stat probe after rm: exit=1 (non-zero means gone)
+RESULT: risk does not hold
