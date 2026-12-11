@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ollama-models",
-  "plan_hash": "20256f81ce5c3d6f1da3ee10f216381b70631b321f54c4159797a76a5d4d1c08",
+  "plan_hash": "08dab33e8e5bc34efa88f2d57f428ca4eb0d25a7ea23adc9c9bf8f2bfcd4e358",
   "problems": [
     {
       "id": "P1",
@@ -31,9 +31,10 @@
       "needs_index": [],
       "touches": [
         "deployments/applications/services.tf",
-        "cli/tests/test_bifrost_virtual_keys.py"
+        "cli/tests/test_bifrost_virtual_keys.py",
+        "cli/tests/test_openobserve_providers.py"
       ],
-      "checked_by": "a test pinning ollama `allowed_models = [\"*\"]` on the key, and the live scorer test on a non-deepseek model",
+      "checked_by": "a test pinning ollama `allowed_models = [\"*\"]` on the key, the default-model test accepting `*`, and the live scorer test on a non-deepseek model",
       "seen_by": "nobody"
     },
     {
