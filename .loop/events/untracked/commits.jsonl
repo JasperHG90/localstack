@@ -68,3 +68,4 @@
 {"ask": "j-20261210T155239+0000-dc4923f4", "at": "2026-12-10T15:56:05+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "f71895d66d53554b7042035de65757a93aaa7bed", "subject": "Set OpenObserve's log level to warn"}
 {"ask": "j-20261210T155239+0000-dc4923f4", "at": "2026-12-10T16:15:53+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "54c200b74d8fb61c8b09654ad6ae74150d426f6c", "subject": "Set OpenObserve's log level with RUST_LOG, not ZO_LOG_LEVEL"}
 {"at": "2026-12-10T18:45:12+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "60a6ae6032e757a193a282091e41bd02906ff452", "subject": "operator: manual commits"}
+{"at": "2026-12-11T10:07:19+00:00", "branch": "loop/openobserve-bifrost-llm", "kind": "commit", "schema_version": "1.0", "sha": "8180213d5d9fb81cbfac1bb26c554cf3c1582db0", "subject": "Merge main into loop/openobserve-bifrost-llm"}
