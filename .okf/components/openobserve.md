@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping and model prices pushed from git, the Alloy transform that leaves one LLM span per Bifrost call, and the session headers from Hermes and the Claude Code wrapper. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy and its own login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping and model prices pushed from git, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and the o2-ai agent on jetson-orin-nano that answers its AI assistant through Bifrost, with what that agent reads and where it sends data. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -11,6 +11,8 @@ stale_after: 2027-01-08
 sources:
   - id: openobserve-jobspec
     resource: deployments/applications/services/openobserve.hcl
+  - id: agent-jobspec
+    resource: deployments/applications/services/openobserve-agent.hcl
   - id: openfga-jobspec
     resource: deployments/applications/services/openfga.hcl
   - id: openfga-test
@@ -297,6 +299,87 @@ Known gaps:
   one.
 - A policy refusal's root span carries no virtual key, so it has no agent.
 
+## The AI assistant
+
+OpenObserve calls no model itself. Its AI assistant and AutoInvestigate hand
+each request to a separate, closed-source agent, `ghcr.io/openobserve/o2-ai`
+v1.2.0, which runs as the `openobserve-agent` job on jetson-orin-nano
+(`deployments/applications/services/openobserve-agent.hcl`). OpenObserve turns
+AI on with `O2_AI_ENABLED` and finds the agent at `O2_AGENT_URL`,
+`http://192.168.2.46:8004`. It turned AI on without a license key in local
+tests (spike:openobserve-bifrost-llm/8).
+
+**Why jetson.** The agent peaked at 894 MiB under a hard 990 MiB cap through
+startup, a question and an AutoInvestigate run, and at 920 MiB under 1100, so
+its runtime sizes itself to the limit (spike:openobserve-bifrost-llm/8, /9).
+orangepi4a had 40 MB of Nomad memory left beside OpenObserve, and firebat had
+no unallocated CPU. jetson had 1027 MB after otel-postgres, and 990 leaves
+room for the 32 MB openobserve-watcher. Memory oversubscription is off, so
+`memory = 990` is the hard limit. The margin is thin, and those runs used a
+fake gateway, so an OOM kill is the first thing to check if the agent
+restarts. Without a cap, the agent's opencode process grew to 9.6 GB
+(spike:openobserve-bifrost-llm/6).
+
+**The model.** The agent uses gateway mode: it POSTs
+`http://192.168.2.50:8080/v1/chat/completions` with the `openobserve` Bifrost
+virtual key as a bearer token and `ollama/deepseek-v4.1-flash` as the body's
+model (spike:openobserve-bifrost-llm/2, /8). The key allows that one model and
+nothing else. Bifrost sends prompts on to Ollama Cloud, where the model runs,
+so log lines the agent read leave the cluster to that provider, as every other
+Bifrost call does. Bifrost's traces show the calls under the `openobserve`
+agent in the LLM view.
+
+**How the two sides trust each other.** A user's chat turn carries the user's
+own OpenObserve credential, and the agent checks it against OpenObserve before
+it runs (`O2_VALIDATE_USER_TOKEN`, on by default). Server-to-server calls,
+such as AutoInvestigate's `sre-rca` runs, carry a shared secret in
+`X-O2-Internal-Secret`: OpenObserve sends `O2_AI_INTERNAL_SECRET` and the agent
+compares it with `O2_INTERNAL_API_SECRET`. A call with no secret or a wrong one
+gets 401. `O2_REQUIRE_INTERNAL_SECRET=true` stops the agent from starting
+without it, because port 8004 is reachable off the node. The firewall admits
+only OpenObserve (`.29`) and jetson's own Consul check (`.46`) to that port.
+
+**The SRE agent account.** OpenObserve creates an "SRE Agent (System)" service
+account in each org, `o2-sre-agent.org-<id>@openobserve.internal`, with role
+`SreAgent` and custom role `o2-sre-readonly`. It cannot be deleted.
+OpenObserve hands its token only to `O2_AGENT_URL`, and the agent uses it for
+AutoInvestigate to read logs, traces and metrics through OpenObserve's MCP
+endpoint, `http://192.168.2.29:5080/api/default/mcp`.
+
+**Secrets.** `bifrost_virtual_key.openobserve` and
+`random_password.openobserve_agent_secret` are written to Vault twice, because
+a job reads only its own prefix: `default/openobserve/agent` holds the secret
+for OpenObserve, and `default/openobserve-agent/agent` holds the Bifrost key
+and the secret for the agent. Both jobs render them with `template` blocks
+through their workload identity.
+
+**Settings that keep its traffic in.** Each of these closed a path to a host
+other than Bifrost or OpenObserve, or a known way around the gateway:
+
+| Setting | What it stops |
+|---|---|
+| `O2_TITLE_GENERATION_ENABLED=false` | v0.80.1 titled chats by calling `api.anthropic.com` with the Bifrost key (spike:openobserve-bifrost-llm/2). v1.2.0 builds titles without a model, and the setting stays off anyway |
+| `OPENCODE_DISABLE_AUTOCOMPACT=1` | history compaction. In v0.80.1 it called LiteLLM without the gateway. A very long chat now ends at the model's context limit instead |
+| `OPENCODE_DISABLE_MODELS_FETCH=1` | opencode's model catalog fetch from `models.opencode.ai` |
+| `OPENCODE_DISABLE_LSP_DOWNLOAD=1` | language server downloads |
+| `O2_DOCS_URL=""` | the docs tool, which fetched `openobserve.ai` pages (spike:openobserve-bifrost-llm/7) |
+| `LITELLM_LOCAL_MODEL_COST_MAP=True` | LiteLLM's cost map fetch from `raw.githubusercontent.com` |
+| `O2_OPENCODE_BASH_SANDBOX=false` | bash. The model gets no shell, so the agent needs no bubblewrap and runs under Podman's default seccomp profile. With the sandbox on it needs `seccomp=unconfined` (spike:openobserve-bifrost-llm/6) |
+
+**Egress it keeps.** With those settings, the agent reached Bifrost,
+OpenObserve, loopback and `registry.npmjs.org` and nothing else
+(spike:openobserve-bifrost-llm/8). On every start, opencode installs the
+gateway provider's SDK (`@ai-sdk/openai-compatible`) and its plugins from npm,
+unpinned, because the image does not ship them. No setting turns that off:
+with npm unreachable the agent started but every chat turn failed. So each
+start of the agent downloads code from npm and runs it, and a start fails
+while npm is down.
+
+**Slow first start.** The first start pulls a 586 MiB image, installs the npm
+packages and waits up to 300 s for opencode's guard plugins
+(`O2_OPENCODE_GUARD_BANNER_TIMEOUT`), so the job's update block allows 15
+minutes before it counts a start as failed.
+
 ## Roles
 
 Enterprise checks every role against an OpenFGA server. With
@@ -324,6 +407,8 @@ working across the swap from the open-source build
 | Piece | Root | Where | Port |
 |---|---|---|---|
 | `nomad_job.openobserve` | applications | orangepi4a, literal constraint | 5080 UI and OTLP/HTTP, 5081 gRPC (declared, nothing uses it) |
+| `nomad_job.openobserve_agent` | applications | jetson-orin-nano, literal constraint | 8004 HTTP, opencode on `127.0.0.1:4096` |
+| `bifrost_virtual_key.openobserve`, `random_password.openobserve_agent_secret`, KV `default/openobserve/agent` and `default/openobserve-agent/agent` | applications | Bifrost, Vault | |
 | `nomad_job.openfga` | applications | orangepi4a, literal constraint | 8080 HTTP, 8081 gRPC, 2112 metrics, all on `127.0.0.1` |
 | Postgres database and role `openfga`, KV `default/openfga/postgres` | applications | firebat, Vault | |
 | `nomad_job.oauth2_proxy_openobserve` | infrastructure | orangepi4a | 4183 |
@@ -555,6 +640,10 @@ also HAProxy's node, where `openobserve-ci-ingest` will route CI ingest, and
 `192.168.2.47` is also Prometheus's node, which scrapes `/metrics` there. The proxy dials
 OpenObserve on loopback, which ufw does not filter. `oauth2_proxy_openobserve`
 in the infrastructure root admits `192.168.2.30` to 4183.
+`openobserve_agent` admits `192.168.2.29` and `192.168.2.46` to 8004 on
+jetson-orin-nano, for the AI agent. The agent's own calls need no new rule:
+the `openobserve` entry already admits `.46` to 5080, and the `bifrost` entry
+admits the LAN to 8080.
 
 ## Dashboards
 
@@ -699,6 +788,12 @@ off, the Postgres datastore from Vault, the prestart migrate and the order
 of the two jobs.
 `cli/tests/test_openobserve.py` also pins Prometheus's remote_write, its
 token's path through Vault and the keep rule's case.
+`cli/tests/test_openobserve.py` also pins the AI agent job: the index digest,
+the node, the memory with no headroom setting, the port and health check, the
+update deadline, every setting in the table above, no `O2_AI_PROVIDER`, the
+two secrets reaching each job only through its Vault template, and the
+agent's firewall callers. `cli/tests/test_bifrost_virtual_keys.py` pins the
+`openobserve` key to the one model.
 `cli/tests/test_openobserve_dashboards.py` pins the metrics dashboards'
 PromQL shape, a twin or a named reason for every Grafana metrics panel,
 lowercase metric names, the keep list equal to the names they chart, the

@@ -97,6 +97,18 @@ job "openobserve" {
         AWS_ROLE_ARN                     = "arn:aws:iam::role/openobserve"
         AWS_ROLE_SESSION_NAME            = "openobserve"
         AWS_ENDPOINT_URL_STS             = "https://s3.lab.orangecluster.nl"
+        O2_AI_ENABLED                    = "true"
+        O2_AGENT_URL                     = "${agent_url}"
+      }
+
+      ### The AI assistant's agent (openobserve-agent.hcl) runs server-to-server
+      ### calls only when they carry this secret in X-O2-Internal-Secret.
+      template {
+        data        = <<-EOH
+        O2_AI_INTERNAL_SECRET="{{ with secret "${agent_secret}" }}{{ .Data.data.secret }}{{ end }}"
+        EOH
+        destination = "secrets/agent.env"
+        env         = true
       }
 
       ### OpenObserve creates the root user from these on its first start

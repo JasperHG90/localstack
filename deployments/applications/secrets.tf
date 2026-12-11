@@ -177,6 +177,33 @@ resource "vault_kv_secret_v2" "bifrost_hermes_key" {
   depends_on = [bifrost_virtual_key.hermes]
 }
 
+### OpenObserve's AI agent. OpenObserve sends this secret in
+### X-O2-Internal-Secret, and the agent refuses server-to-server calls without
+### it. The nomad-workloads role grants each job read only under its own
+### prefix, so it is written twice: for job openobserve, and, with the agent's
+### Bifrost key, for job openobserve-agent.
+resource "random_password" "openobserve_agent_secret" {
+  length  = 48
+  special = false
+}
+
+resource "vault_kv_secret_v2" "openobserve_agent_secret" {
+  mount = var.secret_mount
+  name  = "default/openobserve/agent"
+  data_json = jsonencode({
+    secret = random_password.openobserve_agent_secret.result
+  })
+}
+
+resource "vault_kv_secret_v2" "openobserve_agent" {
+  mount = var.secret_mount
+  name  = "default/openobserve-agent/agent"
+  data_json = jsonencode({
+    API_KEY         = bifrost_virtual_key.openobserve.value
+    INTERNAL_SECRET = random_password.openobserve_agent_secret.result
+  })
+}
+
 # Bifrost Postgres config_store credentials. The bifrost nomad-workloads role
 # grants read on default/bifrost/*, so no policy change is needed.
 resource "vault_kv_secret_v2" "bifrost_db_credentials" {
