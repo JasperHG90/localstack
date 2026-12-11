@@ -1,0 +1,1 @@
+{"ask":"Add Bifrost as an LLM provider to OpenObserve, default model deepseek-v4.1-flash. We use the Enterprise version of OpenObserve, so use workload identity and the Vault integration."}
