@@ -210,6 +210,21 @@ behavior.
   left, so the next run inits again. A root that is already initialized
   validates against whatever provider schemas it holds.
 
+  The init reads providers with `-plugin-dir` from
+  `~/.cache/tf-validate/plugins` (under `$XDG_CACHE_HOME` when set), which
+  every checkout shares, so a fresh worktree validates with the registry
+  down. Where a root has a lock file, that init still installs only the
+  pinned versions and refuses bytes that do not match its hashes. Only a
+  provider missing from the directory sends the script to the registry: one
+  networked init fills a `fill.*` staging directory beside it, and each
+  finished provider directory is renamed in. A fill that is cut off therefore
+  never leaves a partial entry, which matters because a worktree has no lock
+  file to check cached bytes against. Entries are never replaced or removed,
+  because the `.terraform/` of each root initialized this way links to them.
+  Deleting the directory to reclaim space breaks those roots until their
+  `.terraform/` is deleted too. Two lands went red on registry timeouts on
+  2026-12-11 before this.
+
 Neither hook plans. A change that validates can still fail at plan on a
 missing grant, a missing catalog entry or a missing seeded secret.
 
