@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T17:41:21+00:00'
+  at: '2026-12-11T17:41:27+00:00'
 slug: tf-validate-offline
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike tf-validate-offline/3
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/bin/corrupt_cache.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+A cached hashicorp/null 3.2.4 binary cut to 1000 bytes was refused by the offline `-plugin-dir` init (hash mismatch with the lock). The networked init with `TF_PLUGIN_CACHE_DIR` then succeeded and replaced the entry, and the next offline init passed. A cache entry broken by two runs filling at once costs one networked init and never validates against wrong bytes. This settles R3.
 
 ## Files
 
