@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T18:15:25+00:00'
+  at: '2026-12-11T18:15:35+00:00'
 slug: bifrost-local-provider
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike bifrost-local-provider/1
@@ -24,7 +24,9 @@ B=/tmp/claude-1000/s/982613833943/scratchpad/src/bifrost; cd $B && git describe 
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+At transports/v2.7.0 every config.json provider name is lowercased before it is merged with the store (config.go lines 2068, 2144, 2189), so a "Local" key in config.json becomes the provider `local`. Model-prefix lookup (`IsKnownProvider`) is an exact, case-sensitive map lookup, and the providers table's unique index on `name` is a plain varchar index, case-sensitive in Postgres. So `Local` (made in the UI) and `local` (from config.json) are two separate providers that can coexist.
+
+Settles the risk: config.json cannot reproduce the name `Local`. The plan names the provider `local`, and callers must use `local/<model>`. The hand-made `Local` provider stays in the store until the operator deletes it (split mode never prunes it), so the apply ends with exactly one `local` whether or not the manual entry is removed first.
 
 ## Files
 
