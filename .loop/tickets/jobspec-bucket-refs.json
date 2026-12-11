@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/jobspec-bucket-refs",
   "branch": "loop/jobspec-bucket-refs",
-  "stamps": [],
+  "stamps": [
+    "f97cde0bfd7633e95d796658c6c4c6b2bc3d42cb8b45af8a0ba2046317d8381c"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/jobspec-bucket-refs-builder",
     "hash": "07e56b709503918b636f01f58e6ef5722b3b29b5b926e917d006bc71fe3c3b74",
@@ -108,5 +110,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:12:49+00:00"
+  "at": "2026-12-11T11:20:13+00:00"
 }
