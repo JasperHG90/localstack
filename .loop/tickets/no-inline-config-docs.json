@@ -3,7 +3,7 @@
   "slug": "no-inline-config-docs",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 2,
+  "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -126,9 +126,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 2,
-    "binds": "5b891317673192c09722409613bcc2c30f5a93be0daa39215841b00ad71acdd8",
-    "started_at": "2026-12-11T11:25:22+00:00",
+    "n": 3,
+    "binds": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
+    "started_at": "2026-12-11T11:27:18+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -141,10 +141,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "5b891317673192c09722409613bcc2c30f5a93be0daa39215841b00ad71acdd8",
+  "plan_hash": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -159,5 +159,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:27:15+00:00"
+  "at": "2026-12-11T11:27:18+00:00"
 }

@@ -67,8 +67,10 @@ Two ways to load, by what the file holds:
   would then fail to parse them, so Terraform loads the file verbatim and a
   `precondition` decodes it with every `{{ ... }}` replaced by `0`, which still
   fails plan on a malformed file. That is Prometheus, otel-hostmetrics and the
-  three OIDC claim templates. Their rendered bytes stay the same, so those
-  resources do not change.
+  three OIDC claim templates (loaded with `trimspace`, so no trailing newline
+  joins the claim). Their rendered bytes should stay the same, so those
+  resources should not change; the plan output decides, and any diff they do
+  show must parse equal like the rest.
 
 SeaweedFS's `sts` settings join `local.seaweedfs_iam` in
 `deployments/infrastructure/services.tf` as HCL, so `iam.json` becomes
@@ -101,9 +103,9 @@ convention, since ADR 0042 says where such files live but not that a document
 may not be inline.
 
 Outcome: the test passes with no inline document left; `terraform plan`
-changes only the `nomad_job` resources of bifrost, hermes, registry,
-registry-ui, embark and seaweedfs, and nothing in oidc.tf, Prometheus or
-otel-hostmetrics; parsing each job's old and new template output gives equal
+changes the `nomad_job` resources of bifrost, hermes, registry, registry-ui,
+embark and seaweedfs, may change those of prometheus and otel-hostmetrics, and
+changes no other resource; parsing each job's old and new template output gives equal
 documents; and after the apply every re-registered job is healthy (Bifrost
 answers a chat on an existing key).
 
@@ -125,7 +127,7 @@ answers a chat on an existing key).
 - fixes: P1
 - needs: none
 - touches: `deployments/applications/services.tf`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/oidc.tf`, `deployments/applications/services/bifrost.hcl`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/registry.hcl`, `deployments/applications/services/registry-ui.hcl`, `deployments/applications/services/embark.hcl`, `deployments/infrastructure/services/seaweedfs.hcl`, `deployments/infrastructure/services/prometheus.hcl`, `deployments/infrastructure/services/otel-hostmetrics.hcl`, `new:deployments/applications/services/bifrost/config.json`, `new:deployments/applications/services/hermes/config.yaml`, `new:deployments/applications/services/hermes/plugin.yaml`, `new:deployments/applications/services/registry/config.yml`, `new:deployments/applications/services/registry-ui/registry.json`, `new:deployments/applications/services/embark/credentials.json`, `new:deployments/applications/services/embark/auth-keys.json`, `new:deployments/infrastructure/services/seaweedfs/s3.json`, `new:deployments/infrastructure/services/prometheus/prometheus.yml`, `new:deployments/infrastructure/services/otel-hostmetrics/config.yaml`, `new:deployments/infrastructure/oidc/openviking.json`, `new:deployments/infrastructure/oidc/groups.json`, `new:deployments/infrastructure/oidc/email.json`, `cli/tests/test_bifrost_router.py`, `cli/tests/test_bifrost_otel.py`, `cli/tests/test_hermes_bifrost_session.py`, `cli/tests/test_hermes_version.py`, `cli/tests/test_registry_s3.py`, `cli/tests/test_openobserve.py`, `cli/tests/test_openobserve_dashboards.py`, `cli/tests/test_grafana_openobserve_links.py`, `cli/tests/test_otel_hostmetrics.py`, `cli/tests/test_seaweedfs_jobspec.py`
-- checked by: the updated per-job tests reading the new files, terraform plan in both roots touching only the six named nomad_job resources, and a scratch comparison that parses each job's old and new template output
+- checked by: the updated per-job tests reading the new files, terraform plan in both roots touching only the moved jobs' nomad_job resources, and a scratch comparison that parses each job's old and new template output
 - seen by: operator
 
 ### O2: A test refuses inline JSON or YAML, and a decision record states the rule
