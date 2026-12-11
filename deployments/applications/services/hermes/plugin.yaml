@@ -1,0 +1,5 @@
+name: bifrost-provider
+kind: model-provider
+version: 1.0.0
+description: Self-hosted Bifrost LLM gateway (Ollama Cloud + Gemini)
+author: JasperHG90

@@ -11,6 +11,7 @@ from pathlib import Path
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = REPO_ROOT / "deployments" / "applications" / "services" / "registry.hcl"
+CONFIG = REPO_ROOT / "deployments" / "applications" / "services" / "registry" / "config.yml"
 SERVICES = REPO_ROOT / "deployments" / "applications" / "services.tf"
 
 
@@ -31,12 +32,13 @@ def test_helper_names_its_role_and_session() -> None:
 
 
 def test_region_endpoint_follows_the_lookup() -> None:
-    text = REGISTRY.read_text()
+    text = CONFIG.read_text()
     assert "192.168.2.29:9000" not in text
     assert "regionendpoint: http://${s3_host}:8333" in text
     job = re.search(r'resource "nomad_job" "registry" \{(.*?)\n\}', SERVICES.read_text(), re.S)
     assert job, 'services.tf has no resource "nomad_job" "registry"'
-    assert (
-        "s3_host              = data.consul_service.seaweedfs.service[0].node_address"
-        in job.group(1)
+    assert re.search(
+        r'templatefile\(\s*"\$\{path\.module\}/services/registry/config\.yml",\s*'
+        r"\{\s*s3_host\s*= data\.consul_service\.seaweedfs\.service\[0\]\.node_address\s",
+        job.group(1),
     )

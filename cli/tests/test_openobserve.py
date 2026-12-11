@@ -483,23 +483,15 @@ def test_firewall_admits_5080_from_every_alloy_node() -> None:
 # ---- Prometheus remote_write (eval row r1 of loop ticket openobserve-metrics-dashboards) ----
 
 PROMETHEUS = INFRA / "services" / "prometheus.hcl"
+PROMETHEUS_YML = INFRA / "services" / "prometheus" / "prometheus.yml"
 PROMETHEUS_TOKEN_KV = "default/prometheus/openobserve"
 REMOTE_WRITE_URL = "http://192.168.2.29:5080/api/default/prometheus/api/v1/write"
 UBUNTU = "192.168.2.47"
 
 
-def _prometheus_heredoc(marker: str) -> str:
-    for match in re.finditer(
-        r"data\s*=\s*<<-?(\w+)\n(.*?)\n\s*\1\s*$", PROMETHEUS.read_text(), re.S | re.M
-    ):
-        if marker in match.group(2):
-            return match.group(2)
-    pytest.fail(f"no heredoc in prometheus.hcl holds {marker!r}")
-
-
 @pytest.fixture(scope="module")
 def remote_write() -> dict[str, Any]:
-    rendered = re.sub(r"\{\{.*?\}\}", "x", _prometheus_heredoc("remote_write:"))
+    rendered = re.sub(r"\{\{.*?\}\}", "x", PROMETHEUS_YML.read_text())
     entries = yaml.safe_load(rendered).get("remote_write") or []
     assert len(entries) == 1, entries
     entry: dict[str, Any] = entries[0]

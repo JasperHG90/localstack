@@ -54,7 +54,7 @@ def test_hermes_version_matches_the_base() -> None:
 
 
 def test_config_selects_openviking_tools_and_keeps_sessions() -> None:
-    hcl = (APPS / "services" / "hermes.hcl").read_text()
+    hcl = (APPS / "services" / "hermes" / "config.yaml").read_text()
     memory = re.search(r"^memory:\n((?:  .*\n)+)", hcl, re.M)
     assert memory
     assert re.findall(r"^  provider: (.+)$", memory.group(1), re.M) == ['"openviking_tools"']
@@ -71,7 +71,7 @@ def test_faster_whisper_is_baked_in_pinned_to_the_base_lock() -> None:
 
 
 def test_config_transcribes_locally_with_the_base_model() -> None:
-    hcl = (APPS / "services" / "hermes.hcl").read_text()
+    hcl = (APPS / "services" / "hermes" / "config.yaml").read_text()
     stt = re.search(r"^stt:\n((?:  .*\n)+)", hcl, re.M)
     assert stt
     assert re.findall(r"^  provider: (.+)$", stt.group(1), re.M) == ['"local"']
@@ -106,7 +106,7 @@ KNOWN_TOOLSETS = frozenset(
 
 
 def test_platform_toolsets_name_only_known_toolsets() -> None:
-    hcl = (APPS / "services" / "hermes.hcl").read_text()
+    hcl = (APPS / "services" / "hermes" / "config.yaml").read_text()
     block = re.search(r"^platform_toolsets:\n((?:  .*\n)+)", hcl, re.M)
     assert block
     platforms = re.findall(r"^  (\w+):\n((?:    - .*\n)+)", block.group(1), re.M)

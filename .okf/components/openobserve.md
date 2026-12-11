@@ -47,6 +47,8 @@ sources:
     resource: cli/tests/test_alloy.py
   - id: otel-hostmetrics-jobspec
     resource: deployments/infrastructure/services/otel-hostmetrics.hcl
+  - id: otel-hostmetrics-jobspec-config
+    resource: deployments/infrastructure/services/otel-hostmetrics/config.yaml
   - id: push-dashboards
     resource: scripts/openobserve_push_dashboards.sh
   - id: push-alerts
@@ -57,10 +59,14 @@ sources:
     resource: deployments/applications/openobserve/dashboards
   - id: prometheus-jobspec
     resource: deployments/infrastructure/services/prometheus.hcl
+  - id: prometheus-jobspec-config
+    resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - id: dashboards-test
     resource: cli/tests/test_openobserve_dashboards.py
   - id: bifrost-jobspec
     resource: deployments/applications/services/bifrost.hcl
+  - id: bifrost-jobspec-config
+    resource: deployments/applications/services/bifrost/config.json
   - id: bifrost-otel-test
     resource: cli/tests/test_bifrost_otel.py
   - id: watcher-jobspec
@@ -77,6 +83,8 @@ sources:
     resource: cli/tests/test_openobserve_agent_mapping.py
   - id: hermes-jobspec
     resource: deployments/applications/services/hermes.hcl
+  - id: hermes-jobspec-config
+    resource: deployments/applications/services/hermes/config.yaml
   - id: hermes-session-test
     resource: cli/tests/test_hermes_bifrost_session.py
   - id: model-pricing
@@ -120,8 +128,8 @@ with `gen_ai_*` attributes (spike:mlflow-to-openobserve/1). See
 ## Bifrost's LLM spans
 
 Bifrost 2.7.0 traces every call it proxies with its `otel` plugin, set in the
-`plugins` array of the config.json that
-`deployments/applications/services/bifrost.hcl` renders. It sends OTLP gRPC to
+`plugins` array of
+`deployments/applications/services/bifrost/config.json`. It sends OTLP gRPC to
 Alloy on `127.0.0.1:4319`, so Bifrost stays on host networking, with
 `service_name` `bifrost` and `trace_type` `genai_extension`
 (spike:bifrost-genai-traces/1). No app changes.

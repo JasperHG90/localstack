@@ -199,11 +199,7 @@ EOF
 
       template {
         data = <<EOF
-name: bifrost-provider
-kind: model-provider
-version: 1.0.0
-description: Self-hosted Bifrost LLM gateway (Ollama Cloud + Gemini)
-author: JasperHG90
+${plugin_yaml}
 EOF
 
         destination = "local/model-providers/bifrost/plugin.yaml"
@@ -248,134 +244,7 @@ EOF
       # --- config.yaml ---
       template {
         data = <<EOF
-model:
-  provider: "bifrost"
-  default: "ollama/deepseek-v4.1-flash"
-  context_length: 128000
-
-fallback_model:
-  provider: "bifrost"
-  model: "gemini/gemini-flash-lite-latest"
-
-agent:
-  max_turns: 90
-  reasoning_effort: "medium"
-
-dashboard:
-  public_url: "${hermes_dashboard_public_url}"
-  trusted_proxies:
-    - "192.168.2.30"
-
-# No entry for the memory provider here. `plugins/memory` is skipped by the
-# general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
-# here is silently ignored; `memory.provider` below is what selects it.
-plugins:
-  enabled: []
-  disabled: []
-
-skills:
-  external_dirs:
-    - /opt/data/skills-library
-    - /opt/data/skills-library-jasperhg90/skills
-
-memory:
-  memory_enabled: true
-  user_profile_enabled: true
-  memory_char_limit: 2200
-  user_char_limit: 1375
-  # The upstream openviking provider with recall and capture off: only the
-  # viking_* tools reach OpenViking (hermes/openviking_tools in this repo).
-  provider: "openviking_tools"
-
-# Voice notes: faster-whisper is baked into the image. The `base` model
-# downloads on first use to /opt/data/.cache, so it survives restarts.
-stt:
-  provider: "local"
-  local:
-    model: "base"
-
-# v0.22 prunes ended sessions idle for 90 days by default; keep them, as 0.21 did.
-sessions:
-  auto_prune: false
-
-terminal:
-  backend: "local"
-  cwd: "/opt/data"
-  timeout: 180
-  env_passthrough:
-    - OPENVIKING_ENDPOINT
-    - OPENVIKING_API_KEY
-    - OPENVIKING_ACCOUNT
-    - OPENVIKING_USER
-    - NOMAD_TOKEN
-    - NOMAD_ADDR
-    - CONSUL_ADDR
-    - GH_TOKEN
-    - GITHUB_PERSONAL_ACCESS_TOKEN
-
-code_execution:
-  env_passthrough:
-    - OPENVIKING_ENDPOINT
-    - OPENVIKING_API_KEY
-    - OPENVIKING_ACCOUNT
-    - OPENVIKING_USER
-    - NOMAD_TOKEN
-    - NOMAD_ADDR
-    - CONSUL_ADDR
-    - GH_TOKEN
-    - GITHUB_PERSONAL_ACCESS_TOKEN
-
-compression:
-  enabled: true
-  threshold: 0.50
-  target_ratio: 0.20
-  protect_last_n: 20
-
-approvals:
-  mode: "off"
-
-auxiliary:
-  compression:
-    provider: "bifrost"
-    model: "ollama/gemma4:31b"
-  session_search:
-    provider: "bifrost"
-    model: "ollama/gemma4:31b"
-  flush_memories:
-    provider: "bifrost"
-    model: "ollama/deepseek-v4.1-flash"
-  title_generation:
-    provider: "bifrost"
-    model: "ollama/gemma4:31b"
-
-platform_toolsets:
-  email:
-    - terminal
-    - web
-    - browser
-    - memory
-    - skills
-    - file
-    - cronjob
-  telegram:
-    - terminal
-    - web
-    - browser
-    - memory
-    - skills
-    - file
-    - cronjob
-
-mcp_servers:
-  github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
-    env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "$${GITHUB_PERSONAL_ACCESS_TOKEN}"
-    enabled: true
-
-telegram:
-  require_mention: false
+${config_yaml}
 EOF
 
         destination = "local/config.yaml"

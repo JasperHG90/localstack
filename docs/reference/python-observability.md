@@ -3,6 +3,7 @@ description: How a Python service on the cluster reaches Prometheus, Loki and Op
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/prometheus.hcl
+  - resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - resource: deployments/infrastructure/services/alloy.hcl
   - resource: deployments/applications/openobserve/dashboards
 ---

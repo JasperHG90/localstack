@@ -3,6 +3,7 @@ description: Expose a Python service's metrics and register them in Consul so Pr
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/prometheus.hcl
+  - resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - resource: deployments/infrastructure/services.tf
 ---
 
@@ -87,9 +88,9 @@ service {
 
 ### Step 3: Check the Prometheus scrape config
 
-The `consul_services` job is already in the template in
-`deployments/infrastructure/services/prometheus.hcl`, so this is a check, not
-an edit. It reads:
+The `consul_services` job is already in
+`deployments/infrastructure/services/prometheus/prometheus.yml`, so this is a
+check, not an edit. It reads:
 
 ```yaml
 scrape_configs:

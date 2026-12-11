@@ -22,6 +22,7 @@ DEPLOYMENTS = REPO_ROOT / "deployments"
 INFRA = DEPLOYMENTS / "infrastructure"
 APPS = DEPLOYMENTS / "applications"
 JOBSPEC = INFRA / "services" / "otel-hostmetrics.hcl"
+CONFIG = INFRA / "services" / "otel-hostmetrics" / "config.yaml"
 
 KV_NAME = "default/otel-hostmetrics/openobserve"
 IMAGE = (
@@ -92,9 +93,8 @@ def template(task: str) -> str:
 
 @pytest.fixture(scope="module")
 def raw_config(template: str) -> str:
-    match = re.search(r"data\s*=\s*<<-EOF\n(.*?)\n\s*EOF\s*$", template, re.S | re.M)
-    assert match, "the template has no <<-EOF heredoc"
-    return match.group(1)
+    assert "${config_yaml}" in template, "the template does not render services.tf's config_yaml"
+    return CONFIG.read_text()
 
 
 @pytest.fixture(scope="module")
@@ -169,16 +169,18 @@ def test_token_copy_puts_no_secret_on_its_command_line() -> None:
     assert "o2oi_" not in provisioner
 
 
-def test_token_kv_path_is_passed_into_the_jobspec(jobspec: str, template: str) -> None:
-    job_call = _block(
-        (INFRA / "services.tf").read_text(), r'^resource "nomad_job" "otel_hostmetrics"'
-    )
+def test_token_kv_path_is_passed_into_the_config(raw_config: str) -> None:
+    services = (INFRA / "services.tf").read_text()
+    job_call = _block(services, r'^resource "nomad_job" "otel_hostmetrics"')
     assert "services/otel-hostmetrics.hcl" in job_call
+    assert "config_yaml = local.otel_hostmetrics_config" in job_call
     assert re.search(
-        r"openobserve_token_secret\s*=\s*vault_kv_secret_v2\.otel_hostmetrics_openobserve\.path",
-        job_call,
+        r"otel_hostmetrics_config = trimspace\(templatefile\(\s*"
+        r'"\$\{path\.module\}/services/otel-hostmetrics/config\.yaml",\s*'
+        r"\{ openobserve_token_secret = vault_kv_secret_v2\.otel_hostmetrics_openobserve\.path \}",
+        services,
     )
-    assert '{{ with secret "${openobserve_token_secret}" }}' in template
+    assert '{{ with secret "${openobserve_token_secret}" }}' in raw_config
 
 
 # ---- r2: the job ----

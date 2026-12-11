@@ -241,7 +241,11 @@ resource "nomad_job" "hermes" {
 
       # Must equal the infrastructure root's `hermes_dashboard_redirect_url`
       # (oidc.tf) minus /auth/callback. Nothing links the two roots but this.
-      hermes_dashboard_public_url     = "https://hermes-gateway.lab.orangecluster.nl"
+      config_yaml = trimspace(yamlencode(yamldecode(templatefile(
+        "${path.module}/services/hermes/config.yaml",
+        { hermes_dashboard_public_url = "https://hermes-gateway.lab.orangecluster.nl" }
+      ))))
+      plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer
 
@@ -503,7 +507,13 @@ resource "nomad_job" "registry" {
     {
       registry_auth_secret = vault_kv_secret_v2.registry_auth.path
       s3_host              = data.consul_service.seaweedfs.service[0].node_address
-      s3_bucket            = aws_s3_bucket.seaweedfs["registry"].bucket
+      config_yml = trimspace(yamlencode(yamldecode(templatefile(
+        "${path.module}/services/registry/config.yml",
+        {
+          s3_host   = data.consul_service.seaweedfs.service[0].node_address
+          s3_bucket = aws_s3_bucket.seaweedfs["registry"].bucket
+        }
+      ))))
     }
   )
 }
@@ -557,7 +567,11 @@ resource "nomad_job" "embark" {
       # version: nothing publishes embark:v0.1.0-1.
       embark_image = "ghcr.io/jasperhg90/embark-jetson:v0.2.4"
 
-      registry_host = local.embark_registry
+      credentials_json = jsonencode(jsondecode(templatefile(
+        "${path.module}/services/embark/credentials.json",
+        { registry_host = local.embark_registry }
+      )))
+      auth_keys_json = jsonencode(jsondecode(file("${path.module}/services/embark/auth-keys.json")))
       # embark's OWN copy of the registry credential. The nomad-workloads
       # role grants a job read only under secret/data/default/<job_id>/*,
       # so reading the registry's own path would 403.
@@ -919,6 +933,7 @@ resource "nomad_job" "registry_ui" {
       # terminates at the edge.
       registry_addr        = "https://${local.embark_registry}"
       registry_auth_secret = vault_kv_secret_v2.registry_ui_credentials.path
+      registry_json        = jsonencode(jsondecode(file("${path.module}/services/registry-ui/registry.json")))
     }
   )
 }
@@ -954,8 +969,11 @@ resource "nomad_job" "bifrost" {
       # embark as a custom OpenAI-compatible provider, reached as
       # "embark/embedding". Not user-facing: embark's firewall admits cluster
       # nodes only, so Bifrost is how anything gets embeddings.
-      embark_host       = "192.168.2.46"
       embark_key_secret = vault_kv_secret_v2.bifrost_embark_key.path
+      config_json = jsonencode(jsondecode(templatefile(
+        "${path.module}/services/bifrost/config.json",
+        { embark_host = "192.168.2.46" }
+      )))
     }
   )
   # Bifrost migrates its config_store schema on startup, so the DB must exist

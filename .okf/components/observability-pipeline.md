@@ -10,6 +10,8 @@ generated:
 sources:
   - id: prometheus-jobspec
     resource: deployments/infrastructure/services/prometheus.hcl
+  - id: prometheus-jobspec-config
+    resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - id: openobserve-alerts
     resource: deployments/applications/openobserve/alerts
   - id: alloy-jobspec
@@ -34,6 +36,8 @@ sources:
     resource: cli/tests/test_alloy.py
   - id: otel-hostmetrics-jobspec
     resource: deployments/infrastructure/services/otel-hostmetrics.hcl
+  - id: otel-hostmetrics-jobspec-config
+    resource: deployments/infrastructure/services/otel-hostmetrics/config.yaml
   - id: otel-hostmetrics-test
     resource: cli/tests/test_otel_hostmetrics.py
   - id: otel-postgres-jobspec
@@ -106,7 +110,7 @@ loopback.
 ## How each signal travels
 
 **Metrics.** Prometheus scrapes three kinds of target
-(`deployments/infrastructure/services/prometheus.hcl`):
+(`deployments/infrastructure/services/prometheus/prometheus.yml`):
 
 - Static targets for Nomad (all five agents), Consul, HAProxy, the Postgres
   exporter, SeaweedFS, OpenObserve and node-exporter. OpenObserve's
@@ -127,7 +131,8 @@ Host metrics for OpenObserve's Infra > Hosts page take another route. That
 page reads OpenTelemetry hostmetrics names (`system_*`) with `host.name` and
 `os.type`, and Alloy v1.19.2 has no hostmetrics receiver
 (spike:openobserve-infra-views/1). So `otel-hostmetrics`
-(`deployments/infrastructure/services/otel-hostmetrics.hcl`) runs the
+(`deployments/infrastructure/services/otel-hostmetrics.hcl`, config in
+`otel-hostmetrics/config.yaml` beside it) runs the
 OpenTelemetry Collector contrib image on every node with only that receiver,
 reading the host through `/` bound read-only at `/hostfs` and host networking.
 It enables six metrics, the ones the page reads, so OpenObserve holds six

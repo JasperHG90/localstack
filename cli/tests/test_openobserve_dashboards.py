@@ -612,7 +612,9 @@ def test_bifrost_dashboard_keeps_the_unmonitored_keys_placeholder() -> None:
 # Grafana is gone since loop ticket `grafana-loki-removal`; the panel titles it
 # provisioned, by datasource, are frozen here.
 GRAFANA_PARITY = Path(__file__).resolve().parent / "fixtures" / "grafana_parity.json"
-PROMETHEUS = REPO_ROOT / "deployments" / "infrastructure" / "services" / "prometheus.hcl"
+PROMETHEUS = (
+    REPO_ROOT / "deployments" / "infrastructure" / "services" / "prometheus" / "prometheus.yml"
+)
 SERVICE_DASHBOARDS = [
     "bifrost",
     "embark",
@@ -688,7 +690,7 @@ def _write_relabel_configs() -> list[dict[str, Any]]:
         r"^([ \t]*)write_relabel_configs:\n((?:\1[ \t]+\S.*\n)+)", PROMETHEUS.read_text(), re.M
     )
     if not match:
-        pytest.fail("prometheus.hcl has no write_relabel_configs")
+        pytest.fail("prometheus.yml has no write_relabel_configs")
     rules: list[dict[str, Any]] = yaml.safe_load(textwrap.dedent(match.group(2)))
     return rules
 

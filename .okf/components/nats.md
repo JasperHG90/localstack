@@ -14,6 +14,8 @@ sources:
     resource: deployments/infrastructure/services.tf
   - id: prometheus-jobspec
     resource: deployments/infrastructure/services/prometheus.hcl
+  - id: prometheus-jobspec-config
+    resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - id: nats-reference
     resource: docs/reference/nats.md
   - id: ov-sync-stream
@@ -51,7 +53,7 @@ state.
   literal changes.
 - Prometheus has no static job for NATS. The `nats-exporter` service carries
   the `prometheus` tag, so the `consul_services` job in
-  `deployments/infrastructure/services/prometheus.hcl` picks it up.
+  `deployments/infrastructure/services/prometheus/prometheus.yml` picks it up.
 - The `nats` task runs as `user = "root"`, like the other tasks that write a
   host volume, because the `mkdir` plugin creates volumes owned by root. See
   [Host volumes](/components/host-volumes.md).

@@ -94,7 +94,7 @@ job "registry-ui" {
       template {
         data        = <<-EOF
         {{- with secret "${registry_auth_secret}" }}
-        {"username":"{{ .Data.data.username }}","password":"{{ .Data.data.password }}"}
+        ${registry_json}
         {{- end }}
         EOF
         destination = "secrets/registry.json"
