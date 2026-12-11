@@ -102,8 +102,9 @@ that role carries only the `default` policy
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)).
 
 `bifrost_virtual_key.openobserve` names only `deepseek-v4.1-flash` on
-`ollama`. OpenObserve's AI agent reads it from Vault at
-`default/openobserve-agent/agent`
+`ollama`, for OpenObserve's AI agent, which would read it from Vault at
+`default/openobserve-agent/agent`. AI is off and the agent job removed, but
+the key stays so turning it back on is a small change
 ([OpenObserve](/components/openobserve.md#the-ai-assistant)).
 
 Two more live keys, `Leo` and `jasper-laptop-cc`, were made by hand and are not
