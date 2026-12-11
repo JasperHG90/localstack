@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-bifrost-llm",
-  "stage": "fixing",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 3,
   "review_rounds": 1,
@@ -30,7 +30,7 @@
   "split": "j-20261211T094234+0000-7ea8b67e",
   "split_plan_hash": "a4559b8b90633b882905df8ea3300538b68e9abaf29a31f95959aecf6de97290",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "b485ad18b50a699b96695df587d31be380d4689c",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -216,8 +216,14 @@
       "to": "fixing",
       "at": "2026-12-11T09:52:22+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "done",
+      "at": "2026-12-11T09:55:47+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:55:29+00:00"
+  "at": "2026-12-11T09:55:47+00:00"
 }
