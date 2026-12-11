@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T17:42:01+00:00'
+  at: '2026-12-11T17:42:08+00:00'
 slug: tf-validate-offline
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike tf-validate-offline/4
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/bin/nolock_fill.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+With no lock file, a networked `init -backend=false` with `TF_PLUGIN_CACHE_DIR` set still wrote the provider (hashicorp/null 3.3.2) into the cache. After deleting `.terraform/` and the lock file, a `-plugin-dir` init with HTTP(S)_PROXY pointed at a closed port passed and wrote a lock for 3.3.2. So a fresh worktree, which has no lock file, fills the cache on its first run and validates offline on every later one. This settles R4.
 
 ## Files
 
