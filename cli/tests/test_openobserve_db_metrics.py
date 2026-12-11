@@ -146,6 +146,20 @@ def test_role_is_granted_pg_monitor() -> None:
     assert _attr(grant, "grant_role") == "pg_monitor"
 
 
+def test_role_names_its_pg_monitor_membership_too() -> None:
+    """postgresql_role reconciles roles to what it names, so leaving roles unset
+    strips the grant above on every apply."""
+    role = _block(_apps("database.tf"), r'^resource "postgresql_role" "role"')
+    assert re.search(
+        r"^\s*roles\s*=\s*lookup\(local\.role_memberships,\s*each\.key,\s*\[\]\)\s*$",
+        role,
+        re.M,
+    )
+    memberships = re.search(r"^\s*role_memberships\s*=\s*\{([^}]*)\}", _apps("database.tf"), re.M)
+    assert memberships, "database.tf has no role_memberships map"
+    assert re.search(r'^\s*otel_postgres\s*=\s*\["pg_monitor"\]\s*$', memberships.group(1), re.M)
+
+
 def test_role_owns_no_database_and_reads_no_table() -> None:
     db = _apps("database.tf")
     databases = _block(db, r"^\s*databases\s*=\s*\{")

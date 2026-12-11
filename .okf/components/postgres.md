@@ -121,7 +121,9 @@ of handing Vault this one.
   with HAProxy the node is committed to about 3100 MHz. That is why the
   registry and both backup jobs run elsewhere.
 - **Role memberships.** `postgresql_role` strips memberships granted by
-  `postgresql_grant_role` on the next apply. See
+  `postgresql_grant_role` on the next apply, unless its `roles` names them
+  too. `local.role_memberships` in `database.tf` does that for
+  `otel_postgres`, so add any new grant there as well. See
   [Terraform write-only credential chains](/practices/terraform-write-only-credentials.md).
 - **Backups need no change per database.** `pg_dumpall` copies every
   database, which is how `openviking` got covered without an edit

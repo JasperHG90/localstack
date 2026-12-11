@@ -8,6 +8,11 @@ locals {
     "openfga",
     "otel_postgres"
   ]
+  ### postgresql_role sets a role's memberships to exactly what roles names,
+  ### so a membership granted by postgresql_grant_role must be named here too.
+  role_memberships = {
+    otel_postgres = ["pg_monitor"]
+  }
   databases = {
     ducklake = {
       owner      = "ducklake_owner"
@@ -67,6 +72,7 @@ resource "postgresql_role" "role" {
   name     = each.key
   login    = true
   password = random_password.password[each.key].result
+  roles    = lookup(local.role_memberships, each.key, [])
 }
 
 resource "postgresql_database" "database" {
