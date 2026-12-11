@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-dex-signin",
-  "plan_hash": "ef17294f769175b34564297958638e625f1c396d61557583aff2539fd80a783f",
+  "plan_hash": "a9497805378a6e6cd65dc4f6df9af6e02506ce8c9b0fd47f7c1d3f9d1bbc4848",
   "problems": [
     {
       "id": "P1",
