@@ -16,7 +16,7 @@
         <mxCell id="operator" value="&lt;b&gt;Operator&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;Talks to Hermes from Hermes Desktop" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#e6e6e6;strokeColor=#8a8a8a;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="90" y="429" width="50" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="llms" value="&lt;b&gt;LLM providers&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Ollama Cloud, Gemini and Typesafe model APIs" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+        <mxCell id="llms" value="&lt;b&gt;LLM providers&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Ollama Cloud, Gemini and Typesafe model APIs, and the operator&amp;#x27;s LAN LLM server" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="780" y="110" width="200" height="130" as="geometry" />
         </mxCell>
         <mxCell id="hermes" value="&lt;b&gt;Hermes&lt;/b&gt;&lt;br&gt;[Container: Python agent on radxa]&lt;br&gt;AI agent that saves to and recalls from OpenViking" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
@@ -53,7 +53,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_bifrost_llms" value="Forwards model calls to&lt;br&gt;[HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="bifrost" target="llms">
+        <mxCell id="e_bifrost_llms" value="Forwards model calls to&lt;br&gt;[HTTPS, HTTP on the LAN]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="bifrost" target="llms">
           <mxGeometry relative="1" as="geometry" x="0.5" />
         </mxCell>
         <mxCell id="e_bifrost_embark" value="Forwards embedding&lt;br&gt;and rerank calls to&lt;br&gt;[HTTP]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="bifrost" target="embark">

@@ -135,7 +135,7 @@ from disk per request instead, and Hermes holds a constant endpoint.
 The `vlm` block writes every summary: image descriptions, the per-file
 summaries and each directory's `.overview.md` and `.abstract.md`. It points at
 `ollama/inkling-2-small` through Bifrost, the same route as embedding and
-rerank. The virtual key carries `gemini` and `ollama` alongside `embark`.
+rerank. The virtual key carries `gemini`, `local` and `ollama` alongside `embark`.
 
 Thinking is off through `extra_request_body: {"reasoning_effort": "none"}`.
 OpenViking sends its own `reasoning_effort` only to OpenAI model names, and

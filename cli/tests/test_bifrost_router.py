@@ -245,3 +245,78 @@ def test_smoke_hermes_check(
             smoke.assert_hermes_not_rerouted(base, "vk")
     else:
         smoke.assert_hermes_not_rerouted(base, "vk")
+
+
+LOCAL_ON = {
+    "list_models",
+    "model_retrieve",
+    "text_completion",
+    "text_completion_stream",
+    "chat_completion",
+    "chat_completion_stream",
+    "responses",
+    "responses_stream",
+    "responses_retrieve",
+    "responses_delete",
+    "responses_cancel",
+    "responses_input_items",
+    "count_tokens",
+}
+LOCAL_OFF = {
+    "speech",
+    "speech_stream",
+    "transcription",
+    "transcription_stream",
+    "image_generation",
+    "image_generation_stream",
+    "image_edit",
+    "image_edit_stream",
+    "image_variation",
+    "decisions",
+    "live",
+    "embedding",
+    "rerank",
+}
+
+
+def test_local_provider_config() -> None:
+    """The operator's LAN LLM server, as a custom OpenAI provider like embark.
+
+    Bifrost lowercases config.json provider names, so the hand-made `Local`
+    can only be reproduced as `local` (spike:bifrost-local-provider/1).
+    """
+    providers = _config()["providers"]
+    local = providers["local"]
+    embark = providers["embark"]["network_config"]
+    assert local["network_config"] == {
+        "base_url": "http://192.168.2.8:8080",
+        "default_request_timeout_in_seconds": embark["default_request_timeout_in_seconds"],
+        "max_retries": embark["max_retries"],
+        "allow_private_network": True,
+    }
+    custom = local["custom_provider_config"]
+    assert custom["base_provider_type"] == "openai"
+    allowed = custom["allowed_requests"]
+    assert {k for k, v in allowed.items() if v is True} == LOCAL_ON
+    assert {k for k, v in allowed.items() if v is not True} == LOCAL_OFF
+    assert all(v is False for k, v in allowed.items() if k in LOCAL_OFF)
+
+
+def test_local_provider_key_from_vault() -> None:
+    """The key comes from the hand-seeded default/bifrost/olmx-local, unmanaged."""
+    [key] = _config()["providers"]["local"]["keys"]
+    assert key["value"] == "env.LOCAL_API_KEY"
+    assert key["models"] == ["*"]
+
+    jobspec = JOBSPEC.read_text()
+    fill = '{{- with secret "${local_secret}" }}\nLOCAL_API_KEY={{ .Data.data.API_KEY }}\n'
+    assert fill in jobspec
+    block = _block(SERVICES_TF.read_text(), 'resource "nomad_job" "bifrost" {')
+    assert re.search(
+        r'^\s*local_secret\s*=\s*"\$\{var\.secret_mount\}/data/default/bifrost/olmx-local"$',
+        block,
+        flags=re.M,
+    )
+    for tf in APPS.glob("*.tf"):
+        written = re.search(r'name\s*=\s*"default/bifrost/olmx-local"', tf.read_text())
+        assert written is None, f"{tf.name} manages the hand-seeded secret"

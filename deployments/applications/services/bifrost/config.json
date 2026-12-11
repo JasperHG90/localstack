@@ -87,6 +87,48 @@
           "transcription": false
         }
       }
+    },
+    "local": {
+      "keys": [
+        { "name": "local-olmx", "value": "env.LOCAL_API_KEY", "models": ["*"], "weight": 1.0 }
+      ],
+      "network_config": {
+        "base_url": "http://192.168.2.8:8080",
+        "default_request_timeout_in_seconds": 60,
+        "max_retries": 2,
+        "allow_private_network": true
+      },
+      "custom_provider_config": {
+        "base_provider_type": "openai",
+        "allowed_requests": {
+          "list_models": true,
+          "model_retrieve": true,
+          "text_completion": true,
+          "text_completion_stream": true,
+          "chat_completion": true,
+          "chat_completion_stream": true,
+          "responses": true,
+          "responses_stream": true,
+          "responses_retrieve": true,
+          "responses_delete": true,
+          "responses_cancel": true,
+          "responses_input_items": true,
+          "count_tokens": true,
+          "embedding": false,
+          "rerank": false,
+          "decisions": false,
+          "speech": false,
+          "speech_stream": false,
+          "transcription": false,
+          "transcription_stream": false,
+          "image_generation": false,
+          "image_generation_stream": false,
+          "image_edit": false,
+          "image_edit_stream": false,
+          "image_variation": false,
+          "live": false
+        }
+      }
     }
   },
   "config_store": {
