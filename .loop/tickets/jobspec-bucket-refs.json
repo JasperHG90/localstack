@@ -3,7 +3,7 @@
   "slug": "jobspec-bucket-refs",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "d5025181debc8dd6b6292bf1ea2f0d877db9da8ce6d7b104402ace1796a063dd",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "d864f8a741ab6f70612c146f7b4bacc928f212f5ef04b5eb6f8b559b1c891ded",
+    "started_at": "2026-12-11T11:11:07+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "d864f8a741ab6f70612c146f7b4bacc928f212f5ef04b5eb6f8b559b1c891ded",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:10:55+00:00"
+  "at": "2026-12-11T11:11:07+00:00"
 }
