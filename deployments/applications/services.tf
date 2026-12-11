@@ -316,9 +316,14 @@ resource "nomad_job" "openobserve" {
   jobspec = templatefile(
     "${path.module}/services/openobserve.hcl",
     {
-      root_secret = vault_kv_secret_v2.openobserve_root.path
-      s3_host     = data.consul_service.seaweedfs.service[0].node_address
-      s3_bucket   = aws_s3_bucket.seaweedfs["openobserve"].bucket
+      root_secret    = vault_kv_secret_v2.openobserve_root.path
+      s3_host        = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket      = aws_s3_bucket.seaweedfs["openobserve"].bucket
+      fga_key_secret = vault_kv_secret_v2.openobserve_openfga_key.path
+      # The deploy token's Consul policy reads only seaweedfs and postgres-db
+      # (bootstrap/playbooks/enable_consul_secrets.yml), so Bifrost's address
+      # comes from the endpoint this root already polls.
+      bifrost_address = trimprefix(null_resource.bifrost_ready.triggers.endpoint, "http://")
     }
   )
 
@@ -399,6 +404,30 @@ resource "terraform_data" "openobserve_genai_settings" {
   }
 }
 
+### OpenObserve's model providers, from openobserve/providers/, pushed like the
+### alerts above. Bifrost is the default, so LLM judges, scorers and
+### evaluations call it. The provider reaches Bifrost through the forwarder on
+### 127.0.0.1:18080 in services/openobserve.hcl: OpenObserve refuses a
+### provider on a private IP (spike:openobserve-model-provider/1).
+resource "terraform_data" "openobserve_providers" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_push_providers.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "${abspath(path.module)}/openobserve/providers",
+      "http://127.0.0.1:18080/v1",
+      vault_kv_secret_v2.openobserve_bifrost.name,
+    ])
+  }
+}
+
 ### Checks OpenObserve from jetson-orin-nano every five minutes and tells
 ### Telegram when it goes down or comes back, since OpenObserve's own alerts
 ### stop with it. Needs the openobserve_watcher_state host volume, so apply the
@@ -440,8 +469,9 @@ resource "nomad_job" "openfga" {
   jobspec = templatefile(
     "${path.module}/services/openfga.hcl",
     {
-      db_secret     = vault_kv_secret_v2.openfga_db_credentials.path
-      postgres_host = data.consul_service.postgres.service[0].node_address
+      db_secret      = vault_kv_secret_v2.openfga_db_credentials.path
+      postgres_host  = data.consul_service.postgres.service[0].node_address
+      fga_key_secret = vault_kv_secret_v2.openfga_preshared_key.path
     }
   )
 
@@ -1041,10 +1071,11 @@ resource "bifrost_virtual_key" "router" {
   depends_on = [null_resource.bifrost_ready]
 }
 
-# OpenObserve's AI agent (o2-ai). It names its one model instead of "*", as
-# the kmctl-ci key below does, so a leaked copy reaches only that model. AI is
+# OpenObserve's key: its model provider (terraform_data.openobserve_providers)
+# sends it, and the o2-ai agent would. It names its one model instead of "*",
+# as the kmctl-ci key below does, so a leaked copy reaches only that model. AI is
 # off and the agent job removed (o2-ai's opencode was OOM-killed at 990 MB on
-# jetson); the key and the Vault secrets in secrets.tf stay so turning it back
+# jetson); the agent's Vault secrets in secrets.tf stay so turning it back
 # on restores only the job, its firewall entry and OpenObserve's wiring.
 resource "bifrost_virtual_key" "openobserve" {
   name = "openobserve"

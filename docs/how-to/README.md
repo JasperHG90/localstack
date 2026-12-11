@@ -4,6 +4,7 @@
 - [How to add a service to the edge](add-a-service-to-the-edge.md): Give a Nomad service an https://<name>.lab.orangecluster.nl route through the HAProxy edge.
 - [How to add a service that logs people in through Vault](add-a-vault-oidc-client.md): Register a service as a client of Vault's lab OIDC provider so people sign in to it with their Vault login.
 - [How to add an app-user tier](add-an-app-user-tier.md): Give a service its own access tier as a Vault group its OIDC client can admit, and put people in it.
+- [How to add an LLM judge in OpenObserve](add-an-llm-judge-in-openobserve.md): Write an OpenObserve LLM-judge scorer that scores through Bifrost, and test it before saving.
 - [How to apply a backup infrastructure change](apply-a-backup-infrastructure-change.md): Apply a Terraform change to the GCS backup bucket, its service account, IAM or key.
 - [How to authenticate a GitHub workflow to the lab](authenticate-a-github-workflow-to-the-lab.md): Let a workflow in one of your repositories join the tailnet and get a short-lived Vault token through the lab-auth action.
 - [How to call Bifrost from a GitHub workflow](call-bifrost-from-a-github-workflow.md): Let a GitHub workflow call models through the lab's Bifrost gateway with its own virtual key, joining the tailnet through lab-auth.

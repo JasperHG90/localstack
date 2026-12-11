@@ -12,18 +12,18 @@ tags: [summary]
 
 ## The project
 
-This repository builds and runs one personal homelab: five small computers
+This repository builds and runs one personal homelab: five computers
 running Consul, Vault, Nomad and Podman. The
-operator runs it for the household and their own work, and a few people with
-Vault accounts reach its web apps through Vault's single sign-on.
+operator runs it for the household and their work, and a few Vault users
+reach its web apps through single sign-on.
 [firebat](/nodes/firebat.md) carries every control-plane service, and four
 arm64 workers each hold a fixed set of jobs, as [node
 placement](/nodes/placement.md) shows.
 
 ## How it works
 
-[Three layers](/architecture/deployment-layers.md) deploy the cluster in
-order: [Ansible](/components/bootstrap.md) installs the HashiStack and hands
+[Three layers](/architecture/deployment-layers.md) deploy the cluster:
+[Ansible](/components/bootstrap.md) installs the HashiStack and hands
 Vault its tokens, then [two Terraform roots](/components/terraform-roots.md)
 run the shared services and the workloads. No layer reads another's state. A
 later layer finds what an earlier one made by a fixed name in Vault or Consul,
@@ -96,6 +96,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md)).
   Grafana: removed
   ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
+  Judges reach Bifrost over loopback
+  ([ADR 0055](/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
   rolled out.
