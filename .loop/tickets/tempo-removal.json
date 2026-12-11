@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-removal",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/tempo-removal",
+  "branch": "loop/tempo-removal",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
@@ -138,8 +138,14 @@
       "to": "ready",
       "at": "2026-12-11T11:11:53+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-11T11:12:01+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:11:53+00:00"
+  "at": "2026-12-11T11:12:01+00:00"
 }
