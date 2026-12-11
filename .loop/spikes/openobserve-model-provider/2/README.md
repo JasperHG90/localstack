@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:13:58+00:00'
+  at: '2026-12-11T11:14:06+00:00'
 slug: openobserve-model-provider
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-model-provider/2
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/spike/auth_ref_spike.sh /tmp/cla
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+At commit 511456cd, the build the live Enterprise instance reports, a provider's auth is a literal `api_key` inside `auth_config`. OpenObserve encrypts it at rest with the org's key (AES-256-SIV). `llm_secrets` (the `secret_ref` store) serves remote tasks, scorers, prompt webhooks and workflow triggers, and providers are not among them. OpenObserve's config has no Vault setting at all. So OpenObserve cannot read the key from Vault or through a reference. The closest design: Terraform reads the key from Vault at apply time and the push script hands it to the provider API over a file. It never goes through argv. Settles R2: there is no Vault integration to prefer here.
 
 ## Files
 
