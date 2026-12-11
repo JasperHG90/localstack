@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T12:53:52Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/dex.hcl"
   - resource: "deployments/applications/services/dex/config.yaml"
@@ -16,6 +16,9 @@ related:
   - /decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md
   - /decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md
   - /decisions/0056-a-json-or-yaml-document-lives-in-its-own-file-loaded-and-decoded-by-terraform.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T18:07:26Z
 ---
 
 # ADR 0057: OpenObserve signs people in through Dex in front of Vault
