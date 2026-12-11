@@ -9,3 +9,4 @@
 {"at": "2026-12-11T09:04:56+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "The o2-ai agent moves off orangepi4a to a node with room (spike:openobserve-bifrost-llm/6)", "risk": 1, "schema_version": "1.0"}
 {"at": "2026-12-11T09:05:00+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "Operator accepts; checked at the live apply", "risk": 3, "schema_version": "1.0"}
 {"at": "2026-12-11T09:05:03+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "Operator accepts; egress gets recorded at the apply", "risk": 4, "schema_version": "1.0"}
+{"at": "2026-12-11T09:21:22+00:00", "kind": "spike-note", "n": 7, "replaced": false, "schema_version": "1.0"}
