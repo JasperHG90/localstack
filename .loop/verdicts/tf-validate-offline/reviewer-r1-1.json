@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The first -plugin-dir init runs with stderr sent to /dev/null and any failure is reported as 'providers not in <plugins>, fetching from the registry', then triggers a networked init. A config error or a lock-hash mismatch on a cached entry is therefore mislabelled as a cache miss and costs a registry round trip before the real error shows on the second init.",
+      "anchor": "scripts/tf_validate.sh:52",
+      "category": "design",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "No test pins the property the plan leans on: that entries reach the shared directory by whole-directory rename and an existing entry is kept, not replaced. A cp -r or rsync implementation that overwrote entries would pass r2 and r3, since r3 only covers a networked init that fails outright.",
+      "anchor": "cli/tests/test_tf_validate.py:133",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "d7cf42476a3a4052314732ab6fd653e70b7f8a29530beed16ce7f6c04750d41b",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T17:58:32+00:00",
+  "checklist": null
+}

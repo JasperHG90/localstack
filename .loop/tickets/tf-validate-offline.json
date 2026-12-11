@@ -92,7 +92,9 @@
     "scope": "full",
     "sent_back": [],
     "since": null,
-    "returned": {},
+    "returned": {
+      "reviewer": "j-20261211T175832+0000-6b28b83b"
+    },
     "chosen": {},
     "skipped": [],
     "closed": false,
@@ -131,5 +133,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T17:54:18+00:00"
+  "at": "2026-12-11T17:58:32+00:00"
 }
