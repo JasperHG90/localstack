@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": ".okf/components/bifrost.md still says bifrost_virtual_key.openobserve names only deepseek-v4.1-flash on ollama, for OpenObserve's AI agent; after this change it allows ollama * and the model provider uses it.",
+      "anchor": ".okf/components/bifrost.md:107",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "80393eb7223fb803e029d9f3800c2439cb7661dd7f72e9b59ab5313d069de53a",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T15:38:37+00:00",
+  "checklist": null
+}
