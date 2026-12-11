@@ -1,14 +1,39 @@
 {
   "schema_version": "1.0",
   "slug": "loki-removal",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "025f0ca4df6a7680cd3f124e802c3e811628ff56a86b4eb20261f0793d84728a",
+    "tree": "a17d9dbbed354cf1b90eac5c226187f35a77c364",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0058-remove-loki-openobserve-is-the-only-log-store.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261211T185434+0000-241815fe",
+        "paths": [
+          "cli/tests/test_loki_removed.py"
+        ]
+      }
+    ],
+    "at": "2026-12-11T18:54:34+00:00"
+  },
   "ask": null,
   "split": "j-20261211T180941+0000-3c0399d7",
   "split_plan_hash": "ab8ed21795dc55317eecc32304865d350746674dbdb147437b02fb987a99384f",
@@ -138,8 +163,14 @@
       "to": "fixing",
       "at": "2026-12-11T18:43:56+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-11T18:54:34+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:54:27+00:00"
+  "at": "2026-12-11T18:54:34+00:00"
 }
