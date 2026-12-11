@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tf-validate-offline",
-  "stage": "fixing",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -38,7 +38,7 @@
   "split": "j-20261211T174536+0000-bb5d8780",
   "split_plan_hash": "9a80d0bea71b90de236fc8f78f3c49a960474b338f8318940d05a3e7ce33c5ec",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "08b6fb22d76bcd0d0a392f10c47bbcaaee4f5d24",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -162,8 +162,14 @@
       "to": "fixing",
       "at": "2026-12-11T17:59:03+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "done",
+      "at": "2026-12-11T18:02:04+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:01:51+00:00"
+  "at": "2026-12-11T18:02:04+00:00"
 }
