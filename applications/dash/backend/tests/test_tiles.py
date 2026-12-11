@@ -206,7 +206,7 @@ EXPECTED_GROUPS = ["platform", "storage", "telemetry", "events", "agentic", "art
 EXPECTED_TILES = {
     "platform": ["nomad", "consul", "vault"],
     "storage": ["postgres", "redis", "seaweedfs"],
-    "telemetry": ["grafana", "tempo", "openobserve", "prometheus", "alerting"],
+    "telemetry": ["openobserve", "prometheus", "alerting"],
     "events": ["nats"],
     "agentic": ["bifrost", "hermes", "openviking", "ov-dash"],
     "artifacts": ["registry"],
@@ -269,7 +269,8 @@ def test_the_shipped_openobserve_tile_links_the_gated_ui_and_names_both_jobs() -
     assert tile.fe is not None
     assert tile.fe.url == "https://openobserve.lab.orangecluster.nl"
     assert tile.connect is not None
-    assert "/api/default/v1/traces" in tile.connect.protocol
+    # Producers send to the Alloy on their own node, which forwards to OpenObserve.
+    assert "Alloy" in tile.connect.protocol
 
 
 def test_the_shipped_prometheus_tile_documents_the_consul_tag() -> None:
@@ -315,21 +316,22 @@ def test_the_shipped_hermes_tile_keeps_its_lan_only_gateway() -> None:
     assert "LAN-only" in hermes.connect.address
 
 
-def test_the_shipped_alerting_tile_tracks_grafanas_job() -> None:
-    """Grafana is the alert engine, so alerting is down when grafana is."""
+def test_the_shipped_alerting_tile_tracks_openobserves_job() -> None:
+    """OpenObserve is the alert engine, so alerting is down when openobserve is."""
     alerting = next(t for g in load_tiles(SHIPPED_TILES) for t in g.tiles if t.key == "alerting")
 
-    assert [(j.name, j.node) for j in alerting.jobs] == [("grafana", "ubuntu")]
+    assert [(j.name, j.node) for j in alerting.jobs] == [("openobserve", "orangepi4a")]
     assert alerting.fe is not None
-    # Grafana's own alert template links this path (grafana.hcl:378), which is
-    # what makes it canonical rather than a guess.
-    assert alerting.fe.url == "https://grafana.lab.orangecluster.nl/alerting/list"
+    assert (
+        alerting.fe.url
+        == "https://openobserve.lab.orangecluster.nl/web/alerts?org_identifier=default"
+    )
 
 
 def test_the_shipped_alerting_tile_does_not_claim_delivery_on_its_face() -> None:
-    """The status dot is grafana's job, and the card face has to say so.
+    """The status dot is openobserve's job, and the card face has to say so.
 
-    A card reading "grafana alerts to telegram" beside a green dot asserts a
+    A card reading "openobserve alerts to telegram" beside a green dot asserts a
     delivery nobody checked. docs/reference/monitoring.md documents that exact silent
     failure: alerts fire in the UI and nothing arrives.
     """

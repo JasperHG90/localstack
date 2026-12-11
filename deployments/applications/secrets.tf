@@ -107,18 +107,18 @@ resource "vault_kv_secret_v2" "driftwatch_embark_key" {
 ### OrangeClusterAlertBot's token, copied under the openobserve-watcher job's
 ### own prefix for the same reason as the copies above. Write-only, so the
 ### token never enters state, and the operator still edits one place:
-### default/grafana/telegram. Terraform cannot see a change behind an
+### default/alerting/telegram. Terraform cannot see a change behind an
 ### ephemeral read, so bump data_json_wo_version after rotating the token.
-ephemeral "vault_kv_secret_v2" "grafana_telegram" {
+ephemeral "vault_kv_secret_v2" "alert_bot_telegram" {
   mount = var.secret_mount
-  name  = "default/grafana/telegram"
+  name  = "default/alerting/telegram"
 }
 
 resource "vault_kv_secret_v2" "openobserve_watcher_telegram" {
   mount = var.secret_mount
   name  = "default/openobserve-watcher/telegram"
   data_json_wo = jsonencode({
-    bot_token = ephemeral.vault_kv_secret_v2.grafana_telegram.data.bot_token
+    bot_token = ephemeral.vault_kv_secret_v2.alert_bot_telegram.data.bot_token
   })
   data_json_wo_version = 1
 }
@@ -604,7 +604,7 @@ resource "terraform_data" "openobserve_prometheus_token" {
 ### a bare `vault {}` reads only `default/<job id>/*`, so each key sits under
 ### its job's own prefix.
 resource "vault_kv_secret_v2" "seaweedfs_credentials" {
-  for_each = toset(["loki", "tempo", "registry", "openviking"])
+  for_each = toset(["loki", "registry", "openviking"])
   mount    = var.secret_mount
   name     = "default/${each.key}/seaweedfs"
   data_json = jsonencode({

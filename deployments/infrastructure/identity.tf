@@ -44,7 +44,8 @@ resource "vault_generic_endpoint" "operator" {
 }
 
 ### `email` is not decoration: it is the only source for the `email` scope's
-### claim (oidc.tf), and Grafana refuses a login whose resolved email is empty.
+### claim (oidc.tf), which the clients that ask for that scope, such as the
+### Hermes dashboard, expect to be set.
 ### An entity with no `email` key renders the claim as an empty string, and the
 ### failure surfaces at the OIDC callback, not here.
 ### `ov_account` is the person's OpenViking account id, and it is deliberately
@@ -130,8 +131,8 @@ resource "vault_identity_mfa_login_enforcement" "userpass" {
 ### granted through the group at the end of this section.
 ###
 ### That absence is only worth as much as what checks it. Nomad gates on the
-### `developer` group, and dash, the registry UI and Grafana gate on the
-### `operators` assignment in oidc.tf -- which exists BECAUSE those three used
+### `developer` group, and dash, the registry UI and OpenObserve gate on the
+### `operators` assignment in oidc.tf -- which exists BECAUSE their clients used
 ### `allow_all` and would otherwise have admitted anyone able to log in.
 ###
 ### The operator is deliberately NOT one of these. That entity carries
@@ -274,7 +275,7 @@ resource "vault_jwt_auth_backend" "lab" {
 }
 
 ### `bound_audiences` is the ov-dash client id, so only a token minted for that
-### client can be traded here. An ID token for Grafana or the Nomad UI is
+### client can be traded here. An ID token for oauth2-proxy or the Nomad UI is
 ### refused.
 ###
 ### `user_claim = ov_user` is what binds the login to a person: Vault looks for
@@ -353,7 +354,7 @@ resource "vault_identity_entity_alias" "ov_dash_consumer" {
 ### The `developer` group: one human identity that covers everything a person
 ### does on this cluster. Bound to the operator entity through a group, so
 ### adding a second human is one `member_entity_ids` entry and the group name
-### rides the OIDC `groups` claim (oidc.tf) to Nomad and Grafana.
+### rides the OIDC `groups` claim (oidc.tf) to Nomad.
 ###
 ### THIS IS NOT A CONTAINMENT BOUNDARY, and no comment here should say it is.
 ### The holder can write `identity/*` and `sys/policies/acl/*`, so they can
@@ -522,7 +523,7 @@ resource "vault_policy" "developer" {
 
 ### Binding through a group, not the entity and not the auth mount: adding a
 ### person is one entry here, and the group NAME is what the OIDC `groups`
-### scope emits (oidc.tf) for Nomad and Grafana to map.
+### scope emits (oidc.tf) for Nomad to map.
 ###
 ### Note for anyone checking a token: the policy arrives via the group, so it
 ### appears in `identity_policies` and NOT in `policies`, which holds only

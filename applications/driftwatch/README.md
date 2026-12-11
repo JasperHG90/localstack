@@ -5,9 +5,9 @@ fixed set of 30 questions and the 60 documents that answer them, ranks each
 question against the whole corpus, reranks the shortlist, and publishes what it
 measured as Prometheus gauges.
 
-The dashboard is **Retrieval Quality (Drift Canary)**,
-`/d/localstack-retrieval-quality`. The alerts are the `retrieval-quality` group
-in `deployments/infrastructure/services/grafana/alert-rules.yaml`.
+The dashboard is **Retrieval Quality** in OpenObserve. The
+alerts are in
+`deployments/applications/openobserve/alerts/retrieval-quality.json`.
 
 ## What it measures, and why each one is here
 
@@ -51,7 +51,7 @@ volume. The first successful run writes it; every run after that compares
 against it.
 
 A run that has just seeded reports `NaN` for the two cosine series rather than
-the 1.0 it would trivially measure against itself. Grafana draws a gap and no
+the 1.0 it would trivially measure against itself. A chart draws a gap and no
 alert fires, which is what "not measured yet" should look like.
 
 **After a deliberate model change:** re-embed the corpus in OpenViking first,

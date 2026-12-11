@@ -164,8 +164,9 @@ exactly such a rule on this host and port for a fortnight. Check `ufw status
 numbered` on the node before trusting the list in
 `local.firewall_rules.embark`.
 
-Spans go to the node-local Alloy at `127.0.0.1:4319`, and Alloy forwards them to
-Tempo. See [the observability pipeline](/components/observability-pipeline.md).
+Spans go to the node-local Alloy at `127.0.0.1:4319`, and Alloy forwards them
+to OpenObserve. See
+[the observability pipeline](/components/observability-pipeline.md).
 
 ## The Redis response cache
 

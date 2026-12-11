@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Stale host-volume and port counts after Tempo's removal.",
+      "anchor": ".okf/architecture/deployment-layers.md:95",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "Pages described Grafana's Tempo parts as gone while Grafana still had them.",
+      "anchor": ".okf/nodes/ubuntu.md:83",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": ".okf/summary.md over 500 words.",
+      "anchor": ".okf/summary.md:86",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7e6b635eaa5c353ee1ddbb677064c3ce7abaeab13738b7ec32c35f2717e5b08c",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:55:09+00:00",
+  "checklist": null
+}

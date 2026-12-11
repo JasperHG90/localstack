@@ -224,12 +224,11 @@ resource "vault_identity_oidc_scope" "groups" {
   template = "{\"groups\":{{identity.entity.groups.names}}}"
 }
 
-### The email claim contract. Grafana refuses a login whose resolved email is
-### empty and offers no setting to disable that check, so Grafana cannot work
-### without this scope. Most consumers can: the Nomad client speaks OIDC with
-### no proxy and logs people in on `groups` alone. R4 (Phoenix)
-### is the other that needs it; G1 created it, and R4 consumes it rather than
-### declaring a second one.
+### The email claim contract. G1 created this scope for Grafana, which refused
+### a login whose resolved email was empty; Grafana is gone, and the Hermes
+### dashboard still asks for the scope (HERMES_DASHBOARD_OIDC_SCOPES). Most
+### consumers can do without it: the Nomad client speaks OIDC with no proxy and
+### logs people in on `groups` alone.
 ###
 ### The placeholder must NOT be quoted, for the same reason the `groups`
 ### template above must not be. Vault's identity templating emits fully-formed
@@ -256,7 +255,6 @@ locals {
     vault_identity_oidc_client.smoke.client_id,
     vault_identity_oidc_client.nomad.client_id,
     vault_identity_oidc_client.oauth2_proxy.client_id,
-    vault_identity_oidc_client.grafana.client_id,
     vault_identity_oidc_client.ov_dash.client_id,
     vault_identity_oidc_client.hermes_dashboard.client_id,
   ]
@@ -529,45 +527,6 @@ resource "vault_identity_oidc_client" "oauth2_proxy" {
 resource "vault_identity_oidc_key_allowed_client_id" "oauth2_proxy" {
   key_name          = vault_identity_oidc_key.lab.name
   allowed_client_id = vault_identity_oidc_client.oauth2_proxy.client_id
-}
-
-### --- G1: Grafana (native generic OAuth client) -----------------------------
-### Grafana speaks OIDC itself, so nothing proxies it. Flat access: branch 3 of
-### the documented procedure (docs/how-to/add-a-vault-oidc-client.md, step 3)
-### — the built-in
-### "allow_all" assignment, no group and no vault_identity_oidc_assignment.
-### Confidential, because Vault issues no secret to a public client.
-###
-### Copies the smoke and nomad clients: `client_type` and `key` are
-### immutable after create, so a public client or a private key here would cost
-### a destroy, a new client_id, and an edit everywhere the old one is named.
-###
-### The redirect URL is a local for the same reason oauth2-proxy's is: Vault
-### rejects a callback whose URL is not in redirect_uris, so this registration
-### and GF_SERVER_ROOT_URL must never drift apart. Grafana does not take the
-### URL as a setting — it derives it from root_url plus the fixed
-### /login/generic_oauth path, so the two are wired together only by agreeing.
-locals {
-  grafana_redirect_url = "https://grafana.lab.orangecluster.nl/login/generic_oauth"
-}
-
-resource "vault_identity_oidc_client" "grafana" {
-  name = "grafana"
-  key  = vault_identity_oidc_key.lab.name
-
-  redirect_uris = [
-    local.grafana_redirect_url,
-  ]
-
-  assignments      = [vault_identity_oidc_assignment.operators.name]
-  client_type      = "confidential"
-  id_token_ttl     = 3600
-  access_token_ttl = 3600
-}
-
-resource "vault_identity_oidc_key_allowed_client_id" "grafana" {
-  key_name          = vault_identity_oidc_key.lab.name
-  allowed_client_id = vault_identity_oidc_client.grafana.client_id
 }
 
 ### --- ov-dash (the OpenViking dashboard) -----------------------------------

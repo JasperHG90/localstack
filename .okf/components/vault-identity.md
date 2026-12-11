@@ -63,7 +63,7 @@ Each alias `depends_on` its user, since the alias only makes sense once the
 login exists.
 
 Entity metadata is load-bearing. `email` is the only source for the `email`
-claim, and Grafana refuses an empty one. `ov_account` and `ov_user` feed the
+claim, which the Hermes dashboard asks for. `ov_account` and `ov_user` feed the
 OpenViking claims. A missing key renders as `""`, and nothing refuses it.
 Writing one metadata key by hand replaces the whole map: F14's probe evicted
 `managed_by` and `kind` this way, and the next apply put them back, which

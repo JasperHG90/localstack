@@ -9,7 +9,8 @@ sources:
 
 ## Introduction
 
-Get a Python service's logs into Loki as JSON you can query in Grafana.
+Get a Python service's logs into Loki and OpenObserve as JSON you can query
+in OpenObserve.
 Alloy runs as a `system` job on every node and tails Nomad's per-task log
 files under `/opt/nomad/data/alloc/*/alloc/logs/`, so anything your app
 writes to stdout or stderr ends up in Loki with no HTTP push and no extra
@@ -72,4 +73,4 @@ attaches automatically.
 ## Additional resources
 
 - [Python service observability reference](../reference/python-observability.md)
-- [How to send Python traces to Tempo](send-python-traces-to-tempo.md)
+- [How to send traces to OpenObserve](send-traces-to-openobserve.md)

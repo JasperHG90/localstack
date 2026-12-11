@@ -49,7 +49,7 @@ How the `.tf` files inside a root are split is the local rule
   write in both roots lands in
 - every Nomad dynamic host volume, including those mounted by application
   jobs (`services.tf`)
-- the platform jobs: postgres, seaweedfs, haproxy, prometheus, grafana,
+- the platform jobs: postgres, seaweedfs, haproxy, prometheus,
   alloy, node-exporter, the three oauth2-proxy instances, nats, redis, acme,
   the two backup jobs and `restore-s3`
 - Vault identity, the OIDC provider and every OIDC client (`identity.tf`,
@@ -60,7 +60,7 @@ How the `.tf` files inside a root are split is the local rule
   devcontainer bind-mounts)
 
 `deployments/applications` owns the workloads that change weekly: hermes,
-loki, tempo, registry, embark, openviking, ov-dash,
+loki, registry, embark, openviking, ov-dash,
 ov-sync-consumer, driftwatch, dash, registry-ui and bifrost; their SeaweedFS
 buckets, users and keys (`storage.tf`, through the `hashicorp/aws` provider);
 their Postgres roles and databases (`database.tf`); and the Bifrost virtual
@@ -178,8 +178,9 @@ the new client id (`deployments/infrastructure/oidc.tf`).
 
 - `vars/prod.tfvars` in each root is gitignored (`**/vars/prod.tfvars`).
   `prod.tfvars.example` beside it lists the keys. Both need `secret_mount`.
-  Infrastructure also needs `gcp_project`, `gcs_backup_bucket` and
-  `telegram_alert_chat_id`. Applications also needs the Hermes identity values.
+  Infrastructure also needs `gcp_project` and `gcs_backup_bucket`.
+  Applications also needs the Hermes identity values,
+  `telegram_alert_chat_id` and `bifrost_unmonitored_keys`.
 - `.ssh/id_rsa` at the repo root. Both roots carry a `null_resource.firewall`
   that runs `sudo ufw allow` over SSH, and `file()` reads that key, so even
   `terraform validate` fails without it. `just worktree_setup <path>` symlinks

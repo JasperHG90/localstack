@@ -6,7 +6,6 @@ sources:
   - resource: justfile
   - resource: deployments/infrastructure/identity.tf
   - resource: deployments/infrastructure/oidc.tf
-  - resource: deployments/infrastructure/services/grafana.hcl
 ---
 
 # Vault login MFA
@@ -34,24 +33,20 @@ factor, so putting it in state files both factors in one place.
 ## What a second factor on the Vault login actually reaches
 
 Covered, because they redirect to the `lab` provider and the prompt happens at
-Vault: nomad, dash, registry-ui and OpenObserve (both reuse the
-`oauth2_proxy` client),
-Grafana's Vault sign-in button, the Hermes dashboard and ov-dash. The factor is
+Vault: nomad, dash, registry-ui and OpenObserve (all three reuse the
+`oauth2_proxy` client), the Hermes dashboard and ov-dash. The factor is
 asked once per VAULT session, not once per app, so every SSO redirect after
 that passes on the browser's existing Vault session.
 
-Two surfaces never touch that login path, so no enforcement here reaches
-them:
+One surface never touches that login path, so no enforcement here reaches
+it:
 
 | Surface | Credential | Why it is missed |
 | --- | --- | --- |
-| Grafana | `GF_SECURITY_ADMIN_USER = "admin"` plus a KV password | The local login form is not disabled. `GF_AUTH_DISABLE_LOGIN_FORM` appears nowhere in `deployments/infrastructure/services/grafana.hcl` |
 | Vault | the root token | Token auth, not userpass |
 
-Grafana's password is not reachable without an MFA-protected Vault login
-today, because it is in KV. It is still a standing shared credential, so one
-leak is a permanent bypass that a second factor cannot take back. Closing it
-is separate work: disable Grafana's login form.
+Grafana's local admin login was a second such surface until Grafana was
+removed on 2026-12-11.
 
 ### ov-dash is covered, and not by answering a challenge
 

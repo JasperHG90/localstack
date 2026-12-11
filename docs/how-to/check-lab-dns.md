@@ -24,7 +24,7 @@ apex still points at the public site.
 ### Step 1: Query the public resolvers
 
 ```bash
-dig +short @1.1.1.1 grafana.lab.orangecluster.nl   # -> 192.168.2.30
+dig +short @1.1.1.1 dash.lab.orangecluster.nl      # -> 192.168.2.30
 dig +short @8.8.8.8 lab.orangecluster.nl           # -> 192.168.2.30
 dig +short @1.1.1.1 anything.lab.orangecluster.nl  # -> 192.168.2.30 (wildcard)
 dig +short @1.1.1.1 orangecluster.nl               # -> 37.97.254.29

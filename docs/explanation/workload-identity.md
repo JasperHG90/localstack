@@ -142,7 +142,7 @@ A task gets a Vault WI JWT one of two ways:
 - **Implicit.** A bare `vault {}` block rides the server-side
   `default_identity` (`aud = ["vault.io"]`). No JWT is written to the alloc
   (`File: null`, `Env: null`), so the token cannot be captured or replayed.
-  This is how grafana reads KV secrets, through
+  This is how openobserve reads KV secrets, through
   `template { env = true }`. hermes rides the same default identity but
   names its own role with `vault { role = ... }`.
 - **Explicit.** A named `identity` block overrides the default for that
@@ -244,9 +244,9 @@ Audience registry:
 ## Keyless SeaweedFS access
 
 A Nomad job can use its bucket with no static S3 key: it trades its Workload
-Identity JWT at SeaweedFS's STS for credentials that last an hour. Tempo, loki,
-the OCI registry and ov-sync-consumer work this way. Two callers outside
-Nomad trade a Vault identity token at the same STS instead: CI workflows
+Identity JWT at SeaweedFS's STS for credentials that last an hour. Loki, the
+OCI registry, ov-sync-consumer and OpenObserve work this way. Two callers
+outside Nomad trade a Vault identity token at the same STS instead: CI workflows
 (`ci-<key>` roles) and the operator's local ovsq runs (`local-ov-sync`), both
 for 15 minutes.
 
@@ -256,8 +256,8 @@ Every other S3 client holds a static key that
 makes `access_key` and `secret_key` mandatory for an s3 backend and its S3
 client drops the session token STS credentials require. See
 `.okf/decisions/0007-openviking-static-key-has-no-claim-policy.md`. The
-`backup-s3` and `restore-s3` jobs read static keys too. Tempo, loki and the
-registry also have a static key under `default/<job>/seaweedfs`, kept as a
+`backup-s3` and `restore-s3` jobs read static keys too. Loki and the registry
+also have a static key under `default/<job>/seaweedfs`, kept as a
 rollback path that their jobs do not read.
 
 **What SeaweedFS trusts.** The `seaweedfs` job renders `secrets/iam.json` from
@@ -280,7 +280,8 @@ SeaweedFS keeps one scoping story across both verifiers.
 
 SeaweedFS also has a claim mode, `policyClaim`, which applies the policy named
 by a claim. The cluster does not use it, because it splits the claim on commas:
-in a spike, a job named `evil,tempo` was given tempo's policy. The record is
+in a spike, a job whose name was `evil,` followed by another job's id was
+given that job's policy. The record is
 `.okf/decisions/0017-seaweedfs-keyless-roles-bound-per-job.md`.
 
 SeaweedFS reads `secrets/iam.json` only at start, so adding a keyless job

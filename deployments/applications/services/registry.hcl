@@ -149,7 +149,7 @@ job "registry" {
             secure: false
             # Required field; SeaweedFS ignores the value.
             region: us-east-1
-            bucket: registry
+            bucket: ${s3_bucket}
           # Needed for `registry garbage-collect` to reclaim S3 space;
           # deleting a tag alone never frees blobs.
           delete:

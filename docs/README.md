@@ -26,8 +26,6 @@ Each folder also has an index of its own pages:
 - [Get the operator password](how-to/get-the-operator-password.md)
 - [Rotate the Vault operator password](how-to/rotate-the-vault-operator-password.md)
 - [Sign in to Nomad with Vault](how-to/sign-in-to-nomad-with-vault.md)
-- [Sign in to Grafana](how-to/sign-in-to-grafana.md), or
-  [without Vault](how-to/sign-in-to-grafana-without-vault.md) when Vault is down
 - [Join and leave the admin group](how-to/join-and-leave-the-admin-group.md)
 - [Add an app-user tier](how-to/add-an-app-user-tier.md)
 - [Add a service that logs people in through Vault](how-to/add-a-vault-oidc-client.md)
@@ -69,7 +67,6 @@ Each folder also has an index of its own pages:
 - [Narrow the monitoring firewall rules](how-to/narrow-the-monitoring-firewall-rules.md)
 - [Expose Python metrics to Prometheus](how-to/expose-python-metrics-to-prometheus.md)
 - [Ship Python logs to Loki](how-to/ship-python-logs-to-loki.md)
-- [Send Python traces to Tempo](how-to/send-python-traces-to-tempo.md)
 - [Send traces to OpenObserve](how-to/send-traces-to-openobserve.md)
 - [Group Claude Code sessions in OpenObserve](how-to/group-claude-code-sessions-in-openobserve.md)
 - [Add an LLM judge in OpenObserve](how-to/add-an-llm-judge-in-openobserve.md)

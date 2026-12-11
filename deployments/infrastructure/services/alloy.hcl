@@ -9,11 +9,12 @@ job "alloy" {
         static = 12345
       }
 
-      # OTLP ingest, NOT on 4317/4318. Those are taken on two nodes already --
-      # tempo binds them on rpi5 and phoenix on orangepi4a -- and this is a
-      # system job, so claiming them would fail placement on exactly those two
-      # nodes and silently stop shipping their logs. Declared static so Nomad
-      # keeps enforcing that, rather than leaving two jobs to race for a bind.
+      # OTLP ingest, NOT on 4317/4318. Those were taken on two nodes when
+      # Alloy arrived, and every producer is now configured for 4319/4320. A
+      # system job that claims a port another job holds fails placement on
+      # that node and silently stops shipping its logs. Declared static so
+      # Nomad keeps enforcing that, rather than leaving two jobs to race for a
+      # bind.
       port "otlp_grpc" {
         static = 4319
       }
@@ -56,6 +57,22 @@ job "alloy" {
         }
       }
 
+      # Under the default mode = "fail", OOM kills during a backend outage
+      # would fail the alloc, and a system job's failed alloc stays down on
+      # that node until the job changes again.
+      restart {
+        attempts = 2
+        interval = "30m"
+        delay    = "15s"
+        mode     = "delay"
+      }
+
+      # Holds the Go runtime under the 108 MB limit below, above every
+      # node's measured next-GC target (85 MiB at most, 2026-12-11).
+      env {
+        GOMEMLIMIT = "92MiB"
+      }
+
       config {
         image = "docker.io/grafana/alloy:v1.19.2"
         args = [
@@ -66,6 +83,9 @@ job "alloy" {
           # with no positions and re-shipped every file and 12h of journald.
           "--storage.path=/var/lib/alloy",
           "--disable-reporting",
+          # loki.enrich, which adds nomad_job, is experimental in v1.19.2 and
+          # does not load without this.
+          "--stability.level=experimental",
           "/local/config.alloy",
         ]
         ports        = ["http", "otlp_grpc", "otlp_http"]
@@ -167,7 +187,25 @@ job "alloy" {
 
         loki.source.file "nomad_alloc" {
           targets    = discovery.relabel.nomad_alloc.output
-          forward_to = [loki.write.default.receiver, loki.process.nomad_trace_id.receiver]
+          forward_to = [loki.enrich.nomad_job.receiver]
+        }
+
+        // nomad_job is added after the source, never on the file targets
+        // above: Alloy keys read positions by path plus target labels, so a
+        // new target label replays the whole file. The nomad-allocs task
+        // writes this node's allocs and their jobs to the file below.
+        discovery.file "nomad_allocs" {
+          files            = ["/alloc/nomad_allocs.json"]
+          refresh_interval = "15s"
+        }
+
+        // Passes every line on, matched or not. A line of an alloc not yet in
+        // the file, or read just after Alloy starts, ships without nomad_job.
+        loki.enrich "nomad_job" {
+          targets            = discovery.file.nomad_allocs.targets
+          target_match_label = "alloc_id"
+          labels_to_copy     = ["nomad_job"]
+          forward_to         = [loki.write.default.receiver, loki.process.nomad_trace_id.receiver]
         }
 
         // Lifts a JSON line's top-level trace_id into a label, which the
@@ -188,8 +226,8 @@ job "alloy" {
 
         // ---- OTLP traces ----
         // Bound to loopback on purpose. A workload traces to 127.0.0.1 and
-        // never learns where Tempo lives, so moving or replacing the trace
-        // backend is a change here rather than a redeploy of every producer.
+        // never learns where the trace store lives, so moving or replacing
+        // it is a change here rather than a redeploy of every producer.
         // Loopback also means no firewall rule: nothing off-node can reach it.
         otelcol.receiver.otlp "default" {
           grpc {
@@ -207,7 +245,7 @@ job "alloy" {
 
         otelcol.processor.batch "default" {
           output {
-            traces = [otelcol.exporter.otlp.tempo.input, otelcol.processor.transform.openobserve.input]
+            traces = [otelcol.processor.transform.openobserve.input]
           }
         }
 
@@ -224,7 +262,7 @@ job "alloy" {
         // panels on that name against host.name, which is firebat. So rename
         // the peer to firebat, the name otel-postgres also gives the instance
         // (spike:openobserve-databases-metrics/1). psycopg sets net.peer.name
-        // and no server.address. Tempo keeps the raw spans.
+        // and no server.address.
         otelcol.processor.transform "openobserve" {
           error_mode = "ignore"
 
@@ -240,18 +278,6 @@ job "alloy" {
 
           output {
             traces = [otelcol.exporter.otlphttp.openobserve.input]
-          }
-        }
-
-        otelcol.exporter.otlp "tempo" {
-          client {
-            endpoint = "192.168.2.47:4317"
-
-            // Tempo's OTLP listener is plaintext gRPC on the LAN, the same
-            // shape as the Loki push above.
-            tls {
-              insecure = true
-            }
           }
         }
 
@@ -357,16 +383,71 @@ job "alloy" {
         change_mode = "restart"
       }
 
-      # 128 MB reserved, matching what Promtail ran on for the same two log
-      # sources: this is a system job, so the reservation has to fit the
-      # tightest node. orangepi4a carries the object store and has no room
-      # for 256, and a system job that cannot place there silently stops
-      # shipping that node's logs. memory_max lets Alloy use more where a
-      # node has slack.
+      # The job reserves 128 MB, matching what Promtail ran on for the same
+      # two log sources: this is a system job, so the reservation has to fit
+      # the tightest node. orangepi4a and ubuntu have no memory left, and a
+      # system job that cannot place there silently stops shipping that
+      # node's logs. So nomad-allocs' 20 MB and 20 MHz come out of Alloy's
+      # share. Memory oversubscription is off, so this is a hard limit.
       resources {
-        cpu        = 200
-        memory     = 128
-        memory_max = 256
+        cpu    = 180
+        memory = 108
+      }
+    }
+
+    # Lists this node's allocations through the Nomad Task API with the task's
+    # workload identity, and writes them as file-SD targets with alloc_id and
+    # nomad_job for Alloy's discovery.file. nomad_acl_policy.alloy_nomad_allocs
+    # grants it read-job and nothing else. The container runtime is not asked:
+    # podman 3.4.4 reports no network for host-network containers, so Alloy's
+    # discovery.docker finds none of them.
+    task "nomad-allocs" {
+      driver = "podman"
+
+      # poststart: Alloy does not wait for it. restart mode delay: a poller
+      # that keeps crashing waits and retries instead of failing the alloc,
+      # which would stop Alloy on this node. A failed image pull fails the
+      # alloc whatever this says, so pull the image on every node first.
+      lifecycle {
+        hook    = "poststart"
+        sidecar = true
+      }
+
+      restart {
+        attempts = 3
+        interval = "5m"
+        delay    = "15s"
+        mode     = "delay"
+      }
+
+      identity {
+        env = true
+      }
+
+      env {
+        NODE_ID      = "$${node.unique.id}"
+        TARGETS_FILE = "/alloc/nomad_allocs.json"
+      }
+
+      config {
+        image      = "docker.io/library/python@sha256:758d04216452bb905dc25d2c34792b88c111eb4306b754a4cabb655293fca8a5"
+        entrypoint = ["python3"]
+        args       = ["/local/nomad_alloc_targets.py"]
+      }
+
+      template {
+        left_delimiter  = "<<<<"
+        right_delimiter = ">>>>"
+        destination     = "local/nomad_alloc_targets.py"
+        data            = <<EOSCRIPT
+${nomad_alloc_targets_script}
+EOSCRIPT
+      }
+
+      # Peaked at 14 MiB for five times jetson's allocations (2026-12-11).
+      resources {
+        cpu    = 20
+        memory = 20
       }
     }
   }

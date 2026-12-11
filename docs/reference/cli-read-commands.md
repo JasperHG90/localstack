@@ -126,7 +126,7 @@ them from arguments. The output says so.
 
 A full-screen panel with the same four sources as `status`: Vault's seal
 state, node status, allocation health per job, and failing Consul checks. It
-refreshes on its own, so you can leave it open in a terminal. Grafana still
+refreshes on its own, so you can leave it open in a terminal. OpenObserve
 owns metrics, history and logs.
 
 | Option or key | Effect |

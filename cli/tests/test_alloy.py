@@ -1,8 +1,9 @@
 """Drift tests for the Alloy system job.
 
 Eval rows r1 and r2 of loop ticket `openobserve-alloy-traces`: Alloy sends
-traces to OpenObserve beside Tempo, with an ingest-only token it reads from
-Vault. The infrastructure root writes a placeholder token at KV
+traces to OpenObserve, with an ingest-only token it reads from Vault. Eval
+row r2 of loop ticket `tempo-removal`: OpenObserve is the only trace
+exporter. The infrastructure root writes a placeholder token at KV
 `default/alloy/openobserve` and ignores later changes, because the applications
 root patches the real token in. Alloy reads it from a file under `secrets/`,
 which `nomad alloc fs` cannot read, and restarts when it changes.
@@ -15,6 +16,13 @@ without an error, so the hostname list is pinned here.
 Eval rows r1 to r3 of loop ticket `openobserve-logs`: both log sources also
 send every line to OpenObserve, one stream per source, beside an unchanged
 Loki writer.
+
+Eval rows r1, r3 and r4 of loop ticket `nomad-log-job-label`: every Nomad
+task line gains a `nomad_job` label after the file source. A sidecar lists the
+node's allocations through the Nomad Task API with its workload identity and
+writes them to a file Alloy reads. The file targets must not change, because
+Alloy keys read positions by path plus target labels, and a changed key
+replays the file from the top.
 """
 
 import re
@@ -27,27 +35,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEPLOYMENTS = REPO_ROOT / "deployments"
 INFRA = DEPLOYMENTS / "infrastructure"
 JOBSPEC = INFRA / "services" / "alloy.hcl"
+POLLER_PATH = "services/alloy/nomad_alloc_targets.py"
+POLLER_SCRIPT = INFRA / POLLER_PATH
 
 KV_NAME = "default/alloy/openobserve"
 ALLOY_NODES = {"firebat", "jetson-orin-nano", "orangepi4a", "radxa-dragon-q6a", "ubuntu"}
 OPENOBSERVE_ENDPOINT = "http://192.168.2.29:5080/api/default"
 
-# The Tempo exporter as it stood before OpenObserve joined. Tempo keeps
-# receiving every span until `tempo-removal`, so this block must not move.
-TEMPO_EXPORTER = """
-          client {
-            endpoint = "192.168.2.47:4317"
-
-            // Tempo's OTLP listener is plaintext gRPC on the LAN, the same
-            // shape as the Loki push above.
-            tls {
-              insecure = true
-            }
-          }
-        """
-
 # The Loki writer as it stood before OpenObserve took logs. Loki keeps
-# receiving every line until `grafana-loki-removal`, so this block must not move.
+# receiving every line until `loki-removal`, so this block must not move.
 LOKI_WRITE = """
           endpoint {
             url = "http://192.168.2.47:3100/loki/api/v1/push"
@@ -155,10 +151,17 @@ def test_kv_secret_path_is_passed_into_alloys_templatefile(job_call: str, jobspe
     match = re.search(r"(\w+)\s*=\s*vault_kv_secret_v2\.alloy_openobserve\.path\b", job_call)
     assert match, "nomad_job.alloy does not pass the KV path into templatefile"
     assert f'with secret \\"${{{match.group(1)}}}\\"' in jobspec
-    template_vars = re.search(r"\{([^{}]*)\}\s*\)", job_call)
-    assert template_vars, "nomad_job.alloy's templatefile vars must be one literal map"
-    assigned = re.findall(r"(\w+)\s*=", template_vars.group(1))
-    assert assigned == [match.group(1)], "templatefile takes only the KV path, never a value"
+    assigned = {
+        name: value
+        for name, value in re.findall(r"^\s*(\w+)\s*=\s*(.+?)\s*$", job_call, re.M)
+        if name not in ("jobspec", "depends_on")
+    }
+    # The token never passes through Terraform. The only other value is the
+    # nomad-allocs poller, read from disk (nomad-log-job-label).
+    assert assigned == {
+        match.group(1): "vault_kv_secret_v2.alloy_openobserve.path",
+        "nomad_alloc_targets_script": f'file("${{path.module}}/{POLLER_PATH}")',
+    }
 
 
 def test_task_has_a_bare_vault_block_for_the_secret(jobspec: str) -> None:
@@ -200,19 +203,13 @@ def test_local_file_reads_the_secret_file_as_a_secret(
 # ---- r2: the second exporter ----
 
 
-def test_tempo_exporter_is_unchanged(config: str) -> None:
-    assert _block(config, r'^\s*otelcol\.exporter\.otlp "tempo"') == TEMPO_EXPORTER
-
-
-def test_batch_processor_feeds_tempo_and_openobserve(config: str) -> None:
+def test_batch_processor_feeds_only_openobserve(config: str) -> None:
+    assert not re.search(r'^\s*otelcol\.exporter\.otlp "', config, re.M), "a gRPC trace exporter"
     batch = _block(config, r'^\s*otelcol\.processor\.batch "default"')
     traces = re.search(r"traces\s*=\s*\[([^\]]*)\]", batch)
     assert traces
-    exporters = {item.strip() for item in traces.group(1).split(",") if item.strip()}
-    assert exporters == {
-        "otelcol.exporter.otlp.tempo.input",
-        "otelcol.processor.transform.openobserve.input",
-    }
+    exporters = [item.strip() for item in traces.group(1).split(",") if item.strip()]
+    assert exporters == ["otelcol.processor.transform.openobserve.input"]
 
 
 def test_openobserve_exporter_posts_to_the_default_org(config: str) -> None:
@@ -456,15 +453,12 @@ def test_llm_span_transform_feeds_only_the_openobserve_exporter(llm_span_transfo
     assert _list_attr(output, "traces") == ["otelcol.exporter.otlphttp.openobserve.input"]
 
 
-def test_llm_span_transform_is_the_only_way_into_openobserve_and_not_into_tempo(
-    config: str,
-) -> None:
+def test_llm_span_transform_is_the_only_way_into_openobserve(config: str) -> None:
     feeds_openobserve = re.findall(r"otelcol\.exporter\.otlphttp\.openobserve\.input", config)
     assert len(feeds_openobserve) == 1, "only the transform may feed the trace exporter"
     batch = _block(config, r'^\s*otelcol\.processor\.batch "default"')
     output = _block(batch, r"^\s*output\s*\{")
-    assert "otelcol.exporter.otlp.tempo.input" in _list_attr(output, "traces")
-    assert "otelcol.processor.transform.openobserve.input" in _list_attr(output, "traces")
+    assert _list_attr(output, "traces") == ["otelcol.processor.transform.openobserve.input"]
 
 
 # ---- openobserve-log-trace-links r2: trace_id becomes a nomad column ----
@@ -476,8 +470,11 @@ def trace_id_process(config: str) -> str:
 
 
 def test_trace_id_nomad_source_forwards_to_loki_write_and_the_process(config: str) -> None:
-    """Loki stays unparsed: only the OpenObserve leg goes through the process."""
-    assert _forward_to(_block(config, LOG_STREAMS["nomad"])) == {
+    """Loki stays unparsed: only the OpenObserve leg goes through the process.
+
+    Since `nomad-log-job-label` both legs leave the source through loki.enrich.
+    """
+    assert _forward_to(_block(config, r'^\s*loki\.enrich "nomad_job"')) == {
         "loki.write.default.receiver",
         "loki.process.nomad_trace_id.receiver",
     }
@@ -516,3 +513,229 @@ def test_trace_id_loki_write_is_unchanged(config: str) -> None:
 
 def test_trace_id_nomad_source_keeps_its_label(config: str) -> None:
     assert re.findall(r'^\s*loki\.source\.file "([^"]+)"', config, re.M) == ["nomad_alloc"]
+
+
+# ---- nomad-log-job-label r4: nomad_job added after the file source ----
+
+# The nomad_alloc file targets and relabel rules as they stood before
+# nomad_job. A change to either rekeys every read position and replays every
+# alloc log from the top (spike:nomad-log-job-label/1).
+NOMAD_FILE_MATCH = """
+          path_targets = [{
+            __path__ = "/nomad/alloc/*/alloc/logs/*.std*.[0-9]*",
+            job      = "nomad",
+            host     = "{{ env "node.unique.name" }}",
+          }]
+        """
+
+NOMAD_RELABEL_RULES = [
+    (
+        "/nomad/alloc/([^/]+)/alloc/logs/[^.]+\\\\.std(?:out|err)\\\\.[0-9]+",
+        "alloc_id",
+    ),
+    (
+        "/nomad/alloc/[^/]+/alloc/logs/([^.]+)\\\\.std(?:out|err)\\\\.[0-9]+",
+        "task",
+    ),
+    (
+        "/nomad/alloc/[^/]+/alloc/logs/[^.]+\\\\.(std(?:out|err))\\\\.[0-9]+",
+        "stream",
+    ),
+]
+
+PYTHON_IMAGE = (
+    "docker.io/library/python"
+    "@sha256:758d04216452bb905dc25d2c34792b88c111eb4306b754a4cabb655293fca8a5"
+)
+TARGETS_FILE = "/alloc/nomad_allocs.json"
+
+
+@pytest.fixture(scope="module")
+def enrich(config: str) -> str:
+    return _block(config, r'^\s*loki\.enrich "nomad_job"')
+
+
+@pytest.fixture(scope="module")
+def poller_task(jobspec: str) -> str:
+    return _block(jobspec, r'^\s*task "nomad-allocs"')
+
+
+def _memory(task: str) -> int:
+    resources = _block(task, r"^\s*resources\s*\{")
+    match = re.search(r"^\s*memory\s*=\s*(\d+)\s*$", resources, re.M)
+    assert match, "the task reserves no memory"
+    assert "memory_max" not in resources, "oversubscription is off, so memory_max is ignored"
+    return int(match.group(1))
+
+
+def _cpu(task: str) -> int:
+    match = re.search(r"^\s*cpu\s*=\s*(\d+)\s*$", _block(task, r"^\s*resources\s*\{"), re.M)
+    assert match, "the task reserves no CPU"
+    return int(match.group(1))
+
+
+def test_nomad_job_file_targets_are_unchanged(config: str) -> None:
+    assert _block(config, r'^\s*local\.file_match "nomad_alloc"') == NOMAD_FILE_MATCH
+
+
+def test_nomad_job_file_relabel_rules_are_unchanged(config: str) -> None:
+    relabel = _block(config, r'^\s*discovery\.relabel "nomad_alloc"')
+    assert re.search(
+        r"^\s*targets\s*=\s*local\.file_match\.nomad_alloc\.targets\s*$", relabel, re.M
+    )
+    rules = [
+        (_attr(rule, "regex"), _attr(rule, "target_label"))
+        for rule in _blocks(relabel, r"^\s*rule\s*\{")
+    ]
+    assert rules == NOMAD_RELABEL_RULES
+
+
+def test_nomad_job_file_source_reads_the_unchanged_targets(config: str) -> None:
+    source = _block(config, LOG_STREAMS["nomad"])
+    assert re.search(r"^\s*targets\s*=\s*discovery\.relabel\.nomad_alloc\.output\s*$", source, re.M)
+
+
+def test_nomad_job_file_source_forwards_only_to_enrich(config: str) -> None:
+    assert _forward_to(_block(config, LOG_STREAMS["nomad"])) == {"loki.enrich.nomad_job.receiver"}
+
+
+def test_nomad_job_enrich_matches_alloc_id_and_copies_only_nomad_job(enrich: str) -> None:
+    assert re.search(r"^\s*targets\s*=\s*discovery\.file\.nomad_allocs\.targets\s*$", enrich, re.M)
+    assert _attr(enrich, "target_match_label") == "alloc_id"
+    assert _attr(enrich, "logs_match_label") in (None, "alloc_id")
+    assert _list_attr(enrich, "labels_to_copy") == ['"nomad_job"']
+
+
+def test_nomad_job_enrich_feeds_loki_and_the_openobserve_leg(enrich: str) -> None:
+    assert _forward_to(enrich) == {
+        "loki.write.default.receiver",
+        "loki.process.nomad_trace_id.receiver",
+    }
+
+
+def test_nomad_job_discovery_file_reads_the_pollers_file(config: str) -> None:
+    discovery = _block(config, r'^\s*discovery\.file "nomad_allocs"')
+    assert _list_attr(discovery, "files") == [f'"{TARGETS_FILE}"']
+    assert _attr(discovery, "refresh_interval") == "15s"
+
+
+def test_nomad_job_alloy_runs_at_experimental_stability(jobspec: str) -> None:
+    """loki.enrich is experimental in v1.19.2 and refuses to load without it."""
+    task = _block(jobspec, r'^\s*task "alloy"')
+    assert '"--stability.level=experimental"' in task
+
+
+# ---- nomad-log-job-label r3: the nomad-allocs poller task ----
+
+
+def test_nomad_allocs_task_is_a_poststart_sidecar_on_podman(poller_task: str) -> None:
+    """Alloy must not wait for the poller (spike:nomad-log-job-label/16)."""
+    assert _attr(poller_task, "driver") == "podman"
+    lifecycle = _block(poller_task, r"^\s*lifecycle\s*\{")
+    assert _attr(lifecycle, "hook") == "poststart"
+    assert re.search(r"^\s*sidecar\s*=\s*true\s*$", lifecycle, re.M)
+
+
+def test_nomad_allocs_task_crashes_never_fail_the_alloc(poller_task: str) -> None:
+    """Under the default mode = "fail", repeated crashes would stop Alloy too."""
+    assert _attr(_block(poller_task, r"^\s*restart\s*\{"), "mode") == "delay"
+
+
+def test_nomad_allocs_task_runs_the_script_on_pinned_python(poller_task: str) -> None:
+    config = _block(poller_task, r"^\s*config\s*\{")
+    assert _attr(config, "image") == PYTHON_IMAGE
+    assert re.search(r'"/local/nomad_alloc_targets\.py"', config)
+
+
+def test_nomad_allocs_task_has_its_workload_identity_and_node_id(poller_task: str) -> None:
+    identity = _block(poller_task, r"^\s*identity\s*\{")
+    assert re.search(r"^\s*env\s*=\s*true\s*$", identity, re.M)
+    env = _block(poller_task, r"^\s*env\s*\{")
+    # $$ because alloy.hcl is a templatefile: Nomad, not Terraform, fills it.
+    assert _attr(env, "NODE_ID") == "$${node.unique.id}"
+    assert _attr(env, "TARGETS_FILE") == TARGETS_FILE
+
+
+def test_nomad_allocs_task_renders_the_script_passed_from_services_tf(
+    poller_task: str, job_call: str
+) -> None:
+    template = _block(poller_task, r"^\s*template\s*\{")
+    assert _attr(template, "left_delimiter") == "<<<<"
+    assert _attr(template, "right_delimiter") == ">>>>"
+    assert _attr(template, "destination") == "local/nomad_alloc_targets.py"
+    heredoc = re.search(r"^\s*data\s*=\s*<<(\w+)\n(.*?)^\1$", template, re.M | re.S)
+    assert heredoc, "data must be a plain << heredoc, which strips no indent"
+    var = re.fullmatch(r"\$\{(\w+)\}\n", heredoc.group(2))
+    assert var, "the script variable must sit alone at column 0, or Python reads an indent"
+    assert re.search(
+        rf'^\s*{var.group(1)}\s*=\s*file\("\$\{{path\.module\}}/services/alloy/nomad_alloc_targets\.py"\)',
+        job_call,
+        re.M,
+    )
+    assert POLLER_SCRIPT.is_file()
+
+
+def test_nomad_allocs_task_rendered_script_is_the_file_byte_for_byte(poller_task: str) -> None:
+    """What templatefile then the heredoc hand consul-template, which leaves it be."""
+    template = _block(poller_task, r"^\s*template\s*\{")
+    heredoc = re.search(r"^\s*data\s*=\s*<<(\w+)\n(.*?)^\1$", template, re.M | re.S)
+    assert heredoc
+    script = POLLER_SCRIPT.read_text()
+    rendered = heredoc.group(2).replace("${nomad_alloc_targets_script}", script)
+    # The heredoc keeps the newline before its end marker: one extra blank line.
+    assert rendered == script + "\n"
+
+
+def test_nomad_allocs_task_resources_come_out_of_alloys(jobspec: str, poller_task: str) -> None:
+    """orangepi4a and ubuntu have no memory left: the job's totals must not grow."""
+    alloy = _block(jobspec, r'^\s*task "alloy"')
+    assert (_memory(alloy), _memory(poller_task)) == (108, 20)
+    assert (_cpu(alloy), _cpu(poller_task)) == (180, 20)
+
+
+def test_nomad_allocs_task_alloy_oom_kills_never_fail_the_alloc(jobspec: str) -> None:
+    """Alloy now runs under 108 MB; mode = "fail" would stop a node's logs."""
+    alloy = _block(jobspec, r'^\s*task "alloy"')
+    assert _attr(_block(alloy, r"^\s*restart\s*\{"), "mode") == "delay"
+
+
+def test_nomad_allocs_task_alloys_go_runtime_is_held_under_its_limit(jobspec: str) -> None:
+    """Measured next-GC targets reach 85 MiB (spike:nomad-log-job-label/14)."""
+    env = _block(_block(jobspec, r'^\s*task "alloy"'), r"^\s*env\s*\{")
+    assert _attr(env, "GOMEMLIMIT") == "92MiB"
+
+
+# ---- nomad-log-job-label r1: the poller's Nomad ACL policy ----
+
+
+@pytest.fixture(scope="module")
+def allocs_policy() -> str:
+    return _block(
+        (INFRA / "machine_roles.tf").read_text(),
+        r'^resource "nomad_acl_policy" "alloy_nomad_allocs"',
+    )
+
+
+def test_alloy_nomad_allocs_policy_is_written_with_the_management_provider(
+    allocs_policy: str,
+) -> None:
+    assert re.search(r"^\s*provider\s*=\s*nomad\.manage\s*$", allocs_policy, re.M)
+
+
+def test_alloy_nomad_allocs_policy_attaches_to_the_poller_task_only(allocs_policy: str) -> None:
+    job_acl = _block(allocs_policy, r"^\s*job_acl\s*\{")
+    assert {name: _attr(job_acl, name) for name in ("namespace", "job_id", "group", "task")} == {
+        "namespace": "default",
+        "job_id": "alloy",
+        "group": "alloy",
+        "task": "nomad-allocs",
+    }
+
+
+def test_alloy_nomad_allocs_policy_grants_only_read_job(allocs_policy: str) -> None:
+    rules = re.search(r"rules_hcl\s*=\s*<<-?EOT\n(.*?)\n\s*EOT", allocs_policy, re.S)
+    assert rules, "rules_hcl must be a heredoc"
+    body = re.sub(r"#[^\n]*", "", rules.group(1))
+    assert re.sub(r"\s+", " ", body).strip() == (
+        'namespace "default" { capabilities = ["read-job"] }'
+    )

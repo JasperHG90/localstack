@@ -80,51 +80,8 @@ resource "nomad_dynamic_host_volume" "prometheus_data" {
   }
 }
 
-resource "nomad_dynamic_host_volume" "grafana_data" {
-  name      = "grafana_data"
-  namespace = "default"
-  plugin_id = "mkdir"
-  node_pool = "default"
-
-  capacity_max = "5 GiB"
-  capacity_min = "1 GiB"
-
-  constraint {
-    attribute = "$${attr.unique.hostname}"
-    value     = "ubuntu"
-  }
-
-  capability {
-    access_mode     = "single-node-writer"
-    attachment_mode = "file-system"
-  }
-}
-
 resource "nomad_dynamic_host_volume" "loki_data" {
   name      = "loki_data"
-  namespace = "default"
-  plugin_id = "mkdir"
-  node_pool = "default"
-
-  capacity_max = "10 GiB"
-  capacity_min = "2 GiB"
-
-  constraint {
-    attribute = "$${attr.unique.hostname}"
-    value     = "ubuntu"
-  }
-
-  capability {
-    access_mode     = "single-node-writer"
-    attachment_mode = "file-system"
-  }
-}
-
-### Tempo's WAL and local block staging. Completed blocks go to SeaweedFS (the
-### `tempo` bucket, deployments/applications/storage.tf), so this only ever
-### holds what has not been flushed yet — same split as loki_data.
-resource "nomad_dynamic_host_volume" "tempo_data" {
-  name      = "tempo_data"
   namespace = "default"
   plugin_id = "mkdir"
   node_pool = "default"
@@ -428,25 +385,16 @@ locals {
     # on ubuntu, and its firewall rule lives with it in the applications
     # root. The rule that used to sit here opened 5000/5001 LAN-wide on this
     # host for a service that never ran.
-    # Prometheus on ubuntu (rpi4b) — cluster-internal only. Grafana's datasource
-    # dials the node address from this same host; browsers arrive via HAProxy,
-    # which already admits the LAN and the tailnet on 80/443. The query API has
-    # no authentication, so it is not exposed to the LAN directly.
+    # Prometheus on ubuntu (rpi4b) — cluster-internal only. Its self-scrape and
+    # the SSH tunnel in docs/how-to/reach-prometheus-or-loki-directly.md both
+    # dial the node address from this same host. The query API has no
+    # authentication, so it is not exposed to the LAN directly.
     prometheus = {
       host     = "192.168.2.47"
       ssh_user = "raspberry"
       rules = [
         "allow from 192.168.2.47 to any port 9090 proto tcp",
         "allow from 192.168.2.30 to any port 9090 proto tcp",
-      ]
-    }
-    # Grafana on ubuntu (rpi4b) — LAN + Tailscale
-    grafana = {
-      host     = "192.168.2.47"
-      ssh_user = "raspberry"
-      rules = [
-        "allow from 192.168.0.0/16 to any port 3000 proto tcp",
-        "allow from 100.64.0.0/10 to any port 3000 proto tcp",
       ]
     }
     # NOMAD PACK applications
@@ -577,7 +525,7 @@ resource "nomad_job" "postgres" {
 ### policy pins the job by `nomad_job_id` and `sub`, so a job cannot assume
 ### another's role (spike:seaweedfs-workload-identity/2). Not claim
 ### mode: SeaweedFS's `policyClaim` splits the claim on commas, and a job named
-### `evil,tempo` got tempo's policy. Key: job id. Value: its one bucket.
+### `evil,<job>` got that job's policy. Key: job id. Value: its one bucket.
 ###
 ### GitHub workflows log in the same way with a Vault identity token (the
 ### `vault` provider), one role per `ov_sync` caller in var.vault_ci_callers.
@@ -597,7 +545,6 @@ resource "nomad_job" "postgres" {
 ### to a folder of its own (applications root).
 locals {
   seaweedfs_keyless_jobs = {
-    tempo              = "tempo"
     loki               = "loki"
     registry           = "registry"
     "ov-sync-consumer" = "ov-sync"
@@ -768,53 +715,19 @@ resource "nomad_job" "prometheus" {
   depends_on = [nomad_dynamic_host_volume.prometheus_data]
 }
 
-### Grafana
-resource "nomad_job" "grafana" {
-  jobspec = templatefile(
-    "${path.module}/services/grafana.hcl",
-    {
-      grafana_secret              = vault_kv_secret_v2.grafana_admin_credentials.path
-      grafana_oidc_secret         = vault_kv_secret_v2.grafana_oidc_client.path
-      cluster_overview_dashboard  = file("${path.module}/services/grafana/cluster-overview.json")
-      logs_dashboard              = file("${path.module}/services/grafana/logs.json")
-      services_dashboard          = file("${path.module}/services/grafana/services.json")
-      node_dashboard              = file("${path.module}/services/grafana/node-detail.json")
-      nomad_dashboard             = file("${path.module}/services/grafana/nomad.json")
-      postgres_dashboard          = file("${path.module}/services/grafana/postgres.json")
-      seaweedfs_dashboard         = file("${path.module}/services/grafana/seaweedfs.json")
-      ingress_dashboard           = file("${path.module}/services/grafana/ingress.json")
-      nats_dashboard              = file("${path.module}/services/grafana/nats.json")
-      bifrost_dashboard           = replace(file("${path.module}/services/grafana/bifrost.json"), "__BIFROST_UNMONITORED_KEYS__", var.bifrost_unmonitored_keys)
-      embark_dashboard            = file("${path.module}/services/grafana/embark.json")
-      openviking_dashboard        = file("${path.module}/services/grafana/openviking.json")
-      retrieval_quality_dashboard = file("${path.module}/services/grafana/retrieval-quality.json")
-      alert_rules                 = replace(file("${path.module}/services/grafana/alert-rules.yaml"), "__BIFROST_UNMONITORED_KEYS__", var.bifrost_unmonitored_keys)
-      ### OrangeClusterAlertBot's token, not Hermes's. The two bots are separate
-      ### and so are their Vault paths. Hermes reads default/hermes/telegram.
-      ### No Terraform resource writes either value, so swapping the alert bot
-      ### is a Vault edit and this line does not change.
-      telegram_secret        = "${var.secret_mount}/data/default/grafana/telegram"
-      telegram_alert_chat_id = var.telegram_alert_chat_id
-      ### Only consumer is the "Open Grafana" link in the Telegram alert
-      ### template. It does NOT feed the OIDC redirect URI — GF_SERVER_ROOT_URL
-      ### does — but a node address here ships alerts pointing somewhere the
-      ### edge no longer matches.
-      grafana_external_url = "https://grafana.lab.orangecluster.nl"
-    }
-  )
-  depends_on = [nomad_dynamic_host_volume.grafana_data]
-}
-
 ### Alloy (system job, all nodes) — ships journald and Nomad task logs to Loki.
 ### Replaced Promtail, which reached end of life on 2 March 2026. Loki itself
 ### lives in the applications layer because it depends on the Loki bucket
 ### and role (provisioned there and in local.seaweedfs_iam). It also forwards
-### loopback OTLP traces to Tempo and OpenObserve, with the OpenObserve token
+### loopback OTLP traces to OpenObserve, with the OpenObserve token
 ### read from the KV path passed in here.
 resource "nomad_job" "alloy" {
   jobspec = templatefile(
     "${path.module}/services/alloy.hcl",
-    { openobserve_token_secret = vault_kv_secret_v2.alloy_openobserve.path }
+    {
+      openobserve_token_secret   = vault_kv_secret_v2.alloy_openobserve.path
+      nomad_alloc_targets_script = file("${path.module}/services/alloy/nomad_alloc_targets.py")
+    }
   )
   depends_on = [nomad_dynamic_host_volume.alloy_data]
 }

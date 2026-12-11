@@ -12,18 +12,18 @@ tags: [summary]
 
 ## The project
 
-This repository builds and runs one personal homelab: five small computers
+This repository builds and runs one personal homelab: five computers
 running Consul, Vault, Nomad and Podman. The
-operator runs it for the household and their own work, and a few people with
-Vault accounts reach its web apps through Vault's single sign-on.
+operator runs it for the household and their work, and a few Vault users
+reach its web apps through single sign-on.
 [firebat](/nodes/firebat.md) carries every control-plane service, and four
 arm64 workers each hold a fixed set of jobs, as [node
 placement](/nodes/placement.md) shows.
 
 ## How it works
 
-[Three layers](/architecture/deployment-layers.md) deploy the cluster in
-order: [Ansible](/components/bootstrap.md) installs the HashiStack and hands
+[Three layers](/architecture/deployment-layers.md) deploy the cluster:
+[Ansible](/components/bootstrap.md) installs the HashiStack and hands
 Vault its tokens, then [two Terraform roots](/components/terraform-roots.md)
 run the shared services and the workloads. No layer reads another's state. A
 later layer finds what an earlier one made by a fixed name in Vault or Consul,
@@ -83,19 +83,21 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
 - kmctl's CI calls Bifrost with a GitHub secret
   ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
-- [OpenObserve](/components/openobserve.md) replaced MLflow for traces,
-  beside Tempo
-  ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)),
-  on Enterprise under its telemetry EULA
+- [OpenObserve](/components/openobserve.md) replaced MLflow
+  ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md))
+  and is the only trace store
+  ([ADR 0054](/decisions/0054-remove-tempo-without-a-soak-openobserve-is-the-only-trace-store.md)),
+  on Enterprise
   ([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
-  Dashboards: JSON in git
-  ([ADR 0046](/decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md)),
+  Dashboards and alerts: JSON in git
+  ([ADR 0046](/decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md),
+  [ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)),
   fed only queried metrics
   ([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md)).
-  Alerts: JSON in git too
-  ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
-  LLM judges call Bifrost over loopback, so OpenFGA is keyed
-  ([ADR 0052](/decisions/0052-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md)).
+  Grafana: removed
+  ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
+  Judges reach Bifrost over loopback
+  ([ADR 0055](/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md)).
 - Postgres uses static passwords. [Dynamic
   credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
   rolled out.

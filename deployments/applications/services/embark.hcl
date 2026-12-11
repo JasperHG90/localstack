@@ -32,7 +32,7 @@ job "embark" {
     task "model-pull" {
       driver = "podman"
       # The kitops image runs as uid 1001 and cannot write a host volume owned
-      # by root. Same reason loki, tempo and grafana run as root here.
+      # by root. Same reason loki runs as root here.
       user = "root"
 
       lifecycle {
@@ -106,7 +106,7 @@ ${models_list}
       # The mkdir host-volume plugin creates embark_data as root:root 0700
       # and this image runs as uid 10001, so without this the task can neither
       # read the artifacts model-pull just unpacked nor write its own cache.
-      # Same reason loki, tempo, grafana, prometheus, nats and hermes set it.
+      # Same reason loki, prometheus, nats and hermes set it.
       user = "root"
 
       # Named role, not the default: it mints the Redis cache credential from
@@ -185,10 +185,10 @@ ${models_list}
         NVIDIA_VISIBLE_DEVICES     = "all"
         NVIDIA_DRIVER_CAPABILITIES = "compute,utility"
         LD_LIBRARY_PATH            = "/usr/local/cuda/lib64"
-        # Spans go to the node-local Alloy collector, which forwards to Tempo.
-        # embark never learns where Tempo is, so moving or replacing the trace
-        # backend is a collector change rather than a redeploy of every
-        # producer.
+        # Spans go to the node-local Alloy collector, which forwards to
+        # OpenObserve. embark never learns where OpenObserve is, so moving or
+        # replacing the trace backend is a collector change rather than a
+        # redeploy of every producer.
         #
         EMBARK_TELEMETRY__ENABLED       = "true"
         EMBARK_TELEMETRY__OTLP_ENDPOINT = "${otlp_endpoint}"

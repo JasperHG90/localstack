@@ -75,10 +75,10 @@ read-only copy below, and no auto-approvers.
   Nothing in the repository records that address. Measure it before relying
   on a `192.168.2.30` single-caller rule to keep tailnet clients out.
 - **Workers run no Tailscale.** Whether their `100.64.0.0/10` rules, such
-  as Grafana's on ubuntu, ever match depends on that same unmeasured source
-  address. The role never sets `--snat-subnet-routes`, so it runs on
-  Tailscale's default. The documented path to Grafana is the edge, where
-  HAProxy dials ubuntu from `.30`.
+  as the one on ubuntu's 8080, ever match depends on that same unmeasured
+  source address. The role never sets `--snat-subnet-routes`, so it runs on
+  Tailscale's default. The documented path to a worker's UI is the edge,
+  where HAProxy dials the worker from `.30`.
 
 The [host firewall](/components/host-firewall.md) has the rest of the rule
 picture. Because firebat filters nothing that arrives on `tailscale0`, the

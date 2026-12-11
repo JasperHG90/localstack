@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "grafana-loki-removal",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -38,7 +38,7 @@
   "split": "j-20261211T103300+0000-a6eb0a84",
   "split_plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "701cef5a9967c27421958c410251ddbabd94a1a5",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -122,8 +122,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "pass"
   },
   "plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
   "intent": {
@@ -171,8 +171,14 @@
       "to": "verifying",
       "at": "2026-12-11T11:20:47+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:26:17+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:20:59+00:00"
+  "at": "2026-12-11T11:26:17+00:00"
 }

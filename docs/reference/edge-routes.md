@@ -25,7 +25,6 @@ to the HTTPS URL.
 | `vault.lab.orangecluster.nl` | firebat (192.168.2.30) | 8200 |
 | `nomad.lab.orangecluster.nl` | firebat (192.168.2.30) | 4646 |
 | `consul.lab.orangecluster.nl` | firebat (192.168.2.30) | 8500 |
-| `grafana.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 3000 |
 | `bifrost.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 8080 |
 | `dash.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 4180 |
 | `registry.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 5000 |
@@ -46,20 +45,16 @@ for itself who the caller is. `openviking-api` skips the proxy for the same reas
 does, and answers 401 without a Vault identity token. `openviking` is ov-dash,
 the browser face of that same service: it signs a person into Vault itself,
 mints their identity token server-side and never gives the browser one, so a
-proxy in front would be a second password for the same person. `grafana` reaches
-that same Vault SSO, with the same `operators` limit, through its own built-in
-OIDC client, with no proxy in between, and keeps its local admin account as the
-way in when Vault is down. `hermes-gateway` is the Hermes dashboard that Hermes
+proxy in front would be a second password for the same person. `hermes-gateway` is the Hermes dashboard that Hermes
 Desktop connects to, not the API server on 8642. It also runs its own Vault OIDC
 login, limited to operators. The rest are open to anyone who reaches the edge.
 
-**Prometheus, Loki and Tempo are deliberately not routed here.** All three
-serve their query APIs with no authentication, and nothing needs them through
-the proxy: Grafana's datasources dial `192.168.2.47` directly from the same
-node, Alloy pushes straight to Loki, and apps export traces straight to Tempo.
-Routing them would have meant every metric, log line and trace readable by
-anyone who can reach the edge, to save a browser tab. To reach one while
-debugging, use an SSH tunnel: see
+**Prometheus and Loki are deliberately not routed here.** Both serve their
+query APIs with no authentication, and nothing needs them through the proxy:
+OpenObserve gets the metrics it needs by remote write, and Alloy pushes
+straight to Loki. Routing them would have meant every metric and log line
+readable by anyone who can reach the edge, to save a browser tab. To reach one
+while debugging, use an SSH tunnel: see
 [How to reach Prometheus or Loki directly](../how-to/reach-prometheus-or-loki-directly.md).
 
 The stats dashboard is at `http://192.168.2.30:8404`, outside the TLS

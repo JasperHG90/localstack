@@ -25,7 +25,7 @@ sources:
   - id: app-secrets
     resource: deployments/applications/secrets.tf
   - id: alert-rules
-    resource: deployments/infrastructure/services/grafana/alert-rules.yaml
+    resource: deployments/applications/openobserve/alerts/cluster-health.json
   - id: pre-commit-config
     resource: .pre-commit-config.yaml
 ---
@@ -56,7 +56,7 @@ page says where that commit changed what came before.
 | `openviking_data_v2` host volume (`openviking_data` kept, unmounted) | `deployments/infrastructure/services.tf` | infrastructure |
 | Identity-token roles, the `openviking-user` group | `deployments/infrastructure/oidc.tf`, `identity.tf`, `machine_roles.tf` | infrastructure |
 | Edge route `openviking-api.lab` | backend `ovapi` in `deployments/infrastructure/services/haproxy.hcl` | infrastructure |
-| Alerts and dashboard | `alert-rules.yaml`, `grafana/openviking.json` | infrastructure |
+| Alerts and dashboards | `openobserve/alerts/cluster-health.json`, `openobserve/alerts/retrieval-quality.json`, `openobserve/dashboards/openviking.json` | applications |
 | Config guard | `scripts/check_openviking_config.py`, hook `openviking-config` | repo |
 
 Apply infrastructure first. The job needs the host volume and the identity

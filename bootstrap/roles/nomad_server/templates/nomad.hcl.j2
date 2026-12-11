@@ -82,6 +82,10 @@ telemetry {
 
 plugin "nomad-driver-podman" {
   config {
+    # Lets `podman ps --filter label=com.hashicorp.nomad.job_name=JOB` find a
+    # job's containers. A container gets these labels only when it is created.
+    extra_labels = ["job_name", "task_group_name", "task_name", "namespace", "node_name"]
+
     volumes {
        enabled = true
        selinuxlabel = "z"

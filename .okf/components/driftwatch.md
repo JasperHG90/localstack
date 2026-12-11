@@ -23,7 +23,9 @@ sources:
   - id: infra-services
     resource: deployments/infrastructure/services.tf
   - id: alert-rules
-    resource: deployments/infrastructure/services/grafana/alert-rules.yaml
+    resource: deployments/applications/openobserve/alerts/retrieval-quality.json
+  - id: dashboard
+    resource: deployments/applications/openobserve/dashboards/retrieval-quality.json
 ---
 
 # driftwatch, the retrieval-quality canary
@@ -51,7 +53,7 @@ and has not been ticketed through `.loop`.
 | embark key copy | `default/driftwatch/embark` in `deployments/applications/secrets.tf` |
 | Baseline volume | `nomad_dynamic_host_volume.driftwatch_data` in `deployments/infrastructure/services.tf` |
 | Firewall | `local.firewall_rules.driftwatch`: port 8010 from radxa and `ubuntu` only |
-| Dashboard and alerts | `grafana/retrieval-quality.json`, the `retrieval-quality` group in `alert-rules.yaml` |
+| Dashboard and alerts | OpenObserve's `Retrieval Quality` dashboard and `retrieval-quality.json` alerts, under `deployments/applications/openobserve/` |
 
 The job runs on `radxa-dragon-q6a` (192.168.2.50), port 8010. Prometheus finds
 it through the `prometheus` Consul tag on the shared `consul_services` job.
@@ -127,7 +129,7 @@ The second row matters for the next embedder swap. A dimension change re-seeds
 silently, so `EmbeddingModelDrift` will not fire for it. A same-dimension swap
 fires until the operator re-embeds OpenViking's collection and deletes the
 file, in that order: `docs/how-to/reseed-the-driftwatch-baseline.md`. The run
-that seeds reports `NaN` for the cosine series, which Grafana draws as a gap.
+that seeds reports `NaN` for the cosine series, which a chart draws as a gap.
 
 `baseline.py`'s module docstring says the file records the vector width and
 that the reader refuses a width change. The reader checks the document count
@@ -135,27 +137,28 @@ only, and the width check happens in `runner.py` as described above.
 
 ## The alerts
 
-The `retrieval-quality` group in
-`deployments/infrastructure/services/grafana/alert-rules.yaml` evaluates every
-five minutes. Its header comment says every rule compares against the last
-fortnight, and the rules below it do not all agree:
+The OpenObserve alerts in
+`deployments/applications/openobserve/alerts/retrieval-quality.json` evaluate
+every five minutes. They are twins of the Grafana `retrieval-quality` group,
+whose header comment said every rule compares against the last fortnight. The
+rules do not all agree:
 
 - Five driftwatch rules compare today against a 14-day average, because 60
   documents of embark's own docs is not a benchmark and says only whether the
-  number moved. They carry `for: 26h`, one daily run plus slack, so two
-  consecutive runs must agree.
+  number moved. They carry `pending_period_sec: 93600` (26 hours), one daily
+  run plus slack, so two consecutive runs must agree.
 - `EmbeddingModelDrift`, the one critical rule, is a fixed floor:
   `driftwatch_reference_cosine_mean < 0.92` for 1h.
 - `RerankDemotesAnswers` compares the `pipeline` stage against the `embedding`
   stage in the same run.
 - `CanaryStale` fires when no run has succeeded for more than 48 hours. The same
-  group holds three OpenViking retrieval rules that read OpenViking's metrics
+  file holds three OpenViking retrieval rules that read OpenViking's metrics
   rather than driftwatch's. What to do when one fires is
   `docs/how-to/respond-to-a-retrieval-quality-alert.md`.
 
 The 26h figure on the trend rules is tied to `DRIFTWATCH_INTERVAL_SECONDS =
-"86400"` in the jobspec. Changing the cadence without changing `for` makes the
-rules either flap or never fire.
+"86400"` in the jobspec. Changing the cadence without changing
+`pending_period_sec` makes the rules either flap or never fire.
 
 ## Invariants and what enforces them
 
@@ -165,7 +168,7 @@ rules either flap or never fire.
 | Both gold sets cover the same queries | the driftwatch test suite |
 | driftwatch calls embark, not Bifrost | nothing but the comments |
 | Model names match `embark/models.json` keys | nothing, and a mismatch fails every run until `CanaryStale` fires |
-| Alert `for` matches the run interval | nothing |
+| Alert `pending_period_sec` matches the run interval | nothing |
 | Image built equals image deployed | the `justfile` reading the `driftwatch_image` line |
 
 The test suite runs with `uv run pytest` inside the service directory and

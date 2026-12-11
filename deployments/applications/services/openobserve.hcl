@@ -86,7 +86,7 @@ job "openobserve" {
         ZO_S3_PROVIDER                   = "s3"
         ZO_S3_SERVER_URL                 = "http://${s3_host}:8333"
         ZO_S3_REGION_NAME                = "us-east-1"
-        ZO_S3_BUCKET_NAME                = "openobserve"
+        ZO_S3_BUCKET_NAME                = "${s3_bucket}"
         ZO_S3_FEATURE_FORCE_HOSTED_STYLE = "false"
         ZO_COMPACT_DATA_RETENTION_DAYS   = "30"
         ZO_DISK_CACHE_MAX_SIZE           = "4096"

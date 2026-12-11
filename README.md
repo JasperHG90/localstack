@@ -20,8 +20,8 @@ product.
 - **Data:** PostgreSQL, SeaweedFS (S3-compatible), Redis, NATS with
   JetStream, a private OCI registry, and a DuckLake catalog (a bucket and
   database roles, no job of its own)
-- **Observability:** Prometheus, node-exporter, Loki, Tempo, Alloy and
-  Grafana
+- **Observability:** Prometheus, node-exporter, Loki, Alloy and
+  OpenObserve (dashboards, alerts, logs and traces)
 - **AI and knowledge:** [Hermes](https://github.com/JasperHG90/hermes) (the
   agent), Bifrost (the LLM gateway), embark (embeddings and reranking on the
   Jetson's GPU), OpenViking (the context store) with ov-dash as its browser
@@ -38,8 +38,8 @@ The repo is three deploy layers, plus a CLI and some supporting code:
 | Layer | Path | What it does |
 |---|---|---|
 | Bootstrap | `bootstrap/` | Ansible playbooks: install Nomad, Vault, Consul, Podman and CNI on the nodes, seed initial secrets |
-| Infrastructure | `deployments/infrastructure/` | Terraform: Vault mounts, identity, the OIDC provider and brokered machine roles, host volumes, PostgreSQL, SeaweedFS, the HAProxy edge, Prometheus, Grafana, Alloy, NATS, Redis, oauth2-proxy, ACME and the backup jobs |
-| Applications | `deployments/applications/` | Terraform: databases and roles, SeaweedFS buckets, Vault KV secrets, the registry, Loki, Tempo and the application jobs |
+| Infrastructure | `deployments/infrastructure/` | Terraform: Vault mounts, identity, the OIDC provider and brokered machine roles, host volumes, PostgreSQL, SeaweedFS, the HAProxy edge, Prometheus, Alloy, NATS, Redis, oauth2-proxy, ACME and the backup jobs |
+| Applications | `deployments/applications/` | Terraform: databases and roles, SeaweedFS buckets, Vault KV secrets, the registry, Loki, OpenObserve and the application jobs |
 | CLI | `cli/` | Python: the `localstack` cockpit. `login`, `logout`, `whoami`, `env`, `token`, `config`, `breakglass`, `deps`, `monitor`, `status`, `service`, `secret` and `vault grants` |
 | Application code | `applications/` | One folder per app with its source, tests, Dockerfile, README and justfile (such as dash and `ov-sync-consumer`), database migrations, and two small experiments. Jobspecs and the files Terraform reads stay in `deployments/` |
 | CI | `.github/` | The `lab-auth` and `openviking-sync` actions and the workflows that use them |

@@ -53,7 +53,7 @@ renewal happened. Check the certificate dates for that.
 ### Step 3: Check that the certificate a client sees validates
 
 ```bash
-curl -sS -o /dev/null -w '%{http_code}\n' https://grafana.lab.orangecluster.nl/
+curl -sS -o /dev/null -w '%{http_code}\n' https://dash.lab.orangecluster.nl/
 ```
 
 No `-k`, no `--cacert`. Needing either means the certificate is not publicly

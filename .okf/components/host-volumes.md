@@ -26,9 +26,9 @@ sources:
 
 A stateful job on this cluster keeps its data in a `nomad_dynamic_host_volume`
 with `plugin_id = "mkdir"`, `single-node-writer` and `file-system` attachment.
-All seventeen are in the `### Dynamic Host Volumes` part of
-`deployments/infrastructure/services.tf`, whichever root runs the job that
-mounts them.
+All fifteen, counting `alloy_data` once, are in the
+`### Dynamic Host Volumes` part of `deployments/infrastructure/services.tf`,
+whichever root runs the job that mounts them.
 
 ## Which volume, where, for whom
 
@@ -36,9 +36,9 @@ mounts them.
 | --- | --- | --- | --- |
 | `postgres` | firebat | postgres | infrastructure |
 | `seaweedfs_data` | orangepi4a | seaweedfs | infrastructure |
-| `prometheus_data`, `grafana_data`, `acme_lego_state` | ubuntu | prometheus, grafana, acme | infrastructure |
+| `prometheus_data`, `acme_lego_state` | ubuntu | prometheus, acme | infrastructure |
 | `nats_data` | radxa-dragon-q6a | nats | infrastructure |
-| `loki_data`, `tempo_data` | ubuntu | loki, tempo | applications |
+| `loki_data` | ubuntu | loki | applications |
 | `embark_data`, `openobserve_watcher_state` | jetson-orin-nano | embark, openobserve-watcher | applications |
 | `openobserve_data` | orangepi4a | openobserve | applications |
 | `hermes_data`, `openviking_data_v2`, `driftwatch_data`, `registry_ui_data` | radxa-dragon-q6a | hermes, openviking, driftwatch, registry-ui | applications |
@@ -59,13 +59,13 @@ losing it matters. Read it before resizing or moving one.
   job unplaceable. Nothing checks the pair. The exception is `alloy_data`:
   Alloy is a system job and names no node, so the volume exists once on each
   of the five nodes, and `cli/tests/test_alloy.py` checks that list.
-- **Apply infrastructure first.** Five infrastructure jobs carry `depends_on`
-  their volume (prometheus, grafana, nats, acme, alloy). postgres and seaweedfs do not. The applications root cannot reference resources in the other
+- **Apply infrastructure first.** Four infrastructure jobs carry `depends_on`
+  their volume (prometheus, nats, acme, alloy). postgres and seaweedfs do not. The applications root cannot reference resources in the other
   root, so its jobs have no ordering at all. A job applied before its volume
   exists fails to place.
 - **Volumes belong to root.** The `mkdir` plugin creates each directory as
   `root:root 0700` (recorded in `embark.hcl`). A task whose image runs as
-  another user cannot read or write it, so loki, tempo, grafana, prometheus,
+  another user cannot read or write it, so loki, prometheus,
   nats and embark's two tasks set `user = "root"`, hermes sets
   `user = "0"`, and alloy's image already runs as uid 0. A new stateful job needs the same, or its own fix. Root has a
   second use: loki runs as root also so it can read its own identity file.
@@ -103,7 +103,7 @@ losing it matters. Read it before resizing or moving one.
 ## Where the data really is
 
 Several volumes hold working state rather than the store itself, and their
-comments say so: `loki_data` and `tempo_data` hold what has not yet been
+comments say so: `loki_data` holds what has not yet been
 flushed to SeaweedFS, `openviking_data_v2` holds scratch while vectors are in
 Postgres and blobs in SeaweedFS, and `registry_ui_data` holds a digest-keyed cache.
 `embark_data` holds ModelKits that can be pulled again, at the cost of a slow

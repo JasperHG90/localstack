@@ -110,9 +110,9 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
   directory keys, so copies made before 2026-10-20 have no empty directories.
   The first run with the marker flags (2026-10-20) restored them, and a
   per-key comparison found every MinIO file and directory in GCS
-  (`spike:backup-durable-buckets/3`). Logs and traces (`loki`, `tempo`, 30
-  days each) and `ov-sync`, which CI and ovsq rebuild from their sources, have
-  no off-site copy. Two MinIO buckets of retired services, among them
+  (`spike:backup-durable-buckets/3`). Logs and traces (`loki`, `openobserve`,
+  30 days each) and `ov-sync`, which CI and ovsq rebuild from their sources,
+  have no off-site copy. Two MinIO buckets of retired services, among them
   `mlflow-artifacts`, were not carried over.
 - Since 2026-10-20 the sync reads SeaweedFS, where OpenViking and the
   registry write, and keeps the `minio/<bucket>/` prefixes so the history
@@ -127,7 +127,7 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
   that prefix. The old `openviking` bucket has no writer now and is kept as a
   backup ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)).
 - No other host volume is copied: NATS JetStream, OpenViking's workspace,
-  hermes, embark, Prometheus, Grafana and the acme state included. Nor is
+  hermes, embark, Prometheus and the acme state included. Nor is
   Vault's Consul storage. See [Host volumes](/components/host-volumes.md).
 
 ## Restoring a bucket

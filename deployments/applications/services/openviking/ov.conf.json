@@ -9,7 +9,7 @@
     "agfs": {
       "backend": "s3",
       "s3": {
-        "bucket": "openviking-v2",
+        "bucket": "${s3_bucket}",
         "endpoint": "${s3_endpoint}",
         "region": "us-east-1",
         "access_key": "{{ $s3.Data.data.access_key }}",

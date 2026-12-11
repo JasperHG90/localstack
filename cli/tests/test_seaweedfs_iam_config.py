@@ -15,7 +15,6 @@ import pytest
 from tests.fixtures.seaweedfs_iam import JOBSPEC, OPERATOR_ENTITY_ID, SIGNING_KEY, render_iam
 
 KEYLESS_JOBS = {
-    "tempo": "tempo",
     "loki": "loki",
     "registry": "registry",
     "ov-sync-consumer": "ov-sync",
@@ -58,7 +57,7 @@ def test_providers_are_nomad_and_vault_with_audience_seaweedfs(iam: dict[str, An
         },
     }
     assert "policyClaim" not in json.dumps(iam["providers"]), (
-        "claim mode splits on commas: evil,tempo got tempo"
+        "claim mode splits on commas: evil,loki got loki"
     )
 
 

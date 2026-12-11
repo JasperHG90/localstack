@@ -317,6 +317,32 @@ resource "vault_jwt_auth_backend_role" "dash" {
   token_explicit_max_ttl = 0
 }
 
+### --- alloy: the node's allocations ----------------------------------------
+
+### The nomad-allocs task in the alloy job lists its node's allocations, so
+### Alloy can label each log line with its Nomad job. It asks the Task API
+### socket with its own workload identity, so nothing is brokered: Nomad
+### attaches this policy to that one task's identity. GET /v1/allocations needs
+### read-job. The request's filter narrows it to the node, not the grant.
+resource "nomad_acl_policy" "alloy_nomad_allocs" {
+  provider    = nomad.manage
+  name        = "alloy-nomad-allocs"
+  description = "Lets the alloy job's nomad-allocs task list allocations"
+
+  job_acl {
+    namespace = "default"
+    job_id    = "alloy"
+    group     = "alloy"
+    task      = "nomad-allocs"
+  }
+
+  rules_hcl = <<-EOT
+    namespace "default" {
+      capabilities = ["read-job"]
+    }
+  EOT
+}
+
 ### --- redis cache consumers ------------------------------------------------
 
 ### One `vault_policy` and one `jwt_auth_backend_role` per consumer, keyed off

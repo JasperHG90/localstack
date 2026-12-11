@@ -1,0 +1,28 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_mentions_of_tempo_are_only_history ____________________
+
+    def test_mentions_of_tempo_are_only_history() -> None:
+        offenders = []
+        for name in _tracked_files():
+            path = REPO_ROOT / name
+            if not path.is_file():
+                continue
+            try:
+                text = path.read_text()
+            except UnicodeDecodeError:
+                continue
+            for number, line in enumerate(text.splitlines(), 1):
+                if TEMPO_WORD.search(TICKET_NAME.sub("", line)):
+                    offenders.append(f"{name}:{number}")
+>       assert offenders == []
+E       AssertionError: assert ['.okf/compon...ummary.md:89'] == []
+E         
+E         Left contains 3 more items, first extra item: '.okf/components/openobserve.md:106'
+E         Use -v to get more diff
+
+tests/test_tempo_removed.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tempo_removed.py::test_mentions_of_tempo_are_only_history
+1 failed, 9 deselected in 0.13s

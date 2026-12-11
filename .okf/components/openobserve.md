@@ -107,8 +107,8 @@ proprietary EULA that requires telemetry
 ([ADR 0045](/decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md)).
 It runs with no license key. It took the orangepi4a slot MLflow left
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md),
-[MLflow](/components/mlflow.md)). It runs next to Tempo until `tempo-removal`:
-every producer sends to Alloy, and Alloy sends every span to both
+[MLflow](/components/mlflow.md)). It is the only trace store: every
+producer sends to Alloy, and Alloy sends every span here
 ([the observability pipeline](/components/observability-pipeline.md)).
 It also holds a copy of the metrics its dashboards and alerts query, which
 Prometheus remote-writes.
@@ -160,7 +160,7 @@ keys, `gen_ai.operation.name` and `gen_ai.request.model` among them, and
 Bifrost puts such keys on both spans. An `otelcol.processor.transform
 "openobserve"` in `deployments/infrastructure/services/alloy.hcl`, on the
 OpenObserve leg only, removes them from Bifrost's root SERVER span, so each
-call counts once, as its `chat <model>` span. Tempo still gets the raw spans.
+call counts once, as its `chat <model>` span.
 The transform keeps a root whose `bifrost.error.type` starts with `policy_`:
 Bifrost makes no chat span for a call it refuses (a blocked model or an
 unknown key), so that root is the call's only LLM span
@@ -397,7 +397,7 @@ in OpenObserve's group, forwards `127.0.0.1:18080` to Bifrost at the address
 `bifrost` service, so the address is not a Consul lookup. Loopback reach is
 why OpenFGA now takes a key (see Roles). It also lets a webhook reach Bifrost
 through the forwarder, where Bifrost's own virtual key and admin login still
-apply. ADR 0052 records the choice and what
+apply. ADR 0055 records the choice and what
 else a user can reach on loopback.
 
 **Writing a judge.** OpenObserve asks for a strict JSON schema
@@ -521,7 +521,7 @@ Two settings fail quietly or loudly if changed:
 
 The bucket is not in `seaweedfs_durable_buckets`, so `backup-s3` does not
 copy it. Traces are kept 30 days (`ZO_COMPACT_DATA_RETENTION_DAYS`), the same
-as Loki and Tempo, whose buckets are also left out. Losing orangepi4a loses
+as Loki, whose bucket is also left out. Losing orangepi4a loses
 them.
 
 ## Sign-in
@@ -559,7 +559,7 @@ The token crosses both roots:
    into Alloy's jobspec. Alloy renders the token into `secrets/openobserve_token`
    and reads it with `local.file` (`is_secret = true`). Until the token is
    minted OpenObserve answers 401 and only Alloy's OpenObserve leg drops its
-   batches. Tempo and Loki keep receiving.
+   batches. Loki keeps receiving logs.
 2. The applications root's `terraform_data.openobserve_alloy_token` runs
    `scripts/openobserve_mint_ingest_token.sh` on every apply. It opens an SSH
    tunnel to `127.0.0.1:5080` on orangepi4a, waits up to two minutes for
@@ -697,13 +697,14 @@ otherwise PUTs with the current `hash`. Every PUT changes the hash, so it does
 not PUT an unchanged one. Two dashboards with one title stop the apply.
 A UI edit lasts until the next apply.
 
-`Cluster Overview`, `Nomad` and `SeaweedFS` rebuild their Grafana twins with
+`Cluster Overview`, `Nomad` and `SeaweedFS` rebuild the Grafana dashboards of
+the same name, removed on 2026-12-11, with
 PromQL panels (`queryType: "promql"`, `stream_type: "metrics"`, the metric as
-`stream`). Nomad's description names the Grafana panels it leaves out: those
+`stream`). Nomad's description names the Grafana panels it left out: those
 for which Nomad emits no series. They have no template variables, so they show
 every job and node.
 
-Nine more rebuild the metric panels of Grafana's service dashboards:
+Nine more rebuild the metric panels of Grafana's former service dashboards:
 `Bifrost`, `Embark`, `Ingress`, `NATS`, `Node Detail`, `OpenViking`,
 `PostgreSQL`, `Retrieval Quality` and `Application Services`. They keep the
 panels that say whether a service is up, how much traffic it serves, how much
@@ -715,7 +716,7 @@ variable `bifrost_unmonitored_keys` in git-ignored tfvars, so the key names
 stay out of git and off every command line. A file with the placeholder and
 no value stops the push.
 
-Every Grafana Loki panel has a same-titled SQL panel (`queryType: "sql"`,
+Every Grafana Loki panel had a same-titled SQL panel (`queryType: "sql"`,
 `stream_type: "logs"`) on the `nomad` or `journal` stream, in the same-named
 file. `Logs` rebuilds Grafana's Logs Explorer with six of its eight panels.
 It leaves out "Live tail" and "Error tail", because OpenObserve's Logs page
@@ -730,9 +731,9 @@ opens on the last hour, which keeps memory far below the limit described
 above. `cli/tests/test_openobserve_dashboards.py` pins the titles, the two
 forms and the 1-hour default.
 
-`OpenViking traces` rebuilds Tempo's five TraceQL panels in SQL on the
-`default` traces stream. Dotted span attributes become underscored columns,
-and integer attributes arrive as strings, so the averages `CAST` them
+`OpenViking traces` rebuilds the five TraceQL panels of the old trace store in
+SQL on the `default` traces stream. Dotted span attributes become underscored
+columns, and integer attributes arrive as strings, so the averages `CAST` them
 (spike:tempo-to-openobserve/1). `duration` is in microseconds.
 
 ## Alerts
@@ -741,16 +742,16 @@ Cluster alerts are OpenObserve PromQL alerts, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
-every five, 32 alerts in all: every Grafana rule but Tempo's three, with the
-same names. `terraform_data.openobserve_alerts` runs
+every five, 32 alerts in all, with the names Grafana's rules had.
+`terraform_data.openobserve_alerts` runs
 `scripts/openobserve_push_alerts.sh` on every apply. It pushes the `telegram`
 template and destination from `telegram.json`, then each alert. The
 destination POSTs JSON to the Telegram Bot API through OrangeClusterAlertBot,
-with the token read from Vault at `default/grafana/telegram` and the chat from
+with the token read from Vault at `default/alerting/telegram` and the chat from
 `var.telegram_alert_chat_id`. Each message reads
 `[OpenObserve] [firing] NodeDown` and then the alert's `description`, which
-holds its severity, component and Grafana's text, with each series' labels
-filled in.
+holds its severity, component and the text of its Grafana original, with each
+series' labels filled in.
 
 The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
 
@@ -769,8 +770,11 @@ The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
   the absence of `up{job="prometheus"}` for 5 minutes, and `ScrapeJobMissing`
   and `HAProxyDown` stay quiet while it is absent.
 
-Grafana's rules keep running until `grafana-loki-removal`, so both send to
-the same chat, and the `[OpenObserve]` prefix tells them apart.
+Grafana's rules stopped when Grafana was removed on 2026-12-11
+([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
+The operator writes the token at `default/alerting/telegram`
+by hand. After rotating it, run an applications apply so the push sends it to
+OpenObserve.
 
 ### What watches OpenObserve
 
@@ -787,7 +791,7 @@ the message, so a failed send is tried again on the next run. A missed
 message is never repeated, and an OpenObserve redeploy that spans a check
 sends both messages.
 
-The job cannot read `default/grafana/telegram`, so `secrets.tf` copies the
+The job cannot read `default/alerting/telegram`, so `secrets.tf` copies the
 bot token to `default/openobserve-watcher/telegram` with `data_json_wo`
 from an ephemeral read, and the token never enters state. After rotating the
 token, bump `data_json_wo_version`. A Nomad template writes the token into a
@@ -830,7 +834,8 @@ agent job, firewall entry or agent wiring, no agent secret name anywhere in
 `cli/tests/test_bifrost_virtual_keys.py` pins the `openobserve` key to the one
 model.
 `cli/tests/test_openobserve_dashboards.py` pins the metrics dashboards'
-PromQL shape, a twin or a named reason for every Grafana metrics panel,
+PromQL shape, a twin or a named reason for every Grafana metrics panel in the
+frozen copy `cli/tests/fixtures/grafana_parity.json`,
 lowercase metric names, the keep list equal to the names they chart, the
 job-scoped keep and the `le` drop, no panel on a name without live series, and
 no template variables. It
@@ -851,7 +856,7 @@ or in output.
 `cli/tests/test_hermes_bifrost_session.py` loads Hermes's Bifrost plugin from
 the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
-restart on change and the unchanged Tempo exporter.
+restart on change, and that the batch processor feeds OpenObserve only.
 `cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the
 proxy, never to 5080.
 

@@ -126,7 +126,7 @@ def test_no_token_value_appears_in_a_fixture_or_baseline() -> None:
     assert offenders == []
 
 
-def test_the_grafana_boundary_holds() -> None:
+def test_the_openobserve_boundary_holds() -> None:
     """No metrics, no charts, no history, no logs, no alerting, no writes."""
     sources = " ".join(path.read_text() for path in PACKAGE.rglob("*.py"))
     forbidden = ("prometheus_client", "promql", "PromQL", "Sparkline", "plotext")

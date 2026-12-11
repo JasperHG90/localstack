@@ -143,10 +143,6 @@ job "prometheus" {
             static_configs:
               - targets: ["192.168.2.29:9327"]
 
-          - job_name: tempo
-            static_configs:
-              - targets: ["192.168.2.47:3200"]
-
           # OpenObserve serves /metrics outside its auth, beside /healthz.
           # The firewall already admits ubuntu on 5080, as an Alloy node.
           - job_name: openobserve
