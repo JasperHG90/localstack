@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/no-inline-config-docs",
   "branch": "loop/no-inline-config-docs",
   "stamps": [
-    "04229f03be5fe22a54b814cdd9654ffb9050fc1332640fb9ecdb8eb0cb9aaef2"
+    "04229f03be5fe22a54b814cdd9654ffb9050fc1332640fb9ecdb8eb0cb9aaef2",
+    "2dcea48dc327dd402c0d26ed4c357b9fcdc0984195b650d63cf2aaad82c6157d"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/no-inline-config-docs-builder",
@@ -199,5 +200,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:56:16+00:00"
+  "at": "2026-12-11T12:01:48+00:00"
 }
