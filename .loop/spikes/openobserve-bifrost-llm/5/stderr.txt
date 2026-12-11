@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r1/o2ai_r1.py", line 114, in <module>
+    rows = node_room()
+           ^^^^^^^^^^^
+  File "/tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r1/o2ai_r1.py", line 104, in node_room
+    avail = float(json.loads(out)["data"]["result"][0]["value"][1]) / 2**20
+                  ~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'data'
