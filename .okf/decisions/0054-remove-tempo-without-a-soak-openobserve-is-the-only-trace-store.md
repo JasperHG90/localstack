@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T11:18:33Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/services/alloy.hcl"
   - resource: "deployments/applications/services.tf"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md
   - /decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:25Z
 ---
 
 # ADR 0054: Remove Tempo without a soak; OpenObserve is the only trace store

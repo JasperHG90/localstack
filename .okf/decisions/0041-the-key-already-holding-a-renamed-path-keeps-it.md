@@ -6,10 +6,13 @@ tags: [decision]
 generated:
   by: process:kmctl/0.18.0
   at: 2026-12-01T22:03:06Z
-status: draft
+status: stable
 sources:
   - resource: "applications/ov-sync-consumer/internal/consumer/consumer.go"
   - resource: "applications/ov-sync-consumer/internal/consumer/catchup.go"
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:19Z
 ---
 
 # ADR 0041: The key already holding a renamed path keeps it

@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T11:32:21Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/openobserve.hcl"
   - resource: "deployments/applications/services/openfga.hcl"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0045-run-openobserve-enterprise-under-its-free-tier-eula-with-telemetry-on.md
   - /decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:25Z
 ---
 
 # ADR 0055: OpenObserve reaches Bifrost through a loopback forwarder, with OpenFGA keyed

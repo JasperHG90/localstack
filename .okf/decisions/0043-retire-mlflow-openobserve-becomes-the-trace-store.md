@@ -6,7 +6,7 @@ tags: [adr, decision, mlflow, openobserve, tracing, orangepi4a]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-08T15:09:29Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services.tf"
   - resource: "deployments/applications/database.tf"
@@ -16,6 +16,9 @@ sources:
   - resource: "deployments/infrastructure/variables.tf"
 related:
   - /decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:20Z
 ---
 
 # ADR 0043: Retire MLflow; OpenObserve becomes the trace store

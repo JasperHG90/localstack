@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-09T21:36:30Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/openobserve/alerts"
   - resource: "scripts/openobserve_push_alerts.sh"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md
   - /decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:22Z
 ---
 
 # ADR 0050: OpenObserve alerts are JSON files in git, pushed on every apply, and send to Telegram

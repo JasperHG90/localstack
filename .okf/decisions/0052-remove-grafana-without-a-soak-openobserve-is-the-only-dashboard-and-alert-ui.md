@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T10:46:44Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/openobserve"
   - resource: "deployments/applications/services.tf"
@@ -15,6 +15,9 @@ sources:
 related:
   - /decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md
   - /decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:24Z
 ---
 
 # ADR 0052: Remove Grafana without a soak; OpenObserve is the only dashboard and alert UI

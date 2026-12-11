@@ -6,12 +6,15 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T10:53:08Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/services/alloy.hcl"
   - resource: "deployments/infrastructure/services/alloy/nomad_alloc_targets.py"
   - resource: "deployments/infrastructure/machine_roles.tf"
 related: []
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:24Z
 ---
 
 # ADR 0053: Jobs read Nomad state through the Task API with their own workload identity

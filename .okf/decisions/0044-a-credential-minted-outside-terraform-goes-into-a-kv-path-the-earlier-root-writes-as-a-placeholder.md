@@ -6,13 +6,16 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-08T21:39:54Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/secrets.tf"
   - resource: "deployments/applications/secrets.tf"
   - resource: "scripts/openobserve_mint_ingest_token.sh"
 related:
   - /decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:20Z
 ---
 
 # ADR 0044: A credential minted outside Terraform goes into a KV path the earlier root writes as a placeholder

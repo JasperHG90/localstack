@@ -6,13 +6,16 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-09T20:45:38Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/services/otel-hostmetrics.hcl"
   - resource: "cli/tests/test_otel_hostmetrics.py"
 related:
   - /decisions/0044-a-credential-minted-outside-terraform-goes-into-a-kv-path-the-earlier-root-writes-as-a-placeholder.md
   - /decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:22Z
 ---
 
 # ADR 0049: Host metrics come from an OpenTelemetry Collector job

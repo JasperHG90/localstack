@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T11:37:56Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services.tf"
   - resource: "deployments/infrastructure/services.tf"
@@ -15,6 +15,9 @@ sources:
 related:
   - /decisions/0042-application-code-lives-in-applications-jobspecs-and-deploy-time-files-in-deployments.md
   - /decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:26Z
 ---
 
 # ADR 0056: A JSON or YAML document lives in its own file, loaded and decoded by Terraform

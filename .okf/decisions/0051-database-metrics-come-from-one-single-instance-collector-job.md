@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T09:15:15Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/otel-postgres.hcl"
   - resource: "deployments/applications/services/otel-postgres/config.yaml"
@@ -15,6 +15,9 @@ related:
   - /decisions/0049-host-metrics-come-from-an-opentelemetry-collector-job.md
   - /decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md
   - /decisions/0044-a-credential-minted-outside-terraform-goes-into-a-kv-path-the-earlier-root-writes-as-a-placeholder.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:23Z
 ---
 
 # ADR 0051: Database metrics come from one single-instance collector job

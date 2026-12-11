@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-09T20:29:02Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/services/prometheus.hcl"
   - resource: "deployments/applications/openobserve/dashboards"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md
   - /decisions/0047-openobserve-gets-only-the-metrics-its-dashboards-chart.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-11T12:35:21Z
 ---
 
 # ADR 0048: OpenObserve gets only the metrics its views query, within 3,000 series
