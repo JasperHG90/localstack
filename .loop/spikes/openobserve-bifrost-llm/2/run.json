@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-bifrost-llm",
+  "n": 2,
+  "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r2r5/r2_gateway.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r2r5/r2_gateway.py",
+      "copy": "files/r2_gateway.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "013c816870475cee9bffe01f2dbd3b2528ae0859",
+  "fingerprint": "a979aa8a4466e9ec1401e6ca52d767009de90f3da937c935599e9d3a505ea412",
+  "started_at": "2026-12-11T07:57:23+00:00",
+  "finished_at": "2026-12-11T07:57:48+00:00",
+  "duration_seconds": 25.209,
+  "timeout_seconds": 480.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
