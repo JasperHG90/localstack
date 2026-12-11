@@ -1,64 +1,14 @@
 {
   "schema_version": "1.0",
   "slug": "no-inline-config-docs",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": {
-    "round": 1,
-    "fingerprint": "0e6b2d1953f9056fe2c926877b4cbf13dd3fdc9b771ac5abc0ab29c7fe796c59",
-    "tree": "ffc155f2a4882ce01767e2ba0656c973be6b0ee6",
-    "decisions": [
-      {
-        "finding": "reviewer:f1",
-        "outcome": "sent-back",
-        "by": "blocking",
-        "judgement": null,
-        "paths": [
-          ".okf/**",
-          ".okf/decisions/0054-a-json-or-yaml-document-lives-in-its-own-file-loaded-and-decoded-by-terraform.md",
-          "README.md",
-          "applications/**",
-          "bootstrap/**",
-          "cli/**",
-          "cli/tests/test_grafana_openobserve_links.py",
-          "cli/tests/test_no_inline_config_docs.py",
-          "cli/tests/test_openobserve_dashboards.py",
-          "deployments/**",
-          "docs/**"
-        ]
-      },
-      {
-        "finding": "reviewer:f2",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": null,
-        "paths": [
-          ".okf/components/hermes.md",
-          ".okf/components/nats.md",
-          ".okf/components/observability-pipeline.md",
-          ".okf/components/openobserve.md",
-          "docs/how-to/expose-python-metrics-to-prometheus.md",
-          "docs/reference/monitoring.md",
-          "docs/reference/python-observability.md"
-        ]
-      },
-      {
-        "finding": "reviewer:f3",
-        "outcome": "cleared-unreviewed",
-        "by": "judgement",
-        "judgement": "j-20261211T120719+0000-74a0b72a",
-        "paths": [
-          "cli/tests/test_no_inline_config_docs.py"
-        ]
-      }
-    ],
-    "at": "2026-12-11T12:07:19+00:00"
-  },
+  "fix": null,
   "ask": "j-20261211T111328+0000-fd00afcd",
   "split": "j-20261211T112709+0000-20683fc4",
   "split_plan_hash": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
@@ -209,8 +159,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
   "intent": {
@@ -254,8 +204,14 @@
       "to": "verifying",
       "at": "2026-12-11T12:07:19+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T12:13:20+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T12:07:25+00:00"
+  "at": "2026-12-11T12:13:20+00:00"
 }
