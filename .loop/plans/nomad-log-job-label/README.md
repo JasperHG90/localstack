@@ -53,8 +53,13 @@ no network for a host-network container, so Alloy's `discovery.docker` made
 no target for any task there (spike:nomad-log-job-label/8). The operator
 chose a source that does not touch the container runtime. Chosen approach:
 
-1. The Alloy system job gains a second task, `nomad-allocs`, a prestart
-   sidecar on the podman driver. It runs
+1. The Alloy system job gains a second task, `nomad-allocs`, a poststart
+   sidecar on the podman driver, so Alloy does not wait for it to start. It
+   has its own `restart { mode = "delay" }`, so a poller that keeps crashing
+   waits and tries again instead of failing the allocation, which would stop
+   Alloy on that node. A failed image pull does fail the allocation whatever
+   the restart policy says, so the apply pulls the pinned image on all five
+   nodes first. It runs
    `deployments/infrastructure/services/alloy/nomad_alloc_targets.py` on
    docker.io/library/python 3.13-alpine pinned by digest
    (`sha256:758d04216452bb905dc25d2c34792b88c111eb4306b754a4cabb655293fca8a5`).
@@ -67,8 +72,11 @@ chose a source that does not touch the container runtime. Chosen approach:
    dir, by writing a temporary file and renaming it. On an error it keeps the
    last good file and tries again. The script is a native file loaded with
    `file()` in `deployments/infrastructure/services.tf` and rendered by a
-   template with `<<<<`/`>>>>` delimiters, like the Grafana dashboards. It
-   must hold no `${` or `%{`, which the jobspec parser would read.
+   template with `<<<<`/`>>>>` delimiters. As with
+   `deployments/applications/services/hermes/ov_auth_proxy.py`, the variable
+   sits alone at column 0 of a plain `<<` heredoc: indented, only the first
+   line of the file would carry the indent, and Python would refuse it. The
+   script must hold no `${` or `%{`, which the jobspec parser would read.
 2. A Nomad ACL policy, `nomad_acl_policy "alloy_nomad_allocs"` in
    `deployments/infrastructure/machine_roles.tf` beside the other Nomad
    policies, is attached by `job_acl` to job `alloy`, group `alloy`, task
@@ -91,16 +99,26 @@ chose a source that does not touch the container runtime. Chosen approach:
    matched lines carry `nomad_job` on the Loki leg and as an OTLP attribute,
    and unmatched lines pass.
 
-Memory: oversubscription is off, so a task's `memory` is its hard limit, and
-orangepi4a and ubuntu have no memory left to reserve
+Resources: oversubscription is off, so a task's `memory` is its hard limit,
+and orangepi4a and ubuntu have no memory left to reserve
 (spike:nomad-log-job-label/12). A system job that asks for more fails to
-place there and stops shipping that node's logs. So the poller's 16 MB comes
-out of Alloy's 128 MB: Alloy drops to 112 MB and the job's total stays 128 MB.
-Alloy's anonymous memory is 52 to 84 MB per node, the rest of its RSS is
-file-backed and reclaimable, so 112 MB leaves at least 28 MB of headroom. The
-poller asks for `task_states=false` to keep its responses small. The unused
-`memory_max = 256` on Alloy is dropped, because oversubscription is off and
-Nomad warns that it is ignored.
+place there and stops shipping that node's logs. So the poller's share comes
+out of Alloy's, for memory and CPU alike, and the job's totals stay 128 MB
+and 200 MHz: the poller gets 20 MB and 20 MHz, Alloy 108 MB and 180 MHz.
+spike:nomad-log-job-label/14 measured what that rests on:
+
+- Under a hard 16 MB limit with no swap, the poller handled a 300-alloc
+  response (5x jetson's 60) at a 14.0 MiB cgroup peak, 9 MB of it
+  anonymous. 20 MB leaves about 6 MB above that.
+- Alloy was not OOM-killed in the last 7 days on any node. Its Go heap in use
+  is 35 to 63 MiB, and its next GC target at most 85 MiB. Its cgroup touches
+  128 MB on two nodes only with page cache the kernel reclaims.
+- Alloy gets `GOMEMLIMIT=92MiB`, so its garbage collector holds the Go
+  runtime under the 108 MB limit, with room left for the binary's pages.
+
+The poller asks for `task_states=false`, which cuts jetson's response from
+183 KB to 53 KB. The unused `memory_max = 256` on Alloy is dropped, because
+oversubscription is off and Nomad warns that it is ignored.
 
 Why the labels are added after the source, not on the file targets:
 spike:nomad-log-job-label/1 showed that Alloy v1.19.2 keys read positions by
@@ -201,7 +219,7 @@ Rejected:
 - fixes: P2
 - needs: O1
 - touches: `new:deployments/infrastructure/services/alloy/nomad_alloc_targets.py`, `deployments/infrastructure/services/alloy.hcl`, `deployments/infrastructure/services.tf`, `new:cli/tests/test_nomad_alloc_targets.py`, `cli/tests/test_alloy.py`
-- checked by: `new:cli/tests/test_nomad_alloc_targets.py` (against a real HTTP server on a Unix socket in a temp dir: the request carries the token and the node filter, the file holds one target per alloc with `alloc_id` and `nomad_job`, it is replaced by rename, an API error keeps the last good file; the script holds no `${` or `%{`) and tests in `cli/tests/test_alloy.py` (prestart sidecar on podman, image pinned by digest, `identity { env = true }`, `NODE_ID` from `${node.unique.id}`, template with `<<<<` delimiters rendering the file passed from `services.tf`, memory 16 for the sidecar and 112 for Alloy)
+- checked by: `new:cli/tests/test_nomad_alloc_targets.py` (against a real HTTP server on a Unix socket in a temp dir: the request carries the token, the node filter and `task_states=false`, the file holds one target per alloc with `alloc_id` and `nomad_job`, it is replaced by rename, an API error keeps the last good file; the script holds no `${` or `%{`) and tests in `cli/tests/test_alloy.py` (poststart sidecar on podman with `restart { mode = "delay" }`, image pinned by digest, `identity { env = true }`, `NODE_ID` from `${node.unique.id}`, template with `<<<<` delimiters whose data, after Terraform fills the variable, is the script file byte for byte, memory 20 and CPU 20 for the sidecar, memory 108 and CPU 180 for Alloy with `GOMEMLIMIT=92MiB`, totals 128 and 200)
 - seen by: calling code
 
 ### O3: Alloy adds nomad_job to every Nomad task log line on both legs, after the file source
@@ -210,7 +228,7 @@ Rejected:
 - fixes: P1
 - needs: O2
 - touches: `deployments/infrastructure/services/alloy.hcl`, `cli/tests/test_alloy.py`
-- checked by: tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file "nomad_alloc"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, matches on `alloc_id` and copies only `nomad_job` from `discovery.file` reading nomad_allocs.json in the alloc dir, and that Alloy runs with `--stability.level=experimental`; then, after the apply, an OpenObserve query showing three distinct `nomad_job` values for `task="oauth2-proxy"`, a Loki query for `nomad_job="oauth2-proxy"` returning only the dash gate's lines, and no rise in Loki line counts per host at the apply
+- checked by: tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file "nomad_alloc"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, matches on `alloc_id` and copies only `nomad_job` from `discovery.file` reading nomad_allocs.json in the alloc dir, and that Alloy runs with `--stability.level=experimental`; then, after the apply, an OpenObserve query showing three distinct `nomad_job` values for `task="oauth2-proxy"`, a Loki query for `nomad_job="oauth2-proxy"` returning only the dash gate's lines, and no rise in Loki line counts per host at the apply; before the apply, `podman pull` of the pinned python digest succeeds on all five nodes, and after it all five alloy allocs run both tasks
 - seen by: operator
 
 ### O4: The monitoring reference and the observability pipeline page name nomad_job and the poller
@@ -223,13 +241,13 @@ Rejected:
 - seen by: operator
 
 ### O5: The Ansible Nomad templates carry the live extra_labels setting
-- kind: support
+- kind: behaviour
 - goal: G4
 - fixes: P5
 - needs: none
 - touches: `bootstrap/roles/nomad_client/templates/nomad.hcl.j2`, `bootstrap/roles/nomad_server/templates/nomad.hcl.j2`
-- checked by: `ansible-playbook --check --diff` against one worker shows only a comment line differing in the node's Nomad config
-- seen by: nobody
+- checked by: `ansible-playbook --check --diff` against one worker shows only a comment line differing in the node's Nomad config, and `podman ps --filter label=com.hashicorp.nomad.job_name=embark` on jetson-orin-nano lists embark's container
+- seen by: operator
 
 ## Could invalidate this plan
 
@@ -250,11 +268,28 @@ Rejected:
   both legs, unmatched lines passed, and a renamed file was seen within
   4.4 s. Lines read before the first file load ship unlabelled, which the
   plan accepts.
-- R4: The poller may not fit: no node may have memory for it, or taking it
-  from Alloy may starve Alloy. Settled by spike:nomad-log-job-label/12:
-  orangepi4a and ubuntu have no memory left, so the poller's 16 MB comes out
-  of Alloy's 128 MB, and Alloy's anonymous use peaks at 84 MB, under its new
-  112 MB.
+- R4: The poller may not fit: no node may have memory for it, taking it
+  from Alloy may starve Alloy, or the poller may outgrow its own limit. Settled
+  by spike:nomad-log-job-label/12 (orangepi4a and ubuntu have no memory left,
+  oversubscription is off) and spike:nomad-log-job-label/14 (the poller peaks
+  at 14.0 MiB for 5x jetson's allocs under a hard 16 MB with no swap; Alloy
+  had no OOM kill in 7 days and its Go heap stays under 64 MiB, with next GC
+  at most 85 MiB). Hence 20 MB for the poller, 108 MB and
+  `GOMEMLIMIT=92MiB` for Alloy. spike:nomad-log-job-label/13 is an earlier
+  run whose poller reading was wrong.
+- R6: A failing sidecar may take Alloy down with it. A prestart sidecar that
+  fails to pull blocks Alloy from starting, and under the default restart
+  policy a task that fails twice in 30 minutes fails the allocation, which a
+  system job does not replace. The plan answers it in the jobspec, checked by
+  O2's tests: a poststart sidecar Alloy does not wait for, and
+  `restart { mode = "delay" }` on the sidecar. Settled by
+  spike:nomad-log-job-label/16: a sidecar that crashes restarts with a delay
+  and Alloy keeps running, but a sidecar whose image fails to pull fails the
+  allocation regardless. So the apply pulls the pinned image on all five nodes
+  first and O3 checks all five allocs after it. spike:nomad-log-job-label/15
+  is an earlier run of the same check whose status printer failed. Before the
+  poller's first write the file is missing, discovery.file serves no targets,
+  and lines ship unlabelled for that moment.
 - R5: An agent restart for the `extra_labels` rollout may not keep running
   tasks. spike:nomad-log-job-label/4 exited 1 because the dash backend
   restarted; spike:nomad-log-job-label/7 checked the narrowed claim against

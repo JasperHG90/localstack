@@ -27,3 +27,4 @@
 {"at": "2026-12-11T10:48:30+00:00", "kind": "spike-note", "n": 15, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T10:48:33+00:00", "kind": "spike-note", "n": 16, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T10:49:16+00:00", "by": "delegated:jasperginn@gmail.com/nomad-log-job-label-driver", "edge": "plan-cap", "grant": "g20", "kind": "override", "reason": "Round 3 failed with six findings, none invalidating the plan; each is now fixed in the plan and backed by spikes 14 and 16 (poststart plus restart delay, memory and CPU taken from Alloy with GOMEMLIMIT, column-0 script, O5 kept whole). One more plan round to check the fixes.", "schema_version": "1.0", "step": "ticket-override"}
+{"at": "2026-12-11T10:49:24+00:00", "binds": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d", "kind": "round-start", "n": 4, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
