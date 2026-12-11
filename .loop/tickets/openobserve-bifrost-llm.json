@@ -8,7 +8,24 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "3714b880eb838ce00cf076ad3d55a1bdb459727f4347590907e6168141d1c095",
+    "tree": "80ee8035678bc528e290a545bfe9424375eab2d4",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261211T095529+0000-0b8a7bf7",
+        "paths": [
+          ".okf/architecture/cluster-c4/observability.drawio",
+          ".okf/architecture/cluster-c4/observability.drawio.png"
+        ]
+      }
+    ],
+    "at": "2026-12-11T09:55:29+00:00"
+  },
   "ask": "j-20261211T072853+0000-45927417",
   "split": "j-20261211T094234+0000-7ea8b67e",
   "split_plan_hash": "a4559b8b90633b882905df8ea3300538b68e9abaf29a31f95959aecf6de97290",
@@ -202,5 +219,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:55:09+00:00"
+  "at": "2026-12-11T09:55:29+00:00"
 }
