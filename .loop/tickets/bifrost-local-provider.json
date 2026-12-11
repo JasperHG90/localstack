@@ -3,7 +3,7 @@
   "slug": "bifrost-local-provider",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "23c64e11df6d7a12366c2d8032b2b71034306a6a3ba10295881aad87a90d425e",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "6f76157c8e612a05a8d7e00b9bbce87264366f471b1e70c69fc6df09f66d4d86",
+    "started_at": "2026-12-11T18:16:42+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "6f76157c8e612a05a8d7e00b9bbce87264366f471b1e70c69fc6df09f66d4d86",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:16:34+00:00"
+  "at": "2026-12-11T18:16:42+00:00"
 }
