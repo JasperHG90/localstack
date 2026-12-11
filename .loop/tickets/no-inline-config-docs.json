@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "no-inline-config-docs",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 3,
   "review_rounds": 0,
@@ -156,8 +156,14 @@
       "to": "planning",
       "at": "2026-12-11T11:18:37+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-11T11:27:50+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:27:47+00:00"
+  "at": "2026-12-11T11:27:50+00:00"
 }
