@@ -32,7 +32,7 @@ and `module.buckets` from state without destroying anything. The
 `deployments/infrastructure/services.tf` on 2026-10-20, with the operator's
 approval, and the apply deleted the volume (`cb07eebf`) and MinIO's last data
 on orangepi4a. Everything durable was already in SeaweedFS and backed up in
-GCS. Loki's and Tempo's 30 days from before the cutover, which the operator
+GCS. The 30 days of logs and traces from before the cutover, which the operator
 chose not to migrate, and the frozen copies of the other buckets went with
 it. Every old MinIO key in Vault, `default/minio/*` and
 `default/<job>/minio`, was purged with all its versions. Only the GCS backup
@@ -55,7 +55,7 @@ changed it. How a job gets keyless S3 access today is
 | OIDC targets `NOMAD` (claim mode) and `POC2` | env template in `minio.hcl` |
 | Buckets, users, access keys | `local.buckets` in `deployments/applications/storage.tf` |
 | Per-bucket policies and attachments | `deployments/applications/modules/bucket/main.tf` |
-| Claim-mode policies `tempo`, `loki`, `registry` | `minio_iam_policy.*_wi` in `storage.tf` |
+| Claim-mode policies, one per keyless job: the trace store, `loki`, `registry` | `minio_iam_policy.*_wi` in `storage.tf` |
 
 The applications root's `minio` provider found the server through Consul
 (`data.consul_service.minio`) and logged in with the root key read
@@ -79,8 +79,8 @@ own prefix (for example `default/openviking/minio`), because
 `nomad-workloads` only grants a job its own path.
 
 The claim-mode policies were different. MinIO applied the policy whose NAME
-equalled the JWT's `nomad_job_id`, so `minio_iam_policy.tempo_wi` was named
-`tempo` and had no attachment. Three rules followed:
+equalled the JWT's `nomad_job_id`, so `minio_iam_policy.loki_wi` was named
+`loki` and had no attachment. Three rules followed:
 
 - **The name is the grant.** Any MinIO policy whose name matched a job id
   granted that job, whatever it was meant for. That is why OpenViking's static
@@ -95,9 +95,10 @@ equalled the JWT's `nomad_job_id`, so `minio_iam_policy.tempo_wi` was named
 
 ## Who held a key
 
-Tempo (R9), loki (R13) and the registry (R13, an AWS `credential_process`
-helper, because it vendors aws-sdk-go v1) were keyless here until they moved
-to [SeaweedFS](/components/seaweedfs.md) on 2026-10-20, the registry last.
+The trace store (R9), loki (R13) and the registry (R13, an AWS
+`credential_process` helper, because it vendors aws-sdk-go v1) were keyless here
+until they moved to [SeaweedFS](/components/seaweedfs.md) on 2026-10-20, the
+registry last.
 
 R13 replaced two stubs that were never built. R10 (loki) had found a
 config-only route: loki 3.4.2's `use_thanos_objstore` reaches thanos-io's S3
@@ -134,16 +135,16 @@ in Vault, `default/<job>/minio` and
 - **Metrics were public.** `MINIO_PROMETHEUS_AUTH_TYPE="public"` let the
   Prometheus `minio` job scrape without a token, and served metrics to the
   whole LAN on 9000.
-- **`loki`, `tempo`, `mlflow-artifacts` and one more retired bucket never had
-  an off-site copy.** Their MinIO data was on the `minio_data` volume only,
-  and went with it in `minio-volume-destroy`.
+- **The `loki` and trace buckets, `mlflow-artifacts` and one more retired
+  bucket never had an off-site copy.** Their MinIO data was on the
+  `minio_data` volume only, and went with it in `minio-volume-destroy`.
 
 ## Evidence
 
 Built or recorded from these, which a `sources` entry cannot point at:
 
 - loop ticket `M1-minio-poc-service-account` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
-- loop ticket `R9-rollout-tempo-keyless-minio` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
+- loop ticket R9, the keyless MinIO rollout for the trace store (its plan and any verdicts are under `.loop/` as `R9-*` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `R13-rollout-loki-registry-keyless-minio` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `R10-rollout-loki-keyless-minio`, a stub superseded by R13 (its plan is `.loop/plans/` at commit `48f52e2`, with the premise answered in `64c656e`)
 - loop ticket `R11-rollout-registry-keyless-minio`, a stub superseded by R13 (its plan is `.loop/plans/` at commit `48f52e2`, with the premise answered in `64c656e`)

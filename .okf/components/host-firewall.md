@@ -34,7 +34,7 @@ on the live hosts, are [ufw rules outside user.rules](/practices/ufw-rules-outsi
 | --- | --- | --- | --- |
 | Ansible `firewall` role | `bootstrap/roles/firewall/tasks/main.yml`, ports in `bootstrap/playbooks/configure_network.yml` | SSH, Consul, Vault, Nomad, the Nomad dynamic range `20000:32000` | `configure_network.yml`, step 9 of `just bootstrap` |
 | `null_resource.firewall`, infrastructure root | `local.firewall_rules` in `deployments/infrastructure/services.tf` | Postgres, postgres_exporter, SeaweedFS, HAProxy, Prometheus, node-exporter, Redis, NATS, oauth2-proxy, and 8080 on ubuntu open to the LAN and tailnet (`nomad_pack_applications_ubuntu`) | every `terraform apply` |
-| `null_resource.firewall`, applications root | `local.firewall_rules` in `deployments/applications/services.tf` | ov-dash, OpenObserve, Hermes, Loki, Tempo, embark, registry, Bifrost, dash, OpenViking, driftwatch | only when an entry's `rules` or `host` change |
+| `null_resource.firewall`, applications root | `local.firewall_rules` in `deployments/applications/services.tf` | ov-dash, OpenObserve, Hermes, Loki, embark, registry, Bifrost, dash, OpenViking, driftwatch | only when an entry's `rules` or `host` change |
 
 The Ansible role also sets default deny inbound, allow outbound,
 `DEFAULT_FORWARD_POLICY="ACCEPT"`, which leaves forwarded traffic such as
@@ -122,9 +122,9 @@ node. The comment above each entry names each caller and why, and that list
 is the only record of who is expected to connect. Adding a caller means
 adding a rule, or its connection times out with no error at the service.
 
-Loki and Tempo list every node on purpose. Alloy pushes logs to Loki from
-every node, and a workload on any node may export traces to Tempo, so
-dropping one address silently stops that node's data.
+Loki and OpenObserve list every node on purpose. Alloy pushes logs to Loki
+and logs and traces to OpenObserve from every node, so dropping one address
+silently stops that node's data.
 
 ## Planned, not built
 

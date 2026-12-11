@@ -1,7 +1,7 @@
 ---
 type: component
 title: SeaweedFS
-description: "The single-node SeaweedFS on orangepi4a that replaced MinIO on 2026-10-20: one weed server with its S3 gateway, run by the infrastructure root, with nine buckets and per-user keys from the applications root. It is the cluster's only S3 store and carries the s3 Consul tag, the s3.lab edge route and the nightly backup. Only S3 and metrics leave the host, and the volume growth and IAM flags its spikes proved are pinned by a drift test."
+description: "The single-node SeaweedFS on orangepi4a that replaced MinIO on 2026-10-20: one weed server with its S3 gateway, run by the infrastructure root, with eight buckets and per-user keys from the applications root. It is the cluster's only S3 store and carries the s3 Consul tag, the s3.lab edge route and the nightly backup. Only S3 and metrics leave the host, and the volume growth and IAM flags its spikes proved are pinned by a drift test."
 tags: [seaweedfs, s3, object-storage, terraform, component]
 status: stable
 generated:
@@ -26,8 +26,6 @@ sources:
     resource: cli/tests/test_seaweedfs_buckets.py
   - id: loki-jobspec
     resource: deployments/applications/services/loki.hcl
-  - id: tempo-jobspec
-    resource: deployments/applications/services/tempo.hcl
   - id: registry-jobspec
     resource: deployments/applications/services/registry.hcl
   - id: alert-rules
@@ -48,18 +46,18 @@ cluster moved its object storage to SeaweedFS
 the server, its buckets, keyless access and who uses it. The cutover ran
 one consumer at a time in the tickets of the `seaweedfs-migration` epic.
 
-OpenViking was first: since 2026-10-20 its blobs are in the `openviking`
-bucket here, and it finds the S3 port through Consul service `seaweedfs`
-([the OpenViking service](/components/openviking-service.md)). The `models`
-and `datalake` buckets were restored from GCS at the same time, both empty.
-Loki, Tempo and the OCI registry moved the same day. Then `seaweedfs-cutover`
-moved the rest: the nightly backup reads the durable buckets from here
-([GCS backups](/components/gcs-backups.md)), the `seaweedfs` service carries
-the `s3` Consul tag, so the CLI's `s3` route resolves here, HAProxy's
+OpenViking was first: since 2026-10-20 its blobs are in the `openviking` bucket
+here, and it finds the S3 port through Consul service `seaweedfs` ([the
+OpenViking service](/components/openviking-service.md)). The `models` and
+`datalake` buckets were restored from GCS at the same time, both empty. Loki,
+the trace store and the OCI registry moved the same day. Then
+`seaweedfs-cutover` moved the rest: the nightly backup reads the durable buckets
+from here ([GCS backups](/components/gcs-backups.md)), the `seaweedfs` service
+carries the `s3` Consul tag, so the CLI's `s3` route resolves here, HAProxy's
 `s3.lab.orangecluster.nl` backend points at `192.168.2.29:8333`, and the dash
-tile is `seaweedfs`. `minio-removal` then removed MinIO the same day
-([ADR 0018](/decisions/0018-remove-minio.md)), and `minio-volume-destroy`
-deleted its `minio_data` volume ([MinIO](/components/minio.md)).
+tile is `seaweedfs`. `minio-removal` then removed MinIO the same day ([ADR
+0018](/decisions/0018-remove-minio.md)), and `minio-volume-destroy` deleted its
+`minio_data` volume ([MinIO](/components/minio.md)).
 
 ## What runs
 
@@ -92,15 +90,15 @@ brokered `deploy` Consul token may read because
 `bootstrap/playbooks/enable_consul_secrets.yml` grants it, and logs in with
 the admin key.
 
-`storage.tf` derives everything from one catalog, `local.buckets`: nine
+`storage.tf` derives everything from one catalog, `local.buckets`: eight
 buckets, one IAM user per writer or reader listed there, and a `backup` user
-that reads and lists the five durable buckets. The seventh, `openviking-v2`,
+that reads and lists the five durable buckets. The sixth, `openviking-v2`,
 came with `ov-fresh-instance`: OpenViking's key writes it, and the old
 `openviking` bucket has no writer and is kept as a backup
 ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)). The
-eighth, `ov-sync`, has no user: ov-sync-consumer reads it keylessly, and CI
+seventh, `ov-sync`, has no user: ov-sync-consumer reads it keylessly, and CI
 and the operator's local ovsq runs write it keylessly too (Keyless access,
-below). The ninth, `openobserve`, has no user either: OpenObserve reads and
+below). The eighth, `openobserve`, has no user either: OpenObserve reads and
 writes it keylessly, and it is not durable
 ([OpenObserve](/components/openobserve.md)). An earlier `mlflow` bucket held
 MLflow's artifacts until `mlflow-removal` dropped it
@@ -155,23 +153,20 @@ only. `localstack token s3 local-ov-sync` mints the 15-minute session
 
 ## Who uses it
 
-Loki and Tempo store in their `loki` and `tempo` buckets here since
+Loki stores in its `loki` bucket here since
 2026-10-20 ([the observability pipeline](/components/observability-pipeline.md)).
-Both log in keylessly with a `seaweedfs` identity whose JWT is at
-`secrets/nomad_seaweedfs.jwt`, and both find the server through
-`data.consul_service.seaweedfs`, passed to the jobspec as `s3_host`. Tempo
-sets `AWS_ROLE_ARN = "arn:aws:iam::role/tempo"` and points minio-go's
-`TEST_IAM_ENDPOINT` at `http://<s3_host>:8333`. Without the role ARN
-minio-go sends no `RoleArn`, SeaweedFS has nothing to resolve, and minio-go
-falls back to anonymous S3 with no error. Loki's `credential_process` helper,
+It logs in keylessly with a `seaweedfs` identity whose JWT is at
+`secrets/nomad_seaweedfs.jwt`, and finds the server through
+`data.consul_service.seaweedfs`, passed to the jobspec as `s3_host`. Its
+`credential_process` helper,
 `local/s3-creds.sh`, POSTs `RoleArn=arn:aws:iam::role/loki` and
-`RoleSessionName=loki` to the same STS. Their static keys at
-`default/loki/seaweedfs` and `default/tempo/seaweedfs` are the rollback path
-and are not rendered into the jobs.
+`RoleSessionName=loki` to SeaweedFS's STS. Its static key at
+`default/loki/seaweedfs` is the rollback path
+and is not rendered into the job.
 
-The `loki` and `tempo` buckets started empty. Logs and traces written before
-the cutover were not migrated, by operator choice, and were deleted with
-MinIO's `minio_data` volume in `minio-volume-destroy`.
+The `loki` bucket and the trace store's bucket started empty. Logs and
+traces written before the cutover were not migrated, by operator choice, and
+were deleted with MinIO's `minio_data` volume in `minio-volume-destroy`.
 
 The OCI registry stores in the `registry` bucket here since 2026-10-20
 ([container registry](/components/container-registry.md)). It logs in the

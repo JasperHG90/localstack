@@ -95,8 +95,8 @@ library's `http_` names, so every query for them has to filter on
 `job="embark"`.
 
 Per-request cache counts and batch sizes are not in Prometheus at all. embark
-sets them as `embark.*` attributes on the request span, so they are in Tempo,
-reachable from any log line through the trace id.
+sets them as `embark.*` attributes on the request span, so they are in
+OpenObserve, reachable from any log line through the trace id.
 
 ## The panels that read from traces
 

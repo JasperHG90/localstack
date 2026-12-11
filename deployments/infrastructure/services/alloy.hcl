@@ -9,11 +9,12 @@ job "alloy" {
         static = 12345
       }
 
-      # OTLP ingest, NOT on 4317/4318. Those are taken on two nodes already --
-      # tempo binds them on rpi5 and phoenix on orangepi4a -- and this is a
-      # system job, so claiming them would fail placement on exactly those two
-      # nodes and silently stop shipping their logs. Declared static so Nomad
-      # keeps enforcing that, rather than leaving two jobs to race for a bind.
+      # OTLP ingest, NOT on 4317/4318. Those were taken on two nodes when
+      # Alloy arrived, and every producer is now configured for 4319/4320. A
+      # system job that claims a port another job holds fails placement on
+      # that node and silently stops shipping its logs. Declared static so
+      # Nomad keeps enforcing that, rather than leaving two jobs to race for a
+      # bind.
       port "otlp_grpc" {
         static = 4319
       }
@@ -225,8 +226,8 @@ job "alloy" {
 
         // ---- OTLP traces ----
         // Bound to loopback on purpose. A workload traces to 127.0.0.1 and
-        // never learns where Tempo lives, so moving or replacing the trace
-        // backend is a change here rather than a redeploy of every producer.
+        // never learns where the trace store lives, so moving or replacing
+        // it is a change here rather than a redeploy of every producer.
         // Loopback also means no firewall rule: nothing off-node can reach it.
         otelcol.receiver.otlp "default" {
           grpc {
@@ -244,7 +245,7 @@ job "alloy" {
 
         otelcol.processor.batch "default" {
           output {
-            traces = [otelcol.exporter.otlp.tempo.input, otelcol.processor.transform.openobserve.input]
+            traces = [otelcol.processor.transform.openobserve.input]
           }
         }
 
@@ -261,7 +262,7 @@ job "alloy" {
         // panels on that name against host.name, which is firebat. So rename
         // the peer to firebat, the name otel-postgres also gives the instance
         // (spike:openobserve-databases-metrics/1). psycopg sets net.peer.name
-        // and no server.address. Tempo keeps the raw spans.
+        // and no server.address.
         otelcol.processor.transform "openobserve" {
           error_mode = "ignore"
 
@@ -277,18 +278,6 @@ job "alloy" {
 
           output {
             traces = [otelcol.exporter.otlphttp.openobserve.input]
-          }
-        }
-
-        otelcol.exporter.otlp "tempo" {
-          client {
-            endpoint = "192.168.2.47:4317"
-
-            // Tempo's OTLP listener is plaintext gRPC on the LAN, the same
-            // shape as the Loki push above.
-            tls {
-              insecure = true
-            }
           }
         }
 

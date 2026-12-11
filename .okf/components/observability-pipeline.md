@@ -1,8 +1,8 @@
 ---
 type: component
 title: The observability pipeline
-description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Loki, Tempo, OpenObserve, Alloy, node-exporter and the host metrics collector, why they split across both roots, and the traps that shaped Tempo's memory, the keyless SeaweedFS access and the alert rules."
-tags: [monitoring, prometheus, loki, tempo, openobserve, alloy, alerting, observability]
+description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Loki, OpenObserve, Alloy, node-exporter and the host metrics collector, why they split across both roots, and the traps that shaped Alloy's ports, the collector's memory, the keyless SeaweedFS access and the alert rules."
+tags: [monitoring, prometheus, loki, openobserve, alloy, alerting, observability]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -18,8 +18,6 @@ sources:
     resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
   - id: loki-jobspec
     resource: deployments/applications/services/loki.hcl
-  - id: tempo-jobspec
-    resource: deployments/applications/services/tempo.hcl
   - id: openobserve-jobspec
     resource: deployments/applications/services/openobserve.hcl
   - id: infra-services
@@ -48,11 +46,14 @@ sources:
 
 # The observability pipeline
 
-Eight Nomad jobs collect and show what the cluster does. Four of them are in
-the infrastructure root and four in the applications root. Grafana, a ninth,
-was removed on 2026-12-11
+Seven Nomad jobs collect and show what the cluster does. Four of them are in
+the infrastructure root and three in the applications root. Grafana was
+removed on 2026-12-11
 ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)),
-which left OpenObserve the only dashboard and alert UI. Apart from the host
+which left OpenObserve the only dashboard and alert UI. The trace store beside
+it went the same day
+([ADR 0054](/decisions/0054-remove-tempo-without-a-soak-openobserve-is-the-only-trace-store.md)),
+which left OpenObserve the only trace store. Apart from the host
 volumes, no Terraform reference connects the two halves: every other link
 between them is a literal node address, or the literal KV path of an
 OpenObserve token.
@@ -70,27 +71,26 @@ original build plan, kept as history, is
 | `otel-postgres` | applications | `jetson-orin-nano` (192.168.2.46) | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
 | `loki` | applications | `ubuntu` | 3100, gRPC 9095 | `loki` SeaweedFS bucket, WAL on `loki_data` |
-| `tempo` | applications | `ubuntu` | 3200, gRPC 9096, OTLP 4317/4318 | `tempo` SeaweedFS bucket, WAL on `tempo_data` |
 | `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, behind oauth2-proxy on 4183 | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
 
 The jobspecs are under `deployments/infrastructure/services/` and
-`deployments/applications/services/`. All their host volumes are
+`deployments/applications/services/`. All four of their host volumes are
 `nomad_dynamic_host_volume` resources in
-`deployments/infrastructure/services.tf`, including the three that Loki, Tempo
-and OpenObserve mount.
+`deployments/infrastructure/services.tf`, including the two that Loki and
+OpenObserve mount.
 
 ## Why the stack spans two roots
 
-Loki and Tempo are in the applications root because their buckets are there
-(`deployments/applications/storage.tf`). Their host volumes, and the SeaweedFS
-roles they log in through (`local.seaweedfs_iam`), are in the infrastructure
-root. So the apply order is
+Loki and OpenObserve are in the applications root because their buckets are
+there (`deployments/applications/storage.tf`). Their host volumes, and the
+SeaweedFS roles they log in through (`local.seaweedfs_iam`), are in the
+infrastructure root. So the apply order is
 infrastructure first, then applications. Applying applications first registers
 a job whose volume does not exist yet, and the alloc waits.
 
 The rest crosses the roots by literal address. Alloy pushes to
-`192.168.2.47:3100/loki/api/v1/push` and exports traces to `192.168.2.47:4317`
-and to OpenObserve at `192.168.2.29:5080`. Alloy's OpenObserve token is the
+`192.168.2.47:3100/loki/api/v1/push` and exports traces to OpenObserve at
+`192.168.2.29:5080`. Alloy's OpenObserve token is the
 one Vault handoff: the infrastructure root writes KV
 `default/alloy/openobserve` with a placeholder, and the applications root
 patches the real token in. It patches the same token into
@@ -98,10 +98,10 @@ patches the real token in. It patches the same token into
 may read only its own KV prefix, and into `default/otel-postgres/openobserve`
 for the Postgres collector, whose placeholder the applications root writes
 because that job runs there.
-Moving Loki or Tempo off `ubuntu` means editing by hand, with no plan pointing
-at any of them: `alloy.hcl`, the `tempo` target in
-`prometheus.hcl`, the firewall rules, and the host volumes' node constraint.
-No producer names a trace store: every one sends to Alloy on loopback.
+Moving Loki off `ubuntu` means editing by hand, with no plan pointing at any
+of them: `alloy.hcl`, the firewall rules, and the host volume's node
+constraint. No producer names a trace store: every one sends to Alloy on
+loopback.
 
 ## How each signal travels
 
@@ -109,7 +109,7 @@ No producer names a trace store: every one sends to Alloy on loopback.
 (`deployments/infrastructure/services/prometheus.hcl`):
 
 - Static targets for Nomad (all five agents), Consul, HAProxy, the Postgres
-  exporter, SeaweedFS, Tempo, OpenObserve and node-exporter. OpenObserve's
+  exporter, SeaweedFS, OpenObserve and node-exporter. OpenObserve's
   `/metrics` sits outside its auth, beside `/healthz`. The `node` and `nomad` jobs
   relabel `instance` to the hostname.
 - Dedicated jobs for Bifrost and OpenViking. Bifrost's `/metrics` needs basic
@@ -220,19 +220,18 @@ re-ships everything. `cli/tests/test_alloy.py` pins both labels.
 
 **Traces.** A workload that follows the cluster convention sends OTLP to
 `127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch
-to two stores: Tempo over gRPC (`9767488`) and OpenObserve over OTLP/HTTP.
+to OpenObserve over OTLP/HTTP, the cluster's only trace store.
 embark, OpenViking and Bifrost do this, and `scripts/check_openviking_config.py`
 refuses any other trace endpoint in OpenViking's `ov.conf.json`. Alloy's
 receiver binds
-loopback on purpose: producers never learn where the stores are, and no
+loopback on purpose: producers never learn where the store is, and no
 firewall rule is needed.
 
-The two exporters fail apart. If OpenObserve answers 401 or is down, Alloy
-drops or retries only that leg, and Tempo keeps receiving
-(spike:openobserve-alloy-traces/4). Alloy authenticates to OpenObserve with
-an ingest-only token from Vault, never a user login. That makes Alloy, and
-so log shipping, wait for an unsealed Vault whenever an allocation starts.
-Tempo keeps receiving until `tempo-removal` retires it. How OpenObserve, its
+If OpenObserve answers 401 or is down, Alloy retries the trace batches with
+its default settings and then drops them. No second store keeps a copy.
+Alloy authenticates to OpenObserve with an ingest-only token from Vault, never
+a user login. That makes Alloy, and so log shipping, wait for an unsealed
+Vault whenever an allocation starts. How OpenObserve, its
 token and its dashboards are built is
 [OpenObserve](/components/openobserve.md).
 
@@ -259,38 +258,21 @@ token and its dashboards are built is
   within 0.3 points of node_exporter's MemAvailable figure and its `/` size
   within 0.01% of `node_filesystem_size_bytes`, from exactly six `system_*`
   streams.
-- **Tempo's 768 MB is a ceiling, not headroom.** `GOMEMLIMIT = "600MiB"` is
-  what stopped the OOM loop, because Go's GC knows nothing about the cgroup
-  cap. On 2026-09-11 it settled at about 266 MiB replaying the WAL the
-  unbounded config had died on every 18 seconds. The jobspec's order of levers
-  is: lower `GOMEMLIMIT`, then `parquet_row_group_size_bytes`, and only then the
-  memory figure.
-- **The metrics generator runs `local-blocks` only.** It writes no series, so
-  Prometheus is untouched. Its purpose is TraceQL metrics over span attributes
-  such as `span.ov_retrieval.keyword_hits`. `storage.path` must be set or the
-  generator disables itself with an info-level log and every query returns
-  empty. `max_live_traces` is the only bound on the live-trace map, and
-  exceeding it drops traces. `TempoTracesDropped` watched that in Grafana
-  and has no OpenObserve twin, so nothing alerts on it until `tempo-removal`.
-  `max_live_traces_bytes` cannot take effect on this path, and the jobspec
-  traces why through Tempo's source.
-- **Keyless SeaweedFS access differs per client library.** Both jobs mount a
-  Workload Identity JWT with audience `seaweedfs` at
-  `secrets/nomad_seaweedfs.jwt` and trade it at SeaweedFS's STS on port 8333
-  for a role named after the job. Each role lives in `local.seaweedfs_iam` in
+- **Keyless SeaweedFS access differs per client library.** Loki and
+  OpenObserve each mount a Workload Identity JWT with audience `seaweedfs` and
+  trade it at SeaweedFS's STS for a role named after the job. Each role lives
+  in `local.seaweedfs_iam` in
   `deployments/infrastructure/services.tf` and trusts only its own job's
   `nomad_job_id` and `sub` ([ADR 0017](/decisions/0017-seaweedfs-keyless-roles-bound-per-job.md)).
-  Tempo uses minio-go's web-identity provider (R9): the scheme on
-  `TEST_IAM_ENDPOINT` is load-bearing, and dropping it gives silent anonymous
-  S3. `AWS_ROLE_ARN = "arn:aws:iam::role/tempo"` is required for the same
-  reason: without it minio-go sends no role and falls back to anonymous S3
-  with no error. Loki vendors aws-sdk-go v1, which cannot target a non-AWS
+  OpenObserve's client reads the standard web-identity variables (see
+  [OpenObserve](/components/openobserve.md#keyless-storage)). Loki vendors
+  aws-sdk-go v1, which cannot target a non-AWS
   STS, so R13 gave it a `credential_process` helper, now at
   `local/s3-creds.sh`, which sends `RoleArn=arn:aws:iam::role/loki` and
   `RoleSessionName=loki`. `AWS_CONFIG_FILE` must be set and
-  `AWS_WEB_IDENTITY_TOKEN_FILE` must not be. The static keys at
-  `default/loki/seaweedfs` and `default/tempo/seaweedfs` stay in Vault as the
-  rollback path. Neither job has a `vault {}` block.
+  `AWS_WEB_IDENTITY_TOKEN_FILE` must not be. The static key at
+  `default/loki/seaweedfs` stays in Vault as the rollback path. Loki has no
+  `vault {}` block.
 ## Alerts
 
 Alerts go to one Telegram chat through OrangeClusterAlertBot, a send-only bot
@@ -310,7 +292,7 @@ evaluates every five minutes and mixes 14-day trend alerts with fixed
 thresholds. See [driftwatch](/components/driftwatch.md). Three alerts couple
 the files to other jobs:
 
-- `ScrapeJobMissing` asserts that eleven named scrape jobs exist, `seaweedfs`
+- `ScrapeJobMissing` asserts that ten named scrape jobs exist, `seaweedfs`
   and `openobserve` among them. For static
   targets such as `bifrost` and `openviking`, the series exists as soon as
   Prometheus has the job. For a Consul-discovered job such as `driftwatch`, it
@@ -328,11 +310,11 @@ the files to other jobs:
 
 ## Firewall
 
-Prometheus, Loki and Tempo answer without authentication, so their ufw rules
-name callers (N1). The Prometheus and node-exporter rules are in
+Prometheus and Loki answer without authentication, so their ufw rules name
+callers (N1). The Prometheus and node-exporter rules are in
 `local.firewall_rules` in `deployments/infrastructure/services.tf`. The Loki
-and Tempo rules are in the same local in `deployments/applications/services.tf`.
-Loki's push port, Tempo's OTLP ports and OpenObserve's 5080 admit all five
+rule is in the same local in `deployments/applications/services.tf`.
+Loki's push port and OpenObserve's 5080 admit all five
 node addresses, because every node ships. OpenObserve authenticates, but
 Alloy still needs the port open from each node.
 Grafana's LAN and tailnet rule on 3000 went with Grafana on 2026-12-11.
@@ -349,10 +331,10 @@ Why none of these services is behind the edge is
 
 | Must stay true | Enforced by |
 |---|---|
-| The `loki` and `tempo` roles in `local.seaweedfs_iam` trust their job's `nomad_job_id` and `sub`, and each job asks for its own role ARN | nothing, and a mismatch fails the STS exchange at runtime |
-| Every node address stays on the Loki push and Tempo OTLP rules | nothing, and a missing node's data stops silently |
+| The `loki` and `openobserve` roles in `local.seaweedfs_iam` trust their job's `nomad_job_id` and `sub`, and each job asks for its own role ARN | nothing, and a mismatch fails the STS exchange at runtime |
+| Every node address stays on the Loki push rule | nothing, and a missing node's data stops silently |
 | Every node address stays on the OpenObserve 5080 rule | `cli/tests/test_openobserve.py` |
-| Alloy's Tempo exporter is unchanged while OpenObserve joins, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
+| Alloy sends traces only to OpenObserve, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
 | Alloy's Loki writer is unchanged while each log source also feeds its own OpenObserve stream, and the source labels stay put | `cli/tests/test_alloy.py` |
 | The Nomad file targets and their labels stay unchanged, `nomad_job` is added after the source, and the poller's policy grants only `read-job` | `cli/tests/test_alloy.py`, `cli/tests/test_nomad_alloc_targets.py` |
 | The host metrics collector enables only the six metrics the Hosts page reads, under a hard 128 MB with `GOMEMLIMIT` and `memory_limiter` | `cli/tests/test_otel_hostmetrics.py` |
@@ -382,5 +364,4 @@ Built or recorded from these, which a `sources` entry cannot point at:
 - loop ticket `N1-netsec-restrict-prometheus-loki-to-cluster` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `G1-grafana-native-oidc-login` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `G3-alerts-standalone-telegram-bot` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
-- loop ticket `R9-rollout-tempo-keyless-minio` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)
 - loop ticket `R13-rollout-loki-registry-keyless-minio` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)

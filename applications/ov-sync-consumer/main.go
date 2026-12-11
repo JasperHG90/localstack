@@ -75,7 +75,7 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 	s3Endpoint := must("S3_ENDPOINT")
 	roleARN := must("AWS_ROLE_ARN")
 	// minio-go's web identity exchange: the Nomad workload JWT for an hour of
-	// SeaweedFS credentials under this job's own role, the way tempo does it.
+	// SeaweedFS credentials under this job's own role.
 	creds, err := credentials.NewSTSWebIdentity("http://"+s3Endpoint,
 		func() (*credentials.WebIdentityToken, error) { return nil, nil },
 		credentials.WithWebIdentityTokenFile(must("AWS_WEB_IDENTITY_TOKEN_FILE")),

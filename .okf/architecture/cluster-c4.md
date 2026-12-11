@@ -71,9 +71,9 @@ PostgreSQL, drawn on the data diagram.
 
 ![Container diagram: observability](cluster-c4/observability.drawio.png)
 
-Purple boxes are outside services. OpenObserve stores traces next to Tempo
-until `tempo-removal` retires Tempo. Every producer sends spans to Alloy on
-its own node, and Alloy forwards each span to both. Alloy also sends every
+Purple boxes are outside services. OpenObserve is the only trace store.
+Every producer sends spans to Alloy on its own node, and Alloy forwards each
+span to OpenObserve. Alloy also sends every
 log line it pushes to Loki to OpenObserve, until `loki-removal`
 retires Loki. Prometheus remote-writes
 to OpenObserve only the metrics its dashboards and alerts query.
@@ -83,16 +83,15 @@ firebat's Postgres samples and metrics for its Infra > Databases page. A
 sidecar in the Alloy job asks Nomad for its node's allocations, so Alloy can
 label each task's log lines with the job that ran it. The operator reads every
 dashboard, log, trace and alert in OpenObserve, which sends alerts to Telegram.
-Grafana, which used to query Prometheus, Loki and Tempo, was removed on
-2026-12-11.
+Grafana, which used to query Prometheus and Loki, was removed on 2026-12-11.
 OpenFGA, on loopback beside OpenObserve, holds its role bindings in the
 PostgreSQL drawn on the data diagram.
 `openobserve-watcher` checks OpenObserve's health from jetson-orin-nano and
 messages Telegram when it goes down or comes back, since OpenObserve's own
 alerts stop with it.
 Prometheus also scrapes Nomad, Consul,
-HAProxy, PostgreSQL, SeaweedFS, Tempo, OpenObserve, Bifrost and OpenViking. Those arrows
-are left out to keep the diagram readable.
+HAProxy, PostgreSQL, SeaweedFS, OpenObserve, Bifrost and OpenViking. Those
+arrows are left out to keep the diagram readable.
 
 ## Depicts
 

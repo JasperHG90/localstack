@@ -100,29 +100,6 @@ resource "nomad_dynamic_host_volume" "loki_data" {
   }
 }
 
-### Tempo's WAL and local block staging. Completed blocks go to SeaweedFS (the
-### `tempo` bucket, deployments/applications/storage.tf), so this only ever
-### holds what has not been flushed yet — same split as loki_data.
-resource "nomad_dynamic_host_volume" "tempo_data" {
-  name      = "tempo_data"
-  namespace = "default"
-  plugin_id = "mkdir"
-  node_pool = "default"
-
-  capacity_max = "10 GiB"
-  capacity_min = "2 GiB"
-
-  constraint {
-    attribute = "$${attr.unique.hostname}"
-    value     = "ubuntu"
-  }
-
-  capability {
-    access_mode     = "single-node-writer"
-    attachment_mode = "file-system"
-  }
-}
-
 ### embark's model artifacts and its own cache. Sized for ONNX weights: the
 ### embeddinggemma-q8 ModelKit alone is ~300 MiB unpacked, and a reranker sits
 ### beside it. Not a cache that can be thrown away cheaply -- losing it means
@@ -548,7 +525,7 @@ resource "nomad_job" "postgres" {
 ### policy pins the job by `nomad_job_id` and `sub`, so a job cannot assume
 ### another's role (spike:seaweedfs-workload-identity/2). Not claim
 ### mode: SeaweedFS's `policyClaim` splits the claim on commas, and a job named
-### `evil,tempo` got tempo's policy. Key: job id. Value: its one bucket.
+### `evil,<job>` got that job's policy. Key: job id. Value: its one bucket.
 ###
 ### GitHub workflows log in the same way with a Vault identity token (the
 ### `vault` provider), one role per `ov_sync` caller in var.vault_ci_callers.
@@ -568,7 +545,6 @@ resource "nomad_job" "postgres" {
 ### to a folder of its own (applications root).
 locals {
   seaweedfs_keyless_jobs = {
-    tempo              = "tempo"
     loki               = "loki"
     registry           = "registry"
     "ov-sync-consumer" = "ov-sync"
@@ -743,7 +719,7 @@ resource "nomad_job" "prometheus" {
 ### Replaced Promtail, which reached end of life on 2 March 2026. Loki itself
 ### lives in the applications layer because it depends on the Loki bucket
 ### and role (provisioned there and in local.seaweedfs_iam). It also forwards
-### loopback OTLP traces to Tempo and OpenObserve, with the OpenObserve token
+### loopback OTLP traces to OpenObserve, with the OpenObserve token
 ### read from the KV path passed in here.
 resource "nomad_job" "alloy" {
   jobspec = templatefile(

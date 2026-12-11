@@ -159,18 +159,18 @@ Four alternatives were set aside for now:
     plan), **PingAM** and **IBM Verify** document it, but are paid and hosted.
     **Entra ID**'s OBO uses RFC 7523 and cannot emit `act`.
 
-  authentik is a `server` and a `worker` container from one image, about 300
-  to 500 MB each when idle, with roughly 2 GB as the stated minimum host.
-  Since 2025.10 it needs only PostgreSQL, which the cluster's Postgres on
-  firebat could provide. These figures come from third-party guides, and
-  authentik's own architecture page still mentions Redis. No node has a
-  clear gigabyte free: firebat's CPU is fully reserved, radxa had 598 MB
-  free on 2026-09-09, orangepi4a is memory-bound, and the jetson's memory
-  belongs to embark (`.okf/nodes/`). The ubuntu node had 2.6 GiB available
-  on 2026-08-22, before Tempo and the registry arrived, and the
-  `tempo-removal` ticket may give some back. The cost is also a second
-  identity system: people sign in to it, or it trusts Vault's OIDC provider
-  as an upstream sign-in, which nobody has tested.
+  authentik is a `server` and a `worker` container from one image, about 300 to
+  500 MB each when idle, with roughly 2 GB as the stated minimum host. Since
+  2025.10 it needs only PostgreSQL, which the cluster's Postgres on firebat
+  could provide. These figures come from third-party guides, and authentik's own
+  architecture page still mentions Redis. No node has a clear gigabyte free:
+  firebat's CPU is fully reserved, radxa had 598 MB free on 2026-09-09,
+  orangepi4a is memory-bound, and the jetson's memory belongs to embark
+  (`.okf/nodes/`). The ubuntu node had 2.6 GiB available on 2026-08-22, before a
+  trace store and the registry arrived. The trace store has since left, which
+  freed its 768 MB reservation. The cost is also a second identity system:
+  people sign in to it, or it trusts Vault's OIDC provider as an upstream
+  sign-in, which nobody has tested.
 
 ## Open questions
 

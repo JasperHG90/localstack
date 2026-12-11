@@ -49,13 +49,12 @@ proxy in front would be a second password for the same person. `hermes-gateway` 
 Desktop connects to, not the API server on 8642. It also runs its own Vault OIDC
 login, limited to operators. The rest are open to anyone who reaches the edge.
 
-**Prometheus, Loki and Tempo are deliberately not routed here.** All three
-serve their query APIs with no authentication, and nothing needs them through
-the proxy: OpenObserve gets the metrics it needs by remote write, Alloy pushes
-straight to Loki, and apps export traces through Alloy.
-Routing them would have meant every metric, log line and trace readable by
-anyone who can reach the edge, to save a browser tab. To reach one while
-debugging, use an SSH tunnel: see
+**Prometheus and Loki are deliberately not routed here.** Both serve their
+query APIs with no authentication, and nothing needs them through the proxy:
+OpenObserve gets the metrics it needs by remote write, and Alloy pushes
+straight to Loki. Routing them would have meant every metric and log line
+readable by anyone who can reach the edge, to save a browser tab. To reach one
+while debugging, use an SSH tunnel: see
 [How to reach Prometheus or Loki directly](../how-to/reach-prometheus-or-loki-directly.md).
 
 The stats dashboard is at `http://192.168.2.30:8404`, outside the TLS

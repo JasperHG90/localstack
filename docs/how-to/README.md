@@ -19,7 +19,7 @@
 - [How to exchange a workload JWT for SeaweedFS credentials](exchange-a-workload-jwt-for-seaweedfs-credentials.md): Trade a Nomad job's workload JWT for short-lived SeaweedFS credentials by hand, to prove a keyless job's role works.
 - [How to expose Python metrics to Prometheus](expose-python-metrics-to-prometheus.md): Expose a Python service's metrics and register them in Consul so Prometheus scrapes them with no config change.
 - [How to get the operator password](get-the-operator-password.md): Read the Vault operator password out of band once, so localstack login can prompt for it.
-- [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with tempo as the example.
+- [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with ov-sync-consumer as the example.
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as loki and the registry do.
 - [How to group Claude Code sessions in OpenObserve](group-claude-code-sessions-in-openobserve.md): Install the Claude Code wrapper so each launch shows as one session, with its tokens, under its agent in OpenObserve.
 - [How to install the localstack CLI](install-the-localstack-cli.md): Install the released localstack CLI on any machine with uv, check its version, and log in to Vault.
@@ -43,7 +43,6 @@
 - [How to rotate the Vault operator password](rotate-the-vault-operator-password.md): Replace the operator's generated Vault userpass password with one targeted Terraform apply, and read the new one.
 - [How to run a backup job on demand](run-a-backup-job-on-demand.md): Force the nightly Postgres or object storage backup job to run now, and check its logs and what landed in GCS.
 - [How to save something to OpenViking through Hermes](save-something-to-openviking-through-hermes.md): Ask Hermes on Telegram to save a link, a note or a voice note into the right folder of your OpenViking resources.
-- [How to send Python traces to Tempo](send-python-traces-to-tempo.md): Send a Python service's OpenTelemetry traces to Tempo through the node-local Alloy receiver.
 - [How to send traces to OpenObserve](send-traces-to-openobserve.md): Post an OTLP span to Alloy's loopback receiver on a node, the way an app does, and find it in OpenObserve's UI.
 - [How to set up the nats CLI](set-up-the-nats-cli.md): Install the nats CLI, point a context at the cluster's broker, and check the connection.
 - [How to ship Python logs to Loki](ship-python-logs-to-loki.md): Get a Python service's logs into Loki as JSON by writing them to stdout for Alloy to ship.

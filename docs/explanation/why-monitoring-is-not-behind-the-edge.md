@@ -1,5 +1,5 @@
 ---
-description: Why Prometheus, Loki and Tempo have no route through the edge proxy, and what that costs.
+description: Why Prometheus and Loki have no route through the edge proxy, and what that costs.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/haproxy.hcl
@@ -8,8 +8,8 @@ sources:
 
 # Why monitoring is not behind the edge
 
-Prometheus, Loki and Tempo serve their query APIs with no authentication, and
-none of them is routed through the edge proxy. Who may reach each one is in
+Prometheus and Loki serve their query APIs with no authentication, and neither
+is routed through the edge proxy. Who may reach each one is in
 the [monitoring stack reference](../reference/monitoring.md).
 
 Narrowing the firewall alone would not have made these services private.

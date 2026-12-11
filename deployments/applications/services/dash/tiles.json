@@ -128,25 +128,6 @@
     "hint": "traces, metrics, logs, dashboards",
     "tiles": [
       {
-        "key": "tempo",
-        "name": "tempo",
-        "desc": "trace store",
-        "color": "#3fa9a0",
-        "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M4 4.5 V16.5\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M4 6.5 H14\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M7 11 H18\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M10 15.5 H15.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>",
-        "jobs": [
-          {
-            "name": "tempo",
-            "node": "ubuntu"
-          }
-        ],
-        "connect": {
-          "protocol": "OTLP over gRPC (4319) or HTTP (4320) to the Alloy on your own node, which forwards every span to Tempo and OpenObserve.",
-          "address": "127.0.0.1:4319 or 127.0.0.1:4320, from a job with host networking. Query API on ubuntu:3200.",
-          "auth": "None. Alloy listens on loopback only. Read traces in OpenObserve.",
-          "example": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319 OTEL_SERVICE_NAME=myapp"
-        }
-      },
-      {
         "key": "openobserve",
         "name": "openobserve",
         "desc": "logs, traces, dashboards & alerts",

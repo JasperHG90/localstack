@@ -98,30 +98,6 @@ locals {
         "allow from 192.168.2.50 to any port 3100 proto tcp",
       ]
     }
-    # Tempo on ubuntu (rpi4b), colocated with the rest of the observability
-    # stack. Same shape as the loki rule above and for the same reason: any
-    # workload on any node may export traces, so every node address has to
-    # stay on the OTLP list. 3200 is the query API and the /metrics that
-    # Prometheus scrapes from this same host. Like Loki, none of these APIs
-    # authenticate, so nothing here is LAN-wide.
-    tempo = {
-      host     = "192.168.2.47"
-      ssh_user = "raspberry"
-      rules = [
-        "allow from 192.168.2.47 to any port 3200 proto tcp",
-        "allow from 192.168.2.30 to any port 3200 proto tcp",
-        "allow from 192.168.2.30 to any port 4317 proto tcp",
-        "allow from 192.168.2.29 to any port 4317 proto tcp",
-        "allow from 192.168.2.46 to any port 4317 proto tcp",
-        "allow from 192.168.2.47 to any port 4317 proto tcp",
-        "allow from 192.168.2.50 to any port 4317 proto tcp",
-        "allow from 192.168.2.30 to any port 4318 proto tcp",
-        "allow from 192.168.2.29 to any port 4318 proto tcp",
-        "allow from 192.168.2.46 to any port 4318 proto tcp",
-        "allow from 192.168.2.47 to any port 4318 proto tcp",
-        "allow from 192.168.2.50 to any port 4318 proto tcp",
-      ]
-    }
     # embark on jetson-orin-nano. Three named callers, not the cluster: embark
     # is reached through Bifrost (`embark/embedding`), so radxa is the only
     # node that dials the model routes and a direct consumer would have to be
@@ -325,20 +301,6 @@ resource "nomad_job" "loki" {
   )
 }
 
-### Tempo — trace store on ubuntu (rpi4b), SeaweedFS-backed.
-###
-### Takes no secret path: tempo exchanges its Workload Identity JWT for
-### SeaweedFS credentials through its `tempo` role (infrastructure root,
-### local.seaweedfs_iam) rather than being handed a key. The static key at
-### default/tempo/seaweedfs stays provisioned as a rollback path that is not
-### rendered into the job.
-resource "nomad_job" "tempo" {
-  jobspec = templatefile(
-    "${path.module}/services/tempo.hcl",
-    { s3_host = data.consul_service.seaweedfs.service[0].node_address }
-  )
-}
-
 ### OpenObserve — trace store on orangepi4a, SeaweedFS-backed.
 ###
 ### Takes no S3 key: it exchanges its Workload Identity JWT for SeaweedFS
@@ -488,7 +450,7 @@ resource "nomad_job" "openfga" {
 
 ### OCI registry — container images and, via KitOps ModelKits, model
 ### weights. Blobs live in the `registry` SeaweedFS bucket, so this belongs in
-### this root alongside Loki and Tempo.
+### this root alongside Loki.
 ###
 ### Runs on ubuntu. It holds no local state, so placement is a capacity
 ### question, and firebat -- HAProxy's own node, which would have made the
@@ -577,11 +539,9 @@ resource "nomad_job" "embark" {
       pull_script   = file("${path.module}/services/embark/pull.sh")
       config_toml   = file("${path.module}/services/embark/config.toml")
 
-      # Node-local Alloy, not Tempo directly: embark should not have to know
-      # where the trace backend lives. 4319, not 4317: Alloy's receiver cannot
-      # use the default port, because tempo and phoenix already hold it on
-      # their own nodes and Alloy is a system job. See its `network` block in
-      # deployments/infrastructure/services/alloy.hcl.
+      # Node-local Alloy, not OpenObserve directly: embark should not have to
+      # know where the trace backend lives. 4319, not 4317: see Alloy's
+      # `network` block in deployments/infrastructure/services/alloy.hcl.
       otlp_endpoint = "http://127.0.0.1:4319"
       redis_host    = "192.168.2.50"
     }

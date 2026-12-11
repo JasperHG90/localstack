@@ -67,7 +67,6 @@ Each folder also has an index of its own pages:
 - [Narrow the monitoring firewall rules](how-to/narrow-the-monitoring-firewall-rules.md)
 - [Expose Python metrics to Prometheus](how-to/expose-python-metrics-to-prometheus.md)
 - [Ship Python logs to Loki](how-to/ship-python-logs-to-loki.md)
-- [Send Python traces to Tempo](how-to/send-python-traces-to-tempo.md)
 - [Send traces to OpenObserve](how-to/send-traces-to-openobserve.md)
 - [Group Claude Code sessions in OpenObserve](how-to/group-claude-code-sessions-in-openobserve.md)
 - [Respond to a retrieval-quality alert](how-to/respond-to-a-retrieval-quality-alert.md)

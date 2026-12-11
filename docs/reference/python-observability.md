@@ -1,5 +1,5 @@
 ---
-description: How a Python service on the cluster reaches Prometheus, Loki, Tempo and OpenObserve, and the naming conventions that make the links work.
+description: How a Python service on the cluster reaches Prometheus, Loki and OpenObserve, and the naming conventions that make the links work.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/prometheus.hcl
@@ -9,8 +9,8 @@ sources:
 
 # Python service observability
 
-How a Python service deployed on this cluster is wired into Prometheus, Loki,
-Tempo, and OpenObserve. Assumes the monitoring stack from
+How a Python service deployed on this cluster is wired into Prometheus, Loki
+and OpenObserve. Assumes the monitoring stack from
 [Monitoring stack](monitoring.md) is up.
 
 ## Summary
@@ -21,8 +21,8 @@ Tempo, and OpenObserve. Assumes the monitoring stack from
    scrapes that service's address and port.
 3. Log structured JSON to stdout. Alloy tails Nomad alloc logs, with no per-app
    config.
-4. Send traces over OTLP: two environment variables, pointing at Tempo or at the
-   node's Alloy on `127.0.0.1:4319` (see [Sending
+4. Send traces over OTLP: two environment variables, pointing at the node's
+   Alloy on `127.0.0.1:4319`, which forwards them to OpenObserve (see [Sending
    traces](monitoring.md#sending-traces)).
 5. View logs and traces in OpenObserve. Metrics reach OpenObserve only once
    their names are on Prometheus's remote-write keep list.
@@ -30,7 +30,7 @@ Tempo, and OpenObserve. Assumes the monitoring stack from
 The steps for each are in
 [How to expose Python metrics to Prometheus](../how-to/expose-python-metrics-to-prometheus.md),
 [How to ship Python logs to Loki](../how-to/ship-python-logs-to-loki.md) and
-[How to send Python traces to Tempo](../how-to/send-python-traces-to-tempo.md).
+[How to send traces to OpenObserve](../how-to/send-traces-to-openobserve.md).
 
 ## OpenObserve
 
