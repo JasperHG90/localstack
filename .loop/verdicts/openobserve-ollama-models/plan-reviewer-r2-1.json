@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O1's touches missed cli/tests/test_openobserve_providers.py, whose test_file_default_model_is_allowed_on_the_openobserve_virtual_key breaks once the key allows only `*`.",
+      "anchor": "cli/tests/test_openobserve_providers.py:78",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "08dab33e8e5bc34efa88f2d57f428ca4eb0d25a7ea23adc9c9bf8f2bfcd4e358"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T12:57:36+00:00",
+  "checklist": null
+}
