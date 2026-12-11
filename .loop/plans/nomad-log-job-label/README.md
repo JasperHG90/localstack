@@ -65,7 +65,8 @@ Chosen approach:
    the multi-arch index, released 2026-11-21, with an arm64 image) on every
    node. It mounts the root podman socket and runs as `user = "root"`: the
    image's default uid 65534 cannot open the root-only socket and exits
-   (spike:nomad-log-job-label/3). It listens on 127.0.0.1:2375 only (its
+   (spike:nomad-log-job-label/3). It runs with `network_mode = "host"`, like Alloy, and listens on the
+   node's 127.0.0.1:2375 only (its
    default `-allowfrom` is 127.0.0.1/32; the port is free on all five nodes,
    spike:nomad-log-job-label/5), and passes only `GET` on
    `^/(v1\.[0-9]+/)?(_ping|version|containers/json|networks)$`. Alloy's
@@ -117,6 +118,14 @@ lines from all three `oauth2-proxy` tasks, each with a different
 `oauth2-proxy-openobserve`), and `{job="nomad", nomad_job="oauth2-proxy"}`
 in Loki returns only the dash gate's lines. Applying the change re-sends no
 earlier lines.
+
+Gradual coverage means the apply recreates none of the three `oauth2-proxy`
+containers, so they would not carry the labels yet. To check the outcome, the
+builder restarts the one alloc of each of those three jobs (`nomad alloc
+restart`), which recreates its container. The three are stateless gates that
+read only static KV secrets (the OIDC client and the cookie secret, so
+sessions survive), and a restart costs a few seconds of
+gate downtime and nothing else. No other job is restarted for the check.
 
 Live spikes for R1 and R3 are approved (operator, 2026-12-11) on one arm64
 worker, not firebat. The spike changes that node's driver config, restarts
@@ -185,7 +194,7 @@ Rejected:
 - fixes: P1
 - needs: O1, O2
 - touches: `deployments/infrastructure/services/alloy.hcl`, `cli/tests/test_alloy.py`
-- checked by: tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file "nomad_alloc"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, and that `discovery.docker` dials 127.0.0.1:2375; then an OpenObserve query showing three distinct `nomad_job` values for `task="oauth2-proxy"`, and no rise in Loki line counts per host at the apply
+- checked by: tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file "nomad_alloc"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, and that `discovery.docker` dials 127.0.0.1:2375; then, after restarting the one alloc of each of the three `oauth2-proxy` jobs so their containers are recreated with the labels, an OpenObserve query showing three distinct `nomad_job` values for `task="oauth2-proxy"`, and no rise in Loki line counts per host at the apply
 - seen by: operator
 
 ### O4: The monitoring reference and the observability pipeline page name nomad_job and the socket proxy

@@ -3,7 +3,7 @@
   "slug": "nomad-log-job-label",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "a1ee6645d311bfa67465b1d4f9d71241d56c66e33f8be5a2fdb99e59c86d6b5c",
-    "started_at": "2026-12-11T08:59:08+00:00",
+    "n": 2,
+    "binds": "13d093697b57f54714ac63bdeaa7d3467da00eab5044720a54916a586efccc85",
+    "started_at": "2026-12-11T09:01:58+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "a1ee6645d311bfa67465b1d4f9d71241d56c66e33f8be5a2fdb99e59c86d6b5c",
+  "plan_hash": "13d093697b57f54714ac63bdeaa7d3467da00eab5044720a54916a586efccc85",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:01:50+00:00"
+  "at": "2026-12-11T09:01:58+00:00"
 }
