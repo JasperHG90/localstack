@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "R3 is settled only for a root with a lock file, but the path this plan exists for (ticket_land's fresh worktree) has no lock file. Without one, the offline -plugin-dir init accepts a truncated cache entry and exits 0. validate then fails, and the script falls back to a networked init only when init fails, so the broken entry stays in the shared cache. Every later fresh worktree picks it up and goes red until someone cleans the cache by hand. That is a lasting red on a correct tree, which is worse than the registry flake the ticket fixes.",
+      "anchor": ".loop/plans/tf-validate-offline/README.md (Could invalidate this plan, R3; Intent, fallback paragraph)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "02b319444c9cc55e2229e31d6b08892ed7626e04c2bbf2c563677369e50026bd"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T17:43:54+00:00",
+  "checklist": null
+}
