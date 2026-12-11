@@ -1,0 +1,104 @@
+---
+type: plan
+title: 'Plan: openobserve-model-provider'
+description: Register Bifrost as OpenObserve's default model provider for LLM judges, scorers and evaluations, with the key from Vault.
+tags:
+- plan
+generated:
+  by: process:loopctl/3.1.1
+  at: '2026-12-11T11:05:47+00:00'
+slug: openobserve-model-provider
+epic: null
+depends_on: []
+priority: null
+schema_version: '2.0'
+---
+
+# openobserve-model-provider
+
+Relayed from: none
+
+## Intent
+
+The operator wants Bifrost as the model provider behind OpenObserve's LLM
+judges, scorers, online evaluations and playground, with
+ollama/deepseek-v4.1-flash as the default model and the key from Vault. The
+earlier ticket openobserve-bifrost-llm read this as the o2-ai chat agent; that
+agent is being turned off separately. The org-level providers API this ticket
+uses exists in the live build: `GET /api/default/providers` answers
+`{"list":[]}` and `/config` reports enterprise commit 511456cd.
+
+Two facts from the spikes shape the design. OpenObserve's SSRF guard refuses a
+provider on a private IP, and `ZO_SSRF_ALLOWED_CIDRS` does not cover providers;
+a loopback endpoint passes with `ZO_SSRF_ALLOW_LOOPBACK=true`
+(spike:openobserve-model-provider/1). And a provider's auth is a literal
+`api_key`, encrypted in OpenObserve's database: there is no secret reference
+or Vault setting (spike:openobserve-model-provider/2).
+
+So:
+
+- `deployments/applications/services/openobserve.hcl` gains a socat sidecar
+  task that listens on 127.0.0.1:18080 on orangepi4a and forwards to Bifrost,
+  whose address Terraform reads from Consul (`data "consul_service" "bifrost"`
+  in `deployments/applications/services.tf`), and sets
+  `ZO_SSRF_ALLOW_LOOPBACK = "true"`.
+- `new:deployments/applications/openobserve/providers/bifrost.json` holds the
+  provider: type `openai`, default and only model
+  `ollama/deepseek-v4.1-flash`, `isDefault: true`. No key, no endpoint.
+- `new:scripts/openobserve_push_providers.sh` runs from a `terraform_data` on
+  every apply, like the dashboards, alerts and gen_ai pushes. It finds each
+  provider by name, POSTs a missing one and PUTs an existing one, adding the
+  loopback endpoint and the key it reads from Vault. The key goes in a body
+  file, never on a command line. It PUTs every run because OpenObserve masks
+  the key, so a rotated key cannot be detected any other way.
+- `deployments/applications/secrets.tf` writes the `openobserve` Bifrost
+  virtual key (which already allows only ollama/deepseek-v4.1-flash) to
+  `default/openobserve/bifrost`, a path this ticket owns, so turning the o2-ai
+  agent's secrets off later cannot break the provider.
+- `new:cli/tests/test_openobserve_providers.py` runs the script against a fake
+  OpenObserve and checks the file, the Terraform and the jobspec.
+- A draft decision record for the loopback forwarder and
+  `ZO_SSRF_ALLOW_LOOPBACK`, which it chose over `ZO_SKIP_SSRF_CHECKS`. Updates
+  to `.okf/components/openobserve.md` and a how-to page for writing a judge
+  template that names its `score` and `reasoning` keys, because
+  deepseek-v4.1-flash does not follow OpenObserve's strict JSON schema on its
+  own.
+
+The outcome that shows it worked: after the apply, `GET
+/api/default/providers` lists `Bifrost` as the default; one LLM-judge
+`POST /api/default/scorers/test` returns a numeric score; Bifrost's logs show
+the call on the `openobserve` key as ollama/deepseek-v4.1-flash.
+
+## Problems
+
+- P1: OpenObserve has no model provider, so its LLM judges, scorers and evaluations have nothing to call
+- P2: OpenObserve's SSRF guard refuses a provider on Bifrost's LAN address
+
+## Goals
+
+- G1: OpenObserve's LLM features call Bifrost by default, as ollama/deepseek-v4.1-flash on the openobserve key from Vault, and every apply restores that
+
+## Outcomes
+
+### O1: OpenObserve reaches Bifrost through a loopback forwarder its SSRF guard allows
+- kind: support
+- goal: G1
+- fixes: P2
+- needs: none
+- touches: `deployments/applications/services/openobserve.hcl`, `deployments/applications/services.tf`
+- checked by: tests on the rendered jobspec, and a live provider test call after the apply
+- seen by: nobody
+
+### O2: Every apply registers Bifrost as OpenObserve's default provider with the key from Vault
+- kind: behaviour
+- goal: G1
+- fixes: P1
+- needs: O1
+- touches: `new:deployments/applications/openobserve/providers/bifrost.json`, `new:scripts/openobserve_push_providers.sh`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `new:cli/tests/test_openobserve_providers.py`
+- checked by: the push script against a fake OpenObserve in `new:cli/tests/test_openobserve_providers.py`, and live: the provider lists as default, one judge run scores, Bifrost logs the call on the openobserve key
+- seen by: operator
+
+## Could invalidate this plan
+
+- R1: OpenObserve at the production digest might refuse Bifrost as a provider, or its judge might not score through Bifrost on the openobserve key. Settled by spike:openobserve-model-provider/1: a LAN endpoint is refused by the SSRF guard, a loopback forwarder with `ZO_SSRF_ALLOW_LOOPBACK=true` is accepted, and a judge with a numeric score config scored 3 of 3 times once its template named the output keys.
+- R2: If OpenObserve could read provider auth from Vault or a secret reference, pasting the key through the API would be the wrong design. Settled by spike:openobserve-model-provider/2: auth is a literal `api_key` and OpenObserve has no Vault setting.
