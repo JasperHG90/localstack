@@ -18,6 +18,8 @@ sources:
     resource: deployments/applications/openobserve/alerts
   - id: alloy-jobspec
     resource: deployments/infrastructure/services/alloy.hcl
+  - id: alloy-nomad-alloc-targets
+    resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
   - id: loki-jobspec
     resource: deployments/applications/services/loki.hcl
   - id: tempo-jobspec
@@ -169,6 +171,35 @@ of at most 2,000 lines, enough for a 10-minute outage at the cluster's about
 53 lines/s with no line lost (spike:openobserve-logs/6). Loki keeps getting
 every line until `grafana-loki-removal` retires it after a soak that compares
 daily counts per source.
+
+Alloc-file lines on both legs also carry `nomad_job`, the Nomad job name,
+because three jobs run a task called `oauth2-proxy`. The label is added after
+`loki.source.file "nomad_alloc"`, by a `loki.enrich` that matches each line's
+`alloc_id`, never on the file targets. Alloy v1.19.2 keys read positions by
+path plus target labels, so a new target label replays the file from the top
+(spike:nomad-log-job-label/1). `loki.enrich` is experimental in v1.19.2, so
+Alloy runs with `--stability.level=experimental`. It passes on lines it cannot
+match without the label.
+
+The matches come from `nomad-allocs`, a poststart sidecar in the Alloy job
+(`deployments/infrastructure/services/alloy/nomad_alloc_targets.py`). Every 10
+seconds it lists its node's allocations from the Nomad Task API socket with its
+workload identity, and writes them as a file-SD target file in the shared alloc
+dir, which `discovery.file` reads (spike:nomad-log-job-label/9 and /11).
+`nomad_acl_policy.alloy_nomad_allocs` gives that one task `read-job` and nothing
+else. The draft decision record [Jobs read Nomad state through the Task API with
+their own workload
+identity](/decisions/0052-jobs-read-nomad-state-through-the-task-api-with-their-own-workload-identity.md)
+makes this the rule for any job that reads Nomad state. Reading container labels
+through the podman socket was tried first and dropped: podman 3.4.4 on
+jetson-orin-nano and orangepi4a reports no network for host-network containers,
+so `discovery.docker` finds none of them (spike:nomad-log-job-label/8). The
+sidecar's 20 MB and 20 MHz come out of Alloy's share, because orangepi4a and
+ubuntu have no memory left to reserve, and Alloy runs with `GOMEMLIMIT=92MiB`
+under its 108 MB (spike:nomad-log-job-label/14). A sidecar that crashes restarts
+with a delay and leaves Alloy running, but one whose image fails to pull fails
+the whole allocation (spike:nomad-log-job-label/16). `nomad_job` adds no Loki
+streams in steady state, because `alloc_id` is already a label.
 
 On the way to the `nomad` stream only, `loki.process "nomad_trace_id"` lifts
 a JSON line's top-level `trace_id` into a label, which becomes a column
@@ -354,6 +385,7 @@ Why none of these services is behind the edge is
 | Every node address stays on the OpenObserve 5080 rule | `cli/tests/test_openobserve.py` |
 | Alloy's Tempo exporter is unchanged while OpenObserve joins, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |
 | Alloy's Loki writer is unchanged while each log source also feeds its own OpenObserve stream, and the source labels stay put | `cli/tests/test_alloy.py` |
+| The Nomad file targets and their labels stay unchanged, `nomad_job` is added after the source, and the poller's policy grants only `read-job` | `cli/tests/test_alloy.py`, `cli/tests/test_nomad_alloc_targets.py` |
 | The host metrics collector enables only the six metrics the Hosts page reads, under a hard 128 MB with `GOMEMLIMIT` and `memory_limiter` | `cli/tests/test_otel_hostmetrics.py` |
 | The Postgres collector enables only the five metrics and the query-sample event the Databases page reads, every 60 s, under a hard 128 MB | `cli/tests/test_openobserve_db_metrics.py` |
 | Named scrape jobs exist | `ScrapeJobMissing` |

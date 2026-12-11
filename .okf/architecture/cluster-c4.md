@@ -79,7 +79,9 @@ retires Loki. Prometheus remote-writes
 to OpenObserve only the metrics its dashboards and alerts query.
 `otel-hostmetrics` sends each node's CPU, memory, filesystem, load and network
 metrics to OpenObserve for its Infra > Hosts page, and `otel-postgres` sends
-firebat's Postgres samples and metrics for its Infra > Databases page. The
+firebat's Postgres samples and metrics for its Infra > Databases page. A
+sidecar in the Alloy job asks Nomad for its node's allocations, so Alloy can
+label each task's log lines with the job that ran it. The
 operator reads trace
 dashboards and the Cluster Overview, Nomad and SeaweedFS dashboards in
 OpenObserve, and everything in Grafana.

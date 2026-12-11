@@ -814,7 +814,10 @@ resource "nomad_job" "grafana" {
 resource "nomad_job" "alloy" {
   jobspec = templatefile(
     "${path.module}/services/alloy.hcl",
-    { openobserve_token_secret = vault_kv_secret_v2.alloy_openobserve.path }
+    {
+      openobserve_token_secret   = vault_kv_secret_v2.alloy_openobserve.path
+      nomad_alloc_targets_script = file("${path.module}/services/alloy/nomad_alloc_targets.py")
+    }
   )
   depends_on = [nomad_dynamic_host_volume.alloy_data]
 }

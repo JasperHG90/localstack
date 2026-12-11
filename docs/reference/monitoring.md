@@ -7,6 +7,7 @@ sources:
   - resource: deployments/infrastructure/services/grafana.hcl
   - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - resource: deployments/infrastructure/services/alloy.hcl
+  - resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
   - resource: deployments/infrastructure/services/otel-hostmetrics.hcl
   - resource: deployments/applications/services/otel-postgres/config.yaml
   - resource: deployments/infrastructure/services/prometheus.hcl
@@ -179,11 +180,18 @@ two log streams. Each Loki label is a column, and the line is in `body`.
 
 | Stream | Source | Columns to filter on |
 |---|---|---|
-| `nomad` | Nomad task stdout and stderr | `host`, `task`, `alloc_id`, `stream` |
+| `nomad` | Nomad task stdout and stderr | `host`, `task`, `nomad_job`, `alloc_id`, `stream` |
 | `journal` | journald on each node | `host`, `unit`, `nodename`, `level` |
 
 Loki keeps receiving every line until it is removed. Retention is 30 days in
 both.
+
+`nomad_job` is the Nomad job that ran the task, so it tells apart tasks that
+share a name, such as the three `oauth2-proxy` tasks. Loki has the same
+label, and `job` stays `nomad` there. The `nomad-allocs` task in the Alloy job
+lists its node's allocations every 10 seconds, so a new allocation's lines
+carry `nomad_job` within about 25 seconds. Lines read before that, or in the
+first moments after Alloy restarts, ship without it.
 
 The "Logs" dashboard in the `lab` folder charts log volume overall, by task
 and by host, errors per task, and the 20 noisiest journald units and Nomad
