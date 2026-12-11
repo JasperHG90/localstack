@@ -2,3 +2,6 @@
 {"at": "2026-12-11T17:56:00+00:00", "by": "promote", "from": "stub", "grant": "g20", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/main", "step": "ticket-promote", "to": "planning"}
 {"at": "2026-12-11T18:02:46+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T18:02:47+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-11T18:05:48+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-11T18:05:49+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-11T18:07:09+00:00", "kind": "spike-note", "n": 5, "replaced": false, "schema_version": "1.0"}

@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T18:04:17+00:00'
+  at: '2026-12-11T18:05:49+00:00'
 slug: loki-removal
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike loki-removal/3
@@ -24,7 +24,7 @@ uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-r1/check_loki_rea
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 1. Superseded by spike:loki-removal/4. This run filtered Loki's logs on `nomad_job = 'loki'`, which only exists since 2026-12-11 11:50Z, so it saw about 6 h (10,392 lines) and missed the Grafana-era queries. Checks 1 and 2 match run 4 (0 unexpected repo refs, 0 other Consul consumers). It found the same single query request at 2026-12-11T11:52:51Z.
 
 ## Files
 
