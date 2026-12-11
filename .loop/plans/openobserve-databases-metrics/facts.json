@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-metrics",
-  "plan_hash": "f43630e858d509e6f68e62e9e86eb526d0a2a91135922733ef61a116df2d7d60",
+  "plan_hash": "fc473700b173182d3f12749a59af82fb216360b07406954407cbd38993f3ead7",
   "problems": [
     {
       "id": "P1",
@@ -64,9 +64,9 @@
         "new:deployments/applications/services/otel-postgres.hcl",
         "new:deployments/applications/services/otel-postgres/config.yaml",
         "deployments/applications/secrets.tf",
-        "deployments/applications/services/openobserve.hcl",
         "new:cli/tests/test_openobserve_db_metrics.py",
-        ".okf/components/openobserve.md"
+        ".okf/components/openobserve.md",
+        ".okf/decisions/"
       ],
       "checked_by": "a test that the jobspec pins the contrib digest, sets `memory = 128`, `GOMEMLIMIT` and `memory_limiter` first, loads the config with `file()` and finds no secret in it, and enables only the metric set spike R1 names; after the apply, OpenObserve holds `_o2_dbm_server`, `/db_monitoring/activity?instance=firebat` returns rows, the Database load chart and the Connections, Cache hit ratio and Deadlocks panels are non-empty, the count of new streams is recorded against ADR 0048, and OpenObserve's memory peak over the first day is recorded with no OOM restart",
       "seen_by": "operator"
