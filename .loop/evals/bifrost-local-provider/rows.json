@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "config.json declares the custom provider `local`: base_url http://192.168.2.8:8080, allow_private_network true, embark's timeout and retries, base_provider_type openai, and allowed_requests with exactly the 13 screenshot operations true and nothing else true",
+      "fails_when": "the provider is missing or named other than `local`, any of those network or base-type values differs, an ON operation is not true, or any other allowed_requests key is true",
+      "command": "uv run --directory cli pytest tests/test_bifrost_router.py -k local_provider_config -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the `local` provider's key value is env.LOCAL_API_KEY, and the bifrost.hcl template sets LOCAL_API_KEY from field API_KEY of a secret path services.tf passes as default/bifrost/olmx-local, with no Terraform resource writing that path",
+      "fails_when": "the key value names another variable, the template does not fill LOCAL_API_KEY from .Data.data.API_KEY of the passed secret, the path passed is not default/bifrost/olmx-local, or a vault_kv_secret_v2 in the applications root names default/bifrost/olmx-local",
+      "command": "uv run --directory cli pytest tests/test_bifrost_router.py -k local_provider_key -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "every bifrost_virtual_key in services.tf that allows embark with \"*\" also allows local with \"*\" and key_ids \"*\", and lists its providers in byte order",
+      "fails_when": "such a key lacks a local entry with allowed_models [\"*\"] and key_ids [\"*\"], or its provider list is not in byte order, or fewer than two keys allow embark with \"*\"",
+      "command": "uv run --directory cli pytest tests/test_bifrost_virtual_keys.py -k embark_also_allow_local -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": ".okf/components/bifrost.md describes the local provider, its Vault path, why it is named lowercase local, and which virtual keys allow it",
+      "fails_when": "the page omits the local provider, its secret path, the lowercase naming reason, or the keys that allow it",
+      "judgment": true
+    }
+  ]
+}

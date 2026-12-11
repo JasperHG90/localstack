@@ -4,3 +4,4 @@
 {"at": "2026-12-11T18:15:59+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T18:16:09+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T18:16:42+00:00", "binds": "6f76157c8e612a05a8d7e00b9bbce87264366f471b1e70c69fc6df09f66d4d86", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-11T18:17:03+00:00", "grant": "g20", "hash": "33f9203157c9b52535ee8dcdb7b80919b941519599d08cbb86619ce791f72ae2", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/bifrost-local-provider-agent", "step": "eval-sign"}
