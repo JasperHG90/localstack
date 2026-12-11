@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "grafana-loki-removal",
-  "plan_hash": "2a9bc8ec19006cd20a6ce7209ca8ab0c0c9206d0bff3ad5d1568289bdd044bcc",
+  "plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
   "problems": [
     {
       "id": "P1",
@@ -34,12 +34,12 @@
       "needs": [],
       "needs_index": [],
       "touches": [
-        "deployments/applications/openobserve/dashboards/services.json",
-        "deployments/applications/openobserve/alerts/cluster-health.json",
+        "new:cli/tests/fixtures/grafana_parity.json",
         "cli/tests/test_openobserve_alerts.py",
-        "cli/tests/test_openobserve_dashboards.py"
+        "cli/tests/test_openobserve_dashboards.py",
+        "cli/tests/test_observability_s3_clients.py"
       ],
-      "checked_by": "the twin count in this plan's Intent, and the rewritten OpenObserve tests pinning the 13 dashboards and 32 alert names without reading Grafana's files",
+      "checked_by": "the twin count in this plan's Intent, and the OpenObserve tests checking the 13 dashboards and 32 alerts against the frozen copy without reading Grafana's files",
       "seen_by": "operator"
     },
     {
@@ -61,11 +61,18 @@
         "deployments/infrastructure/services/grafana.hcl",
         "deployments/infrastructure/secrets.tf",
         "deployments/infrastructure/oidc.tf",
+        "deployments/infrastructure/identity.tf",
         "deployments/infrastructure/variables.tf",
+        "deployments/infrastructure/vars/prod.tfvars.example",
         "deployments/infrastructure/services/haproxy.hcl",
         "deployments/applications/services.tf",
         "deployments/applications/secrets.tf",
+        "deployments/applications/services/embark.hcl",
+        "deployments/applications/services/tempo.hcl",
+        "new:cli/tests/test_grafana_removed.py",
         "cli/tests/test_grafana_openobserve_links.py",
+        "cli/tests/test_openobserve_watcher.py",
+        "cli/tests/test_no_minio.py",
         "cli/src/localstack_cli/commands/monitor.py"
       ],
       "checked_by": "a CLI test that no Terraform file, jobspec or edge config defines Grafana and both readers use `default/alerting/telegram`, `terraform plan` in both roots listing only Grafana resources destroyed and the token path changed, the CLI suite, `just pre_commit`, and live checks after apply",
@@ -87,9 +94,10 @@
       ],
       "touches": [
         "deployments/applications/services/dash/tiles.json",
-        "docs/reference/dash.md"
+        "applications/dash/frontend/index.html",
+        "deployments/applications/services.tf"
       ],
-      "checked_by": "a CLI test that `tiles.json` names no Grafana and the alerting tile watches `openobserve`, and the live dash after apply",
+      "checked_by": "a CLI test that `tiles.json` and the frontend name no Grafana, the alerting tile watches `openobserve`, and the frontend tag moved past 0.3.0; the pushed image; and the live dash after apply",
       "seen_by": "operator"
     },
     {
@@ -108,12 +116,17 @@
       ],
       "touches": [
         ".okf/summary.md",
-        ".okf/components/monitoring-stack.md",
-        ".okf/components/observability-pipeline.md",
-        ".okf/architecture/cluster-c4.md",
-        ".okf/nodes/ubuntu.md",
-        "docs/reference/monitoring.md",
-        "docs/how-to/sign-in-to-grafana.md"
+        ".okf/components/*.md",
+        ".okf/architecture/*.md",
+        ".okf/architecture/cluster-c4/*.drawio",
+        ".okf/nodes/*.md",
+        ".okf/practices/*.md",
+        "docs/reference/*.md",
+        "docs/how-to/*.md",
+        "docs/explanation/*.md",
+        "docs/how-to/sign-in-to-grafana.md",
+        "docs/how-to/sign-in-to-grafana-without-vault.md",
+        "README.md"
       ],
       "checked_by": "`kmctl check`, and a reviewer reading the changed pages",
       "seen_by": "operator"
