@@ -1,23 +1,31 @@
 {
   "schema_version": "1.0",
   "slug": "grafana-loki-removal",
-  "plan_hash": "32f281d70357dc104a374fe976d5467f0848b2c901358b8d271db97ffd35676b",
+  "plan_hash": "2a9bc8ec19006cd20a6ce7209ca8ab0c0c9206d0bff3ad5d1568289bdd044bcc",
   "problems": [
     {
       "id": "P1",
-      "text": "Grafana and Loki still run beside OpenObserve, doing work OpenObserve now does, with their own memory, volumes, bucket, routes and alerts"
+      "text": "Grafana still runs beside OpenObserve, doing work OpenObserve now does, with its own memory, volume, route, OIDC client and alerts"
+    },
+    {
+      "id": "P2",
+      "text": "The dash still points at Grafana and describes the cluster as it was before OpenObserve"
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "OpenObserve is the only place to read logs, dashboards and alerts, reached only after both agreed for 7 days"
+      "text": "OpenObserve is the only place to read dashboards and alerts, and nothing Grafana exists only for is left behind"
+    },
+    {
+      "id": "G2",
+      "text": "The dash describes the cluster as it runs today"
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "The soak gate passes: 7 days of matching alerts, log counts and panels",
+      "change": "Every Grafana dashboard and alert has an OpenObserve twin, checked before removal, with the gap listed",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -26,14 +34,17 @@
       "needs": [],
       "needs_index": [],
       "touches": [
-        "deployments/infrastructure/services/grafana.hcl"
+        "deployments/applications/openobserve/dashboards/services.json",
+        "deployments/applications/openobserve/alerts/cluster-health.json",
+        "cli/tests/test_openobserve_alerts.py",
+        "cli/tests/test_openobserve_dashboards.py"
       ],
-      "checked_by": "daily counts recorded in the verdict meeting the gate for 7 consecutive days",
+      "checked_by": "the twin count in this plan's Intent, and the rewritten OpenObserve tests pinning the 13 dashboards and 32 alert names without reading Grafana's files",
       "seen_by": "operator"
     },
     {
       "id": "O2",
-      "change": "Grafana, Loki and everything that exists only for them are removed",
+      "change": "Grafana and everything that exists only for it are removed, and the alert bot token reads from a neutral path",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -48,14 +59,83 @@
       "touches": [
         "deployments/infrastructure/services.tf",
         "deployments/infrastructure/services/grafana.hcl",
+        "deployments/infrastructure/secrets.tf",
+        "deployments/infrastructure/oidc.tf",
+        "deployments/infrastructure/variables.tf",
+        "deployments/infrastructure/services/haproxy.hcl",
         "deployments/applications/services.tf",
-        "deployments/applications/services/loki.hcl",
-        "deployments/applications/storage.tf",
         "deployments/applications/secrets.tf",
-        "deployments/infrastructure/services/alloy.hcl",
-        "deployments/infrastructure/services/prometheus.hcl"
+        "cli/tests/test_grafana_openobserve_links.py",
+        "cli/src/localstack_cli/commands/monitor.py"
       ],
-      "checked_by": "`terraform plan` in both roots listing only Grafana and Loki resources as destroyed, the CLI suite, `just pre_commit`, `kmctl check`, and the grep finding only history",
+      "checked_by": "a CLI test that no Terraform file, jobspec or edge config defines Grafana and both readers use `default/alerting/telegram`, `terraform plan` in both roots listing only Grafana resources destroyed and the token path changed, the CLI suite, `just pre_commit`, and live checks after apply",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The dash shows no Grafana tile and no tile text points at Grafana",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "deployments/applications/services/dash/tiles.json",
+        "docs/reference/dash.md"
+      ],
+      "checked_by": "a CLI test that `tiles.json` names no Grafana and the alerting tile watches `openobserve`, and the live dash after apply",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "The decision is recorded and docs and knowledge describe the cluster without Grafana",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        ".okf/summary.md",
+        ".okf/components/monitoring-stack.md",
+        ".okf/components/observability-pipeline.md",
+        ".okf/architecture/cluster-c4.md",
+        ".okf/nodes/ubuntu.md",
+        "docs/reference/monitoring.md",
+        "docs/how-to/sign-in-to-grafana.md"
+      ],
+      "checked_by": "`kmctl check`, and a reviewer reading the changed pages",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O5",
+      "change": "Loki is removed by its own ticket",
+      "kind": "follow-up",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "deployments/applications/services/loki.hcl"
+      ],
+      "checked_by": "a `loki-removal` ticket registered as a stub",
       "seen_by": "operator"
     }
   ]
