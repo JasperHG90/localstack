@@ -1,0 +1,1 @@
+{"identities":[{"name":"admin","credentials":[{"accessKey":"{{ .Data.data.access_key }}","secretKey":"{{ .Data.data.secret_key }}"}],"actions":["Admin","Read","Write","List","Tagging"]}]}

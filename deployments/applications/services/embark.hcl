@@ -64,7 +64,7 @@ job "embark" {
       template {
         data = <<-EOF
         {{- with secret "${registry_auth_secret}" }}
-        {"auths":{"${registry_host}":{"auth":"{{ printf "%s:%s" .Data.data.username .Data.data.password | base64Encode }}"}}}
+        ${credentials_json}
         {{- end }}
         EOF
 
@@ -225,7 +225,7 @@ ${models_list}
       template {
         data = <<-EOF
         {{- with secret "${embark_auth_secret}" }}
-        EMBARK_AUTH__KEYS='[{"name":"cluster","secret":"{{ .Data.data.api_key }}","role":"read"}]'
+        EMBARK_AUTH__KEYS='${auth_keys_json}'
         {{- end }}
         EOF
 

@@ -7,8 +7,10 @@ sources:
   - resource: deployments/infrastructure/services/alloy.hcl
   - resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
   - resource: deployments/infrastructure/services/otel-hostmetrics.hcl
+  - resource: deployments/infrastructure/services/otel-hostmetrics/config.yaml
   - resource: deployments/applications/services/otel-postgres/config.yaml
   - resource: deployments/infrastructure/services/prometheus.hcl
+  - resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - resource: deployments/applications/openobserve/dashboards
   - resource: scripts/openobserve_push_dashboards.sh
   - resource: deployments/applications/openobserve/alerts
@@ -239,7 +241,7 @@ the applications apply fails.
 
 Prometheus remote-writes to OpenObserve only the metric names these dashboards
 and the OpenObserve alerts query, within 3,000 live series. The keep rule in
-`deployments/infrastructure/services/prometheus.hcl` lists them. Embark's HTTP
+`deployments/infrastructure/services/prometheus/prometheus.yml` lists them. Embark's HTTP
 metrics come only from Embark, PostgreSQL's only from the `postgres` job, and
 the Bifrost and SeaweedFS latency histograms keep seven of their bounds, so a
 p95 there is coarse. Any other metric is in Prometheus only, so query it

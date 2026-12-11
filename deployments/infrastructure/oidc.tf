@@ -118,7 +118,14 @@ resource "vault_identity_oidc_role" "openviking" {
   client_id = local.openviking_audience
   ttl       = 2592000 # 30d; a person logs in monthly
 
-  template = "{\"ov_account\":{{identity.entity.metadata.ov_account}},\"ov_user\":{{identity.entity.metadata.ov_user}}}"
+  template = local.oidc_openviking_claims
+
+  lifecycle {
+    precondition {
+      condition     = can(jsondecode(replace(local.oidc_openviking_claims, "/\\{\\{.*?\\}\\}/", "0")))
+      error_message = "oidc/openviking.json is not valid JSON."
+    }
+  }
 }
 
 ### One role per Nomad workload, with the account as a LITERAL rather than a
@@ -199,6 +206,13 @@ locals {
 
   # The `clientId` of SeaweedFS's `vault` provider in local.seaweedfs_iam.
   seaweedfs_audience = "seaweedfs"
+
+  # Vault identity templates. Their {{ }} placeholders are not valid JSON
+  # until Vault renders them, so each loads verbatim and the resource's
+  # precondition decodes it with every placeholder replaced.
+  oidc_openviking_claims = trimspace(file("${path.module}/oidc/openviking.json"))
+  oidc_groups_claims     = trimspace(file("${path.module}/oidc/groups.json"))
+  oidc_email_claims      = trimspace(file("${path.module}/oidc/email.json"))
 }
 
 ### The shared claim contract. Emits the entity's Vault group names as a
@@ -211,9 +225,9 @@ resource "vault_identity_oidc_scope" "groups" {
   name        = "groups"
   description = "Vault group names of the authenticated entity"
 
-  # The placeholder must NOT be quoted, and this must NOT be built with
-  # jsonencode. Vault's identity templating emits fully-formed JSON per
-  # substitution: for a list it returns `["a","b"]`, brackets included. Wrapping
+  # The placeholder in oidc/groups.json must NOT be quoted, and this must NOT
+  # be built with jsonencode. Vault's identity templating emits fully-formed
+  # JSON per substitution: for a list it returns `["a","b"]`, brackets included. Wrapping
   # it in quotes yields {"groups": "["a","b"]"}, which is invalid JSON.
   #
   # That failure is SILENT and passes apply. Vault validates the template
@@ -221,7 +235,14 @@ resource "vault_identity_oidc_scope" "groups" {
   # fine; only at token issuance with real groups does it break, and
   # mergeJSONTemplates then logs a warning and continues with an empty claim
   # set. The token comes back signed and simply has no groups claim.
-  template = "{\"groups\":{{identity.entity.groups.names}}}"
+  template = local.oidc_groups_claims
+
+  lifecycle {
+    precondition {
+      condition     = can(jsondecode(replace(local.oidc_groups_claims, "/\\{\\{.*?\\}\\}/", "0")))
+      error_message = "oidc/groups.json is not valid JSON."
+    }
+  }
 }
 
 ### The email claim contract. G1 created this scope for Grafana, which refused
@@ -240,7 +261,14 @@ resource "vault_identity_oidc_scope" "email" {
   name        = "email"
   description = "Email address of the authenticated entity"
 
-  template = "{\"email\":{{identity.entity.metadata.email}}}"
+  template = local.oidc_email_claims
+
+  lifecycle {
+    precondition {
+      condition     = can(jsondecode(replace(local.oidc_email_claims, "/\\{\\{.*?\\}\\}/", "0")))
+      error_message = "oidc/email.json is not valid JSON."
+    }
+  }
 }
 
 ### Consumer clients permitted to use this provider.
@@ -555,7 +583,14 @@ resource "vault_identity_oidc_scope" "openviking" {
   name        = "openviking"
   description = "OpenViking account and user of the authenticated entity"
 
-  template = "{\"ov_account\":{{identity.entity.metadata.ov_account}},\"ov_user\":{{identity.entity.metadata.ov_user}}}"
+  template = local.oidc_openviking_claims
+
+  lifecycle {
+    precondition {
+      condition     = can(jsondecode(replace(local.oidc_openviking_claims, "/\\{\\{.*?\\}\\}/", "0")))
+      error_message = "oidc/openviking.json is not valid JSON."
+    }
+  }
 }
 
 ### Who may sign in: both human tiers. NOT the `operators` assignment above,

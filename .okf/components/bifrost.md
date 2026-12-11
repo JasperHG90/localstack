@@ -10,6 +10,8 @@ generated:
 sources:
   - id: bifrost-jobspec
     resource: deployments/applications/services/bifrost.hcl
+  - id: bifrost-config
+    resource: deployments/applications/services/bifrost/config.json
   - id: app-services
     resource: deployments/applications/services.tf
   - id: app-providers
@@ -42,7 +44,8 @@ because Bifrost authenticates its own callers.
 
 | Piece | Where |
 |---|---|
-| Jobspec, with `config.json` as a template | `deployments/applications/services/bifrost.hcl` |
+| Jobspec | `deployments/applications/services/bifrost.hcl` |
+| Gateway config, decoded and passed in by `nomad_job.bifrost` | `deployments/applications/services/bifrost/config.json` |
 | Job, readiness gate, virtual keys | `nomad_job.bifrost`, `null_resource.bifrost_ready`, `bifrost_virtual_key.*` in `deployments/applications/services.tf` |
 | The Terraform provider | `AirHelp-OSP/bifrost ~>0.1.0` in `deployments/applications/providers.tf` |
 | Issued keys under each consumer's prefix | `default/hermes/bifrost`, `default/openviking/bifrost` in `deployments/applications/secrets.tf` |

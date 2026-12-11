@@ -120,7 +120,7 @@ job "seaweedfs" {
 
       template {
         data        = <<-EOH
-        {"identities":[{"name":"admin","credentials":[{"accessKey":"{{ with secret "${seaweedfs_secret}" }}{{ .Data.data.access_key }}{{ end }}","secretKey":"{{ with secret "${seaweedfs_secret}" }}{{ .Data.data.secret_key }}{{ end }}"}],"actions":["Admin","Read","Write","List","Tagging"]}]}
+        {{ with secret "${seaweedfs_secret}" }}${s3_json}{{ end }}
         EOH
         destination = "secrets/s3.json"
       }
@@ -141,7 +141,7 @@ job "seaweedfs" {
       ### services.tf. Only the STS signing key comes from Vault.
       template {
         data        = <<-EOH
-        {{ with secret "${sts_secret}" }}{"sts":{"tokenDuration":"1h","maxSessionLength":"12h","issuer":"seaweedfs-sts","signingKey":"{{ .Data.data.signing_key }}"},${iam_members}}{{ end }}
+        {{ with secret "${sts_secret}" }}${iam_json}{{ end }}
         EOH
         destination = "secrets/iam.json"
       }

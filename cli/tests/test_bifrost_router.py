@@ -2,7 +2,7 @@
 
 The router reroutes only the `router` virtual key's chats by complexity tier,
 so every other key keeps its model and pays no classifier call. The assertions
-read the rendered config.json in services/bifrost.hcl and the Terraform in
+read services/bifrost/config.json and the Terraform in
 services.tf, since both feed the running gateway.
 """
 
@@ -22,6 +22,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
 JOBSPEC = APPS / "services" / "bifrost.hcl"
+CONFIG = APPS / "services" / "bifrost" / "config.json"
 SERVICES_TF = APPS / "services.tf"
 SMOKE = REPO_ROOT / "scripts" / "bifrost_smoke.py"
 
@@ -40,7 +41,7 @@ def _heredocs(text: str) -> list[str]:
 
 
 def _config() -> dict[str, Any]:
-    body = next(h for h in _heredocs(JOBSPEC.read_text()) if h.startswith("{\n"))
+    body = CONFIG.read_text()
     config: dict[str, Any] = json.loads(re.sub(r"\$\{[a-z_]+\}", "templated", body))
     return config
 

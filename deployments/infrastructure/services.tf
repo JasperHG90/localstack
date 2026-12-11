@@ -669,9 +669,16 @@ resource "nomad_job" "seaweedfs" {
     {
       seaweedfs_secret = vault_kv_secret_v2.seaweedfs_admin.path
       sts_secret       = vault_kv_secret_v2.seaweedfs_sts.path
-      # The JSON object's members without its braces: the job wraps them
-      # around the `sts` block it renders from Vault.
-      iam_members = trimsuffix(trimprefix(jsonencode(local.seaweedfs_iam), "{"), "}")
+      s3_json          = jsonencode(jsondecode(file("${path.module}/services/seaweedfs/s3.json")))
+      # The job wraps this in the Vault read that fills signingKey.
+      iam_json = jsonencode(merge(local.seaweedfs_iam, {
+        sts = {
+          tokenDuration    = "1h"
+          maxSessionLength = "12h"
+          issuer           = "seaweedfs-sts"
+          signingKey       = "{{ .Data.data.signing_key }}"
+        }
+      }))
 
       # The ov-sync receiver, which owns this group's network namespace.
       # applications/ov-sync-consumer/justfile builds the tag the
@@ -703,16 +710,33 @@ resource "nomad_job" "node_exporter" {
 }
 
 ### Prometheus
+### Loaded verbatim, not round-tripped through yamlencode: the encoder would
+### escape the quotes inside its {{ with secret "..." }} actions, and
+### consul-template could no longer parse them. The precondition decodes it
+### with each action replaced, so a malformed file still fails plan.
+locals {
+  prometheus_yml = trimspace(templatefile("${path.module}/services/prometheus/prometheus.yml", {
+    consul_address       = "192.168.2.30:8500"
+    bifrost_admin_secret = vault_kv_secret_v2.prometheus_bifrost_admin.path
+  }))
+}
+
 resource "nomad_job" "prometheus" {
   jobspec = templatefile(
     "${path.module}/services/prometheus.hcl",
     {
-      consul_address           = "192.168.2.30:8500"
-      bifrost_admin_secret     = vault_kv_secret_v2.prometheus_bifrost_admin.path
+      prometheus_yml           = local.prometheus_yml
       openobserve_token_secret = vault_kv_secret_v2.prometheus_openobserve.path
     }
   )
   depends_on = [nomad_dynamic_host_volume.prometheus_data]
+
+  lifecycle {
+    precondition {
+      condition     = can(yamldecode(replace(local.prometheus_yml, "/\\{\\{.*?\\}\\}/", "0")))
+      error_message = "services/prometheus/prometheus.yml is not valid YAML."
+    }
+  }
 }
 
 ### Alloy (system job, all nodes) — ships journald and Nomad task logs to Loki.
@@ -736,11 +760,26 @@ resource "nomad_job" "alloy" {
 ### metrics OpenObserve's Infra > Hosts page reads. Alloy v1.19.2 has no
 ### hostmetrics receiver. Uses Alloy's ingest token, copied to this job's own
 ### KV path by the applications root.
+### Verbatim behind a precondition, for the reason given at prometheus_yml.
+locals {
+  otel_hostmetrics_config = trimspace(templatefile(
+    "${path.module}/services/otel-hostmetrics/config.yaml",
+    { openobserve_token_secret = vault_kv_secret_v2.otel_hostmetrics_openobserve.path }
+  ))
+}
+
 resource "nomad_job" "otel_hostmetrics" {
   jobspec = templatefile(
     "${path.module}/services/otel-hostmetrics.hcl",
-    { openobserve_token_secret = vault_kv_secret_v2.otel_hostmetrics_openobserve.path }
+    { config_yaml = local.otel_hostmetrics_config }
   )
+
+  lifecycle {
+    precondition {
+      condition     = can(yamldecode(replace(local.otel_hostmetrics_config, "/\\{\\{.*?\\}\\}/", "0")))
+      error_message = "services/otel-hostmetrics/config.yaml is not valid YAML."
+    }
+  }
 }
 
 ### oauth2-proxy — OIDC forward-gate for the landing page (dash). Reusable

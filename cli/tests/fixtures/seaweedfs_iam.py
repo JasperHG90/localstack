@@ -73,6 +73,7 @@ def render_iam(workdir: Path) -> dict[str, Any]:
     )
     (workdir / "services").mkdir()
     shutil.copy(JOBSPEC, workdir / "services" / "seaweedfs.hcl")
+    shutil.copytree(INFRA / "services" / "seaweedfs", workdir / "services" / "seaweedfs")
     (workdir / "main.tf").write_text(callers + "\n" + locals_text + "\nlocals {\n" + call + "}\n")
     # jsonencode makes the console print one JSON string literal.
     printed = subprocess.run(

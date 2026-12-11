@@ -16,6 +16,9 @@ repos:
     rev: v5.0.0
     hooks:
       - id: check-json
+        # Vault identity templates: their {{ }} placeholders are JSON values
+        # only after Vault renders them. oidc.tf decodes each in a precondition.
+        exclude: ^deployments/infrastructure/oidc/
       - id: check-ast
       - id: check-merge-conflict
       - id: check-yaml

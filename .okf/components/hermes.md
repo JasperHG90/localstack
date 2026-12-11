@@ -10,6 +10,8 @@ generated:
 sources:
   - id: hermes-jobspec
     resource: deployments/applications/services/hermes.hcl
+  - id: hermes-jobspec-config
+    resource: deployments/applications/services/hermes/config.yaml
   - id: ov-auth-proxy
     resource: deployments/applications/services/hermes/ov_auth_proxy.py
   - id: hermes-dockerfile
@@ -44,7 +46,8 @@ OpenViking and every model call goes through Bifrost on the same node.
 ## The pieces
 
 **The jobspec**, `deployments/applications/services/hermes.hcl`, has one
-group with three tasks. All three share host networking, so `127.0.0.1` means
+group with three tasks. Its `config.yaml` and the provider's `plugin.yaml` are
+files in `deployments/applications/services/hermes/`. All three share host networking, so `127.0.0.1` means
 radxa itself.
 
 | Task | Lifecycle | What it does |
