@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "tf-validate-offline",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/tf-validate-offline",
+  "branch": "loop/tf-validate-offline",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/tf-validate-offline-driver",
@@ -113,8 +113,14 @@
       "to": "ready",
       "at": "2026-12-11T17:46:57+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-11T17:47:25+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T17:47:19+00:00"
+  "at": "2026-12-11T17:47:25+00:00"
 }
