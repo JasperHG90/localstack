@@ -1,7 +1,7 @@
 ---
 type: plan
 title: 'Plan: tempo-removal'
-description: After a 7-day soak shows Tempo and OpenObserve hold the same traces, remove Tempo and record the decision.
+description: Remove Tempo now that OpenObserve receives every trace, so Alloy sends spans only to OpenObserve, and record the decision.
 slug: tempo-removal
 status: draft
 depends_on:
@@ -16,74 +16,100 @@ generated:
 
 # tempo-removal
 
-Relayed from: none
+Relayed from: operator, 2026-12-11: "why is tempo still up? You replaced it
+with the openobserve stuff no?" and "GET THIS DONE".
 
 ## Intent
 
-`tempo-to-openobserve` moves every trace producer onto Alloy and rebuilds
-Tempo's Grafana views on OpenObserve, while Alloy keeps writing to both stores.
-The operator asked that Tempo run side by side with OpenObserve for a while.
-This stub holds the end of that: a soak gate, then the removal of Tempo, which
-frees its 768 MB reservation on ubuntu
-(`deployments/applications/services/tempo.hcl`, `memory = 768`). The operator
-promotes it once the soak has run.
+`tempo-to-openobserve` moved every trace producer onto Alloy, and Alloy has
+written each span to both Tempo and OpenObserve since. This ticket removes
+Tempo, which frees its 768 MB reservation on ubuntu
+(`deployments/applications/services/tempo.hcl`, `memory = 768`).
 
-**Soak gate.** Tempo keeps receiving until, for 7 consecutive days, for each
-of the services embark and openviking, (a) Tempo's search API (`/api/search`,
-tag `service.name`) returns at least one trace for that day, (b) at least 99%
-of up to 200 of those trace ids per day are found in OpenObserve's traces
-stream, and (c) each of the five panels of the "OpenViking traces" dashboard
-in OpenObserve returns data for the last 24 hours. The builder runs the two searches and
-records each day's counts in the verdict. The gate is those counts, not a
-judgement. Bifrost exports no spans today, so it is not in the gate.
+**No soak.** The stub held Tempo for a 7-day soak. On 2026-12-11 the operator
+asked for Tempo to go now, so the soak gate is dropped. In its place, before
+the apply, the builder checks two things and records them in the verdict:
+OpenObserve's traces stream holds spans from embark and openviking in the
+last hour, and no live job other than Alloy (exporter), Prometheus (scrape)
+and Grafana (datasource) points at `192.168.2.47:3200`, `:4317` or `:4318`.
+Every producer exports to the node-local Alloy, which
+`cli/tests/test_check_openviking_config.py` already pins for OpenViking.
+
+**Grafana is not touched here.** `grafana-loki-removal` deletes
+`deployments/infrastructure/services/grafana.hcl` and everything under
+`deployments/infrastructure/services/grafana/`, which carry Tempo's
+datasource, its five OpenViking panels, its three alerts and its job regex.
+This ticket leaves those files alone so the two tickets do not edit the same
+lines. Until `grafana-loki-removal` lands, Grafana's Tempo datasource points
+at nothing, which breaks only the Tempo panels it is about to delete. Where
+both tickets edit a file that survives (`deployments/applications/services/dash/tiles.json`,
+`applications/dash/backend/tests/test_tiles.py`,
+`deployments/applications/services/embark.hcl`), whichever lands second
+rebases and keeps both changes.
 
 **Removal.** `nomad_job.tempo` and
 `deployments/applications/services/tempo.hcl`, the `tempo` firewall entry
-(`deployments/applications/services.tf`) and the `tempo` bucket
-(`deployments/applications/storage.tf`), `tempo` from the
+(`deployments/applications/services.tf`) and the `tempo` bucket with its
+IAM and keys (`deployments/applications/storage.tf`), `tempo` from the
 `seaweedfs_credentials` set (Vault KV `default/tempo/seaweedfs`,
 `deployments/applications/secrets.tf`), the `tempo_data` host volume and the
 `tempo` role in `local.seaweedfs_iam`
 (`deployments/infrastructure/services.tf`), the `tempo` scrape target
-(`deployments/infrastructure/services/prometheus.hcl`), the Tempo datasource
-(`deployments/infrastructure/services/grafana.hcl`), the five Tempo panels in
-`deployments/infrastructure/services/grafana/openviking.json`, Alloy's Tempo exporter
-and the comment naming Tempo on its port block
-(`deployments/infrastructure/services/alloy.hcl`), the three Tempo alerts
-(`TempoMemoryHigh`, `TempoOOMKilled`, `TempoTracesDropped`) in
-`deployments/infrastructure/services/grafana/alert-rules.yaml`, `tempo` in the
-cluster-overview job regex
-(`deployments/infrastructure/services/grafana/cluster-overview.json`), the
+(`deployments/infrastructure/services/prometheus.hcl`), Alloy's
+`otelcol.exporter.otlp "tempo"` and its entry in
+`otelcol.processor.batch "default"` outputs so traces go only to
+OpenObserve, and the comments naming Tempo in
+`deployments/infrastructure/services/alloy.hcl`, the `tempo` tile in the
+dash, `tempo` in the OpenObserve cluster-overview job regex
+(`deployments/applications/openobserve/dashboards/cluster-overview.json`) and
+in the SeaweedFS alert text
+(`deployments/applications/openobserve/alerts/cluster-health.json`), the
 backup note in `deployments/infrastructure/services/backup-s3.hcl`, the Tempo
-comments in `deployments/applications/services/embark.hcl`, the tests that
-pin Tempo, the docs and `.okf` pages that name it, the observability C4
-diagram (`cli/tests/test_cluster_c4.py` fails on a Nomad job missing from or
-extra in a diagram), and a draft kmctl decision record for replacing Tempo
-with OpenObserve, which also records the move of trace views into OpenObserve dashboards and the soak
-gate. `aws_s3_bucket.seaweedfs` has no `force_destroy`, so the bucket is
-emptied before the apply that drops it.
+comments in jobspecs and Terraform that outlive it, the tests that pin Tempo,
+`docs/how-to/send-python-traces-to-tempo.md` (`send-traces-to-openobserve.md`
+replaces it), the docs and `.okf` pages that name Tempo as running, the
+observability C4 diagram (`cli/tests/test_cluster_c4.py` fails on a Nomad job
+missing from or extra in a diagram), and a draft kmctl decision record that
+OpenObserve replaces Tempo without the soak.
+
+No edge route serves Tempo (`docs/reference/edge-routes.md` says so), so none
+is removed.
+
+**Bucket data.** `aws_s3_bucket.seaweedfs` has no `force_destroy`, and the
+traces in the `tempo` bucket are also in OpenObserve for every day since
+`tempo-to-openobserve`, and expire after 30 days anyway. The apply order is:
+the applications root first (the job stops; the bucket's destroy may fail
+with BucketNotEmpty), then the infrastructure root (Alloy, host volume, role,
+scrape), then, last, the builder empties the `tempo` bucket and applies the
+applications root again to drop it. Emptying is the one irreversible step,
+and it runs only after Tempo is stopped and traces are seen arriving in
+OpenObserve from Alloy with no Tempo exporter.
 
 The outcome that shows it worked: `terraform plan` in both roots shows no
-Tempo resource, and `grep -ril tempo deployments scripts cli docs .okf` finds
-only history (decision records, `.okf/log.md`).
+Tempo resource, `nomad job status tempo` finds no job, OpenObserve gets new
+embark and openviking spans after the apply, Alloy logs no exporter errors,
+and `grep -ril tempo deployments scripts cli docs .okf applications README.md`
+finds only history (decision records, `.okf/log.md`, spike citations),
+words that contain "tempo" (`tempfile`, `Temporal`, `contemporary`) and the
+Grafana files `grafana-loki-removal` deletes.
 
 ## Problems
 
-- P1: Tempo still runs as a second trace store beside OpenObserve, holding 768 MB on ubuntu, a bucket, a role, a host volume, firewall rules and three alerts
+- P1: Tempo still runs as a second trace store beside OpenObserve, holding 768 MB on ubuntu, a bucket, a role, a host volume, firewall rules and an Alloy exporter
 
 ## Goals
 
-- G1: OpenObserve is the cluster's only trace store, reached only after both stores agreed for 7 days
+- G1: OpenObserve is the cluster's only trace store
 
 ## Outcomes
 
-### O1: The soak gate passes: 7 days of embark and openviking trace ids matching in both stores
+### O1: Before the apply, OpenObserve holds recent embark and openviking spans and nothing but Alloy, Prometheus and Grafana reads Tempo
 - kind: support
 - goal: G1
 - fixes: P1
 - needs: none
 - touches: `deployments/applications/services/tempo.hcl`
-- checked by: daily counts from Tempo's `/api/search` and OpenObserve's traces search recorded in the verdict, meeting the thresholds in the Intent for 7 consecutive days
+- checked by: an OpenObserve traces search counting spans per service for the last hour, and a grep of the jobspecs and live Nomad job definitions for Tempo's address, both recorded in the verdict
 - seen by: operator
 
 ### O2: Tempo and everything that exists only for it is removed from both roots, the tests and the docs
@@ -91,11 +117,11 @@ only history (decision records, `.okf/log.md`).
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `deployments/applications/services.tf`, `deployments/applications/services/tempo.hcl`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `deployments/applications/services/embark.hcl`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/alloy.hcl`, `deployments/infrastructure/services/prometheus.hcl`, `deployments/infrastructure/services/grafana.hcl`, `deployments/infrastructure/services/grafana/alert-rules.yaml`, `deployments/infrastructure/services/grafana/cluster-overview.json`, `deployments/infrastructure/services/grafana/openviking.json`, `deployments/infrastructure/services/backup-s3.hcl`, `cli/tests/test_observability_s3_clients.py`, `cli/tests/test_seaweedfs_buckets.py`, `cli/tests/test_seaweedfs_iam_config.py`, `cli/tests/test_no_minio.py`, `cli/tests/test_backup_coverage.py`, `docs/reference/monitoring.md`, `docs/reference/edge-routes.md`, `docs/how-to/send-python-traces-to-tempo.md`, `docs/how-to/narrow-the-monitoring-firewall-rules.md`, `.okf/components/observability-pipeline.md`, `.okf/components/monitoring-stack.md`, `.okf/nodes/ubuntu.md`, `.okf/nodes/placement.md`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/observability.drawio`, `.okf/architecture/cluster-c4/observability.drawio.png`
-- checked by: `terraform plan` in both roots listing only Tempo resources as destroyed, `uv run --directory cli pytest` (including `cli/tests/test_cluster_c4.py`), `just pre_commit`, `kmctl check`, and `grep -ril tempo` over the tree finding only history
+- touches: `deployments/applications/services.tf`, `deployments/applications/services/tempo.hcl`, `deployments/applications/storage.tf`, `deployments/applications/secrets.tf`, `deployments/applications/services/embark.hcl`, `deployments/applications/services/dash/tiles.json`, `deployments/applications/openobserve/dashboards/cluster-overview.json`, `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/services/alloy.hcl`, `deployments/infrastructure/services/prometheus.hcl`, `deployments/infrastructure/services/backup-s3.hcl`, `cli/tests/test_alloy.py`, `cli/tests/test_openobserve_db_metrics.py`, `cli/tests/test_observability_s3_clients.py`, `cli/tests/test_seaweedfs_buckets.py`, `cli/tests/test_seaweedfs_iam_config.py`, `cli/tests/test_no_minio.py`, `cli/tests/test_backup_coverage.py`, `applications/dash/backend/tests/test_tiles.py`, `docs/reference/monitoring.md`, `docs/reference/edge-routes.md`, `docs/how-to/send-python-traces-to-tempo.md`, `docs/how-to/narrow-the-monitoring-firewall-rules.md`, `.okf/components/observability-pipeline.md`, `.okf/components/monitoring-stack.md`, `.okf/nodes/ubuntu.md`, `.okf/nodes/placement.md`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/observability.drawio`, `.okf/architecture/cluster-c4/observability.drawio.png`
+- checked by: a CLI test that no Terraform file or jobspec defines Tempo and Alloy's batch processor feeds only OpenObserve, `terraform plan` in both roots listing only Tempo resources destroyed and the jobs that named it updated, `uv run --directory cli pytest` (including `cli/tests/test_cluster_c4.py`), `just pre_commit`, `kmctl check`, the grep in the Intent, and after the apply: no tempo job, new embark and openviking spans in OpenObserve, no Alloy exporter errors
 - seen by: operator
 
-### O3: A draft decision record says OpenObserve replaces Tempo, with the dashboard choice and the soak gate
+### O3: A draft decision record says OpenObserve replaces Tempo, without the soak
 - kind: support
 - goal: G1
 - fixes: P1

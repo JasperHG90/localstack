@@ -1,2 +1,3 @@
 {"at": "2026-12-08T12:47:50+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
 {"at": "2026-12-11T11:03:08+00:00", "by": "promote", "from": "stub", "grant": "g20", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/main", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-12-11T11:06:51+00:00", "binds": "841cf9abaca7f324571b534047d18f459a353383b9a463d4d1b5303109ed62b2", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}

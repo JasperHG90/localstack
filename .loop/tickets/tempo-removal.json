@@ -3,7 +3,7 @@
   "slug": "tempo-removal",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "fd17da3ed569b442a7303323526dd157499134116b5f3ad82c881b7e15abd405",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "841cf9abaca7f324571b534047d18f459a353383b9a463d4d1b5303109ed62b2",
+    "started_at": "2026-12-11T11:06:51+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "841cf9abaca7f324571b534047d18f459a353383b9a463d4d1b5303109ed62b2",
   "intent": {
     "epic": null,
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:06:42+00:00"
+  "at": "2026-12-11T11:06:51+00:00"
 }
