@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ollama-models",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261211T125657+0000-6f7d8028",
   "split_plan_hash": "08dab33e8e5bc34efa88f2d57f428ca4eb0d25a7ea23adc9c9bf8f2bfcd4e358",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "4fdc5b5f4676c7ac1d74bf91bf44aaf3c0c290c0",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -171,8 +171,14 @@
       "to": "verifying",
       "at": "2026-12-11T15:41:31+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T15:45:00+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T15:44:44+00:00"
+  "at": "2026-12-11T15:45:00+00:00"
 }
