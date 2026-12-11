@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-metrics",
-  "plan_hash": "88e64aaf11944f18801aa780626e49f02be23a3151a0d6b1af8eab89af5e07e1",
+  "plan_hash": "f43630e858d509e6f68e62e9e86eb526d0a2a91135922733ef61a116df2d7d60",
   "problems": [
     {
       "id": "P1",
@@ -68,7 +68,7 @@
         "new:cli/tests/test_openobserve_db_metrics.py",
         ".okf/components/openobserve.md"
       ],
-      "checked_by": "a test that the jobspec pins the contrib digest, sets `memory = 128`, `GOMEMLIMIT` and `memory_limiter` first, loads the config with `file()` and finds no secret in it, and enables only the metric set spike R1 names; after the apply, OpenObserve holds `_o2_dbm_server`, `/db_monitoring/server_samples` returns rows with capture on, the Database load chart is non-empty, the count of new streams is recorded against ADR 0048, and OpenObserve's memory peak over the first day is recorded with no OOM restart",
+      "checked_by": "a test that the jobspec pins the contrib digest, sets `memory = 128`, `GOMEMLIMIT` and `memory_limiter` first, loads the config with `file()` and finds no secret in it, and enables only the metric set spike R1 names; after the apply, OpenObserve holds `_o2_dbm_server`, `/db_monitoring/activity?instance=firebat` returns rows, the Database load chart and the Connections, Cache hit ratio and Deadlocks panels are non-empty, the count of new streams is recorded against ADR 0048, and OpenObserve's memory peak over the first day is recorded with no OOM restart",
       "seen_by": "operator"
     },
     {
