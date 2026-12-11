@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:27:15+00:00'
+  at: '2026-12-11T11:56:16+00:00'
 slug: no-inline-config-docs
 signoff:
   signer: delegated:jasperginn@gmail.com/no-inline-config-docs-builder
-  hash: f031fd2ff523ec72a530da2655977235217a7e76ca821568657556c37f6b3544
-  at: '2026-12-11T11:27:15+00:00'
+  hash: 39da0925102c8a6ab520766f9eff0c546efde5e442cd42b173d5f4a1fd8c2133
+  at: '2026-12-11T11:56:16+00:00'
 verified: null
 ---
 

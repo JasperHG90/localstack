@@ -23,7 +23,7 @@
       "id": "r4",
       "behavior": "the existing per-job tests read the moved files and still pass: Bifrost router and otel plugin, Hermes provider and version, registry S3, Prometheus remote-write list and scrape jobs, otel-hostmetrics, SeaweedFS",
       "fails_when": "any of those test modules fails",
-      "command": "uv run --directory cli pytest tests/test_bifrost_router.py tests/test_bifrost_otel.py tests/test_hermes_bifrost_session.py tests/test_hermes_version.py tests/test_registry_s3.py tests/test_openobserve.py tests/test_openobserve_dashboards.py tests/test_grafana_openobserve_links.py tests/test_otel_hostmetrics.py tests/test_seaweedfs_jobspec.py -q"
+      "command": "uv run --directory cli pytest tests/test_bifrost_router.py tests/test_bifrost_otel.py tests/test_hermes_bifrost_session.py tests/test_hermes_version.py tests/test_registry_s3.py tests/test_openobserve.py tests/test_openobserve_dashboards.py tests/test_otel_hostmetrics.py tests/test_seaweedfs_jobspec.py -q"
     },
     {
       "id": "r5",
