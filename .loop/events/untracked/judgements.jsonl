@@ -272,3 +272,4 @@
 {"at": "2026-12-11T07:29:01+00:00", "evidence": "the operator said so", "judgement": "j-20261211T072901+0000-27111685", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "relayed"}
 {"at": "2026-12-11T07:30:26+00:00", "judgement": "j-20261211T072853+0000-45927417", "kind": "judgement-link", "schema_version": "1.0", "ticket": "openobserve-bifrost-llm"}
 {"at": "2026-12-11T07:31:21+00:00", "judgement": "j-20261211T072858+0000-555c7540", "kind": "judgement-link", "schema_version": "1.0", "ticket": "openobserve-databases-metrics"}
+{"at": "2026-12-11T07:31:44+00:00", "judgement": "j-20261211T072901+0000-27111685", "kind": "judgement-link", "schema_version": "1.0", "ticket": "nomad-log-job-label"}
