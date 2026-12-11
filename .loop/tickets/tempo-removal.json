@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
-    "hash": "841c76fb2a5d8fefb410433eedd5613808f6b7122f179c08da619d5c1aa98f84",
-    "at": "2026-12-11T11:07:36+00:00"
+    "hash": "26c022856bad57cce794063b0d8b3bd500ce83e7d7391770e6a8ba550c0ab491",
+    "at": "2026-12-11T11:11:00+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -72,13 +72,29 @@
     },
     {
       "id": "r7",
-      "behavior": "After both roots are applied, the tempo job is gone, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.",
-      "fails_when": "nomad job status tempo finds a job, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply",
+      "behavior": "After both roots are applied from main via saved plans, the tempo job is dead or absent, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.",
+      "fails_when": "nomad job status tempo shows the job running or pending, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply",
       "command": null,
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
+      "reason": "r7: a destroyed nomad_job stays dead until Nomad GC, so the check is dead or absent; apply from main via saved plans (plan round 1 findings).",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r7": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-11T11:11:00+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -119,5 +135,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:10:45+00:00"
+  "at": "2026-12-11T11:11:00+00:00"
 }

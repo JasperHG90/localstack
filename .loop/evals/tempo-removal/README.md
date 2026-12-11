@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T11:07:36+00:00'
+  at: '2026-12-11T11:11:00+00:00'
 slug: tempo-removal
 signoff:
   signer: delegated:jasperginn@gmail.com/tempo-removal-driver
-  hash: 841c76fb2a5d8fefb410433eedd5613808f6b7122f179c08da619d5c1aa98f84
-  at: '2026-12-11T11:07:36+00:00'
+  hash: 26c022856bad57cce794063b0d8b3bd500ce83e7d7391770e6a8ba550c0ab491
+  at: '2026-12-11T11:11:00+00:00'
 verified: null
 ---
 
@@ -29,5 +29,5 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: test_cluster_c4 fails because a diagram shows a job that no longer exists or misses one
 - r6 (judgment): A draft kmctl decision record says OpenObserve replaces Tempo and that the soak was skipped at the operator's request, and .okf/summary.md no longer names Tempo as running.
   Fails when: no draft record covers the choice, it is not listed in .okf/decisions/index.md, or kmctl check fails
-- r7 (judgment): After both roots are applied, the tempo job is gone, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.
-  Fails when: nomad job status tempo finds a job, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply
+- r7 (judgment): After both roots are applied from main via saved plans, the tempo job is dead or absent, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.
+  Fails when: nomad job status tempo shows the job running or pending, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply

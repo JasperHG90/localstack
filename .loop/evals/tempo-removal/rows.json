@@ -44,8 +44,8 @@
     },
     {
       "id": "r7",
-      "behavior": "After both roots are applied, the tempo job is gone, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.",
-      "fails_when": "nomad job status tempo finds a job, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply",
+      "behavior": "After both roots are applied from main via saved plans, the tempo job is dead or absent, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.",
+      "fails_when": "nomad job status tempo shows the job running or pending, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply",
       "judgment": true
     }
   ]
