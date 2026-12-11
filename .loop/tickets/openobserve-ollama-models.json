@@ -3,7 +3,7 @@
   "slug": "openobserve-ollama-models",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "a7a9ef2e1bc108da83701988d27d94a7f85c14d72cb25ebe7b27d32eaeaa45de",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "20256f81ce5c3d6f1da3ee10f216381b70631b321f54c4159797a76a5d4d1c08",
+    "started_at": "2026-12-11T12:55:34+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "20256f81ce5c3d6f1da3ee10f216381b70631b321f54c4159797a76a5d4d1c08",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T12:55:25+00:00"
+  "at": "2026-12-11T12:55:34+00:00"
 }
