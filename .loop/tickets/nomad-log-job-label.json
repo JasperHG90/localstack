@@ -5,7 +5,7 @@
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 0,
-  "extra_plan_rounds": 0,
+  "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
   "blocker": {
     "code": "plan-invalidated",
@@ -82,7 +82,14 @@
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
-  "overrides": [],
+  "overrides": [
+    {
+      "edge": "plan-cap",
+      "reason": "Round 3 failed with six findings, none invalidating the plan; each is now fixed in the plan and backed by spikes 14 and 16 (poststart plus restart delay, memory and CPU taken from Alloy with GOMEMLIMIT, column-0 script, O5 kept whole). One more plan round to check the fixes.",
+      "by": "delegated:jasperginn@gmail.com/nomad-log-job-label-driver",
+      "at": "2026-12-11T10:49:16+00:00"
+    }
+  ],
   "round": {
     "kind": "plan",
     "n": 3,
@@ -136,5 +143,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T10:48:56+00:00"
+  "at": "2026-12-11T10:49:16+00:00"
 }
