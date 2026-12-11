@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "plan_hash": "286a1918b1d5d79228c6ed75890518e03b3e5a963196bfae52ea9c938bd9e79d",
+  "plan_hash": "f95495fcb650add0ec8b6676b1976597e8e15ea3d680b566608e1e805fc4951a",
   "problems": [
     {
       "id": "P1",
@@ -13,17 +13,25 @@
     },
     {
       "id": "P3",
+      "text": "The only way for Alloy to list containers today is the root podman socket, which grants full control of every container on the node"
+    },
+    {
+      "id": "P4",
       "text": "`docs/reference/monitoring.md` and `.okf/components/observability-pipeline.md` list the Nomad log labels without a job label"
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "An operator can tell which Nomad job a log line came from in OpenObserve and in Loki, without breaking queries that select `job=\"nomad\"`"
+      "text": "An operator can tell which Nomad job a log line came from in OpenObserve and in Loki, without breaking queries that select `job=\"nomad\"` and without re-sending earlier lines"
     },
     {
       "id": "G2",
-      "text": "The docs and the knowledge bundle name the new label and the podman socket dependency"
+      "text": "Alloy reads container labels with no power to change or inspect containers"
+    },
+    {
+      "id": "G3",
+      "text": "The docs and the knowledge bundle name the new label and the socket proxy"
     }
   ],
   "outcomes": [
@@ -46,38 +54,60 @@
     },
     {
       "id": "O2",
-      "change": "Alloy labels every Nomad task log line with nomad_job on both the Loki and OpenObserve legs",
+      "change": "A podman-socket-proxy system job serves GET-only container listing on 127.0.0.1:2375",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/infrastructure/services/podman-socket-proxy.hcl",
+        "deployments/infrastructure/services.tf",
+        "new:cli/tests/test_podman_socket_proxy.py",
+        ".okf/architecture/cluster-c4/observability.drawio",
+        ".okf/architecture/cluster-c4/observability.drawio.png"
+      ],
+      "checked_by": "`new:cli/tests/test_podman_socket_proxy.py` (image pinned by digest, loopback listener, only `-allowGET` set, with the path allowlist) and `cli/tests/test_cluster_c4.py`; on a node, a `POST` and a container-inspect `GET` through the proxy are refused while `containers/json` answers",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O3",
+      "change": "Alloy adds nomad_job to every Nomad task log line on both legs, after the file source",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P1",
       "fixes_index": 0,
       "needs": [
-        "O1"
+        "O1",
+        "O2"
       ],
       "needs_index": [
-        0
+        0,
+        1
       ],
       "touches": [
         "deployments/infrastructure/services/alloy.hcl",
         "cli/tests/test_alloy.py"
       ],
-      "checked_by": "tests in `cli/tests/test_alloy.py` that the file targets come from `discovery.docker` on the podman socket, that `job` stays `nomad`, and that `nomad_job` comes from the container's job label; then an OpenObserve query showing three distinct `nomad_job` values for `task=\"oauth2-proxy\"`",
+      "checked_by": "tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file \"nomad_alloc\"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, and that `discovery.docker` dials 127.0.0.1:2375; then an OpenObserve query showing three distinct `nomad_job` values for `task=\"oauth2-proxy\"`, and no rise in Loki line counts per host at the apply",
       "seen_by": "operator"
     },
     {
-      "id": "O3",
-      "change": "The monitoring reference and the observability pipeline page name nomad_job and the socket mount",
+      "id": "O4",
+      "change": "The monitoring reference and the observability pipeline page name nomad_job and the socket proxy",
       "kind": "support",
-      "goal": "G2",
-      "goal_index": 1,
-      "fixes": "P3",
-      "fixes_index": 2,
+      "goal": "G3",
+      "goal_index": 2,
+      "fixes": "P4",
+      "fixes_index": 3,
       "needs": [
-        "O2"
+        "O3"
       ],
       "needs_index": [
-        1
+        2
       ],
       "touches": [
         "docs/reference/monitoring.md",
