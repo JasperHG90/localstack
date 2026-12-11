@@ -21,7 +21,8 @@
   "branch": "loop/nomad-log-job-label",
   "stamps": [
     "8a60622b97112951b68229f46f469a363115c9c3cac0a0ccf5a118be4a6dd3e0",
-    "c7b0cfc3c41c1e3402a2df8e929690d2f56e2305d482312a8ed4f86b51d1e30d"
+    "c7b0cfc3c41c1e3402a2df8e929690d2f56e2305d482312a8ed4f86b51d1e30d",
+    "49333692abb372e148e481d099875e6be1bd49f9063630094a8bf0ba24cd083c"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/nomad-log-job-label-driver",
@@ -202,5 +203,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:12:22+00:00"
+  "at": "2026-12-11T11:17:56+00:00"
 }
