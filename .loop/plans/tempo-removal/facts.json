@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "tempo-removal",
-  "plan_hash": "48569bdf72cefad482170d9945196a5788d666763857db8dcaa0328d6cd85e0c",
+  "plan_hash": "5e0f0252b422b28d4afc54a451367baf430aba03512d6cd2a8e97c6e65725c9c",
   "problems": [
     {
       "id": "P1",
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "Before the apply, OpenObserve holds recent embark and openviking spans and nothing but Alloy, Prometheus and Grafana reads Tempo",
+      "change": "Before the apply, OpenObserve holds recent embark and openviking spans and nothing but Alloy and Prometheus reads Tempo",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -78,6 +78,7 @@
         "applications/ov-sync-consumer/main.go",
         "new:cli/tests/test_tempo_removed.py",
         "cli/tests/test_alloy.py",
+        "cli/tests/test_jobspec_bucket_refs.py",
         "cli/tests/test_backup_coverage.py",
         "cli/tests/test_no_minio.py",
         "cli/tests/test_observability_s3_clients.py",
@@ -110,7 +111,6 @@
         "docs/how-to/send-python-traces-to-tempo.md",
         "docs/how-to/send-traces-to-openobserve.md",
         "docs/how-to/ship-python-logs-to-loki.md",
-        "docs/how-to/sign-in-to-grafana.md",
         "docs/reference/README.md",
         "docs/reference/edge-routes.md",
         "docs/reference/gcs-backups.md",
