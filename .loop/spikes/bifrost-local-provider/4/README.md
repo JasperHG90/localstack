@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T18:16:03+00:00'
+  at: '2026-12-11T18:16:09+00:00'
 slug: bifrost-local-provider
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike bifrost-local-provider/4
@@ -24,7 +24,11 @@ U=$(vault kv get -mount=secret -field=username default/bifrost/credentials) && P
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+All five live virtual keys with more than one provider return `provider_configs` in byte order (an uppercase `Local` sorts before `gemini`). A lowercase `local` therefore sorts between `gemini` and `ollama`, which is where the Terraform lists must put it to pass the provider's post-apply consistency check.
+
+Two live virtual keys name the hand-made `Local` provider. Neither is managed by Terraform. They keep pointing at `Local`, not `local`, so the operator must move them by hand when the manual entry is removed.
+
+Settles the ordering risk. The two hand-made keys are reported to the operator, not fixed here.
 
 ## Files
 
