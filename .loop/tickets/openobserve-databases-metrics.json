@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-databases-metrics",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261211T090845+0000-79ee52cc",
   "split_plan_hash": "fc473700b173182d3f12749a59af82fb216360b07406954407cbd38993f3ead7",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "5bd2649b026c2dbd8c7a627c19de8db28d902366",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -141,8 +141,14 @@
       "to": "verifying",
       "at": "2026-12-11T09:25:09+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T09:30:09+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:29:49+00:00"
+  "at": "2026-12-11T09:30:09+00:00"
 }
