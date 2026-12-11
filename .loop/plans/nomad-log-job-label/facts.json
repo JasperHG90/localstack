@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "plan_hash": "a1ee6645d311bfa67465b1d4f9d71241d56c66e33f8be5a2fdb99e59c86d6b5c",
+  "plan_hash": "af68b79ff7c48f336a0f2e37d5c3d5cd8bab8d9c0a81022b0a201ec41dfbb1a4",
   "problems": [
     {
       "id": "P1",
@@ -92,7 +92,7 @@
         "deployments/infrastructure/services/alloy.hcl",
         "cli/tests/test_alloy.py"
       ],
-      "checked_by": "tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file \"nomad_alloc\"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, and that `discovery.docker` dials 127.0.0.1:2375; then an OpenObserve query showing three distinct `nomad_job` values for `task=\"oauth2-proxy\"`, and no rise in Loki line counts per host at the apply",
+      "checked_by": "tests in `cli/tests/test_alloy.py` that the `nomad_alloc` file targets and their labels are unchanged, that `loki.source.file \"nomad_alloc\"` forwards only to `loki.enrich`, which feeds `loki.write.default` and `loki.process.nomad_trace_id`, and that `discovery.docker` dials 127.0.0.1:2375; then, after restarting the one alloc of each of the three `oauth2-proxy` jobs so their containers are recreated with the labels, an OpenObserve query showing three distinct `nomad_job` values for `task=\"oauth2-proxy\"`, and no rise in Loki line counts per host at the apply",
       "seen_by": "operator"
     },
     {
