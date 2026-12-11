@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "plan_hash": "a53add524bcae9f97c443a193b3f704f1c5fa93b20af7ed7a0c615776b7e94b8",
+  "plan_hash": "98c22cbe264f422f0083a9cb73dcdc2d30317deeca932c189117f5eb10f58903",
   "problems": [
     {
       "id": "P1",
@@ -49,7 +49,7 @@
         "bootstrap/roles/nomad_client/templates/nomad.hcl.j2",
         "bootstrap/roles/nomad_server/templates/nomad.hcl.j2"
       ],
-      "checked_by": "`podman inspect` on a container recreated after the Ansible run shows the `job_name` label, on one client and on the server",
+      "checked_by": "`podman inspect` on a container recreated after the Ansible run shows the `com.hashicorp.nomad.job_name` label, on one client and on the server",
       "seen_by": "nobody"
     },
     {
