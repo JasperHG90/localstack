@@ -29,7 +29,20 @@ key read from the env var `LOCAL_API_KEY`, which the template in
 `deployments/applications/services/bifrost.hcl` fills from Vault
 `default/bifrost/olmx-local` field `API_KEY`. That secret is seeded by hand
 and stays out of Terraform. `allowed_requests` matches the operator's UI
-screenshot. The `hermes` and `openviking` virtual keys in
+screenshot. These 13 are true: `list_models`, `model_retrieve` (the
+screenshot's "retrieve model"), `text_completion`, `text_completion_stream`,
+`chat_completion`, `chat_completion_stream`, `responses`, `responses_stream`,
+`responses_retrieve`, `responses_delete`, `responses_cancel`,
+`responses_input_items`, `count_tokens`. These are written as false: `speech`,
+`speech_stream`, `transcription`, `transcription_stream`, `image_generation`,
+`image_generation_stream`, `image_edit`, `image_edit_stream`,
+`image_variation`, `decisions`, `live`, `embedding`, `rerank`. Every other
+key is left out, which Bifrost reads as false. The live hand-made entry also
+has `rerank`, `ocr`, `passthrough`, `passthrough_stream`,
+`websocket_responses` and the seven `video_*` keys on; the screenshot did not
+show them, so they stay off and the report to the operator names them.
+`list_models` must be on, because a virtual key's "*" admits only models in
+the provider's catalog. The `hermes` and `openviking` virtual keys in
 `deployments/applications/services.tf`, the two Terraform keys that allow
 embark with "*", also allow the new provider with "*".
 
