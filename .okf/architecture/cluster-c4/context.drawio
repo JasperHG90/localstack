@@ -31,7 +31,7 @@
         <mxCell id="gcs" value="&lt;b&gt;Google Cloud Storage&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Off-site backup bucket" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1520" y="600" width="200" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="telegram" value="&lt;b&gt;Telegram&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Receives Grafana alerts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+        <mxCell id="telegram" value="&lt;b&gt;Telegram&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Receives OpenObserve alerts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1520" y="730" width="200" height="90" as="geometry" />
         </mxCell>
         <mxCell id="llms" value="&lt;b&gt;LLM providers&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;Ollama Cloud, Gemini and Typesafe model APIs" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#8e8299;strokeColor=#6f6479;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">

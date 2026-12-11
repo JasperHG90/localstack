@@ -32,7 +32,7 @@ job "embark" {
     task "model-pull" {
       driver = "podman"
       # The kitops image runs as uid 1001 and cannot write a host volume owned
-      # by root. Same reason loki, tempo and grafana run as root here.
+      # by root. Same reason loki and tempo run as root here.
       user = "root"
 
       lifecycle {
@@ -106,7 +106,7 @@ ${models_list}
       # The mkdir host-volume plugin creates embark_data as root:root 0700
       # and this image runs as uid 10001, so without this the task can neither
       # read the artifacts model-pull just unpacked nor write its own cache.
-      # Same reason loki, tempo, grafana, prometheus, nats and hermes set it.
+      # Same reason loki, tempo, prometheus, nats and hermes set it.
       user = "root"
 
       # Named role, not the default: it mints the Redis cache credential from

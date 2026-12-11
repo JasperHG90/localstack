@@ -2,7 +2,7 @@
 description: Find the part of the retrieval stack behind a retrieval-quality alert and check it, rule by rule.
 stale_after: 2027-01-19
 sources:
-  - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
+  - resource: deployments/applications/openobserve/alerts/retrieval-quality.json
   - resource: deployments/applications/services/driftwatch.hcl
 ---
 
@@ -10,13 +10,14 @@ sources:
 
 ## Introduction
 
-Each rule in the `retrieval-quality` alert group points at a different part of
-the retrieval stack. Find the rule that fired below and follow its check.
+Each alert in `deployments/applications/openobserve/alerts/retrieval-quality.json`
+points at a different part of the retrieval stack. Find the rule that fired below and follow its check.
 
 ## Prerequisites
 
-- A Grafana login, from
-  [How to sign in to Grafana](sign-in-to-grafana.md).
+- Access to OpenObserve at `https://openobserve.lab.orangecluster.nl`, through
+  a Vault login as in [How to log in to Vault](log-in-to-vault.md), then
+  OpenObserve's own login.
 - The metrics these rules read, listed in
   [Retrieval quality](../reference/retrieval-quality.md).
 
@@ -66,8 +67,8 @@ check that the ModelKit the prestart task pulled is the one the config asks
 for.
 
 **OpenVikingRerankFallback.** The rerank path is embark reached through
-Bifrost. Check both: `/d/localstack-embark` for the model, and the Bifrost
-dashboard for the gateway.
+Bifrost. Check both: OpenObserve's "Embark" dashboard for the model, and its
+"Bifrost" dashboard for the gateway.
 
 **OpenVikingNoCandidates.** Vector search is returning no candidates at
 all, so retrieval is running against an empty or wrongly scoped collection.

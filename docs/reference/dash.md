@@ -21,16 +21,16 @@ jobs: `openviking` carries the API and `ov-dash` links to the browser
 dashboard.
 
 One service may still get a second tile when a facet of it is worth finding on
-its own. `alerting` is the first: it names Grafana's Telegram channel and
-tracks Grafana's job, because Grafana is the alert engine. A facet tile shares
-the job it names, so a Grafana outage shows against both cards, and the header
-counters count tiles rather than jobs and will say two.
+its own. `alerting` is the first: it names OpenObserve's Telegram channel and
+tracks the `openobserve` job, because OpenObserve is the alert engine. A facet
+tile shares the job it names, so an OpenObserve outage shows against both
+cards, and the header counters count tiles rather than jobs and will say two.
 
 Clicking a tile opens a panel: the status of every job behind the service,
 instructions for reaching it without a browser, and a button to its UI if it
 has one. A service with both gets both, which is the point. A tile that
 only linked out never showed you its API. Tiles that have a UI also keep a
-corner link, so getting to Grafana is still one click.
+corner link, so getting to OpenObserve is still one click.
 
 Every tile's status is computed live from Nomad job state and Consul health
 checks. A service spanning two jobs reports the worse of the two, so a dead

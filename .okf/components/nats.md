@@ -36,7 +36,7 @@ that.
 | Host volume `nats_data` (2 to 20 GiB, radxa), mounted at `/data` | `deployments/infrastructure/services.tf` |
 | `nomad_job.nats` with `depends_on` the volume | same file |
 | Firewall: 4222 and 8222 from `192.168.0.0/16`, 7777 from Prometheus (.47) | `local.firewall_rules["nats"]`, same file |
-| Grafana dashboard | `deployments/infrastructure/services/grafana/nats.json` |
+| Dashboard | `deployments/applications/openobserve/dashboards/nats.json` (OpenObserve) |
 
 It came in with f0bfd08 as "LAN-only, no auth in v1", and that is still its
 state.

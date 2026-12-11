@@ -115,8 +115,9 @@ used those routes, so the follow-on deleted them. The why for users is
 
 The file holds no `http-request auth` any more. Each backend is one of these:
 
-- **An oauth2-proxy gate**: dash, registry-ui.
-- **Native OIDC against Vault**: grafana, hermes-gateway, openviking (ov-dash).
+- **An oauth2-proxy gate**: dash, registry-ui, openobserve.
+- **Native OIDC against Vault**: hermes-gateway, openviking (ov-dash). The
+  `grafana` route went with Grafana on 2026-12-11.
 - **The service's own credential**: bifrost, openviking-api, the
   S3 API (`s3.lab`, SeaweedFS on `192.168.2.29:8333` since 2026-10-20),
   registry (htpasswd, because podman and docker
@@ -203,11 +204,10 @@ Records are `docs/reference/dns.md`.
 No gate renders `haproxy.hcl`. F3, T3 and the N1 follow-on each rendered the
 config, ran `haproxy -c` in `haproxy:3.1-alpine`, and ran negative controls
 first. Repeat that before applying a config change. Nothing measures days to
-certificate expiry, and
-`deployments/infrastructure/services/grafana/alert-rules.yaml` has no such
-rule. T5, which planned that alert, was blocked, and N4, which would leave
-the edge as the only way into each service, was in planning when `5b2ed1b`
-reset the loop. Neither is a ticket in the current loop.
+certificate expiry, and no alert in
+`deployments/applications/openobserve/alerts/` covers it. T5, which planned
+that alert, was blocked, and N4, which would leave the edge as the only way
+into each service, was in planning when `5b2ed1b` reset the loop. Neither is a ticket in the current loop.
 
 ## Evidence
 

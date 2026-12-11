@@ -31,7 +31,7 @@ sources:
   - id: registry-jobspec
     resource: deployments/applications/services/registry.hcl
   - id: alert-rules
-    resource: deployments/infrastructure/services/grafana/alert-rules.yaml
+    resource: deployments/applications/openobserve/alerts/cluster-health.json
   - id: cutover-test
     resource: cli/tests/test_s3_cutover.py
   - id: haproxy-jobspec
@@ -191,9 +191,9 @@ the operator fills with the admin key from
 
 ## Monitoring
 
-Grafana has a SeaweedFS dashboard (`services/grafana/seaweedfs.json` in the
-infrastructure root). Two alerts in
-`deployments/infrastructure/services/grafana/alert-rules.yaml` watch it:
+OpenObserve has a SeaweedFS dashboard
+(`deployments/applications/openobserve/dashboards/seaweedfs.json`). Two alerts
+in `deployments/applications/openobserve/alerts/cluster-health.json` watch it:
 `SeaweedFSDown` fires when Prometheus cannot scrape 9327 for 5 minutes, and
 `SeaweedFSDiskError` fires when the volume server marks a disk in error.
 `ScrapeJobMissing` also fires if the `seaweedfs` scrape job disappears.

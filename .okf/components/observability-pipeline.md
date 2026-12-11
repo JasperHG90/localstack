@@ -1,8 +1,8 @@
 ---
 type: component
 title: The observability pipeline
-description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Grafana, Loki, Tempo, OpenObserve, Alloy, node-exporter and the host metrics collector, why they split across both roots, and the traps that shaped Tempo's memory, the keyless SeaweedFS access and the alert rules."
-tags: [monitoring, prometheus, grafana, loki, tempo, openobserve, alloy, alerting, observability]
+description: "How metrics, logs, traces and alerts move through the cluster today: which Terraform root owns each of Prometheus, Loki, Tempo, OpenObserve, Alloy, node-exporter and the host metrics collector, why they split across both roots, and the traps that shaped Tempo's memory, the keyless SeaweedFS access and the alert rules."
+tags: [monitoring, prometheus, loki, tempo, openobserve, alloy, alerting, observability]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -10,10 +10,6 @@ generated:
 sources:
   - id: prometheus-jobspec
     resource: deployments/infrastructure/services/prometheus.hcl
-  - id: grafana-jobspec
-    resource: deployments/infrastructure/services/grafana.hcl
-  - id: alert-rules
-    resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - id: openobserve-alerts
     resource: deployments/applications/openobserve/alerts
   - id: alloy-jobspec
@@ -50,8 +46,11 @@ sources:
 
 # The observability pipeline
 
-Eight Nomad jobs collect and show what the cluster does. Five of them are in
-the infrastructure root and three in the applications root. Apart from the host
+Eight Nomad jobs collect and show what the cluster does. Four of them are in
+the infrastructure root and four in the applications root. Grafana, a ninth,
+was removed on 2026-12-11
+([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)),
+which left OpenObserve the only dashboard and alert UI. Apart from the host
 volumes, no Terraform reference connects the two halves: every other link
 between them is a literal node address, or the literal KV path of an
 OpenObserve token.
@@ -68,13 +67,12 @@ original build plan, kept as history, is
 | `otel-hostmetrics` | infrastructure | system job, every node | none | none |
 | `otel-postgres` | applications | `jetson-orin-nano` (192.168.2.46) | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
-| `grafana` | infrastructure | `ubuntu` | 3000 | `grafana_data` host volume |
 | `loki` | applications | `ubuntu` | 3100, gRPC 9095 | `loki` SeaweedFS bucket, WAL on `loki_data` |
 | `tempo` | applications | `ubuntu` | 3200, gRPC 9096, OTLP 4317/4318 | `tempo` SeaweedFS bucket, WAL on `tempo_data` |
 | `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, behind oauth2-proxy on 4183 | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
 
 The jobspecs are under `deployments/infrastructure/services/` and
-`deployments/applications/services/`. All five host volumes are
+`deployments/applications/services/`. All their host volumes are
 `nomad_dynamic_host_volume` resources in
 `deployments/infrastructure/services.tf`, including the three that Loki, Tempo
 and OpenObserve mount.
@@ -88,8 +86,7 @@ root. So the apply order is
 infrastructure first, then applications. Applying applications first registers
 a job whose volume does not exist yet, and the alloc waits.
 
-The rest crosses the roots by literal address. Grafana's datasources dial
-`192.168.2.47:9090`, `:3100` and `:3200`. Alloy pushes to
+The rest crosses the roots by literal address. Alloy pushes to
 `192.168.2.47:3100/loki/api/v1/push` and exports traces to `192.168.2.47:4317`
 and to OpenObserve at `192.168.2.29:5080`. Alloy's OpenObserve token is the
 one Vault handoff: the infrastructure root writes KV
@@ -100,7 +97,7 @@ may read only its own KV prefix, and into `default/otel-postgres/openobserve`
 for the Postgres collector, whose placeholder the applications root writes
 because that job runs there.
 Moving Loki or Tempo off `ubuntu` means editing by hand, with no plan pointing
-at any of them: `grafana.hcl`, `alloy.hcl`, the `tempo` target in
+at any of them: `alloy.hcl`, the `tempo` target in
 `prometheus.hcl`, the firewall rules, and the host volumes' node constraint.
 No producer names a trace store: every one sends to Alloy on loopback.
 
@@ -167,8 +164,9 @@ leg's ingest-only token, and a 401 or a stopped OpenObserve drops or retries
 only that leg. Each exporter retries for 15 minutes and queues 1,000 batches
 of at most 2,000 lines, enough for a 10-minute outage at the cluster's about
 53 lines/s with no line lost (spike:openobserve-logs/6). Loki keeps getting
-every line until `grafana-loki-removal` retires it after a soak that compares
-daily counts per source.
+every line until `loki-removal` retires it. Since Grafana went, Loki's only
+reader is the SSH tunnel in
+`docs/how-to/reach-prometheus-or-loki-directly.md`.
 
 On the way to the `nomad` stream only, `loki.process "nomad_trace_id"` lifts
 a JSON line's top-level `trace_id` into a label, which becomes a column
@@ -207,17 +205,6 @@ Tempo keeps receiving until `tempo-removal` retires it. How OpenObserve, its
 token and its dashboards are built is
 [OpenObserve](/components/openobserve.md).
 
-Grafana links logs to traces with two derived fields on the Loki datasource:
-a regex over the JSON body for tailed Nomad logs, and a structured-metadata
-label for OTLP-ingested logs, which nothing ships yet. Both open the trace in
-OpenObserve's UI at `/web/traces/trace-details`. The body match needs a
-service that writes JSON logs with a `trace_id` field. As of the jobspec
-comment, embark writes JSON but no trace ids, so the link is armed rather
-than live. Each variable in that URL carries four dollars: templatefile eats
-one, Nomad's jobspec parser eats one, and Grafana's provisioning expands a
-dollar-brace with one dollar from its own environment, to an empty string. The Tempo links before 2026-12-09
-had two, so they arrived empty.
-
 ## Traps that shaped the current config
 
 - **Alloy's OTLP ports are 4319/4320, not the defaults.** Alloy is a system
@@ -252,7 +239,8 @@ had two, so they arrived empty.
   such as `span.ov_retrieval.keyword_hits`. `storage.path` must be set or the
   generator disables itself with an info-level log and every query returns
   empty. `max_live_traces` is the only bound on the live-trace map, and
-  exceeding it drops traces, which is what `TempoTracesDropped` watches.
+  exceeding it drops traces. `TempoTracesDropped` watched that in Grafana
+  and has no OpenObserve twin, so nothing alerts on it until `tempo-removal`.
   `max_live_traces_bytes` cannot take effect on this path, and the jobspec
   traces why through Tempo's source.
 - **Keyless SeaweedFS access differs per client library.** Both jobs mount a
@@ -272,41 +260,24 @@ had two, so they arrived empty.
   `AWS_WEB_IDENTITY_TOKEN_FILE` must not be. The static keys at
   `default/loki/seaweedfs` and `default/tempo/seaweedfs` stay in Vault as the
   rollback path. Neither job has a `vault {}` block.
-- **Grafana's login has four settings that look optional.** Grafana 11.5.2's
-  generic OAuth client does no OIDC discovery, so the three URLs are written
-  out. `SCOPES` must contain `openid`. `ROLE_ATTRIBUTE_PATH` is a quoted
-  literal, or every user lands as Viewer. `GF_SERVER_ROOT_URL` must match
-  `local.grafana_redirect_url` in `deployments/infrastructure/oidc.tf`, and a
-  mismatch fails at Vault with an opaque error (G1).
-
-## Grafana is provisioned from the jobspec
-
-Datasources, 13 dashboards, the contact point, the notification policy, the
-message template and the alert rules are all Nomad templates. Terraform reads
-each dashboard JSON and `alert-rules.yaml` with `file()` and passes it through
-`templatefile`, so they are part of `nomad_job.grafana.jobspec`. Any edit to
-one of those files, a comment included, re-registers Grafana. The dashboards
-and rules use `<<<<` and `>>>>` as template delimiters so consul-template
-leaves Grafana's own `{{ }}` alone, and the rules placeholder sits at column 0
-so the YAML keeps its indentation. Dashboards load with `allowUiUpdates: false`:
-an edit made in the UI does not persist.
+## Alerts
 
 Alerts go to one Telegram chat through OrangeClusterAlertBot, a send-only bot
-separate from Hermes's (G3). Its token is hand-written at
-`default/grafana/telegram`, and `var.telegram_alert_chat_id` holds the chat.
-No Terraform resource writes the token, so swapping bots is a Vault edit. The
-user-facing side is under "Where alerts go" in `docs/reference/monitoring.md`.
+separate from Hermes's (G3). OpenObserve is the alert engine. Its alerts are
+JSON files in `deployments/applications/openobserve/alerts/` that the
+applications root pushes on every apply, each message starting
+`[OpenObserve]`. See [OpenObserve](/components/openobserve.md#alerts). The
+bot token is hand-written at `default/alerting/telegram`, a path no job owns,
+and the applications root's `var.telegram_alert_chat_id` holds the chat. No
+Terraform resource writes the token, so swapping bots is a Vault edit and an
+applications apply. `openobserve-watcher` messages the same chat when
+OpenObserve itself is down. The user-facing side is under "Where alerts go" in
+`docs/reference/monitoring.md`.
 
-OpenObserve sends the same alerts, except Tempo's three, through the same bot
-to the same chat, each message starting `[OpenObserve]`. They are JSON files
-the applications root pushes on every apply; see
-[OpenObserve](/components/openobserve.md#alerts). Both sets run until
-`grafana-loki-removal` retires Grafana's.
-
-`alert-rules.yaml` holds two groups. `cluster-health` evaluates every minute.
-`retrieval-quality` evaluates every five minutes and mixes 14-day trend rules
-with fixed thresholds. See [driftwatch](/components/driftwatch.md).
-Three rules couple the file to other jobs:
+`cluster-health.json` evaluates every minute. `retrieval-quality.json`
+evaluates every five minutes and mixes 14-day trend alerts with fixed
+thresholds. See [driftwatch](/components/driftwatch.md). Three alerts couple
+the files to other jobs:
 
 - `ScrapeJobMissing` asserts that eleven named scrape jobs exist, `seaweedfs`
   and `openobserve` among them. For static
@@ -317,24 +288,23 @@ Three rules couple the file to other jobs:
 - `OpenVikingDown` carries a 50m `for`, sized off OpenViking's measured 44m46s
   worst boot. `OpenVikingNotReady` carries 10m and sees no data during a boot.
   See [the OpenViking service](/components/openviking-service.md). Both rules
-  came with `a055dcf`. The block above them records a known gap: this Nomad build exports no restart series, so a restart
+  came with `a055dcf`. A known gap: this Nomad build exports no restart series, so a restart
   loop with fast boots raises no alert.
 - `OpenObserveTraceIngestFailing` fires when OpenViking served retrievals in
   the last 30 minutes but OpenObserve's `zo_ingest_records{stream_type="traces"}`
   did not grow, or when `zo_ingest_errors` grew. OpenViking's request counter
   stands in for "spans should be arriving", so quiet hours stay quiet.
-  `TempoTracesDropped` stays beside it until Tempo goes.
 
 ## Firewall
 
 Prometheus, Loki and Tempo answer without authentication, so their ufw rules
-name callers (N1). The Prometheus, Grafana and node-exporter rules are in
+name callers (N1). The Prometheus and node-exporter rules are in
 `local.firewall_rules` in `deployments/infrastructure/services.tf`. The Loki
 and Tempo rules are in the same local in `deployments/applications/services.tf`.
 Loki's push port, Tempo's OTLP ports and OpenObserve's 5080 admit all five
 node addresses, because every node ships. OpenObserve authenticates, but
 Alloy still needs the port open from each node.
-Grafana stays LAN and tailnet wide on 3000, since it authenticates.
+Grafana's LAN and tailnet rule on 3000 went with Grafana on 2026-12-11.
 
 Every rule is one-way: `null_resource.firewall` runs `ufw allow` on create and
 nothing on destroy. N1 also found that any ufw write rebuilds the live chain
@@ -349,7 +319,6 @@ Why none of these services is behind the edge is
 | Must stay true | Enforced by |
 |---|---|
 | The `loki` and `tempo` roles in `local.seaweedfs_iam` trust their job's `nomad_job_id` and `sub`, and each job asks for its own role ARN | nothing, and a mismatch fails the STS exchange at runtime |
-| Grafana root URL equals the registered redirect URI | nothing, and a mismatch fails at login |
 | Every node address stays on the Loki push and Tempo OTLP rules | nothing, and a missing node's data stops silently |
 | Every node address stays on the OpenObserve 5080 rule | `cli/tests/test_openobserve.py` |
 | Alloy's Tempo exporter is unchanged while OpenObserve joins, and the OpenObserve token comes from Vault | `cli/tests/test_alloy.py` |

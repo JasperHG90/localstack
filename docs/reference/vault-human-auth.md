@@ -27,8 +27,8 @@ All of it is in `deployments/infrastructure/`:
 | File | Contents |
 | --- | --- |
 | `deployments/infrastructure/identity.tf` | The `userpass` auth mount, the operator user, the identity entity and alias that bind a login to an identity, the TOTP login MFA, the OpenViking consumer users and their `openviking-user` group, the `jwt-lab` mount ov-dash signs people in through, the `developer`, `admin` and app-user groups, and the `local-ov-sync` policy and group that let the operator mint a SeaweedFS token for ovsq. The entity's `email` metadata is what the `email` scope reads |
-| `deployments/infrastructure/oidc.tf` | The OIDC signing key, the shared `groups`, `email` and `openviking` scopes, the provider, one throwaway smoke-test client, the consumer clients (nomad, oauth2-proxy, grafana, ov-dash, hermes-dashboard), the identity-token roles OpenViking verifies, and the `ci-<key>` and `local-ov-sync` identity-token roles SeaweedFS verifies (audience `seaweedfs`, 900-second TTL) |
-| `deployments/infrastructure/secrets.tf` | Among its KV2 writes, the human-login ones: the operator password, each OpenViking consumer's password, the smoke client's credentials, and the OIDC client secrets for Grafana, oauth2-proxy (and its registry-ui and openobserve copies) and ov-dash |
+| `deployments/infrastructure/oidc.tf` | The OIDC signing key, the shared `groups`, `email` and `openviking` scopes, the provider, one throwaway smoke-test client, the consumer clients (nomad, oauth2-proxy, ov-dash, hermes-dashboard), the identity-token roles OpenViking verifies, and the `ci-<key>` and `local-ov-sync` identity-token roles SeaweedFS verifies (audience `seaweedfs`, 900-second TTL) |
+| `deployments/infrastructure/secrets.tf` | Among its KV2 writes, the human-login ones: the operator password, each OpenViking consumer's password, the smoke client's credentials, and the OIDC client secrets for oauth2-proxy (and its registry-ui and openobserve copies) and ov-dash |
 
 These secrets land in KV2:
 
@@ -116,22 +116,20 @@ The shared `groups` scope emits the entity's Vault group names. No current
 client reads it: every oauth2-proxy job asks only for `openid` and admits
 whoever the client's assignment lets log in.
 
-The `email` scope emits the entity's `email` metadata key. Grafana requires
-it: its generic OAuth client refuses a login whose resolved email is empty and
-offers no setting to turn that off. An entity with no `email` key yields an
-empty string, not an error, and the login fails at the callback. **Every human
-entity needs that metadata key**, or its owner cannot sign in to Grafana. The
-operator's is set from `vault_operator_email`
-(`deployments/infrastructure/identity.tf`,
+The `email` scope emits the entity's `email` metadata key. The Hermes
+dashboard asks for it. An entity with no `email` key yields an empty string,
+not an error, so a client that needs the claim fails at the callback. **Every
+human entity needs that metadata key.** The operator's is set from
+`vault_operator_email` (`deployments/infrastructure/identity.tf`,
 `deployments/infrastructure/variables.tf`).
 
-Whether your service needs it depends on the service, not on a rule. Grafana
-does. oauth2-proxy does not: it identifies a user from `sub`
+Whether your service needs it depends on the service, not on a rule.
+oauth2-proxy does not: it identifies a user from `sub`
 (`OAUTH2_PROXY_OIDC_EMAIL_CLAIM="sub"`), so dash logs people in with no
 `email` scope at all.
 
 Not every service reads the `groups` claim either. A client's assignment
-decides who may log in at all, before any claim is read: the `oauth2-proxy`,
-`grafana` and `hermes-dashboard` clients carry the `operators` assignment, so
+decides who may log in at all, before any claim is read: the `oauth2-proxy`
+and `hermes-dashboard` clients carry the `operators` assignment, so
 Vault refuses anyone outside `developer` and `admin`. Decide which mechanism
 your service uses rather than assuming the claim is read everywhere.

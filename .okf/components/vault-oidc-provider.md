@@ -39,7 +39,7 @@ connect and what breaks quietly.
 | Hermes dashboard key | `vault_identity_oidc_key.hermes_dashboard` | 1d rotation, 7d verification |
 | Identity-token key | `vault_identity_oidc_key.identity_tokens` | 7d rotation, 30d verification, for the second issuer only |
 | Scopes | `groups`, `email`, `openviking` | all three advertised by the provider |
-| Clients | `smoke`, `nomad`, `oauth2_proxy`, `grafana`, `ov_dash`, `hermes_dashboard` | listed in `local.oidc_provider_client_ids` |
+| Clients | `smoke`, `nomad`, `oauth2_proxy`, `ov_dash`, `hermes_dashboard` | listed in `local.oidc_provider_client_ids`. The `grafana` client went with Grafana on 2026-12-11 |
 
 The groups that assignments name (`developer`, `admin`, `openviking-user`,
 the `app-*` tiers, none today) are declared in `identity.tf`, described in
@@ -82,7 +82,7 @@ The header of `oidc.tf` lists four branches: reuse a tier group, add an
 | Assignment | Groups | Clients |
 |---|---|---|
 | `nomad` | `developer` | `nomad` |
-| `operators` | `developer`, `admin` | `oauth2_proxy`, `grafana`, `hermes_dashboard` |
+| `operators` | `developer`, `admin` | `oauth2_proxy`, `hermes_dashboard` |
 | `ov-dash` | `openviking-user`, `developer` | `ov_dash` |
 | `oidc-smoke` | `oidc-smoke` plus every app tier (none today) | `smoke` |
 
@@ -109,7 +109,7 @@ verifies for 24h:
 
 | Key | Clients | Longest `id_token_ttl` | Lever that stops outstanding tokens |
 |---|---|---|---|
-| `lab` | smoke, nomad, oauth2-proxy, grafana, ov-dash | 1h (ov-dash 10m) | none per client |
+| `lab` | smoke, nomad, oauth2-proxy, ov-dash | 1h (ov-dash 10m) | none per client |
 | `hermes-dashboard` | hermes-dashboard | 7d | `terraform apply -replace=vault_identity_oidc_client.hermes_dashboard`, then apply the applications root. Dropping it from the list is weaker: the dashboard caches keys up to an hour, and re-adding the client revives old tokens |
 | `identity-tokens` | OpenViking roles; `ci-<key>` and `local-ov-sync` (audience `seaweedfs`, 15m TTL) | 30d role TTL | none per token |
 
@@ -159,7 +159,8 @@ and mints an identity token as the person. The mount is in `identity.tf`.
   this and caught it in review. Quoted `email` or `openviking` placeholders
   fail loudly at apply. Do not "fix" that by adding quotes.
 - **Absent metadata renders as `""`.** An entity with no `email` gets an
-  empty claim, and Grafana refuses the login at callback. An entity with no
+  empty claim, and a client that needs it (Grafana did) refuses the login at
+  callback. An entity with no
   `ov_account` lands in an OpenViking account named `""`. The ACL on the
   token role, not the mapping, keeps that unreachable.
 - **Pointing at the built-in `default` provider.** It allows `["*"]` clients

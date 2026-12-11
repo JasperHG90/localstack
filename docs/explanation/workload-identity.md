@@ -142,7 +142,7 @@ A task gets a Vault WI JWT one of two ways:
 - **Implicit.** A bare `vault {}` block rides the server-side
   `default_identity` (`aud = ["vault.io"]`). No JWT is written to the alloc
   (`File: null`, `Env: null`), so the token cannot be captured or replayed.
-  This is how grafana reads KV secrets, through
+  This is how openobserve reads KV secrets, through
   `template { env = true }`. hermes rides the same default identity but
   names its own role with `vault { role = ... }`.
 - **Explicit.** A named `identity` block overrides the default for that

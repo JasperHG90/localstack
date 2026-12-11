@@ -59,8 +59,7 @@ second, aliased `nomad` provider at it.
    should get in. Create no group, but still create your own assignment in
    step 4. The Nomad client does this with `developer`. For an
    operator-facing page, reuse the existing `operators` assignment instead,
-   which admits both groups, as oauth2-proxy, Grafana and the Hermes
-   dashboard do.
+   which admits both groups, as oauth2-proxy and the Hermes dashboard do.
 2. **A new entry in `local.app_user_groups`**
    (`deployments/infrastructure/identity.tf`) when the service needs its own
    tier. No client does this yet, and it keeps app consumers on the shared
@@ -118,7 +117,7 @@ Which claims each scope carries, and which services read them, is in
 Write your client secret to KV2 under your service's own prefix with a
 `vault_kv_secret_v2` in `deployments/infrastructure/secrets.tf` that reads
 `vault_identity_oidc_client.<name>.client_secret`, as
-`vault_kv_secret_v2.grafana_oidc_client` does. Never paste the secret into a
+`vault_kv_secret_v2.ov_dash_oidc_client` does. Never paste the secret into a
 `.tf` file as a literal. Note that the `detect-private-key` pre-commit hook will NOT
 catch a Vault client secret: it matches a fixed list of PEM headers, and
 `hvo_secret_...` is not one of them.

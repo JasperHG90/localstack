@@ -1,7 +1,9 @@
 """OpenObserve alerts live as JSON in git and a script pushes them on every apply.
 
 Loop ticket `openobserve-alerts`. Every Grafana rule but Tempo's becomes an
-OpenObserve PromQL alert that sends to Telegram. The API facts the fake below
+OpenObserve PromQL alert that sends to Telegram. Grafana is gone since
+`grafana-loki-removal`, so its rules are read from the frozen copy in
+fixtures/grafana_parity.json. The API facts the fake below
 copies come from spike:openobserve-alerts/3 against OpenObserve Enterprise
 v1.2.0: templates and destinations are keyed by name and a second POST gets
 400; alert names are not unique, so a second POST mints a new id; and a PUT of
@@ -17,7 +19,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 
 from tests.fixtures.promql import evaluate, firing_labels, metric_names
 
@@ -26,9 +27,7 @@ APPS = REPO_ROOT / "deployments" / "applications"
 ALERTS = APPS / "openobserve" / "alerts"
 TELEGRAM = ALERTS / "telegram.json"
 GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
-RULES_FILE = (
-    REPO_ROOT / "deployments" / "infrastructure" / "services" / "grafana" / "alert-rules.yaml"
-)
+PARITY = Path(__file__).resolve().parent / "fixtures" / "grafana_parity.json"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
 TEMPO = {"TempoMemoryHigh", "TempoOOMKilled", "TempoTracesDropped"}
 
@@ -47,9 +46,19 @@ USUAL_LABELS = {
 
 
 def _grafana_rules() -> dict[str, tuple[str, dict[str, Any]]]:
-    """Each Grafana rule by title, with its group's name."""
-    loaded = yaml.safe_load(RULES_FILE.read_text())
-    return {r["title"]: (g["name"], r) for g in loaded["groups"] for r in g["rules"]}
+    """Each Grafana rule by title, with its group's name, in the shape Grafana held it."""
+    frozen: dict[str, dict[str, str]] = json.loads(PARITY.read_text())["alerts"]
+    return {
+        title: (
+            r["group"],
+            {
+                "for": r["for"],
+                "labels": {"severity": r["severity"], "component": r["component"]},
+                "annotations": {"summary": r["summary"], "description": r["description"]},
+            },
+        )
+        for title, r in frozen.items()
+    }
 
 
 def _alert_files() -> dict[str, list[dict[str, Any]]]:
@@ -143,7 +152,7 @@ def test_terraform_provisioner_runs_the_alert_script_on_the_alerts_folder() -> N
     assert "scripts/openobserve_push_alerts.sh" in provisioner
     assert "scripts/openobserve_push_dashboards.sh" not in provisioner
     assert "vault_kv_secret_v2.openobserve_root.name" in provisioner
-    assert '"default/grafana/telegram"' in provisioner
+    assert '"default/alerting/telegram"' in provisioner
     assert "openobserve/alerts" in provisioner
     assert re.search(r"TELEGRAM_CHAT_ID\s*=\s*var\.telegram_alert_chat_id", provisioner)
     assert re.search(r"BIFROST_UNMONITORED_KEYS\s*=\s*var\.bifrost_unmonitored_keys", provisioner)
@@ -509,7 +518,7 @@ class _Fake:
                 "/nonexistent/id_rsa",
                 "secret",
                 "default/openobserve/root",
-                "default/grafana/telegram",
+                "default/alerting/telegram",
                 str(self.folder),
             ],
             env=env,

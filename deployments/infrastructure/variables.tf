@@ -13,21 +13,6 @@ variable "gcs_backup_bucket" {
   type        = string
 }
 
-variable "telegram_alert_chat_id" {
-  description = <<-EOT
-    Telegram chat that receives Grafana alerts. The value is the operator's own
-    numeric user ID, which is also the id of their private chat with
-    OrangeClusterAlertBot, so it survives a bot swap unchanged.
-
-    It is that bot's entire outbound scope: Grafana writes to this chat and no
-    other, so nobody else receives an alert. Inbound is not scoped here at all,
-    because nothing reads the bot's updates. See "Where alerts go" in
-    docs/reference/monitoring.md.
-  EOT
-  type        = string
-  default     = "10650075"
-}
-
 variable "acme_domain" {
   description = "Lab zone the ACME wildcard covers. lego is asked for both *.<domain> and <domain>, since a wildcard does not match the bare name."
   type        = string
@@ -71,7 +56,7 @@ variable "vault_operator_username" {
 }
 
 variable "vault_operator_email" {
-  description = "Email address published as the operator entity's `email` claim. Grafana refuses an SSO login whose resolved email is empty, so this is load-bearing rather than descriptive."
+  description = "Email address published as the operator entity's `email` claim, which clients that ask for the `email` scope (the Hermes dashboard among them) read."
   type        = string
   default     = "jasperginn@gmail.com"
 }
@@ -89,7 +74,7 @@ variable "vault_operator_ov_identity" {
 }
 
 variable "vault_openviking_consumers" {
-  description = "People who use OpenViking and nothing else on this cluster, keyed by username. Each gets a userpass login, an entity carrying `ov_account`, and membership of the `openviking-user` group, whose policy grants exactly one Vault path. They are in no other group, so no Grafana, no Nomad UI and no localstack CLI. The key is the username and the entity name. The account and user are separate because they differ: everyone shares the `lab` account, and the user inside it is what isolates one person's tree from another's while `viking://resources` stays common. `email` is optional and only feeds the OIDC provider's `email` scope, which a consumer has no client to use."
+  description = "People who use OpenViking and nothing else on this cluster, keyed by username. Each gets a userpass login, an entity carrying `ov_account`, and membership of the `openviking-user` group, whose policy grants exactly one Vault path. They are in no other group, so no OpenObserve, no Nomad UI and no localstack CLI. The key is the username and the entity name. The account and user are separate because they differ: everyone shares the `lab` account, and the user inside it is what isolates one person's tree from another's while `viking://resources` stays common. `email` is optional and only feeds the OIDC provider's `email` scope, which a consumer has no client to use."
   type = map(object({
     account = string
     user    = string
@@ -267,9 +252,4 @@ variable "vault_ci_callers" {
       ov_sync     = true
     }
   }
-}
-
-variable "bifrost_unmonitored_keys" {
-  description = "Bifrost provider keys the key-health alert and panel skip, as a regex alternation without the ollama- prefix (for example \"a|b\"). Set in vars/prod.tfvars, which git ignores, so the key names stay out of the public repo."
-  type        = string
 }

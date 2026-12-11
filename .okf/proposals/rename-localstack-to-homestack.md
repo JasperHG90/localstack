@@ -34,8 +34,9 @@ each costs a different amount to change:
 2. The GitHub repository `JasperHG90/localstack`, which Vault, SeaweedFS and
    OpenViking trust by name.
 3. Names inside the running cluster: the Nomad and Consul datacenter, the
-   Postgres database and user, the Unix user on the nodes, the
-   `localstack.local` host name and the Grafana dashboard UIDs.
+   Postgres database and user, the Unix user on the nodes and the
+   `localstack.local` host name. The Grafana dashboard UIDs went with Grafana
+   on 2026-12-11.
 
 About 240 of the 575 files are `.loop/` history, which the loop harness owns.
 They stay as written.
@@ -92,8 +93,8 @@ and the Vault apply run back to back:
 
 Renaming the Consul datacenter means rebuilding cluster state and
 re-registering every job. Renaming the Postgres database and user means a
-migration and a credential change. Renaming the Unix user, the host name and
-the Grafana UIDs breaks SSH, saved links and alert links. Nobody outside the
+migration and a credential change. Renaming the Unix user and the host name
+breaks SSH and saved links. Nobody outside the
 cluster sees these names, so the AWS clash does not reach them. One line in
 the docs should say they keep `localstack` on purpose.
 
@@ -106,5 +107,5 @@ builds it also carries a draft decision record.
   later?
 - Should the CLI read the old `LOCALSTACK_*` variables as a fallback for one
   release, or is a reinstall enough for a CLI with one user?
-- Do the Vault role names and the Grafana dashboard UIDs move to `homestack`,
-  or stay with the rest of layer 3?
+- Do the Vault role names move to `homestack`, or stay with the rest of
+  layer 3?

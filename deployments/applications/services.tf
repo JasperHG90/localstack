@@ -101,8 +101,8 @@ locals {
     # Tempo on ubuntu (rpi4b), colocated with the rest of the observability
     # stack. Same shape as the loki rule above and for the same reason: any
     # workload on any node may export traces, so every node address has to
-    # stay on the OTLP list. 3200 is the query API, which only Grafana (same
-    # host) and the HAProxy edge dial. Like Loki, none of these APIs
+    # stay on the OTLP list. 3200 is the query API and the /metrics that
+    # Prometheus scrapes from this same host. Like Loki, none of these APIs
     # authenticate, so nothing here is LAN-wide.
     tempo = {
       host     = "192.168.2.47"
@@ -391,7 +391,7 @@ resource "terraform_data" "openobserve_dashboards" {
 
 ### OpenObserve alerts are JSON files in openobserve/alerts/, pushed like the
 ### dashboards above. They send to Telegram through OrangeClusterAlertBot, whose
-### token stays at the path Grafana reads until grafana-loki-removal moves it.
+### token the operator writes by hand at default/alerting/telegram.
 resource "terraform_data" "openobserve_alerts" {
   triggers_replace = timestamp()
 
@@ -404,7 +404,7 @@ resource "terraform_data" "openobserve_alerts" {
       "${abspath(path.root)}/../../.ssh/id_rsa",
       var.secret_mount,
       vault_kv_secret_v2.openobserve_root.name,
-      "default/grafana/telegram",
+      "default/alerting/telegram",
       "${abspath(path.module)}/openobserve/alerts",
     ])
     environment = {
@@ -899,7 +899,7 @@ resource "nomad_job" "dash" {
       # Two images, one per task (L4's frontend/backend split) — pinned
       # independently since the two build contexts are now separate
       # directories with no shared version.
-      dash_frontend_version = "0.3.0"
+      dash_frontend_version = "0.3.1"
       dash_backend_version  = "0.3.0"
       # Direct IP, not the `dash.lab.orangecluster.nl` edge hostname: this
       # is an internal, server-side read of Nomad's/Consul's own API, the

@@ -17,9 +17,8 @@ monitoring port, as the table in the
 `null_resource.firewall` runs `ufw allow` and has no destroy provisioner, so
 narrowing a rule in Terraform does not remove the old permissive one. The
 broad rule must be deleted by hand or the change is cosmetic while looking
-applied. Both roots have one: the infrastructure root holds the Prometheus,
-Grafana and node-exporter rules, and the applications root holds Loki's and
-Tempo's.
+applied. Both roots have one: the infrastructure root holds the Prometheus
+and node-exporter rules, and the applications root holds Loki's and Tempo's.
 
 ## Prerequisites
 
@@ -48,22 +47,18 @@ The applications root re-runs an entry only when its rules change. A rule
 that neither root declares never comes back.
 
 `192.168.2.47` has had two such rules before: Grafana's LAN access on 3000,
-and node-exporter on 9100. Only one of them matters, and it is the dangerous
-one. **Losing Grafana's 3000 rule takes Grafana down by every route, tailnet
-included.** `ubuntu` has no tailscale interface (`lo`, `eth0`, `wlan0`,
-`podman0`, `veth0`), so the `100.64.0.0/10` rule beside it is already dead at
-the interface level and is not a fallback. Tailnet users arrive at
-`grafana.lab.orangecluster.nl`, which resolves to `192.168.2.30` and is
-reachable over Tailscale's subnet route, and HAProxy then dials
-`192.168.2.47:3000` from `192.168.2.30`, a LAN source admitted by the LAN rule.
-Everyone depends on the rule that would vanish, and nothing announces it.
+removed with Grafana on 2026-12-11, and node-exporter on 9100. Losing a rule
+whose source is another machine cuts that machine off, by every route, and
+nothing announces it. `ubuntu` has no tailscale interface (`lo`, `eth0`,
+`wlan0`, `podman0`, `veth0`), so a `100.64.0.0/10` rule on it is dead at the
+interface level and is never a fallback.
 
 Losing the 9100 rule, by contrast, breaks nothing. Its source and its host
 are the same machine, `.47` to `.47` routes over `lo`
 (`ip route get 192.168.2.47`), and ufw accepts loopback in
 `ufw-before-input` (`-A ufw-before-input -i lo -j ACCEPT`) before the user
 chain is consulted. The scrape keeps working and `NodeDown`
-(`deployments/infrastructure/services/grafana/alert-rules.yaml`) stays
+(`deployments/applications/openobserve/alerts/cluster-health.json`) stays
 quiet. The same is true of the `192.168.2.47` entries for 9090 and 3100:
 they match the shape of the neighboring rules and carry no traffic that
 needs them.
@@ -153,7 +148,6 @@ prevent:
 ```bash
 curl -sS --max-time 5 'http://192.168.2.47:9090/api/v1/query?query=up'  # must fail
 curl -sS --max-time 5 http://192.168.2.47:3100/loki/api/v1/labels       # must fail
-curl -s -o /dev/null -w '%{http_code}\n' http://192.168.2.47:3000       # must stay 302
 ```
 
 ## Additional resources

@@ -1,8 +1,8 @@
 """`localstack monitor`: the live panel.
 
 Four things on one screen: Vault seal state, node status, per-job allocation
-health, and failing Consul checks. Not a Grafana replacement. Grafana,
-Prometheus and Loki already run here and own metrics, history and logs. This
+health, and failing Consul checks. Not an OpenObserve replacement. OpenObserve
+already runs here and owns metrics, history, logs and alerts. This
 is the terminal glance that answers "is the cluster fine and is my job
 running" without opening a browser.
 

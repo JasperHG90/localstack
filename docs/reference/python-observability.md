@@ -1,16 +1,16 @@
 ---
-description: How a Python service on the cluster reaches Prometheus, Loki, Tempo and Grafana, and the naming conventions that make the links work.
+description: How a Python service on the cluster reaches Prometheus, Loki, Tempo and OpenObserve, and the naming conventions that make the links work.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services/prometheus.hcl
   - resource: deployments/infrastructure/services/alloy.hcl
-  - resource: deployments/infrastructure/services/grafana.hcl
+  - resource: deployments/applications/openobserve/dashboards
 ---
 
 # Python service observability
 
 How a Python service deployed on this cluster is wired into Prometheus, Loki,
-Tempo, and Grafana. Assumes the monitoring stack from
+Tempo, and OpenObserve. Assumes the monitoring stack from
 [Monitoring stack](monitoring.md) is up.
 
 ## Summary
@@ -24,32 +24,37 @@ Tempo, and Grafana. Assumes the monitoring stack from
 4. Send traces over OTLP: two environment variables, pointing at Tempo or at the
    node's Alloy on `127.0.0.1:4319` (see [Sending
    traces](monitoring.md#sending-traces)).
-5. View in Grafana: pre-provisioned Prometheus, Loki and Tempo datasources are already there.
+5. View logs and traces in OpenObserve. Metrics reach OpenObserve only once
+   their names are on Prometheus's remote-write keep list.
 
 The steps for each are in
 [How to expose Python metrics to Prometheus](../how-to/expose-python-metrics-to-prometheus.md),
 [How to ship Python logs to Loki](../how-to/ship-python-logs-to-loki.md) and
 [How to send Python traces to Tempo](../how-to/send-python-traces-to-tempo.md).
 
-## Grafana
+## OpenObserve
 
 ### Querying
 
-- **Metrics:** `Explore`, then the Prometheus datasource. The `job` label equals
-  the Consul service name (`myapp-metrics`), `instance` is the Consul node name.
-  Example: `rate(myapp_requests_total{status="500"}[5m])`.
-- **Logs:** `Explore`, then the Loki datasource. Filter by Nomad task:
-  `{task="myapp"} | json | level="ERROR"`.
-- **Traces:** `Explore`, then the Tempo datasource. Search by service name, or
-  paste a trace ID.
-- **Correlation:** the Loki datasource ships with a derived field on `trace_id`,
-  so that field in a log line is already a link to the trace in OpenObserve.
-  It is provisioned in
-  `deployments/infrastructure/services/grafana.hcl`, not configured in the UI.
+- **Metrics:** the `job` label equals the Consul service name
+  (`myapp-metrics`), `instance` is the Consul node name. Example:
+  `rate(myapp_requests_total{status="500"}[5m])`. OpenObserve holds only the
+  metric names on Prometheus's keep list, in lowercase. Any other metric is
+  in Prometheus only: query it through the SSH tunnel in
+  [How to reach Prometheus or Loki directly](../how-to/reach-prometheus-or-loki-directly.md).
+- **Logs:** the Logs page, `nomad` stream. Filter by Nomad task on the `task`
+  column.
+- **Traces:** the Traces page. Search by service name, or paste a trace ID.
+- **Correlation:** a JSON log line's top-level `trace_id` is its own column in
+  the `nomad` stream, and the log detail's "View Trace" button opens that
+  trace.
 
 ### Dashboards
 
-For a new app, start with the Grafana "New dashboard from query" flow against the Prometheus datasource. For RED-method dashboards (Rate / Errors / Duration), import community dashboard 14282 and override the `job` variable to match.
+A dashboard is a JSON file in `deployments/applications/openobserve/dashboards/`,
+pushed on every apply of the applications root. An edit made in the UI lasts
+until the next apply. See
+[Monitoring stack](monitoring.md#trace-dashboards-and-the-trace-alert).
 
 ## Conventions
 
@@ -58,7 +63,8 @@ For a new app, start with the Grafana "New dashboard from query" flow against th
   only with the `metrics_path` Consul meta if forced.
 - Log levels: `DEBUG`/`INFO`/`WARNING`/`ERROR`/`CRITICAL`, uppercase, standard
   Python.
-- Trace IDs: if you propagate them, log them under the field name `trace_id` so Grafana derived fields work without per-app config.
+- Trace IDs: if you propagate them, log them under the field name `trace_id`
+  so OpenObserve's "View Trace" button works without per-app config.
 
 ## See also
 
