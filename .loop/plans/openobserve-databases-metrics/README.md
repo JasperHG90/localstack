@@ -91,7 +91,12 @@ What this ticket does:
    token copied into `default/otel-postgres/openobserve` by a `terraform_data`
    that runs `scripts/openobserve_mint_ingest_token.sh` with token name
    `alloy`, as `terraform_data.openobserve_otel_hostmetrics_token` does
-   (ADR 0044). firebat's CPU is fully reserved (`.okf/nodes/firebat.md`), so
+   (ADR 0044). ADR 0044 has the root that runs the consumer write the KV
+   path once with a non-empty placeholder, `ignore_changes = [data_json]`
+   and `disable_read = true`, because the mint script's `vault kv patch`
+   fails on a path that does not exist. The consumer here is in the
+   applications root, so `deployments/applications/secrets.tf` writes that
+   placeholder, and the token copy and the job depend on it. firebat's CPU is fully reserved (`.okf/nodes/firebat.md`), so
    the job runs elsewhere; right before the apply the builder reruns the
    unallocated-memory query of spike:openobserve-infra-views/10 and places it
    on a node with at least 128 MB free.
@@ -157,7 +162,7 @@ statements.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `deployments/applications/services.tf`, `new:deployments/applications/services/otel-postgres.hcl`, `new:deployments/applications/services/otel-postgres/config.yaml`, `deployments/applications/secrets.tf`, `deployments/applications/services/openobserve.hcl`, `new:cli/tests/test_openobserve_db_metrics.py`, `.okf/components/openobserve.md`
+- touches: `deployments/applications/services.tf`, `new:deployments/applications/services/otel-postgres.hcl`, `new:deployments/applications/services/otel-postgres/config.yaml`, `deployments/applications/secrets.tf`, `new:cli/tests/test_openobserve_db_metrics.py`, `.okf/components/openobserve.md`, `.okf/decisions/`
 - checked by: a test that the jobspec pins the contrib digest, sets `memory = 128`, `GOMEMLIMIT` and `memory_limiter` first, loads the config with `file()` and finds no secret in it, and enables only the metric set spike R1 names; after the apply, OpenObserve holds `_o2_dbm_server`, `/db_monitoring/activity?instance=firebat` returns rows, the Database load chart and the Connections, Cache hit ratio and Deadlocks panels are non-empty, the count of new streams is recorded against ADR 0048, and OpenObserve's memory peak over the first day is recorded with no OOM restart
 - seen by: operator
 
