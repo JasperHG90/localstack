@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T07:59:15+00:00'
+  at: '2026-12-11T07:59:28+00:00'
 slug: nomad-log-job-label
 n: 6
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike nomad-log-job-label/6
@@ -24,7 +24,8 @@ uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-nomad-log-job-lab
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Live on radxa-dragon-q6a (arm64, podman 4.9.3, not 3.4.4). A throwaway grafana/alloy:v1.19.2 container pointed `discovery.docker` at the root podman socket. Within 11 s it exported 20 targets. The ov-sync-consumer container, recreated in spike:nomad-log-job-label/4 while `extra_labels` was set, carried `__meta_docker_container_label_com_hashicorp_nomad_job_name=ov-sync-consumer` and `..._alloc_id=7de15183-...`, plus task_group_name, task_name, namespace and node_name. It still carried them after the config was restored: labels persist on the container.
+This rules out both halves of R1. The driver does write `extra_labels`, and Alloy does read them over podman's Docker-compatible API. R1 is settled for podman 4.9.3. The jammy nodes' podman 3.4.4 was not tested. The relabel rule must use the prefixed key `__meta_docker_container_label_com_hashicorp_nomad_job_name`, not `..._label_job_name` as the plan wrote. The run read the socket directly, not through socket-proxy (that is R5). The Alloy container and its config file were removed (no leftovers).
 
 ## Files
 
