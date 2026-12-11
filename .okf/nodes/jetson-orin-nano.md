@@ -26,15 +26,12 @@ sources:
     resource: deployments/applications/services/embark.hcl
   - id: embark-memory
     resource: deployments/applications/services/embark.hcl
-  - id: openobserve-agent-jobspec
-    resource: deployments/applications/services/openobserve-agent.hcl
 ---
 
 # jetson-orin-nano, the GPU node
 
-The Jetson is the one node with a GPU, and it runs three service jobs, embark,
-otel-postgres and openobserve-agent, and one periodic batch job,
-openobserve-watcher.
+The Jetson is the one node with a GPU, and it runs two service jobs, embark
+and otel-postgres, and one periodic batch job, openobserve-watcher.
 The cross-node picture is [node placement](/nodes/placement.md).
 
 | Fact | Value | Source |
@@ -79,7 +76,6 @@ breaks embark.
 | Job | Why here |
 |---|---|
 | `embark` (prestart 200 MHz and 256 MB, server 4000 MHz and 5632 MB), port 8000 | Built for this GPU: `embark_hostname = "jetson-orin-nano"`, "embark is built for the Orin Nano's GPU" (`deployments/applications/services.tf`). Its image, `embark-jetson`, is built and pushed by hand. See [embark](/components/embark.md). |
-| `openobserve-agent` (1000 MHz and 990 MB), port 8004 | The o2-ai agent behind OpenObserve's AI assistant. It peaked at 894 MiB under its 990 MiB limit. orangepi4a beside OpenObserve has 40 MB unallocated and firebat has no unallocated CPU, while this node had 1027 MB and 5268 MHz after otel-postgres (spike:openobserve-bifrost-llm/9). It leaves about 37 MB of Nomad memory unallocated, enough for the watcher's 32 MB. See [OpenObserve](/components/openobserve.md#the-ai-assistant). |
 | `openobserve-watcher` (50 MHz and 32 MB, every five minutes) | Checks OpenObserve on orangepi4a from outside it. jetson had the most free memory among the nodes that do not run OpenObserve (spike:openobserve-watcher/1). See [OpenObserve](/components/openobserve.md#what-watches-openobserve). |
 | `otel-postgres` (100 MHz and 128 MB) | Scrapes firebat's Postgres for OpenObserve's Infra > Databases page. firebat's CPU is fully reserved, and on 2026-12-11 jetson had the most unallocated memory of the other nodes (1155 MB). See [OpenObserve](/components/openobserve.md#the-databases-page). |
 
@@ -96,7 +92,6 @@ last result).
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `node_exporter_jetson` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `embark` 8000 from `.50` (Bifrost, driftwatch), `.46` (its own Consul check) and `.47` (Prometheus) | `deployments/applications/services.tf` |
-| `openobserve_agent` 8004 from `.29` (OpenObserve) and `.46` (its own Consul check) | `deployments/applications/services.tf` |
 | Still live, no longer declared, checked on the node 2026-11-24: 6006 and 4317 from the LAN, 8100 from `.47`. Nothing listens on them. An old LAN-wide 8000 rule is gone | `ufw status` on the node |
 
 As a caller, `192.168.2.46` is admitted by Redis (6379) on radxa for embark's

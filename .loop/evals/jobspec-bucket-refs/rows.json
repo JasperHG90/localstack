@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "No file under deployments/applications/services/ sets a bucket key (bucket, bucketnames, S3_BUCKET, ZO_S3_BUCKET_NAME and the like) to a literal name from local.buckets in deployments/applications/storage.tf.",
+      "fails_when": "any such file sets a bucket key to a literal bucket name, or the test parses no bucket names from local.buckets or finds no bucket keys under services/ (a vacuous check)",
+      "command": "uv run --directory cli pytest tests/test_jobspec_bucket_refs.py -q -k 'not detects'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The bucket check flags a literal bucket name it is fed, in HCL assignment, YAML and JSON forms, and skips comment lines.",
+      "fails_when": "the checker misses a literal bucket name in any of the three forms, or flags a commented line or a ${...} reference",
+      "command": "uv run --directory cli pytest tests/test_jobspec_bucket_refs.py -q -k detects",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Each templatefile call (and the ov.conf.json substitution) in deployments/applications/services.tf passes aws_s3_bucket.seaweedfs[\"<name>\"].bucket for the job's bucket, and a blanket depends_on on aws_s3_bucket.seaweedfs remains only where no reference covers it; depends_on entries on IAM policies stay.",
+      "fails_when": "a touched job takes its bucket name from anything but the bucket resource, or a depends_on on an IAM policy was dropped",
+      "judgment": true
+    },
+    {
+      "id": "r4",
+      "behavior": "A saved terraform plan of deployments/applications, after rebasing on main, shows no change to any nomad_job resource; every resource it does list is accounted for as one that re-runs on every apply.",
+      "fails_when": "the plan lists an update or replace of any nomad_job, or lists a resource the builder does not account for",
+      "judgment": true
+    }
+  ]
+}

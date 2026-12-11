@@ -1,0 +1,309 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/vscode/workspace/cli
+configfile: pyproject.toml
+testpaths: tests
+plugins: asyncio-1.4.0, respx-0.23.1, anyio-4.14.2, textual-snapshot-1.0.0, syrupy-5.5.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 1656 items / 21 deselected / 1635 selected
+
+tests/api/test_grants.py ............                                    [  0%]
+tests/api/test_haproxy.py ..............                                 [  1%]
+tests/api/test_secrets.py ........                                       [  2%]
+tests/api/test_services.py ........................                      [  3%]
+tests/api/test_status.py .....                                           [  3%]
+tests/api/test_vault_reads.py .........                                  [  4%]
+tests/auth/test_broker.py ...................                            [  5%]
+tests/auth/test_session.py ..........................                    [  7%]
+tests/auth/test_vault.py ..............................                  [  8%]
+tests/auth/test_vault_token_file.py ...............                      [  9%]
+tests/commands/test_auth_commands.py ................................... [ 12%]
+........                                                                 [ 12%]
+tests/commands/test_breakglass.py .....................                  [ 13%]
+tests/commands/test_breakglass_probes.py ..........                      [ 14%]
+tests/commands/test_breakglass_runbook_facts.py ............             [ 15%]
+tests/commands/test_deps.py ..............                               [ 16%]
+tests/commands/test_monitor_command.py .....                             [ 16%]
+tests/commands/test_read_commands.py ................................... [ 18%]
+.                                                                        [ 18%]
+tests/commands/test_token_command.py ........                            [ 19%]
+tests/commands/test_token_s3_command.py ......                           [ 19%]
+tests/test_agent_tooling.py ..................................           [ 21%]
+tests/test_alloy.py ............................................         [ 24%]
+tests/test_api_consul.py ..........                                      [ 24%]
+tests/test_api_nomad.py ..............                                   [ 25%]
+tests/test_api_vault.py .....                                            [ 25%]
+tests/test_backup_coverage.py ..........                                 [ 26%]
+tests/test_bifrost_otel.py ....                                          [ 26%]
+tests/test_bifrost_router.py .........                                   [ 27%]
+tests/test_bifrost_version.py ....                                       [ 27%]
+tests/test_bifrost_virtual_keys.py ..                                    [ 27%]
+tests/test_bootstrap_dns_fallback.py ...                                 [ 27%]
+tests/test_branding.py ...........                                       [ 28%]
+tests/test_check_openviking_config.py ..........                         [ 29%]
+tests/test_ci_workflow.py ..                                             [ 29%]
+tests/test_claude_bifrost_session.py .......                             [ 29%]
+tests/test_cluster_c4.py ....                                            [ 29%]
+tests/test_config.py ......                                              [ 30%]
+tests/test_devcontainer_path.py ...                                      [ 30%]
+tests/test_devcontainer_volumes.py ........                              [ 31%]
+tests/test_docs_index.py ..                                              [ 31%]
+tests/test_env_example.py .                                              [ 31%]
+tests/test_export_drawio.py .................                            [ 32%]
+tests/test_grafana_openobserve_links.py ................................ [ 34%]
+.......                                                                  [ 34%]
+tests/test_health_rules.py ........................                      [ 36%]
+tests/test_hermes_bifrost_session.py ......                              [ 36%]
+tests/test_hermes_openviking_tools.py .............................      [ 38%]
+tests/test_hermes_save_skill.py ............                             [ 38%]
+tests/test_hermes_version.py ...........                                 [ 39%]
+tests/test_how_to_skeleton.py .......................................... [ 42%]
+.......................                                                  [ 43%]
+tests/test_install.py ...........                                        [ 44%]
+tests/test_jobspec_images.py ..............F............................ [ 46%]
+..............                                                           [ 47%]
+tests/test_justfile_env.py ....                                          [ 48%]
+tests/test_lab_auth_action.py .............                              [ 48%]
+tests/test_lazy.py .......                                               [ 49%]
+tests/test_local_ov_sync.py .....                                        [ 49%]
+tests/test_main.py ......                                                [ 49%]
+tests/test_monitor_guardrails.py .........                               [ 50%]
+tests/test_monitor_tui.py ....................                           [ 51%]
+tests/test_no_memex.py ...                                               [ 51%]
+tests/test_no_minio.py ..                                                [ 51%]
+tests/test_no_ov_carry_over.py ....                                      [ 52%]
+tests/test_observability_s3_clients.py ........                          [ 52%]
+tests/test_onboard_repo_skill.py ...                                     [ 52%]
+tests/test_openfga.py ............                                       [ 53%]
+tests/test_openobserve.py .............................................. [ 56%]
+..FEEEEEEEEFFFFFF                                                        [ 57%]
+tests/test_openobserve_agent_mapping.py ..................               [ 58%]
+tests/test_openobserve_alerts.py ....................................... [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+......................................                                   [ 72%]
+tests/test_openobserve_dashboards.py ................................... [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+................................                                         [ 85%]
+tests/test_openobserve_db_metrics.py ...........................         [ 86%]
+tests/test_openobserve_watcher.py ...................                    [ 87%]
+tests/test_openviking_db_tracing.py ....                                 [ 88%]
+tests/test_openviking_keep_paid_results.py ....                          [ 88%]
+tests/test_openviking_sync_action.py ...........                         [ 88%]
+tests/test_openviking_version.py ..                                      [ 89%]
+tests/test_otel_hostmetrics.py ..........................                [ 90%]
+tests/test_ov_fresh_instance.py .....                                    [ 91%]
+tests/test_platforms.py ..........                                       [ 91%]
+tests/test_pre_commit_files.py ...                                       [ 91%]
+tests/test_read_guardrails.py ........                                   [ 92%]
+tests/test_registry_s3.py ...                                            [ 92%]
+tests/test_restore_s3.py .........                                       [ 93%]
+tests/test_s3_cutover.py .....                                           [ 93%]
+tests/test_seaweedfs_buckets.py ..........                               [ 93%]
+tests/test_seaweedfs_iam_config.py ..................                    [ 95%]
+tests/test_seaweedfs_jobspec.py .................                        [ 96%]
+tests/test_seed_worktree.py ......                                       [ 96%]
+tests/test_setup_ov_sync_ci_skill.py ...                                 [ 96%]
+tests/test_shims.py ....................                                 [ 97%]
+tests/test_status.py ..............                                      [ 98%]
+tests/test_tf_validate.py ...                                            [ 98%]
+tests/test_versions.py ..................                                [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at setup of test_agent_job_runs_on_jetson_with_host_networking_and_the_index_digest _
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+_ ERROR at setup of test_agent_job_listens_on_its_static_port_with_a_health_check _
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+_____ ERROR at setup of test_agent_job_waits_long_enough_for_a_first_start _____
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+___________ ERROR at setup of test_agent_job_memory_is_a_hard_990_mb ___________
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+_________________ ERROR at setup of test_agent_job_cannot_swap _________________
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+_ ERROR at setup of test_agent_job_env_holds_the_gateway_and_traffic_settings __
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+______________ ERROR at setup of test_agent_job_sets_no_provider _______________
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+_ ERROR at setup of test_agent_secret_values_come_from_the_agents_vault_template _
+
+>   ???
+E   Failed: deployments/applications/services/openobserve-agent.hcl does not exist
+
+tests/test_openobserve.py:648: Failed
+=================================== FAILURES ===================================
+_ test_no_image_is_pinned_by_tag_and_digest[applications/services/openobserve-agent.hcl] _
+
+path = PosixPath('/home/vscode/workspace/deployments/applications/services/openobserve-agent.hcl')
+
+    @pytest.mark.parametrize("path", FILES, ids=lambda p: str(p.relative_to(DEPLOYMENTS)))
+    def test_no_image_is_pinned_by_tag_and_digest(path: Path) -> None:
+>       assert TAG_AND_DIGEST.findall(path.read_text()) == []
+                                      ^^^^^^^^^^^^^^^^
+
+tests/test_jobspec_images.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.12.15-linux-aarch64-gnu/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/vscode/workspace/deployments/applications/services/openobserve-agent.hcl')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/home/vscode/workspace/deployments/applications/services/openobserve-agent.hcl'
+
+../../.local/share/uv/python/cpython-3.12.15-linux-aarch64-gnu/lib/python3.12/pathlib.py:1013: FileNotFoundError
+________________ test_agent_job_is_registered_from_its_jobspec _________________
+
+>   ???
+
+tests/test_openobserve.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_openobserve.py:637: in _agent_job_call
+    def test_ai_secret_is_a_random_password() -> None:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'data "consul_service" "seaweedfs" {\n  name       = "seaweedfs"\n  datacenter = "localstack"\n}\n\ndata "consul_servi...mma4:31b", "inkling-2-small"], key_ids = ["*"], weight = 1 }\n  ]\n\n  depends_on = [null_resource.bifrost_ready]\n}\n'
+header = '^resource "nomad_job" "openobserve_agent"'
+
+    def _block(text: str, header: str) -> str:
+        """The body of the first block whose opening line matches `header`, by brace depth."""
+        match = re.search(header, text, re.M)
+        if not match:
+>           pytest.fail(f"no block matching {header!r}")
+E           Failed: no block matching '^resource "nomad_job" "openobserve_agent"'
+
+tests/test_openobserve.py:40: Failed
+________ test_agent_secret_reaches_openobserve_from_its_vault_template _________
+
+jobspec = '### OpenObserve: the trace store, in the orangepi4a slot MLflow left (ADR 0043).\n### One process in local mode: SQLi...he limit, so no ZO_* change.\n      resources {\n        cpu    = 500\n        memory = 1536\n      }\n    }\n  }\n}\n'
+
+>   ???
+E   KeyError: 'O2_AI_INTERNAL_SECRET'
+
+tests/test_openobserve.py:768: KeyError
+______ test_agent_secret_turns_ai_on_and_points_openobserve_at_the_agent _______
+
+env = {'ZO_LOCAL_MODE': 'true', 'ZO_LOCAL_MODE_STORAGE': 's3', 'ZO_DATA_DIR': '/data/', 'ZO_S3_PROVIDER': 's3', ...}
+
+>   ???
+E   AssertionError: assert 'false' == 'true'
+E     
+E     - true
+E     + false
+
+tests/test_openobserve.py:782: AssertionError
+_____ test_agent_secret_names_appear_only_in_their_template[O2_AI_API_KEY] _____
+
+name = 'O2_AI_API_KEY'
+
+>   ???
+E   AssertionError: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+
+tests/test_openobserve.py:797: AssertionError
+_ test_agent_secret_names_appear_only_in_their_template[O2_INTERNAL_API_SECRET] _
+
+name = 'O2_INTERNAL_API_SECRET'
+
+>   ???
+E   AssertionError: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+
+tests/test_openobserve.py:797: AssertionError
+_ test_agent_secret_names_appear_only_in_their_template[O2_AI_INTERNAL_SECRET] _
+
+name = 'O2_AI_INTERNAL_SECRET'
+
+>   ???
+E   AssertionError: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+
+tests/test_openobserve.py:797: AssertionError
+_____ test_agent_firewall_admits_only_openobserve_and_the_nodes_own_check ______
+
+>   ???
+
+tests/test_openobserve.py:804: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '\n    # ov-dash on orangepi4a, in the room phoenix left. Single caller: .30 is\n    # HAProxy, which is the only way ...8.2.50 to any port 8010 proto tcp",\n        "allow from 192.168.2.47 to any port 8010 proto tcp",\n      ]\n    }\n  '
+header = '^\\s*openobserve_agent\\s*=\\s*\\{'
+
+    def _block(text: str, header: str) -> str:
+        """The body of the first block whose opening line matches `header`, by brace depth."""
+        match = re.search(header, text, re.M)
+        if not match:
+>           pytest.fail(f"no block matching {header!r}")
+E           Failed: no block matching '^\\s*openobserve_agent\\s*=\\s*\\{'
+
+tests/test_openobserve.py:40: Failed
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.12.15-linux-aarch64-gnu/lib/python3.12/getpass.py:62: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_jobspec_images.py::test_no_image_is_pinned_by_tag_and_digest[applications/services/openobserve-agent.hcl]
+FAILED tests/test_openobserve.py::test_agent_job_is_registered_from_its_jobspec
+FAILED tests/test_openobserve.py::test_agent_secret_reaches_openobserve_from_its_vault_template
+FAILED tests/test_openobserve.py::test_agent_secret_turns_ai_on_and_points_openobserve_at_the_agent
+FAILED tests/test_openobserve.py::test_agent_secret_names_appear_only_in_their_template[O2_AI_API_KEY]
+FAILED tests/test_openobserve.py::test_agent_secret_names_appear_only_in_their_template[O2_INTERNAL_API_SECRET]
+FAILED tests/test_openobserve.py::test_agent_secret_names_appear_only_in_their_template[O2_AI_INTERNAL_SECRET]
+FAILED tests/test_openobserve.py::test_agent_firewall_admits_only_openobserve_and_the_nodes_own_check
+ERROR tests/test_openobserve.py::test_agent_job_runs_on_jetson_with_host_networking_and_the_index_digest
+ERROR tests/test_openobserve.py::test_agent_job_listens_on_its_static_port_with_a_health_check
+ERROR tests/test_openobserve.py::test_agent_job_waits_long_enough_for_a_first_start
+ERROR tests/test_openobserve.py::test_agent_job_memory_is_a_hard_990_mb - Fai...
+ERROR tests/test_openobserve.py::test_agent_job_cannot_swap - Failed: deploym...
+ERROR tests/test_openobserve.py::test_agent_job_env_holds_the_gateway_and_traffic_settings
+ERROR tests/test_openobserve.py::test_agent_job_sets_no_provider - Failed: de...
+ERROR tests/test_openobserve.py::test_agent_secret_values_come_from_the_agents_vault_template
+= 8 failed, 1619 passed, 21 deselected, 15 warnings, 8 errors in 109.42s (0:01:49) =

@@ -66,19 +66,6 @@ locals {
         "allow from 192.168.2.50 to any port 5080 proto tcp",
       ]
     }
-    # o2-ai, OpenObserve's AI agent, on jetson-orin-nano. Two callers:
-    # OpenObserve on orangepi4a, and the node's own Consul agent running the
-    # health check against this address. The agent's own calls need no new
-    # rule: the openobserve entry admits .46 to 5080, and bifrost's admits the
-    # LAN to 8080.
-    openobserve_agent = {
-      host     = "192.168.2.46"
-      ssh_user = "localstack"
-      rules = [
-        "allow from 192.168.2.29 to any port 8004 proto tcp",
-        "allow from 192.168.2.46 to any port 8004 proto tcp",
-      ]
-    }
     # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
     # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
     # only add, so removing that line here left the ufw rule on radxa: delete
@@ -366,31 +353,12 @@ resource "nomad_job" "openobserve" {
     {
       root_secret = vault_kv_secret_v2.openobserve_root.path
       s3_host     = data.consul_service.seaweedfs.service[0].node_address
-
-      # The port must match the static port in services/openobserve-agent.hcl.
-      agent_url    = "http://192.168.2.46:8004"
-      agent_secret = vault_kv_secret_v2.openobserve_agent_secret.path
     }
   )
 
   # OpenObserve panics at start when OpenFGA does not answer, so it registers
   # only once nomad_job.openfga is healthy.
   depends_on = [aws_s3_bucket.seaweedfs, nomad_job.openfga]
-}
-
-### o2-ai, the agent behind OpenObserve's AI assistant and AutoInvestigate, on
-### jetson-orin-nano: no node beside OpenObserve has the memory. Its port, 8004,
-### is set in the jobspec and must match agent_url in nomad_job.openobserve
-### above and the openobserve_agent firewall entry.
-resource "nomad_job" "openobserve_agent" {
-  jobspec = templatefile(
-    "${path.module}/services/openobserve-agent.hcl",
-    {
-      openobserve_url = "http://192.168.2.29:5080"
-      bifrost_url     = "http://192.168.2.50:8080"
-      agent_secret    = vault_kv_secret_v2.openobserve_agent.path
-    }
-  )
 }
 
 ### OpenObserve dashboards are JSON files in openobserve/dashboards/. OpenObserve
@@ -1106,7 +1074,10 @@ resource "bifrost_virtual_key" "router" {
 }
 
 # OpenObserve's AI agent (o2-ai). It names its one model instead of "*", as
-# the kmctl-ci key below does, so a leaked copy reaches only that model.
+# the kmctl-ci key below does, so a leaked copy reaches only that model. AI is
+# off and the agent job removed (o2-ai's opencode was OOM-killed at 990 MB on
+# jetson); the key and the Vault secrets in secrets.tf stay so turning it back
+# on restores only the job, its firewall entry and OpenObserve's wiring.
 resource "bifrost_virtual_key" "openobserve" {
   name = "openobserve"
 

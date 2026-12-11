@@ -88,10 +88,6 @@ PostgreSQL drawn on the data diagram.
 `openobserve-watcher` checks OpenObserve's health from jetson-orin-nano and
 messages Telegram when it goes down or comes back, since OpenObserve's own
 alerts stop with it.
-`openobserve-agent`, also on jetson-orin-nano, is the o2-ai agent behind
-OpenObserve's AI assistant: OpenObserve hands it questions on port 8004, and it
-reads OpenObserve's data back over MCP and calls Bifrost, on the AI diagram,
-for `deepseek-v4.1-flash`.
 Prometheus also scrapes Nomad, Consul,
 HAProxy, PostgreSQL, SeaweedFS, Tempo, OpenObserve, Bifrost and OpenViking. Those arrows
 are left out to keep the diagram readable.

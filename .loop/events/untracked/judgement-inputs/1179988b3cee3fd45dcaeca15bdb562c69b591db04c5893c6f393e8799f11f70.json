@@ -1,0 +1,1 @@
+{"ask":"Why isn't OpenObserve's ZO_S3_BUCKET_NAME using a SeaweedFS bucket resource? Jobspecs hardcode bucket names (\"openobserve\", \"registry\", \"ov-sync\", \"loki\", \"openviking-v2\") instead of referencing aws_s3_bucket.seaweedfs."}
