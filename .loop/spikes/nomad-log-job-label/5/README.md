@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T07:58:27+00:00'
+  at: '2026-12-11T07:58:39+00:00'
 slug: nomad-log-job-label
 n: 5
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike nomad-log-job-label/5
@@ -24,7 +24,13 @@ for h in firebat@192.168.2.30 raspberry@192.168.2.47 radxa@192.168.2.50 localsta
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 0, read-only over ssh as each node's normal user.
+
+- **Port 2375 is free on all five nodes.** `ss -ltn` shows no listener on 2375.
+- **Two podman versions are in use.** firebat, raspberry (ubuntu) and radxa run podman 4.9.3. localstack (jetson) and orangepi run 3.4.4. The plan and spike:nomad-log-job-label/3 assumed 3.4.4 everywhere. Spike 3 covered 3.4.4 locally, so 4.9.3 must be checked at rollout or on radxa.
+- **The socket is root-only.** `podman.socket` is active on every node. A normal user cannot even list `/run/podman/podman.sock`, so the directory is root-only. That matches spike 3: the proxy must run as root.
+
+Settles the node half of R5. Together with spike:nomad-log-job-label/3 (local half: run as root, allow `networks` with a `/v1.NN/` prefix regex, everything else refused), R5 is settled. One caveat remains: the 4.9.3 nodes are not yet proven.
 
 ## Files
 
