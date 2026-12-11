@@ -22,7 +22,8 @@
   "stamps": [
     "b9ba6df3023c01f450347d4194af20c03c9232fa67fc57822274d9adbb71ce0e",
     "788213704242af8ce3786f13c786448e5a02039064d186cd862fd44aee2c5d1c",
-    "5596c5c44c855f9fdbcdac2e41f3b1dacc3f125c225c5d3eb1dc25b791380e62"
+    "5596c5c44c855f9fdbcdac2e41f3b1dacc3f125c225c5d3eb1dc25b791380e62",
+    "025f0ca4df6a7680cd3f124e802c3e811628ff56a86b4eb20261f0793d84728a"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/loki-removal-driver",
@@ -140,5 +141,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T18:49:11+00:00"
+  "at": "2026-12-11T18:54:27+00:00"
 }
