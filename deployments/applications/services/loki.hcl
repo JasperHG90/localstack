@@ -181,7 +181,7 @@ job "loki" {
             cache_location: /loki/index_cache
           aws:
             endpoint: ${s3_host}:8333
-            bucketnames: loki
+            bucketnames: ${s3_bucket}
             s3forcepathstyle: true
             insecure: true
 

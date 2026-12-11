@@ -125,7 +125,8 @@ def test_job_runs_on_orangepi4a(jobspec: str) -> None:
 def test_local_mode_stores_data_in_its_own_bucket(env: dict[str, str]) -> None:
     assert env["ZO_LOCAL_MODE"] == "true"
     assert env["ZO_LOCAL_MODE_STORAGE"] == "s3"
-    assert env["ZO_S3_BUCKET_NAME"] == JOB
+    assert env["ZO_S3_BUCKET_NAME"] == "${s3_bucket}"
+    assert re.search(rf's3_bucket\s*=\s*aws_s3_bucket\.seaweedfs\["{JOB}"\]\.bucket', _job_call())
     assert env["ZO_S3_FEATURE_FORCE_HOSTED_STYLE"] == "false", "SeaweedFS serves path-style"
 
 
