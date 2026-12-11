@@ -3,38 +3,38 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "O1: the nomad-driver-podman plugin block in both bootstrap/roles/nomad_client/templates/nomad.hcl.j2 and bootstrap/roles/nomad_server/templates/nomad.hcl.j2 sets extra_labels to job_name, task_group_name, task_name, namespace and node_name",
-      "fails_when": "either template lacks that extra_labels line inside its nomad-driver-podman plugin block, or lists other labels",
-      "command": "uv run --directory cli pytest tests/test_podman_socket_proxy.py -q -k extra_labels"
+      "behavior": "O1: deployments/infrastructure/machine_roles.tf holds nomad_acl_policy \"alloy_nomad_allocs\" on provider nomad.manage, attached by job_acl to namespace default, job alloy, group alloy, task nomad-allocs, granting only read-job in namespace default",
+      "fails_when": "the policy is missing, uses another provider, its job_acl names another namespace, job, group or task, or its rules grant anything beyond read-job in namespace default",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k alloy_nomad_allocs_policy"
     },
     {
       "id": "r2",
-      "behavior": "O2: deployments/infrastructure/services/podman-socket-proxy.hcl is a system job on the podman driver that runs ghcr.io/wollomatic/socket-proxy pinned by the 1.14.0 digest, as user root, with host networking, mounting the root podman socket, listening on 127.0.0.1:2375, with -allowGET set to exactly ^/(v1\\.[0-9]+/)?(_ping|version|containers/json|networks)$ and no other -allow method flag; services.tf deploys it as nomad_job \"podman_socket_proxy\"",
-      "fails_when": "the image is not pinned by that digest, user is not root, network_mode is not host, the listener is not loopback port 2375, the allowlist differs, any other -allow<METHOD> flag appears, or services.tf has no nomad_job podman_socket_proxy loading that file",
-      "command": "uv run --directory cli pytest tests/test_podman_socket_proxy.py -q -k 'not extra_labels'"
+      "behavior": "O2: nomad_alloc_targets.py, run against a real HTTP server on a Unix socket, sends GET /v1/allocations with the node filter, task_states=false and the X-Nomad-Token header, writes one file-SD target per alloc labelled alloc_id and nomad_job, replaces the file by rename, keeps the last good file when the API answers an error, and holds no ${ or %{",
+      "fails_when": "the request lacks the token, the node filter or task_states=false, a target or label is wrong, the file is written in place, an API error clears or corrupts the file, or the script holds ${ or %{",
+      "command": "uv run --directory cli pytest tests/test_nomad_alloc_targets.py -q"
     },
     {
       "id": "r3",
-      "behavior": "O2: the observability C4 diagram draws a podman_socket_proxy box, so every deployed Nomad job still has one",
-      "fails_when": "cli/tests/test_cluster_c4.py fails",
-      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q"
+      "behavior": "O2: the alloy job has a nomad-allocs task, a poststart sidecar on podman with restart mode delay, running python pinned by the 3.13-alpine digest, with identity env = true, NODE_ID from ${node.unique.id}, and a template with <<<< delimiters whose plain heredoc data, after the script services.tf passes from file() is filled in, is that script byte for byte plus the heredoc's closing newline; the sidecar reserves 20 MB and 20 MHz, Alloy 108 MB and 180 MHz with GOMEMLIMIT=92MiB, and neither has memory_max",
+      "fails_when": "any of those facts differs, the hook is prestart, the restart mode is not delay, the script variable is indented, or the job's totals are not 128 MB and 200 MHz",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k nomad_allocs_task"
     },
     {
       "id": "r4",
-      "behavior": "O3: in alloy.hcl the nomad_alloc file targets and their relabel rules are unchanged; loki.source.file \"nomad_alloc\" forwards only to loki.enrich; loki.enrich matches on alloc_id, copies only nomad_job and forwards to loki.write.default and loki.process.nomad_trace_id; discovery.docker dials tcp://127.0.0.1:2375; a discovery.relabel keeps only alloc_id and nomad_job from the com_hashicorp_nomad_alloc_id and com_hashicorp_nomad_job_name container labels; Alloy runs with --stability.level=experimental",
-      "fails_when": "any of those wiring facts differs, or the file target glob or its job/host/alloc_id/task/stream labels change",
+      "behavior": "O3: in alloy.hcl the nomad_alloc file targets and their relabel rules are unchanged; loki.source.file \"nomad_alloc\" forwards only to loki.enrich; loki.enrich matches on alloc_id, copies only nomad_job from discovery.file reading /alloc/nomad_allocs.json, and forwards to loki.write.default and loki.process.nomad_trace_id; Alloy runs with --stability.level=experimental; every earlier Alloy test still passes",
+      "fails_when": "any of those wiring facts differs, the file target glob or its job/host/alloc_id/task/stream labels change, or another test in test_alloy.py fails",
       "command": "uv run --directory cli pytest tests/test_alloy.py -q"
     },
     {
       "id": "r5",
-      "behavior": "O4: docs/reference/monitoring.md and .okf/components/observability-pipeline.md name the nomad_job label and the podman-socket-proxy job, and every gate passes",
-      "fails_when": "either page omits nomad_job or podman-socket-proxy, or just pre_commit, the cli tests or kmctl check fails",
-      "command": "grep -q nomad_job docs/reference/monitoring.md && grep -q podman-socket-proxy docs/reference/monitoring.md && grep -q nomad_job .okf/components/observability-pipeline.md && grep -q podman-socket-proxy .okf/components/observability-pipeline.md && just pre_commit && uv run --directory cli pytest -q && kmctl check"
+      "behavior": "O4 and O5: docs/reference/monitoring.md and .okf/components/observability-pipeline.md name nomad_job and the nomad-allocs poller; both Ansible Nomad templates set extra_labels in the nomad-driver-podman block; every gate passes",
+      "fails_when": "either page omits nomad_job or nomad-allocs, a template lacks extra_labels, or just pre_commit, the cli tests or kmctl check fails",
+      "command": "grep -q nomad_job docs/reference/monitoring.md && grep -q nomad-allocs docs/reference/monitoring.md && grep -q nomad_job .okf/components/observability-pipeline.md && grep -q nomad-allocs .okf/components/observability-pipeline.md && grep -q 'extra_labels = \\[\"job_name\"' bootstrap/roles/nomad_client/templates/nomad.hcl.j2 && grep -q 'extra_labels = \\[\"job_name\"' bootstrap/roles/nomad_server/templates/nomad.hcl.j2 && just pre_commit && uv run --directory cli pytest -q && kmctl check"
     },
     {
       "id": "r6",
-      "behavior": "Live, after the Ansible rollout and the infrastructure apply: a recreated container on a client and on the server carries com.hashicorp.nomad.job_name; through the proxy on a podman 4.9.3 node and a 3.4.4 node, containers/json answers while a POST and a container-inspect GET are refused; after restarting the one alloc of each of the three oauth2-proxy jobs, the OpenObserve nomad stream shows task=oauth2-proxy lines with three distinct nomad_job values (oauth2-proxy, oauth2-proxy-registry-ui, oauth2-proxy-openobserve); Loki {job=\"nomad\", nomad_job=\"oauth2-proxy\"} returns only the dash gate's lines; Loki line counts per host show no replay spike at the apply",
-      "fails_when": "a recreated container lacks the label, the proxy answers a POST or an inspect, fewer than three distinct nomad_job values appear for task=oauth2-proxy, the Loki query returns another job's lines, or per-host line counts jump at the apply",
+      "behavior": "Live, around the infrastructure apply: before it, podman pull of the pinned python digest succeeds on all five nodes as the user the podman driver runs as; after it, all five alloy allocs run both tasks and each node's nomad_allocs.json lists its allocs with job names; the OpenObserve nomad stream shows task=oauth2-proxy lines with three distinct nomad_job values (oauth2-proxy, oauth2-proxy-registry-ui, oauth2-proxy-openobserve); Loki {job=\"nomad\", nomad_job=\"oauth2-proxy\"} returns only the dash gate's lines; Loki line counts per host show no replay spike at the apply; the apply plan changed nothing but the alloy job and the new policy, and kept the databases-metrics transform statements",
+      "fails_when": "a pull fails on a node, an alloy alloc is not running both tasks on a node, a node's file is missing or empty, fewer than three distinct nomad_job values appear for task=oauth2-proxy, the Loki query returns another job's lines, per-host line counts jump at the apply, or the plan touched anything else",
       "judgment": true
     }
   ]
