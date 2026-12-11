@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The inventory and the r1 detector cover heredocs only, but the operator asked for no inline JSON in Terraform at all. deployments/infrastructure/oidc.tf holds four hand-written JSON strings (vault_identity_oidc_role/scope `template = \"{\\\"ov_account\\\":...}\"` at lines 121, 224, 244, 599). These are not jsonencode of an HCL object, so the plan's exclusion does not cover them, and the plan neither moves them nor excludes them with a reason. embark.hcl:228 likewise writes a JSON array by hand inside an env file (EMBARK_AUTH__KEYS='[{...}]'), and the detector's YAML-mapping/leading-brace rule passes it. As written, the outcome 'the test passes with no inline document left' can be true while inline JSON stays in Terraform. The plan has to choose: move them (the oidc templates are not valid JSON until Vault renders them, so they could only be loaded verbatim), or list them as out of scope with the reason, and widen the detector or its stated scope to match.",
+      "anchor": "deployments/infrastructure/oidc.tf:121",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r1"
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "O1's touches leave out most of what the prose says changes. The only new file listed is bifrost/config.json, with none of the other native files (hermes config.yaml and plugin.yaml, registry config.yml, registry-ui and embark credentials, seaweedfs s3.json and iam.json, prometheus.yml, otel-hostmetrics config.yaml, which go under deployments/applications/services/ and deployments/infrastructure/services/). It also leaves out the ten cli/tests modules the prose says will read the new files. O3's touches name nomad_job.bifrost, hermes and seaweedfs, but the prose re-registers registry, registry-ui, embark, prometheus and otel-hostmetrics too. plan.split works from these facts.",
+      "anchor": ".loop/plans/no-inline-config-docs/README.md:O1",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "37505a83ed406bc806daf68131ca8c662658524f8e4f359ded212f801ee42d64"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:23:25+00:00",
+  "checklist": null
+}

@@ -1,26 +1,45 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "stage": "building",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 4,
-  "review_rounds": 0,
+  "review_rounds": 3,
   "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "862da75c95c81dc15c2a781fa4f6beba9594da974c1ff3cb2d4a747064d44458",
+    "tree": "7c0b145d25a8c71bbcd4c26af15e1288a01fc8d7",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/observability-pipeline.md"
+        ]
+      }
+    ],
+    "at": "2026-12-11T11:32:55+00:00"
+  },
   "ask": "j-20261211T072901+0000-27111685",
   "split": "j-20261211T104847+0000-570f9952",
   "split_plan_hash": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "aae98d48626d83a5d8a1852fa07a0cd95b321072",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/nomad-log-job-label",
   "branch": "loop/nomad-log-job-label",
   "stamps": [
-    "8a60622b97112951b68229f46f469a363115c9c3cac0a0ccf5a118be4a6dd3e0"
+    "8a60622b97112951b68229f46f469a363115c9c3cac0a0ccf5a118be4a6dd3e0",
+    "c7b0cfc3c41c1e3402a2df8e929690d2f56e2305d482312a8ed4f86b51d1e30d",
+    "49333692abb372e148e481d099875e6be1bd49f9063630094a8bf0ba24cd083c",
+    "862da75c95c81dc15c2a781fa4f6beba9594da974c1ff3cb2d4a747064d44458"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/nomad-log-job-label-driver",
@@ -125,16 +144,16 @@
     }
   ],
   "round": {
-    "kind": "plan",
-    "n": 4,
-    "binds": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d",
-    "started_at": "2026-12-11T10:49:24+00:00",
+    "kind": "review",
+    "n": 3,
+    "binds": "862da75c95c81dc15c2a781fa4f6beba9594da974c1ff3cb2d4a747064d44458",
+    "started_at": "2026-12-11T11:32:58+00:00",
     "passes": [
-      "plan-reviewer"
+      "reviewer"
     ],
-    "tree": null,
-    "plan_hash": null,
-    "eval_hash": null,
+    "tree": "7c0b145d25a8c71bbcd4c26af15e1288a01fc8d7",
+    "plan_hash": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d",
+    "eval_hash": "e3c77d038293500024d30c7440e369bd054bd0de461a6d8546e3e9c60f768481",
     "scope": "full",
     "sent_back": [],
     "since": null,
@@ -186,8 +205,44 @@
       "to": "building",
       "at": "2026-12-11T10:52:45+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T11:05:37+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T11:12:22+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-11T11:18:06+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T11:25:29+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-11T11:32:55+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:40:27+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T10:52:45+00:00"
+  "at": "2026-12-11T11:40:27+00:00"
 }

@@ -136,15 +136,15 @@ def test_token_never_appears_in_args_or_command(jobspec: str) -> None:
     assert re.search(r'TELEGRAM_CONFIG\s*=\s*"/secrets/telegram\.curl"', _block(jobspec, "env {"))
 
 
-def test_secret_copy_is_write_only_from_an_ephemeral_read() -> None:
+def test_token_copy_is_write_only_from_an_ephemeral_read() -> None:
     secrets = (APPS / "secrets.tf").read_text()
-    read = _block(secrets, 'ephemeral "vault_kv_secret_v2" "grafana_telegram"')
-    assert re.search(r'name\s*=\s*"default/grafana/telegram"', read)
+    read = _block(secrets, 'ephemeral "vault_kv_secret_v2" "alert_bot_telegram"')
+    assert re.search(r'name\s*=\s*"default/alerting/telegram"', read)
     write = _block(secrets, 'resource "vault_kv_secret_v2" "openobserve_watcher_telegram"')
     assert re.search(r'name\s*=\s*"default/openobserve-watcher/telegram"', write)
     assert re.search(r"data_json_wo\s*=", write)
     assert re.search(r"data_json_wo_version\s*=", write)
-    assert "ephemeral.vault_kv_secret_v2.grafana_telegram.data.bot_token" in write
+    assert "ephemeral.vault_kv_secret_v2.alert_bot_telegram.data.bot_token" in write
     assert not re.search(r"\bdata_json\s*=", write)
 
 

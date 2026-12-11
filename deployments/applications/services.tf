@@ -66,19 +66,6 @@ locals {
         "allow from 192.168.2.50 to any port 5080 proto tcp",
       ]
     }
-    # o2-ai, OpenObserve's AI agent, on jetson-orin-nano. Two callers:
-    # OpenObserve on orangepi4a, and the node's own Consul agent running the
-    # health check against this address. The agent's own calls need no new
-    # rule: the openobserve entry admits .46 to 5080, and bifrost's admits the
-    # LAN to 8080.
-    openobserve_agent = {
-      host     = "192.168.2.46"
-      ssh_user = "localstack"
-      rules = [
-        "allow from 192.168.2.29 to any port 8004 proto tcp",
-        "allow from 192.168.2.46 to any port 8004 proto tcp",
-      ]
-    }
     # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
     # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
     # only add, so removing that line here left the ufw rule on radxa: delete
@@ -114,8 +101,8 @@ locals {
     # Tempo on ubuntu (rpi4b), colocated with the rest of the observability
     # stack. Same shape as the loki rule above and for the same reason: any
     # workload on any node may export traces, so every node address has to
-    # stay on the OTLP list. 3200 is the query API, which only Grafana (same
-    # host) and the HAProxy edge dial. Like Loki, none of these APIs
+    # stay on the OTLP list. 3200 is the query API and the /metrics that
+    # Prometheus scrapes from this same host. Like Loki, none of these APIs
     # authenticate, so nothing here is LAN-wide.
     tempo = {
       host     = "192.168.2.47"
@@ -331,7 +318,10 @@ resource "nomad_job" "hermes" {
 resource "nomad_job" "loki" {
   jobspec = templatefile(
     "${path.module}/services/loki.hcl",
-    { s3_host = data.consul_service.seaweedfs.service[0].node_address }
+    {
+      s3_host   = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket = aws_s3_bucket.seaweedfs["loki"].bucket
+    }
   )
 }
 
@@ -366,31 +356,13 @@ resource "nomad_job" "openobserve" {
     {
       root_secret = vault_kv_secret_v2.openobserve_root.path
       s3_host     = data.consul_service.seaweedfs.service[0].node_address
-
-      # The port must match the static port in services/openobserve-agent.hcl.
-      agent_url    = "http://192.168.2.46:8004"
-      agent_secret = vault_kv_secret_v2.openobserve_agent_secret.path
+      s3_bucket   = aws_s3_bucket.seaweedfs["openobserve"].bucket
     }
   )
 
   # OpenObserve panics at start when OpenFGA does not answer, so it registers
   # only once nomad_job.openfga is healthy.
-  depends_on = [aws_s3_bucket.seaweedfs, nomad_job.openfga]
-}
-
-### o2-ai, the agent behind OpenObserve's AI assistant and AutoInvestigate, on
-### jetson-orin-nano: no node beside OpenObserve has the memory. Its port, 8004,
-### is set in the jobspec and must match agent_url in nomad_job.openobserve
-### above and the openobserve_agent firewall entry.
-resource "nomad_job" "openobserve_agent" {
-  jobspec = templatefile(
-    "${path.module}/services/openobserve-agent.hcl",
-    {
-      openobserve_url = "http://192.168.2.29:5080"
-      bifrost_url     = "http://192.168.2.50:8080"
-      agent_secret    = vault_kv_secret_v2.openobserve_agent.path
-    }
-  )
+  depends_on = [nomad_job.openfga]
 }
 
 ### OpenObserve dashboards are JSON files in openobserve/dashboards/. OpenObserve
@@ -419,7 +391,7 @@ resource "terraform_data" "openobserve_dashboards" {
 
 ### OpenObserve alerts are JSON files in openobserve/alerts/, pushed like the
 ### dashboards above. They send to Telegram through OrangeClusterAlertBot, whose
-### token stays at the path Grafana reads until grafana-loki-removal moves it.
+### token the operator writes by hand at default/alerting/telegram.
 resource "terraform_data" "openobserve_alerts" {
   triggers_replace = timestamp()
 
@@ -432,7 +404,7 @@ resource "terraform_data" "openobserve_alerts" {
       "${abspath(path.root)}/../../.ssh/id_rsa",
       var.secret_mount,
       vault_kv_secret_v2.openobserve_root.name,
-      "default/grafana/telegram",
+      "default/alerting/telegram",
       "${abspath(path.module)}/openobserve/alerts",
     ])
     environment = {
@@ -539,6 +511,7 @@ resource "nomad_job" "registry" {
     {
       registry_auth_secret = vault_kv_secret_v2.registry_auth.path
       s3_host              = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket            = aws_s3_bucket.seaweedfs["registry"].bucket
     }
   )
 }
@@ -626,7 +599,8 @@ resource "nomad_job" "embark" {
 ### templatefile, which reads only `${` and `%{`, and are resolved by Nomad's
 ### own template engine against the secret variables openviking.hcl binds.
 ###
-### Only values Terraform discovers at plan time are substituted. Every static
+### Only values Terraform discovers at plan time are substituted, and the
+### bucket name, which aws_s3_bucket.seaweedfs (storage.tf) owns. Every static
 ### address stays in the document, where check_openviking_config.py can assert
 ### it; a token there would hide the setting the check exists for.
 locals {
@@ -634,6 +608,7 @@ locals {
     "${path.module}/services/openviking/ov.conf.json",
     {
       s3_endpoint   = "http://${data.consul_service.seaweedfs.service[0].node_address}:8333"
+      s3_bucket     = aws_s3_bucket.seaweedfs["openviking-v2"].bucket
       postgres_host = data.consul_service.postgres.service[0].node_address
     }
   )))
@@ -686,13 +661,13 @@ resource "nomad_job" "openviking" {
   # The database must exist before the adapter creates its tables, and the
   # Bifrost key before the config template renders. No role dependency: this
   # job authenticates to SeaweedFS with a static key (see secrets.tf). The
-  # bucket and the key's policy must exist before the first boot writes to
-  # the bucket. Moving the policy to a new bucket replaces it, and the key's
-  # secret does not change, so nothing else orders the job after it.
+  # bucket comes in through the ov.conf reference; the key's policy must also
+  # exist before the first boot writes to the bucket. Moving the policy to a
+  # new bucket replaces it, and the key's secret does not change, so nothing
+  # else orders the job after it.
   depends_on = [
     postgresql_database.database,
     vault_kv_secret_v2.bifrost_openviking_key,
-    aws_s3_bucket.seaweedfs,
     aws_iam_user_policy.seaweedfs,
   ]
 }
@@ -798,6 +773,7 @@ resource "nomad_job" "ov_sync_consumer" {
       ov_sync_consumer_image = "ghcr.io/jasperhg90/ov-sync-consumer:v0.2.2"
 
       s3_host         = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket       = aws_s3_bucket.seaweedfs["ov-sync"].bucket
       openviking_host = "192.168.2.50"
       nats_url        = "nats://192.168.2.50:4222"
 
@@ -923,7 +899,7 @@ resource "nomad_job" "dash" {
       # Two images, one per task (L4's frontend/backend split) — pinned
       # independently since the two build contexts are now separate
       # directories with no shared version.
-      dash_frontend_version = "0.3.0"
+      dash_frontend_version = "0.3.1"
       dash_backend_version  = "0.3.0"
       # Direct IP, not the `dash.lab.orangecluster.nl` edge hostname: this
       # is an internal, server-side read of Nomad's/Consul's own API, the
@@ -1106,7 +1082,10 @@ resource "bifrost_virtual_key" "router" {
 }
 
 # OpenObserve's AI agent (o2-ai). It names its one model instead of "*", as
-# the kmctl-ci key below does, so a leaked copy reaches only that model.
+# the kmctl-ci key below does, so a leaked copy reaches only that model. AI is
+# off and the agent job removed (o2-ai's opencode was OOM-killed at 990 MB on
+# jetson); the key and the Vault secrets in secrets.tf stay so turning it back
+# on restores only the job, its firewall entry and OpenObserve's wiring.
 resource "bifrost_virtual_key" "openobserve" {
   name = "openobserve"
 

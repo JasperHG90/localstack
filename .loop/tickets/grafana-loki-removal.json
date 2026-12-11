@@ -1,25 +1,55 @@
 {
   "schema_version": "1.0",
   "slug": "grafana-loki-removal",
-  "stage": "building",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
-  "review_rounds": 0,
+  "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "8a74f3797417a441c78c254d1ee1387ade441abc939fcf03238525df9da0ba03",
+    "tree": "de2447eb95a52493686f08b7f6216a1c2528d0bf",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "applications/driftwatch/README.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/explanation/retrieval-quality-canary.md"
+        ]
+      }
+    ],
+    "at": "2026-12-11T11:20:47+00:00"
+  },
   "ask": null,
   "split": "j-20261211T103300+0000-a6eb0a84",
   "split_plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "701cef5a9967c27421958c410251ddbabd94a1a5",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/grafana-loki-removal",
   "branch": "loop/grafana-loki-removal",
-  "stamps": [],
+  "stamps": [
+    "5fbac3b6d699d56aff40e6a89ea18e1afe0d2d0ed77b0b19f0c32d5a6418f713",
+    "dc4f87a440386954113b41b30e2ded78685ec16a08017559d47bc18a9009954d",
+    "a18212c2b0cd283797d932cbd652c1b435e440f712720744e80908ce041cce5c",
+    "8a74f3797417a441c78c254d1ee1387ade441abc939fcf03238525df9da0ba03"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/grafana-removal-driver",
     "hash": "d580c9d4ef64060f2670df9dc91c3c88966064b40afdd0f20745d27ed7696d9b",
@@ -76,16 +106,16 @@
   "waivers": [],
   "overrides": [],
   "round": {
-    "kind": "plan",
+    "kind": "review",
     "n": 2,
-    "binds": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
-    "started_at": "2026-12-11T10:33:22+00:00",
+    "binds": "8a74f3797417a441c78c254d1ee1387ade441abc939fcf03238525df9da0ba03",
+    "started_at": "2026-12-11T11:20:59+00:00",
     "passes": [
-      "plan-reviewer"
+      "reviewer"
     ],
-    "tree": null,
-    "plan_hash": null,
-    "eval_hash": null,
+    "tree": "de2447eb95a52493686f08b7f6216a1c2528d0bf",
+    "plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
+    "eval_hash": "d580c9d4ef64060f2670df9dc91c3c88966064b40afdd0f20745d27ed7696d9b",
     "scope": "full",
     "sent_back": [],
     "since": null,
@@ -123,8 +153,32 @@
       "to": "building",
       "at": "2026-12-11T10:35:09+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T11:05:50+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T11:13:18+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-11T11:20:47+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:26:17+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T10:35:09+00:00"
+  "at": "2026-12-11T11:26:17+00:00"
 }

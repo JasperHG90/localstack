@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-model-provider",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/spike/judge_spike.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/judge_spike.sh",
+      "copy": "files/judge_spike.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "299b7aa730550be32986f2de4b174cb4cdc3e526",
+  "fingerprint": "34d6df1304b3ac6b1667e998ab8f03b92bde2b8d4c467f2c38138116f30aadb0",
+  "started_at": "2026-12-11T11:13:11+00:00",
+  "finished_at": "2026-12-11T11:13:29+00:00",
+  "duration_seconds": 18.073,
+  "timeout_seconds": 900.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

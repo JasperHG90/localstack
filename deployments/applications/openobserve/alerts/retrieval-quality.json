@@ -8,7 +8,7 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[warning] [retrieval] Canary recall@10 is more than 5% below its 14-day average. Two consecutive daily runs have ranked the canary answers worse than the fortnight before them. The embedding model, its quantization, or its prefixes changed. Compare driftwatch_reference_cosine_mean on /d/localstack-retrieval-quality: a cosine drop alongside this says the model changed, a stable cosine says the ranking moved without the vectors moving.",
+    "description": "[warning] [retrieval] Canary recall@10 is more than 5% below its 14-day average. Two consecutive daily runs have ranked the canary answers worse than the fortnight before them. The embedding model, its quantization, or its prefixes changed. Compare driftwatch_reference_cosine_mean on the Retrieval Quality dashboard: a cosine drop alongside this says the model changed, a stable cosine says the ranking moved without the vectors moving.",
     "pending_period_sec": 93600,
     "query_condition": {
       "type": "promql",
@@ -168,7 +168,7 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[warning] [retrieval] What a caller actually receives got worse. The pipeline stage is the delivered result: the embedder's top 10 reordered by the cross-encoder. It is the number that maps to what someone asking OpenViking a question gets back, and the other two rerank rules can both miss a drop in it. RerankCanaryDrop watches a fixed pool, so it cannot see the reranker degrading on the live shortlist's distractors. RerankDemotesAnswers only fires once the reranker is ranking WORSE than bare cosine, so a reranker that is still net-positive but less so moves neither. Read this beside embedding and rerank on /d/localstack-retrieval-quality: if both of those held, the reranker got worse on inputs only the embedder produces.",
+    "description": "[warning] [retrieval] What a caller actually receives got worse. The pipeline stage is the delivered result: the embedder's top 10 reordered by the cross-encoder. It is the number that maps to what someone asking OpenViking a question gets back, and the other two rerank rules can both miss a drop in it. RerankCanaryDrop watches a fixed pool, so it cannot see the reranker degrading on the live shortlist's distractors. RerankDemotesAnswers only fires once the reranker is ranking WORSE than bare cosine, so a reranker that is still net-positive but less so moves neither. Read this beside embedding and rerank on the Retrieval Quality dashboard: if both of those held, the reranker got worse on inputs only the embedder produces.",
     "pending_period_sec": 93600,
     "query_condition": {
       "type": "promql",
@@ -232,7 +232,7 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[warning] [retrieval] No successful canary run in 48 hours. Every quality number on /d/localstack-retrieval-quality is stale, and the drift alerts beside them are comparing today against a fortnight that stopped moving. A driftwatch that has never succeeded reads the same way, because the gauge starts at 0. Check driftwatch_runs_total with outcome error and the task logs.",
+    "description": "[warning] [retrieval] No successful canary run in 48 hours. Every quality number on the Retrieval Quality dashboard is stale, and the drift alerts beside them are comparing today against a fortnight that stopped moving. A driftwatch that has never succeeded reads the same way, because the gauge starts at 0. Check driftwatch_runs_total with outcome error and the task logs.",
     "pending_period_sec": 3600,
     "query_condition": {
       "type": "promql",

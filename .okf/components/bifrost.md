@@ -102,8 +102,9 @@ that role carries only the `default` policy
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)).
 
 `bifrost_virtual_key.openobserve` names only `deepseek-v4.1-flash` on
-`ollama`. OpenObserve's AI agent reads it from Vault at
-`default/openobserve-agent/agent`
+`ollama`, for OpenObserve's AI agent, which would read it from Vault at
+`default/openobserve-agent/agent`. AI is off and the agent job removed, but
+the key stays so turning it back on is a small change
 ([OpenObserve](/components/openobserve.md#the-ai-assistant)).
 
 Two more live keys, `Leo` and `jasper-laptop-cc`, were made by hand and are not
@@ -232,7 +233,7 @@ cluster nodes; after the apply Gemini answered a live call.
 
 From 2.6.0, `bifrost_upstream_latency_seconds` no longer counts the time a
 request waits in Bifrost's provider queue. That wait is
-`bifrost_provider_queue_wait_seconds`, so the latency panels in the Grafana
+`bifrost_provider_queue_wait_seconds`, so the latency panels on the Bifrost
 dashboard read lower than before.
 
 ## Invariants and what enforces them

@@ -1,17 +1,14 @@
 ---
-description: Who can reach Prometheus, Loki, Tempo and Grafana, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
+description: Who can reach Prometheus, Loki and Tempo, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
 stale_after: 2027-01-19
 sources:
   - resource: deployments/infrastructure/services.tf
   - resource: deployments/applications/services.tf
-  - resource: deployments/infrastructure/services/grafana.hcl
-  - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
   - resource: deployments/infrastructure/services/alloy.hcl
   - resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
   - resource: deployments/infrastructure/services/otel-hostmetrics.hcl
   - resource: deployments/applications/services/otel-postgres/config.yaml
   - resource: deployments/infrastructure/services/prometheus.hcl
-  - resource: deployments/infrastructure/services/grafana/nomad.json
   - resource: deployments/applications/services/tempo.hcl
   - resource: deployments/applications/openobserve/dashboards
   - resource: scripts/openobserve_push_dashboards.sh
@@ -35,39 +32,32 @@ and none is routed through the edge proxy. Going to `192.168.2.47:9090`,
 `192.168.2.47:3100` or `192.168.2.47:3200` from an ordinary LAN device fails,
 and so does asking HAProxy for them.
 
-**You read all three through Grafana.** Its Explore view queries the
-Prometheus, Loki and Tempo datasources, which dial `192.168.2.47` directly
-from the same node. Grafana requires a login, so it is the authenticated front
-door to data that has no authentication of its own. That login is Vault SSO.
-See [How to sign in to Grafana](../how-to/sign-in-to-grafana.md).
+**You read the data in OpenObserve.** It holds the logs, the traces and the
+metrics its dashboards and alerts query, at
+`https://openobserve.lab.orangecluster.nl` behind Vault SSO. Grafana, which
+used to front all three, was removed on 2026-12-11. Prometheus's own UI and
+Loki's API are reachable only through an SSH tunnel to the node.
 
 | Service | Port | Who may connect |
 |---|---|---|
-| Prometheus | 9090 | `192.168.2.47` (Grafana's datasource on the same node) and `192.168.2.30` (the edge, which routes nothing to it) |
+| Prometheus | 9090 | `192.168.2.47` (the same node, which the SSH tunnel dials from) and `192.168.2.30` (the edge, which routes nothing to it) |
 | Loki | 3100 | all five node addresses, because Alloy is a `system` job and ships from every node |
-| Tempo | 3200 | `192.168.2.47` (Grafana) and `192.168.2.30` (the edge) |
+| Tempo | 3200 | `192.168.2.47` (Prometheus's scrape, on the same node) and `192.168.2.30` (the edge) |
 | Tempo OTLP | 4317, 4318 | all five node addresses, since any workload may export traces |
-| Grafana | 3000 | `192.168.0.0/16` and `100.64.0.0/10` |
-
-Grafana requires a login, so it keeps its LAN and tailnet reach on port
-3000.
 
 Prometheus scraping needs no inbound rule. It dials outward to its targets.
 
 Why none of them is routed through the edge proxy is in
 [Why monitoring is not behind the edge](../explanation/why-monitoring-is-not-behind-the-edge.md).
-To reach Prometheus or Loki without Grafana, see
+To reach Prometheus or Loki itself, see
 [How to reach Prometheus or Loki directly](../how-to/reach-prometheus-or-loki-directly.md).
 
 ## Retrieval quality has its own page
 
-Three dashboards cover the retrieval stack: `/d/localstack-embark` for the
-models, `/d/localstack-openviking` for live retrieval, and
-`/d/localstack-retrieval-quality` for whether the models are still as good as
-they were. The last one reads `driftwatch`, a daily canary, and the alerts
-that go with it are the `retrieval-quality` group in
-`deployments/infrastructure/services/grafana/alert-rules.yaml`, with an
-OpenObserve copy in
+Three OpenObserve dashboards cover the retrieval stack: "Embark" for the
+models, "OpenViking" for live retrieval, and "Retrieval Quality" for whether
+the models are still as good as they were. The last one reads `driftwatch`, a
+daily canary, and the alerts that go with it are in
 `deployments/applications/openobserve/alerts/retrieval-quality.json`.
 
 How to read them is in [Retrieval quality](retrieval-quality.md), and what to
@@ -76,38 +66,36 @@ do when one fires is in
 
 ## Where alerts go
 
-Grafana sends every alert to one Telegram chat: the operator's private chat with
-**OrangeClusterAlertBot**. The contact point is provisioned from
-`deployments/infrastructure/services/grafana.hcl`, which reads the bot token
-from Vault KV2 at `default/grafana/telegram` and the chat id from the
-`telegram_alert_chat_id` variable.
-
-OpenObserve sends the same alerts, except Tempo's three, through the same bot
-to the same chat. Each of its messages starts with `[OpenObserve]`, so you can
-tell it from Grafana's. The alerts are JSON files in
+OpenObserve sends every alert to one Telegram chat: the operator's private
+chat with **OrangeClusterAlertBot**. Each message starts with
+`[OpenObserve]`. The alerts are JSON files in
 `deployments/applications/openobserve/alerts/`, and every apply of the
 applications root pushes them with `scripts/openobserve_push_alerts.sh`. That
-script reads the same token from `default/grafana/telegram` and the chat id
-from the applications root's own `telegram_alert_chat_id` variable, which you
-set in its `vars/prod.tfvars` to the same value as the infrastructure root's.
-Grafana keeps sending until its alerts are retired, so expect two messages for
-one problem until then. An alert edited in the OpenObserve UI goes back to its
-file on the next apply.
+script reads the bot token from Vault KV2 at `default/alerting/telegram` and
+the chat id from the applications root's `telegram_alert_chat_id` variable,
+set in its `vars/prod.tfvars`. An alert edited in the OpenObserve UI goes back
+to its file on the next apply. Tempo has no alert until it is removed.
+
+When OpenObserve itself is down, its alerts stop. The periodic job
+`openobserve-watcher` checks it every five minutes and posts
+`[watcher] OpenObserve is down` and `[watcher] OpenObserve is back` to the
+same chat. It reads a write-only copy of the token at
+`default/openobserve-watcher/telegram`.
 
 Hermes uses a different bot, **@OrangeHermes**, with a different token, at
 `default/hermes/telegram`. Terraform writes neither value. Both are
 hand-managed in Vault, so pointing alerts at another bot means editing the
-Vault secret. Grafana picks the new token up by itself: the contact point
-template renders it straight from Vault and restarts the task when it changes.
-OpenObserve does not: it keeps the old token until the next apply of the
-applications root pushes the new one.
+Vault secret. OpenObserve keeps the old token until the next apply of the
+applications root pushes the new one. The watcher's copy changes only when you
+also bump `data_json_wo_version` in `deployments/applications/secrets.tf`
+before that apply.
 
 Two separate things scope this bot, and each has its own enforcer.
 
-**Outbound is the chat id.** Grafana and OpenObserve write to that one chat
-and nowhere else, so nobody but the operator ever receives an alert. This is
-the half the repo controls: one line of Grafana's contact point, and the
-`telegram_alert_chat_id` variable in each root.
+**Outbound is the chat id.** OpenObserve and the watcher write to that one
+chat and nowhere else, so nobody but the operator ever receives an alert. This
+is the half the repo controls: the applications root's
+`telegram_alert_chat_id` variable.
 
 **Inbound is the missing listener.** Nothing calls `getUpdates` and no webhook
 is registered for this token, so anything sent to the bot is read by nothing.
@@ -122,12 +110,10 @@ this line.
 One more condition decides whether anything arrives at all.
 
 **A bot cannot start a conversation, so you must message it first.** A new
-alert bot delivers nothing until the operator presses Start on it. At Grafana's
-default `info` level the log reads `failed to send telegram message: webhook
-response status 403 Forbidden`. Telegram's own explanation, `bot can't initiate
-conversation with a user`, rides in the response body and reaches the log only
-at `debug`. Alerts fire normally in the UI and nothing arrives. This is the
-step the next bot swap will trip over.
+alert bot delivers nothing until the operator presses Start on it. Telegram
+answers `403 Forbidden` with `bot can't initiate conversation with a user`.
+Alerts fire normally in the UI and nothing arrives. This is the step the next
+bot swap will trip over.
 
 ## Sending traces
 
@@ -151,21 +137,17 @@ OpenObserve.
 Traces and logs cross-link in both directions once an app emits a `trace_id`
 on its log lines:
 
-- From a log line to the trace: Grafana's Loki datasource reads `trace_id`
-  from a JSON log body or from structured metadata and renders it as a link
-  to that trace in OpenObserve's UI. Loki attaches that metadata itself for
-  logs ingested over OTLP. In OpenObserve's `nomad` stream, a JSON line's
-  top-level `trace_id` is its own column, and the log detail's "View Trace"
-  button opens that trace.
-- From a span to the logs: the Tempo datasource's trace-to-logs link queries
-  Loki for the same trace ID, over the span's time range widened by five
-  minutes either side.
+- From a log line to the trace: in OpenObserve's `nomad` stream, a JSON
+  line's top-level `trace_id` is its own column, and the log detail's "View
+  Trace" button opens that trace.
+- From a span to the logs: search the `nomad` stream for the span's
+  `trace_id`.
 
 Retention is 30 days, matching Loki, so a trace and the logs that reference it
 expire together. Completed blocks are in the `tempo` SeaweedFS bucket. The
 `tempo_data` host volume holds only the write-ahead log and blocks not yet
 flushed. Traces and logs written before 2026-10-20 were not moved out of
-MinIO and were deleted with it that day, so Grafana cannot show them.
+MinIO and were deleted with it that day.
 
 Tempo's own gRPC server runs on 9096 rather than its default 9095, which Loki
 already holds on that node.
@@ -195,18 +177,16 @@ first moments after Alloy restarts, ship without it.
 
 The "Logs" dashboard in the `lab` folder charts log volume overall, by task
 and by host, errors per task, and the 20 noisiest journald units and Nomad
-tasks. Grafana's "Live tail" and "Error tail" are not on it: use
-OpenObserve's Logs page to tail and search. In every OpenObserve dashboard, a
-logs panel shows the newest 100 lines, and a rate counts lines per minute or
-per five minutes, where Grafana showed lines per second. Dashboards with log
-panels open on the last hour.
+tasks. To tail and search, use OpenObserve's Logs page. In every OpenObserve
+dashboard, a logs panel shows the newest 100 lines, and a rate counts lines
+per minute or per five minutes. Dashboards with log panels open on the last
+hour.
 
 ## Trace dashboards and the trace alert
 
 Trace dashboards are in OpenObserve, in the folder `lab`. "OpenViking traces"
 shows the keyword and diversity pass outcomes, pgvector p95 by operation, and
-the average keyword hits and rows per search. Grafana's OpenViking dashboard
-keeps the same five panels on Tempo until Tempo is removed.
+the average keyword hits and rows per search.
 
 Each dashboard in `lab` is a JSON file in
 `deployments/applications/openobserve/dashboards/`. Every apply of the
@@ -219,7 +199,7 @@ be unique, or the apply fails.
 `OpenObserveTraceIngestFailing` warns when OpenViking served retrievals in
 the last 30 minutes but OpenObserve stored no spans, or when OpenObserve
 counted ingest errors. Prometheus scrapes OpenObserve's `/metrics` for it, as
-the `openobserve` job. `TempoTracesDropped` still watches Tempo.
+the `openobserve` job.
 
 ## LLM agents and sessions
 
@@ -258,34 +238,32 @@ keep their old status.
 "Cluster Overview", "Nomad", "SeaweedFS", "Bifrost", "Embark", "Ingress",
 "NATS", "Node Detail", "OpenViking", "PostgreSQL", "Retrieval Quality" and
 "Application Services" are also in OpenObserve's `lab` folder, rebuilt from
-their Grafana twins. Grafana keeps its copies. The service dashboards keep
-the panels that show whether a service is up, its traffic, its errors, its
+the Grafana dashboards removed on 2026-12-11. The service dashboards keep the
+panels that show whether a service is up, its traffic, its errors, its
 latency and how full it is. Each dashboard's description names the Grafana
-panels it leaves out and why. Each Grafana log panel has a twin of the same
-title, read from the log streams. The OpenObserve copies have no filters: they
-chart every job, node, proxy, stream and database.
+panels it left out and why. The dashboards have no filters: they chart every
+job, node, proxy, stream and database.
 
 Bifrost's "Provider key health" skips the keys in `bifrost_unmonitored_keys`,
-which the applications root reads from `vars/prod.tfvars`, as the
-infrastructure root does. Set it in both, or the applications apply fails.
+which the applications root reads from `vars/prod.tfvars`. Set it there, or
+the applications apply fails.
 
 Prometheus remote-writes to OpenObserve only the metric names these dashboards
 and the OpenObserve alerts query, within 3,000 live series. The keep rule in
 `deployments/infrastructure/services/prometheus.hcl` lists them. Embark's HTTP
 metrics come only from Embark, PostgreSQL's only from the `postgres` job, and
 the Bifrost and SeaweedFS latency histograms keep seven of their bounds, so a
-p95 there is coarser than in Grafana. Any other metric is in Prometheus only,
-so query it through Grafana. OpenObserve stores metric names in lowercase, so a
+p95 there is coarse. Any other metric is in Prometheus only, so query it
+through the SSH tunnel. OpenObserve stores metric names in lowercase, so a
 PromQL query there writes `node_memory_memtotal_bytes`, not
 `node_memory_MemTotal_bytes`. To chart a new metric, add its name to the keep
 rule in Prometheus's spelling and its panel to the dashboard file, then apply
 both roots. Data starts at that apply.
 
-Grafana's Nomad dashboard has no "Raft leader last contact", "Failed allocs
+The Nomad dashboard has no "Raft leader last contact", "Failed allocs
 (last)" or "Memory cache per task" panels, because Nomad emits none of those
-metrics. "Allocations by status" counts every node, not the jobs the Job
-filter picks. "Restarts" and "OOM kills" stay empty until a task restarts or
-is OOM-killed.
+metrics. "Restarts" and "OOM kills" stay empty until a task restarts or is
+OOM-killed.
 
 ## Infra > Hosts in OpenObserve
 
@@ -319,7 +297,7 @@ browser.
 It is not part of this stack and does not overlap with it. No metrics, no
 charts, no history, no logs, no alerting. Current control-plane state only,
 read from the Nomad, Vault and Consul APIs. Everything else
-is Grafana's, Prometheus's and Loki's job.
+is OpenObserve's job.
 
 Each source is fetched on its own with its own timeout, so a sealed Vault
 degrades one panel instead of hanging the screen. A fetch that fails keeps

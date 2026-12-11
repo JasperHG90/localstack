@@ -125,7 +125,8 @@ def test_job_runs_on_orangepi4a(jobspec: str) -> None:
 def test_local_mode_stores_data_in_its_own_bucket(env: dict[str, str]) -> None:
     assert env["ZO_LOCAL_MODE"] == "true"
     assert env["ZO_LOCAL_MODE_STORAGE"] == "s3"
-    assert env["ZO_S3_BUCKET_NAME"] == JOB
+    assert env["ZO_S3_BUCKET_NAME"] == "${s3_bucket}"
+    assert re.search(rf's3_bucket\s*=\s*aws_s3_bucket\.seaweedfs\["{JOB}"\]\.bucket', _job_call())
     assert env["ZO_S3_FEATURE_FORCE_HOSTED_STYLE"] == "false", "SeaweedFS serves path-style"
 
 
@@ -599,66 +600,39 @@ def test_remote_write_source_is_admitted_on_5080() -> None:
     assert UBUNTU in NODES
 
 
-# ---- The o2-ai agent behind the AI assistant: loop ticket `openobserve-bifrost-llm` ----
+# ---- The AI assistant, off: loop ticket `openobserve-bifrost-llm`, then ask ----
+# The o2-ai agent's opencode was OOM-killed at 990 MB on jetson-orin-nano, so
+# the operator turned AI off until a lighter agent ships. The Bifrost key and
+# the Vault secrets stay, so turning it back on restores only the job
+# (openobserve-agent.hcl in commit b485ad18b), its firewall entry and
+# OpenObserve's wiring.
 
-AGENT_JOBSPEC = APPS / "services" / "openobserve-agent.hcl"
-AGENT_IMAGE = (
-    "ghcr.io/openobserve/o2-ai"
-    "@sha256:7b88425132b35aaf495550233a13e183c96b5d9fb1d1466ca0fd0c2c77ea04a5"
-)
-AGENT_NODE = "jetson-orin-nano"
-AGENT_PORT = "8004"
-AGENT_URL = "http://192.168.2.46:8004"
 AGENT_SECRET_NAMES = ("O2_AI_API_KEY", "O2_INTERNAL_API_SECRET", "O2_AI_INTERNAL_SECRET")
-# Every setting the agent's env must hold (spike:openobserve-bifrost-llm/8).
-AGENT_ENV = {
-    "O2_AI_PORT": AGENT_PORT,
-    "O2_TOOL_API_URL": "http://192.168.2.29:5080/api/default/mcp",
-    "O2_AI_GATEWAY_ENABLED": "true",
-    "O2_AI_GATEWAY_URL": "http://192.168.2.50:8080",
-    "O2_AI_MODEL": "ollama/deepseek-v4.1-flash",
-    "O2_REQUIRE_INTERNAL_SECRET": "true",
-    "O2_TITLE_GENERATION_ENABLED": "false",
-    "O2_OPENCODE_BASH_SANDBOX": "false",
-    "O2_OPENCODE_GUARD_BANNER_TIMEOUT": "300",
-    "O2_DOCS_URL": "",
-    "LITELLM_LOCAL_MODEL_COST_MAP": "True",
-    "OPENCODE_DISABLE_AUTOCOMPACT": "1",
-    "OPENCODE_DISABLE_MODELS_FETCH": "1",
-    "OPENCODE_DISABLE_LSP_DOWNLOAD": "1",
-}
 
 
 def _secrets_tf() -> str:
     return (APPS / "secrets.tf").read_text()
 
 
-def _agent_job_call() -> str:
-    return _block((APPS / "services.tf").read_text(), r'^resource "nomad_job" "openobserve_agent"')
+def test_ai_is_off_in_openobserve(env: dict[str, str]) -> None:
+    assert env["O2_AI_ENABLED"] == "false"
+    assert "O2_AGENT_URL" not in env
 
 
-def _templatefile_vars(call: str) -> dict[str, str]:
-    return dict(re.findall(r"^\s*(\w+)\s*=\s*(.+?)\s*$", call, re.M))
+def test_ai_agent_job_and_its_wiring_are_gone() -> None:
+    services = (APPS / "services.tf").read_text()
+    assert not (APPS / "services" / "openobserve-agent.hcl").exists()
+    assert 'resource "nomad_job" "openobserve_agent"' not in services
+    assert not re.search(r"^\s*openobserve_agent\s*=\s*\{", services, re.M)
+    assert "agent_url" not in _job_call()
+    assert "agent_secret" not in _job_call()
 
 
-@pytest.fixture(scope="module")
-def agent_rendered() -> str:
-    """The agent jobspec with the templatefile variables services.tf passes."""
-    if not AGENT_JOBSPEC.exists():
-        pytest.fail(f"{AGENT_JOBSPEC.relative_to(REPO_ROOT)} does not exist")
-    text = AGENT_JOBSPEC.read_text()
-    for name, value in _templatefile_vars(_agent_job_call()).items():
-        literal = re.fullmatch(r'"([^"$]*)"|(\d+)', value)
-        if literal:
-            text = text.replace("${" + name + "}", literal.group(1) or literal.group(2))
-    return text
-
-
-@pytest.fixture(scope="module")
-def agent_env(agent_rendered: str) -> dict[str, str]:
-    return dict(
-        re.findall(r'^\s*(\w+)\s*=\s*"([^"]*)"', _block(agent_rendered, r"^\s*env\s*\{"), re.M)
-    )
+@pytest.mark.parametrize("name", AGENT_SECRET_NAMES)
+def test_ai_secret_names_appear_nowhere_in_deployments(name: str) -> None:
+    for path in DEPLOYMENTS.rglob("*"):
+        if path.suffix in (".tf", ".hcl"):
+            assert not re.search(rf"\b{name}\b", path.read_text()), path
 
 
 def test_ai_secret_is_a_random_password() -> None:
@@ -686,126 +660,3 @@ def test_ai_secret_and_key_appear_in_no_output() -> None:
         for output in re.findall(r'^output "[^"]+" \{.*?^\}', path.read_text(), re.M | re.S):
             assert "openobserve_agent" not in output, path
             assert "bifrost_virtual_key.openobserve" not in output, path
-
-
-def test_agent_job_is_registered_from_its_jobspec() -> None:
-    call = _agent_job_call()
-    assert '"${path.module}/services/openobserve-agent.hcl"' in call
-    assert re.search(r"agent_secret\s*=\s*vault_kv_secret_v2\.openobserve_agent\.path", call)
-
-
-def test_agent_job_runs_on_jetson_with_host_networking_and_the_index_digest(
-    agent_rendered: str,
-) -> None:
-    assert re.search(r'^job "openobserve-agent"', agent_rendered, re.M)
-    constraint = _block(agent_rendered, r"^\s*constraint\s*\{")
-    assert re.search(r'attribute\s*=\s*"\$\$\{attr\.unique\.hostname\}"', constraint)
-    assert re.search(rf'value\s*=\s*"{AGENT_NODE}"', constraint)
-    config = _block(agent_rendered, r"^\s*config\s*\{")
-    assert re.search(r'driver\s*=\s*"podman"', agent_rendered)
-    assert re.search(rf'image\s*=\s*"{re.escape(AGENT_IMAGE)}"', config)
-    assert re.search(r'network_mode\s*=\s*"host"', config)
-    assert "security_opt" not in agent_rendered
-
-
-def test_agent_job_listens_on_its_static_port_with_a_health_check(
-    agent_rendered: str, agent_env: dict[str, str]
-) -> None:
-    network = _block(agent_rendered, r"^\s*network\s*\{")
-    assert re.search(rf"static\s*=\s*{AGENT_PORT}\b", network)
-    assert agent_env["O2_AI_PORT"] == AGENT_PORT
-    check = _block(agent_rendered, r"^\s*check\s*\{")
-    assert re.search(r'type\s*=\s*"http"', check)
-    assert re.search(r'path\s*=\s*"/health"', check)
-
-
-def test_agent_job_waits_long_enough_for_a_first_start(agent_rendered: str) -> None:
-    update = _block(agent_rendered, r"^\s*update\s*\{")
-    deadline = re.search(r'healthy_deadline\s*=\s*"(\d+)m"', update)
-    assert deadline and int(deadline.group(1)) >= 10
-
-
-def test_agent_job_memory_is_a_hard_990_mb(agent_rendered: str) -> None:
-    resources = _block(agent_rendered, r"^\s*resources\s*\{")
-    assert re.search(r"cpu\s*=\s*1000\b", resources)
-    assert re.search(r"memory\s*=\s*990\b", resources)
-    assert "memory_max" not in agent_rendered
-
-
-def test_agent_job_cannot_swap(agent_rendered: str) -> None:
-    """Without memory_swap the cap limits RAM only: live, the agent pushed 4 GB
-    into jetson's swap and never turned healthy. The spikes ran with
-    --memory-swap equal to the cap."""
-    config = _block(agent_rendered, r"^\s*config\s*\{")
-    assert re.search(r'^\s*memory_swap\s*=\s*"990m"\s*$', config, re.M)
-
-
-def test_agent_job_env_holds_the_gateway_and_traffic_settings(agent_env: dict[str, str]) -> None:
-    assert {k: agent_env.get(k) for k in AGENT_ENV} == AGENT_ENV
-
-
-def test_agent_job_sets_no_provider(agent_rendered: str) -> None:
-    assert "O2_AI_PROVIDER" not in agent_rendered
-
-
-def test_agent_secret_values_come_from_the_agents_vault_template(agent_rendered: str) -> None:
-    assert "vault {}" in agent_rendered
-    lines = _template_lines(agent_rendered)
-    secret = '{{ with secret "${agent_secret}" }}'
-    assert lines["O2_AI_API_KEY"] == f'"{secret}{{{{ .Data.data.API_KEY }}}}{{{{ end }}}}"'
-    assert (
-        lines["O2_INTERNAL_API_SECRET"]
-        == f'"{secret}{{{{ .Data.data.INTERNAL_SECRET }}}}{{{{ end }}}}"'
-    )
-    template = _block(agent_rendered, r"^\s*template\s*\{")
-    assert re.search(r'destination\s*=\s*"secrets/[^"]+\.env"', template)
-    assert re.search(r"env\s*=\s*true", template)
-
-
-def test_agent_secret_reaches_openobserve_from_its_vault_template(jobspec: str) -> None:
-    lines = _template_lines(jobspec)
-    secret = '{{ with secret "${agent_secret}" }}'
-    assert lines["O2_AI_INTERNAL_SECRET"] == f'"{secret}{{{{ .Data.data.secret }}}}{{{{ end }}}}"'
-    template = next(
-        t
-        for t in re.findall(r"^\s*template\s*\{.*?^\s{6}\}", jobspec, re.M | re.S)
-        if "O2_AI_INTERNAL_SECRET" in t
-    )
-    assert re.search(r'destination\s*=\s*"secrets/[^"]+\.env"', template)
-    assert re.search(r"env\s*=\s*true", template)
-    assert re.search(
-        r"agent_secret\s*=\s*vault_kv_secret_v2\.openobserve_agent_secret\.path", _job_call()
-    )
-
-
-def test_agent_secret_turns_ai_on_and_points_openobserve_at_the_agent(env: dict[str, str]) -> None:
-    assert env["O2_AI_ENABLED"] == "true"
-    assert env["O2_AGENT_URL"] == "${agent_url}"
-    assert re.search(rf'agent_url\s*=\s*"{re.escape(AGENT_URL)}"', _job_call())
-
-
-@pytest.mark.parametrize("name", AGENT_SECRET_NAMES)
-def test_agent_secret_names_appear_only_in_their_template(name: str) -> None:
-    """No env block, no .tf literal: each name is set by one template line."""
-    hits = []
-    for path in DEPLOYMENTS.rglob("*"):
-        if path.suffix not in (".tf", ".hcl"):
-            continue
-        for line in path.read_text().splitlines():
-            if re.search(rf"\b{name}\b", line):
-                hits.append((path.name, line.strip()))
-    assert len(hits) == 1, hits
-    assert hits[0][1].startswith(f'{name}="{{{{ with secret "${{agent_secret}}" }}}}')
-
-
-def test_agent_firewall_admits_only_openobserve_and_the_nodes_own_check() -> None:
-    services = (APPS / "services.tf").read_text()
-    firewall = _block(services, r"^\s*firewall_rules\s*=\s*\{")
-    entry = _block(firewall, r"^\s*openobserve_agent\s*=\s*\{")
-    assert re.search(r'host\s*=\s*"192\.168\.2\.46"', entry)
-    assert re.search(r'ssh_user\s*=\s*"localstack"', entry)
-    rules = set(re.findall(r'"(allow [^"]+)"', entry))
-    assert rules == {
-        f"allow from 192.168.2.29 to any port {AGENT_PORT} proto tcp",
-        f"allow from 192.168.2.46 to any port {AGENT_PORT} proto tcp",
-    }

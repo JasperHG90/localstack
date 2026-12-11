@@ -127,7 +127,7 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
   that prefix. The old `openviking` bucket has no writer now and is kept as a
   backup ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)).
 - No other host volume is copied: NATS JetStream, OpenViking's workspace,
-  hermes, embark, Prometheus, Grafana and the acme state included. Nor is
+  hermes, embark, Prometheus and the acme state included. Nor is
   Vault's Consul storage. See [Host volumes](/components/host-volumes.md).
 
 ## Restoring a bucket

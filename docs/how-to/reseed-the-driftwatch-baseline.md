@@ -37,7 +37,7 @@ nomad alloc exec -job driftwatch -task driftwatch \
 ### Step 2: Wait for two canary runs
 
 The canary runs once a day. The next run writes a fresh baseline and
-reports no cosine at all, which Grafana draws as a gap. The run after that
+reports no cosine at all, which OpenObserve draws as a gap. The run after that
 starts measuring drift against the new model.
 
 ## Additional resources

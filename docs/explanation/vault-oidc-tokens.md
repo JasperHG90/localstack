@@ -34,7 +34,7 @@ references, and `key` is a per-client field. The shared `lab` key rotates
 daily on purpose. hermes-dashboard declares
 `vault_identity_oidc_key.hermes_dashboard` at 1d rotation / 7d verification
 and points its own client at it, so a 7-day session costs the Nomad UI and
-Grafana nothing. Vault refuses a `verification_ttl` beyond 10x the
+oauth2-proxy nothing. Vault refuses a `verification_ttl` beyond 10x the
 `rotation_period`.
 
 **Set `access_token_ttl` to match, even though nobody verifies it.** Vault

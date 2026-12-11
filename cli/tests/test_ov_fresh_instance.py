@@ -66,7 +66,10 @@ def _durable(storage: str) -> set[str]:
 
 def test_openviking_uses_the_v2_store() -> None:
     conf = json.loads(CONFIG.read_text())
-    assert conf["storage"]["agfs"]["s3"]["bucket"] == "openviking-v2"
+    assert conf["storage"]["agfs"]["s3"]["bucket"] == "${s3_bucket}"
+    services = (APPS / "services.tf").read_text()
+    reference = r's3_bucket\s*=\s*aws_s3_bucket\.seaweedfs\["openviking-v2"\]\.bucket'
+    assert re.search(reference, services)
     assert conf["storage"]["vectordb"]["custom_params"]["schema"] == "openviking_v2"
 
     jobspec = JOBSPEC.read_text()

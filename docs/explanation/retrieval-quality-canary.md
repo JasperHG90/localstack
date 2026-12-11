@@ -4,8 +4,8 @@ stale_after: 2027-01-19
 sources:
   - resource: deployments/applications/services/driftwatch.hcl
   - resource: applications/driftwatch/src/driftwatch/client.py
-  - resource: deployments/infrastructure/services/grafana/alert-rules.yaml
-  - resource: deployments/infrastructure/services/grafana/openviking.json
+  - resource: deployments/applications/openobserve/alerts/retrieval-quality.json
+  - resource: deployments/applications/openobserve/dashboards/openviking.json
 ---
 
 # The retrieval-quality canary
@@ -28,9 +28,12 @@ Bifrost, so the gap between the two dashboards is what the gateway costs.
 ## What a canary cannot tell you
 
 It ranks a fixed corpus that always contains the answer, so it cannot see a
-live query finding nothing. That is what the zero-result panels on
-`/d/localstack-openviking` are for, and they measure the corpus rather than
-the model.
+live query finding nothing. OpenViking's zero-result counter,
+`openviking_retrieval_zero_result_total`, is meant for that, and it measures
+the corpus rather than the model. `OpenVikingZeroResults` reads it, but the
+counter had no live series on 2026-12-09
+(spike:openobserve-service-dashboards/1), and OpenObserve's OpenViking
+dashboard has no panel for it, so today nothing shows that signal.
 
 But a zero result is frequently the right answer. Nobody ingested anything
 that answers the question, and retrieval correctly said so. Nothing in

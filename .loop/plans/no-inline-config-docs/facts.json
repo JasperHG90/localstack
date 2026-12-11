@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "slug": "no-inline-config-docs",
+  "plan_hash": "9ef5ecdbe2bcda04551b05801a6301a0f8a8076cc7f26b6e5688efcf91eceb0e",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Bifrost, Hermes, the registry, registry-ui, embark, SeaweedFS, Prometheus, otel-hostmetrics and the Vault OIDC claim templates carry JSON or YAML documents inline, so they are not in their native format and Terraform never parses them."
+    },
+    {
+      "id": "P2",
+      "text": "Nothing stops a new jobspec or `.tf` file from writing a JSON or YAML document inline, and no record states the convention."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every JSON or YAML document a job or Vault reads is a native file Terraform loads and parses, with the deployed configuration unchanged in meaning."
+    },
+    {
+      "id": "G2",
+      "text": "A new inline document fails the gates, and the convention is written down."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each inline document is a native file loaded and checked by its root",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/oidc.tf",
+        "deployments/applications/services/bifrost.hcl",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/registry.hcl",
+        "deployments/applications/services/registry-ui.hcl",
+        "deployments/applications/services/embark.hcl",
+        "deployments/infrastructure/services/seaweedfs.hcl",
+        "deployments/infrastructure/services/prometheus.hcl",
+        "deployments/infrastructure/services/otel-hostmetrics.hcl",
+        "new:deployments/applications/services/bifrost/config.json",
+        "new:deployments/applications/services/hermes/config.yaml",
+        "new:deployments/applications/services/hermes/plugin.yaml",
+        "new:deployments/applications/services/registry/config.yml",
+        "new:deployments/applications/services/registry-ui/registry.json",
+        "new:deployments/applications/services/embark/credentials.json",
+        "new:deployments/applications/services/embark/auth-keys.json",
+        "new:deployments/infrastructure/services/seaweedfs/s3.json",
+        "new:deployments/infrastructure/services/prometheus/prometheus.yml",
+        "new:deployments/infrastructure/services/otel-hostmetrics/config.yaml",
+        "new:deployments/infrastructure/oidc/openviking.json",
+        "new:deployments/infrastructure/oidc/groups.json",
+        "new:deployments/infrastructure/oidc/email.json",
+        "cli/tests/test_bifrost_router.py",
+        "cli/tests/test_bifrost_otel.py",
+        "cli/tests/test_hermes_bifrost_session.py",
+        "cli/tests/test_hermes_version.py",
+        "cli/tests/test_registry_s3.py",
+        "cli/tests/test_openobserve.py",
+        "cli/tests/test_openobserve_dashboards.py",
+        "cli/tests/test_grafana_openobserve_links.py",
+        "cli/tests/test_otel_hostmetrics.py",
+        "cli/tests/test_seaweedfs_jobspec.py"
+      ],
+      "checked_by": "the updated per-job tests reading the new files, terraform plan in both roots touching only the moved jobs' nomad_job resources, and a scratch comparison that parses each job's old and new template output",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A test refuses inline JSON or YAML, and a decision record states the rule",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:cli/tests/test_no_inline_config_docs.py",
+        ".okf/decisions/"
+      ],
+      "checked_by": "cli/tests/test_no_inline_config_docs.py, including cases that feed it inline documents and expect a failure",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O3",
+      "change": "The applied jobs run the moved configs and stay healthy",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "nomad_job.bifrost",
+        "nomad_job.hermes",
+        "nomad_job.registry",
+        "nomad_job.registry_ui",
+        "nomad_job.embark",
+        "nomad_job.seaweedfs"
+      ],
+      "checked_by": "a saved-plan apply of both roots, each re-registered job's allocation running and healthy in Nomad, and a chat through Bifrost on an existing key",
+      "seen_by": "operator"
+    }
+  ]
+}

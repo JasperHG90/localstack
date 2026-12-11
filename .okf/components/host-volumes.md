@@ -36,7 +36,7 @@ mounts them.
 | --- | --- | --- | --- |
 | `postgres` | firebat | postgres | infrastructure |
 | `seaweedfs_data` | orangepi4a | seaweedfs | infrastructure |
-| `prometheus_data`, `grafana_data`, `acme_lego_state` | ubuntu | prometheus, grafana, acme | infrastructure |
+| `prometheus_data`, `acme_lego_state` | ubuntu | prometheus, acme | infrastructure |
 | `nats_data` | radxa-dragon-q6a | nats | infrastructure |
 | `loki_data`, `tempo_data` | ubuntu | loki, tempo | applications |
 | `embark_data`, `openobserve_watcher_state` | jetson-orin-nano | embark, openobserve-watcher | applications |
@@ -59,13 +59,13 @@ losing it matters. Read it before resizing or moving one.
   job unplaceable. Nothing checks the pair. The exception is `alloy_data`:
   Alloy is a system job and names no node, so the volume exists once on each
   of the five nodes, and `cli/tests/test_alloy.py` checks that list.
-- **Apply infrastructure first.** Five infrastructure jobs carry `depends_on`
-  their volume (prometheus, grafana, nats, acme, alloy). postgres and seaweedfs do not. The applications root cannot reference resources in the other
+- **Apply infrastructure first.** Four infrastructure jobs carry `depends_on`
+  their volume (prometheus, nats, acme, alloy). postgres and seaweedfs do not. The applications root cannot reference resources in the other
   root, so its jobs have no ordering at all. A job applied before its volume
   exists fails to place.
 - **Volumes belong to root.** The `mkdir` plugin creates each directory as
   `root:root 0700` (recorded in `embark.hcl`). A task whose image runs as
-  another user cannot read or write it, so loki, tempo, grafana, prometheus,
+  another user cannot read or write it, so loki, tempo, prometheus,
   nats and embark's two tasks set `user = "root"`, hermes sets
   `user = "0"`, and alloy's image already runs as uid 0. A new stateful job needs the same, or its own fix. Root has a
   second use: loki runs as root also so it can read its own identity file.

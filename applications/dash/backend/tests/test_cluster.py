@@ -66,9 +66,9 @@ def test_status_endpoint_answers_with_live_groups() -> None:
 def test_a_known_tile_reports_a_real_status() -> None:
     """Spot-check one tile the operator can cross-verify by hand.
 
-    grafana is a Nomad-scheduled job with a browser UI -- a plausible
-    target to compare against `localstack service grafana` or `nomad job
-    status grafana` if this ever needs manual verification.
+    openobserve is a Nomad-scheduled job with a browser UI -- a plausible
+    target to compare against `localstack service openobserve` or `nomad job
+    status openobserve` if this ever needs manual verification.
     """
     addr = _dash_addr()
     try:
@@ -77,8 +77,8 @@ def test_a_known_tile_reports_a_real_status() -> None:
         pytest.skip(f"{addr} unreachable from this host")
 
     body = response.json()
-    grafana = next((t for t in _tiles(body) if t["key"] == "grafana"), None)
-    if grafana is None:
-        pytest.skip("no grafana tile in the deployed tiles.json")
+    openobserve = next((t for t in _tiles(body) if t["key"] == "openobserve"), None)
+    if openobserve is None:
+        pytest.skip("no openobserve tile in the deployed tiles.json")
 
-    assert grafana["status"] in STATUS_VALUES
+    assert openobserve["status"] in STATUS_VALUES
