@@ -3,7 +3,7 @@
   "slug": "tf-validate-offline",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "7520a538330362b2e80695d699a344b90688c102ef1fad3fba58c978e0c2117e",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "02b319444c9cc55e2229e31d6b08892ed7626e04c2bbf2c563677369e50026bd",
+    "started_at": "2026-12-11T17:42:43+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "02b319444c9cc55e2229e31d6b08892ed7626e04c2bbf2c563677369e50026bd",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T17:42:36+00:00"
+  "at": "2026-12-11T17:42:43+00:00"
 }
