@@ -1,3 +1,4 @@
 {"at": "2026-12-11T11:05:47+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-11T11:13:45+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T11:14:06+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-11T11:15:12+00:00", "grant": "g20", "hash": "eecd4e4ae2335e233a118302cd298fa76ccf608b4557a7a5e614ca5c8d804a91", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/openobserve-model-provider-builder", "step": "eval-sign"}
