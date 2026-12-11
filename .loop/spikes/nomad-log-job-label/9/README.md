@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T10:26:42+00:00'
+  at: '2026-12-11T10:30:34+00:00'
 slug: nomad-log-job-label
 n: 9
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike nomad-log-job-label/9
@@ -24,7 +24,13 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/live/spike9/run.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 0, live. A throwaway ACL policy granting only `namespace "default" { capabilities = ["read-job"] }`, attached with `-job spike-nomad-allocs`, and a throwaway batch job with one group pinned to each node. Its task, on podman with `identity { env = true }` and `NODE_ID = "${node.unique.id}"`, ran the poller (`files/nomad_alloc_targets.py`) once. Both job and policy were removed afterwards (checked).
+
+- **jetson-orin-nano (podman 3.4.4):** `GET /v1/allocations?filter=NodeID == "<id>"` over `${NOMAD_SECRETS_DIR}/api.sock` returned 61 allocs, all with a job id, embark among them. The list includes terminal allocs Nomad has not yet collected.
+- **radxa-dragon-q6a (podman 4.9.3):** 16 allocs, including `oauth2-proxy` and `oauth2-proxy-registry-ui`.
+- **Peak RSS** of the poller was about 16 MB on each.
+- **`read-job` is enough.** No `node` rule and no brokered token were needed. The source does not touch the container runtime, so container networks do not matter.
+- **Memory oversubscription is off** on this cluster (Nomad warned that `memory_max` is ignored), so a task's `memory` is its hard limit.
 
 ## Files
 
