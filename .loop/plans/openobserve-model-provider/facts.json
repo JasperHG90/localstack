@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-model-provider",
-  "plan_hash": "2c5a0b9c6ac718fe0eb323672a68390de7dee9547b07772fd1c4c67f395874b9",
+  "plan_hash": "50168524ebdd0f5ed3160d0a3e6ab44e50ce8d66c72f27b068497f9254d630b3",
   "problems": [
     {
       "id": "P1",
@@ -10,12 +10,20 @@
     {
       "id": "P2",
       "text": "OpenObserve's SSRF guard refuses a provider on Bifrost's LAN address"
+    },
+    {
+      "id": "P3",
+      "text": "OpenFGA's loopback API has no key, so allowing loopback URLs in OpenObserve would let its users rewrite role bindings"
     }
   ],
   "goals": [
     {
       "id": "G1",
       "text": "OpenObserve's LLM features call Bifrost by default, as ollama/deepseek-v4.1-flash on the openobserve key from Vault, and every apply restores that"
+    },
+    {
+      "id": "G2",
+      "text": "Reaching Bifrost over loopback gives no OpenObserve user a new write path on orangepi4a"
     }
   ],
   "outcomes": [
@@ -37,6 +45,25 @@
       "seen_by": "nobody"
     },
     {
+      "id": "O3",
+      "change": "OpenFGA refuses calls without a preshared key, which OpenObserve sends",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/openfga.hcl",
+        "deployments/applications/services/openobserve.hcl",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "tests on both jobspecs and the secrets, and live: OpenFGA's /stores answers 401 without the key on the node while OpenObserve serves logins",
+      "seen_by": "nobody"
+    },
+    {
       "id": "O2",
       "change": "Every apply registers Bifrost as OpenObserve's default provider with the key from Vault",
       "kind": "behaviour",
@@ -45,10 +72,12 @@
       "fixes": "P1",
       "fixes_index": 0,
       "needs": [
-        "O1"
+        "O1",
+        "O3"
       ],
       "needs_index": [
-        0
+        0,
+        1
       ],
       "touches": [
         "new:deployments/applications/openobserve/providers/bifrost.json",
