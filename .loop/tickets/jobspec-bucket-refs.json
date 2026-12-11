@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "jobspec-bucket-refs",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261211T110756+0000-48cba455",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "d5025181debc8dd6b6292bf1ea2f0d877db9da8ce6d7b104402ace1796a063dd",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-11T11:09:16+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:09:16+00:00"
+}
