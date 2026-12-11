@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "tf-validate-offline",
+  "n": 5,
+  "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/bin/staged_fill.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/bin/staged_fill.sh",
+      "copy": "files/staged_fill.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "6fe1a25d0b5358a35ee23a284f0d8c07f75691c4",
+  "fingerprint": "72cc6c573890f6334e1e267e38b00cc545db41af1a337509a32eab334a4135bf",
+  "started_at": "2026-12-11T17:44:50+00:00",
+  "finished_at": "2026-12-11T17:44:51+00:00",
+  "duration_seconds": 1.832,
+  "timeout_seconds": 600.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
