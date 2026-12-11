@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-log-job-label",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 2,
   "plan_rounds": 4,
   "review_rounds": 1,
@@ -142,8 +142,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d",
   "intent": {
@@ -193,8 +193,14 @@
       "to": "verifying",
       "at": "2026-12-11T11:05:37+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T11:12:22+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T11:05:42+00:00"
+  "at": "2026-12-11T11:12:22+00:00"
 }
