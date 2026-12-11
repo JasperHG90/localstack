@@ -1,0 +1,60 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Failed
+- hook id: terraform-validate
+- exit code: 1
+
+  ==> terraform validate deployments/infrastructure
+
+  Warning: Deprecated Resource
+
+    with data.vault_kv_secret_v2.bifrost_admin,
+    on secrets.tf line 179, in data "vault_kv_secret_v2" "bifrost_admin":
+   179: data "vault_kv_secret_v2" "bifrost_admin" {
+
+  Deprecated. Please use new Ephemeral KVV2 Secret resource
+  `vault_kv_secret_v2` instead
+
+  Warning: Deprecated value used
+
+    with vault_kv_secret_v2.prometheus_bifrost_admin,
+    on secrets.tf line 187, in resource "vault_kv_secret_v2" "prometheus_bifrost_admin":
+   187:   data_json = jsonencode({
+   188:     username = data.vault_kv_secret_v2.bifrost_admin.data.username
+   189:     password = data.vault_kv_secret_v2.bifrost_admin.data.password
+   190:   })
+
+    The deprecation originates from data.vault_kv_secret_v2.bifrost_admin
+
+  Deprecated resource used as value. Refer to the provider documentation for
+  details.
+  Success! The configuration is valid, but there were some validation warnings
+  as shown above.
+
+  ==> terraform validate deployments/applications
+
+  Error: Failed to install provider
+
+  Error while installing airhelp-osp/bifrost v0.1.1: could not query provider
+  registry for registry.terraform.io/airhelp-osp/bifrost: failed to retrieve
+  authentication checksums for provider: the request failed after 2 attempts,
+  please try again later: Get
+  "https://release-assets.githubusercontent.com/github-production-release-asset/1204949074/b95b77db-a54a-4a9a-b606-d7ddb0d8f61f?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-11T10%3A36%3A45Z&rscd=attachment%3B+filename%3Dterraform-provider-bifrost_0.1.1_SHA256SUMS&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-11T09%3A35%3A52Z&ske=2026-12-11T10%3A36%3A45Z&sks=b&skv=2018-11-09&sig=XHeVBVtImBAv%2F8WgICmYzX49ZW3INDj%2BddRt4OwwDVs%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5Njk4MzQ5OCwibmJmIjoxNzk2OTgzMTk4LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.wSosh1MNIZRLAAh-gDMUHGtGAjMsIRaLETNGwzCYL9U&response-content-disposition=attachment%3B%20filename%3Dterraform-provider-bifrost_0.1.1_SHA256SUMS&response-content-type=application%2Foctet-stream":
+  net/http: request canceled while waiting for connection (Client.Timeout
+  exceeded while awaiting headers)
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1
