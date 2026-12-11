@@ -10,3 +10,4 @@
 {"at": "2026-12-11T17:45:43+00:00", "binds": "9a80d0bea71b90de236fc8f78f3c49a960474b338f8318940d05a3e7ce33c5ec", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-11T17:46:52+00:00", "dispatched_at": "2026-12-11T17:45:43+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-11T17:46:20+00:00"}}
 {"at": "2026-12-11T17:46:57+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-12-11T17:47:19+00:00", "grant": "g20", "hash": "b93f0e1af514517559212f47a81df570f2f52caea741f1b55d49257278b7719e", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/tf-validate-offline-driver", "step": "eval-sign"}

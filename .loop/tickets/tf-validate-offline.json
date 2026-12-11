@@ -20,10 +20,57 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/tf-validate-offline-driver",
+    "hash": "b93f0e1af514517559212f47a81df570f2f52caea741f1b55d49257278b7719e",
+    "at": "2026-12-11T17:47:19+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "A fresh root whose providers are in the shared plugin directory inits with -plugin-dir from it and validates, with no networked init.",
+      "fails_when": "the script runs any init without -plugin-dir, or any call other than one -plugin-dir init and one validate per root, when the shared directory holds the provider",
+      "command": "uv run --directory cli pytest tests/test_tf_validate.py::test_fresh_root_inits_from_the_shared_plugins_without_the_registry -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "On a miss, one networked init fills a fill.* staging directory beside the shared one, the entry is renamed into the shared directory, the root inits again from it and validates, and the next root needs no networked init.",
+      "fails_when": "the networked init's TF_PLUGIN_CACHE_DIR is not a fill.* directory beside the shared one, the entry is missing from the shared directory afterwards, a staging directory is left, or the call order differs",
+      "command": "uv run --directory cli pytest tests/test_tf_validate.py::test_a_miss_fills_the_shared_plugins_through_staging_once -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "A networked fill cut off partway exits non-zero and leaves no entry in the shared directory, no staging directory and no .terraform/.",
+      "fails_when": "the script exits 0, or the partial entry appears in the shared directory, or a fill.* or .terraform/ directory is left",
+      "command": "uv run --directory cli pytest tests/test_tf_validate.py::test_a_fetch_cut_off_leaves_nothing_shared_and_no_terraform_dir -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "With real terraform and the network cut, a root whose lock file pins example/fake 1.0.0 gets 1.0.0 installed from the shared directory even though 1.1.0 is also there.",
+      "fails_when": "the script exits non-zero, or any version other than exactly 1.0.0 is installed in either root",
+      "command": "uv run --directory cli pytest tests/test_tf_validate.py::test_offline_init_installs_the_version_the_lock_file_pins -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "With real terraform and the network cut, cached bytes for the pinned version that differ from the lock file's hash are refused: the script exits non-zero and leaves no .terraform/.",
+      "fails_when": "the script exits 0, or a .terraform/ is left in the first root",
+      "command": "uv run --directory cli pytest tests/test_tf_validate.py::test_cached_bytes_that_differ_from_the_lock_file_are_refused -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "A root that already has .terraform/ is validated without init and keeps its directory, and staging left by a killed run more than a day ago is removed while newer staging stays.",
+      "fails_when": "an initialized root is initialized or its .terraform/ changes, or the old fill.* directory survives, or the recent one is removed",
+      "command": "uv run --directory cli pytest tests/test_tf_validate.py::test_existing_terraform_dir_is_never_initialized_or_removed tests/test_tf_validate.py::test_staging_left_by_a_killed_run_is_removed_after_a_day -q",
+      "judgment": false
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +116,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T17:46:57+00:00"
+  "at": "2026-12-11T17:47:19+00:00"
 }
