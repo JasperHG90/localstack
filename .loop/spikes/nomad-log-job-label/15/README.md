@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-11T10:45:10+00:00'
+  at: '2026-12-11T10:48:30+00:00'
 slug: nomad-log-job-label
 n: 15
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike nomad-log-job-label/15
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/982613833943/scratchpad/live/spike15/run.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 1, superseded by spike:nomad-log-job-label/16: its status printer had a quoting bug, so it printed no states. Its events agree with spike 16: an image that fails to pull is "unrecoverable", the sidecar is not restarted, and the alloc goes unhealthy.
 
 ## Files
 
