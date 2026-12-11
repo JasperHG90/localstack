@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "Both tickets apply the same two Terraform roots against one live state, and the plan only covers text conflicts at merge time. grafana-loki-removal is in building and its branch still defines nomad_job.tempo, the tempo bucket, role and volume. It also edits tempo.hcl. tempo-removal's worktree, cut from main, still defines Grafana, its OIDC client and secrets, and Loki's pieces. Whichever ticket applies second from a branch that lacks the other's change will re-create what the first destroyed: Tempo, or Grafana. 'Whichever lands second rebases' is about merging, not applying. The overlap is also much wider than the three files the plan lists: tempo.hcl and docs/how-to/send-python-traces-to-tempo.md (one ticket edits each file, the other deletes it), both services.tf files, applications secrets.tf, test_alloy.py, test_no_minio.py, test_observability_s3_clients.py, test_openobserve_alerts.py (its TEMPO set), monitoring.md, edge-routes.md, narrow-the-monitoring-firewall-rules.md and many .okf pages. The plan needs an apply-ordering rule. The simplest is depends_on grafana-loki-removal, so this ticket builds from main after that one lands. The alternative is to rebase onto the other branch before every apply and refuse any terraform plan that creates anything.",
+      "anchor": ".loop/plans/tempo-removal/README.md:39",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "O2's touches leave out many files that the prose and eval row r4 (no tracked file names Tempo) force the builder to change. Missing: README.md, deployments/applications/README.md, and two jobspecs whose comments name tempo, loki.hcl and ov-sync-consumer.hcl (editing those comments re-registers both jobs). Also applications/ov-sync-consumer/main.go, applications/openviking/Dockerfile.openviking, cli/tests/test_openobserve_alerts.py and the new cli/tests/test_tempo_removed.py that r1, r3 and r4 run. Also about 20 docs and .okf pages, among them docs/how-to/give-a-job-keyless-seaweedfs-access.md, give-an-aws-sdk-go-service-keyless-seaweedfs-access.md, docs/explanation/workload-identity.md, docs/reference/python-observability.md, openviking.md, gcs-backups.md, and .okf/components seaweedfs, host-volumes, host-firewall, workload-identity-chain, terraform-roots, embark, ov-sync-consumer, deployment-layers and other node pages. The keyless-SeaweedFS docs use tempo as their worked example, so removing Tempo means rewriting them, not just deleting a word. plan.split and the conflict analysis in p1 both read touches, so the list must match the real scope.",
+      "anchor": ".loop/plans/tempo-removal/README.md:107",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "841cf9abaca7f324571b534047d18f459a353383b9a463d4d1b5303109ed62b2"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:09:12+00:00",
+  "checklist": null
+}
