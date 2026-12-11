@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "no heredoc in a jobspec or .tf file under deployments/ holds a JSON or YAML document, apart from loki.hcl, tempo.hcl and grafana.hcl, which their removal tickets delete",
+      "fails_when": "a heredoc body in deployments/*/services/*.hcl or deployments/*/*.tf, once consul-template actions are removed, starts with { or a JSON [ or parses as a YAML mapping",
+      "command": "uv run --directory cli pytest tests/test_no_inline_config_docs.py::test_no_heredoc_holds_a_document -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "the detector flags inline JSON and YAML, including JSON wrapped in consul-template actions, and passes env files, TOML or INI, NATS config, shell and Python bodies",
+      "fails_when": "a sample inline JSON or YAML body is not flagged, or a sample env, TOML, INI, NATS, shell or Python body is flagged",
+      "command": "uv run --directory cli pytest tests/test_no_inline_config_docs.py -q -k detector"
+    },
+    {
+      "id": "r3",
+      "behavior": "every moved native file parses as its format once consul-template actions are blanked, and services.tf loads each one either through a decode/encode round-trip or verbatim behind a decode precondition",
+      "fails_when": "a moved file does not parse, or services.tf loads one without a jsondecode/yamldecode on it",
+      "command": "uv run --directory cli pytest tests/test_no_inline_config_docs.py -q -k moved"
+    },
+    {
+      "id": "r4",
+      "behavior": "the existing per-job tests read the moved files and still pass: Bifrost router and otel plugin, Hermes provider and version, registry S3, Prometheus remote-write list and scrape jobs, otel-hostmetrics, SeaweedFS",
+      "fails_when": "any of those test modules fails",
+      "command": "uv run --directory cli pytest tests/test_bifrost_router.py tests/test_bifrost_otel.py tests/test_hermes_bifrost_session.py tests/test_hermes_version.py tests/test_registry_s3.py tests/test_openobserve.py tests/test_openobserve_dashboards.py tests/test_grafana_openobserve_links.py tests/test_otel_hostmetrics.py tests/test_seaweedfs_jobspec.py -q"
+    },
+    {
+      "id": "r5",
+      "behavior": "the repo gates and the CLI test suite pass",
+      "fails_when": "just pre_commit or uv run --directory cli pytest exits non-zero",
+      "command": "just pre_commit && uv run --directory cli pytest"
+    },
+    {
+      "id": "r6",
+      "behavior": "for every moved document, the old and new rendered template output, from terraform plan's before and after jobspecs rendered offline with nomad job run -output, parse to equal documents once consul-template actions are blanked, and the plan in both roots changes only the moved jobs' nomad_job resources",
+      "fails_when": "a parsed document differs, or the plan changes any other resource",
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "after a saved-plan apply of both roots, every re-registered job runs healthy in Nomad and Bifrost answers a chat on an existing key",
+      "fails_when": "a re-registered job's allocation is not running and healthy, or the Bifrost chat fails",
+      "judgment": true
+    }
+  ]
+}

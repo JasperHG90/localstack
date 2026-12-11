@@ -1,3 +1,4 @@
 {"at": "2026-12-11T11:18:37+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-11T11:20:15+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T11:20:18+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-11T11:20:54+00:00", "grant": "g20", "hash": "fc2b251e21f8567ef545f8daadb39f6aa9df41c13cef98b1cdf85311098a3469", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/no-inline-config-docs-builder", "step": "eval-sign"}
