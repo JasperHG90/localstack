@@ -3,7 +3,7 @@
   "slug": "openobserve-bifrost-llm",
   "stage": "blocked",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -53,8 +53,27 @@
   ],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "6e3ec10da3c6eedc20eedcb17df6bb12138a99ea12b411a8641ef79bafa4377e",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "6c849b7301676ff933ad448a31cc9bcc1143651a1bd926272f7a1c8db92f9659",
+    "started_at": "2026-12-11T09:25:39+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "6c849b7301676ff933ad448a31cc9bcc1143651a1bd926272f7a1c8db92f9659",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -75,5 +94,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-11T09:25:22+00:00"
+  "at": "2026-12-11T09:25:39+00:00"
 }

@@ -11,3 +11,4 @@
 {"at": "2026-12-11T09:05:03+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "Operator accepts; egress gets recorded at the apply", "risk": 4, "schema_version": "1.0"}
 {"at": "2026-12-11T09:21:22+00:00", "kind": "spike-note", "n": 7, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-11T09:24:59+00:00", "kind": "spike-note", "n": 8, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-11T09:25:39+00:00", "binds": "6c849b7301676ff933ad448a31cc9bcc1143651a1bd926272f7a1c8db92f9659", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
