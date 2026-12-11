@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loki-removal",
-  "plan_hash": "d10b3118e9045f5e915f675baf96c5ad2ab574c17c19788ac399a5efd81e2930",
+  "plan_hash": "ab8ed21795dc55317eecc32304865d350746674dbdb147437b02fb987a99384f",
   "problems": [
     {
       "id": "P1",
@@ -93,7 +93,22 @@
         ".okf/components/seaweedfs.md",
         ".okf/components/host-firewall.md",
         ".okf/components/host-volumes.md",
-        ".okf/nodes/ubuntu.md"
+        ".okf/components/terraform-roots.md",
+        ".okf/components/workload-identity-chain.md",
+        ".okf/components/gcs-backups.md",
+        ".okf/components/edge-proxy.md",
+        ".okf/components/container-registry.md",
+        ".okf/components/tailscale-subnet-router.md",
+        ".okf/components/index.md",
+        ".okf/nodes/ubuntu.md",
+        ".okf/nodes/firebat.md",
+        ".okf/nodes/jetson-orin-nano.md",
+        ".okf/nodes/orangepi4a.md",
+        ".okf/nodes/radxa-dragon-q6a.md",
+        ".okf/nodes/placement.md",
+        ".okf/nodes/index.md",
+        ".okf/practices/plan-premise-sweep.md",
+        ".okf/practices/ufw-rules-outside-user-rules.md"
       ],
       "checked_by": "`cli/tests/test_loki_removed.py`, `uv run --directory cli pytest`, `just pre_commit`, `kmctl check`, the targeted saved plans, and after the apply: the loki job dead or absent, Alloy healthy with no write errors, new `nomad` lines with `nomad_job` and new `journald` lines in OpenObserve, no Loki tile on the dash",
       "seen_by": "operator"
