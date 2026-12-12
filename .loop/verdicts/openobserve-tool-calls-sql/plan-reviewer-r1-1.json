@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "Unlisted risk: the scheduled pipeline loses tool calls every day, not only at the cutover. Each run reads a _timestamp window that ends 5 minutes before the run and never comes back. A trace's _timestamp is the span's start_time (traces ingest_json, traces_mod.rs:1530), so any chat span that reaches OpenObserve more than 300 s after it started (a long streamed reply plus export lag) never gets its execute_tool rows. The realtime pipeline counted it. The only evidence for delay 5 is a 284 s maximum over a 3 h prod sample, which leaves 16 s of margin. That conflicts with G1 ('every tool call ... exactly once'), and r8 only checks rows <= distinct ids, so it cannot catch a miss. The plan should list this risk and settle it: either a spike on prod that measures the arrival lag of chat spans over the whole retention window (ingest_json stamps each record with an ingest time in set_o2_ingest_ts, so lag = ingest ts - _timestamp is queryable), with the delay chosen from that, or an operator acceptance of the loss. A live check of missed calls (execute_tool rows against calls in chat spans in a closed window) would make it visible.",
+      "anchor": ".loop/plans/openobserve-tool-calls-sql/README.md:39",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "O2 and O3 both say 'needs: none', but neither can ship without the other. The push script checks its argument count ($# -ne 8) and takes tool_call.vrl as argument 7. If O3 ships alone, it drops the VRL argument and deletes the file the old script reads. If O2 ships alone, the new script gets the VRL path where it expects tool_calls.sql. Either way every apply fails in between, because terraform_data.openobserve_genai_settings runs on every apply. O2's tests (r4: the posted SQL equals tool_calls.sql, a scheduled pipeline is PUT) also depend on O1's files. plan.split reads these facts, so it could cut O2 and O3 into separate tickets. Merge O2 and O3 into one outcome, or make the needs match the real dependencies.",
+      "anchor": ".loop/plans/openobserve-tool-calls-sql/README.md:62",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "c012facd6575fda290e3f81481bce36b539945da351a81d1b8c13e83fd76ad2d"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T19:51:18+00:00",
+  "checklist": null
+}
