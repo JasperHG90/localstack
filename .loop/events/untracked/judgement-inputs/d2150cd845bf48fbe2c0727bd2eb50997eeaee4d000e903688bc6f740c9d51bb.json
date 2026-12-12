@@ -1,0 +1,1 @@
+{"ask":"Solid. Do the SQL transformation (replace the 8-function realtime tool-call pipeline in OpenObserve with one scheduled SQL pipeline that unnests tool_calls into execute_tool rows)"}
