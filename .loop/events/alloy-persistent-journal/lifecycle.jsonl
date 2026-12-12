@@ -17,3 +17,4 @@
 {"at": "2026-12-12T10:50:16+00:00", "binds": "41dc9a727b293d97110455bdf99f2f12f43cb7cffaa185e40e57a0ba8c10aba0", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "5655a3dde37a515669f5346731f805e2bfead003"}
 {"at": "2026-12-12T10:55:41+00:00", "dispatched_at": "2026-12-12T10:50:16+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-12T10:55:31+00:00"}}
 {"at": "2026-12-12T10:55:54+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "afe1688fcbe43a5b772de1cd42f0b864a0ec2e8b"}
+{"at": "2026-12-12T10:58:34+00:00", "branch": "loop/alloy-persistent-journal", "kind": "land", "schema_version": "1.1", "sha": "a309c5504eae82764b0e63e8165bbe0ee43b33b6"}
