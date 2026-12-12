@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-12T19:44:28+00:00'
+  at: '2026-12-12T19:47:25+00:00'
 slug: openobserve-tool-calls-sql
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-tool-calls-sql/2
@@ -24,7 +24,7 @@ python3 -I /tmp/claude-1000/s/982613833943/scratchpad/sqlspike/cutover.py "$PWD"
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Superseded by spike 3. The invented span carried no `gen_ai.request.model`, and OpenObserve v1.2.0 drops `gen_ai_output_messages` from a span it does not treat as an LLM span, so the SQL found no rows. A scratch rerun with the model attribute stored the messages and the SQL returned one row per call. It also showed the in-place PUT from realtime to scheduled answers 200 and that a second POST of the same name then succeeds, which spike 3 records cleanly. Settles nothing by itself.
 
 ## Files
 
