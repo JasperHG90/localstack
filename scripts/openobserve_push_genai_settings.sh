@@ -14,16 +14,20 @@
 # differ from the file (spike:llm-spans-identity/4). A POST with a taken name
 # gets 400, so a definition is never posted twice.
 #
-# The tool-call pipeline adds one execute_tool row per tool call in a Bifrost
-# chat span, the only kind of span the Session view counts as a tool call
-# (spike:openobserve-tool-calls/1). One VRL function cannot fan a record out,
-# so the pipeline holds one function per call index, tool_call_<i>, each made
-# from the VRL file with its __INDEX__ placeholder replaced by i
-# (spike:openobserve-tool-calls/2). Functions go first, because the pipeline
-# names them. A function is PUT by name when its text differs. OpenObserve
-# allows one realtime pipeline per source stream, so the pipeline is POSTed
-# once and then PUT with the pipeline_id and version GET returns, only when a
-# field the file sets differs from what is stored.
+# The tool-call pipeline is a scheduled SQL query that adds one execute_tool
+# row per tool call in a Bifrost chat span, the only kind of span the Session
+# view counts as a tool call (spike:openobserve-tool-calls/1). The SQL lives in
+# its own file and goes into the pipeline's query node here. The pipeline
+# replaced a realtime one of the same name built from functions tool_call_<i>,
+# so the script deletes a realtime pipeline of that name, then those functions:
+# a function a pipeline uses cannot be deleted
+# (spike:openobserve-tool-calls-sql/3). A new pipeline gets start_at now, so
+# its first window starts where the deleted pipeline stopped instead of
+# rereading spans it counted (spike:openobserve-tool-calls-sql/4). OpenObserve
+# lets two scheduled pipelines share a name, so a second one fails the run
+# rather than counting every call twice. A stored one is PUT with the
+# pipeline_id and version GET returns, only when a field the file sets
+# differs; a PUT keeps the run cursor, a delete and POST would reset it.
 #
 # The root password may not reach a command line, where `ps` shows it. Never
 # add `set -x`.
@@ -31,7 +35,7 @@
 set -euo pipefail
 
 if [ "$#" -ne 8 ]; then
-  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <agent_mapping_json> <model_pricing_json> <tool_call_vrl> <tool_calls_pipeline_json>" >&2
+  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <agent_mapping_json> <model_pricing_json> <tool_calls_sql> <tool_calls_pipeline_json>" >&2
   exit 64
 fi
 ssh_target=$1
@@ -40,7 +44,7 @@ kv_mount=$3
 root_path=$4
 mapping=$5
 pricing=$6
-tool_call_vrl=$7
+tool_calls_sql=$7
 tool_calls_pipeline=$8
 
 email=$(vault kv get -mount="$kv_mount" -field=email "$root_path")
@@ -117,45 +121,52 @@ for model in $(jq -r 'keys[]' "$pricing"); do
   fi
 done
 
-url=http://localhost/api/default/functions
-as_root "$url" >"$dir/functions.json"
-for name in $(jq -r '.nodes[].data | select(.node_type == "function") | .name' "$tool_calls_pipeline"); do
-  jq -n --arg name "$name" --rawfile vrl "$tool_call_vrl" \
-    '{name: $name, function: ($vrl | gsub("__INDEX__"; $name | ltrimstr("tool_call_"))), params: "row", transType: 0}' \
-    >"$dir/want.json"
-  jq --arg n "$name" '[.list[] | select(.name == $n)][0] // empty' "$dir/functions.json" >"$dir/have.json"
-  if [ ! -s "$dir/have.json" ]; then
-    echo "creating function $name" >&2
-    as_root -X POST --data @"$dir/want.json" "$url" >/dev/null
-  # OpenObserve stores a function without its trailing newline.
-  elif jq -e --slurpfile w "$dir/want.json" \
-    '(.function | rtrimstr("\n")) == ($w[0].function | rtrimstr("\n"))' "$dir/have.json" >/dev/null; then
-    echo "function $name is up to date" >&2
-  else
-    echo "updating function $name" >&2
-    as_root -X PUT --data @"$dir/want.json" "$url/$name" >/dev/null
-  fi
-done
-
 # True when every field the file sets is stored with the same value. GET adds
-# server fields (pipeline_id, version, num_args, positions as floats), so the
-# two are never equal as a whole.
+# server fields (pipeline_id, version, positions as floats), so the two are
+# never equal as a whole.
 subset='def sub($a; $b):
   if ($a | type) == "object" then ($b | type) == "object" and all($a | keys[]; . as $k | $b | has($k) and sub($a[$k]; $b[$k]))
   elif ($a | type) == "array" then ($b | type) == "array" and ($a | length) == ($b | length) and all(range($a | length); sub($a[.]; $b[.]))
   else $a == $b end;'
+jq --rawfile sql "$tool_calls_sql" \
+  '(.nodes[] | select(.data.node_type == "query") | .data.query_condition.sql) = $sql' \
+  "$tool_calls_pipeline" >"$dir/pipeline.json"
+name=$(jq -r .name "$dir/pipeline.json")
 url=http://localhost/api/default/pipelines
 as_root "$url" >"$dir/pipelines.json"
-jq --slurpfile f "$tool_calls_pipeline" '[.list[] | select(.name == $f[0].name)][0] // empty' \
-  "$dir/pipelines.json" >"$dir/have.json"
-if [ ! -s "$dir/have.json" ]; then
-  echo "creating pipeline $(jq -r .name "$tool_calls_pipeline")" >&2
-  as_root -X POST --data @"$tool_calls_pipeline" "$url" >/dev/null
-elif jq -e --slurpfile f "$tool_calls_pipeline" "$subset sub(\$f[0]; .)" "$dir/have.json" >/dev/null; then
-  echo "pipeline $(jq -r .name "$tool_calls_pipeline") is up to date" >&2
-else
-  echo "updating pipeline $(jq -r .name "$tool_calls_pipeline")" >&2
-  jq --slurpfile h "$dir/have.json" '. + {pipeline_id: $h[0].pipeline_id, version: $h[0].version}' \
-    "$tool_calls_pipeline" >"$dir/want.json"
-  as_root -X PUT --data @"$dir/want.json" "$url" >/dev/null
-fi
+for id in $(jq -r --arg n "$name" \
+  '.list[] | select(.name == $n and .source.source_type == "realtime") | .pipeline_id' \
+  "$dir/pipelines.json"); do
+  echo "deleting realtime pipeline $name" >&2
+  as_root -X DELETE "$url/$id" >/dev/null
+done
+as_root http://localhost/api/default/functions >"$dir/functions.json"
+for fn in $(jq -r '.list[].name | select(test("^tool_call_[0-9]+$"))' "$dir/functions.json"); do
+  echo "deleting function $fn" >&2
+  as_root -X DELETE "http://localhost/api/default/functions/$fn" >/dev/null
+done
+as_root "$url" >"$dir/pipelines.json"
+jq --arg n "$name" '[.list[] | select(.name == $n)]' "$dir/pipelines.json" >"$dir/have.json"
+case $(jq length "$dir/have.json") in
+0)
+  echo "creating pipeline $name" >&2
+  jq --argjson t "$(($(date +%s) * 1000000))" \
+    '(.nodes[] | select(.data.node_type == "query") | .data.start_at) = $t' \
+    "$dir/pipeline.json" >"$dir/want.json"
+  as_root -X POST --data @"$dir/want.json" "$url" >/dev/null
+  ;;
+1)
+  if jq -e --slurpfile f "$dir/pipeline.json" "$subset sub(\$f[0]; .[0])" "$dir/have.json" >/dev/null; then
+    echo "pipeline $name is up to date" >&2
+  else
+    echo "updating pipeline $name" >&2
+    jq --slurpfile h "$dir/have.json" '. + {pipeline_id: $h[0][0].pipeline_id, version: $h[0][0].version}' \
+      "$dir/pipeline.json" >"$dir/want.json"
+    as_root -X PUT --data @"$dir/want.json" "$url" >/dev/null
+  fi
+  ;;
+*)
+  echo "more than one pipeline is named $name; delete the extra ones in OpenObserve" >&2
+  exit 1
+  ;;
+esac

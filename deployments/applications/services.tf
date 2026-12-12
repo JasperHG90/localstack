@@ -378,9 +378,9 @@ resource "terraform_data" "openobserve_alerts" {
 ### openobserve/gen_ai/, pushed like the alerts above. The mapping names
 ### Bifrost's virtual key name as the agent, so each caller shows as its own
 ### agent in the LLM section. The prices set $0 for models with no per-token
-### cost, so their spans stop showing as unpriced. The tool-call pipeline adds
-### an execute_tool row per tool call in a chat span, so the Session view
-### counts tool calls.
+### cost, so their spans stop showing as unpriced. The tool-call pipeline runs
+### tool_calls.sql every minute and adds an execute_tool row per tool call in a
+### chat span, so the Session view counts tool calls.
 resource "terraform_data" "openobserve_genai_settings" {
   triggers_replace = timestamp()
 
@@ -395,7 +395,7 @@ resource "terraform_data" "openobserve_genai_settings" {
       vault_kv_secret_v2.openobserve_root.name,
       "${abspath(path.module)}/openobserve/gen_ai/agent_mapping.json",
       "${abspath(path.module)}/openobserve/gen_ai/model_pricing.json",
-      "${abspath(path.module)}/openobserve/gen_ai/tool_call.vrl",
+      "${abspath(path.module)}/openobserve/gen_ai/tool_calls.sql",
       "${abspath(path.module)}/openobserve/gen_ai/tool_calls_pipeline.json",
     ])
   }
