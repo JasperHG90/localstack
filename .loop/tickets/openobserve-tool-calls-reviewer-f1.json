@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-tool-calls-reviewer-f1",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261212T112618+0000-65624089",
   "split_plan_hash": "3af38cc7852a0e4ad01b2a3ef0a3607f79db09efbf18c4685a9e13a289c275dc",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "8c780da168f6559e0c00e0a2be8acee1a33b029e",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -120,8 +120,14 @@
       "to": "verifying",
       "at": "2026-12-12T11:32:50+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T11:37:04+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T11:36:52+00:00"
+  "at": "2026-12-12T11:37:04+00:00"
 }
