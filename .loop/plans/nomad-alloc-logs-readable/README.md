@@ -67,7 +67,10 @@ The change adds `read-logs` to the `deploy` policy in
 `deployments/infrastructure/machine_roles.tf` and updates the comment above it
 and the knowledge page that lists what the token can do
 (`.okf/components/terraform-roots.md`, which says the policy grants "nothing
-else").
+else"). Two pages give "the deploy token cannot read alloc logs" as the reason
+the restore-s3 job reports failures through exit codes
+(`.okf/components/gcs-backups.md:146`, `docs/reference/gcs-backups.md:150`).
+They keep the exit codes and drop that reason.
 This raises no real ceiling: `submit-job` already lets the token run any job
 that prints anything. It leaves out `read-fs`, which `nomad alloc logs` does
 not need. The bootstrap Nomad client config (`bootstrap/roles/nomad_client/templates/nomad.hcl.j2`)
@@ -99,13 +102,13 @@ for the ov-sync-consumer, openviking and bifrost allocs on radxa and for the
 - checked by: `terraform plan` shows only `nomad_acl_policy.deploy` changing; after apply, `nomad alloc logs -tail -n 1` exits 0 for the ov-sync-consumer, openviking and bifrost allocs on radxa and the `alloy` task on each other node
 - seen by: operator
 
-### O2: The knowledge pages list read-logs among the deploy token's grants
+### O2: The knowledge pages list read-logs among the deploy token's grants and stop saying it cannot read logs
 - kind: support
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `.okf/components/terraform-roots.md`
-- checked by: `kmctl check` passes and the pages name `read-logs` where they list what `deploy` grants
+- touches: `.okf/components/terraform-roots.md`, `.okf/components/gcs-backups.md`, `docs/reference/gcs-backups.md`
+- checked by: `kmctl check` passes, terraform-roots.md names `read-logs` where it lists what `deploy` grants, and neither gcs-backups page says the token cannot read alloc logs
 - seen by: nobody
 
 ## Could invalidate this plan

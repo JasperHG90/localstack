@@ -3,7 +3,7 @@
   "slug": "nomad-alloc-logs-readable",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "1dd7b5ad6dd235e03bc17092a88840b32035879be6a363c049482a048c49be08",
-    "started_at": "2026-12-12T19:24:26+00:00",
+    "n": 2,
+    "binds": "92aad97d9d3f87cf6d4961454b801d636508e6bc2c3abb593700938cf9e3a8c1",
+    "started_at": "2026-12-12T19:25:29+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "1dd7b5ad6dd235e03bc17092a88840b32035879be6a363c049482a048c49be08",
+  "plan_hash": "92aad97d9d3f87cf6d4961454b801d636508e6bc2c3abb593700938cf9e3a8c1",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T19:25:24+00:00"
+  "at": "2026-12-12T19:25:29+00:00"
 }
