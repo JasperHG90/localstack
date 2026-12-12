@@ -1,8 +1,8 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI behind its own oauth2-proxy, with sign-in through Dex and Vault or its root login behind that, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
-tags: [openobserve, tracing, observability, seaweedfs, keyless, oauth2-proxy, dex, orangepi4a, openfga, enterprise]
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI routed straight from the edge, with sign-in through Dex and Vault or its root login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+tags: [openobserve, tracing, observability, seaweedfs, keyless, dex, orangepi4a, openfga, enterprise]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -15,8 +15,6 @@ sources:
     resource: deployments/applications/services/openfga.hcl
   - id: openfga-test
     resource: cli/tests/test_openfga.py
-  - id: proxy-jobspec
-    resource: deployments/infrastructure/services/oauth2-proxy-openobserve.hcl
   - id: dex-jobspec
     resource: deployments/applications/services/dex.hcl
   - id: admin-role-script
@@ -472,7 +470,6 @@ working across the swap from the open-source build
 | `random_password.openfga_preshared_key`, KV `default/openfga/preshared` and `default/openobserve/openfga` | applications | Vault | |
 | `nomad_job.openfga` | applications | orangepi4a, literal constraint | 8080 HTTP, 8081 gRPC, 2112 metrics, all on `127.0.0.1` |
 | Postgres database and role `openfga`, KV `default/openfga/postgres` | applications | firebat, Vault | |
-| `nomad_job.oauth2_proxy_openobserve` | infrastructure | orangepi4a | 4183 |
 | `nomad_job.dex`, Postgres database and role `dex`, KV `default/dex/postgres` | applications | ubuntu, see [Dex](/components/dex.md) | 5556 |
 | `random_password.dex_openobserve_client`, KV `default/dex/openobserve-client` and `default/openobserve/dex` | applications | Vault | |
 | `terraform_data.openobserve_admin_role`, keeps custom role `fulladmin` | applications | runs `scripts/openobserve_push_admin_role.sh` on every apply | |
@@ -488,10 +485,10 @@ working across the swap from the open-source build
 | KV `default/prometheus/openobserve`, placeholder token | infrastructure | Vault | |
 | `terraform_data.openobserve_prometheus_token`, mints and patches that token as `prometheus` | applications | same script, on every apply | |
 | `terraform_data.openobserve_genai_settings`, pushes the gen_ai agent mapping | applications | runs `scripts/openobserve_push_genai_settings.sh` on every apply | |
-| HAProxy `openobserve.lab.orangecluster.nl` to `192.168.2.29:4183` | infrastructure | firebat | 443 |
+| HAProxy `openobserve.lab.orangecluster.nl` to `192.168.2.29:5080` | infrastructure | firebat | 443 |
 
 Apply the infrastructure root first: it holds the role, the host volume and
-the proxy. Adding the role re-renders SeaweedFS's IAM file, and SeaweedFS reads
+the edge route. Adding the role re-renders SeaweedFS's IAM file, and SeaweedFS reads
 that file only at start, so that apply restarts SeaweedFS
 ([SeaweedFS](/components/seaweedfs.md)).
 
@@ -554,20 +551,27 @@ Losing orangepi4a loses them.
 
 ## Sign-in
 
-The proxy still signs a browser in through Vault's `lab` provider first,
-using the `oauth2-proxy` OIDC client that dash and registry-ui already share.
-`OAUTH2_PROXY_PASS_BASIC_AUTH=false` keeps the proxy from replacing the
-browser's `Authorization` header. `scripts/check_oauth2_proxy_guard.py`
-refuses a skip-auth key in the proxy's jobspec. Loop ticket
-`openobserve-proxy-removal` removes the proxy once the operator has signed in
-through Dex in a browser and said so ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
+The edge sends `openobserve.lab.orangecluster.nl` straight to 5080, with no
+proxy in front. `oauth2-proxy-openobserve` gated it until loop ticket
+`openobserve-proxy-removal` removed it on 2026-12-12, after the operator
+signed in through Dex in a browser and said so
+([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
 
-Behind the proxy, OpenObserve offers two logins. "Login with SSO" goes to
+OpenObserve offers two logins. "Login with SSO" goes to
 [Dex](/components/dex.md), which signs the person in through Vault and hands
 OpenObserve a JWT. OpenObserve cannot use Vault directly: it reads the access
 token as a JWT, and Vault's is opaque (spike:openobserve-enterprise/3 and 4).
 The root password login stays on (`O2_DEX_NATIVE_LOGIN_ENABLED`), so root and
 every ingest token work whether Dex is up or not.
+
+**Root's login is reachable from the edge without a Vault sign-in.** That
+was weighed when the proxy went, and the login stayed on for three reasons.
+ADR 0057 requires it. It is the way in when Vault is sealed or Dex or its
+database is down, and the scripts that push alerts, dashboards, roles and
+tokens sign in as root. Turning the form off would also not hide the
+password from the edge: every `/api/` path on 5080 accepts root's Basic
+auth, and the edge forwards them all. What guards root is its password, 32
+random characters kept in Vault.
 
 Roles come from the `groups` claim with `O2_MAP_GROUP_TO_ROLE=true`. A group
 reaches only a custom role of the same name: Vault group `admin` never
@@ -728,9 +732,9 @@ OpenObserve answers 401 and Prometheus drops those batches.
 from the list drops its spans with no error, and
 `cli/tests/test_openobserve.py` fails if one goes missing. `192.168.2.30` is
 also HAProxy's node, where `openobserve-ci-ingest` will route CI ingest, and
-`192.168.2.47` is also Prometheus's node, which scrapes `/metrics` there. The proxy dials
-OpenObserve on loopback, which ufw does not filter. `oauth2_proxy_openobserve`
-in the infrastructure root admits `192.168.2.30` to 4183. OpenObserve calls Dex through the edge on 443, so it needs no rule of
+`192.168.2.47` is also Prometheus's node, which scrapes `/metrics` there.
+`192.168.2.30` is HAProxy's node too, and that same rule is what lets the
+edge reach the UI. OpenObserve calls Dex through the edge on 443, so it needs no rule of
 its own.
 
 ## Dashboards
@@ -911,8 +915,9 @@ root password on a command line or in output.
 the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
 restart on change, and that the batch processor feeds OpenObserve only.
-`cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to the
-proxy, never to 5080.
+`cli/tests/api/test_haproxy.py` checks that the edge sends the UI host to
+OpenObserve's 5080 on orangepi4a, and that no job, KV path, firewall rule or
+redirect URI of the removed proxy remains.
 
 Related: [the HAProxy edge](/components/edge-proxy.md),
 [SeaweedFS](/components/seaweedfs.md),

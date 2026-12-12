@@ -33,7 +33,8 @@ device fails, and so does asking HAProxy for it.
 
 **You read the data in OpenObserve.** It holds the logs, the traces and the
 metrics its dashboards and alerts query, at
-`https://openobserve.lab.orangecluster.nl` behind Vault SSO. Grafana, which
+`https://openobserve.lab.orangecluster.nl`, where "Login with SSO" signs you
+in through Vault. Grafana, which
 used to front them, was removed on 2026-12-11, and so was Loki, the log store
 beside it. Prometheus's own UI is reachable only through an SSH tunnel to the
 node.

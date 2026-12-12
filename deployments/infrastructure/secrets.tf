@@ -324,39 +324,6 @@ resource "vault_kv_secret_v2" "oauth2_proxy_registry_ui_cookie_secret" {
   }
 }
 
-### And again under oauth2-proxy-openobserve's own prefix, for the same reason.
-resource "vault_kv_secret_v2" "oauth2_proxy_openobserve_oidc_client" {
-  mount = vault_mount.kvv2.path
-  name  = "default/oauth2-proxy-openobserve/oidc"
-  data_json = jsonencode({
-    client_id     = vault_identity_oidc_client.oauth2_proxy.client_id
-    client_secret = vault_identity_oidc_client.oauth2_proxy.client_secret
-    issuer        = "https://${var.vault_issuer_host}/v1/identity/oidc/provider/${vault_identity_oidc_provider.lab.name}"
-  })
-  delete_all_versions = false
-  custom_metadata {
-    max_versions = 5
-    data = {
-      managed_by = "terraform"
-    }
-  }
-}
-
-resource "vault_kv_secret_v2" "oauth2_proxy_openobserve_cookie_secret" {
-  mount = vault_mount.kvv2.path
-  name  = "default/oauth2-proxy-openobserve/cookie"
-  data_json = jsonencode({
-    secret = random_password.oauth2_proxy_cookie_secret.result
-  })
-  delete_all_versions = false
-  custom_metadata {
-    max_versions = 5
-    data = {
-      managed_by = "terraform"
-    }
-  }
-}
-
 ### Dex's Vault client, under the dex job's own prefix, which is all a bare
 ### `vault {}` reads. The applications root renders it into Dex's environment.
 resource "vault_kv_secret_v2" "dex_vault_client" {

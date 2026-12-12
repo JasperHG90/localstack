@@ -137,10 +137,6 @@
           {
             "name": "openobserve",
             "node": "orangepi4a"
-          },
-          {
-            "name": "oauth2-proxy-openobserve",
-            "node": "orangepi4a"
           }
         ],
         "fe": {
@@ -149,7 +145,7 @@
         "connect": {
           "protocol": "Send spans to the Alloy on your own node over OTLP; it forwards them here with an ingest-only token.",
           "address": "127.0.0.1:4319 (gRPC) or 127.0.0.1:4320 (HTTP), from a job with host networking.",
-          "auth": "None for producers. Sign in to the UI through Vault, then with OpenObserve's own root user; the credentials are in Vault at default/openobserve/root.",
+          "auth": "None for producers. Sign in to the UI with Login with SSO, which goes through Dex to Vault. OpenObserve's own root user still works as a fallback, with its credentials in Vault at default/openobserve/root.",
           "example": "OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319 OTEL_SERVICE_NAME=myapp"
         }
       },

@@ -6,8 +6,6 @@ it decodes the access token as a JWT, which Vault's opaque `hvb.` token is not
 public issuer, behind the edge (spike:openobserve-enterprise/11). Its config is
 a native YAML file with no secret in it: Dex expands $VAR in its storage and
 connector config, and reads the static client's secret from secretEnv.
-oauth2-proxy-openobserve still guards openobserve.lab until the follow-up
-ticket `openobserve-proxy-removal`.
 """
 
 import re

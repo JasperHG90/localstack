@@ -208,10 +208,11 @@ backend hermesgw
     http-request set-header X-Forwarded-For %[src]
     server hermesgw1 192.168.2.50:9119 check
 
-# openobserve: its own oauth2-proxy on orangepi4a (4183), never OpenObserve's
-# 5080 directly. OpenObserve has a login of its own behind the proxy.
+# openobserve: straight to OpenObserve's 5080, with no proxy in front. It signs
+# people in itself, through Dex ("Login with SSO") or as root (ADR 0057). The
+# applications root's firewall admits this node to 5080.
 backend openobserve
-    server openobserve1 192.168.2.29:4183 check
+    server openobserve1 192.168.2.29:5080 check
 
 # dex: OpenObserve's sign-in through Vault, on ubuntu. No proxy in front: Dex
 # is itself a sign-in page, and OpenObserve calls its token and key endpoints

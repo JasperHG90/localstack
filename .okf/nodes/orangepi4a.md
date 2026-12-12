@@ -1,7 +1,7 @@
 ---
 type: node
 title: orangepi4a, the storage node
-description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume, runs ov-dash in the room the retired phoenix job left, and runs OpenObserve, its OpenFGA and its oauth2-proxy in the room MLflow left. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket, every trace and every log line, so the registry cannot serve a blob."
+description: "The Orange Pi 4A (192.168.2.29) holds SeaweedFS on a 1 to 3.5 TiB volume, runs ov-dash in the room the retired phoenix job left, and runs OpenObserve and its OpenFGA in the room MLflow left. Memory is its limit, several jobs hardcode its address even where a Consul lookup exists, and losing it takes every bucket, every trace and every log line, so the registry cannot serve a blob."
 tags: [node, orangepi4a, orange-pi, arm64, minio, ov-dash, openobserve, storage, nvme]
 status: stable
 generated:
@@ -24,8 +24,6 @@ sources:
     resource: deployments/applications/services/ov-dash.hcl
   - id: openobserve-jobspec
     resource: deployments/applications/services/openobserve.hcl
-  - id: openobserve-proxy-jobspec
-    resource: deployments/infrastructure/services/oauth2-proxy-openobserve.hcl
   - id: alloy-jobspec
     resource: deployments/infrastructure/services/alloy.hcl
   - id: alloy-128mb
@@ -64,7 +62,6 @@ cutover. MinIO ran here until `minio-removal` removed it the same day
 | `ov-dash` (200 MHz, 256 MB, one alloc; cut from 512 on 2026-12-12, 34 MiB used live) | 4182 | `ov_dash_hostname = "orangepi4a"` in `deployments/applications/services.tf`. It would otherwise run next to OpenViking, but radxa had 598 MB free and its stateful neighbors there are pinned by volumes. ov-dash holds nothing on disk, so it moved, at the cost of a LAN hop to 1933 (`ov-dash.hcl` header, commit `30292e2`). See [ov-dash](/components/ov-dash.md). |
 | `openobserve` (2000 MHz, 1536 MB, plus the 20 MHz, 32 MB `bifrost-forwarder` sidecar) | 5080 UI and OTLP/HTTP, 5081 gRPC, 18080 on `127.0.0.1` (forwarder to Bifrost) | Literal constraint in `openobserve.hcl`, held by the `openobserve_data` volume. The only node with room once MLflow left: 2024 MB and 9128 MHz unallocated (spike:mlflow-to-openobserve/2). Measured resident memory here: not recorded yet, taken after the first apply. MLflow held 1536 MB. See [OpenObserve](/components/openobserve.md). |
 | `openfga` (200 MHz, 128 MB, plus a 128 MB prestart migrate; cut from 192 on 2026-12-12, 37 MiB used live) | 8080, 8081, 2112, all on `127.0.0.1` | Beside OpenObserve, which reaches it on loopback, so it needs no firewall rule. It takes a preshared key because OpenObserve's webhooks can reach loopback (ADR 0055). Measured resident memory here: 37 MiB on 2026-12-12. See [OpenObserve](/components/openobserve.md). |
-| `oauth2-proxy-openobserve` (200 MHz, 128 MB) | 4183 | Beside OpenObserve so it dials 5080 on loopback, and because radxa, where the other two proxies run, has no memory to spare. |
 
 The system jobs `node-exporter` and `alloy` run here too.
 
@@ -74,7 +71,8 @@ cache capped at 4096 MB.
 
 Reserved by Nomad jobs after OpenObserve: seaweedfs 1100 MHz and 608 MB with
 its sidecar, ov-dash 200 MHz and 512 MB, openobserve 500 MHz and 1024 MB, the
-proxy 200 MHz and 128 MB, plus the system jobs. The new two take 1152 MB of
+proxy 200 MHz and 128 MB (removed on 2026-12-12, which freed both), plus the
+system jobs. The new two take 1152 MB of
 the 2024 MB unallocated once MLflow left, which leaves about 870 MB.
 OpenFGA's 192 MB leaves about 680 MB. Raising openobserve from 1024 to
 1536 MB for log searches (loop ticket `openobserve-logs`) was planned to leave about 170 MB; Nomad showed 552 MB unallocated just before it on 2026-12-10, so about 40 MB is left.
@@ -89,6 +87,10 @@ History: MLflow (1000 MHz, 1536 MB) ran here from 2026-11-30 until
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md),
 [MLflow](/components/mlflow.md)).
 
+History: `oauth2-proxy-openobserve` (200 MHz, 128 MB) gated OpenObserve
+here until `openobserve-proxy-removal` on 2026-12-12. OpenObserve now signs
+people in itself, through Dex ([Dex](/components/dex.md)).
+
 History: the `phoenix` tracing job ran here until `74fc590` retired it on
 2026-09-09. ov-dash took its place the same day.
 
@@ -100,7 +102,6 @@ History: the `phoenix` tracing job ran here until `74fc590` retired it on
 | `seaweedfs` 8333 and 9327 from the LAN, `node_exporter_orangepi4a` 9100 from `.47` | `deployments/infrastructure/services.tf` |
 | `ov_dash` 4182 from `.30` only | `deployments/applications/services.tf` |
 | `openobserve` 5080 from all five node addresses, for Alloy | `deployments/applications/services.tf` |
-| `oauth2_proxy_openobserve` 4183 from `.30` only | `deployments/infrastructure/services.tf` |
 
 As a caller, `192.168.2.29` is admitted by OpenViking (1933) on radxa, for
 ov-dash. This node's Alloy ships to OpenObserve here, on the `openobserve`
