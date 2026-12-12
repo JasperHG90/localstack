@@ -3,7 +3,7 @@
   "slug": "openobserve-proxy-removal",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "d5133f5e590131e49f32e285c31a6e9bff36753f916473de06a52215a20a2bb9",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "669d7b2b6add304cb623ecf20a2882b5f1f7ff5d399b9bfdeb61d23d43d872b9",
+    "started_at": "2026-12-12T09:53:55+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "669d7b2b6add304cb623ecf20a2882b5f1f7ff5d399b9bfdeb61d23d43d872b9",
   "intent": {
     "epic": null,
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T09:53:48+00:00"
+  "at": "2026-12-12T09:53:55+00:00"
 }
