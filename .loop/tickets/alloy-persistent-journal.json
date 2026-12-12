@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alloy-persistent-journal",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -107,8 +107,14 @@
       "to": "building",
       "at": "2026-12-12T10:26:17+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-12T10:33:34+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T10:33:27+00:00"
+  "at": "2026-12-12T10:33:34+00:00"
 }
