@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "postgres-dynamic-credentials",
-  "plan_hash": "3d5805fdf0f4cbd92201a938fde45759464e5bca1ece6d7b1f52a7fff98d6da0",
+  "plan_hash": "bee515dad97b52eff1f9c9ab79178a79276566df395865b18d2df6cb0b379e2d",
   "problems": [
     {
       "id": "P1",
@@ -36,7 +36,7 @@
       "touches": [
         "deployments/infrastructure/identity.tf"
       ],
-      "checked_by": "an infrastructure apply, then `vault token capabilities sys/mounts/postgres` on a `localstack login` session reads create, read, update, delete",
+      "checked_by": "an infrastructure apply, then `vault policy read developer` holds `sys/mounts/postgres`, `postgres/config/*` and `postgres/roles/*`",
       "seen_by": "operator"
     },
     {
@@ -102,7 +102,7 @@
         "deployments/applications/secrets.tf",
         "deployments/applications/database.tf"
       ],
-      "checked_by": "on the live cluster, Bifrost's alloc is healthy and its virtual keys list; `vault lease revoke` on its lease leaves 0 rows in `pg_roles` for the user and a fresh login refused; the old `bifrost` password is refused; `vault kv get secret/default/bifrost/db` is not found; `select count(*) from pg_class c join pg_roles r on r.oid = c.relowner where r.rolname like 'v-%'` in the bifrost database is 0",
+      "checked_by": "on the live cluster, Bifrost's alloc is healthy on a `v-*` user, its virtual key and provider counts match the pre-cutover dump, and a chat completion through it answers; a revoked `postgres/creds/bifrost` lease leaves 0 rows in `pg_roles` for its user and a fresh login refused; the old `bifrost` password is refused; `vault kv get secret/default/bifrost/db` is not found; `select count(*) from pg_class c join pg_roles r on r.oid = c.relowner where r.rolname like 'v-%'` in the bifrost database is 0",
       "seen_by": "operator"
     },
     {
@@ -121,13 +121,14 @@
       ],
       "touches": [
         ".okf/components/postgres.md",
+        ".okf/components/bifrost.md",
         ".okf/components/vault-secrets-engines.md",
         ".okf/proposals/postgres-dynamic-credentials.md",
         ".okf/architecture/deployment-layers.md",
         ".okf/components/terraform-roots.md",
         "docs/explanation/workload-identity.md",
         ".okf/summary.md",
-        "new:.okf/decisions/0032-the-postgres-database-engine-lives-in-the-applications-root.md"
+        "new:.okf/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md"
       ],
       "checked_by": "`kmctl check` passes and `deployment-layers.md` names the applications-root engine as a known exception in its owns table and Depicts section",
       "seen_by": "nobody"
