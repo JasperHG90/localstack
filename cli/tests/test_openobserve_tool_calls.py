@@ -10,8 +10,10 @@ down 8 branches and function i turns call i into a row
 (spike:openobserve-tool-calls/2). `scripts/openobserve_push_genai_settings.sh`
 pushes the function and the pipeline from git.
 
-The `docker` test runs the files from git on a local OpenObserve at the
-production digest with invented spans. It is left out of the default run:
+The `docker` tests run the files from git on a local OpenObserve at the
+production digest with invented spans; one also checks that a call with no
+name is named `tool` and calls with no id get their own span ids (loop ticket
+`openobserve-tool-calls-reviewer-f1`). They are left out of the default run:
 `uv run pytest -m docker -k local`.
 """
 
@@ -134,8 +136,10 @@ def _row_literal() -> str:
 
 
 def test_vrl_holds_the_index_placeholder_once() -> None:
-    assert TOOL_CALL_VRL.read_text().count("__INDEX__") == 1
-    assert "get(calls, [__INDEX__])" in TOOL_CALL_VRL.read_text()
+    text = TOOL_CALL_VRL.read_text()
+    assert text.count("__INDEX__") == 1
+    assert "index = __INDEX__" in text
+    assert "get(calls, [index])" in text
 
 
 def test_vrl_reads_the_calls_from_the_reply_only() -> None:
@@ -356,26 +360,21 @@ def _span(
     }
 
 
-def _chat(session: str, calls: list[tuple[str, str]], tokens: int) -> dict[str, Any]:
-    reply = [
-        {
-            "role": "assistant",
-            "content": "",
-            "tool_calls": [
-                {
-                    "id": ident,
-                    "name": name,
-                    "type": "function",
-                    "args": json.dumps({"query": "invented"}),
-                }
-                for ident, name in calls
-            ],
-        }
+def _reply(calls: list[tuple[str | None, str | None]]) -> str:
+    """Bifrost's output messages; a None id or name leaves that key out."""
+    tool_calls = [
+        {k: v for k, v in (("id", ident), ("name", name)) if v is not None}
+        | {"type": "function", "args": json.dumps({"query": "invented"})}
+        for ident, name in calls
     ]
+    return json.dumps([{"role": "assistant", "content": "", "tool_calls": tool_calls}])
+
+
+def _chat(session: str, calls: list[tuple[str | None, str | None]], tokens: int) -> dict[str, Any]:
     return {
         "gen_ai.operation.name": "chat",
         "gen_ai.request.model": "invented-model",
-        "gen_ai.output.messages": json.dumps(reply),
+        "gen_ai.output.messages": _reply(calls),
         "gen_ai.input.messages": json.dumps([{"role": "user", "content": "an invented question"}]),
         "gen_ai.usage.input_tokens": tokens,
         "gen_ai.usage.output_tokens": tokens,
@@ -416,7 +415,7 @@ def test_local_openobserve_counts_one_row_per_tool_call() -> None:
         traces = [secrets.token_hex(16) for _ in range(3)]
         roots = [secrets.token_hex(8) for _ in range(3)]
         chats = [secrets.token_hex(8) for _ in range(3)]
-        calls = [
+        calls: list[list[tuple[str | None, str | None]]] = [
             [("call_inv_1", "viking_search"), ("call_inv_2", "viking_read")],
             [],
             [(f"call_inv_m{k}", f"invented_tool_{k}") for k in range(BRANCHES + 2)],
@@ -489,5 +488,41 @@ def test_local_openobserve_counts_one_row_per_tool_call() -> None:
         [listed_session] = [h for h in reply["hits"] if h["session_id"] == session]
         assert listed_session["trace_count"] == 3
         assert listed_session["gen_ai_usage_total_tokens"] == 2 * (5 + 6 + 7)
+    finally:
+        o2.stop()
+
+
+@pytest.mark.docker
+def test_local_openobserve_names_a_bare_call_tool_and_gives_each_call_its_own_span() -> None:
+    if not shutil.which("docker"):
+        pytest.fail("this test needs docker")
+    o2 = _Local()
+    try:
+        chat = {
+            "_timestamp": 1_700_000_000_000_000,
+            "trace_id": secrets.token_hex(16),
+            "span_id": secrets.token_hex(8),
+            "end_time": 1_700_000_000_800_000_000,
+            "gen_ai_output_messages": _reply(
+                [(None, None), (None, None), ("call_inv_1", "viking_search")]
+            ),
+        }
+        rows = []
+        for index in range(3):
+            status, reply = o2.call(
+                "POST",
+                FUNCTIONS_API + "/test",
+                {"function": _function(index), "events": [chat], "trans_type": 0},
+            )
+            assert status == 200, reply
+            [result] = reply["results"]
+            rows.append(result["event"])
+        bare = rows[:2]
+        assert [r["gen_ai_tool_name"] for r in bare] == ["tool", "tool"]
+        assert [r["operation_name"] for r in bare] == ["execute_tool tool"] * 2
+        assert bare[0]["span_id"] != bare[1]["span_id"]
+        assert rows[2]["gen_ai_tool_name"] == "viking_search"
+        assert rows[2]["gen_ai_tool_call_id"] == "call_inv_1"
+        assert len({r["span_id"] for r in rows} | {chat["span_id"]}) == 4
     finally:
         o2.stop()

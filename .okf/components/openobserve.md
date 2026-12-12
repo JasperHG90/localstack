@@ -305,11 +305,15 @@ every span straight through, and also sends each chat span whose reply holds
 `gen_ai/tool_call.vrl` with its `__INDEX__` placeholder set to i, turns call i
 into a row: the chat span's trace, the chat span as parent, `gen_ai_tool_name`,
 `gen_ai_tool_call_id`, the session id and agent, start and end at the chat
-span's end, and no tokens, cost, model or messages. A condition after the
-functions keeps only the rows. One function cannot do it: a row function that
-returns an array drops the record, `#ResultArray#` does not run in a realtime
-traces pipeline, and `abort` passes the original on with an error
-(spike:openobserve-tool-calls/2).
+span's end, and no tokens, cost, model or messages. A call with no name is
+named `tool`, and the row's span id hashes the chat span id, the call id and i,
+so two calls with no id in one reply still get their own spans. VRL turns
+`to_string(null)` into `""`, so the function tests for an empty name rather
+than relying on `??` (spike:openobserve-tool-calls-reviewer-f1/1). A
+condition after the functions keeps only the rows. One function cannot do
+it: a row function that returns an array drops the record, `#ResultArray#`
+does not run in a realtime traces pipeline, and `abort` passes the original on
+with an error (spike:openobserve-tool-calls/2).
 
 `scripts/openobserve_push_genai_settings.sh` pushes the functions first, then
 the pipeline, on every apply. It PUTs `/api/default/functions/{name}` when the
@@ -317,7 +321,8 @@ text differs, ignoring the trailing newline OpenObserve strips. OpenObserve
 allows one realtime pipeline per source stream and refuses a second POST, so
 the script PUTs the stored pipeline with its `pipeline_id` and `version` when
 a field the file sets differs. A new pipeline reaches the ingest path a few
-seconds after the push.
+seconds after the push. A function PUT reaches the running pipeline at once,
+with no change to the pipeline (spike:openobserve-tool-calls-reviewer-f1/2).
 
 The count is tools the model asked for, not tools that ran: a refused or
 failed call counts. Each call counts once, because only the reply is read,
