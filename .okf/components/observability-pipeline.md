@@ -196,9 +196,12 @@ makes this the rule for any job that reads Nomad state. Reading container labels
 through the podman socket was tried first and dropped: podman 3.4.4 on
 jetson-orin-nano and orangepi4a reports no network for host-network containers,
 so `discovery.docker` finds none of them (spike:nomad-log-job-label/8). The
-sidecar's 20 MB and 20 MHz come out of Alloy's share, because orangepi4a and
-ubuntu have no memory left to reserve, and Alloy runs with `GOMEMLIMIT=92MiB`
-under its 108 MB (spike:nomad-log-job-label/14). A sidecar that crashes restarts
+sidecar's 20 MB and 20 MHz come out of Alloy's share
+(spike:nomad-log-job-label/14). Alloy runs with `GOMEMLIMIT=163MiB` under its
+192 MB, raised from 108 MB on 2026-12-12 so a first start can replay an hour
+of persistent journal (spike:alloy-persistent-journal/2). Alloy is a system
+job, so a raise must fit the node with the least free memory, or Alloy stops
+on that node. A sidecar that crashes restarts
 with a delay and leaves Alloy running, but one whose image fails to pull fails
 the whole allocation (spike:nomad-log-job-label/16).
 
@@ -210,6 +213,13 @@ OpenObserve's log detail shows "View Trace" for that column only with
 `O2_SERVICE_STREAMS_ENABLED = "false"` in its job, which drops the
 "Correlated" tabs (spike:openobserve-log-trace-links/2). Journald lines are
 not parsed: no unit writes trace ids there.
+
+`loki.source.journal "journal"` sets no `path`, so Alloy reads both the
+volatile `/run/log/journal` and the persistent `/var/log/journal`. firebat,
+radxa-dragon-q6a and ubuntu keep only the persistent one, and until
+2026-12-12 their journald never reached OpenObserve. With OpenObserve down at
+a first start, the journal leg alone held 156 MiB on radxa-dragon-q6a, since
+the queue keeps the whole replayed hour (spike:alloy-persistent-journal/1).
 
 Journald's `max_age` is `1h`: with a lost cursor Alloy re-reads one hour,
 where it used to re-read 12. OpenObserve refuses records older than 5 hours
@@ -242,8 +252,8 @@ token and its dashboards are built is
 - **Alloy's OTLP ports are 4319/4320, not the defaults.** Alloy is a system
   job, so claiming a port another job already binds on some node fails
   placement on that node, and that node's logs stop shipping without an error.
-  The same reasoning sets Alloy's reservation to 128 MB with `memory_max = 256`:
-  the reservation has to fit the tightest node (`orangepi4a`).
+  The same reasoning bounds Alloy's reservation, 192 MB for Alloy and 20 MB
+  for its sidecar: it has to fit the node with the least free memory.
 - **The host metrics collector's 128 MB is a hard limit.** Memory
   oversubscription is off on this cluster, so Nomad drops `memory_max` and
   `memory` is the cgroup cap. Uncapped, the collector reached 198 MiB in its
