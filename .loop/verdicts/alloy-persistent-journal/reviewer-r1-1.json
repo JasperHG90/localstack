@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The Traps section of the observability pipeline page still says the port reasoning 'sets Alloy's reservation to 128 MB with memory_max = 256'. That is false (192 MB, no memory_max) and contradicts the paragraph this change edited on the same page.",
+      "anchor": ".okf/components/observability-pipeline.md:255",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "orangepi4a's node page says 'Alloy now reserves 128 MB' under 'Memory is the limit'. It now reserves 192 MB, and this is the page an operator reads for the node with the least memory.",
+      "anchor": ".okf/nodes/orangepi4a.md:145",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b30b5b90dcfa6e18ffd6207b68a862c91b7a35351f723caab2797ff15e95e4d6",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T10:39:21+00:00",
+  "checklist": null
+}
