@@ -150,9 +150,10 @@ rollout handoff is [Two-factor auth on Vault logins](/proposals/vault-login-mfa.
   stateful neighbors (driftwatch's baseline volume, OpenViking's workspace)
   are pinned there by single-node-writer volumes. ov-dash holds nothing on
   disk, so it moved. The cost is a LAN hop to 1933.
-- **`memory = 512`, no `memory_max`.** Oversubscription is off, so `memory`
-  is the cap. A folder download is zipped in process with fflate, and an
-  OOM kill signs every session out.
+- **`memory = 256`, no `memory_max`.** Oversubscription is off, so `memory`
+  is the cap, and an OOM kill signs every session out. It was 512, sized for
+  an in-process zip of a folder download that nobody has seen in the UI; the
+  process used 34 MiB live on 2026-12-12, when the operator cut it to 256.
 - **`VAULT_ADDR` is the edge hostname.** The trade and the mint carry
   credentials, so they go over TLS even inside the cluster.
 - **Two env templates, two files.** Two templates writing one destination

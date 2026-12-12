@@ -162,14 +162,14 @@ job "ov-dash" {
       ### alone -- it would read as headroom that does not exist. Measured on
       ### this cluster; see the long note in services/embark.hcl.
       ###
-      ### So `memory` is the enforced cap, and 512 rather than an idle Node
-      ### server's ~100 MB because a folder download is zipped in this process
-      ### with fflate. That is the one operation that can spike, and an
-      ### OOM-killed alloc signs every session out. orangepi4a has the room
-      ### now that phoenix is gone.
+      ### So `memory` is the enforced cap. 256, cut from 512 on 2026-12-12 at
+      ### the operator's request: the process used 34 MiB live. An earlier
+      ### note sized it for an in-process zip of a folder download, which
+      ### nobody has seen in the UI. An OOM-killed alloc signs every session
+      ### out.
       resources {
         cpu    = 200
-        memory = 512
+        memory = 256
       }
     }
   }

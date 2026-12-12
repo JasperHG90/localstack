@@ -131,11 +131,11 @@ job "openfga" {
         network_mode = "host"
       }
 
-      ### Not yet measured on the node; .okf/components/openobserve.md records
-      ### the figure after the first apply.
+      ### 128, cut from 192 on 2026-12-12 at the operator's request: the
+      ### server used 37 MiB live on orangepi4a.
       resources {
         cpu    = 200
-        memory = 192
+        memory = 128
       }
     }
   }
