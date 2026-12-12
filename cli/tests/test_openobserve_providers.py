@@ -18,6 +18,13 @@ the catalog answers on the key whatever models it allows
 OpenObserve's SSRF guard refuses a provider on a private IP, so the provider
 calls a socat sidecar on 127.0.0.1:18080 that forwards to Bifrost, with
 ZO_SSRF_ALLOW_LOOPBACK on (same spike).
+
+"Bifrost decisions" is a second provider, of type systemone, for scorers on the
+decision model clef:27b, which chat completions refuse. Each file names its
+path on the forwarder; this one also names its models, which the script checks
+against the catalog instead of filling them in. OpenObserve v1.2.0 accepted the
+type and stores the endpoint as .../typesafe/v1/systemone (checked live on
+2026-12-12).
 """
 
 import json
@@ -35,10 +42,14 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
 PROVIDERS = APPS / "openobserve" / "providers"
 BIFROST = PROVIDERS / "bifrost.json"
+DECISIONS = PROVIDERS / "bifrost_decisions.json"
 JOBSPEC = APPS / "services" / "openobserve.hcl"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_providers.sh"
 API = "/api/default/providers"
-ENDPOINT = "http://127.0.0.1:18080/v1"
+FORWARDER = "http://127.0.0.1:18080"
+ENDPOINT = f"{FORWARDER}/v1"
+DECISIONS_ENDPOINT = f"{FORWARDER}/typesafe/v1"
+DECISION_MODEL = "ollama/clef:27b"
 BIFROST_URL = "http://192.168.2.50:8080"
 CATALOG = [
     "ollama/glm-5.3",
@@ -46,7 +57,8 @@ CATALOG = [
     "ollama/deepseek-v4.1-flash",
     "ollama/clef:27b",
 ]
-OLLAMA_MODELS = ["ollama/clef:27b", "ollama/deepseek-v4.1-flash", "ollama/glm-5.3"]
+# The chat provider gets the catalog less clef, which the decisions file names.
+OLLAMA_MODELS = ["ollama/deepseek-v4.1-flash", "ollama/glm-5.3"]
 MODEL = "ollama/deepseek-v4.1-flash"
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
@@ -73,6 +85,11 @@ def _bifrost() -> dict[str, Any]:
     return loaded
 
 
+def _decisions() -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads(DECISIONS.read_text())
+    return loaded
+
+
 # ---- the provider file ----
 
 
@@ -80,13 +97,25 @@ def test_file_defines_bifrost_as_the_default_openai_provider() -> None:
     assert _bifrost() == {
         "name": "Bifrost",
         "providerType": "openai",
+        "path": "/v1",
         "defaultModel": MODEL,
         "isDefault": True,
     }
 
 
-def test_file_folder_holds_only_the_bifrost_provider() -> None:
-    assert sorted(p.name for p in PROVIDERS.iterdir()) == ["bifrost.json"]
+def test_file_defines_the_clef_decision_provider_on_the_systemone_route() -> None:
+    assert _decisions() == {
+        "name": "Bifrost decisions",
+        "providerType": "systemone",
+        "path": "/typesafe/v1",
+        "defaultModel": DECISION_MODEL,
+        "availableModels": [DECISION_MODEL],
+        "isDefault": False,
+    }
+
+
+def test_file_folder_holds_the_two_bifrost_providers() -> None:
+    assert sorted(p.name for p in PROVIDERS.iterdir()) == ["bifrost.json", "bifrost_decisions.json"]
 
 
 def test_file_default_model_is_allowed_on_the_openobserve_virtual_key() -> None:
@@ -128,7 +157,7 @@ def test_terraform_provisioner_passes_folder_endpoints_and_key_path() -> None:
     assert "scripts/openobserve_push_providers.sh" in provisioner
     assert "vault_kv_secret_v2.openobserve_root.name" in provisioner
     assert "openobserve/providers" in provisioner
-    assert f'"{ENDPOINT}"' in provisioner
+    assert f'"{FORWARDER}"' in provisioner
     assert "vault_kv_secret_v2.openobserve_bifrost.name" in provisioner
     assert "null_resource.bifrost_ready.triggers.endpoint" in provisioner
     assert not re.search(r"192\.168\.2\.50", provisioner)
@@ -313,7 +342,10 @@ class _Fake:
         return loaded
 
     def run(
-        self, refuse_writes: bool = False, catalog_fails: bool = False
+        self,
+        refuse_writes: bool = False,
+        catalog_fails: bool = False,
+        providers: Path = PROVIDERS,
     ) -> subprocess.CompletedProcess[str]:
         for log in ("requests.jsonl", "argv.jsonl"):
             (self.state / log).unlink(missing_ok=True)
@@ -337,8 +369,8 @@ class _Fake:
                 "/nonexistent/id_rsa",
                 "secret",
                 "default/openobserve/root",
-                str(PROVIDERS),
-                ENDPOINT,
+                str(providers),
+                FORWARDER,
                 "default/openobserve/bifrost",
                 BIFROST_URL,
             ],
@@ -363,42 +395,56 @@ def fake(tmp_path: Path) -> _Fake:
     return _Fake(tmp_path)
 
 
-def _want() -> dict[str, Any]:
+def _want() -> dict[str, dict[str, Any]]:
+    bifrost = {k: v for k, v in _bifrost().items() if k != "path"}
+    decisions = {k: v for k, v in _decisions().items() if k != "path"}
     return {
-        **_bifrost(),
-        "availableModels": OLLAMA_MODELS,
-        "endpoint": ENDPOINT,
-        "authConfig": {"api_key": BIFROST_KEY},
+        "Bifrost": {
+            **bifrost,
+            "availableModels": OLLAMA_MODELS,
+            "endpoint": ENDPOINT,
+            "authConfig": {"api_key": BIFROST_KEY},
+        },
+        "Bifrost decisions": {
+            **decisions,
+            "endpoint": DECISIONS_ENDPOINT,
+            "authConfig": {"api_key": BIFROST_KEY},
+        },
     }
 
 
-def test_push_creates_the_provider_with_endpoint_and_key_on_a_fresh_org(fake: _Fake) -> None:
+def _bodies(requests: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {r["body"]["name"]: r["body"] for r in requests}
+
+
+def test_push_creates_both_providers_with_endpoint_and_key_on_a_fresh_org(fake: _Fake) -> None:
     result = fake.run()
     assert result.returncode == 0, result.stderr
-    [post] = fake.requests("POST")
-    assert post["path"] == API
-    assert post["body"] == _want()
+    posts = fake.requests("POST")
+    assert {p["path"] for p in posts} == {API}
+    assert _bodies(posts) == _want()
     assert not fake.requests("PUT")
 
 
-def test_push_updates_an_existing_provider_by_id_without_a_second_post(fake: _Fake) -> None:
+def test_push_updates_existing_providers_by_id_without_a_second_post(fake: _Fake) -> None:
     other = {"id": "id-other", "name": "Other", "providerType": "anthropic", "isDefault": False}
     stale = {"id": "id-bifrost", "name": "Bifrost", "providerType": "openai", "isDefault": False}
-    fake.seed([other, stale])
+    decisions = {"id": "id-dec", "name": "Bifrost decisions", "providerType": "systemone"}
+    fake.seed([other, stale, decisions])
     result = fake.run()
     assert result.returncode == 0, result.stderr
     assert not fake.requests("POST")
-    [put] = fake.requests("PUT")
-    assert put["path"] == f"{API}/id-bifrost"
-    assert put["body"] == _want()
+    puts = fake.requests("PUT")
+    assert sorted(p["path"] for p in puts) == [f"{API}/id-bifrost", f"{API}/id-dec"]
+    assert _bodies(puts) == _want()
     assert [p for p in fake.stored() if p["name"] == "Other"] == [other]
 
 
-def test_push_runs_twice_and_still_holds_one_provider(fake: _Fake) -> None:
+def test_push_runs_twice_and_still_holds_one_of_each_provider(fake: _Fake) -> None:
     for _ in range(2):
         result = fake.run()
         assert result.returncode == 0, result.stderr
-    assert [p["name"] for p in fake.stored()] == ["Bifrost"]
+    assert sorted(p["name"] for p in fake.stored()) == ["Bifrost", "Bifrost decisions"]
 
 
 def test_push_keeps_the_key_and_password_off_command_lines_and_output(fake: _Fake) -> None:
@@ -412,13 +458,17 @@ def test_push_keeps_the_key_and_password_off_command_lines_and_output(fake: _Fak
         assert secret not in result.stderr
 
 
-def test_push_fills_available_models_from_the_bifrost_catalog(fake: _Fake) -> None:
-    fake.catalog(["ollama/zeta", "embark/embedding", MODEL, "ollama/alpha:7b", "gemini/x"])
+def test_push_fills_available_models_from_the_catalog_only_where_the_file_names_none(
+    fake: _Fake,
+) -> None:
+    fake.catalog(
+        ["ollama/zeta", "embark/embedding", MODEL, DECISION_MODEL, "ollama/alpha:7b", "gemini/x"]
+    )
     result = fake.run()
     assert result.returncode == 0, result.stderr
-    [post] = fake.requests("POST")
-    assert post["body"]["availableModels"] == ["ollama/alpha:7b", MODEL, "ollama/zeta"]
-    assert post["body"]["defaultModel"] == MODEL
+    bodies = _bodies(fake.requests("POST"))
+    assert bodies["Bifrost"]["availableModels"] == ["ollama/alpha:7b", MODEL, "ollama/zeta"]
+    assert bodies["Bifrost decisions"]["availableModels"] == [DECISION_MODEL]
     [catalog] = [r for r in fake.requests("GET") if r["path"] == "/v1/models"]
     assert catalog["url"] == f"{BIFROST_URL}/v1/models"
 
@@ -443,11 +493,49 @@ def test_push_fails_when_the_catalog_lacks_models(fake: _Fake, catalog: list[str
     assert not fake.requests("PUT")
 
 
-def test_push_fails_when_the_catalog_lacks_the_default_model_and_names_it(fake: _Fake) -> None:
-    fake.catalog(["ollama/glm-5.3"])
+@pytest.mark.parametrize(
+    ("catalog", "missing"),
+    [([DECISION_MODEL], MODEL), ([MODEL], DECISION_MODEL)],
+    ids=["chat-default", "decision-model"],
+)
+def test_push_fails_when_the_catalog_lacks_a_named_model_and_names_it(
+    fake: _Fake, catalog: list[str], missing: str
+) -> None:
+    fake.catalog(catalog)
     result = fake.run()
     assert result.returncode != 0
-    assert MODEL in result.stderr
+    assert missing in result.stderr
+    assert not fake.requests("POST")
+    assert not fake.requests("PUT")
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        {"name": "X", "providerType": "openai", "defaultModel": MODEL},
+        {"name": "X", "providerType": "openai", "path": "/v1"},
+        {
+            "name": "X",
+            "providerType": "openai",
+            "path": "/v1",
+            "defaultModel": MODEL,
+            "availableModels": [],
+        },
+    ],
+    ids=["no-path", "no-default-model", "empty-model-list"],
+)
+def test_push_refuses_a_malformed_file_before_any_write(
+    fake: _Fake, tmp_path: Path, broken: dict[str, Any]
+) -> None:
+    folder = tmp_path / "providers"
+    folder.mkdir()
+    shutil.copy(BIFROST, folder / BIFROST.name)
+    (folder / "x.json").write_text(json.dumps(broken))
+    result = fake.run(providers=folder)
+    assert result.returncode != 0
+    assert "x.json" in result.stderr
+    assert not fake.requests("POST")
+    assert not fake.requests("PUT")
 
 
 def test_push_fails_when_the_catalog_call_fails(fake: _Fake) -> None:

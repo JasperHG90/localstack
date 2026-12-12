@@ -3,6 +3,7 @@ description: "Write an OpenObserve LLM-judge scorer that scores through Bifrost,
 stale_after: 2027-03-11
 sources:
   - resource: deployments/applications/openobserve/providers/bifrost.json
+  - resource: deployments/applications/openobserve/providers/bifrost_decisions.json
   - resource: scripts/openobserve_push_providers.sh
 ---
 
@@ -40,6 +41,9 @@ Open Evaluate, then Scorers, choose New scorer, and pick the LLM judge. Select
 the list, or leave it empty to use `ollama/deepseek-v4.1-flash`. A model Bifrost
 added since the last apply of the applications root is not in the list yet,
 and OpenObserve refuses a model outside it.
+To score with the decision model `ollama/clef:27b`, select `Bifrost
+decisions` instead: clef answers only on Bifrost's decisions route, which that
+provider calls.
 
 ### Step 3: Write a template that names the output keys
 

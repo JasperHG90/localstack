@@ -403,10 +403,12 @@ resource "terraform_data" "openobserve_genai_settings" {
 
 ### OpenObserve's model providers, from openobserve/providers/, pushed like the
 ### alerts above. Bifrost is the default, so LLM judges, scorers and
-### evaluations call it. The provider reaches Bifrost through the forwarder on
+### evaluations call it. "Bifrost decisions" is a System One provider on
+### Bifrost's decisions route, for scorers on clef:27b, a decision model that
+### chat completions refuse. The provider reaches Bifrost through the forwarder on
 ### 127.0.0.1:18080 in services/openobserve.hcl: OpenObserve refuses a
 ### provider on a private IP (spike:openobserve-model-provider/1). The script
-### fills the provider's model list from Bifrost's catalog at the address
+### fills Bifrost's model list from Bifrost's catalog at the address
 ### bifrost_ready polls, from this machine.
 resource "terraform_data" "openobserve_providers" {
   triggers_replace = timestamp()
@@ -421,7 +423,7 @@ resource "terraform_data" "openobserve_providers" {
       var.secret_mount,
       vault_kv_secret_v2.openobserve_root.name,
       "${abspath(path.module)}/openobserve/providers",
-      "http://127.0.0.1:18080/v1",
+      "http://127.0.0.1:18080",
       vault_kv_secret_v2.openobserve_bifrost.name,
       null_resource.bifrost_ready.triggers.endpoint,
     ])

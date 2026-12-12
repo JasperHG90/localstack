@@ -4,11 +4,13 @@
 # (deployments/applications/services.tf) on every apply. The tunnel, the root
 # login and the health wait work as in openobserve_push_alerts.sh.
 #
-# Each file in the folder is one provider without its endpoint, key or model
-# list: the script adds the endpoint from its argument, the key from Vault, and
-# as availableModels every ollama/ model in Bifrost's catalog, read on each run
-# so the list cannot go stale. OpenObserve refuses a scorer on a model outside
-# that list (spike:openobserve-ollama-models/2). It finds a
+# Each file in the folder is one provider without its endpoint or key: the
+# script joins the forwarder address from its argument with the file's `path`,
+# and adds the key from Vault. A file that names its availableModels keeps
+# them, and they must be in Bifrost's catalog. A file that names none gets
+# every other ollama/ model in the catalog, read on each run so the list
+# cannot go stale. OpenObserve refuses a scorer on a model outside that list
+# (spike:openobserve-ollama-models/2). It finds a
 # provider by name, POSTs a missing one and PUTs an existing one by id. It PUTs
 # on every run because OpenObserve masks the stored key, so a rotated key
 # cannot be told from an unchanged one (spike:openobserve-model-provider/1).
@@ -19,7 +21,7 @@
 set -euo pipefail
 
 if [ "$#" -ne 8 ]; then
-  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <providers_dir> <endpoint> <key_kv_path> <bifrost_url>" >&2
+  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <providers_dir> <forwarder_url> <key_kv_path> <bifrost_url>" >&2
   exit 64
 fi
 ssh_target=$1
@@ -88,18 +90,37 @@ if [ -z "$ready" ]; then
   exit 1
 fi
 
+# Every file's models are checked before the first write, so a bad file
+# leaves OpenObserve as it was.
+for file in "$providers"/*.json; do
+  if ! jq -e '(.path | type == "string" and startswith("/"))
+      and (.defaultModel | type == "string" and . != "")
+      and ((has("availableModels") | not) or (.availableModels | type == "array" and length > 0))' \
+    "$file" >/dev/null; then
+    echo "$file: needs a path starting with /, a defaultModel, and no empty availableModels" >&2
+    exit 1
+  fi
+  missing=$(jq -r --slurpfile models "$dir/models.json" \
+    '[.defaultModel, (.availableModels // [])[]] - $models[0] | join(" ")' "$file")
+  if [ -n "$missing" ]; then
+    echo "provider $(jq -r .name "$file"): $missing not in bifrost's catalog" >&2
+    exit 1
+  fi
+done
+
+# A model another file names belongs to that provider alone: clef answers only
+# on Bifrost's decisions route, so the chat provider must not offer it.
+jq -s '[.[].availableModels // [] | .[]]' "$providers"/*.json >"$dir/named.json"
+jq --slurpfile named "$dir/named.json" '. - $named[0]' "$dir/models.json" >"$dir/rest.json"
+
 url=http://localhost/api/default/providers
 as_root "$url" >"$dir/stored.json"
 for file in "$providers"/*.json; do
   name=$(jq -r .name "$file")
-  default=$(jq -r .defaultModel "$file")
-  if ! jq -e --arg m "$default" 'index($m)' "$dir/models.json" >/dev/null; then
-    echo "provider $name: default model $default is not in bifrost's catalog" >&2
-    exit 1
-  fi
   # The key reaches jq through the environment, so it stays off argv.
-  API_KEY=$api_key jq --arg e "$endpoint" --slurpfile models "$dir/models.json" \
-    '. + {availableModels: $models[0], endpoint: $e, authConfig: {api_key: env.API_KEY}}' \
+  API_KEY=$api_key jq --arg e "$endpoint" --slurpfile models "$dir/rest.json" \
+    'del(.path) + {availableModels: (.availableModels // $models[0]), endpoint: ($e + .path),
+      authConfig: {api_key: env.API_KEY}}' \
     "$file" >"$dir/body.json"
   id=$(jq -r --arg n "$name" '[.list[] | select(.name == $n)][0].id // empty' "$dir/stored.json")
   if [ -z "$id" ]; then

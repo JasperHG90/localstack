@@ -105,6 +105,8 @@ sources:
     resource: scripts/openobserve_push_providers.sh
   - id: providers-file
     resource: deployments/applications/openobserve/providers/bifrost.json
+  - id: providers-decisions-file
+    resource: deployments/applications/openobserve/providers/bifrost_decisions.json
   - id: providers-test
     resource: cli/tests/test_openobserve_providers.py
   - id: tool-call-function
@@ -456,6 +458,25 @@ whatever models the key allows, 27 ollama ids on 2026-12-11
 fails when the catalog call fails, lists no ollama model, or lacks the
 default model. A model added to Bifrost's catalog reaches OpenObserve on the
 next apply of the applications root.
+
+**The decision provider.** `providers/bifrost_decisions.json` adds `Bifrost
+decisions`, a `systemone` (System One) provider for scorers on
+`ollama/clef:27b`. clef is a decision model: Bifrost serves it on its
+decisions routes and refuses it on chat completions. The file names its
+path, `/typesafe/v1`, and OpenObserve appends `/systemone`, the route on
+which Bifrost answers for any decision provider given a `provider/model`
+name. Checked live on 2026-12-12: OpenObserve v1.2.0 stored the provider
+with that endpoint, and `POST /api/default/scorers/test` with an LLM judge on
+it scored "Paris is the capital of France." for the capital of France at
+0.9476 and "Berlin ..." at 0.0189, with reasoning "System One yes-probability
+... scaled onto 0-1". The file names its model, so the script sends that list
+after checking the model is in the catalog, and leaves clef out of the
+`Bifrost` provider's list, where chat completions would refuse it.
+OpenObserve's docs say the type is for scorers only.
+
+Each provider file names its `path` on the forwarder (`/v1` for Bifrost). The
+script checks every file (a path, a default model, catalog models) before its
+first write, so a bad file leaves OpenObserve as it was.
 
 OpenObserve cannot read Vault or a secret reference for provider auth. It
 keeps the key encrypted in its own database (spike:openobserve-model-provider/2).
