@@ -1,0 +1,17 @@
+journalctl lines in the last hour at start: 95521
+t=0s anon=16MiB lines_read=0
+t=20s anon=60MiB lines_read=82093
+t=40s anon=61MiB lines_read=96275
+t=60s anon=61MiB lines_read=96854
+t=80s anon=61MiB lines_read=97584
+t=100s anon=63MiB lines_read=98253
+t=120s anon=59MiB lines_read=98914
+t=140s anon=59MiB lines_read=99661
+t=160s anon=59MiB lines_read=100344
+go_memstats_heap_inuse_bytes 5.2936704e+07
+go_memstats_sys_bytes 7.6245272e+07
+loki_source_journal_target_lines_total 100859
+otelcol_exporter_queue_size 0
+otelcol_exporter_queue_size 0
+otelcol_exporter_queue_size 0
+SUMMARY peak_anon=63MiB oom_kill=0 state=(0 running=true oomkilled=false) lines_read=100859 expected~95521 live_alloy_anon=84MiB
