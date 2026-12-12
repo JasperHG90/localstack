@@ -48,9 +48,11 @@ Scope, mirroring the Redis engine in `deployments/infrastructure/database.tf`:
   one connection authenticating as a dedicated `vault-dbengine-admin` role
   (LOGIN, CREATEROLE, `ADMIN OPTION` on each owner role), never as root
   `localstack`.
-- `local.postgres_dynamic_consumers`, one entry per converted job, driving one
-  `vault_database_secret_backend_role`, one `vault_policy` and one
-  `vault_jwt_auth_backend_role` each, as `local.redis_cache_consumers` does.
+- `local.postgres_dynamic_consumers`, one entry per converted job, in each
+  root: in applications it maps the job to its owner role and drives one
+  `vault_database_secret_backend_role`; in infrastructure it lists the job and
+  drives one `vault_policy` and one `vault_jwt_auth_backend_role`, as
+  `local.redis_cache_consumers` does. A test keeps the two lists equal.
   An owner role named there keeps its database and objects but becomes
   `NOLOGIN` with no password, and loses its `random_password` and its human
   copy at `default/postgres/<role>`.
@@ -81,27 +83,44 @@ Scope, mirroring the Redis engine in `deployments/infrastructure/database.tf`:
   `postgresql_grant_role` with `with_admin_option = true`, and the code says
   the admin role must not be changed in place while a lease is live: its
   password is rotated through Vault, not by bumping the write-only version.
+  This changes ADR 0005's accepted requirement 5, so the draft record O5 writes
+  carries it as a requirement, and ADR 0005 gets a dated line under
+  `## Corrections` pointing to that record, so the next conversion does not
+  follow the old text back to the failure.
 - An owner role that goes `NOLOGIN` keeps its old password hash: the same
   provider's `setRolePassword` does nothing when `password` becomes empty.
   `NOLOGIN` alone refuses the old password, and rollout step 5 clears the hash
   with `ALTER ROLE bifrost PASSWORD NULL` so a later `LOGIN` cannot revive it.
 
-Placement follows `.claude/rules/terraform-file-layout.md`: engine, admin role
-and Vault database roles in `database.tf`, the admin KV copy in `secrets.tf`,
-policies and JWT roles in a new `machine_roles.tf` (a name the rule already
-lists), the job in `services.tf`. The admin role must be created by the
-`postgresql` provider, which only the applications root has (`provider
-"postgresql"` in `deployments/applications/providers.tf`), and the write-only
-chain must write the role and the connection in one apply, so the engine lands
-in the applications root, as the PoC did. That breaks the boundary in
+Placement follows `.claude/rules/terraform-file-layout.md` and keeps the
+exception to the root boundary as small as the write-only chain allows. The
+admin role must be created by the `postgresql` provider, which only the
+applications root has (`provider "postgresql"` in
+`deployments/applications/providers.tf`), and the chain must write that role,
+its KV copy and the Vault connection in one apply. So the applications root
+holds the engine: mount, connection, admin role and Vault database roles in
+`database.tf` (the roles name the connection, which must exist first), and the
+admin KV copy in `secrets.tf`. The per-job `vault_policy` and
+`vault_jwt_auth_backend_role` are not tied to the chain, so they stay where
+every other per-job policy and JWT role lives, in
+`deployments/infrastructure/machine_roles.tf`, beside the Redis engine's
+`redis_cache_read` and `redis_cache`, which already serve an application job
+(ADR 0006's 2026-10-19 Correction). The job stays in `services.tf`.
+
+The engine half still breaks the boundary in
 `.okf/architecture/deployment-layers.md` ("Applications root ... any Vault
 mount, auth method, policy or role" in its does-not-own column). The operator
-chose this exception on 2026-11-19 over keeping every Vault object in
-infrastructure, which would split the write-only chain across two roots so the
-connection could not verify on a first apply and every rotation would need both
-roots in order. O5 writes the choice down as a draft decision record. The
-`developer` policy in `deployments/infrastructure/identity.tf` gains exact
-grants on `sys/mounts/postgres`, `postgres/config/*` and `postgres/roles/*`, so
+chose an applications-root engine on 2026-11-19, in a plan they committed
+themselves (commit `bf52c9663`, "operator: commit plans"), over keeping every
+Vault object in infrastructure, which would split the write-only chain across
+two roots so the connection could not verify on a first apply and every
+rotation would need both roots in order. Their choice then also put the
+policies and JWT roles in applications; this plan narrows it to the objects the
+chain forces, so the exception covers no more than they chose and the rest
+follows the documented boundary. O5 writes the placement down as a draft
+decision record for the operator to accept. The `developer` policy in
+`deployments/infrastructure/identity.tf` gains exact grants on
+`sys/mounts/postgres`, `postgres/config/*` and `postgres/roles/*`, so
 infrastructure applies first, as it already does.
 
 Rollout, so Bifrost is down for no more than one restart:
@@ -110,11 +129,15 @@ Rollout, so Bifrost is down for no more than one restart:
    outside the repo.
 2. Destroy the stale KV metadata at `secret/default/postgres/vault-dbengine-admin`
    (spike:postgres-dynamic-credentials/2).
-3. Apply infrastructure, targeted at `vault_policy.developer` (O1).
+3. Apply infrastructure from one saved, targeted plan: `vault_policy.developer`
+   (O1) and the bifrost policy and JWT role (O3).
 4. Apply applications from one saved, targeted plan: the engine, admin role,
-   Vault roles, policy and JWT role, the job, and the `bifrost` role going
+   Vault database roles, the job, and the `bifrost` role going
    `NOLOGIN` with its KV entries gone (O2 to O4). Bifrost restarts once, as the
-   job update replaces its alloc.
+   job update replaces its alloc. The job depends on the database role by
+   reference, so it registers only once Vault can mint. The `bifrost` role
+   goes `NOLOGIN` a little before the job update; the old alloc keeps the
+   sessions it holds, as spike 4 saw after a revoke, so this adds no restart.
 5. As root, `ALTER ROLE bifrost PASSWORD NULL`.
 
 Rollback, if Bifrost does not come up healthy on the minted user: as root, give
@@ -123,8 +146,10 @@ role `bifrost` `LOGIN` and a fresh password, write it to
 to the version before the cutover, whose template reads that path under the
 default `nomad-workloads` role. That is one more restart and touches no data;
 the database is only ever owned by `bifrost`. The `pg_dump` from step 1 covers
-data loss, which risk 1's spike rules out. `git revert` of the ticket commit
-and an apply then puts Terraform back in step.
+data loss, which risk 1's spike rules out. Only once the reverted job runs on
+the static user, `git revert` of the ticket commit and an apply of both roots
+put Terraform back in step; that writes a new static password and costs one
+more restart, and destroys the `postgres` mount.
 
 Postgres consumers today, and what this ticket does with each:
 
@@ -163,7 +188,7 @@ root password, and the consumers marked follow-up above.
 ## Goals
 
 - G1: Bifrost's Postgres credential dies with its lease, and a revoked lease's user can no longer connect
-- G2: Converting the next Postgres consumer is one entry in a list plus its jobspec change
+- G2: Converting the next Postgres consumer is one entry in each root's consumer list plus its jobspec change
 
 ## Outcomes
 
@@ -189,9 +214,9 @@ root password, and the consumers marked follow-up above.
 - kind: support
 - goal: G2
 - fixes: P2
-- needs: O2
-- touches: `new:deployments/applications/machine_roles.tf`
-- checked by: `vault read auth/jwt-nomad/role/postgres-bifrost` shows `bound_claims` on `nomad_job_id = bifrost` and both `nomad-workloads` and the creds-read policy
+- needs: O1
+- touches: `deployments/infrastructure/machine_roles.tf`
+- checked by: `vault read auth/jwt-nomad/role/postgres-bifrost` shows `bound_claims` on `nomad_job_id = bifrost` and both `nomad-workloads` and the creds-read policy, whose only path is `postgres/creds/bifrost`; a test fails when the two roots' consumer lists differ
 - seen by: operator
 
 ### O4: Bifrost reads a minted Postgres user and its static password is gone
@@ -208,8 +233,8 @@ root password, and the consumers marked follow-up above.
 - goal: G2
 - fixes: P2
 - needs: O4
-- touches: `.okf/components/postgres.md`, `.okf/components/bifrost.md`, `.okf/components/vault-secrets-engines.md`, `.okf/proposals/postgres-dynamic-credentials.md`, `.okf/architecture/deployment-layers.md`, `.okf/components/terraform-roots.md`, `docs/explanation/workload-identity.md`, `.okf/summary.md`, `new:.okf/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md`
-- checked by: `kmctl check` passes and `deployment-layers.md` names the applications-root engine as a known exception in its owns table and Depicts section
+- touches: `.okf/components/postgres.md`, `.okf/components/bifrost.md`, `.okf/components/vault-secrets-engines.md`, `.okf/proposals/postgres-dynamic-credentials.md`, `.okf/architecture/deployment-layers.md`, `.okf/components/terraform-roots.md`, `docs/explanation/workload-identity.md`, `.okf/summary.md`, `.okf/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md`, `new:.okf/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md`
+- checked by: `kmctl check` passes; `deployment-layers.md` names the applications-root engine as a known exception in its owns table and Depicts section; the draft record states the admin-role membership requirement and ADR 0005's Corrections points to it
 - seen by: nobody
 
 ## Could invalidate this plan
