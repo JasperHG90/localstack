@@ -3,7 +3,7 @@
   "slug": "alloy-persistent-journal",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "1026dd973b57f8a7d7f7a54a6c248e426eb89b3bced2ad0f605f2e8fe8ce7a8f",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "691c000fab71cf5774f060922c69147418667c72e1ff89889c00722a71b3bacf",
+    "started_at": "2026-12-12T10:24:43+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "691c000fab71cf5774f060922c69147418667c72e1ff89889c00722a71b3bacf",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T10:24:36+00:00"
+  "at": "2026-12-12T10:24:43+00:00"
 }

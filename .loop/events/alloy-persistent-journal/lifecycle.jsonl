@@ -3,3 +3,4 @@
 {"at": "2026-12-12T09:50:27+00:00", "by": "human:jasperginn@gmail.com", "epic": null, "id": "g21", "kind": "grant", "schema_version": "1.0", "steps": ["eval-sign", "plan-keep-whole", "ticket-promote", "ticket-drop", "ticket-done-outside", "ticket-override", "state-resume", "drive-install", "drive-uninstall", "judgements-label"], "tickets": ["alloy-persistent-journal", "openobserve-proxy-removal"], "until": "2026-12-13T09:50:27+00:00"}
 {"at": "2026-12-12T10:24:17+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-12T10:24:20+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-12T10:24:43+00:00", "binds": "691c000fab71cf5774f060922c69147418667c72e1ff89889c00722a71b3bacf", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
