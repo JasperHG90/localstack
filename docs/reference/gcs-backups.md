@@ -147,7 +147,7 @@ nomad job dispatch -meta bucket=<name> restore-s3
   4. Lists every directory under the GCS prefix and on SeaweedFS, and fails if
      any GCS directory is missing on SeaweedFS. `rclone check` alone passes
      with every directory marker missing.
-- Exit codes, because the `deploy` token cannot read alloc logs:
+- Exit codes, so the job's status says which step failed:
 
   | Code | Failed step |
   |---|---|

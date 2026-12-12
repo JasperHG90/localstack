@@ -70,8 +70,12 @@ provider "nomad" {
 ### Nomad ACL policy for the Terraform deployer.
 ### Scoped to exactly what deploying this repo's nomad_job and
 ### nomad_dynamic_host_volume resources needs, and no more: no alloc-exec,
-### no alloc-node-exec, no list-jobs / dispatch-job / read-logs / read-fs,
-### and no node / agent / operator access.
+### no alloc-node-exec, no list-jobs / read-fs, and no node / agent /
+### operator access.
+###
+### `localstack env` and the `nomad` shim hand this same token to the
+### operator, so it also carries read-logs for `nomad alloc logs`. That adds
+### no real reach: submit-job already lets it run a job that prints anything.
 ###
 ### The host-volume-* capabilities are NAMESPACE capabilities that govern
 ### managing dynamic host volumes (create/read/delete the volume resource),
@@ -100,6 +104,7 @@ resource "nomad_acl_policy" "deploy" {
         # restore-s3 is a parameterized job, run per bucket with
         # `nomad job dispatch`.
         "dispatch-job",
+        "read-logs",
         "host-volume-create",
         "host-volume-register",
         "host-volume-read",
