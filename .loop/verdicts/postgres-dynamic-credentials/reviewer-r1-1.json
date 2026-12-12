@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Row r3's command (-k static) still passes when bifrost is dropped from local.postgres_dynamic_consumers, which makes role bifrost LOGIN again with a random_password. Neither static test checks that bifrost is a dynamic owner; only test_bifrost_is_a_consumer_of_its_own_role does, and -k static does not select it. Checked with a mutation in a scratch copy: 2 passed.",
+      "anchor": "cli/tests/test_postgres_dynamic_credentials.py:165",
+      "category": "test-mismatch",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Rollback step 3 in postgres.md pins `nomad job revert bifrost <version>` to version 26. Nomad keeps only six versions (22 to 27 today), so after five more Bifrost job updates version 26 is gone and the step fails. The page does not say how to roll back then, for example by applying a targeted nomad_job.bifrost from the pre-cutover jobspec.",
+      "anchor": ".okf/components/postgres.md:113",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "workload-identity-chain.md still lists 'Four families today' of dedicated jwt-nomad roles in machine_roles.tf, which now leaves out the new postgres-<job> family. It also says nothing checks that a dedicated role copies the shared role's claim_mappings and token lifetimes, but the new test now checks that for postgres-<job>.",
+      "anchor": ".okf/components/workload-identity-chain.md:81",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "Two prose lines are not wrapped at 80 characters: ADR 0060's Decision paragraph ('engine's. This is the smallest break ...') and postgres.md's '`local.postgres_dynamic_owners`, which is NOLOGIN ...' line.",
+      "anchor": ".okf/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md:46",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "377048050f2fae3e0aaad40e613807859c2264ebb72d35ae473def000500f999",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T20:03:44+00:00",
+  "checklist": null
+}
