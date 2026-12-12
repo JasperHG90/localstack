@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-alloc-logs-readable",
-  "plan_hash": "8a9bb6823d978cec1096676dc2c6f742746a71e361228cdb1c65b3e994ad5927",
+  "plan_hash": "1b21ef8df9fc8b21b982ca2cc57ee50e68c9fbf1a9f2d0294af1be61699a7c58",
   "problems": [
     {
       "id": "P1",
@@ -28,7 +28,7 @@
       "touches": [
         "deployments/infrastructure/machine_roles.tf"
       ],
-      "checked_by": "`terraform plan` shows only `nomad_acl_policy.deploy` changing; after apply, `nomad alloc logs -tail -n 1` exits 0 for the ov-sync-consumer, openviking and bifrost allocs on radxa and one alloc on another node",
+      "checked_by": "`terraform plan` shows only `nomad_acl_policy.deploy` changing; after apply, `nomad alloc logs -tail -n 1` exits 0 for the ov-sync-consumer, openviking and bifrost allocs on radxa and the `alloy` task on each other node",
       "seen_by": "operator"
     },
     {
@@ -46,8 +46,7 @@
         0
       ],
       "touches": [
-        ".okf/components/deployer-credentials.md",
-        ".okf/components/localstack-cli.md"
+        ".okf/components/terraform-roots.md"
       ],
       "checked_by": "`kmctl check` passes and the pages name `read-logs` where they list what `deploy` grants",
       "seen_by": "nobody"
