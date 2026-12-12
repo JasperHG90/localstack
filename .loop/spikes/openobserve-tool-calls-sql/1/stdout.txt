@@ -1,0 +1,15 @@
+POST realtime: 200
+DELETE function in use (before pipeline): (409, '{"code":409,"message":"Warning: Function \'tool_call_0\' has 1 pipeline dependencies. Please remove these pipelines first: [{\\"id\\":\\"7537603137566146560\\",\\"name\\":\\"tool_calls\\"}]"}')
+PUT realtime->scheduled in place: (400, '{"code":400,"message":"Invalid DerivedStream config: DerivedStream not saved due to failed test run caused by Stream \\"default\\" not found in schema, skipping alert evaluation"}')
+POST scheduled while realtime of same name exists: 400
+stored source_type now: realtime
+DELETE pipeline: 200
+DELETE tool_call_0: 200
+DELETE tool_call_1: 200
+DELETE tool_call_2: 200
+DELETE tool_call_3: 200
+DELETE tool_call_4: 200
+DELETE tool_call_5: 200
+DELETE tool_call_6: 200
+DELETE tool_call_7: 200
+POST scheduled with start_at: (400, '{"code":400,"message":"Invalid DerivedStream config: DerivedStream not saved due to failed test run caused by Stream \\"default\\" not found in schema, skipping alert evaluation"}')

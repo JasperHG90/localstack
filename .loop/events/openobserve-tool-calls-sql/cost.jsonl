@@ -1,0 +1,1 @@
+{"at": "2026-12-12T19:43:50+00:00", "command": "python3 -I /tmp/claude-1000/s/982613833943/scratchpad/sqlspike/cutover.py \"$PWD\" /tmp/claude-1000/s/982613833943/scratchpad/sqlspike/rows.sql", "exit": 1, "kind": "spike", "n": 1, "schema_version": "1.0"}
