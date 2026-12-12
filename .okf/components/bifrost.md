@@ -158,7 +158,7 @@ request types are refused at the gateway rather than routed to a 404. It needs
 `allow_private_network = true`: from 1.5.9 Bifrost refuses RFC1918
 destinations.
 
-`local` is the operator's LAN LLM server, `http://192.168.2.8:8080`, the same
+`local` is the operator's LAN LLM server, `http://192.168.2.14:8080`, the same
 shape as embark: `base_provider_type = "openai"`, `allow_private_network`,
 embark's 60 s timeout and two retries. Its key is `env.LOCAL_API_KEY`, which
 the jobspec fills from `secret/default/bifrost/olmx-local` (`API_KEY`), seeded

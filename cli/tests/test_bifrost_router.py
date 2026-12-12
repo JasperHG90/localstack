@@ -289,7 +289,7 @@ def test_local_provider_config() -> None:
     local = providers["local"]
     embark = providers["embark"]["network_config"]
     assert local["network_config"] == {
-        "base_url": "http://192.168.2.8:8080",
+        "base_url": "http://192.168.2.14:8080",
         "default_request_timeout_in_seconds": embark["default_request_timeout_in_seconds"],
         "max_retries": embark["max_retries"],
         "allow_private_network": True,

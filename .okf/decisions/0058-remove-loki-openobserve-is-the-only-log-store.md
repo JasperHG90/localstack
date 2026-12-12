@@ -6,13 +6,16 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-11T18:16:44Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/infrastructure/services/alloy.hcl"
   - resource: "deployments/applications/storage.tf"
 related:
   - /decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md
   - /decisions/0054-remove-tempo-without-a-soak-openobserve-is-the-only-trace-store.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-12T09:50:02Z
 ---
 
 # ADR 0058: Remove Loki: OpenObserve is the only log store
