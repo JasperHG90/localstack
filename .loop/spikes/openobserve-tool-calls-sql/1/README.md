@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-12T19:43:50+00:00'
+  at: '2026-12-12T19:43:59+00:00'
 slug: openobserve-tool-calls-sql
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-tool-calls-sql/1
@@ -24,7 +24,14 @@ python3 -I /tmp/claude-1000/s/982613833943/scratchpad/sqlspike/cutover.py "$PWD"
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Partial answer, on a fresh local OpenObserve at the production digest.
+
+- A function a pipeline uses cannot be deleted (409 naming the pipeline), so the push must delete the realtime pipeline before the `tool_call_<i>` functions.
+- A scheduled pipeline cannot be POSTed while a realtime one holds the name `tool_calls` (400), so the name can be reused only after a delete.
+- DELETE `/api/default/pipelines/{id}` and DELETE `/api/default/functions/{name}` both answer 200.
+- Creating a scheduled pipeline test-runs its SQL first, and refuses (400) when the `default` traces stream has no schema yet. On a fresh org a span must be ingested first. The in-place PUT from realtime to scheduled failed for the same reason, so it stays open. Spike 2 reruns with a span ingested.
+
+Does not settle the risk; spike 2 does.
 
 ## Files
 
