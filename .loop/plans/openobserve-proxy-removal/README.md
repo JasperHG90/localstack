@@ -55,7 +55,8 @@ proxy, so a browser passes Vault once.
    sends `openobserve.lab` to `192.168.2.29:5080` and no jobspec or Terraform
    names the proxy; the two proxy-pinning tests go. `cli/tests/test_dex.py`'s
    docstring drops "still guards". `scripts/check_oauth2_proxy_guard.py`
-   drops the jobspec from its list.
+   drops the jobspec from its list, and its docstring drops OpenObserve and
+   the pre-commit hook that commit `be848293` deleted.
 6. **The comment in OpenObserve's jobspec.** The header of
    `deployments/applications/services/openobserve.hcl` says browsers reach it
    only through the proxy. That becomes false, and a reader would believe a
@@ -77,7 +78,12 @@ proxy, so a browser passes Vault once.
 8. **Docs and knowledge.** `docs/reference/edge-routes.md`,
    `docs/how-to/send-traces-to-openobserve.md`,
    `docs/explanation/vault-login-mfa.md`, `docs/reference/vault-login-mfa.md`,
-   `docs/reference/monitoring.md`, `.okf/components/openobserve.md`,
+   `docs/reference/monitoring.md`, `docs/reference/vault-human-auth.md` (the
+   openobserve copy of the client secret goes),
+   `.okf/components/terraform-roots.md` (two oauth2-proxy instances, not
+   three, and a new cross-root coupling: HAProxy's literal
+   `192.168.2.29:5080` must match OpenObserve's port and node in the
+   applications root), `.okf/components/openobserve.md`,
    `.okf/components/dex.md`, `.okf/components/edge-proxy.md`,
    `.okf/components/observability-pipeline.md`, `.okf/nodes/orangepi4a.md`,
    `.okf/nodes/firebat.md`, `.okf/nodes/placement.md`,
@@ -121,8 +127,8 @@ proxy, so a browser passes Vault once.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `docs/reference/edge-routes.md`, `docs/how-to/send-traces-to-openobserve.md`, `docs/explanation/vault-login-mfa.md`, `docs/reference/vault-login-mfa.md`, `docs/reference/monitoring.md`, `.okf/components/openobserve.md`, `.okf/components/dex.md`, `.okf/components/edge-proxy.md`, `.okf/components/observability-pipeline.md`, `.okf/nodes/orangepi4a.md`, `.okf/nodes/firebat.md`, `.okf/nodes/placement.md`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/edge.drawio`
-- checked by: `kmctl check` and `cli/tests/test_cluster_c4.py` passing, and no page naming `oauth2-proxy-openobserve` or port 4183 as current
+- touches: `docs/reference/edge-routes.md`, `docs/reference/vault-human-auth.md`, `.okf/components/terraform-roots.md`, `docs/how-to/send-traces-to-openobserve.md`, `docs/explanation/vault-login-mfa.md`, `docs/reference/vault-login-mfa.md`, `docs/reference/monitoring.md`, `.okf/components/openobserve.md`, `.okf/components/dex.md`, `.okf/components/edge-proxy.md`, `.okf/components/observability-pipeline.md`, `.okf/nodes/orangepi4a.md`, `.okf/nodes/firebat.md`, `.okf/nodes/placement.md`, `.okf/architecture/cluster-c4.md`, `.okf/architecture/cluster-c4/edge.drawio`
+- checked by: `kmctl check`, `just pre_commit` and the CLI suite passing; no page under `docs/` or `.okf/components`, `.okf/nodes` or `.okf/architecture` naming port 4183, "three oauth2-proxy" or an openobserve copy of the oauth2-proxy client; no `oauth2_proxy_openobserve` cell in `edge.drawio`; and every page that names `oauth2-proxy-openobserve` saying it was removed
 - seen by: operator
 
 ## Could invalidate this plan
