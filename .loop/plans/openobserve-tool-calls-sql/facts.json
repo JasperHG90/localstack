@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-tool-calls-sql",
-  "plan_hash": "c012facd6575fda290e3f81481bce36b539945da351a81d1b8c13e83fd76ad2d",
+  "plan_hash": "edec06bc315d19b1e85f46544fbd5af607c91170abadae41ff0c22db951d5044",
   "problems": [
     {
       "id": "P1",
@@ -32,18 +32,16 @@
       "fixes": "P1",
       "fixes_index": 0,
       "needs": [
-        "O2",
-        "O3"
+        "O2"
       ],
       "needs_index": [
-        1,
-        2
+        1
       ],
       "touches": [
         "new:deployments/applications/openobserve/gen_ai/tool_calls.sql",
         "deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json"
       ],
-      "checked_by": "a docker test running the SQL on a local OpenObserve at the production digest over invented spans (10 calls give 10 rows, calls with no id get distinct span ids), and a live count after the apply where rows equal distinct call ids",
+      "checked_by": "a docker test running the SQL on a local OpenObserve at the production digest over invented spans (10 calls give 10 rows, calls with no id get distinct span ids), and a live check after the apply that the stored rows match, one for one, the calls the SQL finds in a window after the cutover",
       "seen_by": "operator"
     },
     {
@@ -58,31 +56,16 @@
       "needs_index": [],
       "touches": [
         "scripts/openobserve_push_genai_settings.sh",
+        "deployments/applications/services.tf",
+        "deployments/applications/openobserve/gen_ai/tool_call.vrl",
         "cli/tests/test_openobserve_agent_mapping.py",
         "cli/tests/test_openobserve_tool_calls.py"
       ],
-      "checked_by": "fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line",
+      "checked_by": "fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line; and a test that Terraform passes the SQL and pipeline files, not the VRL file, which is gone. The script's arguments and the Terraform that passes them change in one commit, or every apply fails.",
       "seen_by": "calling code"
     },
     {
       "id": "O3",
-      "change": "Terraform passes the SQL and the pipeline to the push, and the VRL file is gone",
-      "kind": "support",
-      "goal": "G2",
-      "goal_index": 1,
-      "fixes": "P2",
-      "fixes_index": 1,
-      "needs": [],
-      "needs_index": [],
-      "touches": [
-        "deployments/applications/services.tf",
-        "deployments/applications/openobserve/gen_ai/tool_call.vrl"
-      ],
-      "checked_by": "a test reading the provisioner's arguments",
-      "seen_by": "nobody"
-    },
-    {
-      "id": "O4",
       "change": "The docs and a draft decision superseding ADR 0059 describe the scheduled pipeline",
       "kind": "support",
       "goal": "G2",
