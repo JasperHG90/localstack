@@ -34,10 +34,12 @@ carries has no `read-logs` capability, not because of a file or podman
 permission on the node. Measured read-only on 2026-12-02 with the session's
 `nomad/creds/deploy` token (`nomad acl token self` shows `Policies = [deploy]`):
 `nomad alloc logs -tail -n 1` failed on 4 of 4 allocs tried, one per node, on
-the podman driver: grafana (ubuntu), mlflow (orangepi4a), ov-sync-consumer
-(radxa-dragon-q6a) and alloy (firebat). The three on remote clients returned
-`500 (Permission denied)`; the one on firebat, the node whose HTTP API the CLI
-calls, returned `403 (Permission denied)` for the same token. So the error is
+the podman driver. Re-measured on 2026-12-12 after grafana and mlflow were
+removed: the `alloy` task of the `alloy` system job failed on all 5 nodes
+(firebat, ubuntu, orangepi4a, jetson-orin-nano, radxa-dragon-q6a), and
+ov-sync-consumer on radxa failed too. The remote clients return
+`500 (Permission denied)`; firebat, the node whose HTTP API the CLI calls,
+returns `403 (Permission denied)` for the same token. So the error is
 an ACL denial that Nomad reports as 500 when it forwards the stream to another
 client. The same token lists those allocs fine, because the policy grants
 `read-job`.
@@ -47,14 +49,15 @@ Where the token comes from:
 - `cli/src/localstack_cli/auth/broker.py:25` brokers `nomad/creds/deploy`, and
   `cli/src/localstack_cli/commands/env.py:37` exports it as `NOMAD_TOKEN`. The
   PATH shims hand bare `nomad` the same token (`.okf/components/localstack-cli.md:79`).
-- `deployments/infrastructure/machine_roles.tf:95-108` is the `deploy`
+- `deployments/infrastructure/machine_roles.tf:91-120` is the `deploy`
   policy: `submit-job`, `read-job`, `dispatch-job` and `host-volume-*`, and
-  the comment at `deployments/infrastructure/machine_roles.tf:71-74` names
-  `read-logs` and `read-fs` as left out on purpose.
+  the comment at `deployments/infrastructure/machine_roles.tf:70-74` names
+  `read-logs` and `read-fs` as left out on purpose. That comment is also
+  stale: it says `dispatch-job` is withheld, but the policy grants it.
 - The Ansible-owned `developer` policy does grant `read-logs`
   (`bootstrap/roles/nomad_server/files/nomad_developer_policy.hcl:11`), but it
   reaches only Nomad UI logins through `nomad_acl_binding_rule.developer`
-  (`deployments/infrastructure/oidc.tf:502-509`). That probably explains why
+  (`deployments/infrastructure/oidc.tf:487-495`). That probably explains why
   the operator could paste consumer logs earlier in the week.
 - Docs tell the reader to run `nomad alloc logs` on this session, for example
   `docs/how-to/run-a-backup-job-on-demand.md:44` and
@@ -62,8 +65,9 @@ Where the token comes from:
 
 The change adds `read-logs` to the `deploy` policy in
 `deployments/infrastructure/machine_roles.tf` and updates the comment above it
-and the knowledge pages that list what the token can do
-(`.okf/components/deployer-credentials.md`, `.okf/components/localstack-cli.md`).
+and the knowledge page that lists what the token can do
+(`.okf/components/terraform-roots.md`, which says the policy grants "nothing
+else").
 This raises no real ceiling: `submit-job` already lets the token run any job
 that prints anything. It leaves out `read-fs`, which `nomad alloc logs` does
 not need. The bootstrap Nomad client config (`bootstrap/roles/nomad_client/templates/nomad.hcl.j2`)
@@ -73,8 +77,8 @@ are, because nothing points at them.
 Done when, after `just apply` in `deployments/infrastructure`,
 `terraform plan` lists only `nomad_acl_policy.deploy` as changed, and a fresh
 `localstack login` shell runs `nomad alloc logs -tail -n 1 <alloc>` with exit 0
-for the ov-sync-consumer, openviking and bifrost allocs on radxa and for one
-alloc on another node.
+for the ov-sync-consumer, openviking and bifrost allocs on radxa and for the
+`alloy` task on each of the other four nodes.
 
 ## Problems
 
@@ -92,7 +96,7 @@ alloc on another node.
 - fixes: P1
 - needs: none
 - touches: `deployments/infrastructure/machine_roles.tf`
-- checked by: `terraform plan` shows only `nomad_acl_policy.deploy` changing; after apply, `nomad alloc logs -tail -n 1` exits 0 for the ov-sync-consumer, openviking and bifrost allocs on radxa and one alloc on another node
+- checked by: `terraform plan` shows only `nomad_acl_policy.deploy` changing; after apply, `nomad alloc logs -tail -n 1` exits 0 for the ov-sync-consumer, openviking and bifrost allocs on radxa and the `alloy` task on each other node
 - seen by: operator
 
 ### O2: The knowledge pages list read-logs among the deploy token's grants
@@ -100,10 +104,10 @@ alloc on another node.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `.okf/components/deployer-credentials.md`, `.okf/components/localstack-cli.md`
+- touches: `.okf/components/terraform-roots.md`
 - checked by: `kmctl check` passes and the pages name `read-logs` where they list what `deploy` grants
 - seen by: nobody
 
 ## Could invalidate this plan
 
-- The operator's report of the same 500 "via my own token" may have come from a token that already holds `read-logs` (a Nomad UI login carrying `developer`). If a token with `read-logs` also gets `500 (Permission denied)` on radxa, there is a second cause on the client side (file mode under `/opt/nomad/data/alloc`, or the podman driver's log files), and granting `read-logs` alone will not fix it. Unknown until a token holding `read-logs` reads an alloc's logs on radxa and on one other node.
+- The operator's report of the same 500 "via my own token" may have come from a token that already holds `read-logs` (a Nomad UI login carrying `developer`). If a token with `read-logs` also gets `500 (Permission denied)` on radxa, there is a second cause on the client side (file mode under `/opt/nomad/data/alloc`, or the podman driver's log files), and granting `read-logs` alone will not fix it. Settled by spike:nomad-alloc-logs-readable/1: all 5 nodes deny with Nomad's ACL sentinel `Permission denied` (no path), and Nomad v2.0.4's server and client logs handlers both deny before opening any file, under an agent that runs as root. Whether the read succeeds after the grant is checked live after apply.
