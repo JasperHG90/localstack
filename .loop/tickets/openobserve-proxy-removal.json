@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-proxy-removal",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -48,7 +48,7 @@
   "split": "j-20261212T095545+0000-debedfb0",
   "split_plan_hash": "dd3f139e0daa2a3cd899c84709b6dc8f9a0f0e69de0140670884055e8c477277",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "7d96aedf67e55b7bd9f28dd4660a97f912ddaa4f",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -177,8 +177,14 @@
       "to": "verifying",
       "at": "2026-12-12T10:20:11+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T10:25:45+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T10:25:28+00:00"
+  "at": "2026-12-12T10:25:45+00:00"
 }
