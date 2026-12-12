@@ -1,8 +1,8 @@
 ---
 type: component
 title: Vault's dynamic secrets engines
-description: "The three engines that mint short-lived credentials: nomad and consul, whose mounts and management tokens Ansible owns while Terraform owns the roles, and the redis database engine, which Terraform owns end to end in database.tf. Says who reads each role and records the traps: lease TTL is a mount property, Redis users vanish on restart, and a max_ttl too short restarts the consumer."
-tags: [vault, secrets-engines, nomad, consul, redis, database, terraform, ansible]
+description: "The four engines that mint short-lived credentials: nomad and consul, whose mounts and management tokens Ansible owns while Terraform owns the roles, and the redis and postgres database engines, which Terraform owns end to end, postgres from the applications root. Says who reads each role and records the traps: lease TTL is a mount property, Redis users vanish on restart, and a max_ttl too short restarts the consumer."
+tags: [vault, secrets-engines, nomad, consul, redis, postgres, database, terraform, ansible]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -12,6 +12,8 @@ sources:
     resource: deployments/infrastructure/machine_roles.tf
   - id: database-tf
     resource: deployments/infrastructure/database.tf
+  - id: applications-database-tf
+    resource: deployments/applications/database.tf
   - id: nomad-server-tasks
     resource: bootstrap/roles/nomad_server/tasks/main.yml
   - id: enable-consul-secrets
@@ -24,14 +26,13 @@ sources:
 
 # Vault's dynamic secrets engines
 
-Three Vault engines mint short-lived credentials on this cluster: `nomad/`,
-`consul/` and `redis/`. Besides these, jobs read static KV values and the
+Four Vault engines mint short-lived credentials on this cluster: `nomad/`,
+`consul/`, `redis/` and `postgres/`. Besides these, jobs read static KV values and the
 identity tokens described in
 [the workload identity chain](/components/workload-identity-chain.md).
-Postgres credentials still come from KV. Moving them to an engine was decided
-in [ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md).
-Its rollout ticket, R3, was blocked when `5b2ed1b` reset the loop, and the
-current loop has no ticket for it.
+Postgres credentials come from the `postgres/` engine for Bifrost and from KV
+for every other job
+([ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md)).
 
 ## Who owns what
 
@@ -40,6 +41,7 @@ current loop has no ticket for it.
 | `nomad/` | Ansible, `bootstrap/roles/nomad_server/tasks/main.yml` (`secrets enable`, `config/access` with the Nomad bootstrap token, `config/lease ttl=30m max_ttl=1h`) | Terraform, `machine_roles.tf` | Terraform (`nomad_acl_policy`, through `nomad.manage`) |
 | `consul/` | Ansible, `bootstrap/playbooks/enable_consul_secrets.yml` (`secrets enable`, `config/access` with the Consul management token) | Terraform, `machine_roles.tf` | Ansible (`community.general.consul_policy`) |
 | `redis/` | Terraform, `database.tf` | Terraform, `database.tf` | none, Redis ACL rules are inline |
+| `postgres/` | Terraform, the applications root's `database.tf` ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)) | the same file, and each job's policy and JWT role in infrastructure `machine_roles.tf` | none, the creation statements grant the job's owner role |
 
 The split follows one rule: the bootstrap management token Vault holds for
 Nomad or Consul never reaches Terraform. Ansible reads each on the manager
@@ -72,6 +74,7 @@ failed on assuming the two were symmetric.
 | `nomad/creds/dash_read` | client token, `dash-read` policy | the dash job, through its `dash` JWT role |
 | `consul/creds/deploy` | token, Ansible's `deploy` policy (TTL 30m, max 60m) | `localstack login`, exported by `localstack env` for the state backend and the applications root's provider |
 | `redis/creds/cache-<job>` | a Redis ACL user limited to `~<job>:*` | the job named in `local.redis_cache_consumers`, `embark` today |
+| `postgres/creds/<job>` | a Postgres user `IN ROLE` the job's owner role, which it `SET ROLE`s to on login (1h renewal, 720h max) | the job named in `local.postgres_dynamic_consumers`, `bifrost` today, through JWT role `postgres-<job>` |
 
 The operator reaches `nomad/creds/deploy`, `nomad/creds/manage` and
 `consul/creds/deploy` through exact grants in the `developer` policy
@@ -144,14 +147,30 @@ Traps:
   Add a new consumer's node to the entry anyway, so the rule is right if the
   job ever moves to host networking.
 
-## What was proven but not built
+## The postgres database engine
 
-S2 proved the Postgres path end to end on a production database's real tables,
-including the `SET ROLE` needed for revocation and what a pool does when its
-lease expires. The findings and the runbook are the [Postgres dynamic
-credentials proposal](/proposals/postgres-dynamic-credentials.md), and the
-traps it hit are the [write-only credentials
-practice](/practices/terraform-write-only-credentials.md).
+Built on 2026-12-12 for Bifrost, from the S2 findings in the [Postgres dynamic
+credentials proposal](/proposals/postgres-dynamic-credentials.md). The mount,
+the connection, the `vault-dbengine-admin` role and one Vault role per job are
+in the applications root, because only it has the `postgresql` provider and
+the write-only chain must write the admin role and the connection in one
+apply. Each job's policy and JWT role stay in infrastructure, with a second
+`local.postgres_dynamic_consumers` a test keeps equal to the first. The
+`developer` grants on `sys/mounts/postgres`, `postgres/config/*` and
+`postgres/roles/*` are infrastructure's, so it applies first.
+
+Traps:
+
+- **Never update `vault-dbengine-admin` in place while a lease is live.**
+  `cyrilgdn/postgresql` revokes every membership on any role update, which
+  strips the admin's hold on live users and its admin option on the owner
+  roles. Rotate with `vault write -f postgres/rotate-root/postgres`. The
+  [write-only credentials practice](/practices/terraform-write-only-credentials.md)
+  has the history.
+- **A revoke does not end open sessions.** Dropping the role refuses new
+  logins, and a pool's held connections keep working until the job restarts.
+- **The mount is `postgres`, not `database`,** for the same reason the Redis
+  engine avoided it.
 
 ## Evidence
 

@@ -408,6 +408,20 @@ resource "vault_policy" "developer" {
       capabilities = ["create", "read", "update", "delete"]
     }
 
+    # The Postgres engine, mounted by the APPLICATIONS root (its database.tf),
+    # which is why this root applies first. Same three grants as redis.
+    path "sys/mounts/postgres" {
+      capabilities = ["create", "read", "update", "delete"]
+    }
+
+    path "postgres/config/*" {
+      capabilities = ["create", "read", "update", "delete"]
+    }
+
+    path "postgres/roles/*" {
+      capabilities = ["create", "read", "update", "delete"]
+    }
+
     path "sys/auth" {
       capabilities = ["read", "list"]
     }

@@ -19,22 +19,24 @@ sources:
 
 # Short-lived Postgres credentials from Vault
 
-> Not built as of 2026-10-19. The PoC this spike built,
+> Built for Bifrost on 2026-12-12, by loop ticket
+> `postgres-dynamic-credentials`. The engine is mounted at `postgres`, not
+> `database`, from the applications root, and each job's policy and JWT role
+> are in the infrastructure root
+> ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
+> What it took from this page: the `SET ROLE` statement, the write-only
+> chain, a dedicated JWT role per job, production TTLs (1h renewal, 720h max)
+> and failure mode 4, which spike:postgres-dynamic-credentials/4 settled on
+> Bifrost 2.7.0. What it changed: the admin role names no `roles`, because the
+> provider strips its memberships on every update (ADR 0060). How it runs
+> today is [Postgres](/components/postgres.md#bifrost-logs-in-as-a-leased-user).
+> The rest of this page is the S2 record. The PoC it describes,
 > `deployments/applications/database-secrets-poc.tf` and its job, was deleted
 > in commit `19c1696` (2026-08-09), so the `-target` addresses in the runbook
-> below no longer resolve, and the paragraphs that say the file is still
-> declared are out of date. Read it with
+> below no longer resolve. Read it with
 > `git show 19c1696^:deployments/applications/database-secrets-poc.tf`. The
 > spike ran against an app's database and role that ADR 0036 has since
-> removed, so this page writes that name as `<app>`. Every app still reads a
-> static password: `deployments/applications/database.tf` creates its role and
-> `deployments/applications/secrets.tf` writes its password to
-> `default/postgres/<role>`. R3 and S1 were left `blocked` in the
-> old loop ledger (`git show 48f52e2:.loop/ledger.json`), and their plans are
-> at `.loop/plans/` in that commit. The only Vault database engine the code
-> declares today is the Redis one at `redis/`, in
-> `deployments/infrastructure/database.tf`, whose header explains why it
-> avoids the `database/` path this spike left mounted. The choice of this path
+> removed, so this page writes that name as `<app>`. The choice of this path
 > over PostgreSQL 18 OAuth is
 > [ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md).
 
@@ -285,31 +287,11 @@ than a description of one, so it can test brokering against real credentials.
 
 ## What this spike left running
 
-Kept, because S1 needs them:
-
-- the `database` mount
-- connection `postgres-poc` against firebat, as `vault-dbengine-admin`
-- role `s2-poc`
-- the `vault-dbengine-admin` Postgres role, which holds `CREATEROLE`
-- that role's password, at the KV2 path
-  `<secret_mount>/default/postgres/vault-dbengine-admin`, which is
-  `secret/default/postgres/vault-dbengine-admin` on this cluster
-
-The last one is a long-lived credential this spike created, so treat it as
-part of the surface rather than an implementation detail. It is the only
-password the change writes. Everything the PoC job used was minted and
-revoked.
-
-Destroyed: the `s2-poc-dynamic-creds` Nomad job, its `vault_policy`, its
-`vault_jwt_auth_backend_role`, and every scratch table and minted user. No
-`v-root-s2-poc%` or `v-jwt-noma-s2-poc%` role and no `s2_%` table remains in
-`<app>`.
-
-Those three destroyed resources are still declared in
-`deployments/applications/database-secrets-poc.tf`, because they are the
-working reference R3 copies. A full `terraform apply` of that root recreates
-them. The file header carries the one command that removes them again. R3
-deletes the file once it ships the real thing.
+Nothing that still stands. Spike:postgres-dynamic-credentials/2 found the
+`database` mount, the `s2-poc` role and the `vault-dbengine-admin` Postgres
+role gone by 2026-11-19, and only the admin's old KV entry left at
+`secret/default/postgres/vault-dbengine-admin`. Its versions were destroyed on
+2026-12-12, before the built engine wrote its own admin copy to that path.
 
 ## Evidence
 

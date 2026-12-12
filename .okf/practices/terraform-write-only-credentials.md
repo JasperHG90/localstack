@@ -15,6 +15,8 @@ sources:
     resource: deployments/infrastructure/database.tf
   - id: machine-roles
     resource: deployments/infrastructure/machine_roles.tf
+  - id: postgres-engine
+    resource: deployments/applications/database.tf
   - id: enable-consul-secrets
     resource: bootstrap/playbooks/enable_consul_secrets.yml
 ---
@@ -29,8 +31,10 @@ The chain this was measured on,
 `19c1696` (2026-08-09). Read it with
 `git show 19c1696^:deployments/applications/database-secrets-poc.tf`. Its
 `ephemeral "random_password"`, `disable_read = true` and explicit `roles`
-lines are where the three defects below were handled. No write-only chain is
-left at HEAD.
+lines are where the three defects below were handled. The chain at HEAD is the
+Postgres engine's admin in `deployments/applications/database.tf` and its KV
+copy in `deployments/applications/secrets.tf`, built on 2026-12-12 with zero
+copies of the admin password in state.
 
 ## A Terraform trap worth knowing about
 
@@ -56,7 +60,14 @@ the provider reconciles the role's memberships to the empty set on every update,
 silently stripping the membership granted elsewhere. Minting then failed with
 `permission denied to grant role "<app role>" (SQLSTATE 42501)` at the next
 `vault read`, long after the apply that broke it reported success. Naming the
-membership in both places keeps them agreeing.
+membership in both places keeps them agreeing, but only until a lease lives
+longer than an apply. `cyrilgdn/postgresql` 1.26.0 revokes every membership on
+any update of a role and grants back `roles` without admin option, and its read
+lists each live minted user, because PostgreSQL 16 makes the creator a member
+of each role it creates. So the engine's admin now names no `roles`, ignores
+them, gets its owner roles from `postgresql_grant_role` with admin option, and
+is never updated in place while a lease is live
+([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
 
 With all three handled, the state is clean: `terraform state pull` over 233 KB
 contains zero occurrences of the admin password.

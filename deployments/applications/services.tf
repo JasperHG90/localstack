@@ -1016,10 +1016,12 @@ resource "nomad_job" "bifrost" {
       bifrost_credentials_secret = "${var.secret_mount}/data/default/bifrost/credentials"
       typesafe_secret            = "${var.secret_mount}/data/default/bifrost/typesafe"
       local_secret               = "${var.secret_mount}/data/default/bifrost/olmx-local"
-      # config_store is Postgres (see bifrost.hcl); the bifrost role/DB are
-      # provisioned in database.tf and the creds stored at default/bifrost/db.
+      # config_store is Postgres (see bifrost.hcl). Bifrost logs in as a user
+      # Vault mints per lease (database.tf), through the JWT role the
+      # infrastructure root makes for each local.postgres_dynamic_consumers job.
       bifrost_postgres_host = data.consul_service.postgres.service[0].node_address
-      bifrost_db_secret     = vault_kv_secret_v2.bifrost_db_credentials.path
+      bifrost_vault_role    = "postgres-bifrost"
+      bifrost_db_secret     = "${vault_mount.postgres.path}/creds/${vault_database_secret_backend_role.postgres["bifrost"].name}"
       # embark as a custom OpenAI-compatible provider, reached as
       # "embark/embedding". Not user-facing: embark's firewall admits cluster
       # nodes only, so Bifrost is how anything gets embeddings.

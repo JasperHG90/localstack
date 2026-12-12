@@ -102,9 +102,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0055](/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md));
   sign-in uses Dex
   ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
-- Postgres uses static passwords. [Dynamic
-  credentials](/proposals/postgres-dynamic-credentials.md) were proven, never
-  rolled out.
+- Only Bifrost gets a leased Postgres user
+  ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
 - The manifesto's values await the operator.
 
 The bundle records no Postgres restore.

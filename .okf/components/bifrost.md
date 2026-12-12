@@ -54,7 +54,7 @@ because Bifrost authenticates its own callers.
 | The Terraform provider | `AirHelp-OSP/bifrost ~>0.1.0` in `deployments/applications/providers.tf` |
 | Issued keys under each consumer's prefix | `default/hermes/bifrost`, `default/openviking/bifrost` in `deployments/applications/secrets.tf` |
 | embark's key, copied for Bifrost to use | `default/bifrost/embark`, same file |
-| Config store database | `bifrost` role and database in `deployments/applications/database.tf`, credential at `default/bifrost/db` |
+| Config store database | `bifrost` database and its `NOLOGIN` owner role in `deployments/applications/database.tf`. Bifrost logs in as a user Vault mints from `postgres/creds/bifrost`, through JWT role `postgres-bifrost` (`deployments/infrastructure/machine_roles.tf`); see [Postgres](/components/postgres.md#bifrost-logs-in-as-a-leased-user) |
 | Prometheus's copy of the admin login | `default/prometheus/bifrost-admin` in `deployments/infrastructure/secrets.tf` |
 | Hand-seeded, not in Terraform | `default/bifrost/ollama-personal`, `ollama-xebia`, `gemini`, `typesafe`, `credentials`, `olmx-local` |
 | Firewall | `local.firewall_rules.bifrost` in `deployments/applications/services.tf`: port 8080 open to `192.168.0.0/16` |
@@ -265,6 +265,21 @@ request waits in Bifrost's provider queue. That wait is
 `bifrost_provider_queue_wait_seconds`, so the latency panels on the Bifrost
 dashboard read lower than before.
 
+## The config store logs in as a leased user
+
+Since 2026-12-12 `PG_USER` and `PG_PASSWORD` in `secrets/bifrost.env` come
+from a Vault lease, not from KV. The job's `vault` block names role
+`postgres-bifrost`, which keeps `nomad-workloads` for the KV reads above.
+Renewals keep the same user. At the role's 720h `max_ttl` Vault mints a new
+one, the template re-renders, and the task restarts once. Revoking a lease
+drops its user, but Bifrost's open connections keep working until the next
+restart, so a revoke alone does not take the gateway down.
+
+The switch kept the store: a dump-and-restore spike and the live cutover read
+back 9 virtual keys, 5 providers and 6 keys unchanged
+(spike:postgres-dynamic-credentials/4). The rollback to a static password is in
+[Postgres](/components/postgres.md#bifrost-logs-in-as-a-leased-user).
+
 ## Invariants and what enforces them
 
 | Must stay true | Enforced by |
@@ -279,6 +294,7 @@ dashboard read lower than before.
 | `local` keeps its address, its Vault-fed key and exactly the operator's request types | `cli/tests/test_bifrost_router.py` |
 | Every Terraform key open to all of embark is open to all of `local`, in byte order | `cli/tests/test_bifrost_virtual_keys.py` |
 | The otel plugin stays on and points at Alloy; turning it off takes `"enabled": false`, not deleting the entry | `cli/tests/test_bifrost_otel.py` |
+| Bifrost logs in to Postgres as a leased user under `postgres-bifrost`, never from KV | `cli/tests/test_postgres_dynamic_credentials.py` |
 
 ## Not built
 
