@@ -235,6 +235,12 @@ def test_description_carries_severity_component_summary_and_description(name: st
         assert len(grafana & words) >= 0.8 * len(grafana), (part, sorted(grafana - words))
 
 
+@pytest.mark.parametrize("name", list(NEW_ALERTS))
+def test_new_alert_description_starts_with_severity_and_component(name: str) -> None:
+    severity = _expected(name)[1]
+    assert re.match(rf"\[{severity}\] \[\w+\] ", _alerts()[name][1]["description"])
+
+
 @pytest.mark.parametrize("name", _every_alert())
 def test_description_is_one_plain_line(name: str) -> None:
     """How OpenObserve escapes a description inside the JSON template is

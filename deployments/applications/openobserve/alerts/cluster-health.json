@@ -620,7 +620,7 @@
     "pending_period_sec": 600,
     "query_condition": {
       "type": "promql",
-      "promql": "(absent_over_time(up{job=\"node\"}[6m]) or absent_over_time(up{job=\"nomad\"}[6m]) or absent_over_time(up{job=\"consul\"}[6m]) or absent_over_time(up{job=\"haproxy\"}[6m]) or absent_over_time(up{job=\"postgres\"}[6m]) or absent_over_time(up{job=\"seaweedfs\"}[6m]) or absent_over_time(up{job=\"bifrost\"}[6m]) or absent_over_time(up{job=\"openviking\"}[6m]) or absent_over_time(up{job=\"driftwatch\"}[6m]) or absent_over_time(up{job=\"openobserve\"}[6m])) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
+      "promql": "(absent_over_time(up{job=\"node\"}[6m]) or absent_over_time(up{job=\"nomad\"}[6m]) or absent_over_time(up{job=\"consul\"}[6m]) or absent_over_time(up{job=\"haproxy\"}[6m]) or absent_over_time(up{job=\"postgres\"}[6m]) or absent_over_time(up{job=\"seaweedfs\"}[6m]) or absent_over_time(up{job=\"bifrost\"}[6m]) or absent_over_time(up{job=\"openviking\"}[6m]) or absent_over_time(up{job=\"driftwatch\"}[6m]) or absent_over_time(up{job=\"openobserve\"}[6m]) or absent_over_time(up{job=\"omlx\"}[6m])) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
       "promql_multi_alert": true,
       "promql_condition": {
         "column": "value",

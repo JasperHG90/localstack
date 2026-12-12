@@ -303,7 +303,7 @@ evaluates every five minutes and mixes 14-day trend alerts with fixed
 thresholds. See [driftwatch](/components/driftwatch.md). Three alerts couple
 the files to other jobs:
 
-- `ScrapeJobMissing` asserts that ten named scrape jobs exist, `seaweedfs`
+- `ScrapeJobMissing` asserts that eleven named scrape jobs exist, `seaweedfs`
   and `openobserve` among them. For static
   targets such as `bifrost` and `openviking`, the series exists as soon as
   Prometheus has the job. For a Consul-discovered job such as `driftwatch`, it

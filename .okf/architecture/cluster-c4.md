@@ -92,7 +92,8 @@ PostgreSQL drawn on the data diagram.
 messages Telegram when it goes down or comes back, since OpenObserve's own
 alerts stop with it.
 Prometheus also scrapes Nomad, Consul,
-HAProxy, PostgreSQL, SeaweedFS, OpenObserve, Bifrost and OpenViking. Those
+HAProxy, PostgreSQL, SeaweedFS, OpenObserve, Bifrost, OpenViking and the
+oMLX exporter on 192.168.2.14, outside the cluster. Those
 arrows are left out to keep the diagram readable.
 
 ## Depicts
