@@ -6,13 +6,16 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-12T11:06:58Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/openobserve/gen_ai/tool_call.vrl"
   - resource: "deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json"
   - resource: "scripts/openobserve_push_genai_settings.sh"
 related:
   - /decisions/0046-openobserve-dashboards-are-json-files-in-git-pushed-on-every-apply.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-12T18:42:54Z
 ---
 
 # ADR 0059: OpenObserve derives tool-call spans from Bifrost chat spans in an ingest pipeline from git
