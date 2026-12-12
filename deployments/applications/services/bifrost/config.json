@@ -93,7 +93,7 @@
         { "name": "local-olmx", "value": "env.LOCAL_API_KEY", "models": ["*"], "weight": 1.0 }
       ],
       "network_config": {
-        "base_url": "http://192.168.2.8:8080",
+        "base_url": "http://192.168.2.14:8080",
         "default_request_timeout_in_seconds": 60,
         "max_retries": 2,
         "allow_private_network": true
