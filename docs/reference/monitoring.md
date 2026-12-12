@@ -18,7 +18,7 @@ sources:
   - resource: deployments/applications/openobserve/gen_ai/model_pricing.json
   - resource: scripts/claude_bifrost_session.sh
   - resource: scripts/openobserve_push_genai_settings.sh
-  - resource: deployments/applications/openobserve/gen_ai/tool_call.vrl
+  - resource: deployments/applications/openobserve/gen_ai/tool_calls.sql
   - resource: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json
   - resource: cli/src/localstack_cli/commands/monitor.py
 ---
@@ -217,15 +217,15 @@ Hermes's title calls and OpenViking's calls belong to no session.
 
 A session's Tool calls figure and its Tool Hotspots show the tools the model
 asked for, one per call, for Hermes and Claude Code alike. They do not show
-whether a tool ran: a call that was refused or failed still counts. A reply
-that asks for more than 8 tools counts 8. Each tool call shows in the
-session's trace as an `execute_tool` span under its `chat` span,
-with no tokens, cost or duration. The rows come from the `tool_calls` ingest
-pipeline, which every apply pushes from
-`deployments/applications/openobserve/gen_ai/` with the same script, and only
-spans stored after its first push get them. To check, open a recent session
-in which the agent used a tool: its Tool calls figure is above 0 and Tool
-Hotspots names the tools.
+whether a tool ran: a call that was refused or failed still counts. Each tool
+call shows in the session's trace as an `execute_tool` span under its `chat`
+span, with no tokens, cost or duration, about 10 minutes after the call. The
+rows come from the `tool_calls` scheduled pipeline, which runs
+`deployments/applications/openobserve/gen_ai/tool_calls.sql` every minute and
+which every apply pushes with the same script. Only spans stored after its
+first push get them. To check, open a session in which the agent used a tool
+more than 10 minutes ago: its Tool calls figure is above 0 and Tool Hotspots
+names the tools.
 
 Models with no per-token cost, the Ollama Cloud models and embark's
 `embedding` and `reranker`, are priced at $0 by

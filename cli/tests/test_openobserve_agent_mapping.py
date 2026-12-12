@@ -12,13 +12,14 @@ pricing API facts come from spike:llm-spans-identity/4: GET lists every
 definition with its `source`, POST answers 201 and refuses a taken name with
 400, and PUT /{id} answers 200.
 
-Loop ticket `openobserve-tool-calls` adds a VRL function and an ingest pipeline
-to the same push; their tests are in test_openobserve_tool_calls.py. The fake
-answers the functions and pipelines APIs as OpenObserve v1.2.0 did in local
-runs: GET lists them under `list`, a function is stored without its trailing
-newline, PUT /functions/{name} replaces one, POST of
-a second realtime pipeline on the same stream gets 400, and PUT of a pipeline
-needs its pipeline_id and current version.
+Loop ticket `openobserve-tool-calls-sql` pushes a scheduled SQL pipeline
+from the same script and deletes the realtime pipeline and functions an
+earlier ticket pushed; their tests are in test_openobserve_tool_calls.py. The
+fake answers the functions and pipelines APIs as OpenObserve v1.2.0 did in
+local runs (spike:openobserve-tool-calls-sql/3): GET lists them under `list`,
+DELETE of a function a pipeline uses gets 409, POST of a second realtime
+pipeline on the same stream gets 400 while scheduled ones may share a name,
+and PUT of a pipeline needs its pipeline_id and current version.
 """
 
 import json
@@ -39,7 +40,7 @@ MAPPING_API = "/api/default/settings/gen_ai/agent_mapping"
 PRICING = APPS / "openobserve" / "gen_ai" / "model_pricing.json"
 EMBARK_MODELS = APPS / "services" / "embark" / "models.json"
 MODELS_API = "/api/default/llm/models"
-TOOL_CALL_VRL = APPS / "openobserve" / "gen_ai" / "tool_call.vrl"
+TOOL_CALLS_SQL = APPS / "openobserve" / "gen_ai" / "tool_calls.sql"
 TOOL_CALLS_PIPELINE = APPS / "openobserve" / "gen_ai" / "tool_calls_pipeline.json"
 
 # The Ollama Cloud models Bifrost serves on a flat subscription.
@@ -228,15 +229,18 @@ elif name == "curl":
             stored = {**body, "function": body["function"].rstrip(), "numArgs": 1}
             (state / "functions.json").write_text(json.dumps([*functions, stored]))
             answer(200, {"code": 200, "message": "Function saved successfully"})
-    if path.startswith("/api/default/functions/") and method == "PUT":
+    pipelines = json.loads((state / "pipelines.json").read_text())
+    if path.startswith("/api/default/functions/") and method == "DELETE":
         name = path.rsplit("/", 1)[1]
         if not any(f["name"] == name for f in functions):
             answer(404, {"message": "no such function"})
-        stored = {**body, "function": body["function"].rstrip(), "numArgs": 1}
-        functions = [stored if f["name"] == name else f for f in functions]
+        users = [p["name"] for p in pipelines for n in p["nodes"]
+                 if n["data"]["node_type"] == "function" and n["data"]["name"] == name]
+        if users:
+            answer(409, {"message": f"Function {name} has pipeline dependencies: {users}"})
+        functions = [f for f in functions if f["name"] != name]
         (state / "functions.json").write_text(json.dumps(functions))
-        answer(200, {"code": 200, "message": "Function saved successfully"})
-    pipelines = json.loads((state / "pipelines.json").read_text())
+        answer(200, {"code": 200, "message": "Function deleted"})
 
     def as_stored(pipeline, ident, version):
         # A pipeline as GET returns it: server fields added, node data filled in.
@@ -247,8 +251,9 @@ elif name == "curl":
                 data.update(num_args=0, raw_fn=None)
             position = {k: float(v) for k, v in node["position"].items()}
             nodes.append({**node, "data": data, "position": position, "is_disabled": False})
-        source = {**pipeline["source"], "org_id": "default", "stream_name": "default",
-                  "stream_type": "traces"}
+        source = {**pipeline["source"], "org_id": "default", "stream_type": "traces"}
+        if source["source_type"] == "realtime":
+            source["stream_name"] = "default"
         return {**pipeline, "pipeline_id": ident, "version": version, "enabled": True,
                 "org": "default", "source": source, "nodes": nodes, "paused_at": None}
 
@@ -260,11 +265,12 @@ elif name == "curl":
         if used - known:
             answer(400, {"message": f"function not found: {sorted(used - known)}"})
         if method == "POST":
-            if pipelines:
+            realtime = [p for p in pipelines if p["source"]["source_type"] == "realtime"]
+            if body["source"]["source_type"] == "realtime" and realtime:
                 taken = "A realtime pipeline with same source stream already exists"
                 answer(400, {"message": taken})
             stored = as_stored(body, f"pl-{len(pipelines)}", 0)
-            (state / "pipelines.json").write_text(json.dumps([stored]))
+            (state / "pipelines.json").write_text(json.dumps([*pipelines, stored]))
             answer(200, {"code": 200, "message": "Pipeline created successfully"})
         if method == "PUT":
             ident = body.get("pipeline_id")
@@ -274,8 +280,16 @@ elif name == "curl":
             if body.get("version") != old["version"]:
                 answer(400, {"message": "version mismatch"})
             stored = as_stored(body, ident, old["version"] + 1)
-            (state / "pipelines.json").write_text(json.dumps([stored]))
+            pipelines = [stored if p["pipeline_id"] == ident else p for p in pipelines]
+            (state / "pipelines.json").write_text(json.dumps(pipelines))
             answer(200, {"code": 200, "message": "Pipeline updated successfully"})
+    if path.startswith("/api/default/pipelines/") and method == "DELETE":
+        ident = path.rsplit("/", 1)[1]
+        if not any(p["pipeline_id"] == ident for p in pipelines):
+            answer(404, {"message": f"Pipeline with ID {ident} not found."})
+        pipelines = [p for p in pipelines if p["pipeline_id"] != ident]
+        (state / "pipelines.json").write_text(json.dumps(pipelines))
+        answer(200, {"code": 200, "message": "Pipeline deleted"})
     models = json.loads((state / "models.json").read_text())
     if path == "/api/default/llm/models":
         if method == "GET":
@@ -349,7 +363,7 @@ class _Fake:
                 "default/openobserve/root",
                 str(MAPPING),
                 str(PRICING),
-                str(TOOL_CALL_VRL),
+                str(TOOL_CALLS_SQL),
                 str(TOOL_CALLS_PIPELINE),
             ],
             env=env,

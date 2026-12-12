@@ -1,19 +1,18 @@
-"""OpenObserve counts the tool calls in Bifrost's chat spans, through an ingest pipeline from git.
+"""OpenObserve counts the tool calls in Bifrost's chat spans, with a scheduled SQL pipeline.
 
-Loop ticket `openobserve-tool-calls`. OpenObserve v1.2.0's Session view and
-Tool Hotspots count only spans whose `gen_ai_operation_name` is `execute_tool`,
-and nothing in the cluster sends one (spike:openobserve-tool-calls/1). A
-realtime pipeline on the `default` traces stream keeps every span and adds one
-`execute_tool` row per tool call in a chat span's output messages. A VRL
-function cannot fan one record out there, so the pipeline sends each chat span
-down 8 branches and function i turns call i into a row
-(spike:openobserve-tool-calls/2). `scripts/openobserve_push_genai_settings.sh`
-pushes the function and the pipeline from git.
+Loop tickets `openobserve-tool-calls` and `openobserve-tool-calls-sql`.
+OpenObserve v1.2.0's Session view and Tool Hotspots count only spans whose
+`gen_ai_operation_name` is `execute_tool`, and nothing in the cluster sends one
+(spike:openobserve-tool-calls/1). A scheduled pipeline runs
+`gen_ai/tool_calls.sql` over each minute of the `default` traces stream, 10
+minutes late, and writes one `execute_tool` row per tool call in a chat span's
+reply back into `default`. `scripts/openobserve_push_genai_settings.sh` puts
+the SQL into the pipeline and pushes it, and on its first run replaces the
+realtime pipeline and the 8 `tool_call_<i>` functions that came before
+(spike:openobserve-tool-calls-sql/3, /4).
 
 The `docker` tests run the files from git on a local OpenObserve at the
-production digest with invented spans; one also checks that a call with no
-name is named `tool` and calls with no id get their own span ids (loop ticket
-`openobserve-tool-calls-reviewer-f1`). They are left out of the default run:
+production digest with invented spans. They are left out of the default run:
 `uv run pytest -m docker -k local`.
 """
 
@@ -25,7 +24,6 @@ import shutil
 import subprocess
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -35,14 +33,13 @@ import pytest
 from tests.test_openobserve_agent_mapping import (
     APPS,
     ROOT_PASSWORD,
-    TOOL_CALL_VRL,
     TOOL_CALLS_PIPELINE,
+    TOOL_CALLS_SQL,
     _block,
     _Fake,
     _push_resource,
 )
 
-BRANCHES = 8
 FUNCTIONS_API = "/api/default/functions"
 PIPELINES_API = "/api/default/pipelines"
 TRACES = {
@@ -58,129 +55,122 @@ def _pipeline() -> dict[str, Any]:
     return loaded
 
 
-def _function(index: int) -> str:
-    return TOOL_CALL_VRL.read_text().replace("__INDEX__", str(index))
+def _sent() -> dict[str, Any]:
+    """The pipeline as the push sends it: the file with the SQL in its query node."""
+    pipeline = _pipeline()
+    for node in pipeline["nodes"]:
+        if node["data"]["node_type"] == "query":
+            node["data"]["query_condition"]["sql"] = TOOL_CALLS_SQL.read_text()
+    return pipeline
+
+
+def _query_node(pipeline: dict[str, Any]) -> dict[str, Any]:
+    nodes: list[dict[str, Any]] = [
+        n for n in pipeline["nodes"] if n["data"]["node_type"] == "query"
+    ]
+    [node] = nodes
+    return node
 
 
 # ---- the pipeline file ----
 
 
-def _nodes() -> dict[str, dict[str, Any]]:
-    return {n["id"]: n for n in _pipeline()["nodes"]}
-
-
-def _edges() -> set[tuple[str, str]]:
-    return {(e["source"], e["target"]) for e in _pipeline()["edges"]}
-
-
-def _condition(node: dict[str, Any]) -> tuple[str, str, str]:
-    data = node["data"]
-    assert data["node_type"] == "condition"
-    assert data["version"] == 2
-    [rule] = data["conditions"]["conditions"]
-    assert rule["filterType"] == "condition"
-    return rule["column"], rule["operator"], rule["value"]
-
-
-def test_pipeline_file_is_one_realtime_pipeline_on_the_default_traces_stream() -> None:
+def test_pipeline_file_is_one_scheduled_query_into_the_default_traces_stream() -> None:
     pipeline = _pipeline()
     assert pipeline["name"] == "tool_calls"
-    assert pipeline["source"] == {"source_type": "realtime"}
-    ends = [n for n in pipeline["nodes"] if n["io_type"] in ("input", "output")]
-    assert sorted(n["io_type"] for n in ends) == ["input", "output"]
-    assert all(n["data"] == TRACES for n in ends)
-
-
-def test_pipeline_file_keeps_every_span_through_a_direct_edge() -> None:
-    nodes = _nodes()
-    [source] = [i for i, n in nodes.items() if n["io_type"] == "input"]
-    [sink] = [i for i, n in nodes.items() if n["io_type"] == "output"]
-    assert (source, sink) in _edges()
-
-
-def test_pipeline_file_routes_chat_spans_with_tool_calls_through_eight_functions() -> None:
-    nodes = _nodes()
-    [source] = [i for i, n in nodes.items() if n["io_type"] == "input"]
-    [sink] = [i for i, n in nodes.items() if n["io_type"] == "output"]
-    conditions = {
-        i: _condition(n) for i, n in nodes.items() if n["data"]["node_type"] == "condition"
-    }
-    [before] = [
-        i
-        for i, c in conditions.items()
-        if c == ("gen_ai_output_messages", "contains", "tool_calls")
-    ]
-    [after] = [
-        i for i, c in conditions.items() if c == ("gen_ai_operation_name", "=", "execute_tool")
-    ]
-    functions = {i: n["data"] for i, n in nodes.items() if n["data"]["node_type"] == "function"}
-    assert sorted(f["name"] for f in functions.values()) == sorted(
-        f"tool_call_{i}" for i in range(BRANCHES)
+    assert pipeline["source"] == {"source_type": "scheduled"}
+    [source] = [n for n in pipeline["nodes"] if n["io_type"] == "input"]
+    [sink] = [n for n in pipeline["nodes"] if n["io_type"] == "output"]
+    assert len(pipeline["nodes"]) == 2
+    assert sink["data"] == TRACES
+    data = source["data"]
+    assert (data["node_type"], data["org_id"], data["stream_type"]) == (
+        "query",
+        "default",
+        "traces",
     )
-    assert all(f["after_flatten"] is True for f in functions.values())
-    want = {(source, sink), (source, before), (after, sink)}
-    for ident in functions:
-        want |= {(before, ident), (ident, after)}
-    assert _edges() == want
-    assert set(nodes) == {source, sink, before, after, *functions}
-    assert len(_pipeline()["edges"]) == len(want), "an edge is listed twice"
+    assert [(e["source"], e["target"]) for e in pipeline["edges"]] == [(source["id"], sink["id"])]
 
 
-# ---- the VRL function ----
-
-
-def _row_literal() -> str:
-    match = re.search(r"^\s*\. = \{(.*?)^\s*\}", TOOL_CALL_VRL.read_text(), re.M | re.S)
-    assert match, "the function builds no row"
-    return match.group(1)
-
-
-def test_vrl_holds_the_index_placeholder_once() -> None:
-    text = TOOL_CALL_VRL.read_text()
-    assert text.count("__INDEX__") == 1
-    assert "index = __INDEX__" in text
-    assert "get(calls, [index])" in text
-
-
-def test_vrl_reads_the_calls_from_the_reply_only() -> None:
-    code = "\n".join(
-        line for line in TOOL_CALL_VRL.read_text().splitlines() if not line.lstrip().startswith("#")
+def test_pipeline_file_runs_every_minute_over_one_minute_ten_minutes_late() -> None:
+    data = _query_node(_pipeline())["data"]
+    trigger = data["trigger_condition"]
+    assert (trigger["period"], trigger["frequency"], trigger["frequency_type"]) == (
+        1,
+        1,
+        "minutes",
     )
-    assert ".gen_ai_output_messages" in code
+    assert trigger["cron"] == ""
+    assert data["delay"] == 10
+    assert "start_at" not in data, "the push sets start_at when it creates the pipeline"
+
+
+def test_pipeline_file_carries_no_sql_of_its_own() -> None:
+    assert _query_node(_pipeline())["data"]["query_condition"] == {"type": "sql"}
+    assert "SELECT" not in TOOL_CALLS_PIPELINE.read_text().upper()
+
+
+# ---- the SQL file ----
+
+
+def _sql_code() -> str:
+    return "\n".join(line.split("--", 1)[0] for line in TOOL_CALLS_SQL.read_text().splitlines())
+
+
+def _selected() -> dict[str, str]:
+    """The final SELECT's output columns, by alias, with their expressions."""
+    code = _sql_code()
+    final = code[code.rindex("\nSELECT ") + len("\nSELECT ") : code.rindex("\nFROM ")]
+    columns: dict[str, str] = {}
+    depth, start = 0, 0
+    for i, char in enumerate(final + ","):
+        depth += {"(": 1, ")": -1}.get(char, 0)
+        if char == "," and depth == 0:
+            item = " ".join(final[start:i].split())
+            match = re.fullmatch(r"(.+?)\s+AS\s+(\w+)", item)
+            alias = match.group(2) if match else item
+            columns[alias] = match.group(1) if match else item
+            start = i + 1
+    return columns
+
+
+def test_sql_file_reads_chat_spans_of_the_default_stream_only() -> None:
+    code = _sql_code()
+    assert 'FROM "default"' in code
+    assert "gen_ai_operation_name = 'chat'" in code
+    assert "gen_ai_output_messages" in code
     assert "input_messages" not in code
 
 
-def test_vrl_builds_an_execute_tool_row_on_the_chat_span() -> None:
-    row = _row_literal()
-    fields = dict(re.findall(r'"(\w+)":\s*(.+?),?\s*$', row, re.M))
-    assert fields["gen_ai_operation_name"] == '"execute_tool"'
-    assert fields["gen_ai_tool_name"] == "name"
-    assert fields["gen_ai_tool_call_id"] == "id"
-    assert fields["reference_parent_span_id"] == ".span_id"
-    assert fields["trace_id"] == ".trace_id"
-    assert fields["gen_ai_conversation_id"] == ".gen_ai_conversation_id"
-    assert fields["gen_ai_agent_name"] == ".gen_ai_agent_name"
+def test_sql_file_selects_an_execute_tool_row_on_the_chat_span() -> None:
+    columns = _selected()
+    assert columns["gen_ai_operation_name"] == "'execute_tool'"
+    assert columns["reference_parent_span_id"] == "span_id"
+    assert "'tool'" in columns["gen_ai_tool_name"]
+    assert "'id'" in columns["gen_ai_tool_call_id"]
+    assert "row_number()" in columns["span_id"]
+    for kept in ("_timestamp", "trace_id", "gen_ai_conversation_id", "gen_ai_agent_name"):
+        assert columns[kept] == kept
 
 
-def test_vrl_row_carries_no_tokens_cost_model_or_messages() -> None:
-    row = _row_literal()
-    for key in (
-        "gen_ai_usage",
-        "gen_ai_request_model",
-        "gen_ai_response_model",
-        "gen_ai_input_messages",
-        "gen_ai_output_messages",
-    ):
-        assert key not in row, key
+def test_sql_file_row_carries_no_tokens_cost_model_or_messages() -> None:
+    columns = _selected()
+    for name in columns:
+        assert not name.startswith("gen_ai_usage"), name
+        assert "model" not in name, name
+        assert "messages" not in name, name
 
 
 # ---- the Terraform that runs the push ----
 
 
-def test_terraform_passes_the_function_and_the_pipeline_to_the_push() -> None:
+def test_terraform_passes_the_sql_and_the_pipeline_to_the_push() -> None:
     provisioner = _block(_push_resource(), r'^\s*provisioner "local-exec"')
-    assert "openobserve/gen_ai/tool_call.vrl" in provisioner
-    assert "openobserve/gen_ai/tool_calls_pipeline.json" in provisioner
+    assert provisioner.index("openobserve/gen_ai/tool_calls.sql") < provisioner.index(
+        "openobserve/gen_ai/tool_calls_pipeline.json"
+    )
+    assert ".vrl" not in provisioner
+    assert not (APPS / "openobserve" / "gen_ai" / "tool_call.vrl").exists()
     assert re.findall(r"^\s*triggers_replace\s*=\s*(.+?)\s*$", _push_resource(), re.M) == [
         "timestamp()"
     ]
@@ -211,21 +201,76 @@ def _all_pushed(fake: _Fake) -> None:
     assert result.returncode == 0, result.stderr
 
 
-def test_push_creates_the_functions_then_the_pipeline_on_a_fresh_org(fake: _Fake) -> None:
+def _old_functions() -> list[dict[str, Any]]:
+    return [
+        {"name": f"tool_call_{i}", "function": f"index = {i}\n.", "params": "row", "transType": 0}
+        for i in range(8)
+    ]
+
+
+def _old_pipeline() -> dict[str, Any]:
+    """The realtime pipeline the scheduled one replaces, as GET returned it."""
+    functions = [
+        {
+            "id": f"tool-call-{i}",
+            "io_type": "default",
+            "position": {"x": 300.0, "y": 240.0},
+            "data": {"node_type": "function", "name": f"tool_call_{i}", "after_flatten": True},
+        }
+        for i in range(8)
+    ]
+    ends = [
+        {"id": "in", "io_type": "input", "position": {"x": 0.0, "y": 0.0}, "data": TRACES},
+        {"id": "out", "io_type": "output", "position": {"x": 0.0, "y": 480.0}, "data": TRACES},
+    ]
+    return {
+        "pipeline_id": "pl-old",
+        "version": 3,
+        "enabled": True,
+        "org": "default",
+        "name": "tool_calls",
+        "description": "the realtime one",
+        "source": {
+            "source_type": "realtime",
+            "org_id": "default",
+            "stream_name": "default",
+            "stream_type": "traces",
+        },
+        "nodes": ends + functions,
+        "edges": [],
+    }
+
+
+def test_push_replaces_the_realtime_pipeline_and_its_functions_in_order(fake: _Fake) -> None:
+    fake.seed_functions(
+        [*_old_functions(), {"name": "keep_me", "function": ".", "params": "row", "transType": 0}]
+    )
+    fake.seed_pipelines([_old_pipeline()])
+    before = time.time()
     _all_pushed(fake)
+    after = time.time()
     writes = _writes(fake)
     assert [(w["method"], w["path"]) for w in writes] == [
-        *[("POST", FUNCTIONS_API)] * BRANCHES,
+        ("DELETE", f"{PIPELINES_API}/pl-old"),
+        *[("DELETE", f"{FUNCTIONS_API}/tool_call_{i}") for i in range(8)],
         ("POST", PIPELINES_API),
     ]
-    for index, write in enumerate(writes[:BRANCHES]):
-        assert write["body"] == {
-            "name": f"tool_call_{index}",
-            "function": _function(index),
-            "params": "row",
-            "transType": 0,
-        }
-    assert writes[-1]["body"] == _pipeline()
+    posted = writes[-1]["body"]
+    start_at = _query_node(posted)["data"].pop("start_at")
+    assert int(before) * 1_000_000 <= start_at <= int(after + 1) * 1_000_000
+    assert posted == _sent()
+    assert [f["name"] for f in fake.stored("functions")] == ["keep_me"]
+    [stored] = fake.stored("pipelines")
+    assert stored["source"]["source_type"] == "scheduled"
+
+
+def test_push_creates_the_pipeline_with_a_start_on_a_fresh_org(fake: _Fake) -> None:
+    _all_pushed(fake)
+    [write] = _writes(fake)
+    assert (write["method"], write["path"]) == ("POST", PIPELINES_API)
+    data = _query_node(write["body"])["data"]
+    assert data["query_condition"]["sql"] == TOOL_CALLS_SQL.read_text()
+    assert isinstance(data["start_at"], int)
 
 
 def test_push_writes_nothing_when_everything_matches(fake: _Fake) -> None:
@@ -234,30 +279,31 @@ def test_push_writes_nothing_when_everything_matches(fake: _Fake) -> None:
     assert not _writes(fake)
 
 
-def test_push_updates_a_function_whose_text_differs(fake: _Fake) -> None:
-    _all_pushed(fake)
-    functions = fake.stored("functions")
-    functions[3]["function"] = ".edited_in_the_ui = true\n."
-    fake.seed_functions(functions)
-    _all_pushed(fake)
-    [write] = _writes(fake)
-    assert (write["method"], write["path"]) == ("PUT", f"{FUNCTIONS_API}/tool_call_3")
-    assert write["body"]["function"] == _function(3)
-
-
 def test_push_updates_a_pipeline_that_differs_with_its_id_and_version(fake: _Fake) -> None:
     _all_pushed(fake)
     [stored] = fake.stored("pipelines")
-    stored["edges"] = stored["edges"][1:]
+    _query_node(stored)["data"]["query_condition"]["sql"] = "SELECT 1"
     stored["version"] = 4
     fake.seed_pipelines([stored])
     _all_pushed(fake)
     [write] = _writes(fake)
     assert (write["method"], write["path"]) == ("PUT", PIPELINES_API)
-    assert write["body"] == {**_pipeline(), "pipeline_id": stored["pipeline_id"], "version": 4}
+    assert write["body"] == {**_sent(), "pipeline_id": stored["pipeline_id"], "version": 4}
+
+
+def test_push_fails_when_two_pipelines_share_the_name(fake: _Fake) -> None:
+    _all_pushed(fake)
+    [stored] = fake.stored("pipelines")
+    fake.seed_pipelines([stored, {**stored, "pipeline_id": "pl-twin"}])
+    result = fake.run()
+    assert result.returncode != 0
+    assert "more than one pipeline is named tool_calls" in result.stderr
+    assert not _writes(fake)
 
 
 def test_push_keeps_the_root_password_off_command_lines_and_output(fake: _Fake) -> None:
+    fake.seed_functions(_old_functions())
+    fake.seed_pipelines([_old_pipeline()])
     result = fake.run()
     assert result.returncode == 0, result.stderr
     assert _writes(fake)
@@ -344,15 +390,13 @@ def _attr(key: str, value: Any) -> dict[str, Any]:
     return {"key": key, "value": {kind: str(value)}}
 
 
-def _span(
-    trace: str, span: str, parent: str, name: str, kind: int, start: int, attrs: dict[str, Any]
-) -> dict[str, Any]:
+def _span(trace: str, span: str, start: int, attrs: dict[str, Any]) -> dict[str, Any]:
     return {
         "traceId": trace,
         "spanId": span,
-        "parentSpanId": parent,
-        "name": name,
-        "kind": kind,
+        "parentSpanId": "",
+        "name": "chat invented-model",
+        "kind": 3,
         "startTimeUnixNano": str(start),
         "endTimeUnixNano": str(start + 800_000_000),
         "attributes": [_attr(k, v) for k, v in attrs.items()],
@@ -370,22 +414,42 @@ def _reply(calls: list[tuple[str | None, str | None]]) -> str:
     return json.dumps([{"role": "assistant", "content": "", "tool_calls": tool_calls}])
 
 
-def _chat(session: str, calls: list[tuple[str | None, str | None]], tokens: int) -> dict[str, Any]:
+def _chat(session: str, calls: list[tuple[str | None, str | None]]) -> dict[str, Any]:
+    """A chat span's attributes. Without a request model OpenObserve drops the messages."""
     return {
         "gen_ai.operation.name": "chat",
         "gen_ai.request.model": "invented-model",
         "gen_ai.output.messages": _reply(calls),
-        "gen_ai.input.messages": json.dumps([{"role": "user", "content": "an invented question"}]),
-        "gen_ai.usage.input_tokens": tokens,
-        "gen_ai.usage.output_tokens": tokens,
-        "gen_ai.usage.total_tokens": 2 * tokens,
+        "gen_ai.input.messages": json.dumps(
+            [
+                {"role": "user", "content": "an invented question"},
+                json.loads(_reply([("x", "y")]))[0],
+            ]
+        ),
+        "gen_ai.usage.input_tokens": 5,
+        "gen_ai.usage.output_tokens": 5,
         "traceloop.association.properties.session_id": session,
         "bifrost.virtual_key.name": "invented-agent",
     }
 
 
+def _sub(want: Any, have: Any) -> bool:
+    """The push's check: every field the file sets is stored with the same value."""
+    if isinstance(want, dict):
+        return isinstance(have, dict) and all(
+            k in have and _sub(v, have[k]) for k, v in want.items()
+        )
+    if isinstance(want, list):
+        return (
+            isinstance(have, list)
+            and len(want) == len(have)
+            and all(_sub(w, h) for w, h in zip(want, have, strict=True))
+        )
+    return bool(want == have)
+
+
 @pytest.mark.docker
-def test_local_openobserve_counts_one_row_per_tool_call() -> None:
+def test_local_openobserve_runs_the_sql_and_keeps_the_pipeline_as_sent() -> None:
     if not shutil.which("docker"):
         pytest.fail("this test needs docker")
     o2 = _Local()
@@ -396,47 +460,20 @@ def test_local_openobserve_counts_one_row_per_tool_call() -> None:
             json.loads((APPS / "openobserve" / "gen_ai" / "agent_mapping.json").read_text()),
         )
         assert status == 200
-        for node in _pipeline()["nodes"]:
-            if node["data"]["node_type"] == "function":
-                name = node["data"]["name"]
-                body = {
-                    "name": name,
-                    "function": _function(int(name.rsplit("_", 1)[1])),
-                    "params": "row",
-                    "transType": 0,
-                }
-                assert o2.call("POST", FUNCTIONS_API, body)[0] == 200
-        status, reply = o2.call("POST", PIPELINES_API, _pipeline())
-        assert status == 200, reply
-        time.sleep(6)  # a new pipeline reaches the ingest cache a few seconds later
-
         session = f"s-invented-{secrets.token_hex(4)}"
         now = time.time_ns()
-        traces = [secrets.token_hex(16) for _ in range(3)]
-        roots = [secrets.token_hex(8) for _ in range(3)]
-        chats = [secrets.token_hex(8) for _ in range(3)]
         calls: list[list[tuple[str | None, str | None]]] = [
             [("call_inv_1", "viking_search"), ("call_inv_2", "viking_read")],
             [],
-            [(f"call_inv_m{k}", f"invented_tool_{k}") for k in range(BRANCHES + 2)],
+            [(f"call_inv_m{k}", f"invented_tool_{k}") for k in range(10)],
+            [(None, None), (None, None), ("call_inv_3", "")],
         ]
-        spans = []
-        for n, (trace, root, chat) in enumerate(zip(traces, roots, chats, strict=True)):
-            start = now + n * 2_000_000_000
-            spans.append(
-                _span(trace, root, "", "/v1/chat/completions", 2, start, {"http.method": "POST"})
-            )
-            spans.append(
-                _span(
-                    trace,
-                    chat,
-                    root,
-                    "chat invented-model",
-                    3,
-                    start + 10_000_000,
-                    _chat(session, calls[n], 5 + n),
-                )
-            )
+        traces = [secrets.token_hex(16) for _ in calls]
+        chats = [secrets.token_hex(8) for _ in calls]
+        spans = [
+            _span(trace, chat, now + n * 1_000_000_000, _chat(session, c))
+            for n, (trace, chat, c) in enumerate(zip(traces, chats, calls, strict=True))
+        ]
         resource = {"attributes": [_attr("service.name", "bifrost")]}
         body = {
             "resourceSpans": [
@@ -447,82 +484,44 @@ def test_local_openobserve_counts_one_row_per_tool_call() -> None:
             ]
         }
         assert o2.call("POST", "/api/default/v1/traces", body)[0] == 200
-        time.sleep(15)
 
         window = {"start_time": now // 1000 - 600_000_000, "end_time": now // 1000 + 600_000_000}
-        listed = ", ".join(f"'{t}'" for t in traces)
-        status, reply = o2.call(
-            "POST",
-            "/api/default/_search?type=traces",
-            {
-                "query": {
-                    "sql": f'SELECT * FROM "default" WHERE trace_id IN ({listed})',
-                    **window,
-                    "from": 0,
-                    "size": 500,
-                }
-            },
-        )
-        assert status == 200, reply
-        rows = reply["hits"]
-        tools = [r for r in rows if r.get("gen_ai_operation_name") == "execute_tool"]
-        per_trace = [[r for r in tools if r["trace_id"] == t] for t in traces]
-        assert [len(p) for p in per_trace] == [2, 0, BRANCHES]
+        query = {"sql": TOOL_CALLS_SQL.read_text(), **window, "from": 0, "size": 500}
+        rows: list[dict[str, Any]] = []
+        for _ in range(30):
+            status, reply = o2.call("POST", "/api/default/_search?type=traces", {"query": query})
+            assert status == 200, reply
+            rows = reply["hits"]
+            if len(rows) == 15:
+                break
+            time.sleep(1)
+        per_trace = [[r for r in rows if r["trace_id"] == t] for t in traces]
+        assert [len(p) for p in per_trace] == [2, 0, 10, 3]
         assert sorted(r["gen_ai_tool_name"] for r in per_trace[0]) == [
             "viking_read",
             "viking_search",
         ]
-        for trace_rows, chat in ((per_trace[0], chats[0]), (per_trace[2], chats[2])):
-            assert {r["reference_parent_span_id"] for r in trace_rows} == {chat}
-        assert {r["gen_ai_conversation_id"] for r in tools} == {session}
-        assert {r["gen_ai_agent_name"] for r in tools} == {"invented-agent"}
-        kept = [r["span_id"] for r in rows if r.get("gen_ai_operation_name") != "execute_tool"]
-        assert sorted(kept) == sorted(roots + chats)
-        assert sum(int(r.get("gen_ai_usage_total_tokens") or 0) for r in rows) == 2 * (5 + 6 + 7)
-
-        query = urllib.parse.urlencode(
-            {**window, "from": 0, "size": 25, "sort_by": "end_time", "sort_order": "desc"}
+        assert sorted(r["gen_ai_tool_call_id"] for r in per_trace[2]) == sorted(
+            f"call_inv_m{k}" for k in range(10)
         )
-        status, reply = o2.call("GET", f"/api/default/default/traces/session?{query}")
+        assert [r["gen_ai_tool_name"] for r in per_trace[3]] == ["tool"] * 3
+        assert sorted(r["gen_ai_tool_call_id"] for r in per_trace[3]) == ["", "", "call_inv_3"]
+        for trace_rows, chat in zip(per_trace, chats, strict=True):
+            assert {r["reference_parent_span_id"] for r in trace_rows} <= {chat}
+        assert {r["gen_ai_operation_name"] for r in rows} == {"execute_tool"}
+        assert {r["operation_name"] for r in per_trace[3]} == {"execute_tool tool"}
+        assert {r["gen_ai_conversation_id"] for r in rows} == {session}
+        assert {r["gen_ai_agent_name"] for r in rows} == {"invented-agent"}
+        assert len({r["span_id"] for r in rows} | set(chats)) == len(rows) + len(chats)
+
+        sent = _sent()
+        _query_node(sent)["data"]["start_at"] = now // 1000
+        status, reply = o2.call("POST", PIPELINES_API, sent)
         assert status == 200, reply
-        [listed_session] = [h for h in reply["hits"] if h["session_id"] == session]
-        assert listed_session["trace_count"] == 3
-        assert listed_session["gen_ai_usage_total_tokens"] == 2 * (5 + 6 + 7)
-    finally:
-        o2.stop()
-
-
-@pytest.mark.docker
-def test_local_openobserve_names_a_bare_call_tool_and_gives_each_call_its_own_span() -> None:
-    if not shutil.which("docker"):
-        pytest.fail("this test needs docker")
-    o2 = _Local()
-    try:
-        chat = {
-            "_timestamp": 1_700_000_000_000_000,
-            "trace_id": secrets.token_hex(16),
-            "span_id": secrets.token_hex(8),
-            "end_time": 1_700_000_000_800_000_000,
-            "gen_ai_output_messages": _reply(
-                [(None, None), (None, None), ("call_inv_1", "viking_search")]
-            ),
-        }
-        rows = []
-        for index in range(3):
-            status, reply = o2.call(
-                "POST",
-                FUNCTIONS_API + "/test",
-                {"function": _function(index), "events": [chat], "trans_type": 0},
-            )
-            assert status == 200, reply
-            [result] = reply["results"]
-            rows.append(result["event"])
-        bare = rows[:2]
-        assert [r["gen_ai_tool_name"] for r in bare] == ["tool", "tool"]
-        assert [r["operation_name"] for r in bare] == ["execute_tool tool"] * 2
-        assert bare[0]["span_id"] != bare[1]["span_id"]
-        assert rows[2]["gen_ai_tool_name"] == "viking_search"
-        assert rows[2]["gen_ai_tool_call_id"] == "call_inv_1"
-        assert len({r["span_id"] for r in rows} | {chat["span_id"]}) == 4
+        status, reply = o2.call("GET", PIPELINES_API)
+        assert status == 200, reply
+        [stored] = [p for p in reply["list"] if p["name"] == "tool_calls"]
+        assert stored["enabled"] is True
+        assert _sub(_sent(), stored), "the push would PUT this pipeline on every apply"
     finally:
         o2.stop()

@@ -1,176 +1,36 @@
 {
   "name": "tool_calls",
-  "description": "Keeps every span, and adds one execute_tool row per tool call in a chat span's output messages (up to 8), so the Session view counts tool calls. From git: deployments/applications/openobserve/gen_ai.",
+  "description": "Adds one execute_tool row per tool call in a chat span's output messages, so the Session view counts tool calls. Runs tool_calls.sql over each minute of the default traces stream, 10 minutes late so slow spans have arrived. From git: deployments/applications/openobserve/gen_ai.",
   "source": {
-    "source_type": "realtime"
+    "source_type": "scheduled"
   },
   "nodes": [
     {
-      "id": "in",
+      "id": "calls",
       "io_type": "input",
       "position": {
         "x": 400,
         "y": 0
       },
       "data": {
-        "node_type": "stream",
+        "node_type": "query",
         "org_id": "default",
-        "stream_name": "default",
-        "stream_type": "traces"
-      }
-    },
-    {
-      "id": "has-tool-calls",
-      "io_type": "default",
-      "position": {
-        "x": 700,
-        "y": 120
-      },
-      "data": {
-        "node_type": "condition",
-        "version": 2,
-        "conditions": {
-          "filterType": "group",
-          "logicalOperator": "AND",
-          "conditions": [
-            {
-              "filterType": "condition",
-              "column": "gen_ai_output_messages",
-              "operator": "contains",
-              "value": "tool_calls",
-              "logicalOperator": "AND"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "tool-call-0",
-      "io_type": "default",
-      "position": {
-        "x": 300,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_0",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "tool-call-1",
-      "io_type": "default",
-      "position": {
-        "x": 420,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_1",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "tool-call-2",
-      "io_type": "default",
-      "position": {
-        "x": 540,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_2",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "tool-call-3",
-      "io_type": "default",
-      "position": {
-        "x": 660,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_3",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "tool-call-4",
-      "io_type": "default",
-      "position": {
-        "x": 780,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_4",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "tool-call-5",
-      "io_type": "default",
-      "position": {
-        "x": 900,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_5",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "tool-call-6",
-      "io_type": "default",
-      "position": {
-        "x": 1020,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_6",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "tool-call-7",
-      "io_type": "default",
-      "position": {
-        "x": 1140,
-        "y": 240
-      },
-      "data": {
-        "node_type": "function",
-        "name": "tool_call_7",
-        "after_flatten": true
-      }
-    },
-    {
-      "id": "is-tool-row",
-      "io_type": "default",
-      "position": {
-        "x": 700,
-        "y": 360
-      },
-      "data": {
-        "node_type": "condition",
-        "version": 2,
-        "conditions": {
-          "filterType": "group",
-          "logicalOperator": "AND",
-          "conditions": [
-            {
-              "filterType": "condition",
-              "column": "gen_ai_operation_name",
-              "operator": "=",
-              "value": "execute_tool",
-              "logicalOperator": "AND"
-            }
-          ]
-        }
+        "stream_type": "traces",
+        "query_condition": {
+          "type": "sql"
+        },
+        "trigger_condition": {
+          "period": 1,
+          "frequency": 1,
+          "frequency_type": "minutes",
+          "operator": ">=",
+          "threshold": 0,
+          "silence": 0,
+          "cron": "",
+          "timezone": "UTC"
+        },
+        "tz_offset": 0,
+        "delay": 10
       }
     },
     {
@@ -178,7 +38,7 @@
       "io_type": "output",
       "position": {
         "x": 400,
-        "y": 480
+        "y": 200
       },
       "data": {
         "node_type": "stream",
@@ -190,98 +50,8 @@
   ],
   "edges": [
     {
-      "id": "ein-out",
-      "source": "in",
-      "target": "out"
-    },
-    {
-      "id": "ein-has-tool-calls",
-      "source": "in",
-      "target": "has-tool-calls"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-0",
-      "source": "has-tool-calls",
-      "target": "tool-call-0"
-    },
-    {
-      "id": "etool-call-0-is-tool-row",
-      "source": "tool-call-0",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-1",
-      "source": "has-tool-calls",
-      "target": "tool-call-1"
-    },
-    {
-      "id": "etool-call-1-is-tool-row",
-      "source": "tool-call-1",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-2",
-      "source": "has-tool-calls",
-      "target": "tool-call-2"
-    },
-    {
-      "id": "etool-call-2-is-tool-row",
-      "source": "tool-call-2",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-3",
-      "source": "has-tool-calls",
-      "target": "tool-call-3"
-    },
-    {
-      "id": "etool-call-3-is-tool-row",
-      "source": "tool-call-3",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-4",
-      "source": "has-tool-calls",
-      "target": "tool-call-4"
-    },
-    {
-      "id": "etool-call-4-is-tool-row",
-      "source": "tool-call-4",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-5",
-      "source": "has-tool-calls",
-      "target": "tool-call-5"
-    },
-    {
-      "id": "etool-call-5-is-tool-row",
-      "source": "tool-call-5",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-6",
-      "source": "has-tool-calls",
-      "target": "tool-call-6"
-    },
-    {
-      "id": "etool-call-6-is-tool-row",
-      "source": "tool-call-6",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "ehas-tool-calls-tool-call-7",
-      "source": "has-tool-calls",
-      "target": "tool-call-7"
-    },
-    {
-      "id": "etool-call-7-is-tool-row",
-      "source": "tool-call-7",
-      "target": "is-tool-row"
-    },
-    {
-      "id": "eis-tool-row-out",
-      "source": "is-tool-row",
+      "id": "ecalls-out",
+      "source": "calls",
       "target": "out"
     }
   ]

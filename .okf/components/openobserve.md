@@ -109,8 +109,8 @@ sources:
     resource: deployments/applications/openobserve/providers/bifrost_decisions.json
   - id: providers-test
     resource: cli/tests/test_openobserve_providers.py
-  - id: tool-call-function
-    resource: deployments/applications/openobserve/gen_ai/tool_call.vrl
+  - id: tool-calls-sql
+    resource: deployments/applications/openobserve/gen_ai/tool_calls.sql
   - id: tool-calls-pipeline
     resource: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json
   - id: tool-calls-test
@@ -299,38 +299,50 @@ chat span does list the calls the model asked for, in
 `gen_ai.output.messages`, as `tool_calls: [{id, name, type, args}]` on each
 message, for Hermes and Claude Code alike.
 
-So a realtime pipeline, `tool_calls`, on the `default` traces stream adds the
-rows ([ADR 0059](/decisions/0059-openobserve-derives-tool-call-spans-from-bifrost-chat-spans-in-an-ingest-pipeline-from-git.md)).
-`deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json` passes
-every span straight through, and also sends each chat span whose reply holds
-`tool_calls` down 8 branches. Function `tool_call_<i>`, made from
-`gen_ai/tool_call.vrl` with its `__INDEX__` placeholder set to i, turns call i
-into a row: the chat span's trace, the chat span as parent, `gen_ai_tool_name`,
+So a scheduled pipeline, `tool_calls`, adds the rows
+([ADR 0061](/decisions/0061-openobserve-derives-tool-call-spans-with-one-scheduled-sql-pipeline.md),
+which replaced the 8-function realtime pipeline of
+[ADR 0059](/decisions/0059-openobserve-derives-tool-call-spans-from-bifrost-chat-spans-in-an-ingest-pipeline-from-git.md)).
+Every minute it runs `deployments/applications/openobserve/gen_ai/tool_calls.sql`
+over one minute of the `default` traces stream, 10 minutes after that minute
+ends, and writes the result back into `default`
+(`gen_ai/tool_calls_pipeline.json`). The SQL unnests the messages in each chat
+span's reply, then the `tool_calls` in each message, and selects one row per
+call: the chat span's trace, the chat span as parent, `gen_ai_tool_name`,
 `gen_ai_tool_call_id`, the session id and agent, start and end at the chat
 span's end, and no tokens, cost, model or messages. A call with no name is
-named `tool`, and the row's span id hashes the chat span id, the call id and i,
-so two calls with no id in one reply still get their own spans. VRL turns
-`to_string(null)` into `""`, so the function tests for an empty name rather
-than relying on `??` (spike:openobserve-tool-calls-reviewer-f1/1). A
-condition after the functions keeps only the rows. One function cannot do
-it: a row function that returns an array drops the record, `#ResultArray#`
-does not run in a realtime traces pipeline, and `abort` passes the original on
-with an error (spike:openobserve-tool-calls/2).
+named `tool`. The row's span id hashes the chat span id, the call id and the
+call's row number in the span, so two calls with no id still get their own
+spans. The SQL reads only chat spans, so it never reads back its own rows.
 
-`scripts/openobserve_push_genai_settings.sh` pushes the functions first, then
-the pipeline, on every apply. It PUTs `/api/default/functions/{name}` when the
-text differs, ignoring the trailing newline OpenObserve strips. OpenObserve
-allows one realtime pipeline per source stream and refuses a second POST, so
-the script PUTs the stored pipeline with its `pipeline_id` and `version` when
-a field the file sets differs. A new pipeline reaches the ingest path a few
-seconds after the push. A function PUT reaches the running pipeline at once,
-with no change to the pipeline (spike:openobserve-tool-calls-reviewer-f1/2).
+The windows follow a cursor and never overlap, so each span is read once. A
+trace's `_timestamp` is the span's start, and a chat span reaches OpenObserve
+only when the call ends, so the delay must outlast the longest call. On prod
+the worst lag was 81 s; Bifrost's timeouts and retries allow about 6 minutes
+(spike:openobserve-tool-calls-sql/5). A span that arrives after its window
+was read is never counted. OpenObserve drops rows older than its ingest limit
+(5 hours), so an outage longer than that loses those windows.
+
+`scripts/openobserve_push_genai_settings.sh` puts the SQL file into the
+pipeline's query node with `jq --rawfile`, on every apply. A function a
+pipeline uses cannot be deleted, so the first push after the switch deletes
+the realtime `tool_calls` pipeline, then the `tool_call_<i>` functions, then
+POSTs the scheduled pipeline with `start_at` set to that moment
+(spike:openobserve-tool-calls-sql/3). Without `start_at`, the first window
+would reread spans the realtime pipeline had counted
+(spike:openobserve-tool-calls-sql/4). A chat span that started before the
+switch and arrived after it got no rows. Later pushes PUT the stored pipeline
+with its `pipeline_id` and `version`, only when a field the file sets
+differs: a PUT keeps the run cursor, a delete and POST would reset it.
+OpenObserve lets two scheduled pipelines share a name, so the push fails when
+it finds two.
 
 The count is tools the model asked for, not tools that ran: a refused or
 failed call counts. Each call counts once, because only the reply is read,
-never the history the next request resends. A reply with more than 8 calls
-counts 8. Spans stored before the first push stay at 0. If Hermes or Claude
-Code ever send their own `execute_tool` spans, each call would count twice.
+never the history the next request resends. Rows show up about 10 minutes
+after the call. Spans stored before the first push stay at 0. If Hermes or
+Claude Code ever send their own `execute_tool` spans, each call would count
+twice.
 
 ## Model prices
 
@@ -982,11 +994,14 @@ Bifrost's unmonitored keys from the environment.
 keys and its push on every apply, and runs the push script against a fake API:
 a PUT of the whole file on a fresh, missing or differing mapping, none on a
 match, and no root password on a command line.
-`cli/tests/test_openobserve_tool_calls.py` pins the tool-call pipeline's graph
-and the function's row, and runs the push against the same fake: functions
-before the pipeline, a PUT only for what differs, none on a match. Its
-`docker` test, left out of the default run, pushes the files to a local
-OpenObserve at the production digest and checks the rows invented spans get.
+`cli/tests/test_openobserve_tool_calls.py` pins the tool-call pipeline's
+schedule and the SQL's row, and runs the push against the same fake: the
+realtime pipeline, then its functions deleted before the POST with
+`start_at`, a PUT only for what differs, none on a match, and a failure on two
+pipelines with one name. Its `docker` test, left out of the default run, runs
+the SQL on a local OpenObserve at the production digest over invented spans,
+checks the rows, and checks the server stores the pipeline as the push sends
+it.
 `cli/tests/test_openobserve_providers.py` pins the Bifrost provider file, its
 push on every apply, the forwarder task and `ZO_SSRF_ALLOW_LOOPBACK`, and
 OpenFGA's preshared key in both jobspecs and Vault. It runs the push script

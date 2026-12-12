@@ -90,3 +90,7 @@ Claude Code at 0.
   would count each call twice.
 - OpenObserve can count tool calls from output messages, or a VRL function can
   return several records in a traces pipeline.
+
+## Corrections
+
+- 2026-12-12: the realtime pipeline of 8 VRL functions is superseded by [ADR 0061](0061-openobserve-derives-tool-call-spans-with-one-scheduled-sql-pipeline.md).
