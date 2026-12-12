@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "postgres-dynamic-credentials",
-  "plan_hash": "bee515dad97b52eff1f9c9ab79178a79276566df395865b18d2df6cb0b379e2d",
+  "plan_hash": "e31c0adbbc10a785d4e263480738dd9c51a2602c6fc87d977a173f2255101ad2",
   "problems": [
     {
       "id": "P1",
@@ -19,7 +19,7 @@
     },
     {
       "id": "G2",
-      "text": "Converting the next Postgres consumer is one entry in a list plus its jobspec change"
+      "text": "Converting the next Postgres consumer is one entry in each root's consumer list plus its jobspec change"
     }
   ],
   "outcomes": [
@@ -69,15 +69,15 @@
       "fixes": "P2",
       "fixes_index": 1,
       "needs": [
-        "O2"
+        "O1"
       ],
       "needs_index": [
-        1
+        0
       ],
       "touches": [
-        "new:deployments/applications/machine_roles.tf"
+        "deployments/infrastructure/machine_roles.tf"
       ],
-      "checked_by": "`vault read auth/jwt-nomad/role/postgres-bifrost` shows `bound_claims` on `nomad_job_id = bifrost` and both `nomad-workloads` and the creds-read policy",
+      "checked_by": "`vault read auth/jwt-nomad/role/postgres-bifrost` shows `bound_claims` on `nomad_job_id = bifrost` and both `nomad-workloads` and the creds-read policy, whose only path is `postgres/creds/bifrost`; a test fails when the two roots' consumer lists differ",
       "seen_by": "operator"
     },
     {
@@ -128,9 +128,10 @@
         ".okf/components/terraform-roots.md",
         "docs/explanation/workload-identity.md",
         ".okf/summary.md",
+        ".okf/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md",
         "new:.okf/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md"
       ],
-      "checked_by": "`kmctl check` passes and `deployment-layers.md` names the applications-root engine as a known exception in its owns table and Depicts section",
+      "checked_by": "`kmctl check` passes; `deployment-layers.md` names the applications-root engine as a known exception in its owns table and Depicts section; the draft record states the admin-role membership requirement and ADR 0005's Corrections points to it",
       "seen_by": "nobody"
     }
   ]
