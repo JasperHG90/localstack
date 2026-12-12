@@ -3,13 +3,13 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "O1: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json is one scheduled pipeline named tool_calls: a query node on the default org's traces running every minute over a one-minute period with a 10 minute delay, one edge to an output node writing the default traces stream, and no inline SQL (the push fills query_condition.sql from tool_calls.sql)",
+      "behavior": "O2: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json is one scheduled pipeline named tool_calls: a query node on the default org's traces running every minute over a one-minute period with a 10 minute delay, one edge to an output node writing the default traces stream, and no inline SQL (the push fills query_condition.sql from tool_calls.sql)",
       "fails_when": "the source is not scheduled, the trigger is not period 1 / frequency 1 minutes / delay 10, the output is not the default traces stream, there is any other node or edge, or the file carries SQL text itself",
       "command": "uv run --directory cli pytest tests/test_openobserve_tool_calls.py -q -k pipeline_file"
     },
     {
       "id": "r2",
-      "behavior": "O1: deployments/applications/openobserve/gen_ai/tool_calls.sql reads chat spans from the default stream, unnests the tool calls in gen_ai_output_messages only, and selects execute_tool rows carrying gen_ai_tool_name, gen_ai_tool_call_id, the chat span as reference_parent_span_id, trace id, session id and agent, without tokens, cost, model or messages",
+      "behavior": "O2: deployments/applications/openobserve/gen_ai/tool_calls.sql reads chat spans from the default stream, unnests the tool calls in gen_ai_output_messages only, and selects execute_tool rows carrying gen_ai_tool_name, gen_ai_tool_call_id, the chat span as reference_parent_span_id, trace id, session id and agent, without tokens, cost, model or messages",
       "fails_when": "the SQL reads gen_ai_input_messages, does not limit itself to chat spans, a required output column is missing, or it selects a gen_ai_usage, model or messages column",
       "command": "uv run --directory cli pytest tests/test_openobserve_tool_calls.py -q -k sql_file"
     },
@@ -33,7 +33,7 @@
     },
     {
       "id": "r6",
-      "behavior": "O1: on a local OpenObserve Enterprise at the production digest with invented Bifrost spans, tool_calls.sql gives one execute_tool row per call (a 2-call reply gives 2, a reply with none gives 0, a 10-call reply gives 10), each parented on its chat span with the session id and agent, a call with no name is named tool, two calls with no id get distinct span ids; and the pipeline the push would send is accepted (200) and stored so that the push's own field-by-field check finds nothing to change",
+      "behavior": "O2: on a local OpenObserve Enterprise at the production digest with invented Bifrost spans, tool_calls.sql gives one execute_tool row per call (a 2-call reply gives 2, a reply with none gives 0, a 10-call reply gives 10), each parented on its chat span with the session id and agent, a call with no name is named tool, two calls with no id get distinct span ids; and the pipeline the push would send is accepted (200) and stored so that the push's own field-by-field check finds nothing to change",
       "fails_when": "a row count differs, a row has the wrong parent, session, agent or tool name, two rows share a span id, the server refuses the pipeline, or the stored pipeline differs from what the push sends",
       "command": "uv run --directory cli pytest tests/test_openobserve_tool_calls.py -q -m docker -k local"
     },

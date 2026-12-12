@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-tool-calls-sql",
-  "plan_hash": "edec06bc315d19b1e85f46544fbd5af607c91170abadae41ff0c22db951d5044",
+  "plan_hash": "25af73755ac453ef22181587788643b03074b4f9c51e1d318aca0b76600e7801",
   "problems": [
     {
       "id": "P1",
@@ -38,15 +38,14 @@
         1
       ],
       "touches": [
-        "new:deployments/applications/openobserve/gen_ai/tool_calls.sql",
-        "deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json"
+        "terraform_data.openobserve_genai_settings"
       ],
-      "checked_by": "a docker test running the SQL on a local OpenObserve at the production digest over invented spans (10 calls give 10 rows, calls with no id get distinct span ids), and a live check after the apply that the stored rows match, one for one, the calls the SQL finds in a window after the cutover",
+      "checked_by": "a live check after the apply that the stored rows match, one for one, the calls the SQL finds in a window after the cutover",
       "seen_by": "operator"
     },
     {
       "id": "O2",
-      "change": "The push swaps the realtime pipeline and its functions for the scheduled one, once, and then writes only what differs",
+      "change": "The SQL file and the scheduled pipeline file exist, and the push swaps the realtime pipeline and its functions for them, once, then writes only what differs",
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
@@ -55,13 +54,15 @@
       "needs": [],
       "needs_index": [],
       "touches": [
+        "new:deployments/applications/openobserve/gen_ai/tool_calls.sql",
+        "deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json",
         "scripts/openobserve_push_genai_settings.sh",
         "deployments/applications/services.tf",
         "deployments/applications/openobserve/gen_ai/tool_call.vrl",
         "cli/tests/test_openobserve_agent_mapping.py",
         "cli/tests/test_openobserve_tool_calls.py"
       ],
-      "checked_by": "fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line; and a test that Terraform passes the SQL and pipeline files, not the VRL file, which is gone. The script's arguments and the Terraform that passes them change in one commit, or every apply fails.",
+      "checked_by": "tests of the pipeline and SQL files (scheduled, delay 10, no inline SQL, chat spans and reply only, no tokens or messages); a docker test running the SQL on a local OpenObserve at the production digest over invented spans; fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line; and a test that Terraform passes the SQL and pipeline files, not the VRL file, which is gone. The script's arguments and the Terraform that passes them change in one commit, or every apply fails.",
       "seen_by": "calling code"
     },
     {

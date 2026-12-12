@@ -22,22 +22,22 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/tool-calls-sql-builder",
-    "hash": "2b390c021bf28d4b323fb03fa05391bba2fc8a903b4d68f401d6c753565b6ac7",
-    "at": "2026-12-12T19:52:57+00:00"
+    "hash": "68225aa47ca17c547758a7e0fae5cbe1d62ab1bd4382ac05df4d39fa63fcc67e",
+    "at": "2026-12-12T19:54:55+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "O1: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json is one scheduled pipeline named tool_calls: a query node on the default org's traces running every minute over a one-minute period with a 10 minute delay, one edge to an output node writing the default traces stream, and no inline SQL (the push fills query_condition.sql from tool_calls.sql)",
+      "behavior": "O2: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json is one scheduled pipeline named tool_calls: a query node on the default org's traces running every minute over a one-minute period with a 10 minute delay, one edge to an output node writing the default traces stream, and no inline SQL (the push fills query_condition.sql from tool_calls.sql)",
       "fails_when": "the source is not scheduled, the trigger is not period 1 / frequency 1 minutes / delay 10, the output is not the default traces stream, there is any other node or edge, or the file carries SQL text itself",
       "command": "uv run --directory cli pytest tests/test_openobserve_tool_calls.py -q -k pipeline_file",
       "judgment": false
     },
     {
       "id": "r2",
-      "behavior": "O1: deployments/applications/openobserve/gen_ai/tool_calls.sql reads chat spans from the default stream, unnests the tool calls in gen_ai_output_messages only, and selects execute_tool rows carrying gen_ai_tool_name, gen_ai_tool_call_id, the chat span as reference_parent_span_id, trace id, session id and agent, without tokens, cost, model or messages",
+      "behavior": "O2: deployments/applications/openobserve/gen_ai/tool_calls.sql reads chat spans from the default stream, unnests the tool calls in gen_ai_output_messages only, and selects execute_tool rows carrying gen_ai_tool_name, gen_ai_tool_call_id, the chat span as reference_parent_span_id, trace id, session id and agent, without tokens, cost, model or messages",
       "fails_when": "the SQL reads gen_ai_input_messages, does not limit itself to chat spans, a required output column is missing, or it selects a gen_ai_usage, model or messages column",
       "command": "uv run --directory cli pytest tests/test_openobserve_tool_calls.py -q -k sql_file",
       "judgment": false
@@ -65,7 +65,7 @@
     },
     {
       "id": "r6",
-      "behavior": "O1: on a local OpenObserve Enterprise at the production digest with invented Bifrost spans, tool_calls.sql gives one execute_tool row per call (a 2-call reply gives 2, a reply with none gives 0, a 10-call reply gives 10), each parented on its chat span with the session id and agent, a call with no name is named tool, two calls with no id get distinct span ids; and the pipeline the push would send is accepted (200) and stored so that the push's own field-by-field check finds nothing to change",
+      "behavior": "O2: on a local OpenObserve Enterprise at the production digest with invented Bifrost spans, tool_calls.sql gives one execute_tool row per call (a 2-call reply gives 2, a reply with none gives 0, a 10-call reply gives 10), each parented on its chat span with the session id and agent, a call with no name is named tool, two calls with no id get distinct span ids; and the pipeline the push would send is accepted (200) and stored so that the push's own field-by-field check finds nothing to change",
       "fails_when": "a row count differs, a row has the wrong parent, session, agent or tool name, two rows share a span id, the server refuses the pipeline, or the stored pipeline differs from what the push sends",
       "command": "uv run --directory cli pytest tests/test_openobserve_tool_calls.py -q -m docker -k local",
       "judgment": false
@@ -110,6 +110,26 @@
         }
       },
       "at": "2026-12-12T19:52:57+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/tool-calls-sql-builder",
+      "reason": "Plan review round 2: the SQL and pipeline files moved into O2, so rows r1, r2 and r6 now name O2; no check changed.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior"
+          ],
+          "r2": [
+            "behavior"
+          ],
+          "r6": [
+            "behavior"
+          ]
+        }
+      },
+      "at": "2026-12-12T19:54:55+00:00"
     }
   ],
   "accepted_risks": [],
@@ -150,5 +170,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T19:54:49+00:00"
+  "at": "2026-12-12T19:54:55+00:00"
 }
