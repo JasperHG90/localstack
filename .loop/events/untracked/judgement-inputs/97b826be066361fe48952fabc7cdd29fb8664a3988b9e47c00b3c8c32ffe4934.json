@@ -1,0 +1,1 @@
+{"ask":"http://192.168.2.14:9101/metrics This contains metrics for the local model provider. Add that to openobserve so we can alert on it (when down) and add a dashboard"}
