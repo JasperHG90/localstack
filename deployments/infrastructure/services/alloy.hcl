@@ -67,10 +67,9 @@ job "alloy" {
         mode     = "delay"
       }
 
-      # Holds the Go runtime under the 108 MB limit below, above every
-      # node's measured next-GC target (85 MiB at most, 2026-12-11).
+      # Holds the Go runtime under the 192 MB limit below, at about 85% of it.
       env {
-        GOMEMLIMIT = "92MiB"
+        GOMEMLIMIT = "163MiB"
       }
 
       config {
@@ -129,8 +128,9 @@ job "alloy" {
 
         // max_age bounds the replay when the cursor is lost: OpenObserve
         // drops records older than 5 hours inside an HTTP 200, unlogged.
+        // No path: Alloy then reads both /run/log/journal and the persistent
+        // /var/log/journal, and three nodes keep only the persistent one.
         loki.source.journal "journal" {
-          path          = "/run/log/journal"
           max_age       = "1h"
           relabel_rules = loki.relabel.journal.rules
           labels = {
@@ -376,15 +376,17 @@ job "alloy" {
         change_mode = "restart"
       }
 
-      # The job reserves 128 MB, matching what Promtail ran on for the same
-      # two log sources: this is a system job, so the reservation has to fit
-      # the tightest node. orangepi4a and ubuntu have no memory left, and a
-      # system job that cannot place there silently stops shipping that
-      # node's logs. So nomad-allocs' 20 MB and 20 MHz come out of Alloy's
-      # share. Memory oversubscription is off, so this is a hard limit.
+      # A first start with no journal cursor replays the last hour of the
+      # persistent journal: on radxa-dragon-q6a that peaked at 63 MiB anon
+      # for the journal leg alone, on top of the 84 MiB Alloy uses in steady
+      # state (spike:alloy-persistent-journal/2). This is a system job, so
+      # the reservation has to fit the tightest node: a system job that
+      # cannot place there silently stops shipping that node's logs. Check
+      # every node's free memory before raising it. Memory oversubscription
+      # is off, so this is a hard limit.
       resources {
         cpu    = 180
-        memory = 108
+        memory = 192
       }
     }
 

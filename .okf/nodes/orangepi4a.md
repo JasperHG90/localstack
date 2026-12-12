@@ -143,10 +143,12 @@ and names no literal.
 - **Memory is the limit.** It had 72 MB free before phoenix left
   (`deployments/applications/services.tf`, the comment on `nomad_job.ov_dash`).
   Alloy's 256 MB reservation once could not place here, so this node shipped
-  no logs while the other four looked healthy. Alloy now reserves 128 MB
-  (commit `daf8619`). The `memory_max = 256` beside it grants nothing, because
-  oversubscription is off at the server. `alloy.hcl` and that commit say the
-  opposite, and the measurement in `embark.hcl` wins.
+  no logs while the other four looked healthy. The Alloy job now reserves
+  212 MB, 192 for Alloy and 20 for its sidecar, with no `memory_max`, which
+  oversubscription being off at the server would ignore. Before the raise from
+  128 MB on 2026-12-12 this node had 8 MB free, until ov-dash and OpenFGA were
+  cut (commit `40b8f7162`). Check its free memory before raising any system
+  job.
 - **Apply ov-dash after phoenix is gone.** Terraform draws no edge between a
   destroy and an unrelated create, so a new job can register while the old
   one still holds memory. Nomad parks a blocked evaluation, which looks like a

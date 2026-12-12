@@ -24,6 +24,11 @@ node's allocations through the Nomad Task API with its workload identity and
 writes them to a file Alloy reads. The file targets must not change, because
 Alloy keys read positions by path plus target labels, and a changed key
 replays the file from the top.
+
+Eval rows r1 and r2 of loop ticket `alloy-persistent-journal`: the journal
+source sets no path, so Alloy reads the persistent journal under
+/var/log/journal as well as /run/log/journal, and Alloy gets 192 MB to replay
+its last hour on a first start.
 """
 
 import re
@@ -388,6 +393,31 @@ def test_openobserve_journal_age_is_one_hour(config: str) -> None:
     assert _attr(_block(config, LOG_STREAMS["journal"]), "max_age") == "1h"
 
 
+# ---- alloy-persistent-journal r1: both journal directories ----
+
+
+def test_journal_source_sets_no_path_so_it_reads_both_dirs(config: str) -> None:
+    """A path pins one directory; firebat, radxa and ubuntu keep /var/log/journal."""
+    assert not re.search(r"^\s*path\s*=", _block(config, LOG_STREAMS["journal"]), re.M)
+
+
+def test_journal_source_keeps_its_component_label(config: str) -> None:
+    """The cursor is keyed by component name: a rename replays the last hour."""
+    assert re.findall(r'^\s*loki\.source\.journal "([^"]+)"', config, re.M) == ["journal"]
+
+
+def test_journal_dirs_and_machine_id_are_mounted_read_only(jobspec: str) -> None:
+    volumes = _list_attr(
+        _block(_block(jobspec, r'^\s*task "alloy"'), r"^\s*config\s*\{"), "volumes"
+    )
+    for mount in (
+        '"/var/log:/var/log:ro"',
+        '"/run/log/journal:/run/log/journal:ro"',
+        '"/etc/machine-id:/etc/machine-id:ro"',
+    ):
+        assert mount in volumes
+
+
 def test_openobserve_file_source_sets_no_tail_from_end(config: str) -> None:
     """tail_from_end drops the first lines of every new or rotated alloc file."""
     assert "tail_from_end" not in config
@@ -664,22 +694,22 @@ def test_nomad_allocs_task_rendered_script_is_the_file_byte_for_byte(poller_task
 
 
 def test_nomad_allocs_task_resources_come_out_of_alloys(jobspec: str, poller_task: str) -> None:
-    """orangepi4a and ubuntu have no memory left: the job's totals must not grow."""
+    """A first start replays an hour of journal (spike:alloy-persistent-journal/2)."""
     alloy = _block(jobspec, r'^\s*task "alloy"')
-    assert (_memory(alloy), _memory(poller_task)) == (108, 20)
+    assert (_memory(alloy), _memory(poller_task)) == (192, 20)
     assert (_cpu(alloy), _cpu(poller_task)) == (180, 20)
 
 
 def test_nomad_allocs_task_alloy_oom_kills_never_fail_the_alloc(jobspec: str) -> None:
-    """Alloy now runs under 108 MB; mode = "fail" would stop a node's logs."""
+    """An OOM kill under mode = "fail" would stop a node's logs until the job changes."""
     alloy = _block(jobspec, r'^\s*task "alloy"')
     assert _attr(_block(alloy, r"^\s*restart\s*\{"), "mode") == "delay"
 
 
 def test_nomad_allocs_task_alloys_go_runtime_is_held_under_its_limit(jobspec: str) -> None:
-    """Measured next-GC targets reach 85 MiB (spike:nomad-log-job-label/14)."""
+    """About 85% of Alloy's 192 MB, as 92MiB was of its earlier 108 MB."""
     env = _block(_block(jobspec, r'^\s*task "alloy"'), r"^\s*env\s*\{")
-    assert _attr(env, "GOMEMLIMIT") == "92MiB"
+    assert _attr(env, "GOMEMLIMIT") == "163MiB"
 
 
 # ---- nomad-log-job-label r1: the poller's Nomad ACL policy ----
