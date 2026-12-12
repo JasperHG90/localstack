@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-proxy-removal",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -62,8 +62,14 @@
       "to": "planning",
       "at": "2026-12-12T09:50:34+00:00",
       "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-12T09:56:44+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T09:56:39+00:00"
+  "at": "2026-12-12T09:56:44+00:00"
 }
