@@ -1,7 +1,7 @@
 ---
 type: component
 title: Postgres
-description: "One PostgreSQL 18 server with pgvector on firebat, split across both Terraform roots: the infrastructure root runs the job, its exporter sidecar and the root credential, and the applications root creates every database and role through that root credential. Every login is still a static password, and the golang-migrate folder is a scaffold nothing runs."
+description: "One PostgreSQL 18 server with pgvector on firebat, split across both Terraform roots: the infrastructure root runs the job, its exporter sidecar and the root credential, and the applications root creates every database and role through that root credential. Bifrost logs in as a user Vault mints per lease, every other login is still a static password, and the golang-migrate folder is a scaffold nothing runs."
 tags: [postgres, pgvector, database, vault, terraform, component]
 status: stable
 generated:
@@ -40,6 +40,8 @@ Terraform roots, and the second cannot plan until the first has applied.
 | Exporter sidecar `postgres-exporter`, v0.20.1, port 9187 | second task in `postgres.hcl` |
 | Roles, databases, extensions, reader grants | `deployments/applications/database.tf` |
 | Per-consumer password copies | `deployments/applications/secrets.tf` |
+| Vault database engine `postgres/`, admin role `vault-dbengine-admin`, one Vault role per job | `deployments/applications/database.tf` |
+| Per-job creds policy and JWT role `postgres-<job>` | `deployments/infrastructure/machine_roles.tf` |
 
 The server registers in Consul as `postgres-db`. The applications root finds
 it that way: `data.consul_service.postgres` supplies the host for the
@@ -53,7 +55,9 @@ applications.
 
 `local.roles` and `local.databases` in `deployments/applications/database.tf`
 drive everything. Each role gets a `random_password`, a `postgresql_role` with
-login, and a KV entry at `default/postgres/<role>`. Each database gets an owner,
+login, and a KV entry at `default/postgres/<role>`, except an owner role in
+`local.postgres_dynamic_owners`, which is `NOLOGIN` with no password (below).
+Each database gets an owner,
 `lc_collate = "C"`, and its listed extensions. Today's set:
 
 - `ducklake`, owned by `ducklake_owner`, with `ducklake_reader` granted
@@ -62,7 +66,8 @@ login, and a KV entry at `default/postgres/<role>`. Each database gets an owner,
   [The OpenViking database](/components/openviking-database.md).
 - `phoenix`, kept after the phoenix job was retired so the stored traces
   survive. Its KV entry stays for the same reason.
-- `bifrost`, an empty database Bifrost migrates itself for its config store.
+- `bifrost`, which Bifrost migrates itself for its config store. Its owner
+  role `bifrost` cannot log in, and Bifrost logs in as a leased user.
 
 One role has no database: `otel_postgres`, the OpenTelemetry Collector's
 login for OpenObserve's Databases page, is granted `pg_monitor` by
@@ -72,11 +77,49 @@ login for OpenObserve's Databases page, is granted `pg_monitor` by
 A job cannot read `default/postgres/<role>`. The `nomad-workloads` Vault
 policy only grants a job `secret/data/<namespace>/<job_id>/*`
 (`bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2`), so
-every consumer gets a second copy of its password under its own prefix:
-`default/bifrost/db`, `default/openviking/db` and `default/otel-postgres/db`
-for running jobs, and
+every static consumer gets a second copy of its password under its own prefix:
+`default/openviking/db`, `default/otel-postgres/db`,
+`default/openfga/postgres` and `default/dex/postgres` for running jobs, and
 `default/phoenix/postgres` kept for a retired one. The `default/postgres/*`
 entries are for people.
+
+## Bifrost logs in as a leased user
+
+Vault's database engine at `postgres/` mints Bifrost a Postgres user per
+lease ([ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md),
+built on 2026-12-12). Vault logs in as `vault-dbengine-admin`, a `CREATEROLE`
+login holding admin option on each owner role, whose password went in
+write-only, so no state holds it. A copy for people is at
+`default/postgres/vault-dbengine-admin`. Each minted user is created `IN ROLE`
+its owner and runs `SET ROLE` to it on login, so every object it makes
+belongs to the owner and revoking the lease can drop it. Renewal is hourly and
+a new user, which restarts the job, comes at the 720h `max_ttl`.
+
+The engine is in the applications root and the job's policy and JWT role in
+infrastructure ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
+To move another job, add it to `local.postgres_dynamic_consumers` in both
+roots, apply infrastructure, then switch its jobspec to
+`vault { role = "postgres-<job>" }` and `postgres/creds/<job>`.
+
+**Do not change `vault-dbengine-admin` in place.** The provider revokes every
+membership on any update, which strips the admin's hold on live users, so
+Vault could no longer drop them. Rotate its password with
+`vault write -f postgres/rotate-root/postgres`.
+
+**Rolling Bifrost back to a static password** takes one restart and touches
+no data, since `bifrost` owns everything in the database:
+
+1. As root, `ALTER ROLE bifrost LOGIN PASSWORD '<new>'`.
+2. `vault kv put -mount=secret default/bifrost/db username=bifrost password=<new>`.
+3. `nomad job revert bifrost 26`, the last version before the cutover, whose
+   template reads that path under the default `nomad-workloads` role.
+4. Only once that runs, revert the change in git and apply both roots.
+
+Nomad keeps only the last six job versions. Once 26 is gone, skip steps 1
+to 3: on a branch from current main, `git revert -m 1` the ticket's merge
+commit and apply `-target=nomad_job.bifrost`. That sets a fresh password on
+the role and in `default/bifrost/db` and registers the current jobspec on the
+static path, so no newer Bifrost change is lost. Then apply both roots.
 
 ## Three consumers log in as root
 
@@ -123,21 +166,23 @@ of handing Vault this one.
 - **Role memberships.** `postgresql_role` strips memberships granted by
   `postgresql_grant_role` on the next apply, unless its `roles` names them
   too. `local.role_memberships` in `database.tf` does that for
-  `otel_postgres`, so add any new grant there as well. See
+  `otel_postgres`, so add any new grant there as well. The engine's admin is
+  the opposite case: it names no `roles` and ignores them (see above). See
   [Terraform write-only credential chains](/practices/terraform-write-only-credentials.md).
 - **Backups need no change per database.** `pg_dumpall` copies every
   database, which is how `openviking` got covered without an edit
   (`be88f27e`). See
   [GCS backups](/components/gcs-backups.md).
 
-## Where credentials are heading
+## Where the other credentials are heading
 
 [ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md)
 chose Vault's database secrets engine over PostgreSQL 18 OAuth, and
 [ADR 0006](/decisions/0006-each-converted-job-gets-its-own-vault-jwt-role.md)
-gives each converted job its own JWT role. Neither is rolled out: R3, R7 and R8
-never went further than blocked, ready and stub before `5b2ed1b` reset the
-loop, and none of them is in the current loop. The spike's findings are in
+gives each converted job its own JWT role. Bifrost is the only job converted
+so far. Openviking, openfga, dex and otel-postgres still read static
+passwords, and no ticket in the current loop moves the three root consumers
+(the old R8). The spike's findings are in
 [Short-lived Postgres credentials from Vault](/proposals/postgres-dynamic-credentials.md).
 The spike's Terraform, `database-secrets-poc.tf`, was deleted from the
 applications root in 19c1696. Any applications apply since then plans to

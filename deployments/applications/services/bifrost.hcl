@@ -62,9 +62,13 @@ job "bifrost" {
         APP_PORT = "8080"
       }
 
-      vault {}
+      vault {
+        role = "${bifrost_vault_role}"
+      }
 
       # --- provider API keys + admin creds (resolved by Bifrost via env. references) ---
+      # PG_USER and PG_PASSWORD come from a Vault lease. Renewals keep them;
+      # a new user (at the role's max_ttl) re-renders this and restarts the task.
       template {
         data        = <<EOF
 {{- with secret "${bifrost_credentials_secret}" }}
@@ -91,8 +95,8 @@ LOCAL_API_KEY={{ .Data.data.API_KEY }}
 {{- end }}
 PG_HOST=${bifrost_postgres_host}
 {{- with secret "${bifrost_db_secret}" }}
-PG_USER={{ .Data.data.username }}
-PG_PASSWORD={{ .Data.data.password }}
+PG_USER={{ .Data.username }}
+PG_PASSWORD={{ .Data.password }}
 {{- end }}
 EOF
         destination = "secrets/bifrost.env"

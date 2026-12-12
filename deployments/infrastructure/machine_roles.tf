@@ -402,6 +402,64 @@ resource "vault_jwt_auth_backend_role" "redis_cache" {
   token_explicit_max_ttl = 0
 }
 
+### --- postgres engine consumers ----------------------------------------------
+
+### Jobs that log in to Postgres as a user Vault mints per lease. The engine,
+### its connection and the database role per job are in the APPLICATIONS root's
+### database.tf, because only that root can create the engine's admin role
+### (draft ADR 0060); the policy and JWT role stay here with every other one.
+### That root's `local.postgres_dynamic_consumers` must name the same jobs, and
+### a test checks it. Apply this root first: a job whose JWT role is missing
+### cannot log in to Vault.
+locals {
+  postgres_dynamic_consumers = toset([
+    "bifrost",
+  ])
+}
+
+### Read on the job's own creds path only. The path is a literal because the
+### mount is in the other root; Vault accepts a policy before its path exists.
+resource "vault_policy" "postgres_creds" {
+  for_each = local.postgres_dynamic_consumers
+  name     = "postgres-creds-${each.key}"
+
+  policy = <<-EOT
+    path "postgres/creds/${each.key}" {
+      capabilities = ["read"]
+    }
+  EOT
+}
+
+### Same shape as `redis_cache` above, per ADR 0006: bound to one job, and
+### token_policies keeps nomad-workloads because naming a role replaces it,
+### and the job still reads its own KV secrets.
+resource "vault_jwt_auth_backend_role" "postgres" {
+  for_each  = local.postgres_dynamic_consumers
+  backend   = "jwt-nomad"
+  role_name = "postgres-${each.key}"
+  role_type = "jwt"
+
+  bound_audiences = ["vault.io"]
+  bound_claims = {
+    nomad_namespace = "default"
+    nomad_job_id    = each.key
+  }
+
+  user_claim              = "/nomad_job_id"
+  user_claim_json_pointer = true
+
+  claim_mappings = {
+    nomad_namespace = "nomad_namespace"
+    nomad_job_id    = "nomad_job_id"
+    nomad_task      = "nomad_task"
+  }
+
+  token_type             = "service"
+  token_policies         = ["nomad-workloads", vault_policy.postgres_creds[each.key].name]
+  token_period           = 1800
+  token_explicit_max_ttl = 0
+}
+
 ### --- OpenViking workload identity -------------------------------------------
 
 ### A job reaches OpenViking by minting a Vault identity token for itself, not

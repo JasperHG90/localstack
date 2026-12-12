@@ -92,10 +92,10 @@ split is `.claude/rules/terraform-file-layout.md`.
 | Layer | Owns | Does not own |
 |---|---|---|
 | Ansible | packages and HashiStack versions (`bootstrap/inventory/group_vars/all.yml`), every Consul, Vault and Nomad config file, Consul ACL bootstrap, Vault init and unseal, Nomad ACL bootstrap, the Consul ACL policies and tokens Vault and Nomad use to reach Consul, the Nomad `developer` ACL policy, the `jwt-nomad` auth mount with its default role and the shared `nomad-workloads` policy, the `nomad/` and `consul/` engine mounts and their `config/access`, the Consul `deploy` ACL policy, the `bootstrap/` KV mount and its two secrets, Podman, the NVIDIA runtime, Tailscale, ufw's default policy plus the HashiStack ports, and the NetworkManager DNS fallback on radxa and orange_pi_4a (`configure_dns.yml`) | any Nomad job, any Vault policy other than `nomad-workloads` |
-| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all fourteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the two oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
-| Applications root | the application jobs (hermes, openobserve, openobserve-watcher, registry, embark, openviking, ov-dash, ov-sync-consumer, driftwatch, dash, registry-ui, bifrost), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), their KV secrets (`secrets.tf`), the Bifrost virtual keys, and their firewall rules | any Vault mount, auth method, policy or role, any host volume |
+| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies (the `postgres-<job>` ones included) and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all fourteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the two oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
+| Applications root | the application jobs (hermes, openobserve, openobserve-watcher, registry, embark, openviking, ov-dash, ov-sync-consumer, driftwatch, dash, registry-ui, bifrost), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), one known exception: the `postgres/` database engine with its connection, its `vault-dbengine-admin` role and one Vault database role per job (`database.tf`, ADR 0060), their KV secrets (`secrets.tf`), the Bifrost virtual keys, and their firewall rules | any Vault mount other than `postgres/`, any auth method, policy or JWT role, any host volume |
 
-Four placements surprise a first reader:
+Five placements surprise a first reader:
 
 - **Host volumes are all in infrastructure**, including eight reserved
   for application jobs, seven of them mounted today. No job mounts
@@ -114,10 +114,16 @@ Four placements surprise a first reader:
 - **Vault policy is split between Ansible and Terraform.** Ansible writes
   `nomad-workloads`, which every workload uses. Terraform writes every other
   Vault policy, including the per-job policies attached beside it.
+- **The Postgres engine is in applications.** Its admin role needs the
+  `postgresql` provider, which only applications has, and the write-only chain
+  must write that role and the Vault connection in one apply
+  ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
+  Each job's policy and JWT role stay in infrastructure, so both roots carry a
+  `local.postgres_dynamic_consumers` that a test keeps equal.
 
-The applications root writes only KV values into Vault. It creates no mount,
-auth method, policy or role, so every Vault permission a job needs exists
-before the job is submitted.
+Apart from that engine, the applications root writes only KV values into
+Vault. It creates no auth method, policy or JWT role, so every Vault
+permission a job needs exists before the job is submitted.
 
 ## Why the lines are drawn where they are
 
@@ -294,6 +300,7 @@ credentials](/components/deployer-credentials.md).
 | S3 bucket or IAM user | applications `storage.tf`, an entry in `local.buckets` |
 | Keyless S3 access for a job | infrastructure `services.tf`, an entry in `local.seaweedfs_keyless_jobs` (`docs/how-to/give-a-job-keyless-seaweedfs-access.md`) |
 | Postgres role or database | applications `database.tf` |
+| A job logging in to Postgres as a Vault-minted user | an entry in `local.postgres_dynamic_consumers` in both applications `database.tf` and infrastructure `machine_roles.tf`, then `vault { role = "postgres-<job>" }` and `postgres/creds/<job>` in its jobspec |
 | Consul catalog lookup from Terraform | a `service` line in `bootstrap/playbooks/enable_consul_secrets.yml` first |
 
 ## Known exceptions and drift
@@ -318,6 +325,12 @@ credentials](/components/deployer-credentials.md).
   `machine_roles.tf` and `oidc.tf`. [Terraform deployer
   credentials](/components/deployer-credentials.md#what-f8-still-owns) lists
   them.
+- **The applications root owns one Vault mount.** `vault_mount.postgres` and
+  its connection and database roles are in `deployments/applications/database.tf`,
+  against the rule above, by
+  [ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md).
+  The `developer` grants for it are infrastructure's, so infrastructure still
+  applies first.
 - **The firewall writers do not converge.** Three layers add ufw rules and none
   removes one, and the two roots re-run theirs on different triggers
   ([the host firewall](/components/host-firewall.md)).
@@ -347,8 +360,9 @@ Modules and files:
 - `deployments/infrastructure/`, with `services.tf`, `identity.tf`,
   `oidc.tf`, `machine_roles.tf`, `secrets.tf`, `database.tf` and
   `services/seaweedfs.hcl`
-- `deployments/applications/`, with `providers.tf`, `services.tf` and
-  `storage.tf`
+- `deployments/applications/`, with `providers.tf`, `services.tf`,
+  `storage.tf` and `database.tf`, whose `postgres/` Vault engine is the one
+  Vault mount outside infrastructure and Ansible (ADR 0060)
 
 Manifesto invariants (from `.okf/manifesto.md`):
 

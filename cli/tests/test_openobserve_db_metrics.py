@@ -129,11 +129,19 @@ def _roles_local() -> str:
 
 
 def test_role_is_a_login_in_the_shared_role_set() -> None:
-    """The shared set gives it a login role and a random_password of its own."""
+    """The shared set gives it a login role and a random_password of its own.
+
+    Only an owner role in local.postgres_dynamic_owners loses both, and
+    otel_postgres owns no database, so it is never one.
+    """
     assert '"otel_postgres"' in _roles_local()
     role = _block(_apps("database.tf"), r'^resource "postgresql_role" "role"')
-    assert re.search(r"^\s*login\s*=\s*true\s*$", role, re.M)
+    assert re.search(
+        r"^\s*login\s*=\s*!contains\(local\.postgres_dynamic_owners, each\.key\)\s*$", role, re.M
+    )
     assert "random_password.password[each.key].result" in role
+    consumers = _block(_apps("database.tf"), r"^\s*postgres_dynamic_consumers\s*=")
+    assert '"otel_postgres"' not in consumers
 
 
 def test_role_is_granted_pg_monitor() -> None:

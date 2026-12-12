@@ -8,6 +8,22 @@ resource "vault_kv_secret_v2" "postgres_credentials" {
   })
 }
 
+### The Postgres engine admin's password, for people (database.tf). Written
+### write-only in the same apply as the role and the Vault connection, from the
+### same ephemeral value. disable_read keeps the provider from reading it back
+### into the computed `data` attribute, which would put it in state.
+resource "vault_kv_secret_v2" "postgres_admin" {
+  mount        = var.secret_mount
+  name         = "default/postgres/vault-dbengine-admin"
+  disable_read = true
+
+  data_json_wo = jsonencode({
+    username = postgresql_role.vault_dbengine_admin.name
+    password = ephemeral.random_password.postgres_admin.result
+  })
+  data_json_wo_version = local.postgres_admin_password_version
+}
+
 ### Phoenix's database credential OUTLIVES the phoenix job, which was retired
 ### when its last trace producer went away. The role, the database and this
 ### secret stay so the stored traces stay: dropping them is a separate,
@@ -201,17 +217,6 @@ resource "vault_kv_secret_v2" "openobserve_agent" {
   data_json = jsonencode({
     API_KEY         = bifrost_virtual_key.openobserve.value
     INTERNAL_SECRET = random_password.openobserve_agent_secret.result
-  })
-}
-
-# Bifrost Postgres config_store credentials. The bifrost nomad-workloads role
-# grants read on default/bifrost/*, so no policy change is needed.
-resource "vault_kv_secret_v2" "bifrost_db_credentials" {
-  mount = var.secret_mount
-  name  = "default/bifrost/db"
-  data_json = jsonencode({
-    username = postgresql_role.role["bifrost"].name
-    password = random_password.password["bifrost"].result
   })
 }
 

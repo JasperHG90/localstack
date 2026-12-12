@@ -14,6 +14,8 @@ sources:
     resource: deployments/applications/providers.tf
   - id: apps-services
     resource: deployments/applications/services.tf
+  - id: apps-database
+    resource: deployments/applications/database.tf
   - id: infra-machine-roles
     resource: deployments/infrastructure/machine_roles.tf
   - id: infra-services
@@ -63,8 +65,11 @@ How the `.tf` files inside a root are split is the local rule
 registry, embark, openviking, ov-dash,
 ov-sync-consumer, driftwatch, dash, registry-ui and bifrost; their SeaweedFS
 buckets, users and keys (`storage.tf`, through the `hashicorp/aws` provider);
-their Postgres roles and databases (`database.tf`); and the Bifrost virtual
-keys.
+their Postgres roles and databases (`database.tf`); the `postgres/` Vault
+database engine, its `vault-dbengine-admin` role and one Vault role per job
+(`database.tf`), the one Vault mount outside infrastructure
+([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md));
+and the Bifrost virtual keys.
 
 ## State and credentials
 
@@ -126,6 +131,7 @@ There is no `terraform_remote_state` anywhere. The channels are:
 | The OIDC client id for the Hermes dashboard | `data "vault_identity_oidc_client_creds"` by client name | `deployments/infrastructure/oidc.tf` |
 | A host volume to mount | the volume name in the jobspec | `deployments/infrastructure/services.tf` |
 | Vault JWT roles for its jobs | the role name in the jobspec | `deployments/infrastructure/machine_roles.tf` |
+| Which jobs may read `postgres/creds/<job>` | `local.postgres_dynamic_consumers` written in both roots, kept equal by `cli/tests/test_postgres_dynamic_credentials.py` | both `deployments/applications/database.tf` and `deployments/infrastructure/machine_roles.tf` |
 
 The `aws` (SeaweedFS), `postgresql` and `bifrost` providers in
 `deployments/applications/providers.tf` are configured from these reads. So a

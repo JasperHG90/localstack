@@ -166,3 +166,7 @@ role's static password is `random_password.postgres_root` and
 `deployments/infrastructure/secrets.tf`, and the Redis admin password is
 `random_password.redis_admin` and `vault_kv_secret_v2.redis_admin_credentials`
 after them in the same file.
+
+## Corrections
+
+- 2026-12-12: Path A is rolled out for Bifrost. The engine is mounted at `postgres` from the applications root, and point 5's "`roles` named on the admin role" is replaced by [ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md): the admin role names no `roles`, ignores them, and gets each owner from a `postgresql_grant_role` with admin option, because `cyrilgdn/postgresql` 1.26.0 revokes every membership on each role update.

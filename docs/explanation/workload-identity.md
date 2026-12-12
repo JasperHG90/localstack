@@ -7,6 +7,7 @@ sources:
   - resource: bootstrap/roles/nomad_server/files/vault_role_nomad_workloads.json
   - resource: bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2
   - resource: deployments/infrastructure/machine_roles.tf
+  - resource: deployments/applications/services/bifrost.hcl
   - resource: deployments/infrastructure/services/seaweedfs.hcl
   - resource: deployments/applications/storage.tf
   - resource: deployments/applications/services/openviking.hcl
@@ -122,6 +123,13 @@ access to. The worked example is the ACME job:
   Ansible-created `jwt-nomad` mount.
 - `deployments/infrastructure/services/acme.hcl` selects the role with
   `vault { role = "${vault_role}" }`.
+
+One engine breaks the "beside the engine" half. Bifrost logs in to Postgres
+as a user Vault mints from `postgres/creds/bifrost`, and that engine is in the
+applications root, because only that root can create the engine's own
+Postgres login. Bifrost's role, `postgres-bifrost`, and its policy still live
+in `deployments/infrastructure/machine_roles.tf` with the others, so the
+infrastructure root must apply before a job switches to it.
 
 ### The one-token rule
 
