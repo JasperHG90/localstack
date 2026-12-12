@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alloy-persistent-journal",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -80,8 +80,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "691c000fab71cf5774f060922c69147418667c72e1ff89889c00722a71b3bacf",
   "intent": {
@@ -113,8 +113,14 @@
       "to": "verifying",
       "at": "2026-12-12T10:33:34+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-12T10:39:35+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T10:33:37+00:00"
+  "at": "2026-12-12T10:39:35+00:00"
 }
