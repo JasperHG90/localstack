@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-tool-calls",
+  "n": 2,
+  "command": "BRANCHES=8 /tmp/claude-1000/s/982613833943/scratchpad/spike/run.sh spike_branches.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/run.sh",
+      "copy": "files/run.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/spike_branches.py",
+      "copy": "files/spike_branches.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/spike_pipeline.py",
+      "copy": "files/spike_pipeline.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/tool_call.vrl",
+      "copy": "files/tool_call.vrl"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/exp.py",
+      "copy": "files/exp.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/exp_mark.vrl",
+      "copy": "files/exp_mark.vrl"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/exp_arr.vrl",
+      "copy": "files/exp_arr.vrl"
+    }
+  ],
+  "where": "worktree",
+  "head": "898626976a3695b199a0e718ad7d064c8adbe2d4",
+  "fingerprint": "0282d66e21835b082d278db0a608443dab8fb119dcae51c3417e60ee09fa4c31",
+  "started_at": "2026-12-12T10:59:18+00:00",
+  "finished_at": "2026-12-12T10:59:47+00:00",
+  "duration_seconds": 29.002,
+  "timeout_seconds": 600.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
