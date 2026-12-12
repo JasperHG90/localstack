@@ -39,7 +39,7 @@ connect and what breaks quietly.
 | Hermes dashboard key | `vault_identity_oidc_key.hermes_dashboard` | 1d rotation, 7d verification |
 | Identity-token key | `vault_identity_oidc_key.identity_tokens` | 7d rotation, 30d verification, for the second issuer only |
 | Scopes | `groups`, `email`, `openviking` | all three advertised by the provider |
-| Clients | `smoke`, `nomad`, `oauth2_proxy`, `ov_dash`, `hermes_dashboard` | listed in `local.oidc_provider_client_ids`. The `grafana` client went with Grafana on 2026-12-11 |
+| Clients | `smoke`, `nomad`, `oauth2_proxy`, `ov_dash`, `hermes_dashboard`, `dex` | listed in `local.oidc_provider_client_ids`. The `grafana` client went with Grafana on 2026-12-11 |
 
 The groups that assignments name (`developer`, `admin`, `openviking-user`,
 the `app-*` tiers, none today) are declared in `identity.tf`, described in
@@ -82,7 +82,7 @@ The header of `oidc.tf` lists four branches: reuse a tier group, add an
 | Assignment | Groups | Clients |
 |---|---|---|
 | `nomad` | `developer` | `nomad` |
-| `operators` | `developer`, `admin` | `oauth2_proxy`, `hermes_dashboard` |
+| `operators` | `developer`, `admin` | `oauth2_proxy`, `hermes_dashboard`, `dex` |
 | `ov-dash` | `openviking-user`, `developer` | `ov_dash` |
 | `oidc-smoke` | `oidc-smoke` plus every app tier (none today) | `smoke` |
 
@@ -109,7 +109,7 @@ verifies for 24h:
 
 | Key | Clients | Longest `id_token_ttl` | Lever that stops outstanding tokens |
 |---|---|---|---|
-| `lab` | smoke, nomad, oauth2-proxy, ov-dash | 1h (ov-dash 10m) | none per client |
+| `lab` | smoke, nomad, oauth2-proxy, ov-dash, dex | 1h (ov-dash 10m) | none per client |
 | `hermes-dashboard` | hermes-dashboard | 7d | `terraform apply -replace=vault_identity_oidc_client.hermes_dashboard`, then apply the applications root. Dropping it from the list is weaker: the dashboard caches keys up to an hour, and re-adding the client revives old tokens |
 | `identity-tokens` | OpenViking roles; `ci-<key>` and `local-ov-sync` (audience `seaweedfs`, 15m TTL) | 30d role TTL | none per token |
 
