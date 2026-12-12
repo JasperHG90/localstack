@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-tool-calls-sql",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261212T195449+0000-0900c909",
   "split_plan_hash": "25af73755ac453ef22181587788643b03074b4f9c51e1d318aca0b76600e7801",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "21501a06acf676ebc610efa778d171873d21f17f",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -188,8 +188,14 @@
       "to": "verifying",
       "at": "2026-12-12T21:19:03+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T21:23:55+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T21:23:38+00:00"
+  "at": "2026-12-12T21:23:55+00:00"
 }
