@@ -25,3 +25,4 @@
 {"at": "2026-12-12T20:15:26+00:00", "binds": "2f56eb174d9c50541038284340424ce54c22ab7ed2f6ce43726cb9c8b4eec2e2", "kind": "round-start", "n": 3, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "0c940ab87bb135905d1db01e0c44bf3844ac5e9b"}
 {"at": "2026-12-12T20:19:10+00:00", "dispatched_at": "2026-12-12T20:15:26+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-12T20:18:58+00:00"}}
 {"at": "2026-12-12T20:19:30+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "9c4673ff4f4c0f72bc8fa4ad41aec9015a39f7a8"}
+{"at": "2026-12-12T20:22:26+00:00", "branch": "loop/postgres-dynamic-credentials", "kind": "land", "schema_version": "1.1", "sha": "c5f60cc36c00991a51f7c932e734807b0907fa2c"}
