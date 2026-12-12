@@ -1,0 +1,20 @@
+token policies: unknown
+
+== live: alloc status vs alloc logs (deploy token) ==
+86f8f544 orangepi4a         status_exit=0 logs_exit=1 err='Failed to read stdout file: error tailing file: Unexpected response code: 500 (Permission denied)'
+796e24ac jetson-orin-nano   status_exit=0 logs_exit=1 err='Failed to read stdout file: error tailing file: Unexpected response code: 500 (Permission denied)'
+69564a85 radxa-dragon-q6a   status_exit=0 logs_exit=1 err='Failed to read stdout file: error tailing file: Unexpected response code: 500 (Permission denied)'
+87b086dc firebat            status_exit=0 logs_exit=1 err='Failed to read stdout file: error tailing file: Unexpected response code: 403 (Permission denied)'
+2ce2c0c4 ubuntu             status_exit=0 logs_exit=1 err='Failed to read stdout file: error tailing file: Unexpected response code: 500 (Permission denied)'
+codes by node: {'orangepi4a': '500', 'jetson-orin-nano': '500', 'radxa-dragon-q6a': '500', 'firebat': '403', 'ubuntu': '500'}
+
+== source: hashicorp/nomad v2.0.4 ==
+ok   nomad/structs/errors.go: sentinel text is 'Permission denied'
+ok   nomad/client_fs_endpoint.go: server logs handler
+     server: read-fs|read-logs check at +1548, deny(code=nil) at +1774, client lookup at +1855
+ok   client/fs_endpoint.go: client logs handler
+     client: read-logs check at +1283, deny(403) at +1341, logsImpl at +3119
+ok   command/agent/fs_endpoint.go: nil stream error code maps to HTTP 500
+ok   packaged nomad.service runs as User=root
+
+RESULT: deny is ACL-only, raised before any file is opened
