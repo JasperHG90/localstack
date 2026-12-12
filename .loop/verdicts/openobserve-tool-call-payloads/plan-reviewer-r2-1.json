@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "A caller resending the same calls/results tail in another chat span gets two rows for one call under two parents, and r5 could not see it.",
+      "anchor": ".loop/plans/openobserve-tool-call-payloads/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r5"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "3585c63608ded4734ddf1937847d38f94fc081ea862659d576ff201289b3ca4d"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T21:52:41+00:00",
+  "checklist": null
+}
