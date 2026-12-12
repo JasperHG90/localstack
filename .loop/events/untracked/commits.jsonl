@@ -75,3 +75,4 @@
 {"ask": "j-20261211T123541+0000-10e03ecb", "at": "2026-12-11T12:39:03+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "7497db858979535f9e462b026996126eb04fc238", "subject": "Accept decisions 0041, 0043, 0044 and 0048 to 0056"}
 {"at": "2026-12-11T18:10:10+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "e89bcf1fb340d68c165407f23d477527d55dfb4a", "subject": "Accept decision 0057"}
 {"ask": "j-20261211T182352+0000-eae62893", "at": "2026-12-11T18:29:01+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "def1dea50ac9d58f870bcd91534775abb49bda8b", "subject": "Move otel-postgres to ubuntu and raise OpenObserve and SeaweedFS CPU shares"}
+{"at": "2026-12-12T09:44:45+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "f66e1ee6a1be6303c495a280ed1f2dc318b9939f", "subject": "operator: update local provider ip address"}
