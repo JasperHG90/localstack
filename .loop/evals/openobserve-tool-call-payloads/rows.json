@@ -27,8 +27,8 @@
     },
     {
       "id": "r5",
-      "behavior": "O1 live, after the apply and the 10 minute delay: production's tool_calls pipeline runs the new SQL (PUT in place, same pipeline id); for a real Hermes session with tool calls after the switch, the stored execute_tool rows equal the pairs the SQL finds, no two rows share parent span and call id, and every row has non-empty gen_ai_tool_call_arguments, gen_ai_tool_call_result, gen_ai_input_messages and gen_ai_output_messages; OpenObserve's memory stays well under its limit with no restart for 30 minutes after the apply; only counts are printed",
-      "fails_when": "the pipeline id changed or the old SQL runs, a pair is missing or doubled, a row has an empty payload field, or OpenObserve restarts or nears its memory limit",
+      "behavior": "O1 live, after the apply and the 10 minute delay: production's tool_calls pipeline runs the new SQL (PUT in place, same pipeline id); for a real Hermes session with tool calls after the switch, the stored execute_tool rows equal the pairs the SQL finds, no call id appears in more than one row of the session, and every row has non-empty gen_ai_tool_call_arguments, gen_ai_tool_call_result, gen_ai_input_messages and gen_ai_output_messages; OpenObserve's memory stays well under its limit with no restart for 30 minutes after the apply; only counts are printed",
+      "fails_when": "the pipeline id changed or the old SQL runs, a pair is missing, a call id appears twice in the session, a row has an empty payload field, or OpenObserve restarts or nears its memory limit",
       "judgment": true
     }
   ]

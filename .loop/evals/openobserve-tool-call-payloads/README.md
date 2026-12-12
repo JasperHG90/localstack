@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-12T21:47:25+00:00'
+  at: '2026-12-12T21:51:55+00:00'
 slug: openobserve-tool-call-payloads
 signoff:
-  signer: delegated:jasperginn@gmail.com/tool-calls-sql-builder
-  hash: 545378e89fb72b9b56bd8f484fe5a43323c6d42165d15223b754040adfaa7e36
-  at: '2026-12-12T21:47:25+00:00'
+  signer: delegated:jasperginn@gmail.com/agent
+  hash: 5192cb74a541661acea040c5366bdf1cbc728f8de1e0c0de48d6c24c7474eab7
+  at: '2026-12-12T21:51:55+00:00'
 verified: null
 ---
 
@@ -25,5 +25,5 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: a row count, pairing, argument, result, name, id, parent, session or agent differs from the invented input, two rows share a span id, or the stored pipeline differs from what the push sends
 - r4: O3: .okf/components/openobserve.md and docs/reference/monitoring.md say the tool rows come from the request that sends results back, carry arguments and result, cover only calls whose result went back to the model, and pair by id or position; draft ADR 0061 says the same and stays a draft; kmctl check passes
   Fails when: a page still says rows come from the reply or carry no arguments, ADR 0061 is accepted or still describes reply-based rows, or kmctl check fails
-- r5 (judgment): O1 live, after the apply and the 10 minute delay: production's tool_calls pipeline runs the new SQL (PUT in place, same pipeline id); for a real Hermes session with tool calls after the switch, the stored execute_tool rows equal the pairs the SQL finds, no two rows share parent span and call id, and every row has non-empty gen_ai_tool_call_arguments, gen_ai_tool_call_result, gen_ai_input_messages and gen_ai_output_messages; OpenObserve's memory stays well under its limit with no restart for 30 minutes after the apply; only counts are printed
-  Fails when: the pipeline id changed or the old SQL runs, a pair is missing or doubled, a row has an empty payload field, or OpenObserve restarts or nears its memory limit
+- r5 (judgment): O1 live, after the apply and the 10 minute delay: production's tool_calls pipeline runs the new SQL (PUT in place, same pipeline id); for a real Hermes session with tool calls after the switch, the stored execute_tool rows equal the pairs the SQL finds, no call id appears in more than one row of the session, and every row has non-empty gen_ai_tool_call_arguments, gen_ai_tool_call_result, gen_ai_input_messages and gen_ai_output_messages; OpenObserve's memory stays well under its limit with no restart for 30 minutes after the apply; only counts are printed
+  Fails when: the pipeline id changed or the old SQL runs, a pair is missing, a call id appears twice in the session, a row has an empty payload field, or OpenObserve restarts or nears its memory limit
