@@ -42,7 +42,9 @@ never carries the whole history, which can run to 1 MB.
 
 The push PUTs the changed SQL in place, keeping the run cursor. Calls whose
 reply was read before the switch and whose result is read after it get a
-second row, once, for a few minutes of traffic.
+second row, once, for a few minutes of traffic. A caller that sends the same
+calls and results again in a later span (a retry) also gets a second row; that
+was 5 of 1541 results over 7 days, and the docs name it.
 
 It worked when, after the apply and the 10 minute delay, a real Hermes
 session with tool calls has exactly one row per paired call, with no two rows
@@ -65,7 +67,7 @@ and its tool cards show them.
 - fixes: P1
 - needs: O2
 - touches: `terraform_data.openobserve_genai_settings`
-- checked by: a live check after the apply on a real Hermes session: rows equal the paired calls, no duplicate parent and call id, non-empty arguments and result, and the fields the tool card reads hold them
+- checked by: a live check after the apply on a real Hermes session: rows equal the paired calls, no call id twice in the session, non-empty arguments and result, and the fields the tool card reads hold them
 - seen by: operator
 
 ### O2: The SQL pairs the last call batch with its results and writes both field sets, bounded per span
@@ -91,3 +93,4 @@ and its tool cards show them.
 - Risk 1: The pipeline's write path might strip the message fields from an `execute_tool` row, or the v1.2.0 tool card might read other fields. Settled by spike:openobserve-tool-call-payloads/1.
 - Risk 2: Callers might send other message shapes than the SQL reads. Settled by spike:openobserve-tool-call-payloads/2: Bifrost writes one shape for Hermes, Claude Code and unnamed callers.
 - Risk 3: Parsing histories of up to 1 MB every minute might be too slow or too big for OpenObserve's 1536 MB. A first query that numbered the whole history OOM-killed prod once (spike:openobserve-tool-call-payloads/3), and pairing by id alone found nothing for Claude Code (spike:openobserve-tool-call-payloads/4). Settled by spike:openobserve-tool-call-payloads/5: the tail-only SQL takes at most 130 ms per minute over the busiest real hour, with a 706 MB peak of 1536, on the local production image.
+- Risk 4: A caller that resends the same calls and results in another span gets two rows for one call, under two parents, which the live check would not see. Settled by spike:openobserve-tool-call-payloads/6: 5 extra rows in 1541 results over 7 days, accepted as a known limit; the live check now demands that no call id repeats in the session.

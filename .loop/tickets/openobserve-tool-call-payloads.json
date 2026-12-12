@@ -3,7 +3,7 @@
   "slug": "openobserve-tool-call-payloads",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -86,9 +86,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "978f69c1aa6ee511414d20bae671556bce10ffe43ec69da5155af81ceca08a91",
-    "started_at": "2026-12-12T21:47:30+00:00",
+    "n": 2,
+    "binds": "3585c63608ded4734ddf1937847d38f94fc081ea862659d576ff201289b3ca4d",
+    "started_at": "2026-12-12T21:51:58+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -101,10 +101,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "978f69c1aa6ee511414d20bae671556bce10ffe43ec69da5155af81ceca08a91",
+  "plan_hash": "3585c63608ded4734ddf1937847d38f94fc081ea862659d576ff201289b3ca4d",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -119,5 +119,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-12T21:51:55+00:00"
+  "at": "2026-12-12T21:51:58+00:00"
 }
