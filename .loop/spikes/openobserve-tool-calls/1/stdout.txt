@@ -1,0 +1,15 @@
+operation getter: function T(t){return String(t?.gen_ai_operation_name||"")}
+span classifier: function M(t){const e=T(t);return new Set(["chat","text_completion","generate_content"]).has(e)&&Y(t)?"llm_turn":e==="execute_tool"?"tool_call":new Set(["invoke_agent","create_agent"]).has(e)?"agent":String(t?.span_kind||"")==="2"&&!t?.reference_parent_span_id?"root":"other"}
+session KPI: b=t.filter(p=>ae(p)==="tool_call").length toolCallCount:b
+tool hotspots: tt=x(()=>{const e={};for(const a of te.value){if(String(a.gen_ai_operation_name||"").toLowerCase()!=="execute_tool")continue;const t=String(a.tool_name||a.gen_ai_tool_name||a.operation_name||"tool")
+agents tool SQL: c.gen_ai_operation_name = 'execute_tool' AND c.gen_ai_tool_name IS NOT NULL
+[ok] UI reads the operation from gen_ai_operation_name: 
+[ok] a span is a tool call only when its operation is execute_tool: 
+[ok] Tool Hotspots keeps only execute_tool spans: 
+[ok] server-side tool SQL also filters execute_tool: 
+production spans, last 7 days, by service and operation: [{'service_name': 'openviking', 'n': 346006}, {'service_name': 'embark', 'n': 145779}, {'service_name': 'bifrost', 'gen_ai_operation_name': 'chat', 'n': 3605}, {'service_name': 'bifrost', 'n': 3067}, {'service_name': 'bifrost', 'gen_ai_operation_name': 'embeddings', 'n': 1325}, {'service_name': 'bifrost', 'gen_ai_operation_name': 'span', 'n': 205}, {'service_name': 'r5-check', 'n': 2}, {'service_name': 'apply-check', 'gen_ai_operation_name': 'chat', 'n': 2}, {'service_name': 'alloy-check', 'n': 1}]
+[ok] production holds no execute_tool span: 
+hermes: 200 chat spans; tool_calls entry keys {'args,id,name,type args:str': 245}; tool calls per reply {0: 21, 1: 133, 2: 36, 3: 2, 4: 6, 5: 2}
+[ok] hermes chat spans carry tool_calls as [{id, name, type, args}]: {'args,id,name,type args:str': 245}
+jasper-laptop-cc: 200 chat spans; tool_calls entry keys {'args,id,name,type args:str': 96}; tool calls per reply {0: 104, 1: 96}
+[ok] jasper-laptop-cc chat spans carry tool_calls as [{id, name, type, args}]: {'args,id,name,type args:str': 96}
