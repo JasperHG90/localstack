@@ -143,10 +143,10 @@ fails if any is missing on SeaweedFS. That last step exists because
 `minio/` was empty when backed up, so the run prints "nothing to restore"
 and exits 0.
 
-The operator token cannot read alloc logs, so the exit code says what failed:
-1 the copy, 2 the check, 3 a directory missing on SeaweedFS or its listing, 4
-the GCS listing, 5 a bucket other than the durable ones, checked first so
-a typo cannot pass as "nothing to restore". No listing is piped into another
+The exit code says what failed: 1 the copy, 2 the check, 3 a directory
+missing on SeaweedFS or its listing, 4 the GCS listing, 5 a bucket other than
+the durable ones, checked first so a typo cannot pass as "nothing to
+restore". No listing is piped into another
 command, so a failed listing cannot hide behind the next command's status. The
 job neither retries nor reschedules.
 

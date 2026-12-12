@@ -102,10 +102,11 @@ The brokered tokens are narrow, and that shapes what a root can add:
   denied until that playbook grows a line and is re-run.
 - The Nomad `deploy` policy (`nomad_acl_policy.deploy`, `machine_roles.tf`)
   allows `submit-job`, `read-job`, `dispatch-job` (for the parameterized
-  `restore-s3` job, since 2026-10-20), the `host-volume-*` capabilities and
-  `mount-readwrite` on every host volume, and nothing else. Any Nomad ACL
-  resource must use `provider = nomad.manage`, the aliased provider fed by a
-  freshly brokered management token.
+  `restore-s3` job, since 2026-10-20), `read-logs` (for `nomad alloc logs`
+  from a `localstack login` shell, since 2026-12-12), the `host-volume-*`
+  capabilities and `mount-readwrite` on every host volume, and nothing else.
+  Any Nomad ACL resource must use `provider = nomad.manage`, the aliased
+  provider fed by a freshly brokered management token.
 
 The `NO depends_on HERE, DELIBERATELY` block in `machine_roles.tf` records the
 one measured trap in that alias: deferring the token read to apply time makes
