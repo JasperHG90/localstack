@@ -1,0 +1,58 @@
+{
+  "name": "tool_calls",
+  "description": "Adds one execute_tool row per tool call in a chat span's output messages, so the Session view counts tool calls. Runs tool_calls.sql over each minute of the default traces stream, 10 minutes late so slow spans have arrived. From git: deployments/applications/openobserve/gen_ai.",
+  "source": {
+    "source_type": "scheduled"
+  },
+  "nodes": [
+    {
+      "id": "calls",
+      "io_type": "input",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "data": {
+        "node_type": "query",
+        "org_id": "default",
+        "stream_type": "traces",
+        "query_condition": {
+          "type": "sql"
+        },
+        "trigger_condition": {
+          "period": 1,
+          "frequency": 1,
+          "frequency_type": "minutes",
+          "operator": ">=",
+          "threshold": 0,
+          "silence": 0,
+          "cron": "",
+          "timezone": "UTC"
+        },
+        "tz_offset": 0,
+        "delay": 10
+      }
+    },
+    {
+      "id": "out",
+      "io_type": "output",
+      "position": {
+        "x": 400,
+        "y": 200
+      },
+      "data": {
+        "node_type": "stream",
+        "org_id": "default",
+        "stream_name": "default",
+        "stream_type": "traces"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "ecalls-out",
+      "source": "calls",
+      "target": "out"
+    }
+  ]
+}
