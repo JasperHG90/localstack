@@ -28,7 +28,7 @@ counts 8, and the push keeps 8 copies of
 `deployments/applications/openobserve/gen_ai/tool_call.vrl` on the server.
 
 This ticket replaces it with one scheduled pipeline of the same name: every
-minute, with a 5 minute delay, it runs one SQL query over the `default` traces
+minute, with a 10 minute delay, it runs one SQL query over the `default` traces
 stream and writes one row per call back into `default`. The SQL lives in its
 own file, `new:deployments/applications/openobserve/gen_ai/tool_calls.sql`,
 which `scripts/openobserve_push_genai_settings.sh` merges into
@@ -37,10 +37,14 @@ which `scripts/openobserve_push_genai_settings.sh` merges into
 functions, then creates the scheduled pipeline with `start_at` set to that
 moment, so no span is counted by both. The VRL file goes.
 
+The delay is 10 minutes because a chat span reaches OpenObserve only when the
+call ends, and Bifrost can retry a call for about 6 minutes; a span that
+arrives after its window was read would never be counted.
+
 It worked when, after the apply, the server holds one enabled scheduled
-`tool_calls` pipeline and no `tool_call_<i>` function, and fresh chat spans
-with tool calls get `execute_tool` rows in `default` with as many distinct
-`gen_ai_tool_call_id` values as rows.
+`tool_calls` pipeline and no `tool_call_<i>` function, and over a window after
+the cutover the `execute_tool` rows in `default` match, one for one, the calls
+the SQL finds in that window's chat spans: none missing, none doubled.
 
 ## Problems
 
@@ -58,9 +62,9 @@ with tool calls get `execute_tool` rows in `default` with as many distinct
 - kind: behaviour
 - goal: G1
 - fixes: P1
-- needs: O2, O3
+- needs: O2
 - touches: `new:deployments/applications/openobserve/gen_ai/tool_calls.sql`, `deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json`
-- checked by: a docker test running the SQL on a local OpenObserve at the production digest over invented spans (10 calls give 10 rows, calls with no id get distinct span ids), and a live count after the apply where rows equal distinct call ids
+- checked by: a docker test running the SQL on a local OpenObserve at the production digest over invented spans (10 calls give 10 rows, calls with no id get distinct span ids), and a live check after the apply that the stored rows match, one for one, the calls the SQL finds in a window after the cutover
 - seen by: operator
 
 ### O2: The push swaps the realtime pipeline and its functions for the scheduled one, once, and then writes only what differs
@@ -68,20 +72,11 @@ with tool calls get `execute_tool` rows in `default` with as many distinct
 - goal: G2
 - fixes: P2
 - needs: none
-- touches: `scripts/openobserve_push_genai_settings.sh`, `cli/tests/test_openobserve_agent_mapping.py`, `cli/tests/test_openobserve_tool_calls.py`
-- checked by: fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line
+- touches: `scripts/openobserve_push_genai_settings.sh`, `deployments/applications/services.tf`, `deployments/applications/openobserve/gen_ai/tool_call.vrl`, `cli/tests/test_openobserve_agent_mapping.py`, `cli/tests/test_openobserve_tool_calls.py`
+- checked by: fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line; and a test that Terraform passes the SQL and pipeline files, not the VRL file, which is gone. The script's arguments and the Terraform that passes them change in one commit, or every apply fails.
 - seen by: calling code
 
-### O3: Terraform passes the SQL and the pipeline to the push, and the VRL file is gone
-- kind: support
-- goal: G2
-- fixes: P2
-- needs: none
-- touches: `deployments/applications/services.tf`, `deployments/applications/openobserve/gen_ai/tool_call.vrl`
-- checked by: a test reading the provisioner's arguments
-- seen by: nobody
-
-### O4: The docs and a draft decision superseding ADR 0059 describe the scheduled pipeline
+### O3: The docs and a draft decision superseding ADR 0059 describe the scheduled pipeline
 - kind: support
 - goal: G2
 - fixes: P2
@@ -93,4 +88,5 @@ with tool calls get `execute_tool` rows in `default` with as many distinct
 ## Could invalidate this plan
 
 - Risk 1: OpenObserve may not let the push turn the realtime `tool_calls` pipeline into a scheduled one, or may refuse to delete functions a pipeline uses. Settled by spike:openobserve-tool-calls-sql/3 (after spike:openobserve-tool-calls-sql/1 and spike:openobserve-tool-calls-sql/2): delete the pipeline, then the functions, then POST; names are not unique, so the push counts them.
-- Risk 2: The cutover may count spans twice: a new scheduled pipeline's first window rereads spans the realtime pipeline already counted. Settled by spike:openobserve-tool-calls-sql/4: `start_at` at the cutover makes the first window start there, at the cost of missing calls in spans that straddle the cutover.
+- Risk 2: The cutover may count spans twice: a new scheduled pipeline's first window rereads spans the realtime pipeline already counted. Settled by spike:openobserve-tool-calls-sql/4: `start_at` at the cutover makes the first window start there, at the cost of missing calls in spans that straddle the cutover. If the POST fails after the deletes, the apply fails and nothing counts until the next apply, whose `start_at` starts later still; the gap is lost and the docs say so.
+- Risk 3: Every window is read once, `delay` after it closes, and a trace's `_timestamp` is the span's start, so a chat span that reaches OpenObserve later than the delay is never counted, every day and not only at the cutover. Settled by spike:openobserve-tool-calls-sql/5: the worst lag on prod is 81 s, and Bifrost's timeouts and retries bound a call at about 360 s, so the delay is 10 minutes.
