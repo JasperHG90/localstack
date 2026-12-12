@@ -1,0 +1,22 @@
+busiest hours: [{"hour":"2026-12-11T18:00:00","spans":277,"bytes":50604717},{"hour":"2026-12-11T04:00:00","spans":88,"bytes":23900878},{"hour":"2026-12-10T05:00:00","spans":57,"bytes":14591172}]
+hour start (UTC): 2026-12-11T18:00:00
+minute 0: {"took":222,"rows":0}
+minute 1: {"took":281,"rows":0}
+minute 2: {"took":206,"rows":0}
+minute 3: {"took":2248,"rows":0}
+minute 4: {"took":2238,"rows":0}
+minute 5: {"took":2176,"rows":0}
+minute 6: {"took":2209,"rows":0}
+minute 7: {"took":2326,"rows":0}
+minute 8: {"took":2241,"rows":0}
+minute 9: {"took":2928,"rows":0}
+minute 10: {"took":3303,"rows":0}
+minute 11: {"took":6226,"rows":0}
+minute 12: {"took":5069,"rows":0}
+minute 13: {"took":8438,"rows":0}
+minute 14: {"took":9418,"rows":0}
+minute 15: {"took":19160,"rows":0}
+minute 16: {"took":28712,"rows":0}
+minute 17: {"took":45449,"rows":0}
+minute 18: {"took":70196,"rows":0}
+minute 19: {"took":10650,"rows":0}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-tool-call-payloads",
+  "n": 3,
+  "command": "eval \"$(localstack env)\" >/dev/null && /tmp/claude-1000/s/982613833943/scratchpad/sqlspike/perf.sh /tmp/claude-1000/s/982613833943/scratchpad/draft2/tool_calls.sql",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/sqlspike/perf.sh",
+      "copy": "files/perf.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/draft2/tool_calls.sql",
+      "copy": "files/tool_calls.sql"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/sqlspike/o2q.sh",
+      "copy": "files/o2q.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "57d3858a90669cd2917c2bce47615c57f064af4e",
+  "fingerprint": "72a26d2f082d891d36d1911f39a95bba3c2eaaf5e7ef1e9d3080d0f779ff48be",
+  "started_at": "2026-12-12T21:32:52+00:00",
+  "finished_at": "2026-12-12T21:37:28+00:00",
+  "duration_seconds": 275.876,
+  "timeout_seconds": 1800.0,
+  "exit": 52,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
