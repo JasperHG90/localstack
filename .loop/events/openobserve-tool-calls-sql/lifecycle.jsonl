@@ -3,3 +3,4 @@
 {"at": "2026-12-12T19:47:25+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-12T19:47:29+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-12T19:47:50+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-12T19:49:19+00:00", "grant": "g22", "hash": "fbb07ad6a14492c3eb9915610840c8d5c1dee339b75e54d8ea143e60d45c7e8f", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/tool-calls-sql-builder", "step": "eval-sign"}
