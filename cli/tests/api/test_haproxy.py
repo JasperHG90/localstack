@@ -14,7 +14,7 @@ LEAK_MARKERS = (FAKE_PASSWORD, "insecure-password", "openfang_users")
 
 # cli/tests/api/<this file> -> repo root is three up.
 INFRA = Path(__file__).resolve().parents[3] / "deployments" / "infrastructure"
-OPENOBSERVE_PROXY = INFRA / "services" / "oauth2-proxy-openobserve.hcl"
+OPENOBSERVE_JOBSPEC = INFRA.parent / "applications" / "services" / "openobserve.hcl"
 
 
 def test_every_live_route_is_parsed() -> None:
@@ -134,19 +134,36 @@ def test_tracebacks_never_render_local_variables() -> None:
     assert cli.pretty_exceptions_show_locals is False
 
 
-def test_the_openobserve_host_routes_through_its_oauth2_proxy() -> None:
-    """The edge must send the UI host to the proxy, never to OpenObserve's 5080."""
+def test_the_openobserve_host_routes_straight_to_openobserve() -> None:
+    """With sign-in through Dex, the edge sends the UI host to OpenObserve's own 5080."""
     routes = {r.hostname: r for r in parse_routes((INFRA / "services" / "haproxy.hcl").read_text())}
     route = routes["openobserve.lab.orangecluster.nl"]
-    proxy = OPENOBSERVE_PROXY.read_text()
+    jobspec = OPENOBSERVE_JOBSPEC.read_text()
 
-    listen = re.search(r'OAUTH2_PROXY_HTTP_ADDRESS="0\.0\.0\.0:(\d+)"', proxy)
-    assert listen, "the proxy names no listen port"
-    assert route.backend_port == int(listen.group(1))
-    assert route.backend_port != 5080
-    node = re.search(r'value\s*=\s*"([^"]+)"', proxy)
-    assert node and node.group(1) == "orangepi4a"
+    listen = re.search(r'port "http"\s*\{\s*static\s*=\s*(\d+)', jobspec)
+    assert listen and route.backend_port == int(listen.group(1)) == 5080
+    assert re.search(r'value\s*=\s*"orangepi4a"', jobspec)
     assert route.backend_host == "192.168.2.29"
+
+
+def test_the_openobserve_proxy_is_gone() -> None:
+    """No jobspec, job, KV path, firewall rule or redirect URI of the removed proxy remains."""
+    assert not (INFRA / "services" / "oauth2-proxy-openobserve.hcl").exists()
+    for root in (INFRA, INFRA.parent / "applications"):
+        for tf in root.glob("*.tf"):
+            text = tf.read_text()
+            for name in ("oauth2_proxy_openobserve", "oauth2-proxy-openobserve", "4183"):
+                assert name not in text, f"{tf.name} still names {name}"
+
+    oidc = (INFRA / "oidc.tf").read_text()
+    assert "https://openobserve.lab.orangecluster.nl/oauth2/callback" not in oidc
+    client = re.search(
+        r'resource "vault_identity_oidc_client" "oauth2_proxy" \{(.*?)\n\}', oidc, re.S
+    )
+    assert client, "the oauth2-proxy client is missing"
+    assert "local.oauth2_proxy_redirect_url" in client.group(1)
+    assert "local.registry_ui_redirect_url" in client.group(1)
+    assert "openobserve" not in client.group(1)
 
 
 def test_the_dex_host_routes_to_dex_on_ubuntu() -> None:
@@ -159,8 +176,3 @@ def test_the_dex_host_routes_to_dex_on_ubuntu() -> None:
     assert re.search(r'value\s*=\s*"ubuntu"', dex)
     listen = re.search(r'port "http"\s*\{\s*static\s*=\s*(\d+)', dex)
     assert listen and route.backend_port == int(listen.group(1))
-
-
-def test_the_openobserve_proxy_keeps_the_browsers_own_authorization() -> None:
-    """oauth2-proxy replaces Authorization by default, which breaks OpenObserve's login."""
-    assert 'OAUTH2_PROXY_PASS_BASIC_AUTH="false"' in OPENOBSERVE_PROXY.read_text()

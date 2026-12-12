@@ -91,8 +91,10 @@ and Nomad's are 4646 to 4648.
 As a source address, `192.168.2.30` appears in rules on the other nodes for
 two reasons:
 
-- **HAProxy is the only caller** of oauth2-proxy (4180, 4181, 4183), ov-dash
-  (4182), the Hermes dashboard (9119) and the registry (5000).
+- **HAProxy is the only caller** of oauth2-proxy (4180, 4181), ov-dash
+  (4182), the Hermes dashboard (9119), Dex (5556) and the registry (5000).
+- **HAProxy is one of several callers** of OpenObserve 5080, beside every
+  node's Alloy.
 - **HAProxy is one of several callers** of OpenViking 1933 (the `ovapi`
   backend). `.30` is also admitted to hermes 8642 and
   Prometheus 9090, but HAProxy has no backend for either

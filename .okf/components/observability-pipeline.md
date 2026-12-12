@@ -74,7 +74,7 @@ original build plan, kept as history, is
 | `otel-hostmetrics` | infrastructure | system job, every node | none | none |
 | `otel-postgres` | applications | `jetson-orin-nano` (192.168.2.46) | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
-| `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, behind oauth2-proxy on 4183 | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
+| `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, the UI through the edge with sign-in through Dex | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
 
 The jobspecs are under `deployments/infrastructure/services/` and
 `deployments/applications/services/`. All three of their host volumes are

@@ -259,18 +259,19 @@ def test_the_shipped_registry_tile_names_both_of_its_jobs() -> None:
     assert "kit login" in tile.connect.example
 
 
-def test_the_shipped_openobserve_tile_links_the_gated_ui_and_names_both_jobs() -> None:
+def test_the_shipped_openobserve_tile_links_the_ui_and_names_its_one_job() -> None:
     tile = next(t for g in load_tiles(SHIPPED_TILES) for t in g.tiles if t.key == "openobserve")
 
-    assert [(j.name, j.node) for j in tile.jobs] == [
-        ("openobserve", "orangepi4a"),
-        ("oauth2-proxy-openobserve", "orangepi4a"),
-    ]
+    assert [(j.name, j.node) for j in tile.jobs] == [("openobserve", "orangepi4a")]
     assert tile.fe is not None
     assert tile.fe.url == "https://openobserve.lab.orangecluster.nl"
     assert tile.connect is not None
     # Producers send to the Alloy on their own node, which forwards to OpenObserve.
     assert "Alloy" in tile.connect.protocol
+    # People sign in once, through Dex and Vault; root is the fallback.
+    assert "Login with SSO" in tile.connect.auth
+    assert "Dex" in tile.connect.auth
+    assert "then with OpenObserve's own root user" not in tile.connect.auth
 
 
 def test_the_shipped_prometheus_tile_documents_the_consul_tag() -> None:

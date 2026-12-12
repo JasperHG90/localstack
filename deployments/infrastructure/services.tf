@@ -457,13 +457,6 @@ locals {
         "allow from 192.168.2.30 to any port 4181 proto tcp",
       ]
     }
-    # The third proxy runs on orangepi4a beside OpenObserve, and admits
-    # HAProxy alone for the same reason.
-    oauth2_proxy_openobserve = {
-      host     = "192.168.2.29"
-      ssh_user = "orangepi"
-      rules    = ["allow from 192.168.2.30 to any port 4183 proto tcp"]
-    }
   }
 }
 
@@ -803,22 +796,6 @@ resource "nomad_job" "oauth2_proxy_registry_ui" {
       # EXACTLY rather than as a prefix.
       frontend_upstream = "http://127.0.0.1:8002"
       backend_upstream  = "http://127.0.0.1:8003/api/registry"
-    }
-  )
-}
-
-### A third oauth2-proxy, gating OpenObserve. Same OIDC client and cookie
-### secret as the two above, with its own redirect URI and port. It runs on
-### orangepi4a beside OpenObserve rather than on radxa, which has no memory to
-### spare, so the upstream is loopback like the others.
-resource "nomad_job" "oauth2_proxy_openobserve" {
-  jobspec = templatefile(
-    "${path.module}/services/oauth2-proxy-openobserve.hcl",
-    {
-      oidc_secret   = vault_kv_secret_v2.oauth2_proxy_openobserve_oidc_client.path
-      cookie_secret = vault_kv_secret_v2.oauth2_proxy_openobserve_cookie_secret.path
-      redirect_url  = local.openobserve_redirect_url
-      upstream      = "http://127.0.0.1:5080"
     }
   )
 }

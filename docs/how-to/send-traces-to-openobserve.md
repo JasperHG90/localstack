@@ -7,7 +7,7 @@ sources:
   - resource: deployments/applications/services/openobserve.hcl
   - resource: deployments/applications/secrets.tf
   - resource: deployments/applications/services.tf
-  - resource: deployments/infrastructure/services/oauth2-proxy-openobserve.hcl
+  - resource: deployments/infrastructure/services/haproxy.hcl
 ---
 
 # How to send traces to OpenObserve
@@ -26,8 +26,8 @@ needs no credential: Alloy holds the OpenObserve token.
   from the LAN or the tailnet: see the
   [bootstrap README](../../bootstrap/README.md). Any node works, since Alloy
   runs on all five.
-- Membership of the `developer` or `admin` group, which the Vault sign-in in
-  front of the UI requires: see
+- Membership of the `developer` or `admin` group, which OpenObserve's sign-in
+  through Vault requires: see
   [How to join and leave the admin group](join-and-leave-the-admin-group.md).
 
 ## Directions
@@ -64,21 +64,11 @@ It prints `200`, then the trace id. Alloy answers before it forwards the
 span, so the `200` does not yet mean OpenObserve has it. Type `exit` to leave
 the node.
 
-### Step 3: Read OpenObserve's login from Vault
+### Step 3: Find the span in the UI
 
-On your own machine:
-
-```bash
-vault kv get -field=email secret/default/openobserve/root
-vault kv get -field=password secret/default/openobserve/root
-```
-
-The first prints `root@lab.orangecluster.nl`.
-
-### Step 4: Find the span in the UI
-
-Open `https://openobserve.lab.orangecluster.nl`. Sign in to Vault first, then
-to OpenObserve with the email and password from step 3. Open **Traces**, pick
+Open `https://openobserve.lab.orangecluster.nl` and click **Login with SSO**.
+It sends you through Dex to Vault's sign-in, then back to OpenObserve. Open
+**Traces**, pick
 the `default` stream and search the last 15 minutes. A trace from the service
 `how-to-check` is in the list, with the trace id step 2 printed.
 
@@ -91,6 +81,6 @@ wait up to five minutes for Alloy to restart with it.
 
 - [Monitoring stack](../reference/monitoring.md#sending-traces), Alloy's
   receiver ports and where it forwards
-- [HAProxy reverse proxy](../reference/edge-routes.md), the edge route and
-  its oauth2-proxy
+- [HAProxy reverse proxy](../reference/edge-routes.md), the edge route to
+  OpenObserve
 - [OpenObserve's trace ingestion docs](https://openobserve.ai/docs/ingestion/traces/)

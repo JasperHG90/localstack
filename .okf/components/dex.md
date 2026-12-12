@@ -63,8 +63,8 @@ How OpenObserve maps groups to roles is in
 | ufw rule admitting `192.168.2.30` alone to 5556 | applications | ubuntu |
 
 It runs on ubuntu because orangepi4a, beside OpenObserve, had about 8 MB of
-Nomad memory left on 2026-12-11 while `oauth2-proxy-openobserve` still holds
-its 128 MB. Dex keeps no local state, so it can run anywhere the edge
+Nomad memory left on 2026-12-11, while `oauth2-proxy-openobserve` still held
+128 MB there (it was removed on 2026-12-12). Dex keeps no local state, so it can run anywhere the edge
 reaches. Nomad measured 8.9 MiB resident at idle after the first deploy.
 Spike 11 saw 25 to 35 MB through sign-ins.
 
@@ -101,8 +101,8 @@ The `keys` table in the `dex` database holds Dex's signing key. A Dex restart wa
 not tried live: the deploy token got 403 on `nomad alloc restart`. Spike 11
 showed the key and its id survive a restart on Postgres.
 
-Still owed by the operator: one browser sign-in through Dex that lands as
-`fulladmin` (200 on creating a user).
+The operator signed in through Dex in a browser on 2026-12-12 and landed
+with admin rights, which let `openobserve-proxy-removal` take the proxy away.
 
 ## Traps
 

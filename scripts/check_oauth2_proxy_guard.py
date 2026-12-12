@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Refuse any oauth2-proxy auth exemption.
 
-dash, registry-ui and OpenObserve each sit entirely behind their own
-oauth2-proxy, and they do so because no jobspec sets a skip-auth key rather
-than because anything asserts it. This check turns that absence into a gate,
-over every oauth2-proxy jobspec in the repo.
+dash and registry-ui each sit entirely behind their own oauth2-proxy, and
+they do so because no jobspec sets a skip-auth key rather than because
+anything asserts it. This check turns that absence into a gate, over every
+oauth2-proxy jobspec in the repo.
 
-It lives in `scripts/` with its own pre-commit hook rather than in the dash
-backend suite, because `dash-backend-pytest` is scoped to the backend
-directory: a commit touching only `oauth2-proxy.hcl` would run none of it,
-and that is exactly the commit that would add an exemption.
+No pre-commit hook or test runs it: run it by hand after editing either
+jobspec.
 
 Run with `--self-test` to check the checker.
 """
@@ -22,7 +20,6 @@ from pathlib import Path
 JOBSPECS = (
     Path("deployments/infrastructure/services/oauth2-proxy.hcl"),
     Path("deployments/infrastructure/services/oauth2-proxy-registry-ui.hcl"),
-    Path("deployments/infrastructure/services/oauth2-proxy-openobserve.hcl"),
 )
 
 # Named in full, never matched as a `SKIP` substring:

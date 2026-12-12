@@ -4,9 +4,9 @@
 ### 50 GB/day, for roles below admin; its EULA requires ZO_TELEMETRY on (ADR 0045).
 ### Roles are checked against OpenFGA on loopback (openfga.hcl).
 ###
-### The UI and OTLP/HTTP ingest share port 5080. Browsers reach it only through
-### oauth2-proxy-openobserve (infrastructure root). Behind that, OpenObserve
-### signs people in through Dex (dex.hcl) or with the root password.
+### The UI and OTLP/HTTP ingest share port 5080. Browsers reach it through the
+### edge (HAProxy) with no proxy in front, and OpenObserve signs them in itself:
+### through Dex (dex.hcl) or with the root password.
 job "openobserve" {
   datacenters = ["localstack"]
   type        = "service"
