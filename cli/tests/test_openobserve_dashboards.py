@@ -627,6 +627,9 @@ SERVICE_DASHBOARDS = [
     "services",
 ]
 METRICS_DASHBOARDS = ["cluster-overview", "nomad", "seaweedfs", *SERVICE_DASHBOARDS]
+# Service dashboards built after Grafana left, so the parity fixture has no
+# entry for them.
+NEW_SERVICE_DASHBOARDS = ["omlx"]
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -652,7 +655,7 @@ def _grafana_titles(name: str, datasource: str) -> list[str]:
     return titles
 
 
-@pytest.mark.parametrize("name", METRICS_DASHBOARDS)
+@pytest.mark.parametrize("name", [*METRICS_DASHBOARDS, *NEW_SERVICE_DASHBOARDS])
 def test_metrics_dashboard_is_v8_with_promql_panels_besides_its_log_panels(name: str) -> None:
     dashboard = _load(DASHBOARDS / f"{name}.json")
     assert dashboard["version"] == 8
@@ -675,7 +678,7 @@ def test_metrics_dashboard_has_a_twin_or_a_reason_for_every_grafana_panel(name: 
         assert title in titles or f'"{title}"' in ours["description"], (name, title)
 
 
-@pytest.mark.parametrize("name", METRICS_DASHBOARDS)
+@pytest.mark.parametrize("name", [*METRICS_DASHBOARDS, *NEW_SERVICE_DASHBOARDS])
 def test_metrics_dashboard_writes_metric_names_in_lowercase(name: str) -> None:
     """OpenObserve lowercases names on ingest and PromQL does not
     (spike:openobserve-metrics-dashboards/2)."""
@@ -828,7 +831,7 @@ def test_keep_list_equals_the_metrics_dashboards_and_alerts_query() -> None:
     assert set(kept) == charted | alerted
 
 
-@pytest.mark.parametrize("name", METRICS_DASHBOARDS)
+@pytest.mark.parametrize("name", [*METRICS_DASHBOARDS, *NEW_SERVICE_DASHBOARDS])
 def test_metrics_dashboard_tables_show_one_row_per_series(name: str) -> None:
     """OpenObserve's "single" mode is a time series picker: one series at a
     time, a row per timestamp. "all" is one row per series, like Grafana's."""
@@ -862,19 +865,19 @@ def _charted(dashboard: dict[str, Any]) -> set[str]:
     }
 
 
-@pytest.mark.parametrize("name", SERVICE_DASHBOARDS)
+@pytest.mark.parametrize("name", [*SERVICE_DASHBOARDS, *NEW_SERVICE_DASHBOARDS])
 def test_no_panel_charts_a_name_without_live_series(name: str) -> None:
     assert not _charted(_load(DASHBOARDS / f"{name}.json")) & NO_LIVE_SERIES
 
 
-@pytest.mark.parametrize("name", SERVICE_DASHBOARDS)
+@pytest.mark.parametrize("name", [*SERVICE_DASHBOARDS, *NEW_SERVICE_DASHBOARDS])
 def test_event_only_names_without_live_series_are_explained(name: str) -> None:
     dashboard = _load(DASHBOARDS / f"{name}.json")
     if _charted(dashboard) & EVENT_ONLY:
         assert "stay empty until" in dashboard["description"], name
 
 
-@pytest.mark.parametrize("name", SERVICE_DASHBOARDS)
+@pytest.mark.parametrize("name", [*SERVICE_DASHBOARDS, *NEW_SERVICE_DASHBOARDS])
 def test_service_dashboard_has_no_template_variables(name: str) -> None:
     """Every node, proxy, stream and database is charted instead."""
     variables = _load(DASHBOARDS / f"{name}.json").get("variables") or {}

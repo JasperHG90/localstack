@@ -821,6 +821,13 @@ variable `bifrost_unmonitored_keys` in git-ignored tfvars, so the key names
 stay out of git and off every command line. A file with the placeholder and
 no value stops the push.
 
+`Local LLM (oMLX)` (`omlx.json`) came after Grafana, so no Grafana panel
+backs it. It charts the operator's LAN LLM server, which Bifrost calls
+provider `local`, from the `omlx` scrape job: up and ready, loaded models,
+active and waiting requests, request and token rates, cache efficiency,
+prefill and generation speed, model memory and per-model usage. oMLX runs
+outside Nomad, so it has no log panel.
+
 Every Grafana Loki panel had a same-titled SQL panel (`queryType: "sql"`,
 `stream_type: "logs"`) on the `nomad` or `journal` stream, in the same-named
 file. `Logs` rebuilds Grafana's Logs Explorer with six of its eight panels.
@@ -847,7 +854,9 @@ Cluster alerts are OpenObserve PromQL alerts, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
-every five, 32 alerts in all, with the names Grafana's rules had.
+every five, 33 alerts in all: 32 with the names Grafana's rules had, and
+`LocalModelProviderDown`, which came after and fires when the `omlx` scrape
+fails or oMLX reports itself down or not ready for 5 minutes.
 `terraform_data.openobserve_alerts` runs
 `scripts/openobserve_push_alerts.sh` on every apply. It pushes the `telegram`
 template and destination from `telegram.json`, then each alert. The

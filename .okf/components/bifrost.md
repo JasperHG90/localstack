@@ -172,7 +172,10 @@ but Bifrost lowercases every provider name in config.json while model prefixes
 are case-sensitive, so the file can only declare `local`
 (`spike:bifrost-local-provider/1`). A UI-made `Local` would sit beside it as a
 second provider until deleted by hand, and virtual keys made by hand that
-named `Local` must be moved to `local`.
+named `Local` must be moved to `local`. Prometheus scrapes an exporter beside
+the server as job `omlx`. OpenObserve charts it on the `Local LLM (oMLX)`
+dashboard, and `LocalModelProviderDown` messages Telegram when it is down. See
+[OpenObserve](/components/openobserve.md#dashboards).
 
 Jev is the built-in `typesafe` provider with no `base_url`: the provider
 adds `/v1/systemone` itself, and a non-default base turns off its built-in

@@ -544,6 +544,38 @@
     "notify_on_recovery": true
   },
   {
+    "name": "LocalModelProviderDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [omlx] Local model provider oMLX on 192.168.2.14 is down. For 5m Prometheus could not scrape its exporter on 192.168.2.14:9101, or the exporter reports oMLX not answering (omlx_up 0) or not ready (omlx_ready 0). Requests Bifrost sends to provider local fail. Check the oMLX server and its exporter on that host.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"omlx\"} == 0 or omlx_up == 0 or omlx_ready == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
     "name": "OpenObserveTraceIngestFailing",
     "stream_type": "metrics",
     "stream_name": "up",

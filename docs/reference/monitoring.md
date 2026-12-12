@@ -241,7 +241,10 @@ keep their old status.
 "Cluster Overview", "Nomad", "SeaweedFS", "Bifrost", "Embark", "Ingress",
 "NATS", "Node Detail", "OpenViking", "PostgreSQL", "Retrieval Quality" and
 "Application Services" are also in OpenObserve's `lab` folder, rebuilt from
-the Grafana dashboards removed on 2026-12-11. The service dashboards keep the
+the Grafana dashboards removed on 2026-12-11. "Local LLM (oMLX)" charts the
+LAN LLM server Bifrost calls provider `local`, and the alert
+`LocalModelProviderDown` fires when it has been down or not ready for 5
+minutes. The service dashboards keep the
 panels that show whether a service is up, its traffic, its errors, its
 latency and how full it is. Each dashboard's description names the Grafana
 panels it left out and why. The dashboards have no filters: they chart every

@@ -30,6 +30,9 @@ GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
 PARITY = Path(__file__).resolve().parent / "fixtures" / "grafana_parity.json"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
 TEMPO = {"TempoMemoryHigh", "TempoOOMKilled", "TempoTracesDropped"}
+# Alerts written after Grafana left, so the parity fixture has no rule for
+# them: each one's group file, severity and pending period.
+NEW_ALERTS = {"LocalModelProviderDown": ("cluster-health", "critical", "5m")}
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
 ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
@@ -78,6 +81,18 @@ def _alerts() -> dict[str, tuple[str, dict[str, Any]]]:
 
 def _moved() -> list[str]:
     return sorted(set(_grafana_rules()) - TEMPO)
+
+
+def _every_alert() -> list[str]:
+    return sorted([*_moved(), *NEW_ALERTS])
+
+
+def _expected(name: str) -> tuple[str, str, str]:
+    """The group file, severity and pending period an alert should have."""
+    if name in NEW_ALERTS:
+        return NEW_ALERTS[name]
+    group, rule = _grafana_rules()[name]
+    return group, rule["labels"]["severity"], rule["for"]
 
 
 def _promql(name: str) -> str:
@@ -168,24 +183,22 @@ def test_terraform_chat_id_variable_is_declared_and_shown_in_the_example() -> No
 
 def test_every_rule_but_tempos_has_exactly_one_alert() -> None:
     names = [a["name"] for alerts in _alert_files().values() for a in alerts]
-    assert sorted(names) == _moved()
-    assert len(names) == 32
+    assert sorted(names) == _every_alert()
+    assert len(names) == 32 + len(NEW_ALERTS)
     assert not set(names) & TEMPO
 
 
 def test_every_rule_is_in_the_file_of_its_grafana_group() -> None:
-    rules = _grafana_rules()
     for name, (group, _) in _alerts().items():
-        assert rules[name][0] == group, name
+        assert _expected(name)[0] == group, name
 
 
-@pytest.mark.parametrize("name", _moved())
+@pytest.mark.parametrize("name", _every_alert())
 def test_alert_settings_match_its_grafana_rule(name: str) -> None:
-    group, rule = _grafana_rules()[name]
+    group, severity, pending = _expected(name)
     alert = _alerts()[name][1]
-    severity = rule["labels"]["severity"]
     trigger = alert["trigger_condition"]
-    assert alert["pending_period_sec"] == _seconds(rule["for"])
+    assert alert["pending_period_sec"] == _seconds(pending)
     assert trigger["silence"] == {"critical": 30, "warning": 240}[severity]
     assert trigger["frequency"] == GROUPS[group]
     assert trigger["frequency_type"] == "minutes"
@@ -222,7 +235,7 @@ def test_description_carries_severity_component_summary_and_description(name: st
         assert len(grafana & words) >= 0.8 * len(grafana), (part, sorted(grafana - words))
 
 
-@pytest.mark.parametrize("name", _moved())
+@pytest.mark.parametrize("name", _every_alert())
 def test_description_is_one_plain_line(name: str) -> None:
     """How OpenObserve escapes a description inside the JSON template is
     untested, and Telegram gets plain text."""
@@ -233,7 +246,7 @@ def test_description_is_one_plain_line(name: str) -> None:
     assert "{" not in without_labels and "}" not in without_labels
 
 
-@pytest.mark.parametrize("name", _moved())
+@pytest.mark.parametrize("name", _every_alert())
 def test_description_names_only_labels_its_query_returns(name: str) -> None:
     """A label a series lacks prints as the literal {label}
     (spike:openobserve-alerts/6)."""
@@ -244,7 +257,7 @@ def test_description_names_only_labels_its_query_returns(name: str) -> None:
         assert named <= labels, (sorted(named - labels), _promql(name))
 
 
-@pytest.mark.parametrize("name", _moved())
+@pytest.mark.parametrize("name", _every_alert())
 def test_promql_is_lowercase_without_bool_or_a_name_regex(name: str) -> None:
     query = _promql(name)
     for metric in metric_names(query):
@@ -253,7 +266,7 @@ def test_promql_is_lowercase_without_bool_or_a_name_regex(name: str) -> None:
     assert "__name__" not in query
 
 
-@pytest.mark.parametrize("name", _moved())
+@pytest.mark.parametrize("name", _every_alert())
 def test_condition_matches_every_value_its_filtered_query_returns(name: str) -> None:
     """Each query filters, so an empty result means nothing fires and every
     series it returns should fire. They return 0 (up == 0), 1 (absent) or a
@@ -262,6 +275,28 @@ def test_condition_matches_every_value_its_filtered_query_returns(name: str) -> 
     assert condition == {"column": "value", "operator": ">=", "value": 0}
     query = _promql(name)
     assert re.search(r"(==|!=|<|>)\s*[\w(.]|absent", query), "the query does not filter"
+
+
+def test_local_model_provider_down_fires_once_on_any_of_its_three_failures() -> None:
+    """The exporter down (up), oMLX not answering (omlx_up) or not ready
+    (omlx_ready). All three share instance and job, so one outage is one alert."""
+    query = _promql("LocalModelProviderDown")
+    target = {"job": "omlx", "instance": "192.168.2.14:9101"}
+
+    def reading(up: float, served: float, ready: float) -> list[tuple[str, dict[str, str], float]]:
+        return [("up", target, up), ("omlx_up", target, served), ("omlx_ready", target, ready)]
+
+    def fired(series: list[tuple[str, dict[str, str], float]]) -> int:
+        result = evaluate(query, series)
+        assert isinstance(result, list)
+        return len(result)
+
+    assert fired(reading(1.0, 1.0, 1.0)) == 0
+    assert fired([("up", target, 0.0)]) == 1
+    assert fired(reading(1.0, 0.0, 0.0)) == 1
+    assert fired(reading(1.0, 1.0, 0.0)) == 1
+    other = ("up", {"job": "bifrost", "instance": "192.168.2.50:8080"}, 0.0)
+    assert fired([*reading(1.0, 1.0, 1.0), other]) == 0
 
 
 def test_trace_ingest_failing_fires_on_its_two_failure_cases_only() -> None:
@@ -671,7 +706,7 @@ def test_push_alert_twice_leaves_one_copy_of_every_alert_in_the_repo(fake: _Fake
     second = fake.run()
     assert second.returncode == 0, second.stderr
     names = [a["name"] for a in fake.stored("alerts")]
-    assert sorted(names) == _moved()
+    assert sorted(names) == _every_alert()
     assert not fake.writes("/api/")
 
 

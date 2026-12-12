@@ -115,6 +115,9 @@ loopback.
   exporter, SeaweedFS, OpenObserve and node-exporter. OpenObserve's
   `/metrics` sits outside its auth, beside `/healthz`. The `node` and `nomad` jobs
   relabel `instance` to the hostname.
+- `omlx`, an exporter on `192.168.2.14:9101` beside the operator's LAN LLM
+  server, which is not a cluster node. Its `up` says the exporter answers.
+  `omlx_up` and `omlx_ready` say oMLX itself answers and has models loaded.
 - Dedicated jobs for Bifrost and OpenViking. Bifrost's `/metrics` needs basic
   auth since B1, and the shared discovery job cannot carry a per-target
   credential. The credential is a copy at `default/prometheus/bifrost-admin`,
