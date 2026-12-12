@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-tool-calls-sql",
+  "n": 4,
+  "command": "f=/tmp/claude-1000/s/982613833943/scratchpad/sched-pipeline/src/src_core_src_alerts_scheduler_handlers.rs; sed -n '6017,6073p' \"$f\"; grep -n 'trigger.data.is_empty(),' \"$f\"; sed -n '229,245p' /tmp/claude-1000/s/982613833943/scratchpad/sched-pipeline/src/src_core_src_alerts_derived_streams.rs",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/sched-pipeline/src/src_core_src_alerts_scheduler_handlers.rs",
+      "copy": "files/src_core_src_alerts_scheduler_handlers.rs"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/sched-pipeline/src/src_core_src_alerts_derived_streams.rs",
+      "copy": "files/src_core_src_alerts_derived_streams.rs"
+    }
+  ],
+  "where": "worktree",
+  "head": "6da0bd89fcd6c6e8be69f6e872db0d3a58f6f496",
+  "fingerprint": "4230b8d66aff568492b3eef3c4ac756513d21e204236a6bce2cd8340166f11e6",
+  "started_at": "2026-12-12T19:47:39+00:00",
+  "finished_at": "2026-12-12T19:47:39+00:00",
+  "duration_seconds": 0.004,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
