@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "nomad-alloc-logs-readable",
-  "plan_hash": "1dd7b5ad6dd235e03bc17092a88840b32035879be6a363c049482a048c49be08",
+  "plan_hash": "92aad97d9d3f87cf6d4961454b801d636508e6bc2c3abb593700938cf9e3a8c1",
   "problems": [
     {
       "id": "P1",
@@ -33,7 +33,7 @@
     },
     {
       "id": "O2",
-      "change": "The knowledge pages list read-logs among the deploy token's grants",
+      "change": "The knowledge pages list read-logs among the deploy token's grants and stop saying it cannot read logs",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -46,9 +46,11 @@
         0
       ],
       "touches": [
-        ".okf/components/terraform-roots.md"
+        ".okf/components/terraform-roots.md",
+        ".okf/components/gcs-backups.md",
+        "docs/reference/gcs-backups.md"
       ],
-      "checked_by": "`kmctl check` passes and the pages name `read-logs` where they list what `deploy` grants",
+      "checked_by": "`kmctl check` passes, terraform-roots.md names `read-logs` where it lists what `deploy` grants, and neither gcs-backups page says the token cannot read alloc logs",
       "seen_by": "nobody"
     }
   ]
