@@ -63,17 +63,17 @@ the SQL finds in that window's chat spans: none missing, none doubled.
 - goal: G1
 - fixes: P1
 - needs: O2
-- touches: `new:deployments/applications/openobserve/gen_ai/tool_calls.sql`, `deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json`
-- checked by: a docker test running the SQL on a local OpenObserve at the production digest over invented spans (10 calls give 10 rows, calls with no id get distinct span ids), and a live check after the apply that the stored rows match, one for one, the calls the SQL finds in a window after the cutover
+- touches: `terraform_data.openobserve_genai_settings`
+- checked by: a live check after the apply that the stored rows match, one for one, the calls the SQL finds in a window after the cutover
 - seen by: operator
 
-### O2: The push swaps the realtime pipeline and its functions for the scheduled one, once, and then writes only what differs
+### O2: The SQL file and the scheduled pipeline file exist, and the push swaps the realtime pipeline and its functions for them, once, then writes only what differs
 - kind: support
 - goal: G2
 - fixes: P2
 - needs: none
-- touches: `scripts/openobserve_push_genai_settings.sh`, `deployments/applications/services.tf`, `deployments/applications/openobserve/gen_ai/tool_call.vrl`, `cli/tests/test_openobserve_agent_mapping.py`, `cli/tests/test_openobserve_tool_calls.py`
-- checked by: fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line; and a test that Terraform passes the SQL and pipeline files, not the VRL file, which is gone. The script's arguments and the Terraform that passes them change in one commit, or every apply fails.
+- touches: `new:deployments/applications/openobserve/gen_ai/tool_calls.sql`, `deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json`, `scripts/openobserve_push_genai_settings.sh`, `deployments/applications/services.tf`, `deployments/applications/openobserve/gen_ai/tool_call.vrl`, `cli/tests/test_openobserve_agent_mapping.py`, `cli/tests/test_openobserve_tool_calls.py`
+- checked by: tests of the pipeline and SQL files (scheduled, delay 10, no inline SQL, chat spans and reply only, no tokens or messages); a docker test running the SQL on a local OpenObserve at the production digest over invented spans; fake OpenObserve tests: cutover order (realtime pipeline, then functions, then POST with start_at), nothing written on a second run, a PUT with id and version on a change, a refusal when two pipelines share the name, and no root password on any command line; and a test that Terraform passes the SQL and pipeline files, not the VRL file, which is gone. The script's arguments and the Terraform that passes them change in one commit, or every apply fails.
 - seen by: calling code
 
 ### O3: The docs and a draft decision superseding ADR 0059 describe the scheduled pipeline
