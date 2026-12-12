@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-tool-calls",
-  "plan_hash": "b99f9cc8502ea1cd4d687e5b4cf9987841ee2bd4dd160e04132912d4fb73e036",
+  "plan_hash": "f78e9c682d5e5c53308f3921aec3935ec4abcd075be7857746db732776e448ec",
   "problems": [
     {
       "id": "P1",
