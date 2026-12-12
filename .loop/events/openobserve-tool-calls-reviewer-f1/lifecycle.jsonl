@@ -1,2 +1,3 @@
 {"at": "2026-12-12T11:19:24+00:00", "by": "review close", "kind": "register", "schema_version": "1.0", "stage": "stub"}
 {"at": "2026-12-12T11:24:08+00:00", "by": "promote", "from": "stub", "grant": "g22", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/main", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-12-12T11:26:12+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}

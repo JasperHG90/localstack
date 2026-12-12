@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-12T11:25:44+00:00'
+  at: '2026-12-12T11:26:12+00:00'
 slug: openobserve-tool-calls-reviewer-f1
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-tool-calls-reviewer-f1/1
@@ -24,7 +24,7 @@ cd /tmp/claude-1000/s/982613833943/scratchpad/f1 && ./run.sh spike_vrl.py 2>&1 |
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Outcome: `to_string(.missing) ?? "fallback"` gives "" in OpenObserve v1.2.0 VRL (production digest, local docker, functions test API, invented event). to_string(null) does not raise, so the `?? "tool"` fallback in tool_call.vrl never fires. Settles R1: the finding holds; the fix must test for an empty string.
 
 ## Files
 
