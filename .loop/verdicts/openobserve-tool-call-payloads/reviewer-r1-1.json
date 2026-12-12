@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "r5 is not met yet. The signed row asks for a real Hermes session with tool calls after the switch, and for memory to stay well under the limit in the 30 minutes after the apply. The evidence is one invented 2-turn session with a single tool round, and the 30-minute memory window had no chat traffic. That leaves untested on prod: a multi-turn session where older answered calls must not repeat (no call id twice in the session), real history and result sizes on the write path, and memory with the pipeline doing real work.",
+      "anchor": ".loop/evals/openobserve-tool-call-payloads/rows.json",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "ADR 0061 still says 'Every call in a reply counts, however many there are.' under What becomes easier. Rows now come only for calls whose result went back, so the line should say every answered call counts. The Risks list also has a stray blank line between bullets, and one line in .okf/components/openobserve.md (about line 1015, 'schedule and the SQL's row, its arguments and result, ...') runs past 80 characters.",
+      "anchor": ".okf/decisions/0061-openobserve-derives-tool-call-spans-with-one-scheduled-sql-pipeline.md:74",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The r1 test catches a whole-history parse only in the form 'cast_to_arr(gen_ai_input_messages'. A regression like json_get_json(gen_ai_input_messages, ...) or unnest over the uncut column would still pass. Asserting that every use of gen_ai_input_messages before the final SELECT is inside the strpos/substr cut or a LIKE filter would cover the row's fails_when.",
+      "anchor": "cli/tests/test_openobserve_tool_calls.py:151",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r1"
+    }
+  ],
+  "binds": {
+    "fingerprint": "41ff90a7b1ff6fa96780dff9e2b1526c5187685e3f5f1167670958c7adc609d3",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T22:40:54+00:00",
+  "checklist": null
+}
