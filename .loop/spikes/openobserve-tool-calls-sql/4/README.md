@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-12T19:47:39+00:00'
+  at: '2026-12-12T19:47:50+00:00'
 slug: openobserve-tool-calls-sql
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-tool-calls-sql/4
@@ -24,7 +24,12 @@ f=/tmp/claude-1000/s/982613833943/scratchpad/sched-pipeline/src/src_core_src_ale
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Settles risk 3, from the OpenObserve v1.2.0 scheduler source.
+
+- A new interval pipeline's trigger first runs at creation time (`initial_derived_stream_run`), and every run reads up to its slot minus `delay`.
+- Without `start_at`, the first window is one period ending at creation minus `delay`: with `delay: 5` and `period: 1`, it rereads spans from 5 to 6 minutes before the cutover, which the realtime pipeline already counted. That would double count.
+- With `start_at`, every run while the trigger has no cursor (`trigger.data.is_empty()`) reads from `start_at`. A run whose window would end before it is skipped without writing a cursor, so the scheduled pipeline starts exactly at `start_at` once the delay has passed, then moves on from its cursor with no overlap.
+- So the push sets `start_at` to the moment it deletes the realtime pipeline. Spans before it were counted by the realtime pipeline, spans after by the SQL. The one-off cost: a chat span that started before the cutover but arrived after it (up to the 284 s lag seen on prod) is counted by neither.
 
 ## Files
 
