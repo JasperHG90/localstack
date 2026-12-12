@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI routed straight from the edge, with sign-in through Dex and Vault or its root login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI routed straight from the edge, with sign-in through Dex and Vault or its root login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices, tool-call pipeline and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, dex, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -107,6 +107,12 @@ sources:
     resource: deployments/applications/openobserve/providers/bifrost.json
   - id: providers-test
     resource: cli/tests/test_openobserve_providers.py
+  - id: tool-call-function
+    resource: deployments/applications/openobserve/gen_ai/tool_call.vrl
+  - id: tool-calls-pipeline
+    resource: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json
+  - id: tool-calls-test
+    resource: cli/tests/test_openobserve_tool_calls.py
 ---
 
 # OpenObserve, the trace and dashboard-metrics store
@@ -280,6 +286,44 @@ OpenObserve reads into `gen_ai_conversation_id` on the chat span
   that carries the wrapper's header, or a wrapped launch would show twice
   (spike:llm-spans-identity/6).
 - OpenViking sends no session id.
+
+## Tool calls
+
+The Session view's tool count, its Tool Hotspots and the server's tool queries
+count only spans whose `gen_ai_operation_name` is `execute_tool`
+(spike:openobserve-tool-calls/1). Nothing in the cluster sends one: Hermes
+runs its tools in process and Bifrost traces only the model call. Bifrost's
+chat span does list the calls the model asked for, in
+`gen_ai.output.messages`, as `tool_calls: [{id, name, type, args}]` on each
+message, for Hermes and Claude Code alike.
+
+So a realtime pipeline, `tool_calls`, on the `default` traces stream adds the
+rows ([ADR 0059](/decisions/0059-openobserve-derives-tool-call-spans-from-bifrost-chat-spans-in-an-ingest-pipeline-from-git.md)).
+`deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json` passes
+every span straight through, and also sends each chat span whose reply holds
+`tool_calls` down 8 branches. Function `tool_call_<i>`, made from
+`gen_ai/tool_call.vrl` with its `__INDEX__` placeholder set to i, turns call i
+into a row: the chat span's trace, the chat span as parent, `gen_ai_tool_name`,
+`gen_ai_tool_call_id`, the session id and agent, start and end at the chat
+span's end, and no tokens, cost, model or messages. A condition after the
+functions keeps only the rows. One function cannot do it: a row function that
+returns an array drops the record, `#ResultArray#` does not run in a realtime
+traces pipeline, and `abort` passes the original on with an error
+(spike:openobserve-tool-calls/2).
+
+`scripts/openobserve_push_genai_settings.sh` pushes the functions first, then
+the pipeline, on every apply. It PUTs `/api/default/functions/{name}` when the
+text differs, ignoring the trailing newline OpenObserve strips. OpenObserve
+allows one realtime pipeline per source stream and refuses a second POST, so
+the script PUTs the stored pipeline with its `pipeline_id` and `version` when
+a field the file sets differs. A new pipeline reaches the ingest path a few
+seconds after the push.
+
+The count is tools the model asked for, not tools that ran: a refused or
+failed call counts. Each call counts once, because only the reply is read,
+never the history the next request resends. A reply with more than 8 calls
+counts 8. Spans stored before the first push stay at 0. If Hermes or Claude
+Code ever send their own `execute_tool` spans, each call would count twice.
 
 ## Model prices
 
@@ -903,6 +947,11 @@ Bifrost's unmonitored keys from the environment.
 keys and its push on every apply, and runs the push script against a fake API:
 a PUT of the whole file on a fresh, missing or differing mapping, none on a
 match, and no root password on a command line.
+`cli/tests/test_openobserve_tool_calls.py` pins the tool-call pipeline's graph
+and the function's row, and runs the push against the same fake: functions
+before the pipeline, a PUT only for what differs, none on a match. Its
+`docker` test, left out of the default run, pushes the files to a local
+OpenObserve at the production digest and checks the rows invented spans get.
 `cli/tests/test_openobserve_providers.py` pins the Bifrost provider file, its
 push on every apply, the forwarder task and `ZO_SSRF_ALLOW_LOOPBACK`, and
 OpenFGA's preshared key in both jobspecs and Vault. It runs the push script

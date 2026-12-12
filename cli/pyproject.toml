@@ -40,8 +40,9 @@ testpaths = ["tests"]
 # stays fast and offline. Run them on purpose with `-m cluster`.
 markers = [
     "cluster: hits the live cluster (network, real Vault/Nomad/Consul)",
+    "docker: starts a local container (slow; needs docker)",
 ]
-addopts = "-m 'not cluster'"
+addopts = "-m 'not cluster and not docker'"
 # A plain `async def test_...` runs without a per-test decorator. The TUI
 # tests drive the app through `run_test`, which is async.
 asyncio_mode = "auto"

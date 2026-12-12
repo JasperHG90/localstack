@@ -11,6 +11,14 @@ nothing per token, so OpenObserve stops counting their spans as unpriced. The
 pricing API facts come from spike:llm-spans-identity/4: GET lists every
 definition with its `source`, POST answers 201 and refuses a taken name with
 400, and PUT /{id} answers 200.
+
+Loop ticket `openobserve-tool-calls` adds a VRL function and an ingest pipeline
+to the same push; their tests are in test_openobserve_tool_calls.py. The fake
+answers the functions and pipelines APIs as OpenObserve v1.2.0 did in local
+runs: GET lists them under `list`, a function is stored without its trailing
+newline, PUT /functions/{name} replaces one, POST of
+a second realtime pipeline on the same stream gets 400, and PUT of a pipeline
+needs its pipeline_id and current version.
 """
 
 import json
@@ -31,6 +39,8 @@ MAPPING_API = "/api/default/settings/gen_ai/agent_mapping"
 PRICING = APPS / "openobserve" / "gen_ai" / "model_pricing.json"
 EMBARK_MODELS = APPS / "services" / "embark" / "models.json"
 MODELS_API = "/api/default/llm/models"
+TOOL_CALL_VRL = APPS / "openobserve" / "gen_ai" / "tool_call.vrl"
+TOOL_CALLS_PIPELINE = APPS / "openobserve" / "gen_ai" / "tool_calls_pipeline.json"
 
 # The Ollama Cloud models Bifrost serves on a flat subscription.
 OLLAMA_CLOUD_MODELS = {
@@ -210,6 +220,62 @@ elif name == "curl":
         if method == "PUT":
             (state / "mapping.json").write_text(json.dumps(body))
         answer(200, json.loads((state / "mapping.json").read_text()))
+    functions = json.loads((state / "functions.json").read_text())
+    if path == "/api/default/functions":
+        if method == "GET":
+            answer(200, {"list": functions})
+        if method == "POST":
+            stored = {**body, "function": body["function"].rstrip(), "numArgs": 1}
+            (state / "functions.json").write_text(json.dumps([*functions, stored]))
+            answer(200, {"code": 200, "message": "Function saved successfully"})
+    if path.startswith("/api/default/functions/") and method == "PUT":
+        name = path.rsplit("/", 1)[1]
+        if not any(f["name"] == name for f in functions):
+            answer(404, {"message": "no such function"})
+        stored = {**body, "function": body["function"].rstrip(), "numArgs": 1}
+        functions = [stored if f["name"] == name else f for f in functions]
+        (state / "functions.json").write_text(json.dumps(functions))
+        answer(200, {"code": 200, "message": "Function saved successfully"})
+    pipelines = json.loads((state / "pipelines.json").read_text())
+
+    def as_stored(pipeline, ident, version):
+        # A pipeline as GET returns it: server fields added, node data filled in.
+        nodes = []
+        for node in pipeline["nodes"]:
+            data = dict(node["data"])
+            if data["node_type"] == "function":
+                data.update(num_args=0, raw_fn=None)
+            position = {k: float(v) for k, v in node["position"].items()}
+            nodes.append({**node, "data": data, "position": position, "is_disabled": False})
+        source = {**pipeline["source"], "org_id": "default", "stream_name": "default",
+                  "stream_type": "traces"}
+        return {**pipeline, "pipeline_id": ident, "version": version, "enabled": True,
+                "org": "default", "source": source, "nodes": nodes, "paused_at": None}
+
+    if path == "/api/default/pipelines":
+        if method == "GET":
+            answer(200, {"list": pipelines})
+        known = {f["name"] for f in functions}
+        used = {n["data"]["name"] for n in body["nodes"] if n["data"]["node_type"] == "function"}
+        if used - known:
+            answer(400, {"message": f"function not found: {sorted(used - known)}"})
+        if method == "POST":
+            if pipelines:
+                taken = "A realtime pipeline with same source stream already exists"
+                answer(400, {"message": taken})
+            stored = as_stored(body, f"pl-{len(pipelines)}", 0)
+            (state / "pipelines.json").write_text(json.dumps([stored]))
+            answer(200, {"code": 200, "message": "Pipeline created successfully"})
+        if method == "PUT":
+            ident = body.get("pipeline_id")
+            old = next((p for p in pipelines if p["pipeline_id"] == ident), None)
+            if old is None:
+                answer(404, {"message": f"Pipeline with ID {ident} not found."})
+            if body.get("version") != old["version"]:
+                answer(400, {"message": "version mismatch"})
+            stored = as_stored(body, ident, old["version"] + 1)
+            (state / "pipelines.json").write_text(json.dumps([stored]))
+            answer(200, {"code": 200, "message": "Pipeline updated successfully"})
     models = json.loads((state / "models.json").read_text())
     if path == "/api/default/llm/models":
         if method == "GET":
@@ -240,6 +306,8 @@ class _Fake:
             directory.mkdir()
         self.seed(FRESH)
         self.seed_models([])
+        self.seed_functions([])
+        self.seed_pipelines([])
         stub = _STUB.replace("__PYTHON__", sys.executable)
         for command in ("vault", "ssh", "curl", "sleep"):
             (self.bin / command).write_text(stub)
@@ -250,6 +318,16 @@ class _Fake:
 
     def seed_models(self, stored: list[dict[str, Any]]) -> None:
         (self.state / "models.json").write_text(json.dumps(stored))
+
+    def seed_functions(self, stored: list[dict[str, Any]]) -> None:
+        (self.state / "functions.json").write_text(json.dumps(stored))
+
+    def seed_pipelines(self, stored: list[dict[str, Any]]) -> None:
+        (self.state / "pipelines.json").write_text(json.dumps(stored))
+
+    def stored(self, name: str) -> list[dict[str, Any]]:
+        loaded: list[dict[str, Any]] = json.loads((self.state / f"{name}.json").read_text())
+        return loaded
 
     def run(self) -> subprocess.CompletedProcess[str]:
         for log in ("requests.jsonl", "argv.jsonl"):
@@ -271,6 +349,8 @@ class _Fake:
                 "default/openobserve/root",
                 str(MAPPING),
                 str(PRICING),
+                str(TOOL_CALL_VRL),
+                str(TOOL_CALLS_PIPELINE),
             ],
             env=env,
             stdin=subprocess.DEVNULL,
