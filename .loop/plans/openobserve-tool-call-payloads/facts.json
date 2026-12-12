@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-tool-call-payloads",
-  "plan_hash": "978f69c1aa6ee511414d20bae671556bce10ffe43ec69da5155af81ceca08a91",
+  "plan_hash": "3585c63608ded4734ddf1937847d38f94fc081ea862659d576ff201289b3ca4d",
   "problems": [
     {
       "id": "P1",
@@ -32,7 +32,7 @@
       "touches": [
         "terraform_data.openobserve_genai_settings"
       ],
-      "checked_by": "a live check after the apply on a real Hermes session: rows equal the paired calls, no duplicate parent and call id, non-empty arguments and result, and the fields the tool card reads hold them",
+      "checked_by": "a live check after the apply on a real Hermes session: rows equal the paired calls, no call id twice in the session, non-empty arguments and result, and the fields the tool card reads hold them",
       "seen_by": "operator"
     },
     {
