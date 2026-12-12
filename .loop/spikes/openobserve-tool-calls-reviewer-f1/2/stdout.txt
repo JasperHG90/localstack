@@ -1,0 +1,6 @@
+[ok] create function v1: {"code":200,"message":"Function saved successfully"}
+[ok] create pipeline: {"code":200,"message":"Pipeline created successfully","id":"7537477845140897792","name":"p"}
+[ok] span before the edit runs v1: 
+[ok] PUT function v2: {"code":200,"message":"Function saved successfully"}
+span sent 0s after the previous probe: fn_version=v2
+[ok] a span after the edit runs v2: {0: 'v2'}
