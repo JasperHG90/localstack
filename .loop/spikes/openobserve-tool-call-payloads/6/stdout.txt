@@ -1,0 +1,3 @@
+{"agent": "(none)", "spans_with_paired_tail": 222, "distinct_tails": 219, "tails_in_more_than_one_span": 3, "extra_spans_from_repeats": 3, "result_ids_total": 284, "result_ids_seen_twice_or_more": 4, "extra_rows_if_not_deduped": 4}
+{"agent": "hermes", "spans_with_paired_tail": 664, "distinct_tails": 663, "tails_in_more_than_one_span": 1, "extra_spans_from_repeats": 1, "result_ids_total": 944, "result_ids_seen_twice_or_more": 1, "extra_rows_if_not_deduped": 1}
+{"agent": "jasper-laptop-cc", "spans_with_paired_tail": 308, "distinct_tails": 308, "tails_in_more_than_one_span": 0, "extra_spans_from_repeats": 0, "result_ids_total": 313, "result_ids_seen_twice_or_more": 0, "extra_rows_if_not_deduped": 0}
