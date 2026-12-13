@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/openobserve-ci-ingest",
   "branch": "loop/openobserve-ci-ingest",
   "stamps": [
-    "d89efd8add115364069fa549480701866cb010073b983759fa8b2e2fd707a347"
+    "d89efd8add115364069fa549480701866cb010073b983759fa8b2e2fd707a347",
+    "e6ebd613554fb93a1c1dfc0f247d20a6c2afc6a587501215520051a788f9d254"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver",
@@ -158,5 +159,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T06:22:31+00:00"
+  "at": "2026-12-13T06:25:00+00:00"
 }
