@@ -3,3 +3,4 @@
 {"at": "2026-12-13T05:56:11+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-13T05:56:37+00:00", "by": "promote", "from": "stub", "grant": "g22", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver", "step": "ticket-promote", "to": "planning"}
 {"at": "2026-12-13T05:56:58+00:00", "binds": "4864d9e329b22a6a1712babf3758a889d68cdfb89b848eb74d43a58562484564", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-13T05:59:44+00:00", "dispatched_at": "2026-12-13T05:56:58+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-13T05:59:18+00:00"}}
