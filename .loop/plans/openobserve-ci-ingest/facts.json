@@ -1,40 +1,124 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ci-ingest",
-  "plan_hash": "465c3efc1495d7f70db67bb851c8f22bc9243de1d0a412608abfc13a4b397a0a",
+  "plan_hash": "4864d9e329b22a6a1712babf3758a889d68cdfb89b848eb74d43a58562484564",
   "problems": [
     {
       "id": "P1",
-      "text": "A CI caller cannot send traces to OpenObserve without a long-lived ingest key"
+      "text": "AI agents in GitHub workflows call models outside Bifrost, so their calls never reach OpenObserve's LLM and Sessions views"
+    },
+    {
+      "id": "P2",
+      "text": "a workflow can get a Bifrost key only from a long-lived GitHub secret"
+    },
+    {
+      "id": "P3",
+      "text": "no guide tells a repository owner how to trace an agent in a workflow"
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "CI workflows send traces with no long-lived credential reaching CI"
+      "text": "an AI agent in a GitHub workflow shows in OpenObserve under its own agent name, one session per run, with no long-lived secret in GitHub"
+    },
+    {
+      "id": "G2",
+      "text": "a repository owner can turn this on for a workflow by following one how-to"
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "HAProxy verifies the CI token and adds the ingest header",
+      "change": "a bifrost_agent caller's Vault role reads its own Bifrost virtual key, which the applications root creates and stores in Vault",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/variables.tf",
+        "deployments/infrastructure/machine_roles.tf",
+        "deployments/applications/variables.tf",
+        "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf",
+        "cli/tests/test_lab_auth_action.py",
+        "new:cli/tests/test_ci_bifrost_agents.py"
+      ],
+      "checked_by": "a test that both roots name the same bifrost_agent callers, that each policy reads only its own path and each key names its models; targeted plans that add only these resources",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O2",
+      "change": "the bifrost-agent action exports the key and the per-run session header for Claude Code and other clients",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:.github/actions/bifrost-agent/action.yml",
+        "new:.github/actions/bifrost-agent/README.md",
+        "new:cli/tests/test_bifrost_agent_action.py",
+        "docs/reference/github-actions.md"
+      ],
+      "checked_by": "a test running the action's script against a fake Vault, asserting the exported variables, the masked key and that existing custom headers are kept",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O3",
+      "change": "this repository's Claude Code workflow calls Bifrost and shows in OpenObserve as agent localstack-claude, one session per run",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P1",
       "fixes_index": 0,
-      "needs": [],
-      "needs_index": [],
-      "touches": [
-        "deployments/infrastructure/services/haproxy.hcl",
-        "deployments/infrastructure/oidc.tf",
-        "deployments/infrastructure/machine_roles.tf",
-        "deployments/infrastructure/variables.tf",
-        "cli/tests/api/test_haproxy.py",
-        "cli/tests/fixtures/haproxy_cfg.py"
+      "needs": [
+        "O1",
+        "O2"
       ],
-      "checked_by": "tests on the rendered HAProxy config, and live requests: a right-audience token is accepted, while a missing, expired, wrong-audience or forged token gets 401 and never reaches OpenObserve",
-      "seen_by": "calling code"
+      "needs_index": [
+        0,
+        1
+      ],
+      "touches": [
+        ".github/workflows/claude-ollama.yaml",
+        "cli/tests/test_ci_workflow.py"
+      ],
+      "checked_by": "a test on the workflow's lab-auth and bifrost-agent steps; a live run from a script with the workflow's env whose chat spans count above zero under agent localstack-claude and its session id",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "a how-to and a decision record explain how to trace an agent in a workflow and why it goes through Bifrost",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "new:docs/how-to/trace-an-ai-agent-in-a-github-workflow.md",
+        "docs/how-to/README.md",
+        ".okf/components/bifrost.md",
+        ".okf/components/openobserve.md",
+        ".okf/decisions/index.md",
+        ".okf/summary.md"
+      ],
+      "checked_by": "`cli/tests/test_how_to_skeleton.py`, `kmctl check` and `just pre_commit`",
+      "seen_by": "operator"
     }
   ]
 }
