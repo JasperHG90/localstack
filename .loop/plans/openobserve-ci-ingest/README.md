@@ -63,14 +63,21 @@ The change:
    that reads only `secret/data/default/ci/<caller>/bifrost`, attached to
    that caller's `jwt-github` role. A new entry `localstack-claude` covers
    this repository's `claude-ollama.yaml` with `any_ref = true`, because it
-   runs on pull request and issue events.
+   runs `pull_request_review_comment` events on pull request refs, and a
+   dispatch from a branch is how the live check runs before merge. Issue
+   events run on the default branch. As with kmctl's caller (ADR 0040),
+   anyone who can push a branch to this repository can read the key; it
+   reaches one model. The record says so. The keys live under
+   `default/ci/`, which the `nomad-workloads` policy would also open to a
+   Nomad job named `ci`; none exists, and the record names that too.
 2. Applications root: a variable `ci_bifrost_agents` in
    `deployments/applications/variables.tf`, keyed by the same caller name,
    holding the models each may call. `services.tf` gets one
    `bifrost_virtual_key.ci_agent` per entry, named after the caller so the
    agent in OpenObserve is the caller's name, with named Ollama models and
    never `"*"`. `localstack-claude` gets `glm-5.1`, the workflow's default
-   model, which is in Bifrost's catalog and answers text
+   model, which the workflow names ollama/glm-5.1 because Bifrost picks the
+   provider from that prefix; it which is in Bifrost's catalog and answers text
    (`.okf/practices/openviking-vision-models.md`, and the comment on
    `bifrost_virtual_key.openviking`); Bifrost refuses a model its catalog
    lacks whatever a key allows. `secrets.tf` writes its value to
@@ -91,7 +98,9 @@ The change:
    the `lab` Environment (no branch policy, checked 2026-12-13). It passes
    no `anthropic_api_key` input and sets `classify_inline_comments: false`,
    because the action sends that input's key to api.anthropic.com to
-   classify comments. A workflow
+   classify comments. Its `model` input default becomes ollama/glm-5.1 and
+   its description names only the models the key allows, so a dispatch
+   cannot pick an Ollama Cloud tag the key refuses. A workflow
    that uses lab-auth may not have a `pull_request` trigger (ADR 0027,
    enforced by `cli/tests/test_lab_auth_action.py`), so the workflow drops
    `pull_request: opened`. A pull request still gets a review from an
@@ -102,11 +111,16 @@ The change:
    `new` tool, and the Bifrost and OpenObserve component pages.
 
 How anyone can tell it worked: targeted plans add only the new role policy,
-key and KV secret; after apply, a script that sets the env a workflow would
-(the key read from the caller's Vault path, the action's exports) runs
-`claude -p` once, and OpenObserve shows its chat spans under agent
-`localstack-claude` with `gen_ai_conversation_id` equal to the run's session
-id, counted, never printed.
+key and KV secret. After apply, a real run of the workflow: the ticket's
+branch is pushed and `claude-ollama.yaml` is started on it with
+`workflow_dispatch` (its file is already on the default branch, and the
+`any_ref` role accepts the branch). It runs the action's pinned Claude Code
+with the job env merged as GitHub merges it, so model name, CLI version and
+env passing are all measured. OpenObserve then shows its chat spans under
+agent `localstack-claude` with `gen_ai_conversation_id` equal to
+`github-<run_id>-<run_attempt>`, counted, never printed. If pushing a branch
+is refused, a script that sets the same env runs `claude -p` once instead,
+and the report says the workflow itself was not run.
 
 ## Problems
 
@@ -145,7 +159,7 @@ id, counted, never printed.
 - fixes: P1
 - needs: O1, O2
 - touches: `.github/workflows/claude-ollama.yaml`, `cli/tests/test_ci_workflow.py`
-- checked by: a test on the workflow's lab-auth and bifrost-agent steps; a live run from a script with the workflow's env whose chat spans count above zero under agent localstack-claude and its session id
+- checked by: a test on the workflow's lab-auth and bifrost-agent steps and its ollama/ model names; a workflow_dispatch run of the branch whose chat spans count above zero under agent localstack-claude and the run's session id
 - seen by: operator
 
 ### O4: a how-to and a decision record explain how to trace an agent in a workflow and why it goes through Bifrost
