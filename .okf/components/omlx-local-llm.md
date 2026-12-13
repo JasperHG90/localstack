@@ -102,7 +102,7 @@ sudo pfctl -a com.apple/250.omlx -sr                   # show the firewall rule
 ```
 
 4. **Prometheus exporter** `local.omlx.exporter` (`~/omlx/omlx_exporter.py`, own `metrics` sub key in
-   `~/omlx/exporter-api-key`): `http://192.168.2.8:9101/metrics`, reachable from the LAN
+   `~/omlx/exporter-api-key`): `http://192.168.2.14:9101/metrics`, reachable from the LAN
    (`--metrics-from <cidr>` to narrow it). oMLX has no Prometheus endpoint of its own; the exporter reads
    `/health`, `/api/status` and `~/.omlx/usage.sqlite3`. Main metrics: `omlx_up`, `omlx_ready`,
    `omlx_active_requests`, `omlx_waiting_requests`, `omlx_requests_total`, `omlx_*_tokens_total`,
@@ -181,7 +181,7 @@ curl -s http://127.0.0.1:8080/v1/responses \
   -d '{"model":"mlx-community/Qwen4-35B-A3B-4bit","input":"Say hi.","max_output_tokens":10}'
 ```
 
-From the Bifrost server: `curl -m 5 -s -o /dev/null -w "%{http_code}\n" http://192.168.2.8:8080/health`
+From the Bifrost server: `curl -m 5 -s -o /dev/null -w "%{http_code}\n" http://192.168.2.14:8080/health`
 should print `200`. A timeout means the firewall is blocking it.
 
 ### Keys
