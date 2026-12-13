@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "docs-staleness-fix",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261213T191334+0000-695245ba",
   "split_plan_hash": "a4ee23eab5f8e0225cc87ddec06e525f155caa1d5668f1eedb2987815bee3419",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "281a7e4fa959d9167151fe624eee0cca1035e600",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -243,8 +243,14 @@
       "to": "verifying",
       "at": "2026-12-13T19:37:32+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-13T19:41:21+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T19:40:52+00:00"
+  "at": "2026-12-13T19:41:21+00:00"
 }
