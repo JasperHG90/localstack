@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-lock-scope",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/spike-ls/spike.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-ls/spike.sh",
+      "copy": "files/spike.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-ls/drive.py",
+      "copy": "files/drive.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-ls/fake.py",
+      "copy": "files/fake.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-ls/mkconf.py",
+      "copy": "files/mkconf.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "1efd2a64d66554cc87d7ba8f666dde8f073d63a4",
+  "fingerprint": "f58734812f11b8aef770dbe9b6e142e5e028bd6be713e3b2ad7a77df8250e8ef",
+  "started_at": "2026-12-13T06:07:52+00:00",
+  "finished_at": "2026-12-13T06:24:33+00:00",
+  "duration_seconds": 1000.508,
+  "timeout_seconds": 3600.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
