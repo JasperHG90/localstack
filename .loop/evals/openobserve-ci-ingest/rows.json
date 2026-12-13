@@ -21,7 +21,7 @@
     },
     {
       "id": "r4",
-      "behavior": "O3: .github/workflows/claude-ollama.yaml has no pull_request or pull_request_target trigger, runs its job in Environment lab with id-token: write and a timeout, calls lab-auth with vault-role localstack-claude and then bifrost-agent before anthropics/claude-code-action, passes no anthropic_api_key input, sets classify_inline_comments false and CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, names its models with the ollama/ prefix (default and --model ollama/glm-5.1), and names no OLLAMA_API_KEY secret or ollama.com base URL",
+      "behavior": "O3: .github/workflows/claude-ollama.yaml has no pull_request or pull_request_target trigger, runs its job in Environment lab with id-token: write and a timeout, calls lab-auth with vault-role localstack-claude and then bifrost-agent before anthropics/claude-code-action, passes no anthropic_api_key input, sets classify_inline_comments false and CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, names its models with the ollama/ prefix (default and --model ollama/deepseek-v4.1-flash), and names no OLLAMA_API_KEY secret or ollama.com base URL",
       "fails_when": "any of those conditions does not hold",
       "command": "uv run --directory cli pytest tests/test_ci_workflow.py tests/test_lab_auth_action.py -q -k 'claude or guarded'"
     },

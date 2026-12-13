@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-13T06:01:43+00:00'
+  at: '2026-12-13T06:22:31+00:00'
 slug: openobserve-ci-ingest
 signoff:
   signer: delegated:jasperginn@gmail.com/ci-ingest-driver
-  hash: c45172f7d5fdbbd8858761fb3adc361a39e43fecac61d2ec933831d9894688a2
-  at: '2026-12-13T06:01:43+00:00'
+  hash: e2bd7e99b2f19ebeac818a7a745f2a954d3ec847a49df0b8223a9bf720b2b782
+  at: '2026-12-13T06:22:31+00:00'
 verified: null
 ---
 
@@ -23,7 +23,7 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: the two roots name different callers, a key name differs from its caller, a key allows "*" or an unsorted list, or the KV path or field differs
 - r3: O2: the bifrost-agent action's step, run against a fake Vault, reads the caller's key with VAULT_TOKEN, masks it, and writes to GITHUB_ENV ANTHROPIC_BASE_URL (Bifrost's /anthropic), ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, BIFROST_API_KEY, ANTHROPIC_DEFAULT_HAIKU_MODEL and ANTHROPIC_SMALL_FAST_MODEL (its model input), BIFROST_SESSION_ID (default github-<run_id>-<run_attempt>) and ANTHROPIC_CUSTOM_HEADERS with the x-bf-dim-traceloop.association.properties.session_id line, keeping other header lines already set and replacing an older session line
   Fails when: any of those variables is missing or wrong, the key is not masked or appears in stdout, an existing custom header line is lost, two session lines remain, or the step exits 0 without VAULT_TOKEN or when Vault refuses
-- r4: O3: .github/workflows/claude-ollama.yaml has no pull_request or pull_request_target trigger, runs its job in Environment lab with id-token: write and a timeout, calls lab-auth with vault-role localstack-claude and then bifrost-agent before anthropics/claude-code-action, passes no anthropic_api_key input, sets classify_inline_comments false and CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, names its models with the ollama/ prefix (default and --model ollama/glm-5.1), and names no OLLAMA_API_KEY secret or ollama.com base URL
+- r4: O3: .github/workflows/claude-ollama.yaml has no pull_request or pull_request_target trigger, runs its job in Environment lab with id-token: write and a timeout, calls lab-auth with vault-role localstack-claude and then bifrost-agent before anthropics/claude-code-action, passes no anthropic_api_key input, sets classify_inline_comments false and CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, names its models with the ollama/ prefix (default and --model ollama/deepseek-v4.1-flash), and names no OLLAMA_API_KEY secret or ollama.com base URL
   Fails when: any of those conditions does not hold
 - r5: O4: docs/how-to/trace-an-ai-agent-in-a-github-workflow.md follows the how-to skeleton, the docs indexes match their folders, and the knowledge bundle checks clean
   Fails when: the skeleton or docs index tests fail, or kmctl check reports an error
