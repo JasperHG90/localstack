@@ -5,3 +5,4 @@
 {"at": "2026-12-13T19:14:45+00:00", "dispatched_at": "2026-12-13T19:14:02+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-13T19:14:25+00:00"}}
 {"at": "2026-12-13T19:14:50+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2026-12-13T19:15:45+00:00", "grant": "g23", "hash": "ca4e9748441bb308dd87868ffce3b462af677162e593bfa37e2dafd6cd962d5b", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/docs-staleness-fix-driver", "step": "eval-sign"}
+{"at": "2026-12-13T19:15:55+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
