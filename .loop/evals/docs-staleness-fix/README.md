@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-13T19:15:45+00:00'
+  at: '2026-12-13T19:25:31+00:00'
 slug: docs-staleness-fix
 signoff:
   signer: delegated:jasperginn@gmail.com/docs-staleness-fix-driver
-  hash: ca4e9748441bb308dd87868ffce3b462af677162e593bfa37e2dafd6cd962d5b
-  at: '2026-12-13T19:15:45+00:00'
+  hash: dce8e7cba09e988ec6121c1f7d4b1f0b5b19b2a3e88ea12f668ffc7bcc5b8fbf
+  at: '2026-12-13T19:25:31+00:00'
 verified: null
 ---
 
@@ -46,6 +46,6 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 - r14: The edge C4 diagram no longer calls OpenObserve a trace store, and its exported PNG is in sync.
   Fails when: edge.drawio still says 'Trace store', or the drawio-export hook reports the PNG out of date
 - r15: kmctl check passes on the bundle and docs after the edits, with every generated index up to date.
-  Fails when: kmctl check reports any error
+  Fails when: kmctl check reports any error, or its --fix run rewrites an index
 - r16 (judgment): Each of the 69 findings was rechecked against the current code and either fixed in the text or skipped with a stated reason; no .okf/decisions record and no generated index was edited by hand; every changed line traces to a finding.
   Fails when: a finding is neither fixed nor skipped with a reason, a decision record changed, or a changed line traces to no finding

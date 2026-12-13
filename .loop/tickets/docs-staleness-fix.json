@@ -24,8 +24,8 @@
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/docs-staleness-fix-driver",
-    "hash": "ca4e9748441bb308dd87868ffce3b462af677162e593bfa37e2dafd6cd962d5b",
-    "at": "2026-12-13T19:15:45+00:00"
+    "hash": "dce8e7cba09e988ec6121c1f7d4b1f0b5b19b2a3e88ea12f668ffc7bcc5b8fbf",
+    "at": "2026-12-13T19:25:31+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -131,8 +131,8 @@
     {
       "id": "r15",
       "behavior": "kmctl check passes on the bundle and docs after the edits, with every generated index up to date.",
-      "fails_when": "kmctl check reports any error",
-      "command": "just kmctl-check",
+      "fails_when": "kmctl check reports any error, or its --fix run rewrites an index",
+      "command": "prek run kmctl-check --all-files",
       "judgment": false
     },
     {
@@ -143,7 +143,23 @@
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/docs-staleness-fix-driver",
+      "reason": "r15 ran `just kmctl-check`, which also runs `kmctl doctor`; doctor fails in a ticket worktree because the apm-installed .claude files are git-ignored and absent there. r15 now runs the repo's kmctl-check prek hook, which runs kmctl check --fix and fails on any error or index rewrite. No other row changed.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r15": [
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2026-12-13T19:25:31+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -194,5 +210,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T19:23:51+00:00"
+  "at": "2026-12-13T19:25:31+00:00"
 }
