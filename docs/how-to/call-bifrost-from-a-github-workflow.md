@@ -115,6 +115,9 @@ error, and a job outside the `lab` Environment fails at lab-auth.
 
 ## Additional resources
 
+- [How to trace an AI agent in a GitHub workflow](trace-an-ai-agent-in-a-github-workflow.md):
+  the same call with the key read from Vault instead of a GitHub secret, and
+  each run shown in OpenObserve as one session. Use it for a new workflow.
 - [GitHub Actions reference](../reference/github-actions.md): lab-auth's
   inputs and the kmctl caller.
 - [ADR 0035](../../.okf/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md):

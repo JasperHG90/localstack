@@ -287,6 +287,11 @@ OpenObserve reads into `gen_ai_conversation_id` on the chat span
   the chat span carries the session and its tokens. The copy skips a root
   that carries the wrapper's header, or a wrapped launch would show twice
   (spike:llm-spans-identity/6).
+- An AI agent in a GitHub workflow gets the header from the
+  `bifrost-agent` action, which adds it to `ANTHROPIC_CUSTOM_HEADERS` and
+  `BIFROST_SESSION_ID` with `github-<run id>-<run attempt>`, so each run is
+  one session under the caller's key name
+  ([ADR 0062](/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md)).
 - OpenViking sends no session id.
 
 ## Tool calls

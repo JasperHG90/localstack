@@ -28,6 +28,7 @@ MOUNT = "jwt-github"
 ROLE_HEADER = 'resource "vault_jwt_auth_backend_role" "github_ci" {'
 VARIABLE_HEADER = 'variable "vault_ci_callers" {'
 OV_SYNC_POLICY_HEADER = 'resource "vault_policy" "ci_ov_sync" {'
+BIFROST_POLICY_HEADER = 'resource "vault_policy" "ci_bifrost" {'
 CLAIMS = ("repository", "ref", "environment", "workflow_ref")
 LEGACY_CLIENT_ID = "T4Y1pq366F11CNTRL-kcbC29ubym11CNTRL"
 IMMUTABLE_CLIENT_ID = "T4Y1pq366F11CNTRL-kysCUqvnvH11CNTRL"
@@ -73,15 +74,19 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     body = re.sub(r"^\s*for_each\s*=.*$", "", body, flags=re.M)
     body = body.replace("vault_jwt_auth_backend.github.path", f'"{MOUNT}"')
     body = body.replace("each.key", "key").replace("each.value", "value")
-    # The ov-sync policy's own name expression, so the role sees the name
+    # Each caller policy's own name expression, so the role sees the name
     # Terraform would hand it.
-    policy = _block((INFRA / "machine_roles.tf").read_text(), OV_SYNC_POLICY_HEADER)
-    policy_name = re.search(r'^\s*name\s*=\s*("[^"\n]*")', policy, re.M)
-    if not policy_name:
-        pytest.fail("vault_policy.ci_ov_sync has no literal name")
-    body = body.replace(
-        "vault_policy.ci_ov_sync[key].name", policy_name.group(1).replace("each.key", "key")
-    )
+    for resource, header in (
+        ("ci_ov_sync", OV_SYNC_POLICY_HEADER),
+        ("ci_bifrost", BIFROST_POLICY_HEADER),
+    ):
+        policy = _block((INFRA / "machine_roles.tf").read_text(), header)
+        policy_name = re.search(r'^\s*name\s*=\s*("[^"\n]*")', policy, re.M)
+        if not policy_name:
+            pytest.fail(f"vault_policy.{resource} has no literal name")
+        body = body.replace(
+            f"vault_policy.{resource}[key].name", policy_name.group(1).replace("each.key", "key")
+        )
     workdir = tmp_path_factory.mktemp("lab-auth")
     (workdir / "main.tf").write_text(
         variable
@@ -162,7 +167,8 @@ def test_caller_roles_bind_all_four_claims(rendered: dict[str, Any]) -> None:
                 "workflow_ref": workflow_ref,
             }
         ov_sync = [f"ci-ov-sync-{name}"] if caller["ov_sync"] else []
-        assert role["token_policies"] == ["default", *ov_sync], name
+        bifrost = [f"ci-bifrost-{name}"] if caller["bifrost_agent"] else []
+        assert role["token_policies"] == ["default", *ov_sync, *bifrost], name
         # 0 would fall back to the mount's default, which is Vault's 32 days.
         assert 0 < role["token_ttl"] < 3600, f"{name} token_ttl is not minutes"
         assert 0 < role["token_max_ttl"] < 3600, f"{name} token_max_ttl is not minutes"
@@ -238,7 +244,7 @@ def test_action_shape() -> None:
 
 
 def test_default_callers(rendered: dict[str, Any]) -> None:
-    plain = {"any_ref": False}
+    plain = {"any_ref": False, "bifrost_agent": False}
     assert rendered["callers"] == {
         "localstack-lab-auth-check": {
             "repository": "JasperHG90/localstack",
@@ -271,6 +277,16 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "workflow": "knowledge-audit.yml",
             "ov_sync": False,
             "any_ref": True,
+            "bifrost_agent": False,
+        },
+        "localstack-claude": {
+            "repository": "JasperHG90/localstack",
+            "ref": None,
+            "environment": "lab",
+            "workflow": "claude-ollama.yaml",
+            "ov_sync": False,
+            "any_ref": True,
+            "bifrost_agent": True,
         },
         "kmctl-openviking-sync": {
             "repository": "JasperHG90/kmctl",

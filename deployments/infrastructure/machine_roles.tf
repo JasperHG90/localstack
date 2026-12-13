@@ -555,8 +555,23 @@ resource "vault_policy" "ci_ov_sync" {
   EOT
 }
 
+### A `bifrost_agent` caller may read its own Bifrost virtual key, which the
+### applications root writes (`ci_bifrost_agents`, secrets.tf), and nothing
+### else under default/ci/.
+resource "vault_policy" "ci_bifrost" {
+  for_each = { for name, caller in var.vault_ci_callers : name => caller if caller.bifrost_agent }
+
+  name = "ci-bifrost-${each.key}"
+
+  policy = <<-EOT
+    path "${var.secret_mount}/data/default/ci/${each.key}/bifrost" {
+      capabilities = ["read"]
+    }
+  EOT
+}
+
 ### token_policies is Vault's default policy, plus the caller's ov-sync token
-### policy when it has one. A caller that needs another path gets its own
+### policy and Bifrost key policy when it has them. A caller that needs another path gets its own
 ### policy attached here by the ticket that needs it.
 ###
 ### An `any_ref` caller drops `ref` and matches by glob, so `@refs/*` pins
@@ -589,6 +604,7 @@ resource "vault_jwt_auth_backend_role" "github_ci" {
   token_policies = concat(
     ["default"],
     each.value.ov_sync ? [vault_policy.ci_ov_sync[each.key].name] : [],
+    each.value.bifrost_agent ? [vault_policy.ci_bifrost[each.key].name] : [],
   )
   token_ttl     = 300
   token_max_ttl = 600

@@ -108,6 +108,15 @@ also logs in to Vault, because its workflow still names a Vault role, but
 that role carries only the `default` policy
 ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md)).
 
+`bifrost_virtual_key.ci_agent` holds one key per AI agent in a GitHub
+workflow, from `var.ci_bifrost_agents` in the applications root: today
+`localstack-claude`, which allows `deepseek-v4.1-flash` on `ollama` for this
+repository's Claude Code workflow. Each key is named after its
+`vault_ci_callers` entry, so it is the agent OpenObserve shows, and its value
+goes to `default/ci/<caller>/bifrost`, the one path that caller's Vault role
+reads. The `bifrost-agent` action reads it at run time
+([ADR 0062](/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md)).
+
 `bifrost_virtual_key.openobserve` allows every model on `ollama`. OpenObserve's
 model provider sends it, offering every ollama model in Bifrost's catalog to
 judges and scorers, and OpenObserve's AI agent would read it from Vault at
