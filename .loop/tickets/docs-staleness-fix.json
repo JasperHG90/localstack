@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/docs-staleness-fix",
   "branch": "loop/docs-staleness-fix",
-  "stamps": [],
+  "stamps": [
+    "64e898af59a3800604f90d99aa663ee972f5abf437c49f4edc82bc9ba52fc0d8"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/docs-staleness-fix-driver",
     "hash": "ca4e9748441bb308dd87868ffce3b462af677162e593bfa37e2dafd6cd962d5b",
@@ -192,5 +194,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T19:15:55+00:00"
+  "at": "2026-12-13T19:23:51+00:00"
 }
