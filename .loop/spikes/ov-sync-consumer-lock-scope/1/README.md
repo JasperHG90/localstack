@@ -6,7 +6,7 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-13T06:25:23+00:00'
+  at: '2026-12-13T06:25:57+00:00'
 slug: ov-sync-consumer-lock-scope
 n: 1
 outcome_written: true
@@ -28,7 +28,7 @@ Exit 0. The run used a throwaway local OpenViking v0.5.6-3 (the lab's image) wit
 
 **The hypothesis does not hold on 0.5.6.** The folder summary that runs after a write does not lock the folder. While a write's summaries ran (8 s per model call), writes to an existing sibling, a new sibling, a new subfolder and another folder all returned 200. Bursts of 12 files at chat delay 3 s got 0 409s in every case without a reindex: same folder or spread, pool 1 or 4, with or without a write to that folder already running. A pool of 4 into one folder took 25 s, against 30 s for 12 folders and 68 s with a pool of 1. A consumer-shaped burst (40 files, 4 folders, pool 4, 2 starts/s) got 0 409s in 129 s.
 
-**Code at v0.5.6 (upstream 831ad81) agrees.** A write takes an Exact lock on its own file with timeout 0 (`storage/content_write.py:2042-2050`). It holds that lock until the file's processing ends (`storage/queuefs/content_write_processor.py:176-182`, `:262`). Summary sidecars take Exact locks on `.abstract.md`/`.overview.md` only (`storage/abstract_overview.py:581-589`, `:751-753`). An Exact lock conflicts with the same path and with a Tree lock on any ancestor (`crates/ragfs/src/lock/manager/acquire.rs:687-710`). A Tree lock also scans descendants (`:713`). Timeout 0 means one attempt, then `lock acquire timed out` (`crates/ragfs/src/lock/types.rs:272`).
+**Code at v0.5.6 (upstream 831ad81; Python lines read from the v0.5.6-3 image) agrees.** A write takes an Exact lock on its own file with timeout 0 (`storage/content_write.py:2042-2050`). It holds that lock until the file's processing ends (`storage/queuefs/content_write_processor.py:176-182`, released in the `finally` at `:349` after `wait_for_task_work` at `:268`). Summary sidecars take Exact locks on `.abstract.md`/`.overview.md` only (`storage/abstract_overview.py:581-589`, `:751-753` in the patched image, `:576` and `:744` upstream). An Exact lock conflicts with the same path and with a Tree lock on any ancestor (`crates/ragfs/src/lock/manager/acquire.rs:687-710`). A Tree lock also scans descendants (`:713`). Timeout 0 means one attempt, then `lock acquire timed out` (`crates/ragfs/src/lock/types.rs:272`).
 
 **What does make a 409:**
 - A Tree lock on a folder or an ancestor blocks every write under it, at once, for as long as it is held. A `semantic_and_vectors` reindex of the folder held it for its whole run, about 22 s at 8 s per model call. Writes to old and new files in that folder got 409 in 0.0 s. With a reindex running, the 12-file bursts got 13 409s (pool 1) and 44 (pool 4), and the 40-file burst got 11. Each 409'd file waited 11-13 s. This repo calls no reindex. Other Tree takers are a recursive DELETE (`storage/viking_fs/_ops.py:346`), an image add on its own `D/name` (`service/resource_service.py:1671`), skills and TTL.
