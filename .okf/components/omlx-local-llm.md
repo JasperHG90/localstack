@@ -1,3 +1,24 @@
+---
+type: component
+title: oMLX, the local LLM server
+description: "How the lab's local model runs: Qwen4-35B-A3B (4-bit) on oMLX 0.8.6rc1 on an Apple M5 Mac, why each setting was chosen, benchmarks, how to start it at login, the API key and firewall that let only Bifrost reach it, and the Prometheus exporter OpenObserve scrapes."
+tags: [omlx, llm, local-model, qwen4, bifrost, mac, prometheus]
+status: stable
+stale_after: 2027-03-13
+generated:
+  by: claude-opus/5.5
+  at: 2026-12-13
+sources:
+  - id: bifrost-config
+    resource: deployments/applications/services/bifrost/config.json
+  - id: prometheus-config
+    resource: deployments/infrastructure/services/prometheus/prometheus.yml
+  - id: omlx-dashboard
+    resource: deployments/applications/openobserve/dashboards/omlx.json
+  - id: cluster-health-alerts
+    resource: deployments/applications/openobserve/alerts/cluster-health.json
+---
+
 # Local Qwen4 35B-A3B server (Apple M5, 32 GB)
 
 Qwen4-35B-A3B (4-bit) served with **oMLX 0.8.6rc1** on `http://192.168.2.14:8080/v1`, used by
