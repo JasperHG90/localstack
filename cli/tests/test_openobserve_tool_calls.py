@@ -1,12 +1,14 @@
 """OpenObserve counts the tool calls in Bifrost's chat spans, with a scheduled SQL pipeline.
 
-Loop tickets `openobserve-tool-calls` and `openobserve-tool-calls-sql`.
+Loop tickets `openobserve-tool-calls`, `openobserve-tool-calls-sql` and
+`openobserve-tool-call-payloads`.
 OpenObserve v1.2.0's Session view and Tool Hotspots count only spans whose
 `gen_ai_operation_name` is `execute_tool`, and nothing in the cluster sends one
 (spike:openobserve-tool-calls/1). A scheduled pipeline runs
 `gen_ai/tool_calls.sql` over each minute of the `default` traces stream, 10
-minutes late, and writes one `execute_tool` row per tool call in a chat span's
-reply back into `default`. `scripts/openobserve_push_genai_settings.sh` puts
+minutes late, and writes back into `default` one `execute_tool` row, with its
+arguments and result, per tool call whose result a chat span sent to the model.
+`scripts/openobserve_push_genai_settings.sh` puts
 the SQL into the pipeline and pushes it, and on its first run replaces the
 realtime pipeline and the 8 `tool_call_<i>` functions that came before
 (spike:openobserve-tool-calls-sql/3, /4).
@@ -134,12 +136,29 @@ def _selected() -> dict[str, str]:
     return columns
 
 
-def test_sql_file_reads_chat_spans_of_the_default_stream_only() -> None:
+def _before_final_select() -> str:
     code = _sql_code()
+    return code[: code.rindex("\nSELECT ")]
+
+
+def test_sql_file_reads_the_input_messages_of_chat_spans_of_the_default_stream_only() -> None:
+    code = _before_final_select()
     assert 'FROM "default"' in code
     assert "gen_ai_operation_name = 'chat'" in code
-    assert "gen_ai_output_messages" in code
-    assert "input_messages" not in code
+    assert "gen_ai_input_messages" in code
+    assert "output_messages" not in code
+
+
+def test_sql_file_cuts_the_history_to_its_last_assistant_message_before_parsing() -> None:
+    code = " ".join(_before_final_select().split())
+    cut = (
+        "cast_to_arr(concat('[', substr(gen_ai_input_messages, length(gen_ai_input_messages)"
+        ' - strpos(reverse(gen_ai_input_messages), reverse(\'{"role":"assistant"\')) - 17)))'
+    )
+    assert code.count(cut) == 1
+    rest = code.replace(cut, "")
+    rest = re.sub(r"gen_ai_input_messages LIKE '[^']*'", "", rest)
+    assert "gen_ai_input_messages" not in rest, "the history is read outside the cut"
 
 
 def test_sql_file_selects_an_execute_tool_row_on_the_chat_span() -> None:
@@ -147,18 +166,23 @@ def test_sql_file_selects_an_execute_tool_row_on_the_chat_span() -> None:
     assert columns["gen_ai_operation_name"] == "'execute_tool'"
     assert columns["reference_parent_span_id"] == "span_id"
     assert "'tool'" in columns["gen_ai_tool_name"]
-    assert "'id'" in columns["gen_ai_tool_call_id"]
-    assert "row_number()" in columns["span_id"]
+    assert "call_id" in columns["gen_ai_tool_call_id"]
+    assert "md5(" in columns["span_id"]
     for kept in ("_timestamp", "trace_id", "gen_ai_conversation_id", "gen_ai_agent_name"):
         assert columns[kept] == kept
 
 
-def test_sql_file_row_carries_no_tokens_cost_model_or_messages() -> None:
+def test_sql_file_row_carries_arguments_and_result_in_both_field_sets() -> None:
     columns = _selected()
-    for name in columns:
+    assert columns["gen_ai_tool_call_arguments"] == columns["gen_ai_input_messages"] == "arguments"
+    assert columns["gen_ai_tool_call_result"] == columns["gen_ai_output_messages"] == "result"
+
+
+def test_sql_file_row_carries_no_tokens_cost_or_model() -> None:
+    for name in _selected():
         assert not name.startswith("gen_ai_usage"), name
         assert "model" not in name, name
-        assert "messages" not in name, name
+        assert "cost" not in name, name
 
 
 # ---- the Terraform that runs the push ----
@@ -404,28 +428,40 @@ def _span(trace: str, span: str, start: int, attrs: dict[str, Any]) -> dict[str,
     }
 
 
-def _reply(calls: list[tuple[str | None, str | None]]) -> str:
-    """Bifrost's output messages; a None id or name leaves that key out."""
-    tool_calls = [
-        {k: v for k, v in (("id", ident), ("name", name)) if v is not None}
-        | {"type": "function", "args": json.dumps({"query": "invented"})}
-        for ident, name in calls
-    ]
-    return json.dumps([{"role": "assistant", "content": "", "tool_calls": tool_calls}])
+def _compact(value: Any) -> str:
+    """Bifrost's JSON: no spaces, role first."""
+    return json.dumps(value, separators=(",", ":"))
 
 
-def _chat(session: str, calls: list[tuple[str | None, str | None]]) -> dict[str, Any]:
+def _asks(calls: list[tuple[str, str | None]]) -> dict[str, Any]:
+    """An assistant message asking for tools; a None name leaves that key out."""
+    return {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+            {"id": ident, "type": "function"}
+            | ({"name": name} if name is not None else {})
+            | {"args": _compact({"query": f"invented {ident}"})}
+            for ident, name in calls
+        ],
+    }
+
+
+def _answer(ident: str) -> dict[str, Any]:
+    return {"role": "tool", "content": f"invented result {ident}", "tool_call_id": ident}
+
+
+def _user(text: str = "an invented question") -> dict[str, Any]:
+    return {"role": "user", "content": text}
+
+
+def _chat(session: str, history: list[dict[str, Any]]) -> dict[str, Any]:
     """A chat span's attributes. Without a request model OpenObserve drops the messages."""
     return {
         "gen_ai.operation.name": "chat",
         "gen_ai.request.model": "invented-model",
-        "gen_ai.output.messages": _reply(calls),
-        "gen_ai.input.messages": json.dumps(
-            [
-                {"role": "user", "content": "an invented question"},
-                json.loads(_reply([("x", "y")]))[0],
-            ]
-        ),
+        "gen_ai.input.messages": _compact(history),
+        "gen_ai.output.messages": _compact([{"role": "assistant", "content": "invented"}]),
         "gen_ai.usage.input_tokens": 5,
         "gen_ai.usage.output_tokens": 5,
         "traceloop.association.properties.session_id": session,
@@ -462,17 +498,44 @@ def test_local_openobserve_runs_the_sql_and_keeps_the_pipeline_as_sent() -> None
         assert status == 200
         session = f"s-invented-{secrets.token_hex(4)}"
         now = time.time_ns()
-        calls: list[list[tuple[str | None, str | None]]] = [
-            [("call_inv_1", "viking_search"), ("call_inv_2", "viking_read")],
-            [],
-            [(f"call_inv_m{k}", f"invented_tool_{k}") for k in range(10)],
-            [(None, None), (None, None), ("call_inv_3", "")],
+        histories = [
+            # results by id, in reverse order; an older answered call and an
+            # unanswered one get no row
+            [
+                _user(),
+                _asks([("call_old", "viking_search")]),
+                _answer("call_old"),
+                _user(),
+                _asks([("call_a1", "viking_search"), ("call_a2", "viking_read"), ("call_a3", "x")]),
+                _answer("call_a2"),
+                _answer("call_a1"),
+            ],
+            # no id matches (Claude Code): by position; a trailing user message
+            [
+                _user(),
+                _asks([("fc_b1", "Bash"), ("fc_b2", "Read")]),
+                _answer("call_b1"),
+                _answer("call_b2"),
+                _user("an invented follow-up"),
+            ],
+            # the last assistant message asks for nothing
+            [
+                _user(),
+                _asks([("call_c1", "viking_search")]),
+                _answer("call_c1"),
+                {"role": "assistant", "content": "invented"},
+                _user(),
+            ],
+            # a 1 MB history, and a call with no name
+            [_user("x" * 1000) for _ in range(1000)]
+            + [_asks([("call_d1", None), ("call_d2", "viking_read")])]
+            + [_answer("call_d1"), _answer("call_d2")],
         ]
-        traces = [secrets.token_hex(16) for _ in calls]
-        chats = [secrets.token_hex(8) for _ in calls]
+        traces = [secrets.token_hex(16) for _ in histories]
+        chats = [secrets.token_hex(8) for _ in histories]
         spans = [
-            _span(trace, chat, now + n * 1_000_000_000, _chat(session, c))
-            for n, (trace, chat, c) in enumerate(zip(traces, chats, calls, strict=True))
+            _span(trace, chat, now + n * 1_000_000_000, _chat(session, h))
+            for n, (trace, chat, h) in enumerate(zip(traces, chats, histories, strict=True))
         ]
         resource = {"attributes": [_attr("service.name", "bifrost")]}
         body = {
@@ -492,24 +555,33 @@ def test_local_openobserve_runs_the_sql_and_keeps_the_pipeline_as_sent() -> None
             status, reply = o2.call("POST", "/api/default/_search?type=traces", {"query": query})
             assert status == 200, reply
             rows = reply["hits"]
-            if len(rows) == 15:
+            if len(rows) == 6:
                 break
             time.sleep(1)
         per_trace = [[r for r in rows if r["trace_id"] == t] for t in traces]
-        assert [len(p) for p in per_trace] == [2, 0, 10, 3]
-        assert sorted(r["gen_ai_tool_name"] for r in per_trace[0]) == [
-            "viking_read",
-            "viking_search",
-        ]
-        assert sorted(r["gen_ai_tool_call_id"] for r in per_trace[2]) == sorted(
-            f"call_inv_m{k}" for k in range(10)
+        assert [len(p) for p in per_trace] == [2, 2, 0, 2]
+        pairs = {
+            (r["gen_ai_tool_name"], r["gen_ai_tool_call_arguments"], r["gen_ai_tool_call_result"])
+            for r in rows
+        }
+        assert pairs == {
+            ("viking_search", '{"query":"invented call_a1"}', "invented result call_a1"),
+            ("viking_read", '{"query":"invented call_a2"}', "invented result call_a2"),
+            ("Bash", '{"query":"invented fc_b1"}', "invented result call_b1"),
+            ("Read", '{"query":"invented fc_b2"}', "invented result call_b2"),
+            ("tool", '{"query":"invented call_d1"}', "invented result call_d1"),
+            ("viking_read", '{"query":"invented call_d2"}', "invented result call_d2"),
+        }
+        for r in rows:
+            assert r["gen_ai_input_messages"] == r["gen_ai_tool_call_arguments"]
+            assert r["gen_ai_output_messages"] == r["gen_ai_tool_call_result"]
+        assert sorted(r["gen_ai_tool_call_id"] for r in rows) == sorted(
+            ["call_a1", "call_a2", "call_b1", "call_b2", "call_d1", "call_d2"]
         )
-        assert [r["gen_ai_tool_name"] for r in per_trace[3]] == ["tool"] * 3
-        assert sorted(r["gen_ai_tool_call_id"] for r in per_trace[3]) == ["", "", "call_inv_3"]
         for trace_rows, chat in zip(per_trace, chats, strict=True):
             assert {r["reference_parent_span_id"] for r in trace_rows} <= {chat}
         assert {r["gen_ai_operation_name"] for r in rows} == {"execute_tool"}
-        assert {r["operation_name"] for r in per_trace[3]} == {"execute_tool tool"}
+        assert "execute_tool tool" in {r["operation_name"] for r in per_trace[3]}
         assert {r["gen_ai_conversation_id"] for r in rows} == {session}
         assert {r["gen_ai_agent_name"] for r in rows} == {"invented-agent"}
         assert len({r["span_id"] for r in rows} | set(chats)) == len(rows) + len(chats)

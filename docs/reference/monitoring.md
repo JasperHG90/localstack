@@ -215,11 +215,14 @@ wrapper, see
 Without the wrapper a Claude Code session still shows, with 0 tokens.
 Hermes's title calls and OpenViking's calls belong to no session.
 
-A session's Tool calls figure and its Tool Hotspots show the tools the model
-asked for, one per call, for Hermes and Claude Code alike. They do not show
-whether a tool ran: a call that was refused or failed still counts. Each tool
-call shows in the session's trace as an `execute_tool` span under its `chat`
-span, with no tokens, cost or duration, about 10 minutes after the call. The
+A session's Tool calls figure and its Tool Hotspots show one call per tool
+result that went back to the model, for Hermes and Claude Code alike. A call
+that was refused or failed still counts, with the error as its result. A call
+whose result never went back, because the session ended, does not count, and a
+caller that resends the same results counts them twice, which is rare. Each
+tool call shows in the session's trace as an `execute_tool` span under the
+`chat` span that sent its result back, with no tokens, cost or duration, about
+10 minutes after that. Its tool card shows the call's arguments and result. The
 rows come from the `tool_calls` scheduled pipeline, which runs
 `deployments/applications/openobserve/gen_ai/tool_calls.sql` every minute and
 which every apply pushes with the same script. Only spans stored after its
