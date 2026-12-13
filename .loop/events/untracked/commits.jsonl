@@ -86,3 +86,4 @@
 {"at": "2026-12-13T06:29:17+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "1b33f99e1c2ea9ac8301a576bd81010c9f17c2e1", "subject": "loop: measure ov-sync-consumer-lock-scope"}
 {"at": "2026-12-13T18:49:36+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "d16dc1ada8e772e8bccc4ea5a993aa5d694dba09", "subject": "operator: manual commits"}
 {"ask": "j-20261213T191107+0000-9efae87d", "at": "2026-12-13T19:14:39+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "580cb93a59df0e731b06ed932c30002ddaa28704", "subject": "Add OKF front matter to the oMLX component page"}
+{"ask": "j-20261213T191107+0000-9efae87d", "at": "2026-12-13T19:40:29+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "22453fd3d04b1ffb4554e1258f0316274815658d", "subject": "Fix the oMLX host address in two places on its component page"}
