@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Outcome touches did not cover the files that fix each outcome's problem.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The plan did not name the status the built proposals get.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "a4ee23eab5f8e0225cc87ddec06e525f155caa1d5668f1eedb2987815bee3419"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-13T19:14:25+00:00",
+  "checklist": null
+}
