@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ci-ingest",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 2,
   "review_rounds": 4,
@@ -29,7 +29,7 @@
   "split": "j-20261213T060023+0000-225830bc",
   "split_plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "ffcc064cce987a0dab344f27751d37efa3950855",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -224,8 +224,14 @@
       "to": "verifying",
       "at": "2026-12-13T06:42:17+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-13T06:48:26+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T06:45:32+00:00"
+  "at": "2026-12-13T06:48:26+00:00"
 }
