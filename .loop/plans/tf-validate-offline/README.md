@@ -67,7 +67,7 @@ The tests extend `cli/tests/test_tf_validate.py`. The stub tests pin the
 call order: one `-plugin-dir` init when it succeeds, then a networked init
 into a staging directory when it fails, with the staged entry renamed into
 the shared directory, and nothing shared when the networked init fails. One test runs real
-`terraform` (skipped when it is not on PATH, as
+`terraform` (failing when it is not on PATH, as
 `cli/tests/test_lab_auth_action.py` does) with the network cut through a
 dead proxy, against a fake provider in a temporary plugin directory and a lock file
 pinning 1.0.0 while 1.1.0 is also cached: the script installs 1.0.0, and

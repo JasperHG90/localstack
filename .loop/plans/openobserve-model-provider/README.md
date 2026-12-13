@@ -39,9 +39,13 @@ So:
 
 - `deployments/applications/services/openobserve.hcl` gains a socat sidecar
   task that listens on 127.0.0.1:18080 on orangepi4a and forwards to Bifrost,
-  whose address Terraform reads from Consul (`data "consul_service" "bifrost"`
-  in `deployments/applications/services.tf`), and sets
-  `ZO_SSRF_ALLOW_LOOPBACK = "true"`.
+  at the endpoint `null_resource.bifrost_ready` already polls in
+  `deployments/applications/services.tf`, and sets
+  `ZO_SSRF_ALLOW_LOOPBACK = "true"`. (Building found that the deploy token's
+  Consul policy reads only seaweedfs and postgres-db, so a
+  `data "consul_service" "bifrost"` lookup comes back empty. Widening that
+  policy is an Ansible bootstrap step. Bifrost is pinned to radxa at that
+  address anyway.)
 - `new:deployments/applications/openobserve/providers/bifrost.json` holds the
   provider: type `openai`, default and only model
   `ollama/deepseek-v4.1-flash`, `isDefault: true`. No key, no endpoint.
