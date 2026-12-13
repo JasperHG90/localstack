@@ -15,7 +15,7 @@
   "split_hold": false,
   "commit_sha": null,
   "closed_outside": false,
-  "dropped": false,
+  "dropped": true,
   "archived": false,
   "worktree": null,
   "branch": null,
@@ -36,6 +36,6 @@
     "priority": null
   },
   "history": [],
-  "by": "process:loopctl/2.4.0",
-  "at": "2026-11-30T15:02:14+00:00"
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-13T05:48:04+00:00"
 }
