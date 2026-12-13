@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ci-ingest",
-  "plan_hash": "4864d9e329b22a6a1712babf3758a889d68cdfb89b848eb74d43a58562484564",
+  "plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
   "problems": [
     {
       "id": "P1",
@@ -92,7 +92,7 @@
         ".github/workflows/claude-ollama.yaml",
         "cli/tests/test_ci_workflow.py"
       ],
-      "checked_by": "a test on the workflow's lab-auth and bifrost-agent steps; a live run from a script with the workflow's env whose chat spans count above zero under agent localstack-claude and its session id",
+      "checked_by": "a test on the workflow's lab-auth and bifrost-agent steps and its ollama/ model names; a workflow_dispatch run of the branch whose chat spans count above zero under agent localstack-claude and the run's session id",
       "seen_by": "operator"
     },
     {
