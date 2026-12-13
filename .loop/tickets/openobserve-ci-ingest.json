@@ -45,8 +45,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "pass"
   },
   "plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
   "intent": {
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T06:00:28+00:00"
+  "at": "2026-12-13T06:01:32+00:00"
 }
