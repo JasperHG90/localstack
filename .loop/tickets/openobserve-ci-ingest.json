@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ci-ingest",
-  "stage": "verifying",
+  "stage": "blocked",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "review-cap",
+    "message": "the review round cap (3) is reached",
+    "plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
+    "at": "2026-12-13T06:41:36+00:00",
+    "resign_eval": false
+  },
   "fix": {
     "round": 2,
     "fingerprint": "74f5acbf79655dec2e2c393fd0eb1cba77e76c54bdd0c6a26ec372e7fa66b543",
@@ -193,8 +199,14 @@
       "to": "verifying",
       "at": "2026-12-13T06:33:56+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-12-13T06:41:36+00:00",
+      "by": "review start"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T06:41:32+00:00"
+  "at": "2026-12-13T06:41:36+00:00"
 }
