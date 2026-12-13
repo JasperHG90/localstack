@@ -1,14 +1,30 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-ci-ingest",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "74f5acbf79655dec2e2c393fd0eb1cba77e76c54bdd0c6a26ec372e7fa66b543",
+    "tree": "0adf5b2895ff706d4461bb21d32e084f07fe5b52",
+    "decisions": [
+      {
+        "finding": "reviewer:f5",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md"
+        ]
+      }
+    ],
+    "at": "2026-12-13T06:33:56+00:00"
+  },
   "ask": null,
   "split": "j-20261213T060023+0000-225830bc",
   "split_plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
@@ -170,8 +186,14 @@
       "to": "fixing",
       "at": "2026-12-13T06:31:21+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-13T06:33:56+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T06:33:49+00:00"
+  "at": "2026-12-13T06:33:56+00:00"
 }
