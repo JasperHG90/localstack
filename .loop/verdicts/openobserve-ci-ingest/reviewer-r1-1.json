@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Signed row r4 requires the workflow to name ollama/glm-5.1 (default and --model); the code and test_ci_workflow.py assert ollama/deepseek-v4.1-flash. The change is right (upstream retired glm-5.1, 410), but the signed contract now describes a model the workflow does not use, so the row must be re-signed.",
+      "anchor": ".github/workflows/claude-ollama.yaml:25",
+      "category": "premise",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r4"
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The comment on the localstack-claude caller says it 'Runs on pull request review comments', a trigger this change removed; any_ref is now justified only by branch dispatches.",
+      "anchor": "deployments/infrastructure/variables.tf:166",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "docs/how-to/call-bifrost-from-a-github-workflow.md still tells a reader to copy a virtual key into a GitHub secret, which ADR 0062 rejects, and neither how-to links the other, so two pages do overlapping tasks two ways.",
+      "anchor": "docs/how-to/call-bifrost-from-a-github-workflow.md:56",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The workflow header says the dropped PR triggers would let 'a fork's code run with this job's OIDC token'; GitHub gives fork pull_request runs no id-token, and the real exposure is a same-repo branch's copy. ADR 0062 also cites ADR 0027 for banning pull_request_review_comment, but ADR 0027 and its guard test only ban pull_request/pull_request_target.",
+      "anchor": ".github/workflows/claude-ollama.yaml:10",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "d89efd8add115364069fa549480701866cb010073b983759fa8b2e2fd707a347",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-13T06:21:41+00:00",
+  "checklist": null
+}
