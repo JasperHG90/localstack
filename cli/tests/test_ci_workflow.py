@@ -9,9 +9,12 @@ The Claude Code workflow calls Bifrost with its own key from Vault, so its runs
 show in OpenObserve as agent localstack-claude.
 """
 
+import os
+import subprocess
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
 # cli/tests/<this file> -> repo root is two up.
@@ -109,3 +112,25 @@ def test_claude_workflow_names_ollama_models_and_no_old_secret() -> None:
     assert "OLLAMA_API_KEY" not in text
     assert "ollama.com" not in text
     assert "secrets." not in text
+
+
+@pytest.mark.parametrize("event", ["workflow_dispatch", "issues", "issue_comment"])
+def test_claude_prompt_step_writes_a_closed_output(tmp_path: Path, event: str) -> None:
+    """The heredoc delimiter must start its own line, or the runner rejects the output."""
+    _, job = _claude()
+    step = next(s for s in job["steps"] if s.get("id") == "build_prompt")
+    output = tmp_path / "output"
+    output.write_text("")
+    env = {
+        "PATH": os.environ["PATH"],
+        "GITHUB_OUTPUT": str(output),
+        "EVENT": event,
+        "DISPATCH_PROMPT": "Say hi.",
+        "ISSUE_NUM": "1",
+        "ISSUE_TITLE": "t",
+        "ISSUE_BODY": "b",
+    }
+    subprocess.run(["bash", "-e", "-c", step["run"]], env=env, check=True)
+    lines = output.read_text().split("\n")
+    assert lines[0] == "value<<__EOF__"
+    assert "__EOF__" in lines[1:], lines

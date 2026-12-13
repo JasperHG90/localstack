@@ -85,7 +85,7 @@ jobs:
           out=$(mktemp)
           case "$EVENT" in
             workflow_dispatch)
-              printf '%s' "$DISPATCH_PROMPT" > "$out"
+              printf '%s\n' "$DISPATCH_PROMPT" > "$out"
               ;;
             issues)
               {
