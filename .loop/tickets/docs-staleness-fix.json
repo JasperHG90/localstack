@@ -3,7 +3,7 @@
   "slug": "docs-staleness-fix",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "b0825169fbb9ea9d3b77baf8fd3e502ee27c66cd92846f6c97bfd4b327afd9d3",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "c27de8b537d178ec16fac14a39c5f00cfbfa3ce74d17e71e3e9200f02022839e",
+    "started_at": "2026-12-13T19:10:43+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "c27de8b537d178ec16fac14a39c5f00cfbfa3ce74d17e71e3e9200f02022839e",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T19:10:34+00:00"
+  "at": "2026-12-13T19:10:43+00:00"
 }
