@@ -1,6 +1,6 @@
 {
   "name": "tool_calls",
-  "description": "Adds one execute_tool row per tool call in a chat span's output messages, so the Session view counts tool calls. Runs tool_calls.sql over each minute of the default traces stream, 10 minutes late so slow spans have arrived. From git: deployments/applications/openobserve/gen_ai.",
+  "description": "Adds one execute_tool row, with its arguments and result, per tool call whose result went back to the model in a chat span's input messages, so the Session view counts and shows tool calls. Runs tool_calls.sql over each minute of the default traces stream, 10 minutes late so slow spans have arrived. From git: deployments/applications/openobserve/gen_ai.",
   "source": {
     "source_type": "scheduled"
   },

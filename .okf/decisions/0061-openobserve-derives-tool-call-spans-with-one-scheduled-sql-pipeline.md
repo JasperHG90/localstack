@@ -1,7 +1,7 @@
 ---
 type: decision
 title: "ADR 0061: OpenObserve derives tool-call spans with one scheduled SQL pipeline"
-description: "One scheduled OpenObserve pipeline runs a SQL file from git every minute, 10 minutes late, and writes one execute_tool row per tool call."
+description: "One scheduled OpenObserve pipeline runs a SQL file from git every minute, 10 minutes late, and writes one execute_tool row, with arguments and result, per answered tool call."
 tags: [decision]
 generated:
   by: process:kmctl/1.2.0
@@ -28,9 +28,10 @@ down 8 branches, one function per call index. A reply with more than 8 calls
 counted 8, and the push kept 8 copies of one function in step with a 21-edge
 graph.
 
-OpenObserve's scheduled pipelines run SQL, and SQL can `unnest` the calls in a
-reply into as many rows as there are calls
-(spike:openobserve-tool-calls-sql/3).
+OpenObserve's scheduled pipelines run SQL, and SQL can `unnest` a span's calls
+into as many rows as there are calls (spike:openobserve-tool-calls-sql/3). The
+operator also wants each row to show what the tool got and returned. Only the
+next request, which sends the results back, holds both.
 
 ### Who this affects
 
@@ -49,9 +50,16 @@ because it only moves the cap.
 
 - The SQL **MUST** live in its own file, and the push **MUST** merge it into
   the pipeline, so the pipeline file holds no SQL.
-- The SQL **MUST** read only chat spans and their reply, so the rows it writes
-  are never read again and each call counts once.
-- A derived row **MUST NOT** carry tokens, cost, model or messages.
+- The SQL **MUST** read only chat spans, and in each only the last assistant
+  message's calls and the results after it, cut out of the history with string
+  functions before any parsing. Numbering a 1 MB history once ran OpenObserve
+  out of memory (spike:openobserve-tool-call-payloads/3).
+- A result **MUST** pair with its call by id, and by position in a span where
+  no id matches, because Claude Code's ids never match
+  (spike:openobserve-tool-call-payloads/4).
+- A row **MUST** carry the arguments and result in `gen_ai_tool_call_*` and in
+  `gen_ai_input/output_messages`, which the v1.2.0 tool card prints, and
+  **MUST NOT** carry tokens, cost or model.
 - The push **MUST** update a stored pipeline in place, because a delete and
   create resets the run cursor and rereads old windows, and it **MUST** fail
   when two pipelines share the name.
@@ -63,7 +71,8 @@ because it only moves the cap.
 
 ### What becomes easier
 
-- Every call in a reply counts, however many there are.
+- Every answered call counts, however many a span holds, with its arguments
+  and result.
 - A change to the row's shape is one SQL edit, which the docker test runs on
   the production image.
 
@@ -75,6 +84,9 @@ because it only moves the cap.
 
 ### Risks we accept
 
+- A call whose result never went back to the model gets no row. A caller that
+  resends the same calls and results gets two: 5 in 1541 over 7 days
+  (spike:openobserve-tool-call-payloads/6).
 - At the cutover, a chat span that started before it and arrived after it
   gets no rows (spike:openobserve-tool-calls-sql/4). If the push fails between
   deleting the old pipeline and creating this one, the calls until the next
@@ -83,7 +95,7 @@ because it only moves the cap.
 
 ## Revisit when
 
-- OpenObserve can count tool calls from output messages itself.
+- OpenObserve can count tool calls from chat messages itself.
 - Hermes or Claude Code sends its own `execute_tool` spans: each call would
   then count twice.
 - Bifrost's timeouts grow past the delay.

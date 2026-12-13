@@ -294,10 +294,13 @@ OpenObserve reads into `gen_ai_conversation_id` on the chat span
 The Session view's tool count, its Tool Hotspots and the server's tool queries
 count only spans whose `gen_ai_operation_name` is `execute_tool`
 (spike:openobserve-tool-calls/1). Nothing in the cluster sends one: Hermes
-runs its tools in process and Bifrost traces only the model call. Bifrost's
-chat span does list the calls the model asked for, in
-`gen_ai.output.messages`, as `tool_calls: [{id, name, type, args}]` on each
-message, for Hermes and Claude Code alike.
+runs its tools in process and Bifrost traces only the model call. The request
+that sends tool results back to the model holds both halves of each call, in
+the chat span's `gen_ai.input.messages`: the last assistant message's
+`tool_calls: [{id, name, type, args}]`, then one `role: "tool"` message per
+result with its `tool_call_id` and `content`. Bifrost writes that shape, as
+compact JSON with `role` first, for Hermes, Claude Code and unnamed callers
+alike (spike:openobserve-tool-call-payloads/2).
 
 So a scheduled pipeline, `tool_calls`, adds the rows
 ([ADR 0061](/decisions/0061-openobserve-derives-tool-call-spans-with-one-scheduled-sql-pipeline.md),
@@ -306,14 +309,25 @@ which replaced the 8-function realtime pipeline of
 Every minute it runs `deployments/applications/openobserve/gen_ai/tool_calls.sql`
 over one minute of the `default` traces stream, 10 minutes after that minute
 ends, and writes the result back into `default`
-(`gen_ai/tool_calls_pipeline.json`). The SQL unnests the messages in each chat
-span's reply, then the `tool_calls` in each message, and selects one row per
-call: the chat span's trace, the chat span as parent, `gen_ai_tool_name`,
-`gen_ai_tool_call_id`, the session id and agent, start and end at the chat
-span's end, and no tokens, cost, model or messages. A call with no name is
-named `tool`. The row's span id hashes the chat span id, the call id and the
-call's row number in the span, so two calls with no id still get their own
-spans. The SQL reads only chat spans, so it never reads back its own rows.
+(`gen_ai/tool_calls_pipeline.json`). The SQL reads chat spans whose input
+messages hold a tool result. A history can run to 1 MB, so it first cuts the
+string at the last `{"role":"assistant"` with `strpos(reverse(...))` and parses
+only that tail. Numbering the whole history every minute OOM-killed
+OpenObserve once (spike:openobserve-tool-call-payloads/3). A result pairs with
+its call by id. Claude Code echoes call ids starting `fc_` while its results
+carry `call_` ids, so in a span where no id matches, the k-th result pairs with
+the k-th call (spike:openobserve-tool-call-payloads/4). Each pair gives one
+row: the chat span's trace, the chat span as parent, `gen_ai_tool_name`, the
+result's `gen_ai_tool_call_id`, the arguments in `gen_ai_tool_call_arguments`
+and `gen_ai_input_messages`, the result in `gen_ai_tool_call_result` and
+`gen_ai_output_messages`, the session id and agent, and no tokens, cost or
+model. The v1.2.0 tool card prints the two message fields as Arguments and
+Result (spike:openobserve-tool-call-payloads/1). A call with no name is named
+`tool`. The row's span id hashes the chat span id, the call id and the pair's
+number in the span. The SQL reads only chat spans, so it never reads back its
+own rows. Over the busiest real hour on the production image, capped at
+1536 MB, the slowest window took 130 ms and memory peaked at 706 MB
+(spike:openobserve-tool-call-payloads/5).
 
 The windows follow a cursor and never overlap, so each span is read once. A
 trace's `_timestamp` is the span's start, and a chat span reaches OpenObserve
@@ -337,10 +351,13 @@ differs: a PUT keeps the run cursor, a delete and POST would reset it.
 OpenObserve lets two scheduled pipelines share a name, so the push fails when
 it finds two.
 
-The count is tools the model asked for, not tools that ran: a refused or
-failed call counts. Each call counts once, because only the reply is read,
-never the history the next request resends. Rows show up about 10 minutes
-after the call. Spans stored before the first push stay at 0. If Hermes or
+The count is calls whose result went back to the model: a refused or failed
+call counts, with the error as its result, and a call whose result never went
+back (the session ended) does not. Older history is never read, so an earlier
+call does not count again in each later turn. A caller that resends the same
+calls and results in another span gets a second row: 5 of 1541 over 7 days
+(spike:openobserve-tool-call-payloads/6). Rows show up about 10 minutes after
+the result goes back. Spans stored before the first push stay at 0. If Hermes or
 Claude Code ever send their own `execute_tool` spans, each call would count
 twice.
 
@@ -995,8 +1012,9 @@ keys and its push on every apply, and runs the push script against a fake API:
 a PUT of the whole file on a fresh, missing or differing mapping, none on a
 match, and no root password on a command line.
 `cli/tests/test_openobserve_tool_calls.py` pins the tool-call pipeline's
-schedule and the SQL's row, and runs the push against the same fake: the
-realtime pipeline, then its functions deleted before the POST with
+schedule and the SQL's row, its arguments and result, and runs the push
+against the same fake: the realtime pipeline, then its functions deleted
+before the POST with
 `start_at`, a PUT only for what differs, none on a match, and a failure on two
 pipelines with one name. Its `docker` test, left out of the default run, runs
 the SQL on a local OpenObserve at the production digest over invented spans,
