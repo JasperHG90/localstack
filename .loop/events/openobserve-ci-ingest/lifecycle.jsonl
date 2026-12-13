@@ -8,3 +8,4 @@
 {"at": "2026-12-13T06:01:32+00:00", "dispatched_at": "2026-12-13T06:00:28+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-13T06:01:20+00:00"}}
 {"at": "2026-12-13T06:01:38+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2026-12-13T06:01:43+00:00", "grant": "g22", "hash": "c45172f7d5fdbbd8858761fb3adc361a39e43fecac61d2ec933831d9894688a2", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver", "step": "eval-sign"}
+{"at": "2026-12-13T06:01:47+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
