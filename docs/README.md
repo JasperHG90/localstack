@@ -69,6 +69,7 @@ Each folder also has an index of its own pages:
 - [Ship Python logs to OpenObserve](how-to/ship-python-logs-to-openobserve.md)
 - [Send traces to OpenObserve](how-to/send-traces-to-openobserve.md)
 - [Group Claude Code sessions in OpenObserve](how-to/group-claude-code-sessions-in-openobserve.md)
+- [Trace an AI agent in a GitHub workflow](how-to/trace-an-ai-agent-in-a-github-workflow.md)
 - [Add an LLM judge in OpenObserve](how-to/add-an-llm-judge-in-openobserve.md)
 - [Respond to a retrieval-quality alert](how-to/respond-to-a-retrieval-quality-alert.md)
 - [Re-seed the driftwatch baseline](how-to/reseed-the-driftwatch-baseline.md)

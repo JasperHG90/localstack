@@ -1,5 +1,5 @@
 ---
-description: "The lab-auth and openviking-sync actions: their inputs, outputs, what they export and what the calling job must set."
+description: "The lab-auth, openviking-sync and bifrost-agent actions: their inputs, outputs, what they export and what the calling job must set."
 stale_after: 2027-02-15
 sources:
   - resource: .github/actions/lab-auth/action.yml
@@ -11,6 +11,9 @@ sources:
   - resource: .github/workflows/openviking-sync.yaml
   - resource: deployments/infrastructure/oidc.tf
   - resource: deployments/infrastructure/services.tf
+  - resource: .github/actions/bifrost-agent/action.yml
+  - resource: .github/workflows/claude-ollama.yaml
+  - resource: deployments/applications/variables.tf
 ---
 
 # GitHub Actions
@@ -87,7 +90,7 @@ One `vault_jwt_auth_backend_role` per entry in `var.vault_ci_callers`, in
 | `bound_claims` (glob, `any_ref` callers) | `repository`, `environment`, and `workflow_ref` = `<repository>/.github/workflows/<workflow>@refs/*`; no `ref` |
 | `user_claim` | `repository` |
 | `token_ttl`, `token_max_ttl` | 300 and 600 seconds |
-| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true |
+| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true and `ci-bifrost-<key>` when `bifrost_agent` is true |
 
 A `var.vault_ci_callers` entry has these fields:
 
@@ -99,13 +102,14 @@ A `var.vault_ci_callers` entry has these fields:
 | `environment` | `lab` |
 | `workflow` | `lab-auth-check.yaml`, a file name under `.github/workflows/` |
 | `ov_sync` | optional, default `false`; `true` lets the caller use openviking-sync |
+| `bifrost_agent` | optional, default `false`; `true` lets the caller read its Bifrost key through bifrost-agent |
 
 Each caller sets exactly one of `ref` and `any_ref`; Terraform refuses the
 variable otherwise.
 
 #### kmctl's knowledge audit
 
-`kmctl-knowledge-audit` is the one `any_ref` caller: `JasperHG90/kmctl`,
+`kmctl-knowledge-audit` is an `any_ref` caller: `JasperHG90/kmctl`,
 Environment `lab`, `knowledge-audit.yml`. Its audit runs on pull request
 refs, `main` and branches, so it cannot bind one ref. Its role carries only
 the `default` policy. It stays because kmctl's workflow still passes it as
@@ -202,3 +206,58 @@ newer queued run replaces an older queued one.
 `cli/tests/test_openviking_sync_action.py` fails if it gains a
 `pull_request` trigger or loses its environment, permissions, timeout or
 one-at-a-time concurrency.
+
+## bifrost-agent
+
+`.github/actions/bifrost-agent` points an AI agent in the job at Bifrost with
+the caller's own virtual key and one session id per run, so its model calls
+show in OpenObserve under the caller's name. A job runs it after `lab-auth`
+with a `vault-role` whose caller sets `bifrost_agent`. How to set a workflow
+up is
+[How to trace an AI agent in a GitHub workflow](../how-to/trace-an-ai-agent-in-a-github-workflow.md).
+
+### bifrost-agent inputs
+
+| Input | Required | Default | What it sets |
+| --- | --- | --- | --- |
+| `caller` | no | empty: the Vault role lab-auth logged in with | The `vault_ci_callers` key whose key to read |
+| `model` | no | empty: no model set | A model the key allows, with its provider prefix, such as `ollama/deepseek-v4.1-flash` |
+| `session-id` | no | empty: `github-<run id>-<run attempt>` | The session OpenObserve groups the run's calls under |
+| `bifrost-url` | no | `https://bifrost.lab.orangecluster.nl` | Bifrost's address |
+| `kv-mount` | no | `secret` | Vault's KV v2 mount |
+
+Its one output, `session-id`, is the session the run's calls carry.
+
+### What bifrost-agent exports
+
+It reads `API_KEY` at `<kv-mount>/data/default/ci/<caller>/bifrost`, masks
+it, and writes these to `$GITHUB_ENV`, so every later step sees them:
+
+| Variable | Value |
+| --- | --- |
+| `BIFROST_API_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` | The key. claude-code-action refuses to start without `ANTHROPIC_API_KEY` |
+| `ANTHROPIC_BASE_URL` | `<bifrost-url>/anthropic` |
+| `BIFROST_SESSION_ID` | The session id |
+| `ANTHROPIC_CUSTOM_HEADERS` | Any header lines already set, then `x-bf-dim-traceloop.association.properties.session_id: <session id>`, replacing an older line for that header |
+| `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `ANTHROPIC_SMALL_FAST_MODEL` | The `model` input, only when it is set |
+
+It fails unless `VAULT_ADDR` and `VAULT_TOKEN` are set, and when Vault refuses
+the read.
+
+### What a bifrost_agent caller gets
+
+| Piece | Name | Scope |
+| --- | --- | --- |
+| Vault policy | `ci-bifrost-<key>` | `read` on `secret/data/default/ci/<key>/bifrost` only |
+| Bifrost virtual key | `<key>` | the `ollama_models` its `ci_bifrost_agents` entry in `deployments/applications/variables.tf` names |
+| Vault KV secret | `default/ci/<key>/bifrost` | the key's value as `API_KEY` |
+
+The key's name is the agent OpenObserve shows.
+
+### Claude Code workflow
+
+`.github/workflows/claude-ollama.yaml` runs Claude Code through Bifrost as
+`localstack-claude`, an `any_ref` caller, with `ollama/deepseek-v4.1-flash`. It runs on
+`workflow_dispatch`, on an opened issue, and on an `@claude` comment on an
+issue or a pull request. It has no `pull_request` trigger, so a pull request
+gets a review from an `@claude` comment.

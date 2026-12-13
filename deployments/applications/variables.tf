@@ -27,3 +27,15 @@ variable "bifrost_unmonitored_keys" {
   description = "Bifrost provider keys the OpenObserve key-health panel skips, as a regex alternation without the ollama- prefix (for example \"a|b\"). Set in vars/prod.tfvars, which git ignores, so the key names stay out of the public repo. Same value as the infrastructure root's."
   type        = string
 }
+
+variable "ci_bifrost_agents" {
+  description = "AI agents in GitHub workflows that call Bifrost with their own virtual key, keyed by the infrastructure root's `vault_ci_callers` key, which must set `bifrost_agent = true`. Each gets `bifrost_virtual_key.ci_agent` named after the key, so it shows in OpenObserve as that agent, allowing only `ollama_models` (named, alphabetical, never \"*\"), and the key's value in Vault at `default/ci/<key>/bifrost`, the one path that caller's Vault role reads."
+  type = map(object({
+    ollama_models = list(string)
+  }))
+  default = {
+    localstack-claude = {
+      ollama_models = ["deepseek-v4.1-flash"]
+    }
+  }
+}

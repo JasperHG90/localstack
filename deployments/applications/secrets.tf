@@ -193,6 +193,18 @@ resource "vault_kv_secret_v2" "bifrost_hermes_key" {
   depends_on = [bifrost_virtual_key.hermes]
 }
 
+# Each CI agent's Bifrost key, at the one path its jwt-github role reads
+# (vault_policy.ci_bifrost in the infrastructure root).
+resource "vault_kv_secret_v2" "ci_bifrost_key" {
+  for_each = bifrost_virtual_key.ci_agent
+
+  mount = var.secret_mount
+  name  = "default/ci/${each.key}/bifrost"
+  data_json = jsonencode({
+    API_KEY = each.value.value
+  })
+}
+
 ### OpenObserve's AI agent. OpenObserve sends this secret in
 ### X-O2-Internal-Secret, and the agent refuses server-to-server calls without
 ### it. The nomad-workloads role grants each job read only under its own

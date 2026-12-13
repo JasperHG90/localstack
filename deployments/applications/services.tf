@@ -1180,3 +1180,19 @@ resource "bifrost_virtual_key" "kmctl_ci" {
 
   depends_on = [null_resource.bifrost_ready]
 }
+
+# One key per AI agent in a GitHub workflow (var.ci_bifrost_agents). Its name
+# is the agent OpenObserve shows. The key sits in Vault, read at run time with
+# the caller's five-minute Vault token, never in a GitHub secret. A caller that
+# can push a branch can still read it, so it names its models instead of "*".
+resource "bifrost_virtual_key" "ci_agent" {
+  for_each = var.ci_bifrost_agents
+
+  name = each.key
+
+  provider_configs = [
+    { provider = "ollama", allowed_models = each.value.ollama_models, key_ids = ["*"], weight = 1 }
+  ]
+
+  depends_on = [null_resource.bifrost_ready]
+}

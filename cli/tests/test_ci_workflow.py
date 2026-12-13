@@ -4,6 +4,9 @@
 run binaries from PATH, and `terraform validate` reads the gitignored
 `.ssh/id_rsa`. GitHub's runner has none of these, so each must come from a step
 that runs before prek.
+
+The Claude Code workflow calls Bifrost with its own key from Vault, so its runs
+show in OpenObserve as agent localstack-claude.
 """
 
 from pathlib import Path
@@ -14,6 +17,7 @@ import yaml
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CI = REPO_ROOT / ".github" / "workflows" / "ci.yaml"
+CLAUDE = REPO_ROOT / ".github" / "workflows" / "claude-ollama.yaml"
 
 TERRAFORM_VERSION = "1.16.5"
 NOMAD_VERSION = "2.0.4"
@@ -57,3 +61,51 @@ def test_prek_step_sets_nomad_addr() -> None:
     steps = _lint_steps()
     prek = steps[_index(steps, "prek")]
     assert prek.get("env", {}).get("NOMAD_ADDR")
+
+
+def _claude() -> tuple[dict[Any, Any], dict[str, Any]]:
+    workflow: dict[Any, Any] = yaml.safe_load(CLAUDE.read_text())
+    return workflow, workflow["jobs"]["run"]
+
+
+def _on(workflow: dict[Any, Any]) -> dict[str, Any]:
+    # PyYAML reads the bare key `on` as the boolean True.
+    on: dict[str, Any] = workflow[True]
+    return on
+
+
+def test_claude_workflow_has_no_pull_request_trigger() -> None:
+    workflow, _ = _claude()
+    triggers = set(_on(workflow))
+    assert triggers == {"workflow_dispatch", "issues", "issue_comment"}
+
+
+def test_claude_workflow_reaches_bifrost_through_lab_auth() -> None:
+    workflow, job = _claude()
+    assert job["environment"] == "lab"
+    assert job["timeout-minutes"]
+    assert workflow["permissions"]["id-token"] == "write"
+    assert job["env"]["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] == "1"
+    uses = [step.get("uses", "") for step in job["steps"]]
+    lab_auth = uses.index("./.github/actions/lab-auth")
+    agent = uses.index("./.github/actions/bifrost-agent")
+    claude = next(i for i, u in enumerate(uses) if u.startswith("anthropics/claude-code-action@"))
+    assert lab_auth < agent < claude
+    assert job["steps"][lab_auth]["with"] == {"vault-role": "localstack-claude"}
+    assert job["steps"][agent]["with"] == {
+        "model": "${{ inputs.model || 'ollama/deepseek-v4.1-flash' }}"
+    }
+    with_ = job["steps"][claude]["with"]
+    assert "anthropic_api_key" not in with_
+    assert with_["classify_inline_comments"] is False
+    assert "--model ${{ inputs.model || 'ollama/deepseek-v4.1-flash' }}" in with_["claude_args"]
+
+
+def test_claude_workflow_names_ollama_models_and_no_old_secret() -> None:
+    workflow, _ = _claude()
+    model = _on(workflow)["workflow_dispatch"]["inputs"]["model"]
+    assert model["default"] == "ollama/deepseek-v4.1-flash"
+    text = CLAUDE.read_text()
+    assert "OLLAMA_API_KEY" not in text
+    assert "ollama.com" not in text
+    assert "secrets." not in text
