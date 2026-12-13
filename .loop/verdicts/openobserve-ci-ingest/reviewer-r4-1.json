@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Row r4 names ollama/deepseek-v4.1-flash, matching the workflow and its test; resolved in round 2.",
+      "anchor": ".loop/evals/openobserve-ci-ingest/rows.json",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The localstack-claude comment justifies any_ref by branch dispatches only; resolved in round 2.",
+      "anchor": "deployments/infrastructure/variables.tf:166",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "The two how-tos link each other; resolved in round 2.",
+      "anchor": "docs/how-to/call-bifrost-from-a-github-workflow.md:118",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "Workflow header and ADR 0062 state the pull_request exposure correctly; resolved in round 2.",
+      "anchor": ".github/workflows/claude-ollama.yaml:9",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "resolved",
+      "claim": "The long ADR 0062 prose line is wrapped at 80 columns; resolved in round 3.",
+      "anchor": ".okf/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md:76",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7aa05ec89e0bed97d1ee1d697be63dba306c16e4fa13967200b93626f06d370c",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-13T06:45:21+00:00",
+  "checklist": null
+}
