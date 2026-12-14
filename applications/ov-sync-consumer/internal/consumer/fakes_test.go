@@ -277,6 +277,8 @@ type fakeOV struct {
 	// afterSession runs once a session request has changed the fake's state,
 	// before the reply, outside the fake's lock.
 	afterSession func(req ovRequest)
+	// failRead answers a content/read of this uri with 500.
+	failRead string
 }
 
 type fakeSession struct {
@@ -525,10 +527,28 @@ func (f *fakeOV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.ls(w, q)
 	case r.Method == http.MethodGet && r.URL.Path == "/api/v1/fs/stat":
 		ovReply(w, http.StatusOK, map[string]any{"isDir": true})
+	case r.Method == http.MethodGet && r.URL.Path == "/api/v1/content/read":
+		f.read(w, q.Get("uri"))
 	case isSessionPath(r.URL.Path):
 		f.session(w, req)
 	default:
 		ovReply(w, http.StatusNotFound, "no route "+r.URL.Path)
+	}
+}
+
+// read answers content/read with the file's text.
+func (f *fakeOV) read(w http.ResponseWriter, uri string) {
+	f.mu.Lock()
+	content, ok := f.files[uri]
+	fail := uri == f.failRead
+	f.mu.Unlock()
+	switch {
+	case fail:
+		ovReply(w, http.StatusInternalServerError, "read refused")
+	case !ok:
+		ovReply(w, http.StatusNotFound, "not found "+uri)
+	default:
+		ovReply(w, http.StatusOK, content)
 	}
 }
 

@@ -332,8 +332,23 @@ func (o *OpenViking) Walk(ctx context.Context, uri string) ([]Entry, error) {
 	return all, nil
 }
 
-// pushPolicy is the memory policy of every push session: entity memories
-// about the files, none about a peer, and no working memory.
+// Read returns the text OpenViking stores at uri. `raw=true` keeps the
+// memory fields a plain read strips, so a copy of a memory file can be
+// written back as it was.
+func (o *OpenViking) Read(ctx context.Context, uri string) (string, error) {
+	env, err := o.do(ctx, http.MethodGet, "/api/v1/content/read", url.Values{"uri": {uri}, "raw": {"true"}}, nil)
+	if err != nil {
+		return "", fmt.Errorf("read %s: %w", uri, err)
+	}
+	var text string
+	if err := json.Unmarshal(env.Result, &text); err != nil {
+		return "", fmt.Errorf("read %s: %w", uri, err)
+	}
+	return text, nil
+}
+
+// pushPolicy is the memory policy of every push and backfill session:
+// entity memories about the files, none about a peer, and no working memory.
 var pushPolicy = map[string]any{
 	"self":           map[string]any{"enabled": true},
 	"peer":           map[string]any{"enabled": false},

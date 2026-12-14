@@ -201,7 +201,8 @@ func (c *Consumer) sendPush(ctx context.Context, key string) error {
 		if d.Push.Chunks[i].Done {
 			continue
 		}
-		if err := c.sendChunk(ctx, key, sha, &d, i, msgs); err != nil {
+		session := func(attempt int) string { return pushSession(sha, i, attempt) }
+		if err := c.sendChunk(ctx, key, session, &d, i, msgs); err != nil {
 			if errors.Is(err, errPushStale) || ctx.Err() != nil {
 				return c.stale(err)
 			}
@@ -278,8 +279,9 @@ func (c *Consumer) savePush(ctx context.Context, key string, d Delivery) error {
 // sendChunk delivers chunk i of d: it opens the chunk's session, sends the
 // messages it lacks and commits it, unless an earlier run already committed
 // it, then waits for the extraction task. A task that does not complete moves
-// the chunk to its next attempt, a new session, which the caller saves.
-func (c *Consumer) sendChunk(ctx context.Context, key, sha string, d *Delivery, i int, msgs []string) error {
+// the chunk to its next attempt, a new session named by session, which the
+// caller saves.
+func (c *Consumer) sendChunk(ctx context.Context, key string, session func(attempt int) string, d *Delivery, i int, msgs []string) error {
 	ch := &d.Push.Chunks[i]
 	if ch.Task == "" {
 		task, err := c.OV.CommitTask(ctx, ch.Session)
@@ -312,7 +314,7 @@ func (c *Consumer) sendChunk(ctx context.Context, key, sha string, d *Delivery, 
 	}
 	failed := fmt.Errorf("session %s: extraction task %s %s", ch.Session, ch.Task, status)
 	ch.Attempt++
-	ch.Session, ch.Task = pushSession(sha, i, ch.Attempt), ""
+	ch.Session, ch.Task = session(ch.Attempt), ""
 	return failed
 }
 
@@ -387,9 +389,7 @@ func (c *Consumer) pushFailed(ctx context.Context, key string, d Delivery, cause
 // pushChunks turns a manifest into the sessions it is sent in. Every session
 // opens with the framing message. Each file gets one message citing its
 // OpenViking URI: the diff of a changed file, the whole text of an added one,
-// a line for a deleted one. Messages fill a session up to pushChunkMax bytes,
-// framing included; a file's message is never split, and one over the cap
-// goes alone.
+// a line for a deleted one, split into sessions by chunkMessages.
 func (c *Consumer) pushChunks(key, sha string, raw []byte) ([][]string, error) {
 	var m pushManifest
 	if err := json.Unmarshal(raw, &m); err != nil {
@@ -406,7 +406,7 @@ func (c *Consumer) pushChunks(key, sha string, raw []byte) ([][]string, error) {
 		}
 		switch f.Change {
 		case "added":
-			msgs = append(msgs, "Added file "+uri+" (full text):\n\n"+f.Text)
+			msgs = append(msgs, addedFileMessage(uri, f.Text))
 		case "changed":
 			msgs = append(msgs, "Changed file "+uri+" (unified diff):\n\n"+f.Diff)
 		case "deleted":
@@ -415,6 +415,18 @@ func (c *Consumer) pushChunks(key, sha string, raw []byte) ([][]string, error) {
 			return nil, fmt.Errorf("file %s: unknown change %q", f.Path, f.Change)
 		}
 	}
+	return chunkMessages(framing, msgs), nil
+}
+
+// addedFileMessage is the message for a file a session sends whole.
+func addedFileMessage(uri, text string) string {
+	return "Added file " + uri + " (full text):\n\n" + text
+}
+
+// chunkMessages splits msgs into sessions that each open with framing and
+// hold at most pushChunkMax bytes, framing included. A message is never
+// split, and one over the cap goes alone.
+func chunkMessages(framing string, msgs []string) [][]string {
 	var chunks [][]string
 	cur, size := []string{framing}, len(framing)
 	for _, msg := range msgs {
@@ -427,5 +439,5 @@ func (c *Consumer) pushChunks(key, sha string, raw []byte) ([][]string, error) {
 	if len(cur) > 1 {
 		chunks = append(chunks, cur)
 	}
-	return chunks, nil
+	return chunks
 }
