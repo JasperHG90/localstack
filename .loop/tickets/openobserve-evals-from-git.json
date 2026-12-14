@@ -3,7 +3,7 @@
   "slug": "openobserve-evals-from-git",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "a8e90dae3da5ceeae33cc4728bc19fb5aa4f0517b82b6a2b33792fc7e530da46",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "21e2bf04d044b51615f167e6e22ad3810b5aa6d9123fb2fe85c7db0c8ec96cf4",
+    "started_at": "2026-12-14T13:20:03+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "21e2bf04d044b51615f167e6e22ad3810b5aa6d9123fb2fe85c7db0c8ec96cf4",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:19:54+00:00"
+  "at": "2026-12-14T13:20:03+00:00"
 }
