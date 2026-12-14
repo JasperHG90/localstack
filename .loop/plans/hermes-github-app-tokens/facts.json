@@ -1,22 +1,18 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
+  "plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
   "problems": [
     {
       "id": "P1",
-      "text": "Hermes holds a classic PAT that reaches the private repositories of an organization the operator belongs to, and can create repositories and edit workflows"
+      "text": "Hermes holds a classic PAT that never expires and that reaches the private repositories of an organization the operator belongs to, and can create repositories and edit workflows"
     },
     {
       "id": "P2",
-      "text": "The PAT never expires, and nothing rotates it"
-    },
-    {
-      "id": "P3",
       "text": "Vault cannot mint GitHub tokens: the server has no `plugin_directory` and no GitHub secrets plugin"
     },
     {
-      "id": "P4",
+      "id": "P3",
       "text": "No record or doc says how a cluster agent gets GitHub credentials, and the docs describe the hand-seeded PAT"
     }
   ],
@@ -41,8 +37,8 @@
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P3",
-      "fixes_index": 2,
+      "fixes": "P2",
+      "fixes_index": 1,
       "needs": [],
       "needs_index": [],
       "touches": [
@@ -59,8 +55,8 @@
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P3",
-      "fixes_index": 2,
+      "fixes": "P2",
+      "fixes_index": 1,
       "needs": [
         "O1"
       ],
@@ -79,8 +75,8 @@
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
-      "fixes": "P3",
-      "fixes_index": 2,
+      "fixes": "P2",
+      "fixes_index": 1,
       "needs": [
         "O2"
       ],
@@ -100,8 +96,8 @@
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P3",
-      "fixes_index": 2,
+      "fixes": "P2",
+      "fixes_index": 1,
       "needs": [
         "O3"
       ],
@@ -131,6 +127,7 @@
       ],
       "touches": [
         "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
         "new:deployments/applications/services/hermes/github_token_refresher.py"
       ],
       "checked_by": "a test of the refresher with Vault faked (the file never holds a token with under the margin left, keeps the old token through a Vault outage, never holds the Vault token), then in the alloc: the task runs as a prestart sidecar, Nomad restarts it when killed, and the file's token has at least 15 minutes left",
@@ -164,8 +161,8 @@
       "kind": "support",
       "goal": "G3",
       "goal_index": 2,
-      "fixes": "P4",
-      "fixes_index": 3,
+      "fixes": "P3",
+      "fixes_index": 2,
       "needs": [
         "O6"
       ],
