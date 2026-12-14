@@ -137,7 +137,7 @@ input=`{{gen_ai_tool_call_arguments}}`, output=`{{gen_ai_tool_call_result}}`.
 - fixes: P2
 - needs: O1, O3
 - touches: `new:scripts/openobserve_push_evals.sh`, `deployments/applications/services.tf`
-- checked by: tests in `new:cli/tests/test_openobserve_evals.py` that run the script against a fake API (as `cli/tests/test_openobserve_providers.py` does) and assert POST on an empty store, adoption of existing objects by name, ids resolved in bodies, a new job activated, and no PUT on a second run with unchanged files
+- checked by: tests in `new:cli/tests/test_openobserve_evals.py` that run the script against a fake API (as `cli/tests/test_openobserve_providers.py` does) and assert POST on an empty store, adoption of existing objects by name, ids resolved in bodies, a new job activated, and no PUT on a second run with unchanged files; and a test that `terraform_data.openobserve_evals` has `depends_on` naming `terraform_data.openobserve_providers`, so on a fresh OpenObserve the evals push runs after the `Bifrost decisions` provider exists
 - seen by: operator
 
 ### O3: The push validates every file before the first write and refuses an unknown filter operator or an unresolved name
@@ -155,10 +155,10 @@ input=`{{gen_ai_tool_call_arguments}}`, output=`{{gen_ai_tool_call_result}}`.
 - fixes: P4
 - needs: O1, O3
 - touches: `new:deployments/applications/openobserve/evals/README.md`
-- checked by: a test that the README exists, names each of the four kinds, lists each operator in the script's allow-list, and mentions every top-level key the four example files use
+- checked by: a test that the README exists, names each of the four kinds, lists each operator in the script's allow-list, and mentions every top-level key the four example files use; the README also says an apply activates a job that is not `active`, so a job paused in the UI is turned back on
 - seen by: operator
 
-### O5: The component page, the how-to and the architecture knowledge describe evals as code
+### O5: The component page and the how-to describe evals as code
 - kind: support
 - goal: G3
 - fixes: P4
