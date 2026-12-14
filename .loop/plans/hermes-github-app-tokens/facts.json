@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "plan_hash": "1bb3a8400e48e8e7e7f2fa23be0c83442892ebdfb94bbb751202a7c4a8097136",
+  "plan_hash": "68a2ebd90867b5157ead629c78cb246060115a6b85ad8b1f8017809cc6697471",
   "problems": [
     {
       "id": "P1",
@@ -55,12 +55,12 @@
     },
     {
       "id": "O2",
-      "change": "Terraform mounts the plugin and defines the permission set `hermes`, whose tokens only hermes's Vault role may read",
+      "change": "Terraform mounts the plugin at `github/`, with no permission set yet",
       "kind": "support",
-      "goal": "G1",
-      "goal_index": 0,
-      "fixes": "P1",
-      "fixes_index": 0,
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
       "needs": [
         "O1"
       ],
@@ -68,20 +68,19 @@
         0
       ],
       "touches": [
-        "deployments/infrastructure/machine_roles.tf",
-        "deployments/infrastructure/variables.tf"
+        "deployments/infrastructure/machine_roles.tf"
       ],
-      "checked_by": "`terraform plan` on the infrastructure root, then a read of `github/token/hermes` with hermes's policy returns a token whose `permissions` equal the five listed, while a read of `github/token` with hermes's policy and a read of `github/token/hermes` with another job's policy are both denied",
-      "seen_by": "calling code"
+      "checked_by": "`terraform plan` on the infrastructure root shows only the mount, and `vault secrets list` shows `github/` of type `vault-plugin-secrets-github` after apply",
+      "seen_by": "operator"
     },
     {
       "id": "O3",
-      "change": "A tracked App manifest and a script create the App, write its private key straight into the plugin config in Vault, and print the install URL",
+      "change": "A tracked App manifest and a script create the App, write its private key straight into `github/config`, and print the install URL and installation id",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
-      "fixes": "P1",
-      "fixes_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
       "needs": [
         "O2"
       ],
@@ -92,13 +91,13 @@
         "new:scripts/github_app_manifest.json",
         "new:scripts/github_app_create.py"
       ],
-      "checked_by": "a test of the script with GitHub and Vault faked: the PKCS1 key goes only to Vault's `github/config`, never to disk or stdout; then the operator's real run, after which a read of `github/token/hermes` succeeds",
+      "checked_by": "a test of the script with GitHub and Vault faked: the PKCS1 key goes only to Vault's `github/config`, never to disk or stdout; then the operator's real run and Install click, after which `vault read github/config` shows the App id",
       "seen_by": "operator"
     },
     {
       "id": "O4",
-      "change": "Hermes uses minted installation tokens and the classic PAT is gone",
-      "kind": "behaviour",
+      "change": "Terraform defines the permission set `hermes` for the installation, and a policy that lets only hermes's Vault role read `github/token/hermes`",
+      "kind": "support",
       "goal": "G2",
       "goal_index": 1,
       "fixes": "P2",
@@ -110,15 +109,37 @@
         2
       ],
       "touches": [
-        "deployments/applications/services/hermes.hcl",
-        "deployments/applications/services.tf",
-        "deployments/applications/services/hermes/config.yaml"
+        "deployments/infrastructure/machine_roles.tf",
+        "deployments/infrastructure/variables.tf"
       ],
-      "checked_by": "the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work after a token renewal with no task restart, no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`",
-      "seen_by": "operator"
+      "checked_by": "`terraform plan`, then a read of `github/token/hermes` with hermes's policy returns a token whose `permissions` equal the five listed and whose `expires_at` is at most 1 hour out, while a read of `github/token` with hermes's policy and a read of `github/token/hermes` with another job's policy are both denied",
+      "seen_by": "calling code"
     },
     {
       "id": "O5",
+      "change": "Hermes uses minted installation tokens and the classic PAT is gone",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O4"
+      ],
+      "needs_index": [
+        3
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes/config.yaml",
+        "new:deployments/applications/services/hermes/github_token_refresher.py"
+      ],
+      "checked_by": "the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work across a token renewal with no task restart, the token file never holds a token with under 15 minutes left (a test of the refresher with Vault faked, and a check in the alloc), no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O6",
       "change": "A draft decision record and the hermes and Terraform-root pages say how agents get GitHub credentials",
       "kind": "support",
       "goal": "G3",
@@ -126,10 +147,10 @@
       "fixes": "P4",
       "fixes_index": 3,
       "needs": [
-        "O4"
+        "O5"
       ],
       "needs_index": [
-        3
+        4
       ],
       "touches": [
         ".okf/decisions/index.md",
