@@ -609,3 +609,99 @@ resource "vault_jwt_auth_backend_role" "github_ci" {
   token_ttl     = 300
   token_max_ttl = 600
 }
+
+### --- GitHub App tokens ------------------------------------------------------
+
+### vault-plugin-secrets-github mints 1-hour installation tokens for the
+### operator's GitHub App. Ansible puts the binary in Vault's plugin_directory
+### (vault_server role); this registers it by the same pinned SHA-256.
+### The App's id and private key go to `github/config` from
+### scripts/github_app_create.py, never through Terraform, so the key stays out
+### of state (.okf/practices/terraform-write-only-credentials.md).
+###
+### Lease settings stay at the mount's defaults. Each token read is a
+### non-renewable lease that Vault revokes at GitHub when it ends, so capping
+### it kills the token early (spike:hermes-github-app-tokens/6).
+resource "vault_plugin" "github" {
+  type    = "secret"
+  name    = "vault-plugin-secrets-github"
+  command = "vault-plugin-secrets-github"
+  version = "v2.4.0"
+  sha256  = var.vault_github_plugin_sha256
+}
+
+resource "vault_mount" "github" {
+  path        = "github"
+  type        = vault_plugin.github.name
+  description = "GitHub App installation tokens (vault-plugin-secrets-github)"
+}
+
+### Hermes's permissions: work in existing repositories, pull requests,
+### workflow runs and issues. No administration, so no repository creation,
+### and no workflows, so no edits under .github/workflows.
+resource "vault_generic_endpoint" "github_permissionset_hermes" {
+  count = var.github_app_installation_id == null ? 0 : 1
+
+  path                 = "${vault_mount.github.path}/permissionset/hermes"
+  ignore_absent_fields = true
+  disable_read         = true
+
+  data_json = jsonencode({
+    installation_id = var.github_app_installation_id
+    permissions = {
+      contents      = "write"
+      pull_requests = "write"
+      actions       = "write"
+      issues        = "write"
+      metadata      = "read"
+    }
+  })
+}
+
+### Only the named set, never the bare `github/token`, which mints whatever
+### permissions the caller asks for.
+resource "vault_policy" "github_token_hermes" {
+  count = var.github_app_installation_id == null ? 0 : 1
+
+  name = "github-token-hermes"
+
+  policy = <<-EOT
+    path "github/token/hermes" {
+      capabilities = ["read"]
+    }
+  EOT
+}
+
+### The one Vault role that can mint hermes's GitHub tokens, bound to the
+### refresher task alone through the nomad_task claim. Every task in a Nomad
+### job logs in with its own workload identity, so hermes's other tasks keep
+### the `hermes` role and cannot use this one. No `nomad-workloads`: the
+### refresher renders no templates and reads nothing else.
+resource "vault_jwt_auth_backend_role" "hermes_github" {
+  count = var.github_app_installation_id == null ? 0 : 1
+
+  backend   = "jwt-nomad"
+  role_name = "hermes-github"
+  role_type = "jwt"
+
+  bound_audiences = ["vault.io"]
+  bound_claims = {
+    nomad_namespace = "default"
+    nomad_job_id    = "hermes"
+    nomad_task      = "github-token-refresher"
+  }
+
+  user_claim              = "/nomad_job_id"
+  user_claim_json_pointer = true
+
+  claim_mappings = {
+    nomad_namespace = "nomad_namespace"
+    nomad_job_id    = "nomad_job_id"
+    nomad_task      = "nomad_task"
+  }
+
+  token_type             = "service"
+  token_policies         = [vault_policy.github_token_hermes[0].name]
+  token_period           = 1800
+  token_explicit_max_ttl = 0
+}

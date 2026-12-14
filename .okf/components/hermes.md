@@ -1,7 +1,7 @@
 ---
 type: component
 title: Hermes, the agent gateway
-description: "How the hermes job is assembled across both Terraform roots: three tasks on radxa, a loopback sidecar that keeps a rotating OpenViking token out of Hermes's environment, Bifrost for every model call, and a Vault OIDC client for Hermes Desktop. Lists the cross-root literals and the traps that shaped it."
+description: "How the hermes job is assembled across both Terraform roots: four tasks on radxa, a refresher that keeps an hourly GitHub App token in a file, a loopback sidecar that keeps a rotating OpenViking token out of Hermes's environment, Bifrost for every model call, and a Vault OIDC client for Hermes Desktop. Lists the cross-root literals and the traps that shaped it."
 tags: [hermes, agent, openviking, bifrost, vault, oidc, nomad]
 status: stable
 generated:
@@ -14,6 +14,12 @@ sources:
     resource: deployments/applications/services/hermes/config.yaml
   - id: ov-auth-proxy
     resource: deployments/applications/services/hermes/ov_auth_proxy.py
+  - id: github-token-refresher
+    resource: deployments/applications/services/hermes/github_token_refresher.py
+  - id: github-app-create
+    resource: scripts/github_app_create.py
+  - id: infra-machine-roles
+    resource: deployments/infrastructure/machine_roles.tf
   - id: hermes-dockerfile
     resource: applications/hermes/Dockerfile
   - id: openviking-tools
@@ -72,12 +78,12 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
 **The applications root** holds the job, its inputs and its secrets:
 
 - `nomad_job.hermes` in `services.tf` feeds `SOUL.md`,
-  `ov_auth_proxy.py` and every `skills/**/SKILL.md` into the template.
+  `ov_auth_proxy.py`, `github_token_refresher.py` and every `skills/**/SKILL.md` into the template.
 - `vault_kv_secret_v2.hermes_api_server` and
   `vault_kv_secret_v2.bifrost_hermes_key` in `secrets.tf`, the second holding
   the value of `bifrost_virtual_key.hermes` (`services.tf`).
-- Four KV paths seeded by hand, not by Terraform:
-  `secret/default/hermes/{telegram,email,github,nomad}`.
+- Three KV paths seeded by hand, not by Terraform:
+  `secret/default/hermes/{telegram,email,nomad}`.
 - `local.firewall_rules.hermes` in `services.tf`: 8642 and 9119 from HAProxy
   (.30).
 
@@ -136,10 +142,27 @@ per-person accounts and migrated nothing, so `lab` held 2920 objects and
 [The OpenViking database](/components/openviking-database.md) and
 `docs/explanation/openviking-identity.md`.
 
+**Hermes's GitHub token is an hourly GitHub App token, in a file.** The
+operator's App, installed on their personal account only, can write
+contents, pull requests, actions and issues, and cannot create repositories
+or edit workflows. Vault mints its tokens through
+vault-plugin-secrets-github, at `github/token/hermes`. Only the
+`github-token-refresher` task can read that path: its Vault role
+`hermes-github` (infrastructure `machine_roles.tf`) binds on the task name.
+The refresher writes the token to `/alloc/data/github-token` and mints a
+new one once under 20 minutes are left. A Nomad template cannot keep it:
+the token's lease cannot be renewed and consul-template re-reads it so late
+that hermes could hold 3 minutes. git reads the file through a credential
+helper in `/etc/gitconfig`. The `github` MCP server starts through
+`sh -c` with the file's token and is respawned every 15 minutes. The token
+must stay out of `/opt/data/.env`, because the gateway reloads that file
+over the process environment on every turn. `scripts/github_app_create.py`
+creates the App and writes its key straight to Vault's `github/config`.
+
 **Hermes reads credentials from two channels.** The `config` task writes
 `/opt/data/.env`. The `hermes` task gets a separate `secrets/file.env` with
-`env = true`, plus an `env {}` block. The sets differ: `API_SERVER_KEY` and
-`GH_TOKEN` exist only in the process environment. Add a credential to both or
+`env = true`, plus an `env {}` block. The sets differ: `API_SERVER_KEY` exists
+only in the process environment. Add a credential to both or
 check which one the consuming code reads.
 
 **Config lines that look load-bearing and are not.** `plugins.enabled` does
@@ -238,7 +261,7 @@ and 2048 was always the cap. Applying it still replaces the alloc, because any
 task-resources diff does. The measurement is in `services/embark.hcl`.
 
 **The dashboard is admin-grade.** Hermes runs with `HERMES_YOLO_MODE=true`,
-`approvals.mode: "off"`, a Nomad token and a GitHub PAT, so the dashboard
+`approvals.mode: "off"`, a Nomad token and a GitHub App token, so the dashboard
 client is assigned to `operators` (developer and admin). Its ID token is the
 bearer credential for seven days, with no refresh token and no revocation on
 logout. Ending every session means replacing the client

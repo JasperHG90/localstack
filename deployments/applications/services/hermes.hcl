@@ -219,9 +219,6 @@ EMAIL_PASSWORD={{ .Data.data.EMAIL_PASSWORD }}
 EMAIL_IMAP_HOST=imap.gmail.com
 EMAIL_SMTP_HOST=smtp.gmail.com
 {{- end }}
-{{- with secret "${github_secret}" }}
-GITHUB_PERSONAL_ACCESS_TOKEN={{ .Data.data.pat }}
-{{- end }}
 {{- with secret "${nomad_secret}" }}
 NOMAD_TOKEN={{ .Data.data.token }}
 {{- end }}
@@ -345,6 +342,56 @@ EOTOKEN
       }
     }
 
+    # GitHub App installation tokens expire after an hour and Vault cannot
+    # renew them, and a Nomad template re-reads one at 85 to 95% of its lease,
+    # which can leave hermes 3 minutes (spike:hermes-github-app-tokens/6). This
+    # task mints a new one whenever the file's token has under 20 minutes left,
+    # so the file in the alloc dir always holds at least that. Only this task
+    # can mint: the `hermes-github` role binds on the task name.
+    task "github-token-refresher" {
+      driver = "podman"
+
+      lifecycle {
+        hook    = "prestart"
+        sidecar = true
+      }
+
+      vault {
+        role = "hermes-github"
+      }
+
+      config {
+        image        = "docker.io/library/python:3.13-alpine"
+        network_mode = "host"
+        entrypoint   = ["python3"]
+        args         = ["/local/github_token_refresher.py"]
+
+        volumes = [
+          "local/github_token_refresher.py:/local/github_token_refresher.py:ro",
+        ]
+      }
+
+      env {
+        VAULT_ADDR        = "http://192.168.2.30:8200"
+        VAULT_TOKEN_FILE  = "/secrets/vault_token"
+        GH_VAULT_PATH     = "github/token/hermes"
+        GH_TOKEN_FILE     = "${github_token_file}"
+        GH_MARGIN_SECONDS = "1200"
+      }
+
+      template {
+        data        = <<EOREFRESHER
+${github_token_refresher_script}
+EOREFRESHER
+        destination = "local/github_token_refresher.py"
+      }
+
+      resources {
+        cpu    = 50
+        memory = 32
+      }
+    }
+
     task "hermes" {
       driver = "podman"
 
@@ -385,10 +432,6 @@ TELEGRAM_BOT_TOKEN={{ .Data.data.bot_token }}
 {{- with secret "${email_secret}" }}
 EMAIL_PASSWORD={{ .Data.data.EMAIL_PASSWORD }}
 {{- end }}
-{{- with secret "${github_secret}" }}
-GITHUB_PERSONAL_ACCESS_TOKEN={{ .Data.data.pat }}
-GH_TOKEN={{ .Data.data.pat }}
-{{- end }}
 {{- with secret "${nomad_secret}" }}
 NOMAD_TOKEN={{ .Data.data.token }}
 {{- end }}
@@ -428,10 +471,21 @@ EOF
                   fi
                 done
           fi
+          # The refresher starts alongside; give it a moment to write the
+          # GitHub token before the MCP server first reads it.
+          i=0
+          while [ ! -s ${github_token_file} ] && [ $i -lt 60 ]; do i=$((i+1)); sleep 1; done
           exec hermes gateway run
         EOT
         destination = "local/start-hermes.sh"
         perms       = "0755"
+      }
+
+      template {
+        data        = <<EOGITCONFIG
+${gitconfig}
+EOGITCONFIG
+        destination = "local/gitconfig"
       }
 
       env {
@@ -468,6 +522,7 @@ EOF
 
         volumes = [
           "local/start-hermes.sh:/local/start-hermes.sh:ro",
+          "local/gitconfig:/etc/gitconfig:ro",
         ]
       }
 
