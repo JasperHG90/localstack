@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-github-app-tokens",
+  "n": 6,
+  "command": "uv run python -I /tmp/claude-1000/s/135819351836/scratchpad/spike-r4/lease_spike.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/135819351836/scratchpad/spike-r4/lease_spike.py",
+      "copy": "files/lease_spike.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "12dd4bc21b950ac92699fcf122294c2c38ef8a6d",
+  "fingerprint": "035ee0d8638f0bdc645b047e77656f5aa17e595436310a634e47e8ed316a31d2",
+  "started_at": "2026-12-14T12:26:38+00:00",
+  "finished_at": "2026-12-14T12:27:13+00:00",
+  "duration_seconds": 34.643,
+  "timeout_seconds": 180.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
