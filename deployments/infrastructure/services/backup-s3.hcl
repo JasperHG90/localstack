@@ -12,7 +12,7 @@ job "backup-s3" {
   group "backup" {
     constraint {
       attribute = "$${attr.unique.hostname}"
-      value     = "radxa-dragon-q6a"
+      value     = "ubuntu"
     }
 
     task "sync" {

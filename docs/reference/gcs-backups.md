@@ -126,7 +126,7 @@ Periodic batch job, cron `0 2 * * *` (2:00 AM Europe/Amsterdam):
 - **Task group** with two tasks sharing the `/alloc/data/` directory
 - **Prestart task** (`pgdump`): uses `docker.io/library/postgres:18` image, runs `pg_dumpall | gzip` to `/alloc/data/pgdumpall-YYYY-MM-DD.sql.gz`
   - Vault template injects `PGUSER`/`PGPASSWORD` from `secret/data/default/backup-postgres/postgres`
-  - Constrained to `radxa-dragon-q6a`, so it reads postgres over the network at `192.168.2.30`
+  - Constrained to `ubuntu`, so it reads postgres over the network at `192.168.2.30`
   - Overrides entrypoint: `entrypoint = ["/bin/bash", "-c"]` (postgres image has `docker-entrypoint.sh` as ENTRYPOINT), and runs with `set -o pipefail`, so a failed `pg_dumpall` fails the task instead of passing on `gzip`'s exit status
   - Resources: 500 MHz CPU, 512 MB memory
 - **Main task** (`upload`): uses `docker.io/rclone/rclone:latest`, runs `rclone copy` to upload today's dump
@@ -145,7 +145,7 @@ hour after the postgres job):
   1. `secrets/rclone.conf`: rclone config with a `[seaweedfs]` remote (S3/SeaweedFS provider, `http://192.168.2.29:8333`, read-only key from `default/backup-s3/seaweedfs`) and a `[gcs]` remote (`service_account_file` pointing to the key file)
   2. `secrets/gcs-key.json`: GCS service account JSON from
      `default/backup-s3/gcs`
-- Pinned to `radxa-dragon-q6a` by a node constraint, like
+- Pinned to `ubuntu` by a node constraint, like
   `deployments/infrastructure/services/backup-postgres.hcl`
 - `network_mode = "host"` for SeaweedFS access
 - Overrides entrypoint: `entrypoint = ["/bin/sh", "-c"]`
@@ -185,7 +185,7 @@ nomad job dispatch -meta bucket=<name> restore-s3
      a `[gcs]` remote
   2. `secrets/gcs-key.json`: GCS service account JSON from
      `default/restore-s3/gcs`
-- Pinned to `radxa-dragon-q6a`, `network_mode = "host"`
+- Pinned to `ubuntu`, `network_mode = "host"`
 - No restarts and no rescheduling: a failed run stays failed
 - Copies, does not sync: an object already in the SeaweedFS bucket that GCS
   lacks stays, and `rclone check` then fails the run. Restore into an empty

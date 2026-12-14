@@ -30,8 +30,9 @@ sources:
 
 # jetson-orin-nano, the GPU node
 
-The Jetson is the one node with a GPU, and it runs two service jobs, embark
-and otel-postgres, and one periodic batch job, openobserve-watcher.
+The Jetson is the one node with a GPU, and it runs one service job, embark,
+and one periodic batch job, openobserve-watcher. otel-postgres moved to
+[ubuntu](/nodes/ubuntu.md) on 2026-12-11.
 The cross-node picture is [node placement](/nodes/placement.md).
 
 | Fact | Value | Source |

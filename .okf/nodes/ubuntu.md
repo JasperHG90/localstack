@@ -1,8 +1,8 @@
 ---
 type: node
 title: ubuntu, the observability node
-description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, the OCI registry and the nightly ACME renewal. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
-tags: [node, ubuntu, raspberry-pi, arm64, prometheus, registry, acme]
+description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, the OCI registry, the nightly ACME renewal and the nightly GCS backups. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
+tags: [node, ubuntu, raspberry-pi, arm64, prometheus, registry, acme, backups]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -22,6 +22,12 @@ sources:
     resource: deployments/infrastructure/services/alloy.hcl
   - id: registry-added
     resource: deployments/applications/services/registry.hcl
+  - id: backup-postgres-jobspec
+    resource: deployments/infrastructure/services/backup-postgres.hcl
+  - id: backup-s3-jobspec
+    resource: deployments/infrastructure/services/backup-s3.hcl
+  - id: restore-s3-jobspec
+    resource: deployments/infrastructure/services/restore-s3.hcl
 ---
 
 # ubuntu, the observability node
@@ -51,11 +57,17 @@ Every job below is pinned by a literal `value = "ubuntu"` in its jobspec.
 | `dex` (100 MHz, 64 MB) | 5556, telemetry 5558 on `127.0.0.1` | Stateless, and orangepi4a beside OpenObserve had about 8 MB of Nomad memory left on 2026-12-11. Reached only through the edge. See [Dex](/components/dex.md). |
 | `otel-postgres` (100 MHz, 128 MB) | none | Scrapes firebat's Postgres for OpenObserve's Infra > Databases page. firebat's CPU is fully reserved; the operator moved it here from jetson-orin-nano on 2026-12-11. See [OpenObserve](/components/openobserve.md#the-databases-page). |
 | `acme` (periodic, 04:00 daily) | none | Pinned with its `acme_lego_state` volume. See [the ACME job](/components/acme-certificate-job.md). |
+| `backup-postgres` (02:00, 700 MHz, 768 MB), `backup-s3` (03:00, 1000 MHz, 512 MB) | none | Moved from radxa-dragon-q6a on 2026-12-14, after the operator reported radxa had no room left for them. The dump is staged on this node's SD card before upload. See [GCS backups](/components/gcs-backups.md). |
+| `restore-s3` (1000 MHz, 512 MB), only when dispatched | none | Pinned beside the backup jobs it undoes. See [GCS backups](/components/gcs-backups.md). |
 
-The system jobs `node-exporter` and `alloy` run here too. `registry.hcl`
-put the node's commitment at about 3050 MHz and 2.7 GB, before Grafana's
-500 MHz and 256 MB, the trace store's 500 MHz and 768 MB, and
-Loki's 500 MHz and 512 MB were removed on 2026-12-11.
+The system jobs `node-exporter`, `alloy` and `otel-hostmetrics` run here
+too. `registry.hcl` put the node's commitment at about 3050 MHz and 2.7 GB,
+before Grafana's 500 MHz and 256 MB, the trace store's 500 MHz and 768 MB,
+and Loki's 500 MHz and 512 MB were removed on 2026-12-11. Summed from the
+jobspecs on 2026-12-14, reservations come to about 1.9 GB steady, 2.6 GB
+while `backup-postgres` runs, and 3.2 GB if it overlaps `backup-s3`. Workers
+keep 512 MB for the host. A `restore-s3` dispatched during that window would
+not fit, and the backup child would stay pending until the restore ends.
 
 Host volumes: `prometheus_data` (5 to 50 GiB) and `acme_lego_state` (100 MiB
 to 1 GiB).
@@ -102,6 +114,7 @@ rewriting each of those.
   OpenObserve, but this node's own logs stop.
 - The registry stops: embark cannot pull a model on its next start, and
   registry-ui shows nothing.
+- The nightly backups do not run, and nothing alerts on a missed run.
 - Certificate renewal stops. `run --renew-days 30` gives about 30 days
   before the edge certificate expires and every lab name fails together.
 

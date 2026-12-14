@@ -1,7 +1,7 @@
 ---
 type: component
 title: GCS backups
-description: "Two periodic jobs on radxa copy Postgres (pg_dumpall, as the root user) and the five durable SeaweedFS buckets (openviking, openviking-v2, registry, models, datalake, with a read-only key) to a GCS bucket, both reading the same GCS key. A dispatched restore-s3 job writes one bucket back into SeaweedFS, proven on openviking and registry. Drift tests pin the bucket set, the restore's checks and the reference page's facts and run in the loop's pytest gate, not in pre-commit. No alert watches the jobs, and the Postgres dump has never been restored."
+description: "Two periodic jobs on ubuntu copy Postgres (pg_dumpall, as the root user) and the five durable SeaweedFS buckets (openviking, openviking-v2, registry, models, datalake, with a read-only key) to a GCS bucket, both reading the same GCS key. A dispatched restore-s3 job writes one bucket back into SeaweedFS, proven on openviking and registry. Drift tests pin the bucket set, the restore's checks and the reference page's facts and run in the loop's pytest gate, not in pre-commit. No alert watches the jobs, and the Postgres dump has never been restored."
 tags: [backup, gcs, postgres, minio, seaweedfs, nomad, vault, component]
 status: stable
 generated:
@@ -132,7 +132,7 @@ entries. Rotating it means replacing `google_service_account_key.backup`.
 
 ## Restoring a bucket
 
-`restore-s3` is a parameterized batch job on radxa, run once per bucket with
+`restore-s3` is a parameterized batch job on ubuntu, run once per bucket with
 `nomad job dispatch -meta bucket=<name> restore-s3`. It copies
 `gcs:<backup bucket>/minio/<name>/` into SeaweedFS bucket `<name>` with
 `--create-empty-src-dirs --gcs-directory-markers --s3-directory-markers`,
@@ -189,24 +189,28 @@ bucket, the host literals, or that a backup can be read back.
 - **A stuck child blocks every later run.** With `prohibit_overlap = true`, a
   child that cannot place stays pending and every later night is skipped.
   `backup-postgres` was pinned to firebat, where Postgres had taken the CPU,
-  and no backup ran for about two months (4b0af46). Both jobs now run on
-  radxa-dragon-q6a and reach the services over the LAN. Keep them off the
-  nodes that host what they copy.
-- **Failures are invisible.** With the operator's token, the Nomad ACL
+  and no backup ran for about two months (4b0af46). They then ran on
+  radxa-dragon-q6a until 2026-12-14, when the operator reported it had no
+  room left for them, and all three backup jobs moved to ubuntu. They reach
+  the services over the LAN. Keep them off the nodes that host what they
+  copy.
+- **Failures are hard to see.** With the operator's token, the Nomad ACL
   returned 403 on the query that lists a periodic job's children
-  (gcs-backups-doc-to-runbook), and no alert rule watches either job.
-- **A failed dump uploads as success.** The `pgdump` command is
-  `pg_dumpall ... | gzip > file` under `/bin/sh -c` with no `pipefail`, so the
-  task's exit code is gzip's. A dump that dies halfway leaves a truncated
-  `.sql.gz`, the prestart task succeeds, and `upload` copies it.
+  (gcs-backups-doc-to-runbook), and no alert rule watches either job. Since
+  2026-12-14 both jobs print start and done lines to the `nomad` log stream
+  in OpenObserve. Until then they printed nothing on success.
+- **A failed dump uploaded as success, until 2026-12-14.** The `pgdump`
+  command ran `pg_dumpall ... | gzip > file` under `/bin/sh -c` with no
+  `pipefail`, so the task's exit code was gzip's. It now runs under bash with
+  `pipefail`.
 - **The 180-day rule and the mirror.** The lifecycle rule deletes objects by
   age, and each `minio/<bucket>/` prefix is a mirror, not a series. An object older than
   180 days in GCS is deleted there and re-uploaded by the next sync, so it has
   no off-site copy for up to a day.
 - **Floating image.** Both jobs run `rclone/rclone:latest`.
-- **Staging is on radxa.** The dump is written to the allocation directory on
-  radxa before upload, so a very large database needs that much free disk
-  there.
+- **Staging is on ubuntu.** The dump is written to the allocation directory on
+  ubuntu's SD card before upload, so a very large database needs that much
+  free disk there.
 - **Directory markers differ by bucket.** A flagged sync onto an existing
   copy writes markers only for empty directories (93 for `openviking`), while
   a first flagged copy writes one per directory: `registry` has 725 markers

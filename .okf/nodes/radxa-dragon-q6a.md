@@ -1,8 +1,8 @@
 ---
 type: node
 title: radxa-dragon-q6a, the application node
-description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, Bifrost, OpenViking, dash, registry-ui, driftwatch, ov-sync-consumer, Redis, NATS, both oauth2-proxy gates and the nightly backups. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
-tags: [node, radxa-dragon-q6a, radxa, arm64, hermes, bifrost, openviking, redis, nats, backups]
+description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, Bifrost, OpenViking, dash, registry-ui, driftwatch, ov-sync-consumer, Redis, NATS and both oauth2-proxy gates. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
+tags: [node, radxa-dragon-q6a, radxa, arm64, hermes, bifrost, openviking, redis, nats]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -28,8 +28,6 @@ sources:
     resource: deployments/infrastructure/services/redis.hcl
   - id: ov-dash-jobspec
     resource: deployments/applications/services/ov-dash.hcl
-  - id: backups-off-firebat
-    resource: deployments/infrastructure/services/backup-postgres.hcl
   - id: hermes-deployed
     resource: deployments/applications/services.tf
 ---
@@ -67,8 +65,6 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 | `ov-sync-consumer` (200 MHz, 128 MB) | none | Beside NATS and OpenViking, the two services it calls. See [ov-sync-consumer](/components/ov-sync-consumer.md). |
 | `redis` (500 MHz, 512 MB) | 6379 | No reason recorded. See [Redis](/components/redis.md). |
 | `nats` with its exporter | 4222, 8222, 7777 | Built here instead of on the planned RISC-V board ([proposal](/proposals/riscv-worker-node.md)). See [NATS](/components/nats.md). |
-| `backup-postgres` (02:00), `backup-s3` (03:00, named `backup-minio` until 2026-10-20) | none | Moved off CPU-full firebat on 2026-07-07, because radxa had spare CPU and memory and hosts neither service (commit `4b0af46`). See [GCS backups](/components/gcs-backups.md). |
-| `restore-s3` (1000 MHz, 512 MB), only when dispatched | none | Pinned beside the backup jobs it undoes (`restore-s3.hcl`, added 2026-10-20). See [GCS backups](/components/gcs-backups.md). |
 
 The system jobs `node-exporter` and `alloy` run here too.
 
@@ -112,9 +108,9 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
   single-node-writer, so their jobs cannot move to make room. ov-dash went to
   [orangepi4a](/nodes/orangepi4a.md) for that reason.
 - **The memory sum is read off jobspecs.** `redis.hcl` puts reservations at
-  about 6.7 GB steady, plus about 1.3 GB while the backups run, and says it
-  was never measured on the node. Confirm with `free -m` before raising
-  anything.
+  about 6.7 GB steady, and says it was never measured on the node. Its extra
+  1.3 GB for the nightly backups no longer applies: they moved to ubuntu on
+  2026-12-14. Confirm with `free -m` before raising anything.
 - **Redis loses its users on restart.** Vault-minted ACL users live only in
   memory, so any restart of the Redis task (a node reboot included) leaves
   consumers such as embark serving uncached until they are restarted by hand.
@@ -137,7 +133,6 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 - embark loses its Redis cache. NATS and ov-sync-consumer stop, so repo
   docs and local ovsq syncs stop reaching OpenViking until it is back. The
   OV_SYNC stream keeps the events on disk.
-- The nightly backups do not run, and nothing alerts on a missed run.
 
 Related: [host volumes](/components/host-volumes.md),
 [the host firewall](/components/host-firewall.md),

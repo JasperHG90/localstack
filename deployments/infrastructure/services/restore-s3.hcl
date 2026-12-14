@@ -26,7 +26,7 @@ job "restore-s3" {
   group "restore" {
     constraint {
       attribute = "$${attr.unique.hostname}"
-      value     = "radxa-dragon-q6a"
+      value     = "ubuntu"
     }
 
     reschedule {
