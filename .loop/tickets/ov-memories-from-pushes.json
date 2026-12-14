@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-memories-from-pushes",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 0,
@@ -203,8 +203,14 @@
       "to": "building",
       "at": "2026-12-14T12:45:53+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-14T13:16:52+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:15:33+00:00"
+  "at": "2026-12-14T13:16:52+00:00"
 }
