@@ -993,7 +993,8 @@ The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
   warnings after 240. The two backup alerts check hourly and repeat after
   1440.
 - Creating an alert on a stream that does not exist returns 404, so every
-  alert names `stream_name: up` whatever its query reads.
+  PromQL alert names `stream_name: up` whatever its query reads. The backup
+  alerts are SQL and name the `nomad` log stream they query.
 - A label a series lacks prints as the literal `{label}`, and
   `context_attributes` are not expanded.
 - A dead Prometheus cannot remote-write `up = 0`. `PrometheusDown` fires on
