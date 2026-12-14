@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-memories-backfill",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -140,8 +140,14 @@
       "to": "planning",
       "at": "2026-12-14T12:20:20+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-14T12:42:35+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:42:30+00:00"
+  "at": "2026-12-14T12:42:35+00:00"
 }
