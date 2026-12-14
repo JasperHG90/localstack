@@ -5,6 +5,7 @@ sources:
   - resource: deployments/infrastructure/services/backup-postgres.hcl
   - resource: deployments/infrastructure/services/backup-s3.hcl
   - resource: deployments/infrastructure/services/restore-s3.hcl
+  - resource: deployments/applications/openobserve/alerts/backups.json
   - resource: deployments/infrastructure/machine_roles.tf
   - resource: deployments/applications/storage.tf
   - resource: deployments/applications/secrets.tf
@@ -61,13 +62,13 @@ Both jobs print a line when each step starts, one rclone summary line when
 each copy ends, and a final done line. rclone adds no line per file. The
 `backup-postgres` upload also prints a harmless `Config file ... not found`
 notice, because it runs without an rclone config file. In
-OpenObserve the lines are in the `nomad` log stream. Each run is its own
-child job, so `nomad_job` holds `backup-s3/periodic-<launch time>`, never
-plain `backup-s3`. Match it with `LIKE`:
+OpenObserve the lines are in the `nomad` log stream. Match them on their
+text. A run's first lines reach OpenObserve before Alloy learns which job
+they belong to, so they carry no `nomad_job`, and a filter on it hides them:
 
 ```sql
 SELECT _timestamp, task, body FROM nomad
-WHERE nomad_job LIKE 'backup-%/periodic-%'
+WHERE body LIKE '%backup-postgres: %' OR body LIKE '%backup-s3: %'
 ORDER BY _timestamp DESC
 ```
 
@@ -75,6 +76,21 @@ ORDER BY _timestamp DESC
 |---|---|---|
 | `backup-postgres` | `backup-postgres: done` | a `pg_dumpall` or rclone error, and no `backup-postgres: done` line |
 | `backup-s3` | `backup-s3: done, exit 0` | rclone `ERROR` lines after the bucket's `backup-s3: syncing <bucket>` line, then `backup-s3: done, exit 1` |
+
+## Alerts
+
+Two OpenObserve alerts in
+`deployments/applications/openobserve/alerts/backups.json` send to
+Telegram when a job's success line has not appeared in the last 26 hours.
+They check every hour and stay quiet for a day after each message.
+
+| Alert | Fires when no line in 26 hours matches |
+|---|---|
+| `BackupPostgresMissed` | `backup-postgres: done` from task `upload` |
+| `BackupS3Missed` | `backup-s3: done, exit 0` from task `sync` |
+
+A failed run, a run stuck pending and a night that never launched all fire
+the same alert.
 
 ## Architecture
 

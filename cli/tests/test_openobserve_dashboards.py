@@ -823,6 +823,7 @@ def test_keep_list_equals_the_metrics_dashboards_and_alerts_query() -> None:
         for path in ALERTS.glob("*.json")
         if path.name != "telegram.json"
         for alert in json.loads(path.read_text())
+        if alert["query_condition"]["type"] == "promql"
         for metric in metric_names(alert["query_condition"]["promql"])
     }
     assert alerted, "no alert file was read"
