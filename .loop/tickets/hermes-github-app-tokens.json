@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 4,
   "review_rounds": 1,
@@ -147,8 +147,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
   "intent": {
@@ -186,8 +186,14 @@
       "to": "verifying",
       "at": "2026-12-14T15:25:20+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-14T15:31:52+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T15:25:25+00:00"
+  "at": "2026-12-14T15:31:52+00:00"
 }
