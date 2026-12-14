@@ -84,3 +84,4 @@ and their handlers are still upstream's.
 ## Corrections
 
 - 2026-12-05: The wrapper moved to `applications/hermes/openviking_tools/` (ADR 0042).
+- 2026-12-14: Memories are written again, from repo pushes rather than agent sessions (ADR 0063). Agent sessions stay uncaptured.

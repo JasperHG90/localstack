@@ -32,6 +32,10 @@ jobs:
       - uses: JasperHG90/localstack/.github/actions/openviking-sync@<commit-sha>
 ```
 
+Set `push-manifest: "true"` to also write `_state/pushes/<sha>.json` after a
+run that changed `.okf/` Markdown. The consumer turns it into OpenViking
+entity-memory sessions. It is off by default.
+
 The caller needs an entry in `var.vault_ci_callers` with `ov_sync = true`,
 and its prefix mapped to an OpenViking folder in the consumer's `prefixes`.
 Setup, inputs and the credential chain are in

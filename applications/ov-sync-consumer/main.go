@@ -146,6 +146,7 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 	if err != nil {
 		return fmt.Errorf("CATCHUP_INTERVAL: %w", err)
 	}
+	go c.RunPushes(ctx)
 	go func() {
 		for {
 			if err := c.CatchUp(ctx); err != nil && ctx.Err() == nil {

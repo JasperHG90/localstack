@@ -19,6 +19,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -258,6 +259,33 @@ type fakeOV struct {
 	relocate map[string]string
 
 	inFlight, maxInFlight int
+
+	// Sessions, their messages, commits and commit tasks, as OpenViking 0.5.6
+	// keeps them. pushInFlight counts the session and task requests in
+	// flight.
+	sessions                      map[string]*fakeSession
+	tasks                         map[string]*fakeTask
+	pushInFlight, maxPushInFlight int
+	// taskStatus is the status a commit's task reports, by session id; nil
+	// completes every task.
+	taskStatus func(session string) string
+	// failCreates makes the next n session creates fail with 500; -1 fails
+	// them all.
+	failCreates int
+	// sessionDelay holds every session and task request back.
+	sessionDelay time.Duration
+	// afterSession runs once a session request has changed the fake's state,
+	// before the reply, outside the fake's lock.
+	afterSession func(req ovRequest)
+}
+
+type fakeSession struct {
+	messages []string
+	commits  int
+}
+
+type fakeTask struct {
+	session, status string
 }
 
 func newFakeOV(t *testing.T) (*fakeOV, *OpenViking) {
@@ -267,6 +295,7 @@ func newFakeOV(t *testing.T) (*fakeOV, *OpenViking) {
 		temps: map[string][]byte{}, added: map[string]bool{},
 		failWrites: map[string]int{}, busyDeletes: map[string]bool{},
 		relocate: map[string]string{},
+		sessions: map[string]*fakeSession{}, tasks: map[string]*fakeTask{},
 	}
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
@@ -453,6 +482,19 @@ func (f *fakeOV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if hook != nil && r.URL.Path == "/api/v1/resources/temp_upload" {
 		hook()
 	}
+	if isSessionPath(r.URL.Path) {
+		f.mu.Lock()
+		f.pushInFlight++
+		f.maxPushInFlight = max(f.maxPushInFlight, f.pushInFlight)
+		delay := f.sessionDelay
+		f.mu.Unlock()
+		defer func() {
+			f.mu.Lock()
+			f.pushInFlight--
+			f.mu.Unlock()
+		}()
+		time.Sleep(delay)
+	}
 
 	req := ovRequest{Method: r.Method, Path: r.URL.Path, Query: r.URL.Query(), ContentLength: r.ContentLength}
 	raw, _ := io.ReadAll(r.Body)
@@ -483,6 +525,8 @@ func (f *fakeOV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.ls(w, q)
 	case r.Method == http.MethodGet && r.URL.Path == "/api/v1/fs/stat":
 		ovReply(w, http.StatusOK, map[string]any{"isDir": true})
+	case isSessionPath(r.URL.Path):
+		f.session(w, req)
 	default:
 		ovReply(w, http.StatusNotFound, "no route "+r.URL.Path)
 	}
@@ -765,6 +809,114 @@ func (f *fakeOV) ls(w http.ResponseWriter, q url.Values) {
 	_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok", "result": entries, "has_more": more})
 }
 
+func isSessionPath(p string) bool {
+	return strings.HasPrefix(p, "/api/v1/sessions") || strings.HasPrefix(p, "/api/v1/tasks")
+}
+
+// session serves session create, read, message, commit and the commit's
+// task, the way OpenViking 0.5.6 does: a create of an id that exists is a 409
+// ALREADY_EXISTS, a message to a missing session creates it with the default
+// policy, a commit archives the messages and starts a task, and a commit with
+// no messages starts none.
+func (f *fakeOV) session(w http.ResponseWriter, req ovRequest) {
+	f.mu.Lock()
+	status, result, hook := f.sessionLocked(req)
+	f.mu.Unlock()
+	if hook != nil {
+		hook(req)
+	}
+	ovReply(w, status, result)
+}
+
+func (f *fakeOV) sessionLocked(req ovRequest) (int, any, func(ovRequest)) {
+	rest := strings.TrimPrefix(req.Path, "/api/v1/")
+	parts := strings.Split(rest, "/")
+	switch {
+	case req.Method == http.MethodPost && rest == "sessions":
+		id, _ := req.Body["session_id"].(string)
+		if f.failCreates != 0 {
+			if f.failCreates > 0 {
+				f.failCreates--
+			}
+			return http.StatusInternalServerError, "session create refused", nil
+		}
+		if _, ok := f.sessions[id]; ok {
+			return http.StatusConflict, "Session '" + id + "' already exists", nil
+		}
+		f.sessions[id] = &fakeSession{}
+		return http.StatusOK, map[string]any{"session_id": id}, f.afterSession
+	case req.Method == http.MethodGet && parts[0] == "sessions" && len(parts) == 2:
+		s, ok := f.sessions[parts[1]]
+		if !ok {
+			return http.StatusNotFound, "Session " + parts[1] + " not found", nil
+		}
+		return http.StatusOK, map[string]any{"session_id": parts[1], "message_count": len(s.messages), "commit_count": s.commits}, nil
+	case req.Method == http.MethodPost && parts[0] == "sessions" && len(parts) == 3 && parts[2] == "messages":
+		s, ok := f.sessions[parts[1]]
+		if !ok {
+			s = &fakeSession{}
+			f.sessions[parts[1]] = s
+		}
+		content, _ := req.Body["content"].(string)
+		s.messages = append(s.messages, content)
+		return http.StatusOK, map[string]any{"session_id": parts[1], "message_count": len(s.messages)}, f.afterSession
+	case req.Method == http.MethodPost && parts[0] == "sessions" && len(parts) == 3 && parts[2] == "commit":
+		s, ok := f.sessions[parts[1]]
+		if !ok {
+			return http.StatusNotFound, "Session " + parts[1] + " not found", nil
+		}
+		if len(s.messages) == 0 {
+			return http.StatusOK, map[string]any{"session_id": parts[1], "status": "skipped", "task_id": nil}, nil
+		}
+		s.commits++
+		s.messages = nil
+		tid := fmt.Sprintf("task-%d", len(f.tasks)+1)
+		status := "completed"
+		if f.taskStatus != nil {
+			status = f.taskStatus(parts[1])
+		}
+		f.tasks[tid] = &fakeTask{session: parts[1], status: status}
+		return http.StatusOK, map[string]any{"session_id": parts[1], "status": "accepted", "task_id": tid}, f.afterSession
+	case req.Method == http.MethodGet && rest == "tasks":
+		var out []map[string]any
+		for tid, t := range f.tasks {
+			if t.session == req.Query.Get("resource_id") {
+				out = append(out, map[string]any{"task_id": tid, "task_type": "session_commit", "status": t.status, "resource_id": t.session})
+			}
+		}
+		return http.StatusOK, out, nil
+	case req.Method == http.MethodGet && parts[0] == "tasks" && len(parts) == 2:
+		t, ok := f.tasks[parts[1]]
+		if !ok {
+			return http.StatusNotFound, "Task not found or expired", nil
+		}
+		return http.StatusOK, map[string]any{"task_id": parts[1], "status": t.status, "resource_id": t.session}, nil
+	}
+	return http.StatusNotFound, "no route " + req.Path, nil
+}
+
+// creates lists the session ids sent to session create, in order.
+func (f *fakeOV) creates() []string {
+	var out []string
+	for _, r := range f.calls(http.MethodPost, "/api/v1/sessions") {
+		out = append(out, fmt.Sprint(r.Body["session_id"]))
+	}
+	return out
+}
+
+// sessionRequests counts the session and task requests.
+func (f *fakeOV) sessionRequests() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	n := 0
+	for _, r := range f.requests {
+		if isSessionPath(r.Path) {
+			n++
+		}
+	}
+	return n
+}
+
 // memRecord is the delivery record in memory.
 type memRecord struct {
 	mu sync.Mutex
@@ -798,7 +950,18 @@ func (r *memRecord) Get(_ context.Context, key string) (Delivery, bool, error) {
 		return Delivery{}, false, errRecordDown
 	}
 	d, ok := r.m[key]
-	return d, ok, nil
+	return cloneDelivery(d), ok, nil
+}
+
+// cloneDelivery copies d's push state, so a caller holds its own copy the
+// way it does after the NATS record decodes an entry.
+func cloneDelivery(d Delivery) Delivery {
+	if d.Push != nil {
+		p := *d.Push
+		p.Chunks = slices.Clone(p.Chunks)
+		d.Push = &p
+	}
+	return d
 }
 
 func (r *memRecord) Put(_ context.Context, key string, d Delivery) error {
@@ -807,7 +970,7 @@ func (r *memRecord) Put(_ context.Context, key string, d Delivery) error {
 	if take(r.failPuts, key) {
 		return errRecordDown
 	}
-	r.m[key] = d
+	r.m[key] = cloneDelivery(d)
 	return nil
 }
 
@@ -832,7 +995,7 @@ func (r *memRecord) get(key string) (Delivery, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	d, ok := r.m[key]
-	return d, ok
+	return cloneDelivery(d), ok
 }
 
 func (r *memRecord) set(key string, d Delivery) {
@@ -911,6 +1074,8 @@ func newConsumer(s3 *minio.Client, ov *OpenViking) *Consumer {
 		AckWait:  30 * time.Second,
 		Log:      slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Record:   newMemRecord(),
+		TaskPoll: 10 * time.Millisecond,
+		TaskWait: 5 * time.Second,
 	}
 }
 

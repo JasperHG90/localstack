@@ -6,6 +6,7 @@ sees what an earlier one wrote, and fails the calls a test names. The workflow
 and the SeaweedFS IAM config are read the way GitHub and SeaweedFS read them.
 """
 
+import difflib
 import hashlib
 import importlib.util
 import json
@@ -139,11 +140,21 @@ class Lab:
             self.git("add", *new)
         self.git("commit", "-q", "-m", "change")
 
+    def head(self) -> str:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.repo, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
     def sync(
-        self, fail: tuple[str, ...] = (), kill_on: str = "", fail_once: str = ""
+        self,
+        fail: tuple[str, ...] = (),
+        kill_on: str = "",
+        fail_once: str = "",
+        push_manifest: bool = False,
     ) -> subprocess.CompletedProcess[str]:
         self.log.unlink(missing_ok=True)
         self.log.touch()
+        extra = ["--push-manifest", "--sha", self.head()] if push_manifest else []
         return subprocess.run(
             [
                 sys.executable,
@@ -156,6 +167,7 @@ class Lab:
                 "https://s3.example.test",
                 "--folders",
                 "docs .okf",
+                *extra,
             ],
             cwd=self.repo,
             env={
@@ -395,3 +407,99 @@ def test_credential_step_masks_and_keeps_secrets_in_the_step() -> None:
         mask = script.find(f'echo "::add-mask::{value}"')
         assert mask != -1, f"{value} is not masked"
         assert mask < script.find(first_use), f"{value} is used before it is masked"
+
+
+def push_manifest(lab: Lab, sha: str) -> Any:
+    return json.loads((lab.root / BUCKET / PREFIX / f"_state/pushes/{sha}.json").read_text())
+
+
+def pushes(lab: Lab) -> list[str]:
+    folder = lab.root / BUCKET / PREFIX / "_state/pushes"
+    return sorted(p.name for p in folder.glob("*.json")) if folder.is_dir() else []
+
+
+def test_push_manifest_lists_okf_changes_with_diffs(lab: Lab) -> None:
+    lab.write(".okf/decisions/0001-old.md", "# Old\n\nline one\nline two\n")
+    lab.write(".okf/decisions/0002-gone.md", "# Gone\n")
+    lab.commit(".okf")
+    assert lab.sync(push_manifest=True).returncode == 0
+
+    lab.write(".okf/decisions/0001-old.md", "# Old\n\nline one\nline 2\n")
+    lab.write(".okf/components/new.md", "# New\n\nfresh\n")
+    lab.write(".okf/components/new.drawio", "<mxfile/>\n")
+    lab.write(".okf/components/index.md", "generated\n")
+    lab.write("docs/a.md", "a, changed outside .okf\n")
+    lab.git("rm", "-q", ".okf/decisions/0002-gone.md")
+    lab.git("add", ".okf")
+    lab.git("commit", "-q", "-m", "Move a decision forward")
+    sha = lab.head()
+    run = lab.sync(push_manifest=True)
+    assert run.returncode == 0, run.stderr
+
+    rows = [json.loads(line) for line in lab.log.read_text().splitlines()]
+    order = [r["key"] for r in rows if r["op"] in ("put-object", "delete-object")]
+    key = f"{PREFIX}_state/pushes/{sha}.json"
+    assert order[-1] == key or order[-2:] == [key, MANIFEST]
+    assert order.index(key) > order.index(PREFIX + ".okf/decisions/0002-gone.md")
+
+    data = push_manifest(lab, sha)
+    assert data["repo"] == PREFIX.rstrip("/")
+    assert data["sha"] == sha
+    assert data["subject"] == "Move a decision forward"
+    files = {f["path"]: f for f in data["files"]}
+    assert set(files) == {
+        ".okf/decisions/0001-old.md",
+        ".okf/components/new.md",
+        ".okf/decisions/0002-gone.md",
+    }
+    assert files[".okf/components/new.md"] == {
+        "path": ".okf/components/new.md",
+        "change": "added",
+        "text": "# New\n\nfresh\n",
+    }
+    assert files[".okf/decisions/0002-gone.md"] == {
+        "path": ".okf/decisions/0002-gone.md",
+        "change": "deleted",
+    }
+    expected = "".join(
+        difflib.unified_diff(
+            "# Old\n\nline one\nline two\n".splitlines(keepends=True),
+            "# Old\n\nline one\nline 2\n".splitlines(keepends=True),
+            fromfile="a/.okf/decisions/0001-old.md",
+            tofile="b/.okf/decisions/0001-old.md",
+        )
+    )
+    assert files[".okf/decisions/0001-old.md"] == {
+        "path": ".okf/decisions/0001-old.md",
+        "change": "changed",
+        "diff": expected,
+    }
+
+
+def test_push_manifest_skipped(lab: Lab) -> None:
+    assert lab.sync(push_manifest=True).returncode == 0
+    assert pushes(lab) == []
+
+    lab.write(".okf/a.md", "a\n")
+    lab.commit(".okf/a.md")
+    assert lab.sync().returncode == 0
+    assert pushes(lab) == []
+
+    lab.write("docs/a.md", "docs only\n")
+    lab.commit()
+    assert lab.sync(push_manifest=True).returncode == 0
+    assert pushes(lab) == []
+
+    lab.write(".okf/index.md", "regenerated\n")
+    lab.write(".okf/x.drawio", "<mxfile/>\n")
+    lab.commit(".okf/x.drawio")
+    assert lab.sync(push_manifest=True).returncode == 0
+    assert pushes(lab) == []
+
+    lab.write(".okf/b.md", "b\n")
+    lab.write(".okf/index.md", "regenerated again\n")
+    lab.commit(".okf/b.md")
+    assert lab.sync(push_manifest=True).returncode == 0
+    (name,) = pushes(lab)
+    paths = [f["path"] for f in push_manifest(lab, name.removesuffix(".json"))["files"]]
+    assert paths == [".okf/b.md"]

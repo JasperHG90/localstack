@@ -27,6 +27,9 @@ import (
 // it, or else the URI Resolve predicts. Nothing a listed key maps to or is
 // recorded at is deleted. Of keys that map to one URI only the owner is
 // handled; the rest are recorded as collisions.
+//
+// A push manifest the record has not settled is queued for the push path,
+// as its event would have done.
 func (c *Consumer) CatchUp(ctx context.Context) error {
 	var errs []error
 	for prefix, root := range c.Map {
@@ -60,11 +63,15 @@ func (c *Consumer) catchUpPrefix(ctx context.Context, prefix, root string) error
 
 	listed := map[string]bool{}
 	byURI := map[string][]object{}
+	var pushes []object
 	for obj := range c.S3.ListObjects(ctx, c.Bucket, minio.ListObjectsOptions{Prefix: prefix, Recursive: true}) {
 		if obj.Err != nil {
 			return fmt.Errorf("list bucket: %w", obj.Err)
 		}
 		listed[obj.Key] = true
+		if _, ok := c.Map.pushSHA(obj.Key); ok {
+			pushes = append(pushes, object{key: obj.Key, etag: obj.ETag})
+		}
 		if uri, _, ok := c.Map.Resolve(obj.Key); ok {
 			byURI[uri] = append(byURI[uri], object{key: obj.Key, etag: obj.ETag})
 		}
@@ -103,6 +110,9 @@ func (c *Consumer) catchUpPrefix(ctx context.Context, prefix, root string) error
 		} else {
 			errs = append(errs, c.skipBusy(c.repair(ctx, obj)))
 		}
+	}
+	for _, obj := range pushes {
+		errs = append(errs, c.catchUpPush(ctx, obj))
 	}
 	if complete {
 		errs = append(errs, c.removeUnwanted(ctx, prefix, root, have, filled, claimed)...)
@@ -367,6 +377,9 @@ func (c *Consumer) prune(ctx context.Context, prefix string, listed map[string]b
 func (c *Consumer) forget(ctx context.Context, key string) error {
 	if uri, _, ok := c.Map.Resolve(key); ok {
 		defer c.keys.lock(uri)()
+	}
+	if _, ok := c.Map.pushSHA(key); ok {
+		defer c.keys.lock(key)()
 	}
 	_, err := c.S3.StatObject(ctx, c.Bucket, key, minio.StatObjectOptions{})
 	if err == nil {

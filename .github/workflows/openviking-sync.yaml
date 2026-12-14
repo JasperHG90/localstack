@@ -35,3 +35,5 @@ jobs:
           vault-role: localstack-openviking-sync
 
       - uses: ./.github/actions/openviking-sync
+        with:
+          push-manifest: "true"

@@ -167,6 +167,7 @@ repository's own `<owner>/<repo>/` prefix of the `ov-sync` bucket, where
 | `bucket` | no | `ov-sync` | The shared bucket |
 | `s3-endpoint` | no | `https://s3.lab.orangecluster.nl` | SeaweedFS's S3 and STS endpoint |
 | `credential-role` | no | empty: `ci-<the Vault role lab-auth logged in with>` | Name of both the Vault identity-token role and the SeaweedFS role |
+| `push-manifest` | no | `false` | `true` writes a push manifest after a run that changed `.okf/` Markdown, which ov-sync-consumer turns into OpenViking memory sessions |
 
 The action has no outputs and exports nothing to `$GITHUB_ENV`. Its S3
 credentials exist only inside its own step.
@@ -181,8 +182,9 @@ credentials exist only inside its own step.
 | Manifest | Reads `<owner>/<repo>/_state/manifest.json`, a JSON map of repo-relative path to sha256. A missing one (`NoSuchKey`) is empty |
 | Upload | Every git-tracked file under `folders` whose sha256 differs, to `<owner>/<repo>/<path>` |
 | Delete | Every manifest path no longer tracked |
+| Push manifest | With `push-manifest: "true"`, after the uploads and deletes: `<owner>/<repo>/_state/pushes/<sha>.json`, holding the commit subject and each uploaded or deleted `.okf/**/*.md` file other than `index.md`, with its whole text when new, a unified diff against the bucket's old copy when changed, or only its path when deleted. Written only when it lists a file |
 | Write | The manifest as the bucket now stands: after every batch of 100 uploads (one `aws s3 cp --recursive` process each), so a run the job timeout kills resumes where it stopped, and at the end when something changed. A failed upload keeps its old entry, a failed delete keeps its entry |
-| Exit | Non-zero if any upload, delete or the final manifest write failed. A failed write after a batch is reported and does not fail the run |
+| Exit | Non-zero if any upload, delete, the push manifest or the final manifest write failed. A failed write after a batch is reported and does not fail the run |
 
 ### What an ov_sync caller gets
 
@@ -200,7 +202,7 @@ The SeaweedFS `vault` provider's issuer is
 
 `.github/workflows/openviking-sync.yaml` runs on a push to `main` that
 touches `docs/` or `.okf/`, and on `workflow_dispatch`. It logs in as
-`localstack-openviking-sync` and syncs both folders. Its concurrency group,
+`localstack-openviking-sync`, syncs both folders and writes a push manifest. Its concurrency group,
 `openviking-sync`, runs one at a time and never cancels a running one. A
 newer queued run replaces an older queued one.
 `cli/tests/test_openviking_sync_action.py` fails if it gains a
