@@ -1,7 +1,7 @@
 ---
 type: component
 title: ov-sync-consumer, repo docs into OpenViking
-description: "How repo docs in the ov-sync bucket reach OpenViking: one Go binary run as a receiver sidecar inside the seaweedfs job and as a consumer on radxa, joined by the JetStream stream OV_SYNC. The consumer writes text, uploads every other file into a folder it owns, sends each version once by a NATS key-value record, repairs lost events with a catch-up pass, and turns CI push manifests into entity-memory sessions."
+description: "How repo docs in the ov-sync bucket reach OpenViking: one Go binary run as a receiver sidecar inside the seaweedfs job and as a consumer on radxa, joined by the JetStream stream OV_SYNC. The consumer writes text, uploads every other file into a folder it owns, sends each version once by a NATS key-value record, repairs lost events with a catch-up pass, turns CI push manifests into entity-memory sessions, and backfills a repo's `.okf/` into memories once."
 tags: [ov-sync-consumer, openviking, seaweedfs, nats, jetstream, go, component]
 status: stable
 generated:
@@ -20,6 +20,8 @@ sources:
     resource: applications/ov-sync-consumer/internal/consumer/record.go
   - id: push
     resource: applications/ov-sync-consumer/internal/consumer/push.go
+  - id: backfill
+    resource: applications/ov-sync-consumer/internal/consumer/backfill.go
   - id: openviking-client
     resource: applications/ov-sync-consumer/internal/consumer/openviking.go
   - id: mapping
@@ -252,6 +254,60 @@ Session ids carry no manifest version, so they stay unique only while the
 push's record entry lives. Nothing deletes manifests, and `CarryOver` does
 not copy push entries; a move to a new record bucket would reuse old ids.
 
+### Backfill
+
+Push sessions cover `.okf/` changes from their deploy on. Knowledge written
+before then, most of which never changes again, reaches the memories through
+a one-shot `ov-sync-consumer backfill <owner>/<repo>/ <backup-dir>`, run in
+the consumer's allocation so it has the consumer's environment and identity.
+The image has no shell, so the binary is called by path:
+
+```
+alloc=$(nomad job allocs -t '{{range .}}{{if eq .ClientStatus "running"}}{{.ID}}{{end}}{{end}}' ov-sync-consumer)
+nomad alloc exec -task consumer "$alloc" /ov-sync-consumer backfill JasperHG90/localstack/ /alloc/data/memories-backup-1
+```
+
+1. It reads every `.okf/` Markdown object under the prefix, leaving out
+   `index.md` as CI's push manifest does, and groups the files: one group
+   per top-level `.okf/` folder and one for the files directly in `.okf/`
+   (`summary.md`, `manifesto.md`, `log.md`). Each group splits into 70 KB
+   sessions with the push path's chunking, framing line, policy and
+   whole-file message.
+2. It copies the user's memory tree, `viking://user/<name>/memories/` for the
+   user whose resources the prefix maps to, file by file with `fs/ls` and
+   `content/read?raw=true`, summaries included, into
+   `<backup-dir>/user/<name>/memories/`. The folder must not exist yet, so a
+   rerun never overwrites the copy taken before the first send. When any
+   part of the copy fails, or OpenViking does not list the memory folder, it
+   sends nothing.
+3. It sends the sessions one at a time through the push path's sender. A
+   chunk counts as sent when its commit task completes, and a failed task
+   goes again as a new session, at most five times per run. The run stops at
+   the first chunk it cannot send.
+
+Each chunk's record entry is saved, with its session id, before the session
+gets a message, so a run cut short resumes the same session and a rerun
+skips every chunk already sent. The key is
+`\x00backfill/<owner>/<repo>/<group>/<id>`, where `id` is the first 16 hex
+digits of the SHA-256 of the chunk's messages and the session is
+`backfill-<id>-<attempt>`. The leading NUL byte keeps it under no prefix, so
+catch-up's prune never drops it, as with the `CarryOver` mark. Keying on the
+text means a rerun over unchanged files finds every chunk. If a chunk's
+entry were lost, the same session id would still find the commit task, for
+as long as OpenViking keeps it (about a day for a completed one).
+A file changed since the last run changes its chunk's key, so that chunk
+goes again with the current text.
+
+The backfill deletes nothing. The backup is the way back if merging into
+the existing entity memories goes wrong, and restoring it is manual. List
+it with `nomad alloc fs "$alloc" alloc/data/memories-backup-1/user/jasper/memories`
+and fetch a file with `nomad alloc fs "$alloc" alloc/data/<path>`, or copy
+the folder from `/opt/nomad/data/alloc/<alloc>/alloc/data/` on radxa. The
+allocation folder goes when the allocation is replaced, so fetch the backup
+before the next deploy. The run shares the task's 128 MB memory limit with
+the consumer, and the full `.okf/` (about 1 MB, 15 sessions) takes as long
+as 15 extractions.
+
 ### Delivery record
 
 The NATS key-value bucket `OV_SYNC_DELIVERED_V2`, which the consumer creates
@@ -401,6 +457,11 @@ the consumer. Push the image before either, with
 | No second session for a chunk on redelivery or restart, and a failed task goes again as a new attempt | `TestPushSessionOnce` |
 | Catch-up sends a lost manifest, and a failed push backs off | `TestPushCatchUpAndRetry` |
 | File events keep flowing while a push is slow, and pushes hold one OpenViking slot | `TestPushDoesNotBlockFiles` |
+| The backfill sends one session per `.okf/` group with whole files, their URIs and the push policy, and leaves out `index.md` and other files | `TestBackfillSessionPerFolder` |
+| A large group splits into sessions of at most 70 KB without splitting a file, sent one after another | `TestBackfillSplitsLargeFolder` |
+| The memory tree is copied before the first session, and a failed copy sends nothing | `TestBackfillBacksUpFirst` |
+| A backfill rerun after catch-up sends no chunk twice, a cut run reuses its session, and the backfill deletes nothing | `TestBackfillRerunAndReadOnly` |
+| A failed backfill task goes again as the next session, five tries per run, and a rerun goes on from the attempt reached | `TestBackfillFailedTaskRetries` |
 | Both roots deploy the same image | the justfile's tag check |
 | The receiver owns the namespace and the service, restart attempts at least three, its template is noop | `cli/tests/test_seaweedfs_jobspec.py` |
 

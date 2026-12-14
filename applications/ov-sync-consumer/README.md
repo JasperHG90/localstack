@@ -5,7 +5,8 @@ ov-sync-consumer keeps OpenViking in step with the SeaweedFS bucket
 `<owner>/<repo>/`, and this binary writes each change to
 `viking://user/jasper/resources/...` and deletes what left the bucket.
 
-One Go binary has two subcommands:
+One Go binary has two long-running subcommands, and a one-shot `backfill`
+(below):
 
 - `receiver` runs as a sidecar in the `seaweedfs` job. It takes SeaweedFS's
   filer webhook on `127.0.0.1:20500`, checks its bearer token and publishes
@@ -110,6 +111,34 @@ The image tag is the `ov_sync_consumer_image` line in
 `deployments/applications/services.tf`. The infrastructure root must pin the
 same tag, and `build` and `push` refuse when the two differ. The commit gate
 runs the same vet and tests through the `ov-sync-consumer-go` prek hook.
+
+## Backfill
+
+Push sessions only cover `.okf/` changes from their deploy on. To send the
+knowledge written before then, run the one-shot `backfill` subcommand once
+per repository, inside the consumer's allocation so it has the consumer's
+environment. The image has no shell, so call the binary by path:
+
+```
+alloc=$(nomad job allocs -t '{{range .}}{{if eq .ClientStatus "running"}}{{.ID}}{{end}}{{end}}' ov-sync-consumer)
+nomad alloc exec -task consumer "$alloc" /ov-sync-consumer backfill JasperHG90/localstack/ /alloc/data/memories-backup-1
+```
+
+It first copies the user's memory tree, `viking://user/jasper/memories/`,
+into the backup folder, which must not exist yet, and sends nothing if that
+copy fails. Then it sends the `.okf/` Markdown under the prefix, `index.md`
+left out, as push-style sessions: one per top-level `.okf/` folder plus one
+for the files directly in `.okf/`, each split at 70 KB, one after another.
+The delivery record keeps each chunk, so a rerun sends only what did not go.
+It deletes nothing.
+
+The backup is the way back if the merge into existing memories goes wrong.
+Restoring it is manual. Fetch it before the allocation is replaced, with
+`nomad alloc fs "$alloc" alloc/data/memories-backup-1/...` file by file, or
+by copying `/opt/nomad/data/alloc/<alloc>/alloc/data/memories-backup-1` on
+radxa. The deployed image must be one built after v0.3.0, which has no
+`backfill`. Details are in
+[the component page](../../.okf/components/ov-sync-consumer.md#backfill).
 
 ## Where it runs
 

@@ -1,7 +1,9 @@
 // ov-sync-consumer turns SeaweedFS filer events on the ov-sync bucket into
-// OpenViking writes and deletes through NATS JetStream. One binary, two
+// OpenViking writes and deletes through NATS JetStream. One binary, three
 // subcommands: `receiver` runs beside SeaweedFS and `consumer` on radxa.
-// Both are configured through the environment; see the jobspecs.
+// Both are configured through the environment; see the jobspecs. `backfill`
+// runs once, by `nomad alloc exec` in the consumer's allocation, so it gets
+// the consumer's environment; see the README.
 package main
 
 import (
@@ -14,6 +16,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -30,8 +33,9 @@ import (
 
 func main() {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: ov-sync-consumer receiver|consumer")
+	args := map[string]int{"receiver": 2, "consumer": 2, "backfill": 4}
+	if len(os.Args) < 2 || len(os.Args) != args[os.Args[1]] {
+		fmt.Fprintln(os.Stderr, "usage: ov-sync-consumer receiver|consumer|backfill <owner>/<repo>/ <backup-dir>")
 		os.Exit(2)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -43,8 +47,8 @@ func main() {
 		err = runReceiver(ctx, log)
 	case "consumer":
 		err = runConsumer(ctx, log)
-	default:
-		err = fmt.Errorf("unknown subcommand %q", os.Args[1])
+	case "backfill":
+		err = runBackfill(ctx, log, os.Args[2], os.Args[3])
 	}
 	if err != nil {
 		log.Error("exiting", "err", err)
@@ -67,10 +71,12 @@ func runReceiver(ctx context.Context, log *slog.Logger) error {
 	})
 }
 
-func runConsumer(ctx context.Context, log *slog.Logger) error {
+// newConsumer builds the consumer from the environment, without its
+// delivery record.
+func newConsumer(log *slog.Logger) (*consumer.Consumer, error) {
 	mapping, err := consumer.LoadMapping(must("OV_SYNC_MAP_FILE"))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	s3Endpoint := must("S3_ENDPOINT")
 	roleARN := must("AWS_ROLE_ARN")
@@ -82,19 +88,19 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 		func(i *credentials.STSWebIdentity) { i.RoleARN = roleARN },
 	)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	s3, err := minio.New(s3Endpoint, &minio.Options{Creds: creds, Region: "us-east-1"})
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	perSecond, err := strconv.ParseFloat(env("RATE_PER_SECOND", "2"), 64)
 	if err != nil {
-		return fmt.Errorf("RATE_PER_SECOND: %w", err)
+		return nil, fmt.Errorf("RATE_PER_SECOND: %w", err)
 	}
 	pool := envInt("POOL_SIZE", 4)
-	c := &consumer.Consumer{
+	return &consumer.Consumer{
 		S3:     s3,
 		Bucket: env("S3_BUCKET", "ov-sync"),
 		OV: &consumer.OpenViking{
@@ -116,8 +122,14 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 		Backoff:  consumer.Backoff(2*time.Second, 30*time.Second),
 		AckWait:  5 * time.Minute,
 		Log:      log,
-	}
+	}, nil
+}
 
+func runConsumer(ctx context.Context, log *slog.Logger) error {
+	c, err := newConsumer(log)
+	if err != nil {
+		return err
+	}
 	nc, err := nats.Connect(must("NATS_URL"),
 		nats.Name("ov-sync-consumer"),
 		nats.RetryOnFailedConnect(true),
@@ -172,6 +184,32 @@ func runConsumer(ctx context.Context, log *slog.Logger) error {
 		case <-time.After(5 * time.Second):
 		}
 	}
+}
+
+// runBackfill sends the `.okf/` Markdown under prefix as memory sessions,
+// once, after copying the memory tree into backupDir. It uses the running
+// consumer's delivery record, and returns at the first failure: a rerun
+// skips the chunks already sent.
+func runBackfill(ctx context.Context, log *slog.Logger, prefix, backupDir string) error {
+	c, err := newConsumer(log)
+	if err != nil {
+		return err
+	}
+	nc, err := nats.Connect(must("NATS_URL"), nats.Name("ov-sync-consumer-backfill"))
+	if err != nil {
+		return err
+	}
+	defer nc.Close()
+	js, err := jetstream.New(nc)
+	if err != nil {
+		return err
+	}
+	kv, err := stream.EnsureRecord(ctx, js)
+	if err != nil {
+		return err
+	}
+	c.Record = consumer.KVRecord{KV: kv}
+	return c.Backfill(ctx, strings.TrimSuffix(prefix, "/")+"/", backupDir)
 }
 
 // ensureRecord creates the delivery record bucket, trying again until NATS
