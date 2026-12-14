@@ -1,0 +1,148 @@
+:00 seen 4.1h max_complete=1.0
+PROM child backup-postgres start=11-21 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-21 02:00 seen 4.1h max_complete=1.0
+PROM child backup-postgres start=11-22 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-22 02:00 seen 4.1h max_complete=1.0
+PROM child backup-postgres start=11-23 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-23 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=11-24 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-24 02:00 seen 4.1h max_complete=1.0
+PROM child backup-postgres start=11-25 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-25 02:00 seen 4.1h max_complete=1.0
+PROM child backup-postgres start=11-26 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-26 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=11-27 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-27 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=11-28 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-28 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=11-29 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-29 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=11-30 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=11-30 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-01 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-01 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-02 01:00 seen 4.1h max_complete=1.0
+PROM child backup-s3 start=12-02 02:00 seen 4.1h max_complete=1.0
+PROM child backup-postgres start=12-03 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-03 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-04 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-04 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-05 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-05 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-06 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-06 02:00 seen 4.1h max_complete=1.0
+PROM child backup-postgres start=12-07 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-07 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-08 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-08 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-09 01:00 seen 4.2h max_complete=1.0
+PROM child backup-s3 start=12-09 02:00 seen 4.0h max_complete=1.0
+PROM child backup-postgres start=12-10 01:00 seen 107.8h max_complete=0.0
+PROM child backup-s3 start=12-10 02:00 seen 106.8h max_complete=0.0
+PROM child backup-postgres start=12-14 12:39 seen 0.2h max_complete=1.0
+PROM child backup-s3 start=12-14 12:39 seen 0.2h max_complete=1.0
+[ok] b3 Prometheus holds child history (>=20 children over 30d), finished children kept ~4h until GC: 54 children, finished lifetimes 0.2-4.2h
+PROM absence @2026-12-09T12:00:00Z backup-s3: [] (want [])
+PROM absence @2026-12-09T12:00:00Z backup-postgres: [] (want [])
+PROM absence @2026-12-11T12:00:00Z backup-s3: ['1'] (want ['1'])
+PROM absence @2026-12-11T12:00:00Z backup-postgres: ['1'] (want ['1'])
+PROM absence @2026-12-13T12:00:00Z backup-s3: ['1'] (want ['1'])
+PROM absence @2026-12-13T12:00:00Z backup-postgres: ['1'] (want ['1'])
+[ok] b4 absence PromQL in Prometheus: quiet 12-09 (success in 26h), 1 on 12-11 and 12-13 (gap): 
+template 200 {"code":200,"message":"Template saved","id":"3NSuATcOZ3RnMiIUbg1lL1Mw6J6","name":"spike_tpl"}
+destination 200 {"code":200,"message":"Destination saved","id":"3NSuATe1mCJVRlX6ggnFQVC0iSO","name":"sink"}
+ingest logs 200 {"code":200,"status":[{"name":"nomad","successful":4,"failed":0}]}
+ingest metrics 1864 200 {"code":200,"status":[{"name":"nomad_nomad_job_summary_complete","successful":1864,"failed":0}]}
+search present count 200 {"took":150,"took_detail":{"total":150,"cache_took":3,"file_list_took":11,"wait_in_queue":1,"idx_took":0,"search_took":107},"hits":[{"n":1}],"total":1,"from":0,"size":10,"cached_ratio":0,"scan_size":0,"idx_scan_size":0,"scan_records":4,"trace_id":"01a2749b3b7e7c109a626202cdf85340","is_partial":false
+O2 PROMQL bk-ok: 200 {"status":"success","data":{"resultType":"vector","result":[]},"trace_id":"01a2749b3c1777c0a33bcd7eaaf00e76"}
+O2 PROMQL bk-stale: 200 {"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797252660,"1"]}]},"trace_id":"01a2749b3c3c75f3a87dd5784a99916d"}
+O2 PROMQL bk-never: 200 {"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797252660,"1"]}]},"trace_id":"01a2749b3c417db0a4c18751551a2ed3"}
+create rows_lt1_present: 200 {"code":200,"message":"Alert saved","id":"3NSuCI1P8Om4m1ZkQQSb5UpmG0N","name":"rows_lt1_present"}
+create having_present: 200 {"code":200,"message":"Alert saved","id":"3NSuCJKdDojB0DCUeNJCk1MVx8s","name":"having_present"}
+create count_ge1_present: 200 {"code":200,"message":"Alert saved","id":"3NSuCHQ63f9icqQ54OHlkR7eynz","name":"count_ge1_present"}
+create rows_lt1_absent: 200 {"code":200,"message":"Alert saved","id":"3NSuCN0PgRDuoJC4nbufSkr3rlt","name":"rows_lt1_absent"}
+create having_absent: 200 {"code":200,"message":"Alert saved","id":"3NSuCJfX2gt1e4i2re6KdNGggsp","name":"having_absent"}
+create count_ge1_absent: 200 {"code":200,"message":"Alert saved","id":"3NSuCKBrPYgQjfXHONxDzpT5sJ9","name":"count_ge1_absent"}
+create prom_bk-ok: 200 {"code":200,"message":"Alert saved","id":"3NSuCKmICD887lTmpyzHMjLjw77","name":"prom_bk-ok"}
+create prom_bk-stale: 200 {"code":200,"message":"Alert saved","id":"3NSuCJ5VAa1wMKUdN59rMuVe4cY","name":"prom_bk-stale"}
+create prom_bk-never: 200 {"code":200,"message":"Alert saved","id":"3NSuCMbIE8ZukXdHGq7QgJ9M0lY","name":"prom_bk-never"}
+waiting 240s for evaluations
+SINK hits per alert: {'rows_lt1_absent': 4, 'count_ge1_absent': 4, 'prom_bk-stale': 4, 'prom_bk-never': 4, 'having_absent': 4, 'count_ge1_present': 4}
+HIST prom_bk-ok normal 
+HIST having_present normal 
+HIST prom_bk-never firing 
+HIST prom_bk-stale firing 
+HIST prom_bk-ok normal 
+HIST count_ge1_absent firing 
+HIST having_absent firing 
+HIST rows_lt1_absent firing 
+HIST count_ge1_present firing 
+HIST having_present normal 
+HIST rows_lt1_present normal 
+HIST prom_bk-never firing 
+HIST prom_bk-stale firing 
+HIST prom_bk-ok normal 
+HIST count_ge1_present firing 
+HIST count_ge1_absent firing 
+HIST rows_lt1_absent firing 
+HIST rows_lt1_present normal 
+HIST having_present normal 
+HIST having_absent firing 
+HIST prom_bk-never firing 
+HIST prom_bk-stale firing 
+HIST count_ge1_absent firing 
+HIST prom_bk-ok normal 
+HIST having_absent firing 
+HIST rows_lt1_absent firing 
+HIST count_ge1_present firing 
+HIST having_present normal 
+HIST rows_lt1_present normal 
+[ok] a1 SQL non-aggregate, trigger '<' 1: fires on zero rows, quiet when rows exist: 
+[ok] a2 SQL count(*) HAVING count(*) < 1, trigger '>=' 1: fires on zero, quiet when rows exist: 
+info count(*) without HAVING, '>=' 1: absent fired True present fired True
+[ok] b5 O2 PromQL alert absent_over_time((x > 0)[26h:5m]): fires stale+never, quiet ok: 
+WORKING_JSON rows_lt1_absent: {"name": "rows_lt1_absent", "stream_type": "logs", "stream_name": "nomad", "is_real_time": false, "enabled": true, "destinations": ["sink"], "context_attributes": {}, "row_template": "", "description": "spike", "pending_period_sec": 0, "query_condition": {"type": "sql", "sql": "SELECT _timestamp, body FROM \"nomad\" WHERE body LIKE '%bk-absent: done, exit 0%'", "conditions": null, "aggregation": null, "promql": null, "promql_condition": null}, "trigger_condition": {"period": 1560, "operator": "<", "threshold": 1, "frequency": 1, "frequency_type": "minutes", "silence": 0, "timezone": "UTC"}}
+WORKING_JSON having_absent: {"name": "having_absent", "stream_type": "logs", "stream_name": "nomad", "is_real_time": false, "enabled": true, "destinations": ["sink"], "context_attributes": {}, "row_template": "", "description": "spike", "pending_period_sec": 0, "query_condition": {"type": "sql", "sql": "SELECT count(*) AS n FROM \"nomad\" WHERE body LIKE '%bk-absent: done, exit 0%' HAVING count(*) < 1", "conditions": null, "aggregation": null, "promql": null, "promql_condition": null}, "trigger_condition": {"period": 1560, "operator": ">=", "threshold": 1, "frequency": 1, "frequency_type": "minutes", "silence": 0, "timezone": "UTC"}}
+WORKING_JSON prom_bk-stale: {"name": "prom_bk-stale", "stream_type": "metrics", "stream_name": "nomad_nomad_job_summary_complete", "is_real_time": false, "enabled": true, "destinations": ["sink"], "context_attributes": {}, "row_template": "", "description": "spike", "pending_period_sec": 0, "query_condition": {"type": "promql", "promql": "absent_over_time((nomad_nomad_job_summary_complete{parent_id=\"bk-stale\"} > 0)[26h:5m])", "promql_multi_alert": false, "promql_condition": {"column": "value", "operator": ">=", "value": 1}}, "trigger_condition": {"period": 1, "operator": ">=", "threshold": 1, "frequency": 1, "frequency_type": "minutes", "silence": 0, "timezone": "UTC"}}
+RESULT (a) SQL logs alert works: True; (b) Nomad metric PromQL works: True
+--- o2 log tail (alert lines)
+2026-12-14T12:54:09.282042651+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e817b80989fbe038ac56062] alert 3NSuCJKdDojB0DCUeNJCk1MVx8s skipped due to delay: 9282002
+2026-12-14T12:54:09.282042651+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e817b80989fbdfb30a1e0e0] alert 3NSuCI1P8Om4m1ZkQQSb5UpmG0N skipped due to delay: 9281883
+2026-12-14T12:54:09.282451250+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7e9b93037b3b] alert 3NSuCHQ63f9icqQ54OHlkR7eynz skipped due to delay: 9282422
+2026-12-14T12:54:09.282979134+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7ea1f48090b1] alert 3NSuCN0PgRDuoJC4nbufSkr3rlt skipped due to delay: 9282948
+2026-12-14T12:54:09.283013007+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7ebd595db609] alert 3NSuCJfX2gt1e4i2re6KdNGggsp skipped due to delay: 9282996
+2026-12-14T12:54:09.283078045+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae307dee4d3ea] alert 3NSuCKBrPYgQjfXHONxDzpT5sJ9 skipped due to delay: 9283055
+2026-12-14T12:54:09.283177747+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae31f74a988bc] alert 3NSuCKmICD887lTmpyzHMjLjw77 skipped due to delay: 9283155
+2026-12-14T12:54:09.283278490+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae322d9bd1a1c] alert 3NSuCJ5VAa1wMKUdN59rMuVe4cY skipped due to delay: 9283258
+2026-12-14T12:54:09.283293364+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae33af6d0579c] alert 3NSuCMbIE8ZukXdHGq7QgJ9M0lY skipped due to delay: 9283276
+2026-12-14T12:54:09.296937137+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2749e1e817b80989fbdfb30a1e0e0] flight->search: request node: http://172.20.0.2:5081, name: 4acf5b2ed625, query_type: alerts, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-14T12:54:09.297046463+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2749e1e8379e0ad9ae307dee4d3ea] flight->search: request node: http://172.20.0.2:5081, name: 4acf5b2ed625, query_type: alerts, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-14T12:54:09.297120625+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2749e1e8277e39e9f7ea1f48090b1] flight->search: request node: http://172.20.0.2:5081, name: 4acf5b2ed625, query_type: alerts, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-14T12:54:09.298483957+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2749e1e8277e39e9f7ebd595db609] flight->search: request node: http://172.20.0.2:5081, name: 4acf5b2ed625, query_type: alerts, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-14T12:54:09.299253325+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2749e1e8277e39e9f7e9b93037b3b] flight->search: request node: http://172.20.0.2:5081, name: 4acf5b2ed625, query_type: alerts, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-14T12:54:09.299556848+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2749e1e817b80989fbe038ac56062] flight->search: request node: http://172.20.0.2:5081, name: 4acf5b2ed625, query_type: alerts, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-14T12:54:09.306694944+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7ea1f48090b1] Alert conditions satisfied, org: default, module_key: 3NSuCN0PgRDuoJC4nbufSkr3rlt
+2026-12-14T12:54:09.307535766+00:00 INFO openobserve_core::alerts: Alert evaluate: trace_id: 01a2749e1e8379e0ad9ae33af6d0579c, PromQL query absent_over_time((nomad_nomad_job_summary_complete{parent_id="bk-never"} > 0)[26h:5m]) returned response after filtering: TriggerEvalResults { data: Some([{"_ti
+2026-12-14T12:54:09.307584471+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae33af6d0579c] Alert conditions satisfied, org: default, module_key: 3NSuCMbIE8ZukXdHGq7QgJ9M0lY
+2026-12-14T12:54:09.307770252+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7e9b93037b3b] Alert conditions satisfied, org: default, module_key: 3NSuCHQ63f9icqQ54OHlkR7eynz
+2026-12-14T12:54:09.307770543+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae307dee4d3ea] Alert conditions satisfied, org: default, module_key: 3NSuCKBrPYgQjfXHONxDzpT5sJ9
+2026-12-14T12:54:09.307995571+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7ebd595db609] Alert conditions satisfied, org: default, module_key: 3NSuCJfX2gt1e4i2re6KdNGggsp
+2026-12-14T12:54:09.308066733+00:00 INFO openobserve_core::alerts: Alert evaluate: trace_id: 01a2749e1e8379e0ad9ae31f74a988bc, PromQL query absent_over_time((nomad_nomad_job_summary_complete{parent_id="bk-ok"} > 0)[26h:5m]) returned response after filtering: TriggerEvalResults { data: None, end_time
+2026-12-14T12:54:09.308080482+00:00 INFO openobserve_core::alerts: Alert evaluate: trace_id: 01a2749e1e8379e0ad9ae322d9bd1a1c, PromQL query absent_over_time((nomad_nomad_job_summary_complete{parent_id="bk-stale"} > 0)[26h:5m]) returned response after filtering: TriggerEvalResults { data: Some([{"_ti
+2026-12-14T12:54:09.308113313+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae322d9bd1a1c] Alert conditions satisfied, org: default, module_key: 3NSuCJ5VAa1wMKUdN59rMuVe4cY
+2026-12-14T12:54:09.313290407+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e817b80989fbe038ac56062] Alert conditions not satisfied, org: default, module_key: 3NSuCJKdDojB0DCUeNJCk1MVx8s
+2026-12-14T12:54:09.313429106+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e817b80989fbdfb30a1e0e0] Alert conditions not satisfied, org: default, module_key: 3NSuCI1P8Om4m1ZkQQSb5UpmG0N
+2026-12-14T12:54:09.313561723+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae31f74a988bc] Alert conditions not satisfied, org: default, module_key: 3NSuCKmICD887lTmpyzHMjLjw77
+2026-12-14T12:54:09.319264408+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7e9b93037b3b] Alert notification sent, org: default, module_key: 3NSuCHQ63f9icqQ54OHlkR7eynz
+2026-12-14T12:54:09.319264325+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae33af6d0579c] Alert notification sent, org: default, module_key: 3NSuCMbIE8ZukXdHGq7QgJ9M0lY
+2026-12-14T12:54:09.319315613+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae307dee4d3ea] Alert notification sent, org: default, module_key: 3NSuCKBrPYgQjfXHONxDzpT5sJ9
+2026-12-14T12:54:09.319320280+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7ea1f48090b1] Alert notification sent, org: default, module_key: 3NSuCN0PgRDuoJC4nbufSkr3rlt
+2026-12-14T12:54:09.319338945+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8379e0ad9ae322d9bd1a1c] Alert notification sent, org: default, module_key: 3NSuCJ5VAa1wMKUdN59rMuVe4cY
+2026-12-14T12:54:09.319345487+00:00 INFO openobserve_core::alerts::scheduler::handlers: [SCHEDULER trace_id 01a2749e1e817b80989fbded8ddab1af/01a2749e1e8277e39e9f7ebd595db609] Alert notification sent, org: default, module_key: 3NSuCJfX2gt1e4i2re6KdNGggsp
+2026-12-14T12:55:00.546608+00:00 INFO search_service::cluster::flight: [trace_id 01a2749ee6b77961a3fd978ad9ee80fe] flight->search: start sql: SELECT count(*) AS zo_sql_num FROM "triggers" WHERE module IN ('alert', 'composite') AND org = 'default' AND _timestamp >= 1797252600000000 AND _timestamp <= 
+2026-12-14T12:55:00.558973936+00:00 INFO search_service::cluster::flight: [trace_id 01a2749ee6b77961a3fd978ad9ee80fe] \nRemoteScanExec: input_partitions=output_partitions=1\n  ProjectionExec: expr=[count(Int64(1))@0 as zo_sql_num]\n    GlobalLimitExec: skip=0, fetch=1\n      AggregateExec: mode=Fina
+2026-12-14T12:55:00.568631499+00:00 INFO openobserve_api_grpc::handler::grpc::flight: [trace_id 01a2749ee6b77961a3fd978ad9ee80fe-FFXiVPq] \nProjectionExec: expr=[count(Int64(1))@0 as zo_sql_num]\n  GlobalLimitExec: skip=0, fetch=1\n    AggregateExec: mode=Final, gby=[], aggr=[count(Int64(1))]\n     
+2026-12-14T12:55:00.572597960+00:00 INFO search_service::cluster::flight: [trace_id 01a2749ee6b77961a3fd978ad9ee80fe] flight->search: start sql: SELECT _timestamp, org, key, status, level, actual_value, threshold_value, threshold_operator, group_label, value_is_lower_bound, is_realtime, is_silenced,
+2026-12-14T12:55:00.575494195+00:00 INFO search_service::cluster::flight: [trace_id 01a2749ee6b77961a3fd978ad9ee80fe] \nRemoteScanExec: input_partitions=output_partitions=1\n  SortPreservingMergeExec: [_timestamp@0 DESC], fetch=200\n    FilterExec: (module@15 = alert OR module@15 = composite) AND or
+2026-12-14T12:55:00.577513111+00:00 INFO openobserve_api_grpc::handler::grpc::flight: [trace_id 01a2749ee6b77961a3fd978ad9ee80fe-hLUGOCx] \nSortPreservingMergeExec: [_timestamp@0 DESC], fetch=200\n  SortExec: TopK(fetch=200), expr=[_timestamp@0 DESC NULLS LAST], preserve_partitioning=[false]\n    Fi
+2026-12-14T12:55:00.582065826+00:00 INFO config::axum::middlewares::access_log: 172.20.0.1 "GET /api/v2/default/alerts/history?start_time=1797252600000000&end_time=1797252960000000&size=200 HTTP/1.1" 200 - "-" "-" "Python-urllib/3.12" 0.133
