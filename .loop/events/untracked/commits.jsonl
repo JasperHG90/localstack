@@ -90,3 +90,4 @@
 {"ask": "j-20261214T085458+0000-1e13bc21", "at": "2026-12-14T09:10:11+00:00", "branch": "backup-logging", "kind": "commit", "schema_version": "1.0", "sha": "f3d471482f2e3c8d3a31c6b87ac8f57b36e8be13", "subject": "Make the backup jobs log when they succeed"}
 {"ask": "j-20261214T094017+0000-f966f803", "at": "2026-12-14T09:51:45+00:00", "branch": "backups-to-ubuntu", "kind": "commit", "schema_version": "1.0", "sha": "56bdb3ee8cd357a5757c61966ee744ea7605318a", "subject": "Move the backup jobs from radxa to ubuntu"}
 {"ask": "j-20261214T121756+0000-11b71fca", "at": "2026-12-14T12:21:58+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "f9439c0ab6f78d3b295940cd9f4497e9792656ce", "subject": "Add the on-behalf-of token exchange prototype on Community Vault"}
+{"at": "2026-12-14T12:36:55+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "fd099488a12eb0e504be85a4f9d441dc1981bc0f", "subject": "operator: manual commit"}
