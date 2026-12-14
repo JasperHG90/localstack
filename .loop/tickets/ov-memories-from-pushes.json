@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-memories-from-pushes",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 1,
@@ -176,8 +176,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "decbd230697d6afe73576fab4320420d19b392e3d674dc342692513cb3da12bf",
   "intent": {
@@ -209,8 +209,14 @@
       "to": "verifying",
       "at": "2026-12-14T13:16:52+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-14T13:23:13+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:16:56+00:00"
+  "at": "2026-12-14T13:23:13+00:00"
 }
