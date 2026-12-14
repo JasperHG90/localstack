@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "plan_hash": "68a2ebd90867b5157ead629c78cb246060115a6b85ad8b1f8017809cc6697471",
+  "plan_hash": "6dc9486cda328c760e32edfd0af4a4b2c179f66cf27270186a7aadc3a476c53e",
   "problems": [
     {
       "id": "P1",
