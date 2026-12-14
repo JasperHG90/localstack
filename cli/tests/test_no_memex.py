@@ -10,6 +10,8 @@ Kept on purpose, each for a reason other than "memex still runs":
   file name.
 - The terraform-file-layout rule quotes `memex_oidc.tf` as a file that existed
   when it measured the failure it describes.
+- `docs/presentations/localstack-edge-cluster.html` tells how the cluster got
+  here, memex included.
 """
 
 import subprocess
@@ -22,9 +24,8 @@ THIS_FILE = "cli/tests/test_no_memex.py"
 BASE = "c7e1a695"
 KEPT_FILES = {
     THIS_FILE,
-    ".okf/components/memex.md",
-    # A timeline of the cluster: it names memex among the retired services.
     "docs/presentations/localstack-edge-cluster.html",
+    ".okf/components/memex.md",
     ".okf/decisions/index.md",
     ".okf/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md",
     ".okf/decisions/0006-each-converted-job-gets-its-own-vault-jwt-role.md",

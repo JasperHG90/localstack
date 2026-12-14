@@ -28,7 +28,7 @@
         <mxCell id="nats" value="&lt;b&gt;NATS&lt;/b&gt;&lt;br&gt;[Container: NATS 2.10 JetStream on radxa]&lt;br&gt;Holds the OV_SYNC stream of bucket events" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1180" y="480" width="200" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="ov_sync_consumer" value="&lt;b&gt;ov-sync-consumer&lt;/b&gt;&lt;br&gt;[Container: Go]&lt;br&gt;Applies ov-sync bucket changes to OpenViking" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+        <mxCell id="ov_sync_consumer" value="&lt;b&gt;ov-sync-consumer&lt;/b&gt;&lt;br&gt;[Container: Go]&lt;br&gt;Applies ov-sync bucket changes to OpenViking and turns push manifests into memory sessions" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1580" y="480" width="200" height="130" as="geometry" />
         </mxCell>
         <mxCell id="openviking" value="&lt;b&gt;OpenViking&lt;/b&gt;&lt;br&gt;[Container: Python on radxa]&lt;br&gt;Context database for agents, API on port 1933" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
@@ -64,7 +64,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_gh_s3" value="Uploads changed files to&lt;br&gt;[S3 over HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="github" target="seaweedfs">
+        <mxCell id="e_gh_s3" value="Uploads changed files and a push manifest to&lt;br&gt;[S3 over HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="github" target="seaweedfs">
           <mxGeometry relative="1" as="geometry" x="0.3">
             <Array as="points">
               <mxPoint x="260" y="519" />
@@ -85,7 +85,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_cons_ov" value="Applies changes to&lt;br&gt;[HTTP API]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ov_sync_consumer" target="openviking">
+        <mxCell id="e_cons_ov" value="Applies changes and sends memory sessions to&lt;br&gt;[HTTP API]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ov_sync_consumer" target="openviking">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e_ov_dash" value="Serves resources to&lt;br&gt;[HTTP API]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="openviking" target="ov_dash">

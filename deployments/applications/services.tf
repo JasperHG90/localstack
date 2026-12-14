@@ -851,7 +851,7 @@ resource "nomad_job" "ov_sync_consumer" {
     {
       # applications/ov-sync-consumer/justfile builds and pushes THIS tag,
       # and refuses when the infrastructure root's line differs.
-      ov_sync_consumer_image = "ghcr.io/jasperhg90/ov-sync-consumer:v0.2.2"
+      ov_sync_consumer_image = "ghcr.io/jasperhg90/ov-sync-consumer:v0.3.0"
 
       s3_host         = data.consul_service.seaweedfs.service[0].node_address
       s3_bucket       = aws_s3_bucket.seaweedfs["ov-sync"].bucket

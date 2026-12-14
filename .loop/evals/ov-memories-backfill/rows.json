@@ -29,7 +29,7 @@
       "id": "r5",
       "behavior": "the existing ov-sync-consumer tests still pass",
       "fails_when": "any Go test or go vet in the consumer fails",
-      "command": "bash -c 'cd applications/ov-sync-consumer && go vet ./... && go test -count=1 ./...'"
+      "command": "just -f applications/ov-sync-consumer/justfile test"
     },
     {
       "id": "r6",

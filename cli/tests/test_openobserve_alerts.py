@@ -29,6 +29,7 @@ TELEGRAM = ALERTS / "telegram.json"
 GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
 PARITY = Path(__file__).resolve().parent / "fixtures" / "grafana_parity.json"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
+BACKUPS = ALERTS / "backups.json"
 TEMPO = {"TempoMemoryHigh", "TempoOOMKilled", "TempoTracesDropped"}
 # Alerts written after Grafana left, so the parity fixture has no rule for
 # them: each one's group file, severity and pending period.
@@ -385,6 +386,71 @@ def test_absence_rules_look_back_at_least_five_minutes() -> None:
             assert int(minutes) >= 5, name
 
 
+# ---- backups.json: SQL alerts on the nomad log stream ----
+
+# Each nightly job's alert, the success line it looks for and the task that
+# prints it (loop ticket backup-missed-alert).
+BACKUP_ALERTS = {
+    "BackupPostgresMissed": ("backup-postgres: done", "upload"),
+    "BackupS3Missed": ("backup-s3: done, exit 0", "sync"),
+}
+
+
+def _backup_alerts() -> dict[str, dict[str, Any]]:
+    alerts: list[dict[str, Any]] = json.loads(BACKUPS.read_text())
+    names = [a["name"] for a in alerts]
+    assert len(names) == len(set(names)), names
+    return {a["name"]: a for a in alerts}
+
+
+def test_backup_missed_alerts_are_one_per_nightly_job() -> None:
+    assert sorted(_backup_alerts()) == sorted(BACKUP_ALERTS)
+
+
+@pytest.mark.parametrize("name", sorted(BACKUP_ALERTS))
+def test_backup_missed_alert_fires_on_no_success_line_in_26_hours(name: str) -> None:
+    """Zero matching rows fires under operator < 1 (spike:backup-missed-alert/1).
+    Hourly with a day's silence costs under 0.5 s a run (spike:backup-missed-alert/2)."""
+    marker, task = BACKUP_ALERTS[name]
+    alert = _backup_alerts()[name]
+    assert alert["stream_type"] == "logs"
+    assert alert["stream_name"] == "nomad"
+    assert alert["is_real_time"] is False
+    assert alert["enabled"] is True
+    assert alert["destinations"] == ["telegram"]
+    assert alert["notify_on_recovery"] is True
+    query = alert["query_condition"]
+    assert query["type"] == "sql"
+    sql = query["sql"]
+    assert f"body LIKE '%{marker}%'" in sql
+    assert f"task = '{task}'" in sql
+    assert 'FROM "nomad"' in sql
+    trigger = alert["trigger_condition"]
+    assert trigger["period"] == 1560
+    assert trigger["operator"] == "<"
+    assert trigger["threshold"] == 1
+    assert trigger["frequency"] == 60
+    assert trigger["frequency_type"] == "minutes"
+    assert trigger["silence"] == 1440
+
+
+@pytest.mark.parametrize("name", sorted(BACKUP_ALERTS))
+def test_backup_missed_alert_never_counts_without_having(name: str) -> None:
+    """count(*) without HAVING returns one row even with no match, so the
+    alert would never fire (spike:backup-missed-alert/1)."""
+    sql = _backup_alerts()[name]["query_condition"]["sql"].lower()
+    if "count(" in sql:
+        assert "having" in sql, sql
+
+
+@pytest.mark.parametrize("name", sorted(BACKUP_ALERTS))
+def test_backup_missed_alert_description_is_one_plain_line(name: str) -> None:
+    description = _backup_alerts()[name]["description"]
+    assert description.startswith("[critical] [backup] ")
+    for forbidden in ('"', "<", "&", "\n", "\\", "{", "}"):
+        assert forbidden not in description, forbidden
+
+
 # ---- the push script, against a fake OpenObserve ----
 
 # Stand-ins for the commands the script runs. Each logs its argv, one JSON list
@@ -735,3 +801,15 @@ def test_push_alert_refuses_the_unmonitored_keys_placeholder_without_a_value(
     result = fake.run({"BIFROST_UNMONITORED_KEYS": ""})
     assert result.returncode != 0
     assert not fake.writes(ALERTS_API)
+
+
+def test_push_backup_missed_sql_alerts_once_then_leaves_them_alone(fake: _Fake) -> None:
+    fake.write_alerts("backups.json", json.loads(BACKUPS.read_text()))
+    first = fake.run()
+    assert first.returncode == 0, first.stderr
+    posted = [r["body"]["name"] for r in fake.requests("POST", ALERTS_API)]
+    assert sorted(posted) == sorted(BACKUP_ALERTS)
+    second = fake.run()
+    assert second.returncode == 0, second.stderr
+    assert not fake.writes("/api/")
+    assert sorted(a["name"] for a in fake.stored("alerts")) == sorted(BACKUP_ALERTS)

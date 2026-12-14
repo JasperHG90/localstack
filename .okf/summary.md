@@ -69,10 +69,9 @@ All eleven manifesto invariants have a passing test. Open gaps:
   [MinIO](/components/minio.md) on 2026-10-20, through the
   [GCS backups](/components/gcs-backups.md)
   ([ADR 0018](/decisions/0018-remove-minio.md)).
-- OpenViking started over on a new bucket, schema and volume as
-  `lab`/`jasper`, keeping the old store read-only
+- OpenViking started over on a new store as `lab`/`jasper`
   ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)).
-  A copy and re-index carried the kept trees over
+  A re-index carried the kept trees over
   ([ADR 0022](/decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md)).
 - CI and the operator's laptop write `ov-sync` with Vault identity tokens
   swapped at SeaweedFS STS, never a static key
@@ -81,6 +80,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   A [JetStream queue](/components/ov-sync-consumer.md) carries files into
   OpenViking
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
+  Pushes that change `.okf/` Markdown also become memories
+  ([ADR 0063](/decisions/0063-openviking-memories-come-from-repo-pushes-not-agent-sessions.md)).
 - kmctl's CI calls Bifrost with a GitHub secret
   ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
 - [OpenObserve](/components/openobserve.md) replaced MLflow

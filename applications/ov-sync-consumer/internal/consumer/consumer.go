@@ -56,6 +56,14 @@ type Consumer struct {
 	// Now is the clock the delivery record's retry times use; nil means
 	// time.Now.
 	Now func() time.Time
+	// TaskPoll is how often the push path asks after a commit's extraction
+	// task, and TaskWait how long it waits for one before it counts the send
+	// as failed. Zero means 5 s and 15 minutes.
+	TaskPoll, TaskWait time.Duration
+
+	// pushWake tells RunPushes a push was queued.
+	pushOnce sync.Once
+	pushWake chan struct{}
 
 	// A recursive folder delete takes the lock alone, so no write can land
 	// in a folder between the check that it is empty and its deletion.
@@ -272,7 +280,8 @@ func (c *Consumer) HandleEvent(ctx context.Context, data []byte) error {
 }
 
 // Apply makes OpenViking match the object's current state: an object that
-// exists is sent, a missing one is deleted. It holds the key's URI from
+// exists is sent, a missing one is deleted. A push manifest is only queued
+// for the push path (see queuePush). It holds the key's URI from
 // before the read until OpenViking has the result, and sends a version only
 // when the delivery record has not settled it, so catch-up and the event
 // path, whichever takes the lock second, send each version once. A send that
@@ -284,6 +293,9 @@ func (c *Consumer) HandleEvent(ctx context.Context, data []byte) error {
 // object: that upload landed although the old consumer, looking under the raw
 // name, counted it as failed.
 func (c *Consumer) Apply(ctx context.Context, key string) error {
+	if _, ok := c.Map.pushSHA(key); ok {
+		return c.queuePush(ctx, key)
+	}
 	uri, root, ok := c.Map.Resolve(key)
 	if !ok {
 		return nil

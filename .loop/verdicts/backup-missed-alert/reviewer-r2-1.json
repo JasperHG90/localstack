@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The Alerts section of .okf/components/openobserve.md called every cluster alert PromQL and said all critical alerts repeat after 30 minutes.",
+      "anchor": ".okf/components/openobserve.md:908",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "5ca85670a1313e2e0d843a9ea52050dc240e980b6fe4f584a19a804bd784708a",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T13:23:46+00:00",
+  "checklist": null
+}

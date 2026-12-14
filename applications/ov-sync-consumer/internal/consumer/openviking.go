@@ -331,3 +331,104 @@ func (o *OpenViking) Walk(ctx context.Context, uri string) ([]Entry, error) {
 	}
 	return all, nil
 }
+
+// pushPolicy is the memory policy of every push session: entity memories
+// about the files, none about a peer, and no working memory.
+var pushPolicy = map[string]any{
+	"self":           map[string]any{"enabled": true},
+	"peer":           map[string]any{"enabled": false},
+	"memory_types":   []string{"entities"},
+	"working_memory": map[string]any{"enabled": false},
+}
+
+// OpenSession makes sure session id exists and says how many messages it
+// holds, so a session opened before a restart takes only the messages it
+// lacks. It creates the session with pushPolicy when it is missing, and
+// counts a create refused because the id exists as a success. It never relies
+// on a message to create the session, which would use the default policy.
+func (o *OpenViking) OpenSession(ctx context.Context, id string) (messages int, err error) {
+	path := "/api/v1/sessions/" + url.PathEscape(id)
+	env, err := o.do(ctx, http.MethodGet, path, nil, nil)
+	if errors.Is(err, errNotFound) {
+		_, err = o.do(ctx, http.MethodPost, "/api/v1/sessions", nil, map[string]any{"session_id": id, "memory_policy": pushPolicy})
+		if !isAlreadyExists(err) {
+			return 0, err
+		}
+		env, err = o.do(ctx, http.MethodGet, path, nil, nil)
+	}
+	if err != nil {
+		return 0, err
+	}
+	var res struct {
+		Messages int `json:"message_count"`
+	}
+	if err := json.Unmarshal(env.Result, &res); err != nil {
+		return 0, fmt.Errorf("session %s: %w", id, err)
+	}
+	return res.Messages, nil
+}
+
+// isAlreadyExists is OpenViking's 409 ALREADY_EXISTS for a session create.
+func isAlreadyExists(err error) bool {
+	var se *statusError
+	return errors.As(err, &se) && se.Status == http.StatusConflict && strings.Contains(se.msg, "already exists")
+}
+
+// AddMessage adds one user message to session id.
+func (o *OpenViking) AddMessage(ctx context.Context, id, content string) error {
+	_, err := o.do(ctx, http.MethodPost, "/api/v1/sessions/"+url.PathEscape(id)+"/messages", nil,
+		map[string]any{"role": "user", "content": content})
+	return err
+}
+
+// Commit commits session id and returns the task that extracts its memories.
+func (o *OpenViking) Commit(ctx context.Context, id string) (task string, err error) {
+	env, err := o.do(ctx, http.MethodPost, "/api/v1/sessions/"+url.PathEscape(id)+"/commit", nil, map[string]any{})
+	if err != nil {
+		return "", err
+	}
+	var res struct {
+		Task string `json:"task_id"`
+	}
+	_ = json.Unmarshal(env.Result, &res)
+	if res.Task == "" {
+		return "", fmt.Errorf("commit of session %s started no task: %s", id, env.Result)
+	}
+	return res.Task, nil
+}
+
+// CommitTask is the task a commit of session id started, or "" when it has
+// none, so a commit whose reply was lost is not sent again.
+func (o *OpenViking) CommitTask(ctx context.Context, id string) (string, error) {
+	q := url.Values{"task_type": {"session_commit"}, "resource_id": {id}}
+	env, err := o.do(ctx, http.MethodGet, "/api/v1/tasks", q, nil)
+	if err != nil {
+		return "", err
+	}
+	var tasks []struct {
+		ID string `json:"task_id"`
+	}
+	if err := json.Unmarshal(env.Result, &tasks); err != nil {
+		return "", fmt.Errorf("tasks of session %s: %w", id, err)
+	}
+	if len(tasks) == 0 {
+		return "", nil
+	}
+	return tasks[0].ID, nil
+}
+
+// TaskStatus is the status of task id: pending, running, completed, failed,
+// cancelled, or errNotFound once OpenViking has forgotten it.
+func (o *OpenViking) TaskStatus(ctx context.Context, id string) (string, error) {
+	env, err := o.do(ctx, http.MethodGet, "/api/v1/tasks/"+url.PathEscape(id), nil, nil)
+	if err != nil {
+		return "", err
+	}
+	var res struct {
+		Status string `json:"status"`
+	}
+	if err := json.Unmarshal(env.Result, &res); err != nil {
+		return "", fmt.Errorf("task %s: %w", id, err)
+	}
+	return res.Status, nil
+}

@@ -295,3 +295,60 @@ def test_backup_reads_seaweedfs_with_its_read_only_key() -> None:
     job = re.search(r'resource "nomad_job" "backup_s3" \{(.*?)\n\}', services, re.S)
     assert job, 'services.tf has no resource "nomad_job" "backup_s3"'
     assert '"${vault_mount.kvv2.path}/data/default/backup-s3/seaweedfs"' in job.group(1)
+
+
+# -- The missed-backup alerts against what the jobs print ------------------------
+#
+# Each alert in openobserve/alerts/backups.json fires when its success line is
+# missing for 26 hours. A reworded echo would make it fire every night, so
+# these pin each alert's LIKE text to the echo in its jobspec.
+
+ALERTS_DIR = REPO_ROOT / "deployments" / "applications" / "openobserve" / "alerts"
+BACKUP_ALERTS = ALERTS_DIR / "backups.json"
+
+
+def _alert_marker(name: str) -> tuple[str, str]:
+    """The text inside an alert's body LIKE '%...%', and its task filter."""
+    import json
+
+    alert = next(a for a in json.loads(BACKUP_ALERTS.read_text()) if a["name"] == name)
+    sql = alert["query_condition"]["sql"]
+    marker = re.search(r"body LIKE '%([^%']+)%'", sql)
+    task = re.search(r"task = '([^']+)'", sql)
+    return _require(marker and marker.group(1), f"LIKE text in {name}"), _require(
+        task and task.group(1), f"task filter in {name}"
+    )
+
+
+def _echoes(config: str) -> list[str]:
+    """Each line an `echo "..."` in a task's config prints, with $rc as 0."""
+    return [e.replace("$rc", "0") for e in re.findall(r'echo "([^"]*)"', config)]
+
+
+def test_alert_marker_s3_is_the_line_a_clean_sync_prints() -> None:
+    marker, task = _alert_marker("BackupS3Missed")
+    echoes = _echoes(_hcl_blocks(JOBSPEC, "config")[task])
+    assert any(marker in e for e in echoes), (marker, echoes)
+
+
+def test_alert_marker_postgres_is_the_upload_tasks_last_line_only() -> None:
+    marker, task = _alert_marker("BackupPostgresMissed")
+    configs = _hcl_blocks(PG_JOBSPEC, "config")
+    assert any(marker in e for e in _echoes(configs[task])), (marker, configs[task])
+    for other, config in configs.items():
+        if other != task:
+            assert not any(marker in e for e in _echoes(config)), (marker, other)
+
+
+def test_log_lines_query_matches_body_not_nomad_job() -> None:
+    """A short run's first lines ship before Alloy learns their job, so they
+    have no nomad_job (spike:nomad-log-job-label/11)."""
+    text = DOC.read_text()
+    start = text.find("## Log lines")
+    if start == -1:
+        pytest.fail("no Log lines section in the doc")
+    sql = re.search(r"```sql\n(.*?)```", text[start:], re.S)
+    query = _require(sql and sql.group(1), "SQL block under Log lines")
+    assert "nomad_job" not in query, query
+    for job in ("backup-postgres", "backup-s3"):
+        assert f"body LIKE '%{job}: %'" in query, (job, query)

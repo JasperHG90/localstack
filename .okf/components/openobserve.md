@@ -958,13 +958,20 @@ columns, and integer attributes arrive as strings, so the averages `CAST` them
 
 ## Alerts
 
-Cluster alerts are OpenObserve PromQL alerts, JSON files in
+Cluster alerts are OpenObserve PromQL alerts, plus two SQL log alerts for
+the backups, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
 every five, 33 alerts in all: 32 with the names Grafana's rules had, and
 `LocalModelProviderDown`, which came after and fires when the `omlx` scrape
 fails or oMLX reports itself down or not ready for 5 minutes.
+`backups.json` holds the only two SQL alerts, `BackupPostgresMissed` and
+`BackupS3Missed`. They run hourly over 26 hours of the `nomad` log stream and
+fire on zero rows, with trigger `operator "<", threshold 1`. `count(*)`
+without HAVING always returns a row and would never fire
+(spike:backup-missed-alert/1). Each run costs under 0.5 s and about 30 MiB
+(spike:backup-missed-alert/2).
 `terraform_data.openobserve_alerts` runs
 `scripts/openobserve_push_alerts.sh` on every apply. It pushes the `telegram`
 template and destination from `telegram.json`, then each alert. The
@@ -982,8 +989,9 @@ The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
 - A PUT of an unchanged alert resets its silence window and a firing alert
   notifies again, so the push PUTs only when the stored alert differs.
 - `trigger_condition.frequency` counts minutes, and `silence: 0` notifies on
-  every evaluation; critical alerts repeat after 30 minutes, warnings after
-  240.
+  every evaluation. Critical PromQL alerts repeat after 30 minutes and
+  warnings after 240. The two backup alerts check hourly and repeat after
+  1440.
 - Creating an alert on a stream that does not exist returns 404, so every
   alert names `stream_name: up` whatever its query reads.
 - A label a series lacks prints as the literal `{label}`, and

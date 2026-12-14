@@ -33,13 +33,14 @@ PAST_TENSE = re.compile(
 )
 
 SCANNED = ["deployments", "scripts", "cli", "docs", ".okf", "applications", "README.md"]
-# History: decision records, the bundle's log, the cluster's history deck, the
-# retired MinIO page, this test, captured fixtures and TUI snapshots, and the frozen record of
-# Grafana's panels with the tests that read it.
+# History: decision records, the bundle's log, the retired MinIO page, this
+# test, captured fixtures and TUI snapshots, and the frozen record of
+# Grafana's panels with the tests that read it, and the deck that tells how
+# the cluster got here.
 ALLOWED = (
+    "docs/presentations/localstack-edge-cluster.html",
     ".okf/decisions/",
     ".okf/log.md",
-    "docs/presentations/localstack-edge-cluster.html",
     ".okf/components/minio.md",
     "cli/tests/test_loki_removed.py",
     "cli/tests/fixtures/capture/",

@@ -1,7 +1,7 @@
 ---
 type: component
 title: ov-sync-consumer, repo docs into OpenViking
-description: "How repo docs in the ov-sync bucket reach OpenViking: one Go binary run as a receiver sidecar inside the seaweedfs job and as a consumer on radxa, joined by the JetStream stream OV_SYNC. The consumer writes text, uploads every other file into a folder it owns, sends each version once by a NATS key-value record, and repairs lost events with a catch-up pass."
+description: "How repo docs in the ov-sync bucket reach OpenViking: one Go binary run as a receiver sidecar inside the seaweedfs job and as a consumer on radxa, joined by the JetStream stream OV_SYNC. The consumer writes text, uploads every other file into a folder it owns, sends each version once by a NATS key-value record, repairs lost events with a catch-up pass, and turns CI push manifests into entity-memory sessions."
 tags: [ov-sync-consumer, openviking, seaweedfs, nats, jetstream, go, component]
 status: stable
 generated:
@@ -18,6 +18,8 @@ sources:
     resource: applications/ov-sync-consumer/internal/consumer/catchup.go
   - id: record
     resource: applications/ov-sync-consumer/internal/consumer/record.go
+  - id: push
+    resource: applications/ov-sync-consumer/internal/consumer/push.go
   - id: openviking-client
     resource: applications/ov-sync-consumer/internal/consumer/openviking.go
   - id: mapping
@@ -117,7 +119,7 @@ write triggers.
 
 For each event it strips `/buckets/ov-sync/` from the key, skips folder
 events, and maps the key through the prefix map. Keys under `_state/`,
-unmapped prefixes and junk are skipped. Junk is OS files (`.DS_Store`,
+unmapped prefixes and junk are skipped, except push manifests (below). Junk is OS files (`.DS_Store`,
 AppleDouble `._*`, `Thumbs.db`, `desktop.ini`), anything under
 `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`,
 `node_modules/`, `.venv/`, `.git/`, `.claude/` or `.terraform/`, and
@@ -223,6 +225,33 @@ sent only when the delivery record has not settled it:
   Either way the key's record entry goes too. A recursive delete holds a
   lock that keeps every write out until it is done.
 
+### Push sessions
+
+With its `push-manifest` input on, the openviking-sync action writes
+`<owner>/<repo>/_state/pushes/<sha>.json` after a run that changed `.okf/`
+Markdown other than `index.md`: the commit subject and, per file, a diff
+against the bucket's old copy, the whole text, or a delete
+([ADR 0063](/decisions/0063-openviking-memories-come-from-repo-pushes-not-agent-sessions.md)).
+A worker that gets its event only records it as `queued` and acks, so the
+file sync never waits. One push goroutine, outside the rate limiter, sends
+queued manifests one at a time, so it holds at most one OpenViking slot.
+
+It splits the messages into chunks of at most 70 KB, each a session
+`push-<sha>-<chunk>-<attempt>` with memory policy self only, peer off,
+`memory_types: ["entities"]` and working memory off. The first message names
+the push and asks that each memory keep its file's `viking://` URI; each
+other message is one file, citing that URI. It commits the session and polls
+the commit task: a chunk is delivered when the task completes, and a failed
+task goes again as a new attempt. The entry's `push` field holds each chunk's
+session, attempt and task before the session is created, so a restart resumes
+the same session and sends only the messages it is missing. Failures count
+toward the same backoff and 5-failure limit as files. Catch-up queues any
+listed manifest whose version is not settled.
+
+Session ids carry no manifest version, so they stay unique only while the
+push's record entry lives. Nothing deletes manifests, and `CarryOver` does
+not copy push entries; a move to a new record bucket would reuse old ids.
+
 ### Delivery record
 
 The NATS key-value bucket `OV_SYNC_DELIVERED_V2`, which the consumer creates
@@ -230,6 +259,7 @@ at start the way it creates the stream, holds one entry per bucket key: the
 ETag last handled, its outcome, and for a delivery its `location`.
 
 - `delivered`, or `skipped` (blank, or text that is not UTF-8).
+- `queued`: a push manifest waiting for the push goroutine.
 - `collision`: another key owns the URI. Judged again on every send, so the
   key goes once the owner leaves.
 - `refused`: a 4xx other than 401, 403, 404, 408, 409 and 429. Final at once.
@@ -367,6 +397,10 @@ the consumer. Push the image before either, with
 | One add per version across a timeout, a 500 with files and a race, and a failed update retries | `TestTimedOutAddNotResent`, `TestServerErrorWithFilesAccepted`, `TestCatchUpRacesEvent`, `TestFailedUpdateRetried`, `TestFailedUpdateSameSecond` |
 | In-progress acks keep a slow event on one worker | `TestSlowAddSendsInProgress` |
 | A deleted upload key's folder goes in one recursive delete | `TestEventDeletesUploadFolder` |
+| A push manifest becomes chunks of at most 70 KB with the entities-only policy, one message per file citing its URI, and a commit | `TestPushSessionShape` |
+| No second session for a chunk on redelivery or restart, and a failed task goes again as a new attempt | `TestPushSessionOnce` |
+| Catch-up sends a lost manifest, and a failed push backs off | `TestPushCatchUpAndRetry` |
+| File events keep flowing while a push is slow, and pushes hold one OpenViking slot | `TestPushDoesNotBlockFiles` |
 | Both roots deploy the same image | the justfile's tag check |
 | The receiver owns the namespace and the service, restart attempts at least three, its template is noop | `cli/tests/test_seaweedfs_jobspec.py` |
 

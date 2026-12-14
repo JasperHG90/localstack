@@ -1,25 +1,47 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-evals-from-git",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "done",
+  "attempts": 1,
   "plan_rounds": 2,
-  "review_rounds": 0,
+  "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "9cf44dafa5941a1cd5216c74c6404e8d3c8eedd6a806ae29216d42d804dd3b37",
+    "tree": "c4d96d67a09858223326776fff7df7cd343d622f",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "cli/tests/test_openobserve_evals.py",
+          "deployments/applications/openobserve/evals/README.md",
+          "scripts/openobserve_push_evals.sh"
+        ]
+      }
+    ],
+    "at": "2026-12-14T13:54:16+00:00"
+  },
   "ask": "j-20261214T131342+0000-fa3af600",
   "split": "j-20261214T132121+0000-10b0f7c5",
   "split_plan_hash": "4989d98df64856c2125cbe9fe9ff6e7b7717dc1bc0b12a2a7c0ddc554a75ab51",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "d87f549f71bdb292fb75c5ee0f38f0e47e212282",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
-  "stamps": [],
+  "worktree": "/home/vscode/workspace.worktrees/openobserve-evals-from-git",
+  "branch": "loop/openobserve-evals-from-git",
+  "stamps": [
+    "dcfb1648116d30ec92c18c83d635b9ee590df9870fa6aca8b66d3bbe1374d9de",
+    "3873102e5cca4e7e40107f1045b1b03858b3b4e3a1931c4662913806e5a8fc92",
+    "9cf44dafa5941a1cd5216c74c6404e8d3c8eedd6a806ae29216d42d804dd3b37"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude-main",
     "hash": "36699d1c2f8439eeadb0b6ac3471595c16d578287fc6c29b1224fea9b1ceb159",
@@ -83,16 +105,16 @@
   "waivers": [],
   "overrides": [],
   "round": {
-    "kind": "plan",
+    "kind": "review",
     "n": 2,
-    "binds": "4989d98df64856c2125cbe9fe9ff6e7b7717dc1bc0b12a2a7c0ddc554a75ab51",
-    "started_at": "2026-12-14T13:21:29+00:00",
+    "binds": "9cf44dafa5941a1cd5216c74c6404e8d3c8eedd6a806ae29216d42d804dd3b37",
+    "started_at": "2026-12-14T13:54:20+00:00",
     "passes": [
-      "plan-reviewer"
+      "reviewer"
     ],
-    "tree": null,
-    "plan_hash": null,
-    "eval_hash": null,
+    "tree": "c4d96d67a09858223326776fff7df7cd343d622f",
+    "plan_hash": "4989d98df64856c2125cbe9fe9ff6e7b7717dc1bc0b12a2a7c0ddc554a75ab51",
+    "eval_hash": "36699d1c2f8439eeadb0b6ac3471595c16d578287fc6c29b1224fea9b1ceb159",
     "scope": "full",
     "sent_back": [],
     "since": null,
@@ -120,8 +142,38 @@
       "to": "ready",
       "at": "2026-12-14T13:22:13+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-14T13:22:50+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-14T13:40:13+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-14T13:47:59+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-14T13:54:16+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T14:01:54+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:22:40+00:00"
+  "at": "2026-12-14T14:01:54+00:00"
 }
