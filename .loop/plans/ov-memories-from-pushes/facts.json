@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-memories-from-pushes",
-  "plan_hash": "ceb8d11fac26ab57a831f237206e62fe1e4f18244851c7a88d3caaab60b5004c",
+  "plan_hash": "aa92bd2a508aa26443a9594aebb0622bea00aa56f4c1a708dfd15d904d1483a7",
   "problems": [
     {
       "id": "P1",
@@ -44,7 +44,7 @@
         ".github/workflows/openviking-sync.yaml",
         "cli/tests/test_openviking_sync_action.py"
       ],
-      "checked_by": "tests in `cli/tests/test_openviking_sync_action.py` for a push with an added, a changed (diff against the old object) and a deleted `.okf/` file, `index.md` left out, and no manifest when the input is off or no `.okf/` file changed",
+      "checked_by": "tests in `cli/tests/test_openviking_sync_action.py` for a push with an added, a changed (diff against the old object) and a deleted `.okf/` Markdown file, `index.md` and non-Markdown files left out, and no manifest when the input is off or no `.okf/` file changed",
       "seen_by": "calling code"
     },
     {
@@ -74,7 +74,7 @@
         "deployments/applications/services.tf",
         "deployments/infrastructure/services.tf"
       ],
-      "checked_by": "Go tests against the fake OpenViking: one session per manifest with the memory_policy above and one message per file citing its URI and the one link-keeping line, no second session on redelivery or after a crash between create and commit, catch-up sends an unrecorded manifest, and file events keep flowing while a push is slow; then one live push checked in OpenViking and the consumer's logs",
+      "checked_by": "Go tests against the fake OpenViking: one session per chunk of at most 70 KB with the memory_policy above and one message per file citing its URI and the one link-keeping line, no second session for a chunk on redelivery or after a crash between create and commit, a failed extraction task retried as a new attempt, catch-up sends an unrecorded manifest, and file events keep flowing while a push is slow; then one live push checked in OpenViking and the consumer's logs",
       "seen_by": "operator"
     },
     {
