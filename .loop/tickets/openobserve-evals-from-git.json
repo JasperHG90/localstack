@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-evals-from-git",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -102,8 +102,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "4989d98df64856c2125cbe9fe9ff6e7b7717dc1bc0b12a2a7c0ddc554a75ab51",
   "intent": {
@@ -135,8 +135,14 @@
       "to": "verifying",
       "at": "2026-12-14T13:40:13+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-14T13:47:59+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:40:17+00:00"
+  "at": "2026-12-14T13:47:59+00:00"
 }
