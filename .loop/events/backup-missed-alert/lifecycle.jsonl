@@ -18,3 +18,4 @@
 {"at": "2026-12-14T13:23:29+00:00", "binds": "5ca85670a1313e2e0d843a9ea52050dc240e980b6fe4f584a19a804bd784708a", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "d8d111fb1ec47615481a0b10e428b7319b305179"}
 {"at": "2026-12-14T13:23:59+00:00", "dispatched_at": "2026-12-14T13:23:29+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-14T13:23:46+00:00"}}
 {"at": "2026-12-14T13:24:11+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "e6b1cb1c1e58e52fce88c90cb9ebebec7e7e34b1"}
+{"at": "2026-12-14T13:27:02+00:00", "branch": "loop/backup-missed-alert", "kind": "land", "schema_version": "1.1", "sha": "81ade7bc808c0648498a484b2f20e53f12af8a73"}
