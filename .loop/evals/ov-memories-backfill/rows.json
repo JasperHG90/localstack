@@ -3,14 +3,14 @@
   "rows": [
     {
       "id": "r1",
-      "behavior": "ov-sync-consumer backfill <prefix> sends one session per top-level .okf/ folder under that prefix, whole files, each message citing its viking:// URI, with the push path's memory_policy, and leaves out generated index.md files",
-      "fails_when": "the fake OpenViking sees a session mixing folders, a diff instead of whole text, a message without its URI, another memory_policy, or an index.md",
+      "behavior": "ov-sync-consumer backfill <prefix> sends one session per top-level .okf/ folder under that prefix, whole files, each message citing its viking:// URI, with the push path's memory_policy, and leaves out generated index.md files and non-Markdown files",
+      "fails_when": "the fake OpenViking sees a session mixing folders, a diff instead of whole text, a message without its URI, another memory_policy, an index.md, or a non-Markdown file",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestBackfillSessionPerFolder"
     },
     {
       "id": "r2",
-      "behavior": "a folder too large for one session is split into sessions each estimated under the 150k-token cap, never splitting a file, and sessions are sent one after another",
-      "fails_when": "a session's estimate exceeds the cap, a file is split across sessions, or two sessions are in flight at once",
+      "behavior": "a folder larger than 70 KB of whole files is split into sessions of at most 70 KB each (a single larger file alone in its own session), never splitting a file, and sessions are sent one after another",
+      "fails_when": "a session holds more than 70 KB with more than one file, a file is split across sessions, or two sessions are in flight at once",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestBackfillSplitsLargeFolder"
     },
     {
@@ -21,8 +21,8 @@
     },
     {
       "id": "r4",
-      "behavior": "a second backfill run for the same prefix sends no chunk already sent, and backfill never deletes a resource or memory",
-      "fails_when": "the rerun creates a session for a recorded chunk, or the fake OpenViking sees any DELETE",
+      "behavior": "a second backfill run for the same prefix, after a catch-up pass of the running consumer, sends no chunk already sent, a crash between create and commit reuses that chunk's session, and backfill never deletes a resource or memory",
+      "fails_when": "the rerun creates a session for a recorded chunk, catch-up prune removes a chunk entry, a chunk gets two session creates, or the fake OpenViking sees any DELETE",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestBackfillRerunAndReadOnly"
     },
     {

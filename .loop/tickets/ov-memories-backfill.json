@@ -22,23 +22,23 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/main",
-    "hash": "2062020211552cc9818819f7702184e5b2fc0a2054277d2b7df47535e4f18803",
-    "at": "2026-12-14T12:38:12+00:00"
+    "hash": "f1d7dbc2a357c415930788519bf874251fd137908abfb9f3bb27f21e0507c95f",
+    "at": "2026-12-14T12:41:20+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "ov-sync-consumer backfill <prefix> sends one session per top-level .okf/ folder under that prefix, whole files, each message citing its viking:// URI, with the push path's memory_policy, and leaves out generated index.md files",
-      "fails_when": "the fake OpenViking sees a session mixing folders, a diff instead of whole text, a message without its URI, another memory_policy, or an index.md",
+      "behavior": "ov-sync-consumer backfill <prefix> sends one session per top-level .okf/ folder under that prefix, whole files, each message citing its viking:// URI, with the push path's memory_policy, and leaves out generated index.md files and non-Markdown files",
+      "fails_when": "the fake OpenViking sees a session mixing folders, a diff instead of whole text, a message without its URI, another memory_policy, an index.md, or a non-Markdown file",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestBackfillSessionPerFolder",
       "judgment": false
     },
     {
       "id": "r2",
-      "behavior": "a folder too large for one session is split into sessions each estimated under the 150k-token cap, never splitting a file, and sessions are sent one after another",
-      "fails_when": "a session's estimate exceeds the cap, a file is split across sessions, or two sessions are in flight at once",
+      "behavior": "a folder larger than 70 KB of whole files is split into sessions of at most 70 KB each (a single larger file alone in its own session), never splitting a file, and sessions are sent one after another",
+      "fails_when": "a session holds more than 70 KB with more than one file, a file is split across sessions, or two sessions are in flight at once",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestBackfillSplitsLargeFolder",
       "judgment": false
     },
@@ -51,8 +51,8 @@
     },
     {
       "id": "r4",
-      "behavior": "a second backfill run for the same prefix sends no chunk already sent, and backfill never deletes a resource or memory",
-      "fails_when": "the rerun creates a session for a recorded chunk, or the fake OpenViking sees any DELETE",
+      "behavior": "a second backfill run for the same prefix, after a catch-up pass of the running consumer, sends no chunk already sent, a crash between create and commit reuses that chunk's session, and backfill never deletes a resource or memory",
+      "fails_when": "the rerun creates a session for a recorded chunk, catch-up prune removes a chunk entry, a chunk gets two session creates, or the fake OpenViking sees any DELETE",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestBackfillRerunAndReadOnly",
       "judgment": false
     },
@@ -78,7 +78,31 @@
       "judgment": false
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/main",
+      "reason": "Plan review round 1: 70 KB session cap instead of 150k tokens; chunk record keys survive catch-up prune; crash reuses session; Markdown only.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when"
+          ],
+          "r2": [
+            "behavior",
+            "fails_when"
+          ],
+          "r4": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-14T12:41:20+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -119,5 +143,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:41:11+00:00"
+  "at": "2026-12-14T12:41:20+00:00"
 }
