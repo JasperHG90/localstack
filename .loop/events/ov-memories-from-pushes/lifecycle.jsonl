@@ -3,3 +3,4 @@
 {"at": "2026-12-14T11:47:10+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-14T11:47:13+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-14T11:47:15+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-14T12:38:04+00:00", "grant": "g23", "hash": "b0037e56e93af717586e806d6ab4409d420a12f69e7c2c04a64dbe4be8407c25", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/main", "step": "eval-sign"}
