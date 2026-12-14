@@ -140,8 +140,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "pass"
   },
   "plan_hash": "2d659549bd7a62cc9319b129e5a74633b6dfdf3c06c44a6b456f91b969c798f2",
   "intent": {
@@ -178,5 +178,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T14:03:26+00:00"
+  "at": "2026-12-14T14:08:28+00:00"
 }
