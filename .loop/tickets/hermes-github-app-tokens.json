@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "stage": "planning",
+  "stage": "blocked",
   "attempts": 0,
   "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "finding-open-two-rounds",
+    "message": "finding plan-reviewer:p4 stayed open across two rounds",
+    "plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
+    "at": "2026-12-14T12:41:40+00:00",
+    "resign_eval": false
+  },
   "fix": null,
   "ask": "j-20261214T113252+0000-2daf2f1e",
   "split": "j-20261214T124025+0000-cf09ba18",
@@ -45,8 +51,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "blocked"
   },
   "plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
   "intent": {
@@ -60,8 +66,14 @@
       "to": "planning",
       "at": "2026-12-14T11:33:55+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-14T12:41:40+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:40:31+00:00"
+  "at": "2026-12-14T12:41:40+00:00"
 }
