@@ -3,7 +3,7 @@
   "slug": "ov-memories-backfill",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -108,9 +108,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "5e7f1c529dec693f3cbcd16846f42ea26dfa931508ce4d0862fbaf23fce40c83",
-    "started_at": "2026-12-14T12:38:24+00:00",
+    "n": 2,
+    "binds": "2d659549bd7a62cc9319b129e5a74633b6dfdf3c06c44a6b456f91b969c798f2",
+    "started_at": "2026-12-14T12:41:31+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -123,10 +123,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "5e7f1c529dec693f3cbcd16846f42ea26dfa931508ce4d0862fbaf23fce40c83",
+  "plan_hash": "2d659549bd7a62cc9319b129e5a74633b6dfdf3c06c44a6b456f91b969c798f2",
   "intent": {
     "epic": null,
     "depends_on": [
@@ -143,5 +143,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:41:20+00:00"
+  "at": "2026-12-14T12:41:31+00:00"
 }
