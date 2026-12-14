@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "openobserve-evals-from-git",
-  "plan_hash": "21e2bf04d044b51615f167e6e22ad3810b5aa6d9123fb2fe85c7db0c8ec96cf4",
+  "plan_hash": "4989d98df64856c2125cbe9fe9ff6e7b7717dc1bc0b12a2a7c0ddc554a75ab51",
   "problems": [
     {
       "id": "P1",
@@ -74,7 +74,7 @@
         "new:scripts/openobserve_push_evals.sh",
         "deployments/applications/services.tf"
       ],
-      "checked_by": "tests in `new:cli/tests/test_openobserve_evals.py` that run the script against a fake API (as `cli/tests/test_openobserve_providers.py` does) and assert POST on an empty store, adoption of existing objects by name, ids resolved in bodies, a new job activated, and no PUT on a second run with unchanged files",
+      "checked_by": "tests in `new:cli/tests/test_openobserve_evals.py` that run the script against a fake API (as `cli/tests/test_openobserve_providers.py` does) and assert POST on an empty store, adoption of existing objects by name, ids resolved in bodies, a new job activated, and no PUT on a second run with unchanged files; and a test that `terraform_data.openobserve_evals` has `depends_on` naming `terraform_data.openobserve_providers`, so on a fresh OpenObserve the evals push runs after the `Bifrost decisions` provider exists",
       "seen_by": "operator"
     },
     {
@@ -116,12 +116,12 @@
       "touches": [
         "new:deployments/applications/openobserve/evals/README.md"
       ],
-      "checked_by": "a test that the README exists, names each of the four kinds, lists each operator in the script's allow-list, and mentions every top-level key the four example files use",
+      "checked_by": "a test that the README exists, names each of the four kinds, lists each operator in the script's allow-list, and mentions every top-level key the four example files use; the README also says an apply activates a job that is not `active`, so a job paused in the UI is turned back on",
       "seen_by": "operator"
     },
     {
       "id": "O5",
-      "change": "The component page, the how-to and the architecture knowledge describe evals as code",
+      "change": "The component page and the how-to describe evals as code",
       "kind": "support",
       "goal": "G3",
       "goal_index": 2,
