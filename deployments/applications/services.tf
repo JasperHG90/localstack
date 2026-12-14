@@ -430,6 +430,29 @@ resource "terraform_data" "openobserve_providers" {
   }
 }
 
+### OpenObserve's score configs, scorers, eval jobs and datasets, from
+### openobserve/evals/, pushed like the alerts above. A scorer names its
+### provider, so this runs after the providers push: on a fresh OpenObserve the
+### "Bifrost decisions" provider would not exist yet. The script writes only
+### what differs from the files, because every PUT bumps a version
+### (spike:openobserve-evals-from-git/4).
+resource "terraform_data" "openobserve_evals" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve, terraform_data.openobserve_providers]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_push_evals.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "${abspath(path.module)}/openobserve/evals",
+    ])
+  }
+}
+
 ### Custom role `fulladmin`, which Vault group `fulladmin` (infrastructure
 ### root, identity.tf) maps to when its members sign in through Dex. An SSO
 ### user cannot hold the built-in admin role (spike:openobserve-enterprise/10),

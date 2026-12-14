@@ -5,6 +5,8 @@ sources:
   - resource: deployments/applications/openobserve/providers/bifrost.json
   - resource: deployments/applications/openobserve/providers/bifrost_decisions.json
   - resource: scripts/openobserve_push_providers.sh
+  - resource: scripts/openobserve_push_evals.sh
+  - resource: deployments/applications/openobserve/evals/README.md
 ---
 
 # How to add an LLM judge in OpenObserve
@@ -70,8 +72,30 @@ without its `ollama/` prefix. If Score is empty, open Raw response: a key
 other than `score` means step 3's last line is missing. Save the scorer once
 the test scores.
 
+### Step 5: Keep the judge in git
+
+A judge made in the UI lives only in OpenObserve. Write it as files under
+`deployments/applications/openobserve/evals/`: the score config in
+`score_configs/`, the scorer in `scorers/` with its template in a `.txt` file
+beside it, and, to score spans as they arrive, an eval job in `eval_jobs/`.
+The [evals README](../../deployments/applications/openobserve/evals/README.md)
+lists each file's keys. Use the same names as in the UI, so the push takes
+over the objects you made instead of adding copies. Then apply the
+applications root:
+
+```bash
+cd deployments/applications && just apply
+```
+
+The apply prints `creating scorer <name>` or `updating scorer <name>` for each
+object it writes, and nothing for one that already matches its file. A file
+with an unknown filter operator or a name no other file defines stops the
+apply before it writes anything.
+
 ## Additional resources
 
 - [OpenObserve component notes](../../.okf/components/openobserve.md#the-model-provider):
   why the provider reaches Bifrost through a loopback forwarder.
 - [How to group Claude Code sessions in OpenObserve](group-claude-code-sessions-in-openobserve.md)
+- [OpenObserve component notes on evals from git](../../.okf/components/openobserve.md#evals-from-git):
+  why the push compares before it writes.

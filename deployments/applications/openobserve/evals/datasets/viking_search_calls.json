@@ -1,0 +1,9 @@
+{
+  "name": "viking_search_calls",
+  "description": "viking_search tool calls sampled at 10% by the viking_search_hit eval job, one span per item, with the judge score in metadata. Fed from _llm_scores.",
+  "tags": [
+    "openviking",
+    "viking_search",
+    "test"
+  ]
+}

@@ -23,6 +23,8 @@ BASE = "c7e1a695"
 KEPT_FILES = {
     THIS_FILE,
     ".okf/components/memex.md",
+    # A timeline of the cluster: it names memex among the retired services.
+    "docs/presentations/localstack-edge-cluster.html",
     ".okf/decisions/index.md",
     ".okf/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md",
     ".okf/decisions/0006-each-converted-job-gets-its-own-vault-jwt-role.md",
