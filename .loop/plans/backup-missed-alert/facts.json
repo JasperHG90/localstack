@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "backup-missed-alert",
-  "plan_hash": "585c3c4fa3cc59e21944f9e5a8c28de22dad7aececf24c1ad7b92c904f14d641",
+  "plan_hash": "7406514cef58448989089240d3cbaddc96241d15e642e68bd5aac519390a687c",
   "problems": [
     {
       "id": "P1",
@@ -39,8 +39,7 @@
       "needs_index": [],
       "touches": [
         "deployments/applications/openobserve/alerts/cluster-health.json",
-        "cli/tests/test_openobserve_alerts.py",
-        "deployments/infrastructure/services/prometheus/prometheus.yml"
+        "cli/tests/test_openobserve_alerts.py"
       ],
       "checked_by": "an extended `cli/tests/test_openobserve_alerts.py` asserting both alerts exist and fire on a no-success window but not on a window with a success, plus a live run of the alert query over the 2026-12-10 to 12-14 gap after apply",
       "seen_by": "operator"
