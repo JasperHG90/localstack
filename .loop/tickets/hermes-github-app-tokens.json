@@ -5,7 +5,7 @@
   "attempts": 0,
   "plan_rounds": 3,
   "review_rounds": 0,
-  "extra_plan_rounds": 0,
+  "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
   "blocker": {
     "code": "finding-open-two-rounds",
@@ -33,7 +33,14 @@
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
-  "overrides": [],
+  "overrides": [
+    {
+      "edge": "plan-cap",
+      "reason": "Operator asked for one more plan round after fixing p4 (problem credit) and p6 (services.tf in O5's touches); plan lints clean with every risk settled.",
+      "by": "delegated:jasperginn@gmail.com/agent",
+      "at": "2026-12-14T13:14:38+00:00"
+    }
+  ],
   "round": {
     "kind": "plan",
     "n": 3,
@@ -75,5 +82,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:41:57+00:00"
+  "at": "2026-12-14T13:14:38+00:00"
 }
