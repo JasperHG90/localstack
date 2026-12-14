@@ -211,3 +211,7 @@ classic PATs.
    `renewable=false`, revoke at the cap measured against a fake GitHub API).
    The plan now uses a refresher in the sidecar that renews at 20 minutes
    left, and leaves the mount's lease settings at their defaults.
+   Settled by spike:hermes-github-app-tokens/8 at scaled timings: the file
+   never held under the margin, kept the previous token through two Vault
+   outages, recovered within 3 s, and never held the Vault token. The build
+   copies its stdlib refresher.
