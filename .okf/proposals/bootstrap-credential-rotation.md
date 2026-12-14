@@ -7,7 +7,7 @@ status: draft
 generated:
   by: claude-opus/5.5
   at: 2026-09-26
-stale_after: 6m
+stale_after: 2027-03-26
 sources:
   - id: bootstrap-justfile
     resource: bootstrap/justfile

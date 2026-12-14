@@ -1,0 +1,168 @@
+== ID token, from Vault's OIDC provider after alice signs in to hermes
+header:
+{
+  "alg": "RS256",
+  "kid": "ea714a0d-061d-02dd-dd41-f9663a8b00df"
+}
+claims:
+{
+  "at_hash": "rMwSBPcfrJ07iInIEPyYxg",
+  "aud": "NEWzyc9Eofss1HxZyirxYv7BbFfWOlo0",
+  "c_hash": "GBDaXUucU1bnqSMBIV1UYA",
+  "exp": 1797247862,
+  "groups": [
+    "readers",
+    "people"
+  ],
+  "iat": 1797247262,
+  "iss": "https://127.0.0.1:18443/v1/identity/oidc/provider/lab",
+  "namespace": "root",
+  "nonce": "n",
+  "sub": "b458bd9c-edb1-7898-f267-476b47e51116"
+}
+
+== Actor token, hermes's own identity token
+header:
+{
+  "alg": "RS256",
+  "kid": "a2f15c6a-d6bd-72d4-c3ff-ed275deb0f06"
+}
+claims:
+{
+  "agent": "hermes",
+  "aud": "obo-sts",
+  "exp": 1797247539,
+  "iat": 1797247239,
+  "iss": "https://127.0.0.1:18443/v1/identity/oidc",
+  "namespace": "root",
+  "sub": "d9d5ee5b-40bd-2887-318f-29ffcd5c644b"
+}
+
+== Grant, hermes's ID token traded at the service
+header:
+{
+  "alg": "ES256",
+  "kid": "obo-v1",
+  "typ": "JWT"
+}
+claims:
+{
+  "iss": "https://127.0.0.1:18444",
+  "sub": "b458bd9c-edb1-7898-f267-476b47e51116",
+  "aud": "agent:hermes",
+  "iat": 1797247262,
+  "nbf": 1797247262,
+  "exp": 1797276062,
+  "jti": "fba29defd8cdfd0bcd4422bb06fe8e38",
+  "scope": "",
+  "groups": [
+    "readers",
+    "people"
+  ],
+  "act": {
+    "sub": "hermes"
+  },
+  "allow": {
+    "agent:agent-b": [
+      "read"
+    ],
+    "mock-api": [
+      "read"
+    ]
+  },
+  "giat": 1797247262
+}
+
+== API token, the grant traded for mock-api
+header:
+{
+  "alg": "ES256",
+  "kid": "obo-v1",
+  "typ": "JWT"
+}
+claims:
+{
+  "iss": "https://127.0.0.1:18444",
+  "sub": "b458bd9c-edb1-7898-f267-476b47e51116",
+  "aud": "mock-api",
+  "iat": 1797247262,
+  "nbf": 1797247262,
+  "exp": 1797247562,
+  "jti": "8cfc69ffd544646b8c49da7dce7e43ac",
+  "scope": "read",
+  "groups": [
+    "readers",
+    "people"
+  ],
+  "act": {
+    "sub": "hermes"
+  },
+  "giat": 1797247262,
+  "anc": [
+    "fba29defd8cdfd0bcd4422bb06fe8e38"
+  ]
+}
+
+== API token after a hand-over, agent-b acting on work from hermes
+header:
+{
+  "alg": "ES256",
+  "kid": "obo-v1",
+  "typ": "JWT"
+}
+claims:
+{
+  "iss": "https://127.0.0.1:18444",
+  "sub": "b458bd9c-edb1-7898-f267-476b47e51116",
+  "aud": "mock-api",
+  "iat": 1797247264,
+  "nbf": 1797247264,
+  "exp": 1797247562,
+  "jti": "c4624e5925ecfea7684af2a80881d430",
+  "scope": "read",
+  "groups": [
+    "readers",
+    "people"
+  ],
+  "act": {
+    "sub": "agent-b",
+    "act": {
+      "sub": "hermes"
+    }
+  },
+  "giat": 1797247262,
+  "anc": [
+    "fba29defd8cdfd0bcd4422bb06fe8e38",
+    "3812b7a66b1fb886c38b17ac58f49979"
+  ]
+}
+
+== Token exchange response (grant for mock-api)
+{
+  "access_token": "eyJhbGciO...",
+  "expires_in": 300,
+  "issued_token_type": "urn:ietf:params:oauth:token-type:jwt",
+  "scope": "read",
+  "token_type": "Bearer"
+}
+
+== Transit signing: the service sends base64(header.payload), Vault answers
+{
+  "signature": "vault:v1:tTE-eZhb...",
+  "key_version": 1
+}
+
+== Public keys the service serves at /.well-known/jwks.json
+{
+  "keys": [
+    {
+      "use": "sig",
+      "kty": "EC",
+      "kid": "obo-v1",
+      "crv": "P-256",
+      "alg": "ES256",
+      "x": "w4a86hbT10C-k94ArYDHYYcZ9DrR44-crSBogGcu_LM",
+      "y": "NFX5z-EHnpp5Rf1xJbHvNgm1CjexTV2oaPHkL0s_9gQ"
+    }
+  ]
+}

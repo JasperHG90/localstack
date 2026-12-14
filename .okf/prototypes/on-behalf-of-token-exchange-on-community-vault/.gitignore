@@ -1,0 +1,9 @@
+# Everything run.sh builds or writes while it runs. results.txt is kept.
+bin/
+tls/
+nomad-data/
+*.log
+*.out
+nomad.hcl
+sts.json
+sts.nomad.hcl

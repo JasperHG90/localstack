@@ -1,0 +1,132 @@
+go: downloading github.com/go-jose/go-jose/v4 v4.1.9
+Vault v2.0.3, Nomad v2.0.4
+
+
+==> View this job in the Web UI: http://127.0.0.1:14646/ui/jobs/obo-sts@default
+
+== Vault login through Nomad (jwt-nomad)
+ok   N1 the service's token came from auth/jwt-nomad/login
+ok   N2 its policies are default and obo-sts only
+ok   N3 Nomad renewed the token past its period
+
+== TLS
+ok   T1 the service refuses an http issuer
+ok   T2 the mock API refuses an http issuer
+
+== Direct path: the agent holds the ID token
+ok   D1 an ID token cannot go straight to an API
+ok   D2 agent-b cannot trade hermes's ID token
+ok   D3 hermes trades it for a grant
+ok   D4 the grant's issuer is https
+ok   D5 the grant lasts 8 hours
+ok   D6 the same ID token cannot be traded twice
+ok   D7 five racing trades of one ID token: exactly one wins
+ok   D8 a respelled signature is still the same, used ID token
+
+== Spending the grant
+   claims: {"sub":"b458bd9c-edb1-7898-f267-476b47e51116","aud":"mock-api","act":{"sub":"hermes"},"scope":"read","groups":["readers","people"],"exp_in":300,"giat":1797247262,"anc":["fba29defd8cdfd0bcd4422bb06fe8e38"]}
+ok   S1 API accepts it; spending its own grant adds no hop
+ok   S1a the person is alice's entity
+ok   S1b her groups came through from the ID token
+ok   S2 the API token lives 5 minutes
+ok   S3a hermes cannot pass to agent-b before alice consents to agent-b
+ok   S3b alice consents to agent-b through the device flow
+ok   S3 a token passed to agent-b is refused by the API
+ok   S4 agent-b re-trades it; the chain nests
+ok   S5 a later hop never outlives the token it came from
+ok   S6 agent-b cannot widen scope
+ok   S6b agent-b cannot reach an API hermes cannot
+ok   S6c with its own grant agent-b can
+ok   S7 agent-b cannot spend hermes's grant
+ok   S8 hermes cannot reach an unlisted audience
+ok   S9 hermes cannot ask for write
+ok   S10 missing actor token
+ok   S11 an ID token is not an actor token
+ok   S12 a tampered token is refused
+ok   S13 a raw ID token is refused by the API
+ok   S14 a grant is refused by the API
+
+== Headless agent: device flow
+ok   H1 polling before approval says pending
+ok   H2 the consent page names the agent
+ok   H3 the service sends the browser to Vault's sign-in
+ok   H4 with PKCE S256
+ok   H5 the callback approves
+ok   H6 the agent's poll returns a grant
+ok   H7 the grant works
+ok   H8 a device code pays out once
+ok   H9 the callback cannot be replayed
+ok   H10 a user code starts one sign-in only
+ok   H11 agent-b cannot poll hermes's device code
+ok   H13 the approval POST needs the page's cookie
+ok   H13a a matching cookie and form value from another login do not count
+ok   H13c this login's own cookie and form value do
+ok   H14 the consent page cannot be framed
+ok   H15 the cookie is SameSite=Strict
+ok   H15a and host-only (__Host- prefix, Path=/)
+ok   H16 an agent's own Vault login cannot sign in as a person
+ok   H12 Vault refuses a PKCE code redeemed without its verifier
+
+== Revocation
+ok   R1 live check passes before revocation
+ok   R2 hermes revokes its API token
+ok   R3 the live check now refuses it
+ok   R4 a local-only check still accepts it until exp
+ok   R5 agent-b cannot revoke hermes's grant
+ok   R6 so the grant still works
+ok   R7 hermes revokes the whole grant
+ok   R8 the grant can no longer be spent
+ok   R9 tokens already spent from it fail the live check
+ok   R10a introspection answers the service a token was issued to
+ok   R10 introspection tells another service nothing
+ok   R11 introspection needs a service token
+ok   R11a hermes revokes the token it passed to agent-b
+ok   R11b agent-b's tokens minted from it die too
+ok   R11c a turned-off agent cannot trade a token handed to it earlier
+ok   R12 alice may withdraw her own consent
+ok   R13 the grant from that consent stops working, whatever time the record claims
+ok   R14 and so does agent-b's token that hermes passed on
+ok   R14b (agent-b asked for no scope and got only read)
+ok   R15 the older direct grant is withdrawn too
+ok   R16 alice cannot write another person's consent
+ok   R17 the service cannot write consent records
+ok   R18 signing in again after withdrawing works
+ok   R18a it does not revive the older grant
+ok   R18c agent-b cannot trade a token handed to it before the withdrawal
+ok   R18b withdrawing agent-b holds after a fresh hermes sign-in
+ok   R19 turning hermes off stops its grants
+ok   R20 and stops new sign-ins
+ok   R20a for that reason
+ok   R21 turning it back on allows a new sign-in
+
+== Vault policy boundaries
+ok   P1 hermes cannot mint agent-b's actor token
+ok   P2 hermes cannot sign with Transit
+ok   P3 hermes cannot read its client secret
+ok   P4 the service cannot mint identity tokens
+ok   P5 the service cannot write the kill switch
+
+== Key rotation
+ok   K1 after rotation new tokens carry kid obo-v2
+ok   K2 the API accepts the v2 token
+ok   K3 the API still accepts the v1 token
+
+== may_act: can a Vault scope template name the client?
+ok   M1 a template can read the person
+ok   M2 a template cannot name the client
+ok   M3 nor under another spelling
+
+passed 93, failed 0
+== service log (last 12 lines)
+2026/12/14 12:21:08 refused: invalid_target: consent for agent-b withdrawn
+2026/12/14 12:21:08 refused: invalid_grant: agent hermes is turned off
+2026/12/14 12:21:08 refused: authorization_pending: waiting for the person
+2026/12/14 12:21:08 callback: invalid_grant: agent hermes is turned off
+2026/12/14 12:21:08 refused: access_denied: access_denied
+2026/12/14 12:21:08 refused: authorization_pending: waiting for the person
+2026/12/14 12:21:08 issued person=b458bd9c-edb1-7898-f267-476b47e51116 chain=[hermes] aud=agent:hermes scope="" exp_in=28800s anc=0
+2026/12/14 12:21:08 issued person=b458bd9c-edb1-7898-f267-476b47e51116 chain=[hermes] aud=mock-api scope="read" exp_in=300s anc=1
+2026/12/14 12:21:08 refused: authorization_pending: waiting for the person
+2026/12/14 12:21:09 issued person=b458bd9c-edb1-7898-f267-476b47e51116 chain=[agent-b] aud=agent:agent-b scope="" exp_in=28800s anc=0
+2026/12/14 12:21:09 issued person=b458bd9c-edb1-7898-f267-476b47e51116 chain=[agent-b] aud=mock-api scope="read write" exp_in=300s anc=1
+2026/12/14 12:21:12 issued person=b458bd9c-edb1-7898-f267-476b47e51116 chain=[agent-b] aud=mock-api scope="read write" exp_in=300s anc=1

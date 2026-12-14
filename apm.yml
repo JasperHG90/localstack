@@ -15,6 +15,7 @@ dependencies:
     # Skills, each at the commit aim installed it from, so their content does
     # not change in the move from aim.
     - jasperhg90/skills/skills/architecture/manifesto#7e0ee1b4260c1bbe9b4c917ccc6a6aa5e169609c
+    - jasperhg90/skills/skills/architecture/c4-diagrams#27a23a66b7c780be6f2f00f6d6955275d575efc9
     - jasperhg90/skills/skills/learning/deep-explain#7e0ee1b4260c1bbe9b4c917ccc6a6aa5e169609c
     - jasperhg90/skills/skills/documentation/doc-write#7e0ee1b4260c1bbe9b4c917ccc6a6aa5e169609c
     - jasperhg90/skills/skills/development/python-review#7e0ee1b4260c1bbe9b4c917ccc6a6aa5e169609c

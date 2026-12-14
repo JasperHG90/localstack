@@ -7,7 +7,7 @@ status: stable
 generated:
   by: claude-opus/5.5
   at: 2026-09-26
-stale_after: 6m
+stale_after: 2027-03-26
 sources:
   - id: postgres-vault-dynamic-creds-spike
     resource: .okf/proposals/postgres-dynamic-credentials.md
