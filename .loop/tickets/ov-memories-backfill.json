@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-memories-backfill",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261214T121957+0000-646f43ab",
+  "split": "j-20261214T122039+0000-1ea2548b",
+  "split_plan_hash": "5e7f1c529dec693f3cbcd16846f42ea26dfa931508ce4d0862fbaf23fce40c83",
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "7d9765c5f79874bb8eb0e54cc971dda2509f2f6569bc96fc98b9988b18329d87",
+  "intent": {
+    "epic": null,
+    "depends_on": [
+      "ov-memories-from-pushes"
+    ],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-14T12:20:20+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T12:20:39+00:00"
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-memories-backfill",
+  "plan_hash": "5e7f1c529dec693f3cbcd16846f42ea26dfa931508ce4d0862fbaf23fce40c83",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The memory tree holds nothing from the `.okf/` knowledge written before push sessions began, and most of those files never change again"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The memories cover the current `.okf/` state once, with a way back if the merge goes wrong"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A one-shot backfill sends the current `.okf/` state as sessions after backing up the memory tree",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/ov-sync-consumer/main.go",
+        "new:applications/ov-sync-consumer/internal/consumer/backfill.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        "applications/ov-sync-consumer/README.md",
+        ".okf/components/ov-sync-consumer.md",
+        "ov-sync-consumer backfill"
+      ],
+      "checked_by": "Go tests against the fake OpenViking: one session per folder, the large folder split under the cap with whole files, `index.md` left out, nothing sent when the backup fails, a rerun sends nothing already sent; then the live run for `JasperHG90/localstack/`",
+      "seen_by": "operator"
+    }
+  ]
+}

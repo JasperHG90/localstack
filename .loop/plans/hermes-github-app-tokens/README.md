@@ -1,0 +1,180 @@
+---
+type: plan
+title: 'Plan: hermes-github-app-tokens'
+description: Replace hermes's classic GitHub PAT with hourly GitHub App installation tokens that Vault mints.
+tags:
+- plan
+generated:
+  by: process:loopctl/3.1.1
+  at: '2026-12-14T11:33:55+00:00'
+slug: hermes-github-app-tokens
+epic: null
+depends_on: []
+priority: null
+schema_version: '2.0'
+---
+
+# hermes-github-app-tokens
+
+<!-- This template was registered in planning. To capture an idea as a stub
+instead (intent for later, promoted by the operator), write the plan with
+`status: draft` in its front matter before the ticket_register tool runs.
+A hand-written plan's front matter needs type: plan, title, description and
+slug; the ticket_register tool fills in generated. Optional: epic, depends_on,
+priority, status, strictness and blocking. -->
+
+Relayed from: none
+<!-- When this ticket carries a finding raised while building another ticket,
+replace "none" with that ticket's slug and the finding, in one line (ADR 0001). -->
+
+## Intent
+
+Hermes stops holding the operator's classic GitHub PAT and uses installation
+tokens from a GitHub App instead. The operator owns the App and installs it on
+the personal account only (all repositories) with contents, pull_requests,
+actions and issues read-write and metadata read; administration and
+workflows:write stay off. Vault mints the tokens through the plugin
+martinbaillie/vault-plugin-secrets-github (v2.4.0), one per read, each
+expiring after 1 hour, so they rotate with no schedule.
+
+Today the token arrives from KV `default/hermes/github` (field `pat`) at
+`deployments/applications/services/hermes.hcl:222` (prestart `config` task,
+copied to the data volume's `.env`) and `deployments/applications/services/hermes.hcl:388`
+(env for the `hermes` task, also as `GH_TOKEN`). The path is set at
+`deployments/applications/services.tf:272`. Hermes reads it through the
+`nomad-workloads` templated KV grant
+(`bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2:1`),
+which its job role `hermes` carries
+(`deployments/infrastructure/machine_roles.tf:493`). Two consumers use it:
+the `github` MCP server (`deployments/applications/services/hermes/config.yaml:120`)
+and `gh`/`git` in the terminal and code tools, through `env_passthrough`
+(`deployments/applications/services/hermes/config.yaml:63`).
+
+The PAT has scopes repo, workflow, write:packages, project, read:user and
+user:email, and it never expires. Measured by the operator:
+`GET /orgs/<org>/repos?type=private` with it returns HTTP 200 for an
+organization the operator belongs to, so hermes can read an employer's
+private code.
+
+The outcome that shows it worked, run from inside the hermes alloc with the
+token it holds: opening a pull request on one of the operator's personal
+repositories and re-running a workflow there both succeed; `POST /user/repos`
+is refused; `GET /orgs/<org>/repos?type=private` for that organization lists
+no private repository; the token's `expires_at` is at most 1 hour after it was
+minted; and the KV path `default/hermes/github` no longer exists.
+
+Design settled by the spikes:
+
+- Vault side: the plugin's permission set `github/permissionset/hermes` holds
+  the five permissions and picks the installation by `installation_id`.
+  Hermes's policy grants read on `github/token/hermes` only, never the bare
+  `github/token`, which mints whatever permissions the caller names
+  (spike:hermes-github-app-tokens/2, spike:hermes-github-app-tokens/4).
+- The App's private key goes to `github/config` as GitHub issues it (PKCS1
+  PEM). The plugin refuses PKCS8 (spike:hermes-github-app-tokens/1).
+- Hermes side: a Nomad template writes the token to a file with
+  `change_mode = "noop"`. git reads it through a credential helper that runs
+  `cat` on the file. The `github` MCP server starts as
+  `sh -c 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat FILE)"; exec npx ...'`,
+  with `max_lifetime_seconds` below the token's remaining life, so hermes
+  respawns it with a fresh token and the task never restarts. The token stays
+  out of the data volume's `.env` (opt/data): the gateway reloads that file with override on
+  every turn, so a stale copy would win (spike:hermes-github-app-tokens/5).
+  The hermes image has no `gh`, and hermes strips `GH_TOKEN` from terminal
+  children, so `GH_TOKEN` goes.
+
+Out of scope: the bootstrap `GITHUB_PAT` that Podman uses to pull from ghcr.io
+(`.okf/proposals/bootstrap-credential-rotation.md`,
+`docs/reference/bootstrap-secrets.md`). Outside Actions, ghcr only accepts
+classic PATs.
+
+## Problems
+
+- P1: Hermes holds a classic PAT that reaches the private repositories of an organization the operator belongs to, and can create repositories and edit workflows
+- P2: The PAT never expires, and nothing rotates it
+- P3: Vault cannot mint GitHub tokens: the server has no `plugin_directory` and no GitHub secrets plugin
+- P4: No record or doc says how a cluster agent gets GitHub credentials, and the docs describe the hand-seeded PAT
+
+## Goals
+
+- G1: Hermes's GitHub credential reaches only the operator's personal repositories, with the permissions the work needs (contents, pull requests, actions, issues, metadata)
+- G2: Each credential expires within an hour and is replaced without a schedule or a person
+- G3: The next reader can tell how cluster agents get GitHub credentials, and why
+
+## Outcomes
+
+### O1: The Vault server loads the GitHub secrets plugin, pinned and registered by SHA-256
+- kind: support
+- goal: G2
+- fixes: P3
+- needs: none
+- touches: `bootstrap/roles/vault_server/templates/vault.hcl.j2`, `bootstrap/roles/vault_server/tasks/main.yml`, `bootstrap/inventory/group_vars/all.yml`
+- checked by: `vault plugin info secret vault-plugin-secrets-github` returns the pinned version and SHA-256 after the playbook runs, the restart and the unseal
+- seen by: operator
+
+### O2: Terraform mounts the plugin and defines the permission set `hermes`, whose tokens only hermes's Vault role may read
+- kind: support
+- goal: G1
+- fixes: P1
+- needs: O1
+- touches: `deployments/infrastructure/machine_roles.tf`, `deployments/infrastructure/variables.tf`
+- checked by: `terraform plan` on the infrastructure root, then a read of `github/token/hermes` with hermes's policy returns a token whose `permissions` equal the five listed, while a read of `github/token` with hermes's policy and a read of `github/token/hermes` with another job's policy are both denied
+- seen by: calling code
+
+### O3: A tracked App manifest and a script create the App, write its private key straight into the plugin config in Vault, and print the install URL
+- kind: support
+- goal: G1
+- fixes: P1
+- needs: O2
+- touches: `new:scripts/github_app_manifest.json`, `new:scripts/github_app_create.py`
+- checked by: a test of the script with GitHub and Vault faked: the PKCS1 key goes only to Vault's `github/config`, never to disk or stdout; then the operator's real run, after which a read of `github/token/hermes` succeeds
+- seen by: operator
+
+### O4: Hermes uses minted installation tokens and the classic PAT is gone
+- kind: behaviour
+- goal: G2
+- fixes: P2
+- needs: O3
+- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `deployments/applications/services/hermes/config.yaml`
+- checked by: the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work after a token renewal with no task restart, no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`
+- seen by: operator
+
+### O5: A draft decision record and the hermes and Terraform-root pages say how agents get GitHub credentials
+- kind: support
+- goal: G3
+- fixes: P4
+- needs: O4
+- touches: `.okf/decisions/index.md`, `.okf/components/hermes.md`, `.okf/components/terraform-roots.md`
+- checked by: `kmctl check`, and a grep showing no page still names `default/hermes/github` as live
+- seen by: nobody
+
+## Could invalidate this plan
+
+- Hourly expiry against an env-var token. Hermes gets the token as process
+   environment (`deployments/applications/services/hermes.hcl:388`, `env = true`),
+   and the `github` MCP server and `gh` inherit it when they start. When Nomad
+   re-renders the template it restarts the task every hour, or the token in
+   the running process goes stale. The OpenViking sidecar solved the same shape
+   with a file and `change_mode = "noop"` (`deployments/applications/services/hermes.hcl:285`).
+   If neither the MCP server nor `gh`/`git` can read a token per call (from a
+   file, a credential helper or a wrapper), the design changes, for example to
+   a loopback proxy that injects the token.
+   Settled by spike:hermes-github-app-tokens/5: git through a credential
+   helper and the MCP server through a respawned `sh -c` wrapper both read the
+   current file; a proxy is ruled out (server-github hardcodes api.github.com).
+- The plugin must load in the cluster's Vault 2.0.3
+   (`bootstrap/inventory/group_vars/all.yml:11`) and register by SHA-256 once
+   a `plugin_directory` is added to `bootstrap/roles/vault_server/templates/vault.hcl.j2`.
+   Adding it needs a Vault restart and an unseal. If the plugin does not run on
+   that version or the server's architecture, there is no minting path.
+   Settled by spike:hermes-github-app-tokens/4: v2.4.0 registered by SHA-256,
+   mounted, took a config and a permission set, and kept them across a
+   restart and unseal. It ran the arm64 binary; firebat is amd64, and the
+   amd64 binary is published under the same signed SHA256SUMS.
+- A role must restrict the minted token's permissions to the five listed,
+   and a token from it must be refused when creating a repository and must not
+   see an organization's private repositories. If the plugin cannot narrow
+   permissions, or the App's installation scope leaks to organizations, the
+   design does not fix P1.
+   Settled on paper by spike:hermes-github-app-tokens/2 (plugin source and
+   GitHub's docs). The end-to-end checks wait for the real App and sit in O4.

@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-github-app-tokens",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 1,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261214T113252+0000-2daf2f1e",
+  "split": "j-20261214T113923+0000-d8077aa0",
+  "split_plan_hash": "1bb3a8400e48e8e7e7f2fa23be0c83442892ebdfb94bbb751202a7c4a8097136",
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "1bb3a8400e48e8e7e7f2fa23be0c83442892ebdfb94bbb751202a7c4a8097136",
+    "started_at": "2026-12-14T12:22:38+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "1bb3a8400e48e8e7e7f2fa23be0c83442892ebdfb94bbb751202a7c4a8097136",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-14T11:33:55+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T12:22:38+00:00"
+}

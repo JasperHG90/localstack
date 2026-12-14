@@ -1,0 +1,9 @@
+[PASS] asset sha256 matches SHA256SUMS vault-plugin-secrets-github-linux-arm64 b61bb44efe2c01d04d0225d72a6548183d3c1d43f8a2f492a6679cf8938f519a
+linux assets in SHA256SUMS: ['vault-plugin-secrets-github-linux-386', 'vault-plugin-secrets-github-linux-amd64', 'vault-plugin-secrets-github-linux-arm', 'vault-plugin-secrets-github-linux-arm64']
+[PASS] unseal
+[PASS] plugin register by sha256 Success! Registered plugin: github
+---- server.log (plugin lines) ----
+2026-12-14T12:36:55.890+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:36:55.890+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-9m1h6b6o/plugins
+2026-12-14T12:36:55.922+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:36:55.922+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-9m1h6b6o/plugins

@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-github-app-tokens",
+  "plan_hash": "1bb3a8400e48e8e7e7f2fa23be0c83442892ebdfb94bbb751202a7c4a8097136",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes holds a classic PAT that reaches the private repositories of an organization the operator belongs to, and can create repositories and edit workflows"
+    },
+    {
+      "id": "P2",
+      "text": "The PAT never expires, and nothing rotates it"
+    },
+    {
+      "id": "P3",
+      "text": "Vault cannot mint GitHub tokens: the server has no `plugin_directory` and no GitHub secrets plugin"
+    },
+    {
+      "id": "P4",
+      "text": "No record or doc says how a cluster agent gets GitHub credentials, and the docs describe the hand-seeded PAT"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes's GitHub credential reaches only the operator's personal repositories, with the permissions the work needs (contents, pull requests, actions, issues, metadata)"
+    },
+    {
+      "id": "G2",
+      "text": "Each credential expires within an hour and is replaced without a schedule or a person"
+    },
+    {
+      "id": "G3",
+      "text": "The next reader can tell how cluster agents get GitHub credentials, and why"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The Vault server loads the GitHub secrets plugin, pinned and registered by SHA-256",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "bootstrap/roles/vault_server/templates/vault.hcl.j2",
+        "bootstrap/roles/vault_server/tasks/main.yml",
+        "bootstrap/inventory/group_vars/all.yml"
+      ],
+      "checked_by": "`vault plugin info secret vault-plugin-secrets-github` returns the pinned version and SHA-256 after the playbook runs, the restart and the unseal",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Terraform mounts the plugin and defines the permission set `hermes`, whose tokens only hermes's Vault role may read",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/machine_roles.tf",
+        "deployments/infrastructure/variables.tf"
+      ],
+      "checked_by": "`terraform plan` on the infrastructure root, then a read of `github/token/hermes` with hermes's policy returns a token whose `permissions` equal the five listed, while a read of `github/token` with hermes's policy and a read of `github/token/hermes` with another job's policy are both denied",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O3",
+      "change": "A tracked App manifest and a script create the App, write its private key straight into the plugin config in Vault, and print the install URL",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "new:scripts/github_app_manifest.json",
+        "new:scripts/github_app_create.py"
+      ],
+      "checked_by": "a test of the script with GitHub and Vault faked: the PKCS1 key goes only to Vault's `github/config`, never to disk or stdout; then the operator's real run, after which a read of `github/token/hermes` succeeds",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "Hermes uses minted installation tokens and the classic PAT is gone",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O3"
+      ],
+      "needs_index": [
+        2
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes/config.yaml"
+      ],
+      "checked_by": "the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work after a token renewal with no task restart, no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O5",
+      "change": "A draft decision record and the hermes and Terraform-root pages say how agents get GitHub credentials",
+      "kind": "support",
+      "goal": "G3",
+      "goal_index": 2,
+      "fixes": "P4",
+      "fixes_index": 3,
+      "needs": [
+        "O4"
+      ],
+      "needs_index": [
+        3
+      ],
+      "touches": [
+        ".okf/decisions/index.md",
+        ".okf/components/hermes.md",
+        ".okf/components/terraform-roots.md"
+      ],
+      "checked_by": "`kmctl check`, and a grep showing no page still names `default/hermes/github` as live",
+      "seen_by": "nobody"
+    }
+  ]
+}
