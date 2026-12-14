@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "backup-missed-alert",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261214T124703+0000-82d7ccb7",
   "split_plan_hash": "125f0c42f56a37f29cb35fe67258e84dcb7e2e44bf16c031471b6ab1e2c3ddb5",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "e6b1cb1c1e58e52fce88c90cb9ebebec7e7e34b1",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -157,8 +157,14 @@
       "to": "verifying",
       "at": "2026-12-14T13:23:24+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T13:24:11+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:23:59+00:00"
+  "at": "2026-12-14T13:24:11+00:00"
 }
