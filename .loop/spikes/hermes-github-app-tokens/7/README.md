@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-14T12:30:43+00:00'
+  at: '2026-12-14T12:31:24+00:00'
 slug: hermes-github-app-tokens
 n: 7
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-github-app-tokens/7
@@ -24,7 +24,7 @@ uv run python -I /tmp/claude-1000/s/135819351836/scratchpad/spike-r4b/refresher_
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 1 from a harness bug, not from the refresher: the TCP proxy tried to bind port 18420, which the dev Vault on 18419 already holds as its cluster port (listen port + 1). No refresher assertion ran. Says nothing about risk 4. Superseded by the next run with the proxy on another port.
 
 ## Files
 
