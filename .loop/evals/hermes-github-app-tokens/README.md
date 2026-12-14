@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-14T15:11:11+00:00'
+  at: '2026-12-14T15:11:22+00:00'
 slug: hermes-github-app-tokens
 signoff:
   signer: delegated:jasperginn@gmail.com/claude-opus-5.5
-  hash: 48cb31f760b054cfc04509417ae629d2665fce1326bb40a99c4e78c7e75d2a56
-  at: '2026-12-14T15:11:11+00:00'
+  hash: 53b16762f97148c18eabac6143eeefc5d03e61358041e74c0e4eb6561ebdaac1
+  at: '2026-12-14T15:11:22+00:00'
 verified: null
 ---
 
@@ -27,8 +27,8 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: the rendered jobspec lacks the sidecar task or its vault role, a template still reads the KV path or sets GITHUB_PERSONAL_ACCESS_TOKEN or GH_TOKEN from Vault, or the git or MCP config does not read the file
 - r5: Terraform defines the github mount, the hermes permission set with exactly contents, pull_requests, actions and issues write plus metadata read, and a jwt-nomad role bound to job hermes and task github-token-refresher whose policy reads only github/token/hermes
   Fails when: the permission set holds a permission outside those five (administration, workflows included), the policy grants the bare github/token or any other github path, or the role is not bound on nomad_task
-- r6: the Vault server config sets plugin_directory and the Ansible role installs the pinned plugin binary after checking its SHA-256, then registers it by that SHA-256
-  Fails when: the rendered vault.hcl has no plugin_directory, or the tasks install or register the plugin without comparing the pinned SHA-256
+- r6: the Vault server config sets plugin_directory, the Ansible role installs the pinned plugin binary there only if its SHA-256 matches the pin, and Terraform registers it by that same SHA-256 and version
+  Fails when: the rendered vault.hcl has no plugin_directory, the install task does not compare the pinned SHA-256, or the Terraform registration's checksum or version differs from the Ansible pin
 - r7 (judgment): on the cluster: vault plugin info shows the pinned version and SHA-256, github/ is mounted, github/config holds the App, and a read of github/token/hermes with the refresher role returns the five permissions and an expiry at most 1 hour out, while github/token and reads under hermes's own role are denied
   Fails when: any of those reads differs, or a denied read succeeds
 - r8 (judgment): inside the hermes alloc: a PR opens and a workflow re-runs on a personal repo, repository creation and a push under .github/workflows are refused, the organization's private repos are not listed, git and an MCP call work across a token renewal with no task restart, and no GitHub token is in the data volume's .env

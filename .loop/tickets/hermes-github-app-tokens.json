@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude-opus-5.5",
-    "hash": "48cb31f760b054cfc04509417ae629d2665fce1326bb40a99c4e78c7e75d2a56",
-    "at": "2026-12-14T15:11:11+00:00"
+    "hash": "53b16762f97148c18eabac6143eeefc5d03e61358041e74c0e4eb6561ebdaac1",
+    "at": "2026-12-14T15:11:22+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -65,8 +65,8 @@
     },
     {
       "id": "r6",
-      "behavior": "the Vault server config sets plugin_directory and the Ansible role installs the pinned plugin binary after checking its SHA-256, then registers it by that SHA-256",
-      "fails_when": "the rendered vault.hcl has no plugin_directory, or the tasks install or register the plugin without comparing the pinned SHA-256",
+      "behavior": "the Vault server config sets plugin_directory, the Ansible role installs the pinned plugin binary there only if its SHA-256 matches the pin, and Terraform registers it by that same SHA-256 and version",
+      "fails_when": "the rendered vault.hcl has no plugin_directory, the install task does not compare the pinned SHA-256, or the Terraform registration's checksum or version differs from the Ansible pin",
       "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_ansible_installs_pinned_plugin -q",
       "judgment": false
     },
@@ -99,7 +99,23 @@
       "judgment": false
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude-opus-5.5",
+      "reason": "r6: Terraform (vault_plugin) registers the plugin by its SHA-256, not Ansible, so the playbook needs no privileged Vault token; the row now checks the Ansible and Terraform pins match.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r6": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-14T15:11:22+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [
@@ -163,5 +179,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T15:11:11+00:00"
+  "at": "2026-12-14T15:11:22+00:00"
 }

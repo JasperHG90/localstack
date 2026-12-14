@@ -33,8 +33,8 @@
     },
     {
       "id": "r6",
-      "behavior": "the Vault server config sets plugin_directory and the Ansible role installs the pinned plugin binary after checking its SHA-256, then registers it by that SHA-256",
-      "fails_when": "the rendered vault.hcl has no plugin_directory, or the tasks install or register the plugin without comparing the pinned SHA-256",
+      "behavior": "the Vault server config sets plugin_directory, the Ansible role installs the pinned plugin binary there only if its SHA-256 matches the pin, and Terraform registers it by that same SHA-256 and version",
+      "fails_when": "the rendered vault.hcl has no plugin_directory, the install task does not compare the pinned SHA-256, or the Terraform registration's checksum or version differs from the Ansible pin",
       "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_ansible_installs_pinned_plugin -q"
     },
     {
