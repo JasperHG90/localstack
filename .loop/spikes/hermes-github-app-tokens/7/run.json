@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-github-app-tokens",
+  "n": 7,
+  "command": "uv run python -I /tmp/claude-1000/s/135819351836/scratchpad/spike-r4b/refresher_spike.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/135819351836/scratchpad/spike-r4b/refresher_spike.py",
+      "copy": "files/refresher_spike.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/135819351836/scratchpad/spike-r4b/github_token_refresher.py",
+      "copy": "files/github_token_refresher.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "0fab744968d46f10a634904e5865525f36347b56",
+  "fingerprint": "035ee0d8638f0bdc645b047e77656f5aa17e595436310a634e47e8ed316a31d2",
+  "started_at": "2026-12-14T12:30:39+00:00",
+  "finished_at": "2026-12-14T12:30:43+00:00",
+  "duration_seconds": 3.348,
+  "timeout_seconds": 600.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
