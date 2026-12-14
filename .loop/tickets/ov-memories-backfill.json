@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-memories-backfill",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261214T124111+0000-bc4e584f",
   "split_plan_hash": "2d659549bd7a62cc9319b129e5a74633b6dfdf3c06c44a6b456f91b969c798f2",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "7293315f25d0a4cdd3d115df1feebb222f81b495",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -175,8 +175,14 @@
       "to": "verifying",
       "at": "2026-12-14T14:03:23+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T14:09:05+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T14:08:28+00:00"
+  "at": "2026-12-14T14:09:05+00:00"
 }
