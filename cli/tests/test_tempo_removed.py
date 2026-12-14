@@ -22,9 +22,11 @@ TEMPO_WORD = re.compile(r"(?<![a-z])tempo(?![a-z])", re.I)
 HISTORY = re.compile(r"tempo-(to-openobserve|removal)|/decisions/\d{4}-[a-z0-9-]+", re.I)
 
 SCANNED = ["deployments", "scripts", "cli", "docs", ".okf", "applications", "README.md"]
-# History: decision records, the bundle's log, this test, and the frozen record
-# of Grafana's rules (which held Tempo's three) with the test that reads it.
+# History: decision records, the bundle's log, this test, the frozen record
+# of Grafana's rules (which held Tempo's three) with the test that reads it, and
+# the deck that tells how the cluster got here.
 ALLOWED = (
+    "docs/presentations/localstack-edge-cluster.html",
     ".okf/decisions/",
     ".okf/log.md",
     "cli/tests/test_tempo_removed.py",
