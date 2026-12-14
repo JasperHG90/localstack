@@ -16,8 +16,8 @@
   },
   "fix": null,
   "ask": "j-20261214T113252+0000-2daf2f1e",
-  "split": "j-20261214T124025+0000-cf09ba18",
-  "split_plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
+  "split": "j-20261214T124157+0000-6e28ec1a",
+  "split_plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
   "split_hold": false,
   "commit_sha": null,
   "closed_outside": false,
@@ -75,5 +75,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:41:40+00:00"
+  "at": "2026-12-14T12:41:57+00:00"
 }
