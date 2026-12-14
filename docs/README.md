@@ -17,6 +17,12 @@ Each folder also has an index of its own pages:
 - [Reference](reference/README.md)
 - [Explanation](explanation/README.md)
 
+One page is outside these folders:
+[localstack: an edge cluster at home](presentations/localstack-edge-cluster.html),
+a 21-slide HTML deck on why the cluster exists, how the nodes and jobs are
+laid out, and what running it has taught its operator. Its counts are as of December 2026. Open it in a browser
+and step with the arrow keys.
+
 ## How-to guides
 
 **Logging in and access**

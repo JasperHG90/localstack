@@ -66,8 +66,8 @@ the inventory.
 ## What runs where
 
 Every service and batch job carries a `constraint` on
-`attr.unique.hostname`. Only `node-exporter` and `alloy` are `system` jobs and
-run everywhere. Every node also carries an `alloy_data` volume, which holds
+`attr.unique.hostname`. Only `node-exporter`, `alloy` and `otel-hostmetrics`
+are `system` jobs and run everywhere. Every node also carries an `alloy_data` volume, which holds
 Alloy's read positions.
 
 | Node | Jobs | Host volumes |

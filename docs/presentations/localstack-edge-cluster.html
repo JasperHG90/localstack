@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>localstack: an edge cluster at home</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --plum: #5B2645;
+  --plum-deep: #3E1A30;
+  --cream: #F3EFE8;
+  --paper: #E9E1D5;
+  --ochre: #E3A73B;
+  --rose: #93365F;
+  --ink: #2E1424;
+  --soft: #5E4A56;
+  --soft-dark: #E6D6DF;
+  --line: #CFC2B3;
+}
+
+body { font-family: 'DM Sans', Verdana, sans-serif; color: var(--ink); }
+
+section {
+  counter-increment: page;
+  padding: 128px 128px 160px;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.paper { background: var(--paper); }
+section.dark { background: var(--plum-deep); color: var(--cream); }
+section.brand { background: var(--plum); color: var(--cream); }
+
+h1, h2, h3 { font-family: 'Poppins', Georgia, sans-serif; color: var(--plum); }
+h1 { font-size: 120px; font-weight: 600; line-height: 1.02; letter-spacing: -3px; }
+h2 { font-size: 72px; font-weight: 600; line-height: 1.08; letter-spacing: -1.5px; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
+section.dark h1, section.dark h2, section.dark h3,
+section.brand h1, section.brand h2, section.brand h3 { color: var(--cream); }
+
+p { font-size: 32px; line-height: 1.4; color: var(--soft); }
+section.dark p, section.brand p { color: var(--soft-dark); }
+
+.head { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px; font-weight: 600; letter-spacing: 2px;
+  color: var(--rose); text-transform: uppercase;
+}
+section.dark .eyebrow, section.brand .eyebrow { color: var(--ochre); }
+.lede { font-size: 32px; max-width: 1300px; }
+.small { font-size: 24px; line-height: 1.4; }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+/* footer band */
+.foot {
+  position: absolute; left: 128px; bottom: 64px; width: 1664px; height: 36px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.foot .brandmark { font-family: 'Poppins', Georgia, sans-serif; font-size: 24px; font-weight: 600; color: var(--plum); letter-spacing: -0.5px; }
+.foot .pg { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--soft); }
+.foot .pg::before { content: counter(page) " / 21"; }
+section.dark .foot .brandmark, section.brand .foot .brandmark { color: var(--cream); }
+section.dark .foot .pg, section.brand .foot .pg { color: var(--soft-dark); }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.cards.four { grid-template-columns: 1fr 1fr; }
+.card {
+  background: var(--cream); border: 2px solid var(--line); border-radius: 20px;
+  padding: 36px; display: flex; flex-direction: column; gap: 16px;
+}
+section.paper .card { background: #F8F5EF; }
+.card .k { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--rose); font-weight: 600; }
+.card .t { font-size: 26px; line-height: 1.4; color: var(--soft); }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* tables */
+table { font-size: 26px; color: var(--ink); width: 100%; }
+th { color: var(--plum); font-weight: 700; text-align: left; }
+td.us { color: var(--plum); font-weight: 700; }
+
+/* stat row */
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 32px; }
+.stat { border-top: 4px solid var(--ochre); padding-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.stat .n { font-family: 'Poppins', Georgia, sans-serif; font-size: 120px; font-weight: 600; line-height: 1; color: var(--cream); letter-spacing: -3px; }
+.stat .l { font-size: 26px; line-height: 1.35; color: var(--soft-dark); }
+
+/* timeline */
+.tl { position: relative; width: 1664px; height: 600px; }
+.tl-rail { position: absolute; left: 0; top: 30px; width: 1664px; height: 4px; background: var(--line); }
+.tl-cols { position: absolute; left: 0; top: 0; width: 1664px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 24px; }
+.tl-cols.four { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.stop { display: flex; flex-direction: column; gap: 14px; }
+.stop .dot { width: 28px; height: 28px; border-radius: 14px; background: var(--plum); border: 6px solid var(--cream); margin-top: 12px; }
+.stop .when { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: var(--rose); }
+.stop .what { font-family: 'Poppins', Georgia, sans-serif; font-size: 32px; font-weight: 600; line-height: 1.15; color: var(--plum); }
+.stop .why { font-size: 24px; line-height: 1.4; color: var(--soft); }
+.pill { align-self: flex-start; font-size: 24px; font-weight: 700; color: var(--ink); background: var(--ochre); padding: 4px 14px; border-radius: 10px; }
+.fragment { opacity: 0.18; transition: opacity 400ms ease; }
+.fragment.visible { opacity: 1; }
+.fragment.current-fragment .dot { background: var(--ochre); }
+
+/* bars */
+.bars { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+.bar-col { display: flex; flex-direction: column; gap: 18px; }
+.bar-row { display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: center; }
+.bar-row .lbl { font-size: 24px; color: var(--ink); font-weight: 500; }
+.track { display: flex; align-items: center; gap: 14px; height: 44px; }
+.fill { height: 36px; border-radius: 6px; background: var(--plum); }
+.fill.ai { background: var(--rose); }
+.track .v { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--soft); white-space: nowrap; }
+@keyframes grow { from { transform: scaleX(0.02); } to { transform: scaleX(1); } }
+.fill { transform-origin: left center; animation: grow 900ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+
+/* cluster diagram */
+.graph { position: relative; width: 1664px; height: 620px; }
+.node {
+  position: absolute; box-sizing: border-box; background: var(--cream);
+  border: 2px solid var(--line); border-radius: 18px; padding: 18px 22px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.node.mgr { background: var(--plum); border-color: var(--plum); }
+.node .nm { font-family: 'Poppins', Georgia, sans-serif; font-size: 30px; font-weight: 600; color: var(--plum); line-height: 1.15; }
+.node .hw { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--rose); }
+.node .jobs { font-size: 24px; line-height: 1.35; color: var(--soft); }
+.node.mgr .nm { color: var(--cream); }
+.node.mgr .hw { color: var(--ochre); }
+.node.mgr .jobs { color: var(--soft-dark); }
+x-connector { color: var(--rose); border-width: 3px; }
+
+/* diagram captions */
+.cap { position: absolute; font-size: 24px; line-height: 1.35; color: var(--rose); font-family: 'JetBrains Mono', 'Courier New', monospace; }
+.note { position: absolute; font-size: 28px; line-height: 1.4; color: var(--soft); }
+
+/* menu */
+.burger { display: flex; flex-direction: column; gap: 22px; width: 200px; }
+.burger div { height: 30px; border-radius: 15px; background: var(--ochre); }
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+.item { display: flex; align-items: center; gap: 20px; background: #6B3354; border-radius: 16px; padding: 18px 24px; }
+.item .no { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: var(--ochre); }
+.item .tp { font-size: 28px; color: var(--cream); font-weight: 500; }
+.item a { color: var(--cream); text-decoration: none; }
+
+/* standalone viewer */
+* { margin: 0; box-sizing: content-box; }
+html, body { height: 100%; background: #1E0C17; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+section { position: absolute; left: 0; top: 0; width: 1664px; height: 792px; }
+section:not(.active) { display: none !important; }
+section aside { display: none; }
+section.active .in { animation-name: rise; }
+.foot .pg::before { content: none; }
+#hint { position: fixed; right: 16px; bottom: 12px; font: 14px 'DM Sans', sans-serif; color: #E6D6DF; opacity: .6; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="brand" style="justify-content:center; gap:56px">
+<svg aria-label="localstack logo: a house with a terminal prompt in its window" width="455" height="437" viewBox="0 0 455 437" style="position:absolute; left:1240px; top:300px; width:500px; height:480px; opacity:0.16"><path d="M0 225 L228 0 L455 225 Z" fill="#F3EFE8"/><rect x="65" y="224" width="325" height="213" fill="#F3EFE8"/><rect x="115" y="210" width="225" height="175" rx="16" fill="#5B2645"/><polyline points="152,252 192,292 152,332" fill="none" stroke="#F3EFE8" stroke-width="17"/><rect x="225" y="334" width="80" height="17" fill="#F3EFE8"/></svg>
+<div class="in" style="--i:0; display:flex; align-items:center; gap:36px">
+<svg aria-label="localstack house mark" width="455" height="437" viewBox="0 0 455 437" style="width:150px; height:144px"><path d="M0 225 L228 0 L455 225 Z" fill="#F3EFE8"/><rect x="65" y="224" width="325" height="213" fill="#F3EFE8"/><rect x="115" y="210" width="225" height="175" rx="16" fill="#5B2645"/><polyline points="152,252 192,292 152,332" fill="none" stroke="#F3EFE8" stroke-width="17"/><rect x="225" y="334" width="80" height="17" fill="#F3EFE8"/></svg>
+<p style="font-family:'Poppins', Georgia, sans-serif; font-size:120px; font-weight:500; letter-spacing:-3px; color:#F3EFE8; line-height:1">localstack</p>
+</div>
+<div class="in" style="--i:2; display:flex; flex-direction:column; gap:24px">
+<h1 style="font-size:72px; letter-spacing:-1.5px; max-width:1200px">A cloud of my own, on five small machines</h1>
+<p style="font-size:32px; max-width:1100px">What it takes to build, run and grow an edge cluster at home on the HashiCorp stack.</p>
+</div>
+<p class="eyebrow in" style="--i:4">&gt;_ Nomad · Vault · Consul · Podman · Terraform</p>
+<aside>Open with the one-line pitch: a personal cloud on small ARM boards plus one mini PC, run the way I would run production.</aside>
+</section>
+<section id="why">
+<div class="head">
+<p class="eyebrow">&gt;_ why</p>
+<h2>It started as three questions</h2>
+</div>
+<div class="cards">
+<div class="card in" style="--i:1"><p class="k">01 · build</p><h3>How easy is it to build my own edge cluster?</h3><p class="t">I had an amd64 mini PC and four ARM boards. Could a single scheduler run them all?</p></div>
+<div class="card in" style="--i:2"><p class="k">02 · operate</p><h3>How hard is it to run day to day?</h3><p class="t">Upgrades, certificates, backups and alerts all land on me.</p></div>
+<div class="card in" style="--i:3"><p class="k">03 · require</p><h3>What does it really take?</h3><p class="t">I wanted to see which parts a cloud gives you for free, and which I’d have to build.</p></div>
+</div>
+<div class="in" style="--i:5; background:#5B2645; border-radius:20px; padding:32px 40px; display:flex; flex-direction:column; gap:8px">
+<p style="font-size:32px; color:#F3EFE8; font-weight:500">Later I added services I wanted to keep at home.</p>
+<p style="font-size:26px; color:#E6D6DF">OpenViking as the context store, Bifrost as the LLM gateway, and Hermes, the agent that uses both.</p>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>The cluster began as an experiment. The AI services came later and are now the main reason it runs.</aside>
+</section>
+<section id="numbers" class="dark" style="justify-content:center; gap:72px">
+<div class="head">
+<p class="eyebrow">&gt;_ the lab, December 2026</p>
+<h2>Fourteen months later, this is what runs</h2>
+</div>
+<div class="stats">
+<div class="stat in" style="--i:1"><p class="n">5</p><p class="l">nodes: an amd64 manager and four arm64 workers, including a Jetson with a GPU</p></div>
+<div class="stat in" style="--i:2"><p class="n">30</p><p class="l">Nomad jobs, from HAProxy at the edge to Hermes the agent</p></div>
+<div class="stat in" style="--i:3"><p class="n">62</p><p class="l">decision records, each naming the option I rejected</p></div>
+<div class="stat in" style="--i:4"><p class="n">14</p><p class="l">months, from the first commit in October 2025 to December 2026</p></div>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Counts come from the repo: bootstrap/inventory, the jobspecs under deployments/*/services, and .okf/decisions.</aside>
+</section>
+<section id="stack">
+<div class="head">
+<p class="eyebrow">&gt;_ the stack</p>
+<h2>The repo has three deploy layers and a CLI</h2>
+</div>
+<table class="in" style="--i:1; font-size:28px">
+<tr style="background:#E9E1D5"><th style="width:19%">Layer</th><th style="width:27%">Path</th><th style="width:54%">What it does</th></tr>
+<tr><td class="us">Bootstrap</td><td><span style="color:#93365F">bootstrap/</span></td><td>Ansible installs the HashiCorp stack and Podman</td></tr>
+<tr><td class="us">Infrastructure</td><td><span style="color:#93365F">deployments/infrastructure/</span></td><td>Terraform: Vault, Postgres, SeaweedFS, edge, backups</td></tr>
+<tr><td class="us">Applications</td><td><span style="color:#93365F">deployments/applications/</span></td><td>Terraform: DB roles, buckets, registry, app jobs</td></tr>
+<tr><td class="us">CLI</td><td><span style="color:#93365F">cli/</span></td><td>The <b>localstack</b> command for login, env, status and secret</td></tr>
+<tr><td class="us">App code</td><td><span style="color:#93365F">applications/</span></td><td>dash, ov-sync-consumer, driftwatch and others</td></tr>
+<tr><td class="us">CI</td><td><span style="color:#93365F">.github/</span></td><td>lab-auth and openviking-sync, so other repos reach the lab</td></tr>
+</table>
+<p class="small in" style="--i:3">Terraform state is in Consul. Every secret is in Vault KV2, so the repo holds none.</p>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>The layer split is a hard boundary: infrastructure applies first, applications read what it wrote. Infrastructure also covers Vault identity and OIDC, NATS, Redis and the metrics jobs.</aside>
+</section>
+<section id="layout" class="paper" style="gap:32px">
+<div class="head">
+<p class="eyebrow">&gt;_ cluster layout</p>
+<h2>Every job is pinned to a node by name</h2>
+</div>
+<div class="graph">
+<div class="node mgr in" style="--i:0; left:432px; top:0px; width:800px; height:170px">
+<p class="nm">firebat · manager</p>
+<p class="hw">amd64 mini PC · 192.168.2.30</p>
+<p class="jobs">Nomad, Consul and Vault servers, Tailscale route, HAProxy edge, Postgres</p>
+</div>
+<div class="node in" style="--i:2; left:0px; top:250px; width:392px; height:370px">
+<p class="nm">orangepi4a</p>
+<p class="hw">storage · arm64</p>
+<p class="jobs">SeaweedFS on a 1 to 3.5 TiB volume, OpenObserve, OpenFGA, ov-dash</p>
+</div>
+<div class="node in" style="--i:3; left:424px; top:250px; width:392px; height:370px">
+<p class="nm">jetson-orin-nano</p>
+<p class="hw">GPU · arm64</p>
+<p class="jobs">embark: embeddings and reranking on the only GPU, plus otel-postgres and openobserve-watcher</p>
+</div>
+<div class="node in" style="--i:4; left:848px; top:250px; width:392px; height:370px">
+<p class="nm">ubuntu</p>
+<p class="hw">raspberry pi 4b · arm64</p>
+<p class="jobs">Prometheus, the OCI registry, Dex and the nightly ACME renewal</p>
+</div>
+<div class="node in" style="--i:5; left:1272px; top:250px; width:392px; height:370px">
+<p class="nm">radxa-dragon-q6a</p>
+<p class="hw">apps · arm64</p>
+<p class="jobs">Hermes, Bifrost, OpenViking, dash, registry-ui, driftwatch, ov-sync-consumer, Redis, NATS, oauth2-proxy, backups</p>
+</div>
+<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah1" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M832.0 170.0 L832.0 210.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M196.0 210.0 L1468.0 210.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M196.0 210.0 L196.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/><path d="M620.0 210.0 L620.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/><path d="M1044.0 210.0 L1044.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/><path d="M1468.0 210.0 L1468.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/></svg>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Each job carries a hostname constraint, so a job stays down when its node dies. node-exporter, Alloy and the OpenTelemetry host-metrics collector run on all five. Losing firebat takes the whole control plane and every lab name with it.</aside>
+</section>
+<section id="resources">
+<div class="head">
+<p class="eyebrow">&gt;_ where the resources go</p>
+<h2>AI and agents take half the CPU</h2>
+</div>
+<div class="bars">
+<div class="bar-col">
+<h3>CPU reserved, MHz</h3>
+<div class="bar-row"><p class="lbl">AI and agents</p><div class="track"><div class="fill ai" style="--i:0; width:440px"></div><p class="v">16,700</p></div></div>
+<div class="bar-row"><p class="lbl">Observability</p><div class="track"><div class="fill" style="--i:1; width:157px"></div><p class="v">5,970</p></div></div>
+<div class="bar-row"><p class="lbl">Data</p><div class="track"><div class="fill" style="--i:2; width:144px"></div><p class="v">5,450</p></div></div>
+<div class="bar-row"><p class="lbl">Batch jobs</p><div class="track"><div class="fill" style="--i:3; width:75px"></div><p class="v">2,850</p></div></div>
+<div class="bar-row"><p class="lbl">Edge, identity</p><div class="track"><div class="fill" style="--i:4; width:26px"></div><p class="v">1,000</p></div></div>
+<div class="bar-row"><p class="lbl">Pages</p><div class="track"><div class="fill" style="--i:5; width:13px"></div><p class="v">500</p></div></div>
+</div>
+<div class="bar-col">
+<h3>Memory reserved, MB</h3>
+<div class="bar-row"><p class="lbl">AI and agents</p><div class="track"><div class="fill ai" style="--i:0; width:440px"></div><p class="v">10,880</p></div></div>
+<div class="bar-row"><p class="lbl">Observability</p><div class="track"><div class="fill" style="--i:1; width:203px"></div><p class="v">5,028</p></div></div>
+<div class="bar-row"><p class="lbl">Data</p><div class="track"><div class="fill" style="--i:2; width:330px"></div><p class="v">8,160</p></div></div>
+<div class="bar-row"><p class="lbl">Batch jobs</p><div class="track"><div class="fill" style="--i:3; width:83px"></div><p class="v">2,048</p></div></div>
+<div class="bar-row"><p class="lbl">Edge, identity</p><div class="track"><div class="fill" style="--i:4; width:18px"></div><p class="v">448</p></div></div>
+<div class="bar-row"><p class="lbl">Pages</p><div class="track"><div class="fill" style="--i:5; width:13px"></div><p class="v">320</p></div></div>
+</div>
+</div>
+<p class="small">Sums of the <span style="color:#93365F">resources</span> blocks in every jobspec, which can differ from what the jobs use. Jobs on all five nodes count five times. Totals: 32,470 MHz, 26,884 MB.</p>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>AI and agents: Hermes, Bifrost, embark, OpenViking, ov-dash, ov-sync-consumer, driftwatch. Observability: Prometheus, OpenObserve, openobserve-watcher, OpenFGA, Alloy, node-exporter, host and Postgres collectors. Data: Postgres, SeaweedFS, Redis, NATS, registry. Batch: nightly backups, restore, ACME. Edge: HAProxy, two oauth2-proxy gates, Dex. Pages: dash and registry-ui. Postgres alone reserves 6 GB of the data memory.</aside>
+</section>
+<section id="edge-flow" class="paper" style="gap:32px">
+<div class="head">
+<p class="eyebrow">&gt;_ diagram · DNS, TLS and sign-in</p>
+<h2>How a request reaches a lab page</h2>
+</div>
+<div class="graph">
+<!-- You 0,0,300,150  DNS 420,0  HAProxy 840,0  OpenObserve 1260,0  oauth2 840,235  dash 1260,235  Vault 840,470  Dex 1260,470 -->
+<div class="node in" style="--i:0; left:0px; top:0px; width:300px; height:150px"><p class="nm">1 · You</p><p class="jobs">on the LAN or the tailnet</p></div>
+<div class="node in" style="--i:1; left:420px; top:0px; width:300px; height:150px"><p class="nm">2 · Public DNS</p><p class="jobs">*.lab names point at firebat</p></div>
+<div class="node mgr in" style="--i:2; left:840px; top:0px; width:300px; height:150px"><p class="nm">3 · HAProxy</p><p class="jobs">TLS, routes by Host header</p></div>
+<div class="node in" style="--i:3; left:1260px; top:0px; width:300px; height:150px"><p class="nm">OpenObserve</p><p class="jobs">signs in through Dex</p></div>
+<div class="node in" style="--i:4; left:840px; top:235px; width:300px; height:150px"><p class="nm">4 · oauth2-proxy</p><p class="jobs">checks who you are</p></div>
+<div class="node in" style="--i:5; left:1260px; top:235px; width:300px; height:150px"><p class="nm">5 · dash</p><p class="jobs">and registry-ui, on radxa</p></div>
+<div class="node mgr in" style="--i:6; left:840px; top:470px; width:300px; height:150px"><p class="nm">Vault OIDC</p><p class="jobs">shared by both proxies</p></div>
+<div class="node in" style="--i:7; left:1260px; top:470px; width:300px; height:150px"><p class="nm">Dex</p><p class="jobs">turns Vault sign-in into JWTs</p></div>
+<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah2" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 75.0 L420.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/><path d="M720.0 75.0 L840.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/><path d="M1140.0 75.0 L1260.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/><path d="M990.0 150.0 L990.0 235.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/><path d="M1140.0 310.0 L1260.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/><path d="M990.0 385.0 L990.0 470.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/><path d="M1260.0 545.0 L1140.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/><path d="M1560.0 75.0 L1612.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1612.0 75.0 L1612.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1612.0 545.0 L1560.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/></svg>
+<p class="cap" style="left:1006px; top:410px; width:140px">sign in</p>
+<p class="note" style="left:0px; top:235px; width:760px">Every lab name is in public DNS and points at firebat. HAProxy serves the Let’s Encrypt wildcard it reads from Vault KV, then sends each request to a fixed node address. Pages without their own login are behind oauth2-proxy.</p>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>oauth2-proxy talks to Vault’s OIDC provider directly. OpenObserve needs JWTs shaped its own way, so Dex is between it and Vault (decision 0057).</aside>
+</section>
+<section id="identity-flow" style="gap:32px">
+<div class="head">
+<p class="eyebrow">&gt;_ diagram · workload identity</p>
+<h2>Each job gets its credentials when it starts</h2>
+</div>
+<div class="graph">
+<!-- Job 0,235,300,150  JWT 440,235  Vault 880,0  SeaweedFS 880,235  TaskAPI 880,470  KV 1320,0  Buckets 1320,235  State 1320,470 -->
+<div class="node in" style="--i:0; left:0px; top:235px; width:300px; height:150px"><p class="nm">A Nomad job</p><p class="jobs">any task, any node</p></div>
+<div class="node mgr in" style="--i:1; left:440px; top:235px; width:300px; height:150px"><p class="nm">Workload JWT</p><p class="jobs">Nomad signs it for each task</p></div>
+<div class="node in" style="--i:2; left:880px; top:0px; width:300px; height:150px"><p class="nm">Vault</p><p class="jobs">gives each job its own JWT role</p></div>
+<div class="node in" style="--i:3; left:880px; top:235px; width:300px; height:150px"><p class="nm">SeaweedFS STS</p><p class="jobs">role names the job id</p></div>
+<div class="node in" style="--i:4; left:880px; top:470px; width:300px; height:150px"><p class="nm">Nomad task API</p><p class="jobs">same token, local socket</p></div>
+<div class="node in" style="--i:5; left:1320px; top:0px; width:300px; height:150px"><p class="nm">KV secrets</p><p class="jobs">and a Postgres login that expires</p></div>
+<div class="node in" style="--i:6; left:1320px; top:235px; width:300px; height:150px"><p class="nm">Its own buckets</p><p class="jobs">with keys that expire</p></div>
+<div class="node in" style="--i:7; left:1320px; top:470px; width:300px; height:150px"><p class="nm">Cluster state</p><p class="jobs">read with the same token</p></div>
+<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah3" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 310.0 L440.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah3)"/><path d="M740.0 310.0 L810.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M810.0 75.0 L810.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M810.0 75.0 L880.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah3)"/><path d="M810.0 310.0 L880.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah3)"/><path d="M810.0 545.0 L880.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah3)"/><path d="M1180.0 75.0 L1320.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah3)"/><path d="M1180.0 310.0 L1320.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah3)"/><path d="M1180.0 545.0 L1320.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah3)"/></svg>
+<p class="note" style="left:0px; top:0px; width:740px">Each job swaps the token Nomad gives it for the access it needs.</p>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Decisions 0006 (a Vault JWT role per converted job), 0017 (SeaweedFS keyless roles bound per job) and 0053 (jobs read Nomad state through the task API with their own identity).</aside>
+</section>
+<section id="ci-flow" class="paper" style="gap:32px">
+<div class="head">
+<p class="eyebrow">&gt;_ diagram · CI and Tailscale</p>
+<h2>How a GitHub workflow gets into the lab</h2>
+</div>
+<div class="graph">
+<!-- Workflow 0,235,300,150  OIDC 440,235  Tailscale 880,0  Vault 880,235  STS 880,470  Lab 1320,0  Token 1320,235  Bucket 1320,470 -->
+<div class="node in" style="--i:0; left:0px; top:235px; width:300px; height:150px"><p class="nm">GitHub workflow</p><p class="jobs">in the lab environment</p></div>
+<div class="node mgr in" style="--i:1; left:440px; top:235px; width:300px; height:150px"><p class="nm">GitHub OIDC token</p><p class="jobs">signed for this job</p></div>
+<div class="node in" style="--i:2; left:880px; top:0px; width:300px; height:150px"><p class="nm">Tailscale</p><p class="jobs">joins as an ephemeral tag:ci node</p></div>
+<div class="node in" style="--i:3; left:880px; top:235px; width:300px; height:150px"><p class="nm">Vault jwt-github</p><p class="jobs">a role for each allowed workflow</p></div>
+<div class="node in" style="--i:4; left:880px; top:470px; width:300px; height:150px"><p class="nm">SeaweedFS STS</p><p class="jobs">swaps a Vault identity token for S3 keys</p></div>
+<div class="node in" style="--i:5; left:1320px; top:0px; width:300px; height:150px"><p class="nm">The lab network</p><p class="jobs">through firebat’s subnet route</p></div>
+<div class="node in" style="--i:6; left:1320px; top:235px; width:300px; height:150px"><p class="nm">Vault token</p><p class="jobs">expires within minutes</p></div>
+<div class="node in" style="--i:7; left:1320px; top:470px; width:300px; height:150px"><p class="nm">ov-sync bucket</p><p class="jobs">the repo’s docs, under its own prefix</p></div>
+<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah4" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 310.0 L440.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah4)"/><path d="M740.0 310.0 L880.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah4)"/><path d="M810.0 310.0 L810.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M810.0 75.0 L880.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah4)"/><path d="M1030.0 385.0 L1030.0 470.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah4)"/><path d="M1180.0 75.0 L1320.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah4)"/><path d="M1180.0 310.0 L1320.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah4)"/><path d="M1180.0 545.0 L1320.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah4)"/></svg>
+<p class="note" style="left:0px; top:0px; width:740px">The lab-auth action does both logins in one step. Any of my repositories can call it.</p>
+<p class="note" style="left:0px; top:470px; width:760px">Workflows triggered by pull requests are refused, because code from a fork would get the token.</p>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Decisions 0027 (the public lab-auth action and a Vault role per caller), 0031 (which Tailscale identity to use), 0035 (join the tailnet without a Vault login) and 0028 (openviking-sync). AI agents in workflows also call Bifrost with a virtual key read from Vault, so their model calls show up as traces (0062).</aside>
+</section>
+<section id="ai-flow" class="paper" style="gap:32px">
+<div class="head">
+<p class="eyebrow">&gt;_ diagram · the AI path</p>
+<h2>Every model call goes through Bifrost</h2>
+</div>
+<div class="graph">
+<!-- Hermes 0,0,300,150  Bifrost 880,0  Cloud 1320,0  OpenViking 880,235  embark 1320,235  Local 1320,470  CI 0,470  bucket 440,470  consumer 880,470 -->
+<div class="node in" style="--i:0; left:0px; top:0px; width:300px; height:150px"><p class="nm">Hermes</p><p class="jobs">the agent, on radxa</p></div>
+<div class="node mgr in" style="--i:1; left:880px; top:0px; width:300px; height:150px"><p class="nm">Bifrost</p><p class="jobs">LLM gateway, logs every call to OpenObserve</p></div>
+<div class="node in" style="--i:2; left:1320px; top:0px; width:300px; height:150px"><p class="nm">Cloud models</p><p class="jobs">Ollama Cloud, Gemini</p></div>
+<div class="node in" style="--i:3; left:880px; top:235px; width:300px; height:150px"><p class="nm">OpenViking</p><p class="jobs">the context store</p></div>
+<div class="node in" style="--i:4; left:1320px; top:235px; width:300px; height:150px"><p class="nm">embark</p><p class="jobs">embed and rerank on the Jetson GPU</p></div>
+<div class="node in" style="--i:5; left:0px; top:470px; width:300px; height:150px"><p class="nm">GitHub CI</p><p class="jobs">lab-auth, then sync</p></div>
+<div class="node in" style="--i:6; left:440px; top:470px; width:300px; height:150px"><p class="nm">ov-sync bucket</p><p class="jobs">SeaweedFS fires an event</p></div>
+<div class="node in" style="--i:7; left:880px; top:470px; width:300px; height:150px"><p class="nm">ov-sync-consumer</p><p class="jobs">Go, reads the JetStream queue</p></div>
+<div class="node in" style="--i:8; left:1320px; top:470px; width:300px; height:150px; border-style:dashed"><p class="nm">Local model</p><p class="jobs">Qwen4 35B on oMLX, a Mac on the LAN</p></div>
+<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah5" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 75.0 L880.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1180.0 75.0 L1320.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1180.0 115.0 L1250.0 115.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 115.0 L1250.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 310.0 L1320.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1250.0 310.0 L1250.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 545.0 L1320.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M150.0 150.0 L150.0 310.0 L880.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1030.0 235.0 L1030.0 150.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M300.0 545.0 L440.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M740.0 545.0 L880.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1030.0 470.0 L1030.0 385.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/></svg>
+<p class="cap" style="left:460px; top:91px; width:300px">every model call</p>
+<p class="cap" style="left:460px; top:324px; width:220px">tools only</p>
+<p class="cap" style="left:780px; top:172px; width:230px">embed, rerank</p>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>The top two rows show how Hermes calls models and reads context. It uses OpenViking only through tools (decision 0020), and OpenViking embeds and reranks through Bifrost too (0008). Bifrost exports a trace of every call to OpenObserve, through the Alloy on its node. Bifrost also reaches a local Qwen4 35B model served by oMLX on a Mac outside the cluster. Only Bifrost can reach it. The bottom row shows how docs get in. Repo docs land in the ov-sync bucket, a receiver puts each event on a JetStream queue, and the Go consumer writes them into OpenViking (0026).</aside>
+</section>
+<section id="obs-flow" style="gap:32px">
+<div class="head">
+<p class="eyebrow">&gt;_ diagram · observability</p>
+<h2>All logs, metrics and traces end up in OpenObserve</h2>
+</div>
+<div class="graph">
+<!-- Jobs 0,0,300,150  Endpoints 0,235  HostsPg 0,470  Alloy 440,0  Prometheus 440,235  Collectors 440,470  OpenObserve 880,235  Dashboards 1320,0  Alerts 1320,235  SignIn 1320,470 -->
+<div class="node mgr in" style="--i:0; left:0px; top:0px; width:300px; height:150px"><p class="nm">Bifrost</p><p class="jobs">a trace span for every LLM call</p></div>
+<div class="node in" style="--i:1; left:0px; top:235px; width:300px; height:150px"><p class="nm">/metrics</p><p class="jobs">Nomad, Consul, HAProxy, Bifrost and more</p></div>
+<div class="node in" style="--i:2; left:0px; top:470px; width:300px; height:150px"><p class="nm">Hosts, Postgres</p><p class="jobs">CPU, disk, memory and database stats</p></div>
+<div class="node in" style="--i:3; left:440px; top:0px; width:300px; height:150px"><p class="nm">Alloy</p><p class="jobs">reads every job’s logs, takes Bifrost’s spans</p></div>
+<div class="node in" style="--i:4; left:440px; top:235px; width:300px; height:150px"><p class="nm">Prometheus</p><p class="jobs">scrapes, keeps 30 days, writes on</p></div>
+<div class="node in" style="--i:5; left:440px; top:470px; width:300px; height:150px"><p class="nm">OTel collectors</p><p class="jobs">for host and Postgres metrics</p></div>
+<div class="node mgr in" style="--i:6; left:880px; top:235px; width:300px; height:150px"><p class="nm">OpenObserve</p><p class="jobs">stores it all in SeaweedFS</p></div>
+<div class="node in" style="--i:7; left:1320px; top:0px; width:300px; height:150px"><p class="nm">Dashboards</p><p class="jobs">JSON in git, pushed on apply</p></div>
+<div class="node in" style="--i:8; left:1320px; top:235px; width:300px; height:150px"><p class="nm">Alerts</p><p class="jobs">JSON in git, sent to Telegram</p></div>
+<div class="node in" style="--i:9; left:1320px; top:470px; width:300px; height:150px"><p class="nm">Sign-in</p><p class="jobs">through Dex and Vault</p></div>
+<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah6" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 75.0 L440.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M300.0 310.0 L440.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M300.0 545.0 L440.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M740.0 75.0 L810.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M740.0 545.0 L810.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M810.0 75.0 L810.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M740.0 310.0 L880.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M1180.0 310.0 L1320.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M1250.0 75.0 L1250.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 75.0 L1320.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M1250.0 545.0 L1320.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/></svg>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Bifrost’s otel plugin sends a gen_ai span for every model call to the Alloy on its node. That covers Hermes, OpenViking, Claude Code and the CI agents. OpenObserve then writes one row per tool call from those spans (0059, 0061). In December 2026 OpenObserve replaced Grafana, Tempo and Loki (decisions 0052, 0054, 0058). Alloy reads journald and every Nomad allocation’s log files. Every workload sends traces to Alloy on loopback, so none of them names the store. Prometheus still scrapes and writes on to OpenObserve. Host metrics come from an OpenTelemetry Collector job because Alloy has no host-metrics receiver (0049). Dashboards and alerts are JSON files in git that every apply pushes (0046, 0050).</aside>
+</section>
+<section id="compare-ops">
+<div class="head">
+<p class="eyebrow">&gt;_ against the cloud · 1 of 2</p>
+<h2>The tools you use every day</h2>
+</div>
+<table class="in" style="--i:1; font-size:26px">
+<tr style="background:#E9E1D5"><th style="width:19%"></th><th style="width:31%">localstack</th><th style="width:25%">Google Cloud</th><th style="width:25%">Azure</th></tr>
+<tr><td class="us">CLI</td><td><b>localstack</b>, plus vault, nomad, consul</td><td>gcloud</td><td>az</td></tr>
+<tr><td class="us">Portal</td><td>dash, with the Nomad, Consul, Vault UIs</td><td>Cloud Console</td><td>Azure Portal</td></tr>
+<tr><td class="us">Sign-in</td><td>Vault userpass with TOTP, Vault OIDC</td><td>Cloud Identity, IAM</td><td>Entra ID</td></tr>
+<tr><td class="us">Secrets</td><td>Vault KV2, minted DB creds</td><td>Secret Manager</td><td>Key Vault</td></tr>
+<tr><td class="us">IaC state</td><td>Terraform on Consul</td><td>Terraform on GCS</td><td>Terraform on Blob</td></tr>
+<tr><td class="us">On call</td><td style="background:#E3A73B">Me, for all of it</td><td>Google, below the API</td><td>Microsoft, below the API</td></tr>
+</table>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>The CLI is the closest thing to gcloud or az: one login gives short-lived Vault, Nomad and Consul tokens, and localstack env exports them for Terraform.</aside>
+</section>
+<section id="compare-managed">
+<div class="head">
+<p class="eyebrow">&gt;_ against the cloud · 2 of 2</p>
+<h2>The managed services I run myself</h2>
+</div>
+<table class="in" style="--i:1; font-size:26px">
+<tr style="background:#E9E1D5"><th style="width:19%"></th><th style="width:31%">localstack</th><th style="width:25%">Google Cloud</th><th style="width:25%">Azure</th></tr>
+<tr><td class="us">Compute</td><td>Nomad with Podman</td><td>GKE, Cloud Run</td><td>AKS, Container Apps</td></tr>
+<tr><td class="us">Objects</td><td>SeaweedFS, S3 API</td><td>Cloud Storage</td><td>Blob Storage</td></tr>
+<tr><td class="us">Database</td><td>PostgreSQL</td><td>Cloud SQL</td><td>Azure Database for PostgreSQL</td></tr>
+<tr><td class="us">Messaging</td><td>NATS JetStream</td><td>Pub/Sub</td><td>Service Bus</td></tr>
+<tr><td class="us">Cache</td><td>Redis</td><td>Memorystore</td><td>Azure Cache for Redis</td></tr>
+<tr><td class="us">Telemetry</td><td>OpenObserve, Prometheus, Alloy</td><td>Cloud Monitoring, Logging</td><td>Azure Monitor</td></tr>
+<tr><td class="us">LLM gateway</td><td>Bifrost</td><td>Vertex AI</td><td>Azure AI Foundry</td></tr>
+</table>
+<p class="small in" style="--i:3">Only the off-site backups leave the house. Nightly jobs copy Postgres and SeaweedFS to a GCS bucket.</p>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>The cloud columns list the closest match. The bigger difference is who patches, upgrades and restores.</aside>
+</section>
+<section id="vault" class="paper">
+<div class="head">
+<p class="eyebrow">&gt;_ lesson 1</p>
+<h2>Vault ended up doing four jobs</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 360px 1fr; gap:40px; align-items:center">
+<div style="display:flex; flex-direction:column; gap:32px">
+<div class="card in" style="--i:1"><p class="k">secret store</p><p class="t">KV2 holds every app secret. The database engine mints short-lived Postgres logins per job.</p></div>
+<div class="card in" style="--i:2"><p class="k">OIDC server</p><p class="t">Sign-in for the Nomad UI, the oauth2-proxy gates and Hermes. OpenObserve reaches it through Dex.</p></div>
+</div>
+<div class="in" style="--i:0; display:flex; flex-direction:column; align-items:center; gap:20px">
+<div style="width:300px; height:300px; border-radius:150px; background:#5B2645; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px">
+<p style="font-family:'Poppins', Georgia, sans-serif; font-size:56px; font-weight:600; color:#F3EFE8">Vault</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#E3A73B">on firebat</p>
+</div>
+</div>
+<div style="display:flex; flex-direction:column; gap:32px">
+<div class="card in" style="--i:3"><p class="k">machine identity</p><p class="t">Each Nomad job logs in with its own JWT role. CI joins through the lab-auth action.</p></div>
+<div class="card in" style="--i:4"><p class="k">certificates</p><p class="t">The ACME job renews the Let’s Encrypt wildcard into Vault, and HAProxy serves it.</p></div>
+</div>
+</div>
+<p class="small in" style="--i:5">Consul keeps the Terraform state. Logging in with localstack gets you short-lived Nomad and Consul tokens from Vault.</p>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Decision records 0005 (database engine), 0006 (a JWT role for each job), 0027 (CI roles) and 0057 (Dex in front of Vault) cover these.</aside>
+</section>
+<section id="learned">
+<div class="head">
+<p class="eyebrow">&gt;_ lessons 2 to 5</p>
+<h2>What running it taught me</h2>
+</div>
+<div class="cards four">
+<div class="card in" style="--i:1"><p class="k">the HashiCorp stack fits the edge</p><h3>Nomad, Consul and Vault work together</h3><p class="t">Nomad finds services in Consul and secrets in Vault. The binaries are small and run fine on ARM.</p></div>
+<div class="card in" style="--i:2"><p class="k">Nomad also runs plain binaries</p><h3>No image needed</h3><p class="t">The exec drivers run it under the same scheduler, without building an image.</p></div>
+<div class="card in" style="--i:3"><p class="k">Go for custom services</p><h3>Go keeps services small</h3><p class="t">ov-sync-consumer is a static binary in an empty image. Memory is the first thing these boards run out of.</p></div>
+<div class="card in" style="--i:4"><p class="k">running it by hand</p><h3>Every job is pinned by hand</h3><p class="t">I set each job’s placement in four places. When a node dies, its jobs wait for me.</p></div>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>All jobs run under Podman today. The point about exec is that the option is there without a second scheduler. The radxa app node was down to 598 MB free memory by September 2026.</aside>
+</section>
+<section id="timeline-build" class="paper">
+<div class="head">
+<p class="eyebrow">&gt;_ timeline · 1 of 2 · click to step</p>
+<h2>Building out, October 2025 to July 2026</h2>
+</div>
+<div class="tl">
+<div class="tl-rail"></div>
+<div class="tl-cols">
+<div class="stop fragment"><div class="dot"></div><p class="when">Oct 2025</p><p class="what">First commit</p><p class="why">Ansible installs Nomad, Consul and Vault. Postgres gets its first migrations.</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Nov 2025</p><p class="what">Storage</p><p class="why">I add a Docker registry, MinIO and DuckLake users in Postgres.</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Mar 2026</p><p class="what">First AI services</p><p class="why">HAProxy becomes the edge. Memex, Phoenix and the OpenFang agent arrive.</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Apr 2026</p><p class="what">Hermes arrives</p><p class="why">Hermes replaces OpenFang. Prometheus, Grafana and Loki come in, then NATS JetStream and MLflow.</p><p class="pill">Retired: OpenFang</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Jul 2026</p><p class="what">Public DNS, TLS and sign-in</p><p class="why">Bifrost becomes the LLM gateway. Let’s Encrypt and Vault’s OIDC provider follow.</p><p class="pill">Retired: dnsmasq</p></div>
+</div>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Each click lights the next month. The ochre dot marks the one being discussed. Hermes replaced OpenFang within two days. dnsmasq went once the lab zone resolved from public DNS. The localstack CLI followed in August.</aside>
+</section>
+<section id="timeline-consolidate" class="paper">
+<div class="head">
+<p class="eyebrow">&gt;_ timeline · 2 of 2 · click to step</p>
+<h2>Cutting back, September to December 2026</h2>
+</div>
+<div class="tl">
+<div class="tl-rail"></div>
+<div class="tl-cols four">
+<div class="stop fragment"><div class="dot"></div><p class="when">Sep 2026</p><p class="what">GPU and context store</p><p class="why">embark runs on the Jetson GPU and OpenViking arrives. I start writing decisions down.</p><p class="pill">Retired: Phoenix</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Oct 2026</p><p class="what">Storage swap</p><p class="why">SeaweedFS takes over S3. OpenViking starts over on a v2 store.</p><p class="pill">Retired: MinIO</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Nov 2026</p><p class="what">CI joins the lab</p><p class="why">The lab-auth action lets CI in. Repo docs reach OpenViking through a JetStream queue.</p><p class="pill">Retired: Memex</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Dec 2026</p><p class="what">OpenObserve takes over</p><p class="why">OpenObserve now holds every log, metric and trace.</p><p class="pill">Retired: MLflow, Grafana, Tempo, Loki</p></div>
+</div>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>In the second half I mostly removed things: seven services in four months, most with a decision record. Alloy and Tempo also arrived in September, and Dex in December.</aside>
+</section>
+<section id="graveyard">
+<div class="head">
+<p class="eyebrow">&gt;_ the graveyard</p>
+<h2>I retired nine services</h2>
+</div>
+<table class="in" style="--i:1; font-size:26px">
+<tr style="background:#E9E1D5"><th style="width:22%">Retired</th><th style="width:16%">When</th><th style="width:62%">Replaced by, and why</th></tr>
+<tr><td class="us">OpenFang</td><td>Apr 2026</td><td>Hermes, which took over its skills</td></tr>
+<tr><td class="us">dnsmasq</td><td>Jul 2026</td><td>Public DNS for the lab zone, so I dropped my own resolver</td></tr>
+<tr><td class="us">Phoenix</td><td>Sep 2026</td><td>Tempo, then OpenObserve, for LLM traces</td></tr>
+<tr><td class="us">MinIO</td><td>Oct 2026</td><td>SeaweedFS, with keyless roles bound per job</td></tr>
+<tr><td class="us">Memex</td><td>Nov 2026</td><td>OpenViking as the only context store</td></tr>
+<tr><td class="us">MLflow</td><td>Dec 2026</td><td>OpenObserve as the trace store</td></tr>
+<tr><td class="us">Grafana, Tempo, Loki</td><td>Dec 2026</td><td>OpenObserve, for dashboards, alerts, traces and logs</td></tr>
+</table>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>When one person runs it, every service I drop means less to patch and watch. Most removals have a record in .okf/decisions.</aside>
+</section>
+<section id="next" class="dark">
+<div class="head">
+<p class="eyebrow">&gt;_ next steps</p>
+<h2>What I want to build next</h2>
+</div>
+<div class="cards">
+<div class="card in" style="--i:1; background:#5B2645; border-color:#5B2645"><p class="k" style="color:#E3A73B">on call</p><h3 style="color:#F3EFE8">Hermes goes on call</h3><p class="t" style="color:#E6D6DF">The agent will take on-call duty for the cluster.</p></div>
+<div class="card in" style="--i:2; background:#5B2645; border-color:#5B2645"><p class="k" style="color:#E3A73B">on behalf of</p><h3 style="color:#F3EFE8">Agents that act for a person</h3><p class="t" style="color:#E6D6DF">An agent trades my ID token at Vault, and each service checks both the agent and me.</p></div>
+<div class="card in" style="--i:3; background:#5B2645; border-color:#5B2645"><p class="k" style="color:#E3A73B">data safety</p><h3 style="color:#F3EFE8">Replication and backup policies</h3><p class="t" style="color:#E6D6DF">Nightly jobs copy Postgres and SeaweedFS to GCS today. I want rules for what gets replicated, how often, and how long it’s kept.</p></div>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>The on-behalf-of design is written up in .okf/proposals/agents-acting-on-behalf-of-a-person-through-vault.md. Community Vault can’t combine two sets of rights, so the service checks the agent’s token and the person’s token itself.</aside>
+</section>
+<section id="menu" class="brand" style="flex-direction:row; gap:96px; align-items:center">
+<div style="width:520px; display:flex; flex-direction:column; gap:40px">
+<div class="burger in" style="--i:0"><div></div><div></div><div></div></div>
+<p class="eyebrow">&gt;_ menu</p>
+<h2>What would you like to talk about?</h2>
+<p style="font-size:28px">Pick a number and we’ll go there.</p>
+</div>
+<div class="menu" style="flex:1">
+<div class="item in" style="--i:1"><p class="no">01</p><p class="tp"><a href="#slide-5">Hardware and resources</a></p></div>
+<div class="item in" style="--i:2"><p class="no">02</p><p class="tp"><a href="#slide-7">DNS, TLS and sign-in</a></p></div>
+<div class="item in" style="--i:3"><p class="no">03</p><p class="tp"><a href="#slide-8">How jobs get secrets</a></p></div>
+<div class="item in" style="--i:4"><p class="no">04</p><p class="tp"><a href="#slide-9">CI and Tailscale</a></p></div>
+<div class="item in" style="--i:5"><p class="no">05</p><p class="tp"><a href="#slide-10">Hermes and the AI path</a></p></div>
+<div class="item in" style="--i:6"><p class="no">06</p><p class="tp"><a href="#slide-10">How the local model is set up</a></p></div>
+<div class="item in" style="--i:7"><p class="no">07</p><p class="tp"><a href="#slide-11">Logs, metrics and alerts</a></p></div>
+<div class="item in" style="--i:8"><p class="no">08</p><p class="tp"><a href="#slide-12">Homelab vs. the cloud</a></p></div>
+<div class="item in" style="--i:9"><p class="no">09</p><p class="tp"><a href="#slide-14">What Vault does</a></p></div>
+<div class="item in" style="--i:10"><p class="no">10</p><p class="tp"><a href="#slide-15">Nomad, exec and Go</a></p></div>
+<div class="item in" style="--i:11"><p class="no">11</p><p class="tp"><a href="#slide-16">The timeline</a></p></div>
+<div class="item in" style="--i:12"><p class="no">12</p><p class="tp"><a href="#slide-18">What I retired, and why</a></p></div>
+<div class="item in" style="--i:13"><p class="no">13</p><p class="tp"><a href="#slide-19">What comes next</a></p></div>
+</div>
+<div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
+<aside>Q and A slide. Let the room choose. Each item links to its slide, so click it and come back here with the menu.</aside>
+</section>
+<section id="close" class="brand" style="justify-content:center; gap:56px">
+<div class="in" style="--i:0; display:flex; align-items:center; gap:32px">
+<svg aria-label="localstack house mark" width="455" height="437" viewBox="0 0 455 437" style="width:110px; height:106px"><path d="M0 225 L228 0 L455 225 Z" fill="#F3EFE8"/><rect x="65" y="224" width="325" height="213" fill="#F3EFE8"/><rect x="115" y="210" width="225" height="175" rx="16" fill="#5B2645"/><polyline points="152,252 192,292 152,332" fill="none" stroke="#F3EFE8" stroke-width="17"/><rect x="225" y="334" width="80" height="17" fill="#F3EFE8"/></svg>
+<p style="font-family:'Poppins', Georgia, sans-serif; font-size:88px; font-weight:500; letter-spacing:-2px; color:#F3EFE8; line-height:1">localstack</p>
+</div>
+<h2 class="in" style="--i:1; max-width:1400px">Most of what I learned came from running it day to day.</h2>
+<div class="in" style="--i:3; display:grid; grid-template-columns:1fr 1fr; gap:40px">
+<div style="border-top:4px solid #E3A73B; padding-top:20px"><p style="font-size:26px; color:#E6D6DF">The HashiCorp stack is a good fit for a small, mixed-arch cluster.</p></div>
+<div style="border-top:4px solid #E3A73B; padding-top:20px"><p style="font-size:26px; color:#E6D6DF">The agent, the gateway and the context store run on my own boards. Model calls go to the cloud or to a local Qwen model.</p></div>
+</div>
+<p class="eyebrow in" style="--i:5">&gt;_ github.com/JasperHG90/localstack</p>
+<aside>End on what running it taught me about what a cloud gives you.</aside>
+</section>
+
+</div>
+<p id="hint">Arrow keys or click to step. Press N for notes.</p>
+<script>
+const slides = [...document.querySelectorAll('#stage > section')];
+let cur = 0, notes = false;
+slides.forEach((s, i) => s.querySelectorAll('.pg').forEach(p => p.textContent = (i + 1) + ' / ' + slides.length));
+function frags(s) { return [...s.querySelectorAll('.fragment')]; }
+function show(i, fromEnd) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+  const f = frags(slides[cur]);
+  f.forEach(x => x.classList.remove('visible', 'current-fragment'));
+  if (fromEnd) f.forEach(x => x.classList.add('visible'));
+  location.hash = 'slide-' + (cur + 1);
+  hint();
+}
+function hint() {
+  const n = slides[cur].querySelector('aside');
+  document.getElementById('hint').textContent = notes && n ? n.textContent : 'Arrow keys or click to step. Press N for notes.';
+}
+function next() {
+  const f = frags(slides[cur]), hidden = f.find(x => !x.classList.contains('visible'));
+  if (hidden) { f.forEach(x => x.classList.remove('current-fragment')); hidden.classList.add('visible', 'current-fragment'); }
+  else show(cur + 1);
+}
+function prev() {
+  const vis = frags(slides[cur]).filter(x => x.classList.contains('visible'));
+  if (vis.length) { const last = vis.pop(); last.classList.remove('visible', 'current-fragment'); if (vis.length) vis[vis.length - 1].classList.add('current-fragment'); }
+  else show(cur - 1, true);
+}
+function fit() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener('resize', fit);
+addEventListener('hashchange', () => { const h = location.hash.match(/slide-(\d+)/); if (h && +h[1] - 1 !== cur) show(+h[1] - 1); });
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) next();
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) prev();
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) { notes = !notes; hint(); }
+});
+addEventListener('click', e => { if (e.target.closest('a')) return; e.clientX < innerWidth / 3 ? prev() : next(); });
+fit();
+const m = location.hash.match(/slide-(\d+)/);
+show(m ? +m[1] - 1 : 0);
+</script>
+</body>
+</html>
