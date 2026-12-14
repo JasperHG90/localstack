@@ -44,9 +44,13 @@ nomad-log-job-label/11), and `.okf/nodes/ubuntu.md` and
 left" where the cause was Nomad memory exhaustion on radxa.
 
 The alert is an SQL alert on the `nomad` log stream, one per job, matching
-`body LIKE '%backup-s3: done, exit 0%'` and `'%backup-postgres: done%'` over a
-26-hour period with trigger `operator "<", threshold 1`, so it fires on zero
-rows (spike:backup-missed-alert/1). A PromQL alert over Nomad's
+`body LIKE '%backup-s3: done, exit 0%' AND task = 'sync'` and
+`body LIKE '%backup-postgres: done%' AND task = 'upload'` over a 26-hour period
+with trigger `operator "<", threshold 1`, so it fires on zero rows
+(spike:backup-missed-alert/1). The task filter keeps a line from another task
+that quotes the text from counting as a success. Each alert runs every 60
+minutes with a 1440-minute silence, so a missed backup sends one message a
+day; each run costs under 0.5 s and about 30 MiB (spike:backup-missed-alert/2). A PromQL alert over Nomad's
 `nomad_nomad_job_summary_complete` also works, but needs a Prometheus
 remote-write change and fires about 30 hours after a success, because the
 series ends at job GC, about 4 hours after the run.
@@ -99,3 +103,4 @@ arrives within 26 hours plus the alert's interval of a job's last success.
 ## Could invalidate this plan
 
 - R1: Neither signal works in OpenObserve Enterprise v1.2.0. Settled by spike:backup-missed-alert/1: an SQL alert on a logs stream with `operator "<", threshold 1` fires on zero matching rows and stays quiet when rows exist; `count(*)` without HAVING always returns a row and must not be used.
+- R2: Each alert scans 26 hours of the `nomad` stream with an unanchored `LIKE`, and 24-hour log searches once OOM-killed OpenObserve. Settled by spike:backup-missed-alert/2: in production each query took 0.05 to 0.45 s over about 665k records and raised anon memory by at most 31 MiB, peaking at 769 MiB against the 1380 MiB bar; the `task` filter does not shrink the scan.

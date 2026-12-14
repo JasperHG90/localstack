@@ -3,7 +3,7 @@
   "slug": "backup-missed-alert",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "7406514cef58448989089240d3cbaddc96241d15e642e68bd5aac519390a687c",
-    "started_at": "2026-12-14T12:56:05+00:00",
+    "n": 2,
+    "binds": "125f0c42f56a37f29cb35fe67258e84dcb7e2e44bf16c031471b6ab1e2c3ddb5",
+    "started_at": "2026-12-14T13:00:54+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "7406514cef58448989089240d3cbaddc96241d15e642e68bd5aac519390a687c",
+  "plan_hash": "125f0c42f56a37f29cb35fe67258e84dcb7e2e44bf16c031471b6ab1e2c3ddb5",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:00:47+00:00"
+  "at": "2026-12-14T13:00:54+00:00"
 }
