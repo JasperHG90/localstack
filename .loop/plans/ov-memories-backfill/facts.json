@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ov-memories-backfill",
-  "plan_hash": "5e7f1c529dec693f3cbcd16846f42ea26dfa931508ce4d0862fbaf23fce40c83",
+  "plan_hash": "2d659549bd7a62cc9319b129e5a74633b6dfdf3c06c44a6b456f91b969c798f2",
   "problems": [
     {
       "id": "P1",
@@ -33,7 +33,7 @@
         ".okf/components/ov-sync-consumer.md",
         "ov-sync-consumer backfill"
       ],
-      "checked_by": "Go tests against the fake OpenViking: one session per folder, the large folder split under the cap with whole files, `index.md` left out, nothing sent when the backup fails, a rerun sends nothing already sent; then the live run for `JasperHG90/localstack/`",
+      "checked_by": "Go tests against the fake OpenViking: one session per folder, a large folder split into sessions of at most 70 KB with whole files, `index.md` left out, nothing sent when the backup fails, a rerun after a catch-up pass sends nothing already sent; then the live run for `JasperHG90/localstack/`",
       "seen_by": "operator"
     }
   ]
