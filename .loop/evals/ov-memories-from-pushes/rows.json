@@ -41,7 +41,7 @@
       "id": "r7",
       "behavior": "the existing ov-sync-consumer and openviking-sync tests still pass",
       "fails_when": "any Go test in the consumer or any test in test_openviking_sync_action.py fails",
-      "command": "bash -c 'cd applications/ov-sync-consumer && go vet ./... && go test -count=1 ./...' && uv run --directory cli pytest tests/test_openviking_sync_action.py -q"
+      "command": "just -f applications/ov-sync-consumer/justfile test && uv run --directory cli pytest tests/test_openviking_sync_action.py -q"
     },
     {
       "id": "r8",

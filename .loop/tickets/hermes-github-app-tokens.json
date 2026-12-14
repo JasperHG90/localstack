@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 0,
-  "plan_rounds": 3,
+  "plan_rounds": 4,
   "review_rounds": 0,
-  "extra_plan_rounds": 0,
+  "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
-  "blocker": {
-    "code": "finding-open-two-rounds",
-    "message": "finding plan-reviewer:p4 stayed open across two rounds",
-    "plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
-    "at": "2026-12-14T12:41:40+00:00",
-    "resign_eval": false
-  },
+  "blocker": null,
   "fix": null,
   "ask": "j-20261214T113252+0000-2daf2f1e",
   "split": "j-20261214T124157+0000-6e28ec1a",
@@ -33,12 +27,19 @@
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
-  "overrides": [],
+  "overrides": [
+    {
+      "edge": "plan-cap",
+      "reason": "Operator asked for one more plan round after fixing p4 (problem credit) and p6 (services.tf in O5's touches); plan lints clean with every risk settled.",
+      "by": "delegated:jasperginn@gmail.com/agent",
+      "at": "2026-12-14T13:14:38+00:00"
+    }
+  ],
   "round": {
     "kind": "plan",
-    "n": 3,
-    "binds": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
-    "started_at": "2026-12-14T12:40:31+00:00",
+    "n": 4,
+    "binds": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
+    "started_at": "2026-12-14T13:14:46+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -52,9 +53,9 @@
     "chosen": {},
     "skipped": [],
     "closed": true,
-    "outcome": "blocked"
+    "outcome": "pass"
   },
-  "plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
+  "plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -72,8 +73,14 @@
       "to": "blocked",
       "at": "2026-12-14T12:41:40+00:00",
       "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-14T13:15:36+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:41:57+00:00"
+  "at": "2026-12-14T13:15:36+00:00"
 }

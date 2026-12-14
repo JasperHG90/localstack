@@ -1,7 +1,7 @@
 ---
 type: component
 title: GCS backups
-description: "Two periodic jobs on ubuntu copy Postgres (pg_dumpall, as the root user) and the five durable SeaweedFS buckets (openviking, openviking-v2, registry, models, datalake, with a read-only key) to a GCS bucket, both reading the same GCS key. A dispatched restore-s3 job writes one bucket back into SeaweedFS, proven on openviking and registry. Drift tests pin the bucket set, the restore's checks and the reference page's facts and run in the loop's pytest gate, not in pre-commit. No alert watches the jobs, and the Postgres dump has never been restored."
+description: "Two periodic jobs on ubuntu copy Postgres (pg_dumpall, as the root user) and the five durable SeaweedFS buckets (openviking, openviking-v2, registry, models, datalake, with a read-only key) to a GCS bucket, both reading the same GCS key. A dispatched restore-s3 job writes one bucket back into SeaweedFS, proven on openviking and registry. Drift tests pin the bucket set, the restore's checks and the reference page's facts and run in the loop's pytest gate, not in pre-commit. Two OpenObserve log alerts fire when a job has not succeeded in 26 hours, and the Postgres dump has never been restored."
 tags: [backup, gcs, postgres, minio, seaweedfs, nomad, vault, component]
 status: stable
 generated:
@@ -22,6 +22,8 @@ sources:
     resource: cli/tests/test_backup_coverage.py
   - id: restore-s3-jobspec
     resource: deployments/infrastructure/services/restore-s3.hcl
+  - id: backup-alerts
+    resource: deployments/applications/openobserve/alerts/backups.json
   - id: restore-s3-test
     resource: cli/tests/test_restore_s3.py
   - id: app-storage
@@ -190,15 +192,18 @@ bucket, the host literals, or that a backup can be read back.
   child that cannot place stays pending and every later night is skipped.
   `backup-postgres` was pinned to firebat, where Postgres had taken the CPU,
   and no backup ran for about two months (4b0af46). They then ran on
-  radxa-dragon-q6a until 2026-12-14, when the operator reported it had no
-  room left for them, and all three backup jobs moved to ubuntu. They reach
-  the services over the LAN. Keep them off the nodes that host what they
-  copy.
-- **Failures are hard to see.** With the operator's token, the Nomad ACL
-  returned 403 on the query that lists a periodic job's children
-  (gcs-backups-doc-to-runbook), and no alert rule watches either job. Since
-  2026-12-14 both jobs print start and done lines to the `nomad` log stream
-  in OpenObserve. Until then they printed nothing on success.
+  radxa-dragon-q6a, where Nomad ran out of memory: every run from
+  2026-12-10 sat pending on "Dimension memory exhausted", four nights were
+  missed, and nothing alerted. On 2026-12-14 all three backup jobs moved to
+  ubuntu. They reach the services over the LAN. Keep them off the nodes that
+  host what they copy.
+- **Failures are hard to see in Nomad.** With the operator's token, the
+  Nomad ACL returned 403 on the query that lists a periodic job's children
+  (gcs-backups-doc-to-runbook). Since 2026-12-14 both jobs print start and
+  done lines to the `nomad` log stream in OpenObserve, and the alerts
+  `BackupPostgresMissed` and `BackupS3Missed` fire when a job's success line
+  is missing for 26 hours (spike:backup-missed-alert/1). A run's first lines
+  carry no `nomad_job`, so search on the text.
 - **A failed dump uploaded as success, until 2026-12-14.** The `pgdump`
   command ran `pg_dumpall ... | gzip > file` under `/bin/sh -c` with no
   `pipefail`, so the task's exit code was gzip's. It now runs under bash with

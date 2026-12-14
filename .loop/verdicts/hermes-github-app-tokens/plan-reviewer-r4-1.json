@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O2 mounts only, O3 needs O2, and O4 needs O3.",
+      "anchor": ".loop/plans/hermes-github-app-tokens/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "P1 is credited to the behaviour outcome that removes the PAT (O6).",
+      "anchor": ".loop/plans/hermes-github-app-tokens/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Spikes 6 and 8 settle the token-life risk with a refresher instead of a Nomad template.",
+      "anchor": ".loop/plans/hermes-github-app-tokens/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "The PAT's reach and its lack of expiry are now one problem, P1, fixed only by O6, which switches hermes to the minted token and revokes the PAT. O5 now fixes P2 (Vault cannot mint), as O1 to O4 do.",
+      "anchor": ".loop/plans/hermes-github-app-tokens/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "resolved",
+      "claim": "The refresher is its own prestart sidecar task, github-token-refresher, which Nomad supervises. ov_auth_proxy.py is unchanged.",
+      "anchor": ".loop/plans/hermes-github-app-tokens/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p6",
+      "disposition": "resolved",
+      "claim": "O5's touches now include deployments/applications/services.tf, which passes the refresher script into the jobspec through a templatefile variable.",
+      "anchor": "deployments/applications/services.tf:271",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T13:15:19+00:00",
+  "checklist": null
+}

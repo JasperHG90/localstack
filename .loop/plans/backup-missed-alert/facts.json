@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "slug": "backup-missed-alert",
+  "plan_hash": "125f0c42f56a37f29cb35fe67258e84dcb7e2e44bf16c031471b6ab1e2c3ddb5",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "No alert watches `backup-postgres` or `backup-s3`, so four nights of missed backups (runs pending on \"Dimension memory exhausted\") went unnoticed"
+    },
+    {
+      "id": "P2",
+      "text": "The \"Log lines\" query in `docs/reference/gcs-backups.md` filters on `nomad_job`, which a short batch job's first lines ship without, so it misses the start lines"
+    },
+    {
+      "id": "P3",
+      "text": "`.okf/nodes/ubuntu.md` and `.okf/components/gcs-backups.md` give the move's cause as \"no room left\" and say no alert watches the jobs, which this ticket makes wrong"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator hears on Telegram within a day when a nightly backup did not finish successfully, whatever the reason"
+    },
+    {
+      "id": "G2",
+      "text": "The docs and knowledge say what happened and how to find every backup log line"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A Telegram alert fires for each backup job with no successful run in 26 hours",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/openobserve/alerts/cluster-health.json",
+        "cli/tests/test_openobserve_alerts.py"
+      ],
+      "checked_by": "an extended `cli/tests/test_openobserve_alerts.py` asserting both alerts exist and fire on a no-success window but not on a window with a success, plus a live run of the alert query over the 2026-12-10 to 12-14 gap after apply",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The gcs-backups log query matches body text instead of nomad_job",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "docs/reference/gcs-backups.md"
+      ],
+      "checked_by": "running the new query in OpenObserve and seeing the `dumping` and `syncing` start lines of the latest runs",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Knowledge pages name Nomad memory exhaustion as the cause and the new alert as the watch",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/nodes/ubuntu.md",
+        ".okf/components/gcs-backups.md"
+      ],
+      "checked_by": "`kmctl check` passes and the \"Failures are hard to see\" trap names the alert",
+      "seen_by": "nobody"
+    }
+  ]
+}

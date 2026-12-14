@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "Each of backup-postgres and backup-s3 has one OpenObserve alert in deployments/applications/openobserve/alerts/: an SQL alert on the logs stream nomad that matches its job's success line and task (task = 'upload' for postgres, task = 'sync' for s3), period 1560 minutes, operator '<' threshold 1, frequency 60 minutes, silence 1440 minutes, sending to telegram.",
+      "fails_when": "either alert is missing, appears twice, or any of stream_type logs, stream_name nomad, query type sql, the success-line LIKE, the task filter, period 1560, operator '<', threshold 1, frequency 60, silence 1440 or destination telegram differs; or its SQL uses count(*) without HAVING, which always returns a row.",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -k backup_missed -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "Each backup alert's LIKE text is a line its job actually prints: '%backup-s3: done, exit 0%' matches the echo in backup-s3.hcl with rc 0, and '%backup-postgres: done%' matches the upload task's final echo in backup-postgres.hcl but not the pgdump task's 'dump done' line.",
+      "fails_when": "an alert's marker no longer matches the echo line in its jobspec, or the postgres marker also matches the 'backup-postgres: dump done' line.",
+      "command": "uv run --directory cli pytest tests/test_backup_coverage.py -k alert_marker -q"
+    },
+    {
+      "id": "r3",
+      "behavior": "The existing alert tests and the push script still accept the alert files with the two SQL alerts in them: PromQL-only checks skip SQL alerts instead of failing on them, and the push fake creates and then leaves unchanged an SQL alert.",
+      "fails_when": "any test in test_openobserve_alerts.py fails, or no test pushes an SQL alert through the fake and sees it created once and left alone on a second run.",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -q"
+    },
+    {
+      "id": "r4",
+      "behavior": "The Log lines query in docs/reference/gcs-backups.md matches backup lines on body text and does not filter on nomad_job, so it finds the start lines that ship without that label.",
+      "fails_when": "the doc's SQL block filters on nomad_job, or does not match both 'backup-postgres: ' and 'backup-s3: ' in body.",
+      "command": "uv run --directory cli pytest tests/test_backup_coverage.py -k log_lines_query -q"
+    },
+    {
+      "id": "r5",
+      "behavior": ".okf/nodes/ubuntu.md and .okf/components/gcs-backups.md name Nomad memory exhaustion on radxa-dragon-q6a (runs pending from 2026-12-10, four nights missed) as the reason for the move, and the gcs-backups trap about invisible failures names the two new alerts.",
+      "fails_when": "either page still gives 'the operator reported radxa had no room left' as the cause, or the trap still says no alert watches the jobs.",
+      "judgment": true
+    },
+    {
+      "id": "r6",
+      "behavior": "After the applications root is applied, both alerts exist once each in production OpenObserve and are not firing, because today's forced runs succeeded within 26 hours.",
+      "fails_when": "either alert is missing or duplicated in production, or it is firing while a success line from the last 26 hours is in the nomad stream.",
+      "judgment": true
+    }
+  ]
+}

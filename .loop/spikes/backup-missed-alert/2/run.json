@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "backup-missed-alert",
+  "n": 2,
+  "command": "uv run python /tmp/claude-1000/s/253541290305/scratchpad/spike-bma2/measure.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/253541290305/scratchpad/spike-bma2/measure.py",
+      "copy": "files/measure.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/253541290305/scratchpad/spike-bma2/oo_query.sh",
+      "copy": "files/oo_query.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "c249a133fe8b6696e74484e7a737b4c6702a4df1",
+  "fingerprint": "c5e19849fc79fe7c82b14765d8f3e332afc74d5207876288dc618e26bfc21f6b",
+  "started_at": "2026-12-14T12:59:09+00:00",
+  "finished_at": "2026-12-14T13:00:09+00:00",
+  "duration_seconds": 59.84,
+  "timeout_seconds": 900.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

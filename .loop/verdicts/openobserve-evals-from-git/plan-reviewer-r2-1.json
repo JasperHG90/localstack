@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "terraform_data.openobserve_evals had no ordering after terraform_data.openobserve_providers, so a fresh apply could fail to resolve the provider name.",
+      "anchor": "deployments/applications/services.tf:413",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "O5's title promised architecture knowledge that its touches did not name.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "4989d98df64856c2125cbe9fe9ff6e7b7717dc1bc0b12a2a7c0ddc554a75ab51"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T13:21:56+00:00",
+  "checklist": null
+}

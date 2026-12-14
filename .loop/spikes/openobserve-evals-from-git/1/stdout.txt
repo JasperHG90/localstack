@@ -1,0 +1,29 @@
+POST score_config 200 {'id': '7538230489761447936', 'entityId': '7538230489761447937', 'version': 1, 'status': None, 'producesScoreConfigVersion': None, 'description': 'spike r2 v1'}
+PUT score_config 422 Failed to deserialize the JSON body into the target type: dataType: unknown field `dataType`, expected one of `name`, `description`, `numericRange`, `categories`, `healthyThreshold` at line 1 column 34
+GET score_configs rows for name: [{'id': '7538230489761447936', 'entityId': '7538230489761447937', 'version': 1, 'status': None, 'producesScoreConfigVersion': None, 'description': 'spike r2 v1'}]
+versions endpoint: [{'id': '7538230489761447936', 'entityId': '7538230489761447937', 'version': 1, 'status': None, 'producesScoreConfigVersion': None, 'description': 'spike r2 v1'}]
+second POST same name 409 {'id': None, 'entityId': None, 'version': None, 'status': None, 'producesScoreConfigVersion': None, 'description': None}
+rows for name after second POST: 1
+POST scorer 200 {'id': '7538230492122841088', 'entityId': '7538230492122841089', 'version': 1, 'status': None, 'producesScoreConfigVersion': 1, 'description': 'spike r2 v1'}
+PUT scorer 404 {'id': None, 'entityId': None, 'version': None, 'status': None, 'producesScoreConfigVersion': None, 'description': None}
+GET scorers rows for name: [{'id': '7538230492122841088', 'entityId': '7538230492122841089', 'version': 1, 'status': None, 'producesScoreConfigVersion': 1, 'description': 'spike r2 v1'}]
+second POST scorer same name 409 {'id': None, 'entityId': None, 'version': None, 'status': None, 'producesScoreConfigVersion': None, 'description': None}
+scorer rows for name after second POST: 1
+POST eval_job 200 {'id': '7538230493859282944', 'entityId': None, 'version': 1, 'status': 'draft', 'producesScoreConfigVersion': None, 'description': 'spike r2 v1'}
+new job status: draft
+activate 200 active
+PUT active job 200 {'id': '7538230493859282944', 'entityId': None, 'version': 2, 'status': 'active', 'producesScoreConfigVersion': None, 'description': 'spike r2 v2'}
+activate again 400 {'code': 400, 'message': "Invalid status transition from 'active' to 'active'"} {'id': '7538230493859282944', 'entityId': None, 'version': 2, 'status': 'active', 'producesScoreConfigVersion': None, 'description': 'spike r2 v2'}
+FAIL d: activate on an active job: 400 {'code': 400, 'message': "Invalid status transition from 'active' to 'active'"}
+unchanged PUT 200 {'id': '7538230493859282944', 'entityId': None, 'version': 3, 'status': 'active', 'producesScoreConfigVersion': None, 'description': 'spike r2 v2'}
+eval_jobs rows for name: 1
+second POST eval_job same name 200 {'id': '7538230496723992576', 'entityId': None, 'version': 1, 'status': 'draft', 'producesScoreConfigVersion': None, 'description': 'spike r2 v1'}
+pause 200 paused
+DELETE eval_jobs 200 
+DELETE eval_jobs 200 
+DELETE scorers 404 {'code': 404, 'message': 'Scorer not found'}
+DELETE score_configs 409 {'code': 409, 'message': 'Score config cannot be deleted because it is used by one or more scorers'}
+left behind in score_configs ['spike-r2-sc']
+left behind in scorers ['spike-r2-scorer']
+left behind in eval_jobs []
+RESULT risk holds

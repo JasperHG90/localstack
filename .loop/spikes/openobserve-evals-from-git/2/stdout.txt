@@ -1,0 +1,12 @@
+POST /score_configs -> 200
+  sc created: {"id": "7538230511437611008", "entityId": "7538230511437611009", "version": 1, "updatedAt": 1797254207477}
+GET /score_configs -> 200
+  GET rows for name: 1
+  sc GET vs body diff: {}
+PUT /score_configs/7538230511437611009 -> 422
+--- cleanup ---
+DELETE /score_configs/7538230511437611009 -> 200
+GET /eval_jobs -> 200
+GET /scorers -> 200
+GET /score_configs -> 200
+  leftover rows: {'eval_jobs': 0, 'scorers': 0, 'score_configs': 0}
