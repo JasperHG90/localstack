@@ -264,3 +264,15 @@ variable "vault_ci_callers" {
     }
   }
 }
+
+variable "vault_github_plugin_sha256" {
+  description = "SHA-256 of the vault-plugin-secrets-github binary Ansible installs into Vault's plugin_directory (`vault_github_plugin` in bootstrap/inventory/group_vars/all.yml). Vault refuses to run a binary whose checksum differs, so the two pins move together."
+  type        = string
+  default     = "cd7b9ac7f765aeeddad2ad0483b37f8cc05eb37188fa23949987f3f7c02f83b2"
+}
+
+variable "github_app_installation_id" {
+  description = "Installation id of the operator's GitHub App on their personal account, which scripts/github_app_create.py prints after the Install click. Null until then: the `hermes` permission set and the refresher's role are created only once it is set."
+  type        = number
+  default     = null
+}

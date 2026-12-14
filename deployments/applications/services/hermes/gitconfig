@@ -1,0 +1,7 @@
+# Mounted at /etc/gitconfig in the hermes task. git asks this helper for
+# github.com credentials on every call, and it reads the GitHub App token the
+# github-token-refresher task keeps fresh (services.tf, github_token_file).
+# A system file, because hermes gives its terminal children their own HOME.
+[credential "https://github.com"]
+	username = x-access-token
+	helper = "!f() { test \"$1\" = get && echo \"password=$(cat /alloc/data/github-token)\"; }; f"

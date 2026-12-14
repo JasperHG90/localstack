@@ -60,8 +60,6 @@ terminal:
     - NOMAD_TOKEN
     - NOMAD_ADDR
     - CONSUL_ADDR
-    - GH_TOKEN
-    - GITHUB_PERSONAL_ACCESS_TOKEN
 
 code_execution:
   env_passthrough:
@@ -72,8 +70,6 @@ code_execution:
     - NOMAD_TOKEN
     - NOMAD_ADDR
     - CONSUL_ADDR
-    - GH_TOKEN
-    - GITHUB_PERSONAL_ACCESS_TOKEN
 
 compression:
   enabled: true
@@ -117,11 +113,16 @@ platform_toolsets:
     - cronjob
 
 mcp_servers:
+  # The token is an hourly GitHub App token in a file the refresher keeps
+  # with at least 20 minutes left. The wrapper reads it at each spawn, and
+  # hermes respawns the server every 15 minutes, so it never holds an expired
+  # one (spike:hermes-github-app-tokens/5).
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
-    env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "$${GITHUB_PERSONAL_ACCESS_TOKEN}"
+    command: "sh"
+    args:
+      - "-c"
+      - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat /alloc/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
+    max_lifetime_seconds: 900
     enabled: true
 
 telegram:

@@ -267,18 +267,22 @@ resource "nomad_job" "hermes" {
       openviking_proxy_port = 1934
       # Hermes requires the key to be set; the sidecar strips whatever arrives
       # and substitutes the real token, so this value never reaches OpenViking.
-      openviking_proxy_placeholder = "unused-the-sidecar-supplies-the-token"
-      ov_auth_proxy_script         = file("${path.module}/services/hermes/ov_auth_proxy.py")
-      github_secret                = "${var.secret_mount}/data/default/hermes/github"
-      telegram_secret              = "${var.secret_mount}/data/default/hermes/telegram"
-      email_secret                 = "${var.secret_mount}/data/default/hermes/email"
-      nomad_secret                 = "${var.secret_mount}/data/default/hermes/nomad"
-      api_server_secret            = vault_kv_secret_v2.hermes_api_server.path
-      bifrost_key_secret           = vault_kv_secret_v2.bifrost_hermes_key.path
-      telegram_allowed_users       = var.telegram_allowed_users
-      hermes_email_address         = var.hermes_email_address
-      hermes_digest_email          = var.hermes_digest_email
-      soul_md                      = file("${path.module}/services/hermes/SOUL.md")
+      openviking_proxy_placeholder  = "unused-the-sidecar-supplies-the-token"
+      ov_auth_proxy_script          = file("${path.module}/services/hermes/ov_auth_proxy.py")
+      github_token_refresher_script = file("${path.module}/services/hermes/github_token_refresher.py")
+      # In the alloc dir every task of the job shares. The refresher writes it;
+      # hermes's git credential helper and GitHub MCP wrapper read it.
+      github_token_file      = "/alloc/data/github-token"
+      gitconfig              = file("${path.module}/services/hermes/gitconfig")
+      telegram_secret        = "${var.secret_mount}/data/default/hermes/telegram"
+      email_secret           = "${var.secret_mount}/data/default/hermes/email"
+      nomad_secret           = "${var.secret_mount}/data/default/hermes/nomad"
+      api_server_secret      = vault_kv_secret_v2.hermes_api_server.path
+      bifrost_key_secret     = vault_kv_secret_v2.bifrost_hermes_key.path
+      telegram_allowed_users = var.telegram_allowed_users
+      hermes_email_address   = var.hermes_email_address
+      hermes_digest_email    = var.hermes_digest_email
+      soul_md                = file("${path.module}/services/hermes/SOUL.md")
       skills = {
         for f in fileset("${path.module}/services/hermes/skills", "**/SKILL.md") :
         trimsuffix(f, "/SKILL.md") => file("${path.module}/services/hermes/skills/${f}")

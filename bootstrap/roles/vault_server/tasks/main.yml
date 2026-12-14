@@ -86,6 +86,26 @@
     group: vault
     mode: '0755'
 
+- name: Ensure Vault plugin directory exists
+  ansible.builtin.file:
+    path: /etc/vault.d/plugins
+    state: directory
+    owner: vault
+    group: vault
+    mode: '0755'
+
+# get_url compares the download against the pinned checksum and fails on a
+# mismatch, so a binary that differs from the pin never reaches the plugin
+# directory. Vault checks the same SHA-256 again when it runs the plugin.
+- name: Install the GitHub secrets plugin, checked against its pinned SHA-256
+  ansible.builtin.get_url:
+    url: "https://github.com/martinbaillie/vault-plugin-secrets-github/releases/download/{{ vault_github_plugin.version }}/vault-plugin-secrets-github-linux-{{ vault_github_plugin.arch }}"
+    dest: /etc/vault.d/plugins/vault-plugin-secrets-github
+    checksum: "sha256:{{ vault_github_plugin.sha256 }}"
+    owner: vault
+    group: vault
+    mode: '0755'
+
 - name: Template Vault configuration
   ansible.builtin.template:
     src: vault.hcl.j2

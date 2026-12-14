@@ -166,7 +166,14 @@ Apply infrastructure, then applications. A fresh cluster also needs secrets
 seeded by hand. The Bifrost ones are `default/bifrost/credentials`,
 `ollama-personal`, `ollama-xebia` and `gemini` (the commands are in a comment
 inside `nomad_job.bifrost`). The Hermes ones are the paths its jobspec names:
-`default/hermes/github`, `telegram`, `email` and `nomad`.
+`default/hermes/telegram`, `email` and `nomad`. Hermes's GitHub token comes
+from the `github/` mount (vault-plugin-secrets-github), which needs the
+plugin binary from the `vault_server` Ansible role before infrastructure
+applies, then the App from `scripts/github_app_create.py` and its
+installation id in `github_app_installation_id` before a second apply
+creates the `hermes` permission set and the refresher's role. Apply the
+applications root only after that second apply: the hermes job asks Vault
+for the `hermes-github` role, and its alloc fails while the role is missing.
 
 Infrastructure cannot plan without `default/bifrost/credentials` either,
 because `deployments/infrastructure/secrets.tf` reads it with a data source.

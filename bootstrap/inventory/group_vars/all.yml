@@ -11,3 +11,13 @@ hashistack_versions:
   vault: 2.0.3-1
   nomad: 2.0.4-1
   nomad-driver-podman: 0.6.4-1
+
+# The Vault secrets plugin that mints GitHub App installation tokens
+# (vault_server role). The server registers it by this SHA-256, so moving the
+# version means moving the checksum here and `vault_github_plugin_sha256` in
+# deployments/infrastructure together. Checksums come from the release's
+# SHA256SUMS; firebat runs Vault, so amd64.
+vault_github_plugin:
+  version: v2.4.0
+  arch: amd64
+  sha256: cd7b9ac7f765aeeddad2ad0483b37f8cc05eb37188fa23949987f3f7c02f83b2
