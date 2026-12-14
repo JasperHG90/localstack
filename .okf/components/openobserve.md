@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI routed straight from the edge, with sign-in through Dex and Vault or its root login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices, tool-call pipeline and Bifrost model provider pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI routed straight from the edge, with sign-in through Dex and Vault or its root login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices, tool-call pipeline, Bifrost model provider and eval objects (score configs, scorers, eval jobs, datasets) pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, dex, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -55,6 +55,12 @@ sources:
     resource: scripts/openobserve_push_dashboards.sh
   - id: push-alerts
     resource: scripts/openobserve_push_alerts.sh
+  - id: push-evals
+    resource: scripts/openobserve_push_evals.sh
+  - id: evals
+    resource: deployments/applications/openobserve/evals
+  - id: evals-test
+    resource: cli/tests/test_openobserve_evals.py
   - id: alerts
     resource: deployments/applications/openobserve/alerts
   - id: dashboards
@@ -533,6 +539,53 @@ enforce it: without the keys named in the template, 2 of 3 runs answered
 `{"rating": 1}` and gave no score. A template that names `score` and
 `reasoning` scored 3 of 3 (spike:openobserve-model-provider/1). See
 [How to add an LLM judge in OpenObserve](../../docs/how-to/add-an-llm-judge-in-openobserve.md).
+
+## Evals from git
+
+Score configs, scorers, eval jobs and datasets are files in
+`deployments/applications/openobserve/evals/`, one folder per kind, and its
+README gives each kind's keys. `scripts/openobserve_push_evals.sh` pushes them
+on every apply (`terraform_data.openobserve_evals`), after the providers push,
+because a scorer names its provider. Files name each other (a scorer its score
+config and provider, a job its scorers) and hold no OpenObserve id: the script
+looks the names up and sends the ids.
+
+**Compare before writing.** In v1.2.0 every PUT of a score config, scorer or
+eval job creates a new version, even with an unchanged body
+(spike:openobserve-evals-from-git/4). So the script maps each stored row back
+to the file's shape and writes only on a difference: it drops the fields the
+server owns, treats null as absent, drops a scorer's derived `referenceBased`
+and `variables`, and lifts the scorer's flat GET row (`scorerType`,
+`template`, `producesScoreConfig*`, `params`) back into its `scorer` block.
+With those rules a second run sends nothing
+(spike:openobserve-evals-from-git/6). A changed score config gets a new
+version, the scorer is PUT pointing at it, and the eval job, which names scorers
+by `entityId` and pins no version, is left alone.
+
+**API traps.** PUT `score_configs/{entityId}` refuses `dataType` with 422, so
+the script leaves it out and refuses a file whose `dataType` differs from
+the stored one. Scorers are PUT by `entityId`; the row `id` gives 404. A second
+POST of a score config or scorer name answers 409, but a second POST of an eval
+job name makes a duplicate in `draft`, so the script never POSTs a job name it
+finds. PUT keeps a job's status, and activating an active job answers 400, so
+the script activates only a job that is not `active`, which also turns a job
+paused in the UI back on (spike:openobserve-evals-from-git/3).
+
+**An unknown filter operator matches everything.** `PUT eval_jobs` stored a
+filter with `operator: "bogus_op"` and 200, and the job then scored unrelated
+spans (health checks, chat completions) until the filter was fixed, on
+2026-12-14. The script checks every operator against `=`, `!=`, `contains` and
+`not_contains` before its first write.
+
+**The viking_search judge.** The one job today samples 10% of
+`execute_tool` spans for `viking_search` whose result holds `"results"` and is
+not Hermes' `<persisted-output>` stub of a large result, and scores them with
+`ollama/clef:27b` on the `Bifrost decisions` provider: is at least one
+returned result relevant to the query? clef answers with a yes-probability, so
+the score is that probability and the reasoning only repeats it. Scores land
+in the `_llm_scores` log stream. Nothing copies the judged spans into the
+`viking_search_calls` dataset yet: OpenObserve has no link from an eval job to
+a dataset, and loop stub `openobserve-eval-dataset-feeder` holds that work.
 
 ## Roles
 
@@ -1041,6 +1094,13 @@ when present, no second provider, `availableModels` equal to the catalog's
 sorted `ollama/` ids, a failed push on an empty catalog, a catalog without the
 default model or a failed catalog call, and neither the Bifrost key nor the
 root password on a command line or in output.
+`cli/tests/test_openobserve_evals.py` pins the eval files (one of each kind,
+names for references, no ids), the push on every apply after the providers
+push, and the evals README. It runs the push against a fake API that bumps a
+version on every PUT: create with ids resolved, nothing on a second run, adopt
+by name, re-point a scorer after its score config changes, never activate an
+active job, and refuse an unknown operator, name, provider, template or
+changed `dataType` before any write.
 `cli/tests/test_hermes_bifrost_session.py` loads Hermes's Bifrost plugin from
 the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the

@@ -1,0 +1,9 @@
+{
+  "name": "viking_search_hit",
+  "dataType": "numeric",
+  "description": "Probability that an OpenViking search returned at least one result relevant to its query. Higher is better.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

@@ -1,0 +1,15 @@
+An agent searched an OpenViking knowledge store. Below are the search call and the results it got back.
+
+Search call (query, scope and limit):
+<query>
+{{input}}
+</query>
+
+Returned results:
+<results>
+{{output}}
+</results>
+
+Is at least one returned result relevant to the query, meaning it would help the agent answer what it searched for? Judge relevance by the result's uri and abstract, not by its score field. Empty results, an error, or results only loosely related to the topic count as no.
+
+Reply as JSON with keys "score" (a number from 0 to 1, 1 meaning at least one result is relevant) and "reasoning" (one sentence).

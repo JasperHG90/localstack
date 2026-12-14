@@ -1,0 +1,59 @@
+{
+  "name": "[TEST] viking_search relevance",
+  "description": "Judges 10% of viking_search tool calls with clef:27b: did the search return at least one relevant result? Scores go to _llm_scores; the judged spans are copied to dataset viking_search_calls.",
+  "stream": "default",
+  "streamType": "traces",
+  "targetScope": "span",
+  "filterCondition": {
+    "version": 2,
+    "conditions": {
+      "filterType": "group",
+      "logicalOperator": "AND",
+      "conditions": [
+        {
+          "filterType": "condition",
+          "column": "gen_ai_operation_name",
+          "operator": "=",
+          "value": "execute_tool",
+          "values": [],
+          "logicalOperator": "AND"
+        },
+        {
+          "filterType": "condition",
+          "column": "gen_ai_tool_name",
+          "operator": "=",
+          "value": "viking_search",
+          "values": [],
+          "logicalOperator": "AND"
+        },
+        {
+          "filterType": "condition",
+          "column": "gen_ai_tool_call_result",
+          "operator": "contains",
+          "value": "\"results\"",
+          "values": [],
+          "logicalOperator": "AND"
+        },
+        {
+          "filterType": "condition",
+          "column": "gen_ai_tool_call_result",
+          "operator": "not_contains",
+          "value": "persisted-output",
+          "values": [],
+          "logicalOperator": "AND"
+        }
+      ]
+    }
+  },
+  "scorers": [
+    {
+      "name": "viking_search_hit",
+      "inputMapping": {
+        "input": "{{gen_ai_tool_call_arguments}}",
+        "output": "{{gen_ai_tool_call_result}}"
+      }
+    }
+  ],
+  "samplingMode": "rate",
+  "samplingValue": 0.1
+}
