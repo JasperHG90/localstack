@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "plan_hash": "6dc9486cda328c760e32edfd0af4a4b2c179f66cf27270186a7aadc3a476c53e",
+  "plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
   "problems": [
     {
       "id": "P1",
@@ -96,12 +96,12 @@
     },
     {
       "id": "O4",
-      "change": "Terraform defines the permission set `hermes` for the installation, and a policy that lets only hermes's Vault role read `github/token/hermes`",
+      "change": "Terraform defines the permission set `hermes` for the installation, and a Vault role that only the refresher task can log in to, whose policy reads `github/token/hermes`",
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P2",
-      "fixes_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
       "needs": [
         "O3"
       ],
@@ -112,17 +112,17 @@
         "deployments/infrastructure/machine_roles.tf",
         "deployments/infrastructure/variables.tf"
       ],
-      "checked_by": "`terraform plan`, then a read of `github/token/hermes` with hermes's policy returns a token whose `permissions` equal the five listed and whose `expires_at` is at most 1 hour out, while a read of `github/token` with hermes's policy and a read of `github/token/hermes` with another job's policy are both denied",
+      "checked_by": "`terraform plan`, then a read of `github/token/hermes` with the refresher role's policy returns a token whose `permissions` equal the five listed and whose `expires_at` is at most 1 hour out, while a read of `github/token` with that policy, and a read of `github/token/hermes` with hermes's own role or another job's role, are all denied",
       "seen_by": "calling code"
     },
     {
       "id": "O5",
-      "change": "Hermes uses minted installation tokens and the classic PAT is gone",
-      "kind": "behaviour",
-      "goal": "G1",
-      "goal_index": 0,
-      "fixes": "P1",
-      "fixes_index": 0,
+      "change": "A refresher task in the hermes job keeps a shared file holding a GitHub token with at least 20 minutes left",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
       "needs": [
         "O4"
       ],
@@ -131,15 +131,35 @@
       ],
       "touches": [
         "deployments/applications/services/hermes.hcl",
-        "deployments/applications/services.tf",
-        "deployments/applications/services/hermes/config.yaml",
         "new:deployments/applications/services/hermes/github_token_refresher.py"
       ],
-      "checked_by": "the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work across a token renewal with no task restart, the token file never holds a token with under 15 minutes left (a test of the refresher with Vault faked, and a check in the alloc), no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`",
-      "seen_by": "operator"
+      "checked_by": "a test of the refresher with Vault faked (the file never holds a token with under the margin left, keeps the old token through a Vault outage, never holds the Vault token), then in the alloc: the task runs as a prestart sidecar, Nomad restarts it when killed, and the file's token has at least 15 minutes left",
+      "seen_by": "calling code"
     },
     {
       "id": "O6",
+      "change": "Hermes's git and GitHub MCP server use the minted token, and the classic PAT is gone",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O5"
+      ],
+      "needs_index": [
+        4
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes/config.yaml"
+      ],
+      "checked_by": "the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work across a token renewal with no task restart, no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O7",
       "change": "A draft decision record and the hermes and Terraform-root pages say how agents get GitHub credentials",
       "kind": "support",
       "goal": "G3",
@@ -147,10 +167,10 @@
       "fixes": "P4",
       "fixes_index": 3,
       "needs": [
-        "O5"
+        "O6"
       ],
       "needs_index": [
-        4
+        5
       ],
       "touches": [
         ".okf/decisions/index.md",
