@@ -30,16 +30,30 @@ job "backup-s3" {
         ### Without the two marker flags rclone drops them, empty directories
         ### vanish on restore, and `rclone check` still passes
         ### (spike:seaweedfs-cutover-openviking/2).
+        ### rclone is silent on success, so the echo lines and the stats line
+        ### the env block turns on are what show in OpenObserve that a night ran.
         args = [<<-EOT
           rc=0
+          echo "backup-s3: syncing openviking"
           rclone sync seaweedfs:openviking gcs:${gcs_bucket}/minio/openviking/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
+          echo "backup-s3: syncing openviking-v2"
           rclone sync seaweedfs:openviking-v2 gcs:${gcs_bucket}/minio/openviking-v2/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
+          echo "backup-s3: syncing registry"
           rclone sync seaweedfs:registry gcs:${gcs_bucket}/minio/registry/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
+          echo "backup-s3: syncing models"
           rclone sync seaweedfs:models gcs:${gcs_bucket}/minio/models/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
+          echo "backup-s3: syncing datalake"
           rclone sync seaweedfs:datalake gcs:${gcs_bucket}/minio/datalake/ --create-empty-src-dirs --gcs-directory-markers --config /secrets/rclone.conf || rc=1
+          echo "backup-s3: done, exit $rc"
           exit $rc
           EOT
         ]
+      }
+
+      env {
+        RCLONE_STATS           = "1h"
+        RCLONE_STATS_ONE_LINE  = "true"
+        RCLONE_STATS_LOG_LEVEL = "NOTICE"
       }
 
       vault {}

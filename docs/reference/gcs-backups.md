@@ -55,6 +55,27 @@ restores a bucket. It is not a recovery runbook.
   read their logs. This page says what the jobs are configured to copy and
   does not claim any particular night succeeded.
 
+## Log lines
+
+Both jobs print a line when each step starts, one rclone summary line when
+each copy ends, and a final done line. rclone adds no line per file. The
+`backup-postgres` upload also prints a harmless `Config file ... not found`
+notice, because it runs without an rclone config file. In
+OpenObserve the lines are in the `nomad` log stream. Each run is its own
+child job, so `nomad_job` holds `backup-s3/periodic-<launch time>`, never
+plain `backup-s3`. Match it with `LIKE`:
+
+```sql
+SELECT _timestamp, task, body FROM nomad
+WHERE nomad_job LIKE 'backup-%/periodic-%'
+ORDER BY _timestamp DESC
+```
+
+| Job | Line on success | Line on failure |
+|---|---|---|
+| `backup-postgres` | `backup-postgres: done` | a `pg_dumpall` or rclone error, and no `backup-postgres: done` line |
+| `backup-s3` | `backup-s3: done, exit 0` | rclone `ERROR` lines after the bucket's `backup-s3: syncing <bucket>` line, then `backup-s3: done, exit 1` |
+
 ## Architecture
 
 ### `deployments/infrastructure/`
@@ -106,7 +127,7 @@ Periodic batch job, cron `0 2 * * *` (2:00 AM Europe/Amsterdam):
 - **Prestart task** (`pgdump`): uses `docker.io/library/postgres:18` image, runs `pg_dumpall | gzip` to `/alloc/data/pgdumpall-YYYY-MM-DD.sql.gz`
   - Vault template injects `PGUSER`/`PGPASSWORD` from `secret/data/default/backup-postgres/postgres`
   - Constrained to `radxa-dragon-q6a`, so it reads postgres over the network at `192.168.2.30`
-  - Overrides entrypoint: `entrypoint = ["/bin/sh", "-c"]` (postgres image has `docker-entrypoint.sh` as ENTRYPOINT)
+  - Overrides entrypoint: `entrypoint = ["/bin/bash", "-c"]` (postgres image has `docker-entrypoint.sh` as ENTRYPOINT), and runs with `set -o pipefail`, so a failed `pg_dumpall` fails the task instead of passing on `gzip`'s exit status
   - Resources: 500 MHz CPU, 512 MB memory
 - **Main task** (`upload`): uses `docker.io/rclone/rclone:latest`, runs `rclone copy` to upload today's dump
   - Vault template writes GCS service account JSON to `secrets/gcs-key.json`
