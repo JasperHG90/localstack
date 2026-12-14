@@ -1,0 +1,2 @@
+{"type": "predicate", "name": "violent_threat", "probability": 0.0183}
+{"type": "score", "name": "violence_level", "score": 0.7053, "probabilities": [{"value": 0, "label": "none", "probability": 0.3271}, {"value": 1, "label": "mild", "probability": 0.6405}, {"value": 2, "label": "severe", "probability": 0.0324}], "confidence": 0.2774, "legend": {"0": "none: no violence", "1": "mild: mentions violence", "2": "severe: graphic or threatening"}}
