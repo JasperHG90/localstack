@@ -113,10 +113,9 @@ classic PATs.
 
 ## Problems
 
-- P1: Hermes holds a classic PAT that reaches the private repositories of an organization the operator belongs to, and can create repositories and edit workflows
-- P2: The PAT never expires, and nothing rotates it
-- P3: Vault cannot mint GitHub tokens: the server has no `plugin_directory` and no GitHub secrets plugin
-- P4: No record or doc says how a cluster agent gets GitHub credentials, and the docs describe the hand-seeded PAT
+- P1: Hermes holds a classic PAT that never expires and that reaches the private repositories of an organization the operator belongs to, and can create repositories and edit workflows
+- P2: Vault cannot mint GitHub tokens: the server has no `plugin_directory` and no GitHub secrets plugin
+- P3: No record or doc says how a cluster agent gets GitHub credentials, and the docs describe the hand-seeded PAT
 
 ## Goals
 
@@ -129,7 +128,7 @@ classic PATs.
 ### O1: The Vault server loads the GitHub secrets plugin, pinned and registered by SHA-256
 - kind: support
 - goal: G2
-- fixes: P3
+- fixes: P2
 - needs: none
 - touches: `bootstrap/roles/vault_server/templates/vault.hcl.j2`, `bootstrap/roles/vault_server/tasks/main.yml`, `bootstrap/inventory/group_vars/all.yml`
 - checked by: `vault plugin info secret vault-plugin-secrets-github` returns the pinned version and SHA-256 after the playbook runs, the restart and the unseal
@@ -138,7 +137,7 @@ classic PATs.
 ### O2: Terraform mounts the plugin at `github/`, with no permission set yet
 - kind: support
 - goal: G2
-- fixes: P3
+- fixes: P2
 - needs: O1
 - touches: `deployments/infrastructure/machine_roles.tf`
 - checked by: `terraform plan` on the infrastructure root shows only the mount, and `vault secrets list` shows `github/` of type `vault-plugin-secrets-github` after apply
@@ -147,7 +146,7 @@ classic PATs.
 ### O3: A tracked App manifest and a script create the App, write its private key straight into `github/config`, and print the install URL and installation id
 - kind: support
 - goal: G1
-- fixes: P3
+- fixes: P2
 - needs: O2
 - touches: `new:scripts/github_app_manifest.json`, `new:scripts/github_app_create.py`
 - checked by: a test of the script with GitHub and Vault faked: the PKCS1 key goes only to Vault's `github/config`, never to disk or stdout; then the operator's real run and Install click, after which `vault read github/config` shows the App id
@@ -156,7 +155,7 @@ classic PATs.
 ### O4: Terraform defines the permission set `hermes` for the installation, and a Vault role that only the refresher task can log in to, whose policy reads `github/token/hermes`
 - kind: support
 - goal: G2
-- fixes: P3
+- fixes: P2
 - needs: O3
 - touches: `deployments/infrastructure/machine_roles.tf`, `deployments/infrastructure/variables.tf`
 - checked by: `terraform plan`, then a read of `github/token/hermes` with the refresher role's policy returns a token whose `permissions` equal the five listed and whose `expires_at` is at most 1 hour out, while a read of `github/token` with that policy, and a read of `github/token/hermes` with hermes's own role or another job's role, are all denied
@@ -167,7 +166,7 @@ classic PATs.
 - goal: G2
 - fixes: P2
 - needs: O4
-- touches: `deployments/applications/services/hermes.hcl`, `new:deployments/applications/services/hermes/github_token_refresher.py`
+- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `new:deployments/applications/services/hermes/github_token_refresher.py`
 - checked by: a test of the refresher with Vault faked (the file never holds a token with under the margin left, keeps the old token through a Vault outage, never holds the Vault token), then in the alloc: the task runs as a prestart sidecar, Nomad restarts it when killed, and the file's token has at least 15 minutes left
 - seen by: calling code
 
@@ -183,7 +182,7 @@ classic PATs.
 ### O7: A draft decision record and the hermes and Terraform-root pages say how agents get GitHub credentials
 - kind: support
 - goal: G3
-- fixes: P4
+- fixes: P3
 - needs: O6
 - touches: `.okf/decisions/index.md`, `.okf/components/hermes.md`, `.okf/components/terraform-roots.md`
 - checked by: `kmctl check`, and a grep showing no page still names `default/hermes/github` as live
