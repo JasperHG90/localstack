@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/main",
-    "hash": "78a11626bffbb86916f16251ff23e4928c3114b5a38a4747654027e52d9bb04a",
-    "at": "2026-12-14T12:41:17+00:00"
+    "hash": "e4878a80eb982c91a1d73fa14c98f84cb4df20638b7bfb78973b83ee35f32aa3",
+    "at": "2026-12-14T12:43:02+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -79,8 +79,8 @@
     },
     {
       "id": "r8",
-      "behavior": "after a live push to main that changes an .okf/ file, OpenViking holds one committed session for that sha, entity memories linked to the changed file's URI appear in jasper's memory tree, and the file sync's log lines for that push are not delayed",
-      "fails_when": "no session or more than one for the sha, no memory cites the changed file's URI, or the file sync logs arrive later than the push session's",
+      "behavior": "after a live push to main that changes an .okf/ Markdown file, OpenViking holds one committed session per chunk of that push's manifest (one for a small push) whose extraction task completed, entity memories linked to the changed file's URI appear in jasper's memory tree, and the file sync's log lines for that push are not delayed",
+      "fails_when": "a chunk has no completed session or more than one completed session, no memory cites the changed file's URI, or the file sync logs arrive later than the push session's",
       "command": null,
       "judgment": true
     },
@@ -122,6 +122,21 @@
         }
       },
       "at": "2026-12-14T12:41:17+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/main",
+      "reason": "Plan review round 2: r8 checks one completed session per chunk, not per push, since big pushes split into 70 KB chunks.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r8": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-14T12:43:02+00:00"
     }
   ],
   "accepted_risks": [],
@@ -162,5 +177,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:42:56+00:00"
+  "at": "2026-12-14T12:43:02+00:00"
 }

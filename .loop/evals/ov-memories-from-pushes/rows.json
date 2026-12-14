@@ -45,8 +45,8 @@
     },
     {
       "id": "r8",
-      "behavior": "after a live push to main that changes an .okf/ file, OpenViking holds one committed session for that sha, entity memories linked to the changed file's URI appear in jasper's memory tree, and the file sync's log lines for that push are not delayed",
-      "fails_when": "no session or more than one for the sha, no memory cites the changed file's URI, or the file sync logs arrive later than the push session's",
+      "behavior": "after a live push to main that changes an .okf/ Markdown file, OpenViking holds one committed session per chunk of that push's manifest (one for a small push) whose extraction task completed, entity memories linked to the changed file's URI appear in jasper's memory tree, and the file sync's log lines for that push are not delayed",
+      "fails_when": "a chunk has no completed session or more than one completed session, no memory cites the changed file's URI, or the file sync logs arrive later than the push session's",
       "judgment": true
     },
     {

@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-14T12:41:17+00:00'
+  at: '2026-12-14T12:43:02+00:00'
 slug: ov-memories-from-pushes
 signoff:
   signer: delegated:jasperginn@gmail.com/main
-  hash: 78a11626bffbb86916f16251ff23e4928c3114b5a38a4747654027e52d9bb04a
-  at: '2026-12-14T12:41:17+00:00'
+  hash: e4878a80eb982c91a1d73fa14c98f84cb4df20638b7bfb78973b83ee35f32aa3
+  at: '2026-12-14T12:43:02+00:00'
 verified: null
 ---
 
@@ -31,8 +31,8 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: a file event waits for a push send to finish, or the push path takes more than one OpenViking request slot
 - r7: the existing ov-sync-consumer and openviking-sync tests still pass
   Fails when: any Go test in the consumer or any test in test_openviking_sync_action.py fails
-- r8 (judgment): after a live push to main that changes an .okf/ file, OpenViking holds one committed session for that sha, entity memories linked to the changed file's URI appear in jasper's memory tree, and the file sync's log lines for that push are not delayed
-  Fails when: no session or more than one for the sha, no memory cites the changed file's URI, or the file sync logs arrive later than the push session's
+- r8 (judgment): after a live push to main that changes an .okf/ Markdown file, OpenViking holds one committed session per chunk of that push's manifest (one for a small push) whose extraction task completed, entity memories linked to the changed file's URI appear in jasper's memory tree, and the file sync's log lines for that push are not delayed
+  Fails when: a chunk has no completed session or more than one completed session, no memory cites the changed file's URI, or the file sync logs arrive later than the push session's
 - r9 (judgment): a draft decision record partly reverses ADR 0020 (memories come from repo pushes, agent sessions stay uncaptured, churn of reworded entity cards accepted), ADR 0020 gets a dated Corrections line, and the consumer page, data diagram and summary describe the push path
   Fails when: the record is missing or not a draft, ADR 0020's body is rewritten, or a page still says nothing writes memories automatically
 - r10: the knowledge bundle's indexes and links stay valid after the record and page edits
