@@ -23,7 +23,7 @@
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude-opus-5.5",
     "hash": "48cb31f760b054cfc04509417ae629d2665fce1326bb40a99c4e78c7e75d2a56",
-    "at": "2026-12-14T15:10:59+00:00"
+    "at": "2026-12-14T15:11:11+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -163,5 +163,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T15:10:59+00:00"
+  "at": "2026-12-14T15:11:11+00:00"
 }
