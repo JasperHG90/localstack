@@ -22,16 +22,16 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/main",
-    "hash": "b0037e56e93af717586e806d6ab4409d420a12f69e7c2c04a64dbe4be8407c25",
-    "at": "2026-12-14T12:38:04+00:00"
+    "hash": "78a11626bffbb86916f16251ff23e4928c3114b5a38a4747654027e52d9bb04a",
+    "at": "2026-12-14T12:41:17+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "with its manifest input on, sync.py writes <owner>/<repo>/_state/pushes/<sha>.json after its uploads and deletes, holding repo, sha, commit subject, and the added, changed and deleted .okf/ files, each changed file with a unified diff of the old bucket object against the new file",
-      "fails_when": "no manifest is written, it is written before an upload or delete, a field is missing, a file outside .okf/ is listed, or a changed file's diff is not the difflib unified diff of the old object against the new text",
+      "behavior": "with its manifest input on, sync.py writes <owner>/<repo>/_state/pushes/<sha>.json after its uploads and deletes, holding repo, sha, commit subject, and the added, changed and deleted .okf/**/*.md files, each changed file with a unified diff of the old bucket object against the new file",
+      "fails_when": "no manifest is written, it is written before an upload or delete, a field is missing, a file outside .okf/ or a non-Markdown file (.drawio, .png, a script) is listed, or a changed file's diff is not the difflib unified diff of the old object against the new text",
       "command": "uv run --directory cli pytest tests/test_openviking_sync_action.py::test_push_manifest_lists_okf_changes_with_diffs -q",
       "judgment": false
     },
@@ -44,15 +44,15 @@
     },
     {
       "id": "r3",
-      "behavior": "the consumer turns one push manifest into one OpenViking session with memory_policy self enabled, peer disabled, memory_types [\"entities\"] and working memory disabled, one message per file (the diff for a changed file, the whole text for an added one, a deleted-file message for a delete) each citing the file's viking:// URI, a first message with the neutral framing and the one link-keeping line, then a commit",
-      "fails_when": "the fake OpenViking sees a different memory_policy, a file without its own message, a message without its URI, any other instruction text, or no commit",
+      "behavior": "the consumer turns one push manifest into sessions of at most 70 KB of message text (a single larger message alone), each with memory_policy self enabled, peer disabled, memory_types [\"entities\"] and working memory disabled, one message per file (the diff for a changed file, the whole text for an added one, a deleted-file message for a delete) each citing the file's viking:// URI, a first message with the neutral framing and the one link-keeping line, then a commit",
+      "fails_when": "the fake OpenViking sees a session over 70 KB holding more than one file message, a file message split across sessions, a different memory_policy, a file without its own message, a message without its URI, any other instruction text, or a session without a commit",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestPushSessionShape",
       "judgment": false
     },
     {
       "id": "r4",
-      "behavior": "a redelivered manifest event, or a restart after the session was created but before its commit, opens no second session for that push",
-      "fails_when": "the fake OpenViking sees two session creates for one sha",
+      "behavior": "a redelivered manifest event, or a restart after a chunk's session was created but before its commit, opens no second session for that chunk attempt, and a chunk whose extraction task fails is sent again as a new attempt with a new session id",
+      "fails_when": "the fake OpenViking sees two session creates for one chunk attempt, or a chunk whose task failed is never sent again",
       "command": "just -f applications/ov-sync-consumer/justfile test-one TestPushSessionOnce",
       "judgment": false
     },
@@ -99,7 +99,31 @@
       "judgment": false
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/main",
+      "reason": "Plan review round 1: manifest takes .okf Markdown only; pushes split into sessions of at most 70 KB; failed extraction task retried as a new attempt.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when"
+          ],
+          "r3": [
+            "behavior",
+            "fails_when"
+          ],
+          "r4": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-14T12:41:17+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -138,5 +162,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:41:04+00:00"
+  "at": "2026-12-14T12:41:17+00:00"
 }
