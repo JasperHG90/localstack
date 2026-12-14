@@ -30,3 +30,4 @@
 {"at": "2026-12-14T15:31:52+00:00", "dispatched_at": "2026-12-14T15:25:25+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-14T15:31:38+00:00"}}
 {"at": "2026-12-14T15:35:58+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
 {"at": "2026-12-14T15:39:37+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-14T15:39:52+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}

@@ -1,14 +1,58 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-github-app-tokens",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 4,
   "review_rounds": 1,
   "extra_plan_rounds": 1,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "c671953982b6d4e04493cf233c22c2649421341a0a47543bf3fa93f5a9e47009",
+    "tree": "6a8b37453522e28c1e3ccb851f6dfce2015705de",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "deployments/applications/services/hermes/config.yaml"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "cli/tests/test_hermes_github_tokens.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261214T153952+0000-0ea20fbf",
+        "paths": [
+          "cli/tests/test_hermes_github_tokens.py",
+          "deployments/applications/services/hermes/github_token_refresher.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/terraform-roots.md"
+        ]
+      }
+    ],
+    "at": "2026-12-14T15:39:52+00:00"
+  },
   "ask": "j-20261214T113252+0000-2daf2f1e",
   "split": "j-20261214T124157+0000-6e28ec1a",
   "split_plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
@@ -194,8 +238,14 @@
       "to": "fixing",
       "at": "2026-12-14T15:31:52+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-14T15:39:52+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T15:39:37+00:00"
+  "at": "2026-12-14T15:39:52+00:00"
 }
