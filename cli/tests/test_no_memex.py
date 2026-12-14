@@ -22,6 +22,7 @@ THIS_FILE = "cli/tests/test_no_memex.py"
 BASE = "c7e1a695"
 KEPT_FILES = {
     THIS_FILE,
+    "docs/presentations/localstack-edge-cluster.html",
     ".okf/components/memex.md",
     ".okf/decisions/index.md",
     ".okf/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md",

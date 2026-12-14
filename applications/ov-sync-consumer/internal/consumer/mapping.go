@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode"
@@ -46,6 +47,8 @@ func LoadMapping(path string) (Mapping, error) {
 // Resolve returns the OpenViking URI for an object key and the mapped folder
 // it sits under. ok is false for an unmapped prefix, a folder marker, junk,
 // and anything under `<owner>/<repo>/_state/`, which CI writes for itself.
+// A push manifest under `_state/pushes/` goes to the push path instead (see
+// pushSHA).
 //
 // The URI is where OpenViking stores the key, after StorageURI, so every
 // write, upload, listing, delete and lock uses the name OpenViking holds. A
@@ -68,6 +71,27 @@ func (m Mapping) Resolve(key string) (uri, root string, ok bool) {
 		uri = stored
 	}
 	return uri, root, true
+}
+
+// pushManifestName is the name of a push manifest below a mapped prefix,
+// named for its commit's full SHA-1 or SHA-256.
+var pushManifestName = regexp.MustCompile(`^_state/pushes/([0-9a-f]{40}|[0-9a-f]{64})\.json$`)
+
+// pushSHA returns the commit of a push manifest key, which the push path
+// sends instead of Resolve's file path. ok is false for any other key.
+func (m Mapping) pushSHA(key string) (sha string, ok bool) {
+	parts := strings.SplitN(key, "/", 3)
+	if len(parts) != 3 {
+		return "", false
+	}
+	if _, mapped := m[parts[0]+"/"+parts[1]+"/"]; !mapped {
+		return "", false
+	}
+	match := pushManifestName.FindStringSubmatch(parts[2])
+	if match == nil {
+		return "", false
+	}
+	return match[1], true
 }
 
 // prefixOf is the `<owner>/<repo>/` a key sits under.

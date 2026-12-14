@@ -26,6 +26,31 @@ type Delivery struct {
 	// Carried marks a pending entry the first start took from the old
 	// record bucket (see CarryOver).
 	Carried bool `json:"carried,omitempty"`
+	// Push is a push manifest's progress; nil for any other key.
+	Push *PushState `json:"push,omitempty"`
+}
+
+// PushState is how far a push manifest's sessions got. Chunks holds one entry
+// per session, saved before the session gets its first message. FirstAttempt
+// numbers the first sessions of this version, above every attempt an earlier
+// version of the manifest used, so no session id is used twice. Session ids
+// hold no version, so that guarantee lasts only as long as the entry: a
+// manifest whose entry is lost, deleted with the manifest or left behind by a
+// move to a new record bucket, reuses its old ids and counts a chunk whose
+// old commit task OpenViking still lists as delivered.
+type PushState struct {
+	Chunks       []PushChunk `json:"chunks,omitempty"`
+	FirstAttempt int         `json:"first_attempt,omitempty"`
+}
+
+// PushChunk is one session of a push. A failed extraction moves it to the
+// next attempt, which is a new session.
+type PushChunk struct {
+	Session string `json:"session"`
+	Attempt int    `json:"attempt"`
+	// Task is the commit's extraction task, once the commit was sent.
+	Task string `json:"task,omitempty"`
+	Done bool   `json:"done,omitempty"`
 }
 
 const (
@@ -37,6 +62,8 @@ const (
 	// outcomeCollision is a key that maps to the URI another key in the
 	// bucket holds, so it is not sent (see owner).
 	outcomeCollision = "collision"
+	// outcomeQueued is a push manifest the push goroutine has yet to send.
+	outcomeQueued = "queued"
 )
 
 // retryAfter is how long after its 1st to 4th failed send a pending version

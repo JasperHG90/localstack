@@ -33,11 +33,12 @@ PAST_TENSE = re.compile(
 )
 
 SCANNED = ["deployments", "scripts", "cli", "docs", ".okf", "applications", "README.md"]
-# History: decision records, the bundle's log, the retired MinIO page, this
-# test, captured fixtures and TUI snapshots, and the frozen record of
-# Grafana's panels with the tests that read it.
+# History: decision records, the bundle's log, the talk slides, the retired
+# MinIO page, this test, captured fixtures and TUI snapshots, and the frozen
+# record of Grafana's panels with the tests that read it.
 ALLOWED = (
     ".okf/decisions/",
+    "docs/presentations/",
     ".okf/log.md",
     ".okf/components/minio.md",
     "cli/tests/test_loki_removed.py",
