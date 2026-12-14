@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/490938932223/scratchpad/spike-r1/r1.py", line 53, in <module>
+    show("sc after identical PUT (answer)", r or {}, ["id", "entityId", "version", "updatedAt"])
+  File "/tmp/claude-1000/s/490938932223/scratchpad/spike-r1/r1.py", line 35, in show
+    print(f"  {label}: " + json.dumps({k: r.get(k) for k in keys}))
+                                          ^^^^^
+AttributeError: 'str' object has no attribute 'get'
