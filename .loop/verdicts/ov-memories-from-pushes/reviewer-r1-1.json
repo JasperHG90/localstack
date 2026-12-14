@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "ADR 0063 says a session MUST NOT hold more than 70 KB of message text, but the plan and pushChunks deliberately send a single file message over 70 KB alone in its own session (TestPushSessionShape's delta case is 100 KB). The draft record states a rule the code breaks by design; it should carry the same exception the plan does.",
+      "anchor": ".okf/decisions/0063-openviking-memories-come-from-repo-pushes-not-agent-sessions.md:56",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "startPush's doc comment has a broken sentence: 'A bucket that holds a newer version than the entry starts that' ends mid-clause before 'It returns ...'.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/push.go:229",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f19f28eb6cb79c33c562e9aafe3fe04065c233d256befde5ebae7d228729df71",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T13:22:58+00:00",
+  "checklist": null
+}
