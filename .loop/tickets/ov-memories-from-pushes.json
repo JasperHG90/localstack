@@ -3,7 +3,7 @@
   "slug": "ov-memories-from-pushes",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -103,8 +103,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "badc9a4aa40b7d38c72d8f35e8590a5ca941f7654ce0b9937e17bee8ecfcc6b5",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "ceb8d11fac26ab57a831f237206e62fe1e4f18244851c7a88d3caaab60b5004c",
+    "started_at": "2026-12-14T12:38:21+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "ceb8d11fac26ab57a831f237206e62fe1e4f18244851c7a88d3caaab60b5004c",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -119,5 +138,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:38:04+00:00"
+  "at": "2026-12-14T12:38:21+00:00"
 }
