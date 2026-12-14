@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-14T13:19:04+00:00'
+  at: '2026-12-14T13:19:36+00:00'
 slug: openobserve-evals-from-git
 n: 5
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike openobserve-evals-from-git/5
@@ -24,7 +24,7 @@ uv run python /tmp/claude-1000/s/490938932223/scratchpad/spike-r1b/r1b.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Exit 1, but the check was too narrow, not the claim wrong. Dropping only the listed server fields left extra fields in the GET rows. The score config row has `categories` and `healthyThreshold` set to null. The scorer row has the derived `referenceBased` (false) and `variables` (["input", "output"], parsed from the template), plus a null `outputSchema`. So the compare reported "changed" for the score config and the scorer, while the eval job compared unchanged. Part (b) held: after a score config PUT (v1 to v2), a scorer PUT with `producesScoreConfigVersion` 2 re-pointed the scorer, and the eval job's GET did not change. Spike 6 is the corrected run.
 
 ## Files
 
