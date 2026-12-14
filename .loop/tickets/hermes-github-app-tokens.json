@@ -3,7 +3,7 @@
   "slug": "hermes-github-app-tokens",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 2,
+  "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 2,
-    "binds": "6dc9486cda328c760e32edfd0af4a4b2c179f66cf27270186a7aadc3a476c53e",
-    "started_at": "2026-12-14T12:38:18+00:00",
+    "n": 3,
+    "binds": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
+    "started_at": "2026-12-14T12:40:31+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "6dc9486cda328c760e32edfd0af4a4b2c179f66cf27270186a7aadc3a476c53e",
+  "plan_hash": "d52bdc79a6f2c66f683e0d525b9b17dad7f05dbd748153a853621e8087b2003a",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T12:40:25+00:00"
+  "at": "2026-12-14T12:40:31+00:00"
 }

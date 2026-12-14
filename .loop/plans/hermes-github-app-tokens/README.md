@@ -67,27 +67,36 @@ Design settled by the spikes:
 
 - Vault side: the plugin's permission set `github/permissionset/hermes` holds
   the five permissions and picks the installation by `installation_id`.
-  Hermes's policy grants read on `github/token/hermes` only, never the bare
+  The refresher role's policy grants read on `github/token/hermes` only, never the bare
   `github/token`, which mints whatever permissions the caller names
   (spike:hermes-github-app-tokens/2, spike:hermes-github-app-tokens/4).
-- Hermes's Vault role is one entry in the shared OpenViking workload roles
-  (`deployments/infrastructure/machine_roles.tf:493`), so the GitHub policy
-  attaches to the hermes entry alone, through a per-entry condition there.
+- The GitHub policy goes on a new Vault role used only by the refresher
+  task: a `jwt-nomad` role bound to job `hermes` and task
+  `github-token-refresher` through the `nomad_task` claim, the same claim
+  the existing roles map (`deployments/infrastructure/machine_roles.tf:219`).
+  Hermes's own role, one entry in the shared OpenViking workload roles
+  (`deployments/infrastructure/machine_roles.tf:493`), stays as it is and
+  gains no GitHub rights. The `hermes` task does hold a Vault token today,
+  for its templates, but that token cannot mint GitHub tokens.
   The permission set names the installation by `installation_id`, which O3
   prints, passed to Terraform as a variable.
 - The App's private key goes to `github/config` as GitHub issues it (PKCS1
   PEM). The plugin refuses PKCS8 (spike:hermes-github-app-tokens/1).
-- Hermes side: a refresher in the job's existing Python sidecar
-  (`deployments/applications/services/hermes.hcl:307`) reads
-  `github/token/hermes` with the sidecar's own Vault token and writes the
+- Hermes side: a refresher runs as its own task in the hermes job,
+  `github-token-refresher`, a prestart sidecar that Nomad starts before
+  hermes and restarts if it dies, on the same `python:3.13-alpine` image the
+  `ov-auth-proxy` sidecar uses (`deployments/applications/services/hermes.hcl:307`).
+  The existing sidecar and `ov_auth_proxy.py` stay as they are. The
+  refresher reads `github/token/hermes` with its own task's Vault token and
+  writes the
   GitHub token atomically to a file in the alloc's shared directory. It mints
   a new one whenever the file's token has under 20 minutes left, so the file
   always holds at least 20 minutes. A Nomad template cannot do this: every
   read is a 1-hour lease that cannot be renewed, consul-template re-fetches at
   85 to 95% of it, which leaves as little as 3 minutes, and capping the lease
   makes Vault revoke the token at GitHub when the lease ends
-  (spike:hermes-github-app-tokens/6). Hermes's own processes see only the
-  GitHub token, never a Vault token. git reads it through a credential helper that runs
+  (spike:hermes-github-app-tokens/6). The only Vault token that can mint
+  GitHub tokens belongs to the refresher task. git reads it through a credential helper that runs
   `cat` on the file. The `github` MCP server starts as
   `sh -c 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat FILE)"; exec npx ...'`,
   with `max_lifetime_seconds` below the token's remaining life, so hermes
@@ -144,29 +153,38 @@ classic PATs.
 - checked by: a test of the script with GitHub and Vault faked: the PKCS1 key goes only to Vault's `github/config`, never to disk or stdout; then the operator's real run and Install click, after which `vault read github/config` shows the App id
 - seen by: operator
 
-### O4: Terraform defines the permission set `hermes` for the installation, and a policy that lets only hermes's Vault role read `github/token/hermes`
+### O4: Terraform defines the permission set `hermes` for the installation, and a Vault role that only the refresher task can log in to, whose policy reads `github/token/hermes`
+- kind: support
+- goal: G2
+- fixes: P3
+- needs: O3
+- touches: `deployments/infrastructure/machine_roles.tf`, `deployments/infrastructure/variables.tf`
+- checked by: `terraform plan`, then a read of `github/token/hermes` with the refresher role's policy returns a token whose `permissions` equal the five listed and whose `expires_at` is at most 1 hour out, while a read of `github/token` with that policy, and a read of `github/token/hermes` with hermes's own role or another job's role, are all denied
+- seen by: calling code
+
+### O5: A refresher task in the hermes job keeps a shared file holding a GitHub token with at least 20 minutes left
 - kind: support
 - goal: G2
 - fixes: P2
-- needs: O3
-- touches: `deployments/infrastructure/machine_roles.tf`, `deployments/infrastructure/variables.tf`
-- checked by: `terraform plan`, then a read of `github/token/hermes` with hermes's policy returns a token whose `permissions` equal the five listed and whose `expires_at` is at most 1 hour out, while a read of `github/token` with hermes's policy and a read of `github/token/hermes` with another job's policy are both denied
+- needs: O4
+- touches: `deployments/applications/services/hermes.hcl`, `new:deployments/applications/services/hermes/github_token_refresher.py`
+- checked by: a test of the refresher with Vault faked (the file never holds a token with under the margin left, keeps the old token through a Vault outage, never holds the Vault token), then in the alloc: the task runs as a prestart sidecar, Nomad restarts it when killed, and the file's token has at least 15 minutes left
 - seen by: calling code
 
-### O5: Hermes uses minted installation tokens and the classic PAT is gone
+### O6: Hermes's git and GitHub MCP server use the minted token, and the classic PAT is gone
 - kind: behaviour
 - goal: G1
 - fixes: P1
-- needs: O4
-- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `deployments/applications/services/hermes/config.yaml`, `new:deployments/applications/services/hermes/github_token_refresher.py`
-- checked by: the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work across a token renewal with no task restart, the token file never holds a token with under 15 minutes left (a test of the refresher with Vault faked, and a check in the alloc), no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`
+- needs: O5
+- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `deployments/applications/services/hermes/config.yaml`
+- checked by: the intent's checks run inside the hermes alloc (PR and workflow re-run succeed, repo creation refused, a push under `.github/workflows` refused, the organization's private repos not listed, `expires_at` within 1 hour), a git push and an MCP call both work across a token renewal with no task restart, no GitHub token appears in the data volume's `.env` (opt/data), and the operator has revoked the PAT and deleted `default/hermes/github`
 - seen by: operator
 
-### O6: A draft decision record and the hermes and Terraform-root pages say how agents get GitHub credentials
+### O7: A draft decision record and the hermes and Terraform-root pages say how agents get GitHub credentials
 - kind: support
 - goal: G3
 - fixes: P4
-- needs: O5
+- needs: O6
 - touches: `.okf/decisions/index.md`, `.okf/components/hermes.md`, `.okf/components/terraform-roots.md`
 - checked by: `kmctl check`, and a grep showing no page still names `default/hermes/github` as live
 - seen by: nobody
@@ -200,7 +218,7 @@ classic PATs.
    permissions, or the App's installation scope leaks to organizations, the
    design does not fix P1.
    Settled on paper by spike:hermes-github-app-tokens/2 (plugin source and
-   GitHub's docs). The end-to-end checks wait for the real App and sit in O4.
+   GitHub's docs). The end-to-end checks wait for the real App and sit in O6.
 - How long the token in hermes's file still has to live. A read of
    `github/token/hermes` is a 1-hour lease that cannot be renewed. If a Nomad
    template renders it, consul-template re-fetches at 85 to 95% of the lease,
@@ -209,7 +227,7 @@ classic PATs.
    Vault revokes the token at GitHub when the lease ends.
    Shown real by spike:hermes-github-app-tokens/6 (lease 3600 s,
    `renewable=false`, revoke at the cap measured against a fake GitHub API).
-   The plan now uses a refresher in the sidecar that renews at 20 minutes
+   The plan now uses a refresher sidecar task that renews at 20 minutes
    left, and leaves the mount's lease settings at their defaults.
    Settled by spike:hermes-github-app-tokens/8 at scaled timings: the file
    never held under the margin, kept the previous token through two Vault
