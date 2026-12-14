@@ -32,7 +32,8 @@ replace "none" with that ticket's slug and the finding, in one line (ADR 0001). 
 Since [ADR 0020](/.okf/decisions/0020-agents-use-openviking-through-tools-only.md)
 turned off session capture, nothing writes memories into OpenViking on its own.
 This ticket builds them from repo pushes instead: each push to `main` that
-changes `.okf/` files becomes one OpenViking session, committed once, so the
+changes `.okf/` files becomes OpenViking sessions of at most 70 KB each,
+each chunk committed once, so the
 entity memories follow the knowledge bundle as it changes. Agent sessions stay
 uncaptured.
 
@@ -111,9 +112,10 @@ were 70 KB, about 37k tokens and 55 s, and gave four good memories. Diffs were
 deleting the resource unlinks the self memories and keeps their facts.
 
 The outcome that shows it worked: after one push to `main` that changes an
-`.okf/` file, OpenViking holds one committed session for that sha, entity
-memories linked to the changed file's URI appear, a redelivered manifest event
-opens no second session, and the file sync's log lines for that push arrive
+`.okf/` file, OpenViking holds one committed session per chunk of that
+push's manifest (one for a small push), entity memories linked to the changed
+file's URI appear, a redelivered manifest event opens no second session for
+any chunk, and the file sync's log lines for that push arrive
 no later than before.
 
 ## Problems
@@ -138,7 +140,7 @@ no later than before.
 - checked by: tests in `cli/tests/test_openviking_sync_action.py` for a push with an added, a changed (diff against the old object) and a deleted `.okf/` Markdown file, `index.md` and non-Markdown files left out, and no manifest when the input is off or no `.okf/` file changed
 - seen by: calling code
 
-### O2: The consumer turns each push manifest into one committed OpenViking session, off the file sync's path
+### O2: The consumer turns each push manifest into one committed OpenViking session per chunk of at most 70 KB, off the file sync's path
 - kind: behaviour
 - goal: G1
 - fixes: P1
