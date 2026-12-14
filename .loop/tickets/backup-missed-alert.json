@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "backup-missed-alert",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -95,8 +95,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "125f0c42f56a37f29cb35fe67258e84dcb7e2e44bf16c031471b6ab1e2c3ddb5",
   "intent": {
@@ -128,8 +128,14 @@
       "to": "verifying",
       "at": "2026-12-14T13:15:46+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-14T13:20:30+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-14T13:15:50+00:00"
+  "at": "2026-12-14T13:20:30+00:00"
 }
