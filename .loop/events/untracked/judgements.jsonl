@@ -368,3 +368,4 @@
 {"at": "2026-12-15T05:45:24+00:00", "evidence": "the operator said so", "judgement": "j-20261215T054523+0000-a845384a", "kind": "judgement-label", "label": "inline", "schema_version": "1.0", "source": "relayed"}
 {"at": "2026-12-15T05:47:26+00:00", "judgement": "j-20261215T054523+0000-a845384a", "kind": "judgement-link", "schema_version": "1.0", "ticket": "bifrost-traces-only"}
 {"at": "2026-12-15T05:47:30+00:00", "judgement": "j-20261215T054523+0000-a845384a", "kind": "judgement-link", "schema_version": "1.0", "ticket": "alloy-genai-redaction"}
+{"at": "2026-12-15T05:47:34+00:00", "judgement": "j-20261215T054523+0000-a845384a", "kind": "judgement-link", "schema_version": "1.0", "ticket": "openobserve-moderation-judge"}
