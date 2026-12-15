@@ -333,6 +333,15 @@ def test_app_create_refuses_pkcs8() -> None:
         script.write_config("http://127.0.0.1:1", "t", 1, "-----BEGIN " + "PRIVATE KEY-----\nx\n")
 
 
+def test_app_manifest_webhook_has_a_url() -> None:
+    # GitHub refuses a manifest whose hook_attributes lacks a url, even with
+    # active false: 'Error "url" wasn't supplied.' Leaving the block out means
+    # no webhook.
+    manifest = json.loads((REPO_ROOT / "scripts" / "github_app_manifest.json").read_text())
+    hook = manifest.get("hook_attributes")
+    assert hook is None or hook.get("url"), "hook_attributes needs a url"
+
+
 def block(text: str, opener: str) -> str:
     """The text from `opener` to its closing brace, skipping heredoc bodies."""
     start = text.index(opener)
