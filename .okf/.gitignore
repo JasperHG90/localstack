@@ -1,3 +1,4 @@
 prototypes/content-moderation-with-a-decision-model/*.json
 prototypes/content-moderation-with-a-decision-model/*.txt
 prototypes/content-moderation-with-a-decision-model/*.jsonl
+!prototypes/content-moderation-with-a-decision-model/questions.json
