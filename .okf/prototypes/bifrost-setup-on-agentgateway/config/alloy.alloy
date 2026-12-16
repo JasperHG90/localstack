@@ -1,0 +1,34 @@
+otelcol.receiver.otlp "default" {
+  grpc { endpoint = "0.0.0.0:4319" }
+  output { traces = [otelcol.processor.batch.default.input] }
+}
+otelcol.processor.batch "default" { output { traces = [otelcol.processor.transform.openobserve.input] } }
+otelcol.processor.transform "openobserve" {
+          error_mode = "ignore"
+
+          trace_statements {
+            context = "span"
+            statements = [
+              `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil and attributes["traceloop.association.properties.session_id"] == nil`,
+              `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and not IsMatch(attributes["bifrost.error.type"], "^policy_")`,
+              `set(attributes["net.peer.name"], "firebat") where kind == SPAN_KIND_CLIENT and attributes["db.system"] != nil and attributes["net.peer.name"] == "192.168.2.30"`,
+              `set(attributes["server.address"], "firebat") where kind == SPAN_KIND_CLIENT and attributes["db.system"] != nil and attributes["server.address"] == "192.168.2.30"`,
+            ]
+          }
+
+          output {
+            traces = [otelcol.exporter.otlphttp.openobserve.input]
+          }
+        }
+
+        
+otelcol.auth.basic "openobserve" {
+  username = "root@example.com"
+  password = "Local-only-1"
+}
+otelcol.exporter.otlphttp "openobserve" {
+  client {
+    endpoint = "http://openobserve:5080/api/default"
+    auth     = otelcol.auth.basic.openobserve.handler
+  }
+}

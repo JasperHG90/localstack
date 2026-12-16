@@ -11,13 +11,14 @@
 - [DNS for the lab zone](dns.md): The public DNS records that point the lab zone at the cluster edge, and why `.consul` names do not resolve from the LAN.
 - [HAProxy Reverse Proxy](edge-routes.md): Every hostname the HAProxy edge serves, the backend and port behind it, who may reach it, and the edge's ports and certificate.
 - [Nightly GCS Backup Jobs](gcs-backups.md): What the two nightly jobs copy to Google Cloud Storage, where their credentials come from, and how the GCS bucket is set up.
-- [GitHub Actions](github-actions.md): The lab-auth, openviking-sync and bifrost-agent actions: their inputs, outputs, what they export and what the calling job must set.
+- [GitHub Actions](github-actions.md): The lab-auth, openviking-sync and agentgateway-agent actions: their inputs, outputs, what they export and what the calling job must set.
+- [LLM gateway (agentgateway)](llm-gateway.md): agentgateway, the lab's LLM gateway: its addresses, providers, who may call it with which models, and how a caller signs in.
 - [Monitoring stack](monitoring.md): Who can reach Prometheus, where alerts go, how to send traces and where to read them and the logs in OpenObserve, and what `localstack monitor` shows.
 - [NATS and JetStream](nats.md): Connection facts, JetStream limits and subject conventions for the cluster's NATS broker.
 - [OpenViking](openviking.md): Where OpenViking runs, how its retrieval differs from stock, how callers authenticate with Vault tokens, and what its config guard asserts.
 - [Python service observability](python-observability.md): How a Python service on the cluster reaches Prometheus and OpenObserve, and the naming conventions that make the links work.
 - [registry-ui: what the cluster registry holds](registry-ui.md): What registry-ui shows, who may sign in to it, how it reads the registry, and how its backend is tested.
-- [Retrieval quality](retrieval-quality.md): The three retrieval dashboards, the driftwatch canary metrics they read, and the alerts that compare each run against the last fortnight.
+- [Retrieval quality](retrieval-quality.md): The dashboards that cover retrieval, the traces panels, and the alerts that fire when OpenViking's retrieval goes wrong.
 - [TLS certificates](tls-certificates.md): How the wildcard edge certificate is issued, renewed, stored in Vault and served, and why the lego state volume matters.
 - [Human login to Vault, and the OIDC issuer it feeds](vault-human-auth.md): Where human Vault credentials are, which OIDC issuer a service points at, what the developer group grants, and the claims a service can read.
 - [Vault login MFA](vault-login-mfa.md): The just recipes that enroll and reset a TOTP second factor on Vault logins, and which sign-in surfaces that factor covers.

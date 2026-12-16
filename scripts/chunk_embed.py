@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chunk a document into roughly equal pieces and embed each through Bifrost.
+"""Chunk a document into roughly equal pieces and embed each through agentgateway.
 
 Splits on blank lines first, and cuts a paragraph only when it alone exceeds
 the target, on a word boundary. Reports per-chunk latency and then the closest
@@ -10,9 +10,9 @@ Latency on a second run of an unchanged document reflects embark's Redis
 cache, not the model: only the chunks whose text actually moved will show a
 cold number. Change --target-chars to re-measure honestly.
 
-    BIFROST_VK   a Bifrost virtual key (secret/default/hermes/bifrost)
+    GATEWAY_TOKEN   a Vault identity token or a virtual key for the gateway
 
-Read from the environment when set, otherwise from Vault.
+Read from the environment when set, otherwise minted by Vault for the operator.
 
 Usage:
     python3 scripts/chunk_embed.py <path.md>
@@ -33,14 +33,21 @@ import time
 import urllib.request
 from typing import Any
 
-BIFROST_URL = "http://192.168.2.50:8080/v1/embeddings"
+GATEWAY = "https://agentgateway.lab.orangecluster.nl/v1"
 MODEL = "embark/embedding"
 
 
-def vault_field(path: str, field: str) -> str | None:
+def gateway_token() -> str | None:
+    if token := os.environ.get("GATEWAY_TOKEN"):
+        return token
     try:
         out = subprocess.run(
-            ["vault", "kv", "get", f"-field={field}", path],
+            [
+                "vault",
+                "read",
+                "-field=token",
+                "identity/oidc/token/agentgateway-operator",
+            ],
             capture_output=True,
             text=True,
             timeout=20,
@@ -88,12 +95,15 @@ def chunk(text: str, target: int) -> list[str]:
     return chunks
 
 
-def embed(text: str, vk: str) -> tuple[list[float], float]:
+def embed(text: str, token: str) -> tuple[list[float], float]:
     body = json.dumps({"model": MODEL, "input": text}).encode()
     req = urllib.request.Request(
-        BIFROST_URL,
+        f"{GATEWAY}/embeddings",
         data=body,
-        headers={"Content-Type": "application/json", "x-bf-vk": vk},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {token}",
+        },
     )
     start = time.perf_counter()
     with urllib.request.urlopen(req, timeout=120) as resp:
@@ -117,11 +127,9 @@ def main() -> int:
     text = pathlib.Path(args.path).read_text(encoding="utf-8")
     chunks = chunk(text, args.target_chars)
 
-    vk = os.environ.get("BIFROST_VK") or vault_field(
-        "secret/default/hermes/bifrost", "API_KEY"
-    )
-    if not vk:
-        print("no BIFROST_VK and vault read failed", file=sys.stderr)
+    token = gateway_token()
+    if not token:
+        print("no GATEWAY_TOKEN and Vault gave none", file=sys.stderr)
         return 1
 
     sizes = [len(c) for c in chunks]
@@ -137,7 +145,7 @@ def main() -> int:
     vectors: list[list[float]] = []
     times: list[float] = []
     for i, c in enumerate(chunks):
-        vec, elapsed = embed(c, vk)
+        vec, elapsed = embed(c, token)
         vectors.append(vec)
         times.append(elapsed)
         head = c.splitlines()[0][:44] if c.splitlines() else ""

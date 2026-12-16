@@ -23,19 +23,25 @@ variable "telegram_alert_chat_id" {
   type        = string
 }
 
-variable "bifrost_unmonitored_keys" {
-  description = "Bifrost provider keys the OpenObserve key-health panel skips, as a regex alternation without the ollama- prefix (for example \"a|b\"). Set in vars/prod.tfvars, which git ignores, so the key names stay out of the public repo. Same value as the infrastructure root's."
-  type        = string
+variable "agentgateway_callers" {
+  description = "Callers that reach agentgateway with a Vault identity token, keyed by the token's `gateway_caller` claim, which the infrastructure root's `agentgateway-<key>` role sets (oidc.tf). The value is the models each may use: a full name such as `ollama/gemma4:31b`, or a provider with its slash, such as `ollama/`, for all of its models, new ones included."
+  type        = map(list(string))
+  default = {
+    hermes            = ["embark/", "gemini/", "local/", "ollama/"]
+    localstack-claude = ["ollama/deepseek-v4.1-flash"]
+    openobserve       = ["ollama/"]
+    openviking        = ["embark/", "ollama/"]
+    operator          = ["embark/", "gemini/", "local/", "ollama/", "typesafe/"]
+  }
 }
 
-variable "ci_bifrost_agents" {
-  description = "AI agents in GitHub workflows that call Bifrost with their own virtual key, keyed by the infrastructure root's `vault_ci_callers` key, which must set `bifrost_agent = true`. Each gets `bifrost_virtual_key.ci_agent` named after the key, so it shows in OpenObserve as that agent, allowing only `ollama_models` (named, alphabetical, never \"*\"), and the key's value in Vault at `default/ci/<key>/bifrost`, the one path that caller's Vault role reads."
-  type = map(object({
-    ollama_models = list(string)
-  }))
+variable "agentgateway_virtual_keys" {
+  description = "Callers that cannot get a Vault token, each with the models its key may use (`*` is a wildcard). Each key is made here and written to Vault at `default/agentgateway/keys/<name>`."
+  type        = map(list(string))
   default = {
-    localstack-claude = {
-      ollama_models = ["deepseek-v4.1-flash"]
-    }
+    # kmctl's audit and release jobs, until that repository mints a token.
+    # A GitHub secret holds it, so it names its models.
+    kmctl-ci = ["ollama/deepseek-v4.1-flash", "ollama/gemma4:31b", "ollama/inkling-2-small"]
+    leo      = ["ollama/*"]
   }
 }

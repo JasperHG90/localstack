@@ -63,13 +63,13 @@ How the `.tf` files inside a root are split is the local rule
 
 `deployments/applications` owns the workloads that change weekly: hermes,
 registry, embark, openviking, ov-dash,
-ov-sync-consumer, driftwatch, dash, registry-ui and bifrost; their SeaweedFS
+ov-sync-consumer, dash, registry-ui and agentgateway; their SeaweedFS
 buckets, users and keys (`storage.tf`, through the `hashicorp/aws` provider);
 their Postgres roles and databases (`database.tf`); the `postgres/` Vault
 database engine, its `vault-dbengine-admin` role and one Vault role per job
 (`database.tf`), the one Vault mount outside infrastructure
 ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md));
-and the Bifrost virtual keys.
+and agentgateway's virtual keys.
 
 ## State and credentials
 
@@ -133,14 +133,10 @@ There is no `terraform_remote_state` anywhere. The channels are:
 | Vault JWT roles for its jobs | the role name in the jobspec | `deployments/infrastructure/machine_roles.tf` |
 | Which jobs may read `postgres/creds/<job>` | `local.postgres_dynamic_consumers` written in both roots, kept equal by `cli/tests/test_postgres_dynamic_credentials.py` | both `deployments/applications/database.tf` and `deployments/infrastructure/machine_roles.tf` |
 
-The `aws` (SeaweedFS), `postgresql` and `bifrost` providers in
+The `aws` (SeaweedFS) and `postgresql` providers in
 `deployments/applications/providers.tf` are configured from these reads. So a
 plan of applications fails at provider setup, before any resource, when
-SeaweedFS or Postgres is not registered in Consul or when the externally seeded
-`default/bifrost/credentials` is missing. The `bifrost` provider also reads
-`null_resource.bifrost_ready`, which polls Bifrost's `/health` after each
-redeploy. Provider blocks take no `depends_on`, and the comment in
-`providers.tf` explains why a resource reference is used instead.
+SeaweedFS or Postgres is not registered in Consul.
 
 Some values are literals that must equal something in the other root, and the
 only link is a comment beside each:
@@ -163,9 +159,9 @@ only link is a comment beside each:
 ## Apply order
 
 Apply infrastructure, then applications. A fresh cluster also needs secrets
-seeded by hand. The Bifrost ones are `default/bifrost/credentials`,
-`ollama-personal`, `ollama-xebia` and `gemini` (the commands are in a comment
-inside `nomad_job.bifrost`). The Hermes ones are the paths its jobspec names:
+seeded by hand. The model providers' ones are under `default/agentgateway/providers/`:
+`local.agentgateway_provider_keys` in `deployments/applications/services.tf`
+names each path and field. The Hermes ones are the paths its jobspec names:
 `default/hermes/telegram`, `email` and `nomad`. Hermes's GitHub token comes
 from the `github/` mount (vault-plugin-secrets-github), which needs the
 plugin binary from the `vault_server` Ansible role before infrastructure
@@ -175,20 +171,7 @@ creates the `hermes` permission set and the refresher's role. Apply the
 applications root only after that second apply: the hermes job asks Vault
 for the `hermes-github` role, and its alloc fails while the role is missing.
 
-Infrastructure cannot plan without `default/bifrost/credentials` either,
-because `deployments/infrastructure/secrets.tf` reads it with a data source.
-On an empty Vault that is circular: the `secret` mount it reads from is
-created by the same root. The mount has to exist and the secret has to be
-seeded before a full plan succeeds, and no runbook in the repo writes that
-order down.
-
-Reverse flow exists in one place. Infrastructure copies
-`default/bifrost/credentials` into `default/prometheus/bifrost-admin`
-(`deployments/infrastructure/secrets.tf`), because Prometheus's workload policy
-only reads its own prefix. Rotating the Bifrost admin password without an
-infrastructure apply leaves Prometheus scraping with the old one.
-
-Ending every Hermes dashboard session is the other two-root operation: replace
+Ending every Hermes dashboard session takes both roots: replace
 the OIDC client in infrastructure, then apply applications so the job picks up
 the new client id (`deployments/infrastructure/oidc.tf`).
 
@@ -198,7 +181,7 @@ the new client id (`deployments/infrastructure/oidc.tf`).
   `prod.tfvars.example` beside it lists the keys. Both need `secret_mount`.
   Infrastructure also needs `gcp_project` and `gcs_backup_bucket`.
   Applications also needs the Hermes identity values,
-  `telegram_alert_chat_id` and `bifrost_unmonitored_keys`.
+  `telegram_alert_chat_id`.
 - `.ssh/id_rsa` at the repo root. Both roots carry a `null_resource.firewall`
   that runs `sudo ufw allow` over SSH, and `file()` reads that key, so even
   `terraform validate` fails without it. `just worktree_setup <path>` symlinks

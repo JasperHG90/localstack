@@ -29,7 +29,7 @@ job "openobserve" {
       port "grpc" {
         static = 5081
       }
-      port "bifrost" {
+      port "llm_proxy" {
         static = 18080
       }
     }
@@ -104,7 +104,7 @@ job "openobserve" {
         ### Off until a lighter agent ships: o2-ai's opencode was OOM-killed at
         ### 990 MB on jetson-orin-nano (.okf/components/openobserve.md).
         O2_AI_ENABLED = "false"
-        ### The model provider calls Bifrost through the bifrost-forwarder task
+        ### The model provider calls agentgateway through the llm-token-proxy task
         ### below: the SSRF guard refuses every private IP, and loopback is the
         ### one exception it has (spike:openobserve-model-provider/1). It also
         ### opens 127.0.0.1 to webhooks, hence OpenFGA's key in openfga.env.
@@ -202,9 +202,9 @@ job "openobserve" {
       }
     }
 
-    ### Forwards 127.0.0.1:18080 to Bifrost, for OpenObserve's model provider
-    ### (terraform_data.openobserve_providers).
-    task "bifrost-forwarder" {
+    ### Adds this job's Vault token to its model calls, on
+    ### 127.0.0.1:${llm_proxy_port} (services/agentgateway/token_proxy.yaml).
+    task "llm-token-proxy" {
       driver = "podman"
 
       lifecycle {
@@ -212,18 +212,37 @@ job "openobserve" {
         sidecar = true
       }
 
+      vault {
+        role = "agentgateway-openobserve"
+      }
+
       config {
-        ### Pinned by digest ALONE (alpine/socat, latest on 2026-12-11).
-        image        = "docker.io/alpine/socat@sha256:0e7fa20211dba39c1759e602901c4b0121a17ab626cdce7f2c001ad73a5f6771"
-        args         = ["tcp-listen:18080,bind=127.0.0.1,fork,reuseaddr", "tcp-connect:${bifrost_address}"]
-        ports        = ["bifrost"]
+        image        = "cr.agentgateway.dev/agentgateway:v${agentgateway_version}"
+        args         = ["-f", "/local/proxy.json"]
         network_mode = "host"
       }
 
-      ### socat used 8 MiB forwarding a request in a local container.
+      template {
+        data        = <<EOF
+${llm_proxy_json}
+EOF
+        destination = "local/proxy.json"
+      }
+
+      ### noop: each poll mints a new token, and the proxy reads the new file by
+      ### itself.
+      template {
+        data        = <<EOF
+{{- with secret "identity/oidc/token/agentgateway-openobserve" }}{{ .Data.token }}{{ end }}
+EOF
+        destination = "secrets/token"
+        change_mode = "noop"
+      }
+
+      ### 81 MiB peak with 6 parallel calls of 3 MB.
       resources {
-        cpu    = 20
-        memory = 32
+        cpu    = 50
+        memory = 96
       }
     }
   }

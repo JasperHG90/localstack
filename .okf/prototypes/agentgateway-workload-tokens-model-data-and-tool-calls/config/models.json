@@ -1,0 +1,5 @@
+{"providers": {
+  "ollama": {"models": {
+    "big": {"name": "Big", "rates": {"input": "0", "output": "0"}, "limits": {"context": 262144, "output": 32768}, "modalities": {"input": ["text", "image"], "output": ["text"]}, "capabilities": {"toolCall": true, "reasoning": true}},
+    "small": {"name": "Small", "rates": {"input": "0.5", "output": "2"}, "limits": {"context": 131072}, "capabilities": {"toolCall": true}}}},
+  "embark": {"models": {"embedding": {"endpoints": ["embeddings"], "limits": {"context": 512}}, "reranker": {"endpoints": ["rerank"]}}}}}

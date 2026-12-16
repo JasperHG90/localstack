@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Local LLM (oMLX)",
-  "description": "The operator's LAN LLM server, oMLX on 192.168.2.14, which Bifrost calls provider local. Prometheus scrapes an exporter beside it on port 9101: Exporter up is that scrape, oMLX up and Ready are oMLX itself. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. oMLX runs outside Nomad, so there is no log panel. Pushed from git on every apply: edits made here are overwritten.",
+  "description": "The operator's LAN LLM server, oMLX on 192.168.2.14, which agentgateway calls provider local. Prometheus scrapes an exporter beside it on port 9101: Exporter up is that scrape, oMLX up and Ready are oMLX itself. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. oMLX runs outside Nomad, so there is no log panel. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-12T00:00:00Z",

@@ -3,7 +3,6 @@ locals {
     "ducklake_owner",
     "ducklake_reader",
     "phoenix",
-    "bifrost",
     "openviking",
     "openfga",
     "otel_postgres",
@@ -22,14 +21,6 @@ locals {
     }
     phoenix = {
       owner      = "phoenix"
-      readers    = []
-      extensions = []
-    }
-    # Bifrost config_store: persists governance virtual keys across restarts so
-    # the admin UI can manage them. An empty DB is enough; Bifrost migrates its
-    # own schema on startup.
-    bifrost = {
-      owner      = "bifrost"
       readers    = []
       extensions = []
     }
@@ -146,10 +137,9 @@ resource "postgresql_grant_role" "otel_postgres_monitor" {
 ### write-only chain below must write that role, its KV copy and the Vault
 ### connection in the same apply (draft ADR 0060).
 locals {
-  postgres_dynamic_consumers = {
-    bifrost = { owner = "bifrost" }
-  }
-  postgres_dynamic_owners = toset([for c in local.postgres_dynamic_consumers : c.owner])
+  # No job uses it. An entry is `<job id> = { owner = "<role>" }`.
+  postgres_dynamic_consumers = {}
+  postgres_dynamic_owners    = toset([for c in local.postgres_dynamic_consumers : c.owner])
 
   ### One version for the whole write-only chain. An ephemeral value is made
   ### fresh on every run and stored nowhere, so the role, the connection and

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test embark's reranker through Bifrost.
+"""Test embark's reranker through agentgateway.
 
 Two modes. With no --file it runs a built-in relevance suite: each case is a
 query, a set of documents, and the document that must come first. It asserts
@@ -9,9 +9,9 @@ that loads but ranks badly fails instead of looking fine.
 With --file it chunks a real document and reranks the chunks against --query,
 which is the shape a retrieval pipeline actually uses.
 
-    BIFROST_VK   a Bifrost virtual key (secret/default/hermes/bifrost)
+    GATEWAY_TOKEN   a Vault identity token or a virtual key for the gateway
 
-Read from the environment when set, otherwise from Vault.
+Read from the environment when set, otherwise minted by Vault for the operator.
 
 Scores are raw cross-encoder logits and are usually negative. Only their order
 means anything; the scale is the model's own and does not compare across
@@ -26,8 +26,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import subprocess
 import sys
 import time
 import urllib.request
@@ -36,9 +34,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from chunk_embed import chunk
+from chunk_embed import GATEWAY, chunk, gateway_token
 
-BIFROST_URL = "http://192.168.2.50:8080/v1/rerank"
 MODEL = "embark/reranker"
 
 # Each case is (query, documents, index that must rank first). The distractors
@@ -68,7 +65,7 @@ CASES: list[tuple[str, list[str], int]] = [
         "Where are the model artifacts stored?",
         [
             "A prestart task unpacks each ModelKit into the host volume.",
-            "Bifrost load-balances two Ollama Cloud keys.",
+            "The gateway load-balances two Ollama Cloud keys.",
             "The Orin Nano has six CPU cores.",
         ],
         0,
@@ -94,28 +91,13 @@ PROBES: list[tuple[str, list[str], int]] = [
 ]
 
 
-def vault_field(path: str, field: str) -> str | None:
-    try:
-        out = subprocess.run(
-            ["vault", "kv", "get", f"-field={field}", path],
-            capture_output=True,
-            text=True,
-            timeout=20,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return out.stdout.strip() or None
-
-
 def rerank(
-    query: str, documents: list[str], vk: str, top_n: int | None = None
+    query: str, documents: list[str], token: str, top_n: int | None = None
 ) -> tuple[list[dict[str, Any]], float]:
     """Return (results ordered best first, elapsed seconds).
 
     Documents go as bare strings, the shape OpenViking's OpenAI-compatible
-    rerank clients send. Bifrost took only the object form through 1.6.11
-    and normalizes both from 2.0.0.
+    rerank clients send.
     """
     payload: dict[str, Any] = {
         "model": MODEL,
@@ -125,9 +107,12 @@ def rerank(
     if top_n is not None:
         payload["top_n"] = top_n
     req = urllib.request.Request(
-        BIFROST_URL,
+        f"{GATEWAY}/rerank",
         data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "x-bf-vk": vk},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {token}",
+        },
     )
     start = time.perf_counter()
     with urllib.request.urlopen(req, timeout=120) as resp:
@@ -135,10 +120,10 @@ def rerank(
     return body["results"], time.perf_counter() - start
 
 
-def run_suite(vk: str) -> int:
+def run_suite(token: str) -> int:
     failures = 0
     for query, docs, expected in CASES:
-        results, elapsed = rerank(query, docs, vk)
+        results, elapsed = rerank(query, docs, token)
         winner = results[0]["index"]
         ok = winner == expected
         failures += 0 if ok else 1
@@ -154,7 +139,7 @@ def run_suite(vk: str) -> int:
 
     print("\n  probes (reported, not asserted)")
     for query, docs, expected in PROBES:
-        results, _ = rerank(query, docs, vk)
+        results, _ = rerank(query, docs, token)
         got = results[0]["index"]
         verdict = "ranks as hoped" if got == expected else "ranks the target lower"
         print(f"    {verdict}: {query}")
@@ -167,10 +152,10 @@ def run_suite(vk: str) -> int:
     return failures
 
 
-def run_file(path: str, query: str, vk: str, target: int, top_n: int) -> int:
+def run_file(path: str, query: str, token: str, target: int, top_n: int) -> int:
     text = Path(path).read_text(encoding="utf-8")
     chunks = chunk(text, target)
-    results, elapsed = rerank(query, chunks, vk, top_n=top_n)
+    results, elapsed = rerank(query, chunks, token, top_n=top_n)
     print(f"\n  {path}")
     print(f"  {len(text)} chars -> {len(chunks)} chunks, reranked in {elapsed:.2f}s")
     print(f"  query: {query}\n")
@@ -192,16 +177,14 @@ def main() -> int:
         print("--file needs --query", file=sys.stderr)
         return 2
 
-    vk = os.environ.get("BIFROST_VK") or vault_field(
-        "secret/default/hermes/bifrost", "API_KEY"
-    )
-    if not vk:
-        print("no BIFROST_VK and vault read failed", file=sys.stderr)
+    token = gateway_token()
+    if not token:
+        print("no GATEWAY_TOKEN and Vault gave none", file=sys.stderr)
         return 1
 
     if args.file:
-        return run_file(args.file, args.query, vk, args.target_chars, args.top_n)
-    return run_suite(vk)
+        return run_file(args.file, args.query, token, args.target_chars, args.top_n)
+    return run_suite(token)
 
 
 if __name__ == "__main__":

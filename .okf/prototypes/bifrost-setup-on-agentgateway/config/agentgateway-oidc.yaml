@@ -1,0 +1,55 @@
+config: {adminAddr: "off"}
+gateways:
+  default:
+    port: 4000
+ui:
+  gateways: default
+  policies:
+    oidc: &o
+      issuer: http://vault:8200/v1/identity/oidc/provider/lab
+      clientId: $CID
+      clientSecret: $CSEC
+      redirectURI: http://agentgateway-oidc:4000/oauth/callback
+      scopes: [groups, email]
+    authorization:
+      rules:
+      - allow: '"operators" in jwt.groups'
+llm:
+  policies:
+    jwtAuth:
+      mode: optional
+      issuer: http://vault:8200/v1/identity/oidc/provider/lab
+      audiences: [$CID]
+      jwks: {url: "http://vault:8200/v1/identity/oidc/provider/lab/.well-known/keys"}
+    apiKey:
+      mode: optional
+      location: {header: {name: x-api-key}}
+      keys:
+      - key: vk-ci
+        metadata: {name: ci}
+        allowedModels: ["ollama/small"]
+    authorization:
+      rules:
+      - allow: 'has(jwt.sub)'
+      - allow: 'has(apiKey.name)'
+  models:
+  - name: ollama/big
+    provider: {custom: {formats: [{type: completions}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: ka}
+    transformation: {model: '"qwen3:0.6b"'}
+    authorization: {rules: [{require: '"operators" in jwt.groups'}]}
+  - name: ollama/*
+    provider: {custom: {formats: [{type: completions}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: ka}
+    transformation: {model: '"qwen3:0.6b"'}
+    authorization: {rules: [{require: 'llmRequest.model != "ollama/big"'}]}
+  # The trap: same rules, but the wildcard does not exclude the guarded name.
+  - name: trap/big
+    provider: {custom: {formats: [{type: completions}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: ka}
+    transformation: {model: '"qwen3:0.6b"'}
+    authorization: {rules: [{require: '"operators" in jwt.groups'}]}
+  - name: trap/*
+    provider: {custom: {formats: [{type: completions}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: ka}
+    transformation: {model: '"qwen3:0.6b"'}

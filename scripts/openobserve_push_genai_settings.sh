@@ -15,7 +15,7 @@
 # gets 400, so a definition is never posted twice.
 #
 # The tool-call pipeline is a scheduled SQL query that adds one execute_tool
-# row per tool call in a Bifrost chat span, the only kind of span the Session
+# row per tool call in a chat span, the only kind of span the Session
 # view counts as a tool call (spike:openobserve-tool-calls/1). The SQL lives in
 # its own file and goes into the pipeline's query node here. The pipeline
 # replaced a realtime one of the same name built from functions tool_call_<i>,

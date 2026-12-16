@@ -1,4 +1,4 @@
-"""OpenObserve counts the tool calls in Bifrost's chat spans, with a scheduled SQL pipeline.
+"""OpenObserve counts the tool calls in the gateway's chat spans, with a scheduled SQL pipeline.
 
 Loop tickets `openobserve-tool-calls`, `openobserve-tool-calls-sql` and
 `openobserve-tool-call-payloads`.
@@ -429,7 +429,7 @@ def _span(trace: str, span: str, start: int, attrs: dict[str, Any]) -> dict[str,
 
 
 def _compact(value: Any) -> str:
-    """Bifrost's JSON: no spaces, role first."""
+    """The gateway's JSON: no spaces, role first."""
     return json.dumps(value, separators=(",", ":"))
 
 
@@ -465,7 +465,7 @@ def _chat(session: str, history: list[dict[str, Any]]) -> dict[str, Any]:
         "gen_ai.usage.input_tokens": 5,
         "gen_ai.usage.output_tokens": 5,
         "traceloop.association.properties.session_id": session,
-        "bifrost.virtual_key.name": "invented-agent",
+        "gateway.caller": "invented-agent",
     }
 
 
@@ -537,12 +537,12 @@ def test_local_openobserve_runs_the_sql_and_keeps_the_pipeline_as_sent() -> None
             _span(trace, chat, now + n * 1_000_000_000, _chat(session, h))
             for n, (trace, chat, h) in enumerate(zip(traces, chats, histories, strict=True))
         ]
-        resource = {"attributes": [_attr("service.name", "bifrost")]}
+        resource = {"attributes": [_attr("service.name", "agentgateway")]}
         body = {
             "resourceSpans": [
                 {
                     "resource": resource,
-                    "scopeSpans": [{"scope": {"name": "bifrost"}, "spans": spans}],
+                    "scopeSpans": [{"scope": {"name": "agentgateway"}, "spans": spans}],
                 }
             ]
         }

@@ -16,7 +16,6 @@ sources:
   - resource: scripts/openobserve_push_alerts.sh
   - resource: deployments/applications/openobserve/gen_ai/agent_mapping.json
   - resource: deployments/applications/openobserve/gen_ai/model_pricing.json
-  - resource: scripts/claude_bifrost_session.sh
   - resource: scripts/openobserve_push_genai_settings.sh
   - resource: deployments/applications/openobserve/gen_ai/tool_calls.sql
   - resource: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json
@@ -54,10 +53,8 @@ To reach Prometheus itself, see
 
 ## Retrieval quality has its own page
 
-Three OpenObserve dashboards cover the retrieval stack: "Embark" for the
-models, "OpenViking" for live retrieval, and "Retrieval Quality" for whether
-the models are still as good as they were. The last one reads `driftwatch`, a
-daily canary, and the alerts that go with it are in
+Two OpenObserve dashboards cover the retrieval stack: "Embark" for the models
+and "OpenViking" for live retrieval. The alerts that go with them are in
 `deployments/applications/openobserve/alerts/retrieval-quality.json`.
 
 How to read them is in [Retrieval quality](retrieval-quality.md), and what to
@@ -194,25 +191,20 @@ the `openobserve` job.
 
 ## LLM agents and sessions
 
-OpenObserve's LLM section lists each Bifrost virtual key as an agent, by the
-key's name (hermes, openviking and the rest). The name comes from the agent
+OpenObserve's LLM section lists each caller of agentgateway as an agent, by its
+name (hermes, openviking and the rest). The name comes from the agent
 mapping in `deployments/applications/openobserve/gen_ai/agent_mapping.json`,
 which every apply of the applications root pushes with
 `scripts/openobserve_push_genai_settings.sh`. A mapping edited in the UI goes
 back to the file on the next apply. Calls made before the first push have no
 agent, and a new agent shows up tens of seconds after its first call.
 
-Each Bifrost call counts once, as its `chat <model>` span: Alloy strips the
-LLM fields from Bifrost's root span on the way to OpenObserve. A call Bifrost
-refuses (a blocked model or an unknown key) counts as its root span and has
-no agent.
+Each call counts once: agentgateway sends one span with LLM fields per call.
 
 Its Sessions view groups Hermes chats and Claude Code launches, and the agent
 filter finds them with their tokens. Hermes sends its session id with every
-call. Claude Code shows with its tokens only when you start it through the
-wrapper, see
-[How to group Claude Code sessions in OpenObserve](../how-to/group-claude-code-sessions-in-openobserve.md).
-Without the wrapper a Claude Code session still shows, with 0 tokens.
+call. Claude Code sends its own, so it needs no set-up beyond
+[connecting it](../how-to/connect-claude-code-to-agentgateway.md).
 Hermes's title calls and OpenViking's calls belong to no session.
 
 A session's Tool calls figure and its Tool Hotspots show one call per tool
@@ -234,18 +226,19 @@ Models with no per-token cost, the Ollama Cloud models and embark's
 `embedding` and `reranker`, are priced at $0 by
 `deployments/applications/openobserve/gen_ai/model_pricing.json`, which the
 same script pushes on every apply. A model missing from that file shows as
-unpriced: when Bifrost starts serving a new Ollama Cloud model, add an entry
+unpriced: when Ollama Cloud starts serving a new model, add an entry
 for it, with its `match_pattern` built as the others are, and apply. Gemini
 and Typesafe keep OpenObserve's built-in prices. Spans stored before a push
 keep their old status.
 
 ## Metrics dashboards in OpenObserve
 
-"Cluster Overview", "Nomad", "SeaweedFS", "Bifrost", "Embark", "Ingress",
-"NATS", "Node Detail", "OpenViking", "PostgreSQL", "Retrieval Quality" and
+"Cluster Overview", "Nomad", "SeaweedFS", "Embark", "Ingress",
+"NATS", "Node Detail", "OpenViking", "PostgreSQL" and
 "Application Services" are also in OpenObserve's `lab` folder, rebuilt from
-the Grafana dashboards removed on 2026-12-11. "Local LLM (oMLX)" charts the
-LAN LLM server Bifrost calls provider `local`, and the alert
+the Grafana dashboards removed on 2026-12-11. "agentgateway" charts the LLM
+gateway by caller, model and provider key. "Local LLM (oMLX)" charts the
+LAN LLM server agentgateway calls provider `local`, and the alert
 `LocalModelProviderDown` fires when it has been down or not ready for 5
 minutes. The service dashboards keep the
 panels that show whether a service is up, its traffic, its errors, its
@@ -253,15 +246,18 @@ latency and how full it is. Each dashboard's description names the Grafana
 panels it left out and why. The dashboards have no filters: they chart every
 job, node, proxy, stream and database.
 
-Bifrost's "Provider key health" skips the keys in `bifrost_unmonitored_keys`,
-which the applications root reads from `vars/prod.tfvars`. Set it there, or
-the applications apply fails.
+Four alerts watch agentgateway. `AgentgatewayDown` fires when Prometheus cannot
+reach it, and `AgentgatewayProviderDown` when every call on one provider key
+fails for 10 minutes. `AgentgatewayOllamaKeyIdle` warns when one of the two
+Ollama keys answered nothing in an hour while the other did, which is how a
+dead key shows, because the gateway skips it. `AgentgatewayMemoryHigh` warns at
+80% of its memory limit.
 
 Prometheus remote-writes to OpenObserve only the metric names these dashboards
 and the OpenObserve alerts query, within 3,000 live series. The keep rule in
 `deployments/infrastructure/services/prometheus/prometheus.yml` lists them. Embark's HTTP
 metrics come only from Embark, PostgreSQL's only from the `postgres` job, and
-the Bifrost and SeaweedFS latency histograms keep seven of their bounds, so a
+the SeaweedFS latency histogram keeps seven of its bounds, so a
 p95 there is coarse. Any other metric is in Prometheus only, so query it
 through the SSH tunnel. OpenObserve stores metric names in lowercase, so a
 PromQL query there writes `node_memory_memtotal_bytes`, not

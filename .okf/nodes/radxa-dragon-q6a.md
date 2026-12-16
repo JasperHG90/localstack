@@ -1,8 +1,8 @@
 ---
 type: node
 title: radxa-dragon-q6a, the application node
-description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, Bifrost, OpenViking, dash, registry-ui, driftwatch, ov-sync-consumer, Redis, NATS and both oauth2-proxy gates. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
-tags: [node, radxa-dragon-q6a, radxa, arm64, hermes, bifrost, openviking, redis, nats]
+description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, agentgateway, OpenViking, dash, registry-ui, ov-sync-consumer, Redis, NATS and both oauth2-proxy gates. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
+tags: [node, radxa-dragon-q6a, radxa, arm64, hermes, agentgateway, openviking, redis, nats]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -22,8 +22,6 @@ sources:
     resource: deployments/applications/services/hermes.hcl
   - id: openviking-jobspec
     resource: deployments/applications/services/openviking.hcl
-  - id: driftwatch-jobspec
-    resource: deployments/applications/services/driftwatch.hcl
   - id: redis-jobspec
     resource: deployments/infrastructure/services/redis.hcl
   - id: ov-dash-jobspec
@@ -55,13 +53,12 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 
 | Job | Ports | Why here |
 |---|---|---|
-| `hermes` (three tasks, 6000 MHz and 2048 MB for the gateway) | 8642, 9119, sidecar 1934 on loopback | Deployed here in `669435d`. It now has to stay with Bifrost and OpenViking: its model provider is `http://127.0.0.1:8080/v1`, and it reaches OpenViking on `192.168.2.50:1933` over `lo`. See [Hermes](/components/hermes.md). |
-| `bifrost` (600 MHz, 512 MB) | 8080 | No reason recorded. Hermes's loopback URL ties it here. See [Bifrost](/components/bifrost.md). |
-| `openviking` (5000 MHz, 1536 MB) | 1933 | "On radxa beside Bifrost" (`openviking.hcl` header). Its config dials Bifrost at `192.168.2.50:8080`, not loopback. See [the OpenViking service](/components/openviking-service.md). |
+| `hermes` (four tasks, 6000 MHz and 2048 MB for the gateway) | 8642, 9119, sidecars 1934 and 8093 on loopback | Deployed here in `669435d`. It stays with OpenViking, which it reaches on `192.168.2.50:1933` over `lo`. See [Hermes](/components/hermes.md). |
+| `agentgateway` (400 MHz and 512 MB, plus a 32 MB `model-sync` sidecar) | 8090, 8091, 8092 | The operator's choice, in the room Bifrost left. The Jetson is kept for embark. See [agentgateway](/components/agentgateway.md). |
+| `openviking` (5000 MHz, 1536 MB) | 1933, sidecar 8094 on loopback | It was put beside Bifrost. Its calls now go through the edge, so the gateway does not tie it here. See [the OpenViking service](/components/openviking-service.md). |
 | `dash` (two tasks) | 8000, 8001 | Next to `oauth2-proxy`, which reaches it at `127.0.0.1:8000` and `:8001`. See [dash](/components/dash.md). |
 | `registry-ui` (two tasks) | 8002, 8003 | Next to `oauth2-proxy-registry-ui`, same loopback shape. See [registry-ui](/components/registry-ui.md). |
 | `oauth2-proxy`, `oauth2-proxy-registry-ui` (200 MHz, 128 MB each) | 4180, 4181 | firebat had about 100 MHz left when L1 placed the first one ([the edge proxy](/components/edge-proxy.md)). |
-| `driftwatch` (200 MHz, 384 MB) | 8010 | Off the Jetson, so the canary does not share the node it measures, and embark's rule already admitted `.50` (`driftwatch.hcl` header). See [driftwatch](/components/driftwatch.md). |
 | `ov-sync-consumer` (200 MHz, 128 MB) | none | Beside NATS and OpenViking, the two services it calls. See [ov-sync-consumer](/components/ov-sync-consumer.md). |
 | `redis` (500 MHz, 512 MB) | 6379 | No reason recorded. See [Redis](/components/redis.md). |
 | `nats` with its exporter | 4222, 8222, 7777 | Built here instead of on the planned RISC-V board ([proposal](/proposals/riscv-worker-node.md)). See [NATS](/components/nats.md). |
@@ -70,7 +67,7 @@ The system jobs `node-exporter` and `alloy` run here too.
 
 Host volumes: `hermes_data` (1 to 5 GiB), `openviking_data_v2` and the unused
 `openviking_data` (1 to 10 GiB each),
-`driftwatch_data` and `registry_ui_data` (100 MiB to 1 GiB each), `nats_data`
+`driftwatch_data` (unused) and `registry_ui_data` (100 MiB to 1 GiB each), `nats_data`
 (2 to 20 GiB).
 
 ## Firewall rules that name this node
@@ -79,10 +76,11 @@ Host volumes: `hermes_data` (1 to 5 GiB), `openviking_data_v2` and the unused
 |---|---|
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `node_exporter_radxa` 9100 from `.47`, `redis` 6379 from `.46` and `.30` (not enforced: Podman DNAT, see [Redis](/components/redis.md)), `nats` 4222 and 8222 from the LAN and 7777 from `.47`, `oauth2_proxy` 4180 and 4181 from `.30` | `deployments/infrastructure/services.tf` |
-| `hermes` 8642 from `.30` and `.46`, 9119 from `.30`, `bifrost` 8080 from the LAN, `dash` 8000 from `.50`, `openviking` 1933 from `.50`, `.30`, `.47` and `.29`, `driftwatch` 8010 from `.50` and `.47` | `deployments/applications/services.tf` |
+| `hermes` 8642 from `.30` and `.46`, 9119 from `.30`, `agentgateway` 8090 from `.30` and 8091 from `.47`, `dash` 8000 from `.50`, `openviking` 1933 from `.50`, `.30`, `.47` and `.29` | `deployments/applications/services.tf` |
+| Still live until someone deletes them: 8080 from the LAN (Bifrost), 8010 from `.50` and `.47` (driftwatch) | nothing, rules only add |
 
 As a caller, `192.168.2.50` is admitted by embark (8000) on the Jetson, for
-Bifrost and driftwatch, and by OpenObserve on orangepi4a.
+agentgateway, by the Mac's LLM server, and by OpenObserve on orangepi4a.
 
 Vault on firebat also has to reach Redis here, at `192.168.2.50:6379` from
 `deployments/infrastructure/database.tf`. The `redis` entry lists `.30` for
@@ -90,21 +88,19 @@ that, but ufw does not filter 6379, so nothing blocks it either way.
 
 ## What dials it by literal address
 
-HAProxy's `bifrost`, `dash`, `registryui`, `ovapi` and `hermesgw` backends.
-Prometheus's scrape targets. `ov.conf.json`'s four Bifrost `api_base`
-entries. The `bifrost_ready` gate and the `bifrost` provider through it.
+`local.agentgateway_host`. HAProxy's `agentgateway`, `dash`, `registryui`, `ovapi` and `hermesgw` backends.
+Prometheus's scrape targets.
 embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 `openviking_host`. The `*_host` values beside each `*_hostname` in
 `deployments/applications/services.tf`.
 
 ## Quirks and traps
 
-- **Loopback pairs move together.** dash with `oauth2-proxy`, registry-ui
-  with `oauth2-proxy-registry-ui`, and Hermes with Bifrost all dial
-  `127.0.0.1`. The two proxies are in the infrastructure root and their
+- **Loopback pairs move together.** dash with `oauth2-proxy` and registry-ui
+  with `oauth2-proxy-registry-ui` dial `127.0.0.1`. The two proxies are in the infrastructure root and their
   upstreams are literals there, so moving either half breaks the pair with no
   plan error.
-- **Volumes hold the node full.** `openviking_data_v2` and `driftwatch_data` are
+- **Volumes hold the node full.** `openviking_data_v2` and `hermes_data` are
   single-node-writer, so their jobs cannot move to make room. ov-dash went to
   [orangepi4a](/nodes/orangepi4a.md) for that reason.
 - **The memory sum is read off jobspecs.** `redis.hcl` puts reservations at
@@ -125,10 +121,11 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 
 ## If radxa-dragon-q6a goes down
 
-- Hermes, Bifrost and OpenViking stop, so no agent, no model call through the
-  gateway, and no context store. `openviking.lab` (ov-dash on orangepi4a)
+- Hermes, agentgateway and OpenViking stop, so no agent, no model call from
+  anywhere, CI and OpenObserve's judges included, and no context store.
+  `openviking.lab` (ov-dash on orangepi4a)
   loads but cannot search.
-- `dash.lab`, `registry-ui.lab`, `bifrost.lab`, `openviking-api.lab` and
+- `dash.lab`, `registry-ui.lab`, `agentgateway.lab`, `openviking-api.lab` and
   `hermes-gateway.lab` stop answering.
 - embark loses its Redis cache. NATS and ov-sync-consumer stop, so repo
   docs and local ovsq syncs stop reaching OpenViking until it is back. The

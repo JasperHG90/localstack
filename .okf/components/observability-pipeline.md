@@ -118,15 +118,10 @@ loopback.
 - `omlx`, an exporter on `192.168.2.14:9101` beside the operator's LAN LLM
   server, which is not a cluster node. Its `up` says the exporter answers.
   `omlx_up` and `omlx_ready` say oMLX itself answers and has models loaded.
-- Dedicated jobs for Bifrost and OpenViking. Bifrost's `/metrics` needs basic
-  auth since B1, and the shared discovery job cannot carry a per-target
-  credential. The credential is a copy at `default/prometheus/bifrost-admin`,
-  written by `vault_kv_secret_v2.prometheus_bifrost_admin` in
-  `deployments/infrastructure/secrets.tf` from the externally seeded
-  `default/bifrost/credentials`. Rotating the source without an infrastructure
-  apply leaves Prometheus scraping with a stale password and reading 401.
+- Dedicated jobs for agentgateway and OpenViking. agentgateway's metrics port has
+  no login, so its firewall rule admits Prometheus alone.
 - `consul_services`, which keeps any Consul service tagged `prometheus` and
-  honors a `metrics_path` service meta key. embark and driftwatch arrive this
+  honors a `metrics_path` service meta key. embark arrives this
   way.
 
 Host metrics for OpenObserve's Infra > Hosts page take another route. That
@@ -236,7 +231,7 @@ pins both labels.
 **Traces.** A workload that follows the cluster convention sends OTLP to
 `127.0.0.1:4319` on its own node, and Alloy batches it and forwards each batch
 to OpenObserve over OTLP/HTTP, the cluster's only trace store.
-embark, OpenViking and Bifrost do this, and `scripts/check_openviking_config.py`
+embark and OpenViking do this, and `scripts/check_openviking_config.py`
 refuses any other trace endpoint in OpenViking's `ov.conf.json`. Alloy's
 receiver binds
 loopback on purpose: producers never learn where the store is, and no
@@ -299,16 +294,13 @@ OpenObserve itself is down. The user-facing side is under "Where alerts go" in
 `docs/reference/monitoring.md`.
 
 `cluster-health.json` evaluates every minute. `retrieval-quality.json`
-evaluates every five minutes and mixes 14-day trend alerts with fixed
-thresholds. See [driftwatch](/components/driftwatch.md). Three alerts couple
+evaluates every five minutes. Three alerts couple
 the files to other jobs:
 
-- `ScrapeJobMissing` asserts that eleven named scrape jobs exist, `seaweedfs`
+- `ScrapeJobMissing` asserts that ten named scrape jobs exist, `seaweedfs`
   and `openobserve` among them. For static
-  targets such as `bifrost` and `openviking`, the series exists as soon as
-  Prometheus has the job. For a Consul-discovered job such as `driftwatch`, it
-  fires if the service is still unregistered 10 minutes after an
-  infrastructure apply that names it.
+  targets such as `agentgateway` and `openviking`, the series exists as soon as
+  Prometheus has the job.
 - `OpenVikingDown` carries a 50m `for`, sized off OpenViking's measured 44m46s
   worst boot. `OpenVikingNotReady` carries 10m and sees no data during a boot.
   See [the OpenViking service](/components/openviking-service.md). Both rules
@@ -350,7 +342,6 @@ Why none of these services is behind the edge is
 | The host metrics collector enables only the six metrics the Hosts page reads, under a hard 128 MB with `GOMEMLIMIT` and `memory_limiter` | `cli/tests/test_otel_hostmetrics.py` |
 | The Postgres collector enables only the five metrics and the query-sample event the Databases page reads, every 60 s, under a hard 128 MB | `cli/tests/test_openobserve_db_metrics.py` |
 | Named scrape jobs exist | `ScrapeJobMissing` |
-| The Bifrost scrape credential matches Bifrost's admin login | nothing but an infrastructure apply after each rotation |
 
 ## Not built
 

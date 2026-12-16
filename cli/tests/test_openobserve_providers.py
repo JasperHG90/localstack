@@ -1,27 +1,27 @@
-"""Bifrost is OpenObserve's model provider, registered from git by a script.
+"""OpenObserve's model providers, registered from git by a script.
 
 Loop ticket `openobserve-model-provider`. OpenObserve's LLM judges, scorers and
 evaluations call the org's default provider. The file in
 openobserve/providers/ holds it without endpoint or key; the push script adds
-the loopback endpoint and the Bifrost key from Vault. The API facts the fake
+the loopback endpoint and a placeholder key. The API facts the fake
 below copies come from spike:openobserve-model-provider/1 against OpenObserve
 Enterprise at the production digest: GET lists `{"list": [...]}`, POST creates,
 PUT /{id} updates in place, and the stored key is masked in every answer.
 
 Loop ticket `openobserve-ollama-models`. The file carries no model list: the
-script fills `availableModels` from Bifrost's `GET /v1/models` on the
-openobserve key, keeping the `ollama/` ids, because OpenObserve refuses a
-scorer on a model outside that list (spike:openobserve-ollama-models/2) and
-the catalog answers on the key whatever models it allows
-(spike:openobserve-ollama-models/1).
+script fills `availableModels` from agentgateway's `GET /v1/models`, keeping
+the `ollama/` ids, because OpenObserve refuses a scorer on a model outside that
+list (spike:openobserve-ollama-models/2).
 
 OpenObserve's SSRF guard refuses a provider on a private IP, so the provider
-calls a socat sidecar on 127.0.0.1:18080 that forwards to Bifrost, with
-ZO_SSRF_ALLOW_LOOPBACK on (same spike).
+calls the job's llm-token-proxy sidecar on 127.0.0.1:18080, with
+ZO_SSRF_ALLOW_LOOPBACK on (spike:openobserve-model-provider/1). The sidecar
+adds the job's Vault token, so OpenObserve stores no key. The script reads the
+model list through it too, over the same SSH tunnel.
 
-"Bifrost decisions" is a second provider, of type systemone, for scorers on the
+"agentgateway decisions" is a second provider, of type systemone, for scorers on the
 decision model clef:27b, which chat completions refuse. Each file names its
-path on the forwarder; this one also names its models, which the script checks
+path on the sidecar; this one also names its models, which the script checks
 against the catalog instead of filling them in. OpenObserve v1.2.0 accepted the
 type and stores the endpoint as .../typesafe/v1/systemone (checked live on
 2026-12-12).
@@ -41,8 +41,8 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
 PROVIDERS = APPS / "openobserve" / "providers"
-BIFROST = PROVIDERS / "bifrost.json"
-DECISIONS = PROVIDERS / "bifrost_decisions.json"
+GATEWAY = PROVIDERS / "agentgateway.json"
+DECISIONS = PROVIDERS / "agentgateway_decisions.json"
 JOBSPEC = APPS / "services" / "openobserve.hcl"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_providers.sh"
 API = "/api/default/providers"
@@ -50,7 +50,6 @@ FORWARDER = "http://127.0.0.1:18080"
 ENDPOINT = f"{FORWARDER}/v1"
 DECISIONS_ENDPOINT = f"{FORWARDER}/typesafe/v1"
 DECISION_MODEL = "ollama/clef:27b"
-BIFROST_URL = "http://192.168.2.50:8080"
 CATALOG = [
     "ollama/glm-5.3",
     "gemini/gemini-3-pro",
@@ -63,7 +62,7 @@ MODEL = "ollama/deepseek-v4.1-flash"
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
 ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
-BIFROST_KEY = "sk-bf-test-key-0123456789"
+PLACEHOLDER_KEY = "unused-the-sidecar-supplies-the-token"
 FGA_KEY = '{{ with secret "${fga_key_secret}" }}{{ .Data.data.key }}{{ end }}'
 
 
@@ -80,8 +79,8 @@ def _block(text: str, header: str) -> str:
     pytest.fail(f"block {header!r} never closes")
 
 
-def _bifrost() -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads(BIFROST.read_text())
+def _gateway() -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads(GATEWAY.read_text())
     return loaded
 
 
@@ -93,9 +92,9 @@ def _decisions() -> dict[str, Any]:
 # ---- the provider file ----
 
 
-def test_file_defines_bifrost_as_the_default_openai_provider() -> None:
-    assert _bifrost() == {
-        "name": "Bifrost",
+def test_file_defines_agentgateway_as_the_default_openai_provider() -> None:
+    assert _gateway() == {
+        "name": "agentgateway",
         "providerType": "openai",
         "path": "/v1",
         "defaultModel": MODEL,
@@ -105,7 +104,7 @@ def test_file_defines_bifrost_as_the_default_openai_provider() -> None:
 
 def test_file_defines_the_clef_decision_provider_on_the_systemone_route() -> None:
     assert _decisions() == {
-        "name": "Bifrost decisions",
+        "name": "agentgateway decisions",
         "providerType": "systemone",
         "path": "/typesafe/v1",
         "defaultModel": DECISION_MODEL,
@@ -114,18 +113,18 @@ def test_file_defines_the_clef_decision_provider_on_the_systemone_route() -> Non
     }
 
 
-def test_file_folder_holds_the_two_bifrost_providers() -> None:
-    assert sorted(p.name for p in PROVIDERS.iterdir()) == ["bifrost.json", "bifrost_decisions.json"]
+def test_file_folder_holds_the_two_gateway_providers() -> None:
+    assert sorted(p.name for p in PROVIDERS.iterdir()) == [
+        "agentgateway.json",
+        "agentgateway_decisions.json",
+    ]
 
 
-def test_file_default_model_is_allowed_on_the_openobserve_virtual_key() -> None:
-    key = _block(
-        (APPS / "services.tf").read_text(), r'^resource "bifrost_virtual_key" "openobserve"'
-    )
-    provider, model = MODEL.split("/", 1)
-    configs = re.findall(r"\{\s*provider\s*=\s*\"(\w+)\",\s*allowed_models\s*=\s*\[([^\]]*)\]", key)
-    allowed = {(p, m.strip().strip('"')) for p, models in configs for m in models.split(",")}
-    assert (provider, model) in allowed or (provider, "*") in allowed
+def test_file_models_are_allowed_to_openobserve() -> None:
+    callers = _block((APPS / "variables.tf").read_text(), r'^variable "agentgateway_callers"')
+    assert re.search(r'^\s*openobserve\s*=\s*\["ollama/"\]$', callers, re.M)
+    for model in (MODEL, DECISION_MODEL):
+        assert model.startswith("ollama/")
 
 
 # ---- the Terraform that runs the push ----
@@ -152,26 +151,19 @@ def test_terraform_push_runs_on_every_apply_after_the_openobserve_job() -> None:
     assert "nomad_job.openobserve" in {d.strip() for d in depends.group(1).split(",")}
 
 
-def test_terraform_provisioner_passes_folder_endpoints_and_key_path() -> None:
+def test_terraform_provisioner_passes_the_folder_and_the_sidecars_address() -> None:
     provisioner = _block(_push_resource(), r'^\s*provisioner "local-exec"')
     assert "scripts/openobserve_push_providers.sh" in provisioner
     assert "vault_kv_secret_v2.openobserve_root.name" in provisioner
     assert "openobserve/providers" in provisioner
-    assert f'"{FORWARDER}"' in provisioner
-    assert "vault_kv_secret_v2.openobserve_bifrost.name" in provisioner
-    assert "null_resource.bifrost_ready.triggers.endpoint" in provisioner
-    assert not re.search(r"192\.168\.2\.50", provisioner)
+    assert '"http://127.0.0.1:${local.llm_proxy_ports.openobserve}"' in provisioner
+    services = (APPS / "services.tf").read_text()
+    ports = re.search(r"llm_proxy_ports = \{([^}]*)\}", services)
+    assert ports
+    assert "openobserve = 18080" in ports[1]
 
 
-def test_terraform_key_secret_carries_the_openobserve_virtual_key() -> None:
-    secret = _block(
-        (APPS / "secrets.tf").read_text(), r'^resource "vault_kv_secret_v2" "openobserve_bifrost"'
-    )
-    assert re.search(r'name\s*=\s*"default/openobserve/bifrost"', secret)
-    assert re.search(r"api_key\s*=\s*bifrost_virtual_key\.openobserve\.value", secret)
-
-
-# ---- the jobspec: loopback forwarder and SSRF setting ----
+# ---- the jobspec: loopback sidecar and SSRF setting ----
 
 
 def _jobspec() -> str:
@@ -188,33 +180,16 @@ def test_jobspec_allows_loopback_provider_endpoints() -> None:
     assert "ZO_SKIP_SSRF_CHECKS" not in _jobspec()
 
 
-def test_jobspec_declares_the_forwarder_port() -> None:
+def test_jobspec_declares_the_sidecars_port() -> None:
     network = _block(_jobspec(), r"^\s*network\s*\{")
-    port = _block(network, r'^\s*port "bifrost"')
+    port = _block(network, r'^\s*port "llm_proxy"')
     assert re.search(r"static\s*=\s*18080", port)
 
 
-def test_jobspec_runs_a_pinned_socat_sidecar_on_loopback_to_bifrost() -> None:
-    task = _task("bifrost-forwarder")
-    lifecycle = _block(task, r"^\s*lifecycle\s*\{")
+def test_jobspec_runs_the_token_sidecar_before_openobserve() -> None:
+    lifecycle = _block(_task("llm-token-proxy"), r"^\s*lifecycle\s*\{")
     assert re.search(r'hook\s*=\s*"prestart"', lifecycle)
     assert re.search(r"sidecar\s*=\s*true", lifecycle)
-    config = _block(task, r"^\s*config\s*\{")
-    assert re.search(r'image\s*=\s*"docker\.io/alpine/socat@sha256:[0-9a-f]{64}"', config)
-    assert re.search(r'network_mode\s*=\s*"host"', config)
-    assert "tcp-listen:18080,bind=127.0.0.1" in config
-    assert "tcp-connect:${bifrost_address}" in config
-
-
-def test_jobspec_bifrost_target_is_the_endpoint_this_root_polls() -> None:
-    services = (APPS / "services.tf").read_text()
-    ready = _block(services, r'^resource "null_resource" "bifrost_ready"')
-    assert re.search(r'endpoint\s*=\s*"http://[\d.]+:\d+"', ready)
-    job = _block(services, r'^resource "nomad_job" "openobserve"')
-    assert re.search(
-        r'bifrost_address\s*=\s*trimprefix\(null_resource\.bifrost_ready\.triggers\.endpoint, "http://"\)',
-        job,
-    )
 
 
 # ---- the push script, against a fake OpenObserve ----
@@ -238,7 +213,6 @@ if name == "vault":
     fields = {
         "-field=email": os.environ["STUB_EMAIL"],
         "-field=password": os.environ["STUB_PASSWORD"],
-        "-field=api_key": os.environ["STUB_KEY"],
     }
     print(next(v for k, v in fields.items() if k in args))
 elif name == "curl":
@@ -248,11 +222,10 @@ elif name == "curl":
         sys.exit(0)
     config = sys.stdin.read() if "-K" in args else ""
     if path == "/v1/models":
-        bearer = f'header = "Authorization: Bearer {os.environ["STUB_KEY"]}"'
         with (state / "requests.jsonl").open("a") as log:
-            log.write(json.dumps({"method": "GET", "path": path, "url": url,
-                                  "key_on_stdin": bearer in config}) + "\n")
-        if bearer not in config or os.environ.get("STUB_CATALOG_FAIL"):
+            log.write(json.dumps({"method": "GET", "path": path,
+                                  "socket": args[args.index("--unix-socket") + 1]}) + "\n")
+        if os.environ.get("STUB_CATALOG_FAIL"):
             sys.exit(22)
         catalog = json.loads((state / "catalog.json").read_text())
         models = [{"id": i, "owned_by": i.split("/")[0]} for i in catalog]
@@ -355,7 +328,6 @@ class _Fake:
             "STUB_STATE": str(self.state),
             "STUB_EMAIL": ROOT_EMAIL,
             "STUB_PASSWORD": ROOT_PASSWORD,
-            "STUB_KEY": BIFROST_KEY,
         }
         if refuse_writes:
             env["STUB_REFUSE"] = "1"
@@ -371,8 +343,6 @@ class _Fake:
                 "default/openobserve/root",
                 str(providers),
                 FORWARDER,
-                "default/openobserve/bifrost",
-                BIFROST_URL,
             ],
             env=env,
             stdin=subprocess.DEVNULL,
@@ -396,19 +366,19 @@ def fake(tmp_path: Path) -> _Fake:
 
 
 def _want() -> dict[str, dict[str, Any]]:
-    bifrost = {k: v for k, v in _bifrost().items() if k != "path"}
+    gateway = {k: v for k, v in _gateway().items() if k != "path"}
     decisions = {k: v for k, v in _decisions().items() if k != "path"}
     return {
-        "Bifrost": {
-            **bifrost,
+        "agentgateway": {
+            **gateway,
             "availableModels": OLLAMA_MODELS,
             "endpoint": ENDPOINT,
-            "authConfig": {"api_key": BIFROST_KEY},
+            "authConfig": {"api_key": PLACEHOLDER_KEY},
         },
-        "Bifrost decisions": {
+        "agentgateway decisions": {
             **decisions,
             "endpoint": DECISIONS_ENDPOINT,
-            "authConfig": {"api_key": BIFROST_KEY},
+            "authConfig": {"api_key": PLACEHOLDER_KEY},
         },
     }
 
@@ -428,14 +398,19 @@ def test_push_creates_both_providers_with_endpoint_and_key_on_a_fresh_org(fake: 
 
 def test_push_updates_existing_providers_by_id_without_a_second_post(fake: _Fake) -> None:
     other = {"id": "id-other", "name": "Other", "providerType": "anthropic", "isDefault": False}
-    stale = {"id": "id-bifrost", "name": "Bifrost", "providerType": "openai", "isDefault": False}
-    decisions = {"id": "id-dec", "name": "Bifrost decisions", "providerType": "systemone"}
+    stale = {
+        "id": "id-gateway",
+        "name": "agentgateway",
+        "providerType": "openai",
+        "isDefault": False,
+    }
+    decisions = {"id": "id-dec", "name": "agentgateway decisions", "providerType": "systemone"}
     fake.seed([other, stale, decisions])
     result = fake.run()
     assert result.returncode == 0, result.stderr
     assert not fake.requests("POST")
     puts = fake.requests("PUT")
-    assert sorted(p["path"] for p in puts) == [f"{API}/id-bifrost", f"{API}/id-dec"]
+    assert sorted(p["path"] for p in puts) == [f"{API}/id-dec", f"{API}/id-gateway"]
     assert _bodies(puts) == _want()
     assert [p for p in fake.stored() if p["name"] == "Other"] == [other]
 
@@ -444,18 +419,16 @@ def test_push_runs_twice_and_still_holds_one_of_each_provider(fake: _Fake) -> No
     for _ in range(2):
         result = fake.run()
         assert result.returncode == 0, result.stderr
-    assert sorted(p["name"] for p in fake.stored()) == ["Bifrost", "Bifrost decisions"]
+    assert sorted(p["name"] for p in fake.stored()) == ["agentgateway", "agentgateway decisions"]
 
 
-def test_push_keeps_the_key_and_password_off_command_lines_and_output(fake: _Fake) -> None:
-    fake.seed([{"id": "id-bifrost", "name": "Bifrost"}])
+def test_push_keeps_the_password_off_command_lines_and_output(fake: _Fake) -> None:
+    fake.seed([{"id": "id-gateway", "name": "agentgateway"}])
     result = fake.run()
     assert result.returncode == 0, result.stderr
     assert '["jq"' in fake.argv(), "the jq wrapper logged nothing"
-    for secret in (BIFROST_KEY, ROOT_PASSWORD):
-        assert secret not in fake.argv()
-        assert secret not in result.stdout
-        assert secret not in result.stderr
+    for output in (fake.argv(), result.stdout, result.stderr):
+        assert ROOT_PASSWORD not in output
 
 
 def test_push_fills_available_models_from_the_catalog_only_where_the_file_names_none(
@@ -467,17 +440,15 @@ def test_push_fills_available_models_from_the_catalog_only_where_the_file_names_
     result = fake.run()
     assert result.returncode == 0, result.stderr
     bodies = _bodies(fake.requests("POST"))
-    assert bodies["Bifrost"]["availableModels"] == ["ollama/alpha:7b", MODEL, "ollama/zeta"]
-    assert bodies["Bifrost decisions"]["availableModels"] == [DECISION_MODEL]
-    [catalog] = [r for r in fake.requests("GET") if r["path"] == "/v1/models"]
-    assert catalog["url"] == f"{BIFROST_URL}/v1/models"
+    assert bodies["agentgateway"]["availableModels"] == ["ollama/alpha:7b", MODEL, "ollama/zeta"]
+    assert bodies["agentgateway decisions"]["availableModels"] == [DECISION_MODEL]
 
 
-def test_push_sends_the_key_to_bifrost_on_stdin(fake: _Fake) -> None:
+def test_push_reads_the_model_list_through_the_sidecar(fake: _Fake) -> None:
     result = fake.run()
     assert result.returncode == 0, result.stderr
     [catalog] = [r for r in fake.requests("GET") if r["path"] == "/v1/models"]
-    assert catalog["key_on_stdin"]
+    assert f'-L", "{catalog["socket"]}:{FORWARDER.removeprefix("http://")}"' in fake.argv()
 
 
 @pytest.mark.parametrize(
@@ -529,7 +500,7 @@ def test_push_refuses_a_malformed_file_before_any_write(
 ) -> None:
     folder = tmp_path / "providers"
     folder.mkdir()
-    shutil.copy(BIFROST, folder / BIFROST.name)
+    shutil.copy(GATEWAY, folder / GATEWAY.name)
     (folder / "x.json").write_text(json.dumps(broken))
     result = fake.run(providers=folder)
     assert result.returncode != 0

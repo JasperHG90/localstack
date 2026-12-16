@@ -5,7 +5,7 @@ run binaries from PATH, and `terraform validate` reads the gitignored
 `.ssh/id_rsa`. GitHub's runner has none of these, so each must come from a step
 that runs before prek.
 
-The Claude Code workflow calls Bifrost with its own key from Vault, so its runs
+The Claude Code workflow calls agentgateway with a token from Vault, so its runs
 show in OpenObserve as agent localstack-claude.
 """
 
@@ -83,7 +83,7 @@ def test_claude_workflow_has_no_pull_request_trigger() -> None:
     assert triggers == {"workflow_dispatch", "issues", "issue_comment"}
 
 
-def test_claude_workflow_reaches_bifrost_through_lab_auth() -> None:
+def test_claude_workflow_reaches_agentgateway_through_lab_auth() -> None:
     workflow, job = _claude()
     assert job["environment"] == "lab"
     assert job["timeout-minutes"]
@@ -91,7 +91,7 @@ def test_claude_workflow_reaches_bifrost_through_lab_auth() -> None:
     assert job["env"]["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] == "1"
     uses = [step.get("uses", "") for step in job["steps"]]
     lab_auth = uses.index("./.github/actions/lab-auth")
-    agent = uses.index("./.github/actions/bifrost-agent")
+    agent = uses.index("./.github/actions/agentgateway-agent")
     claude = next(i for i, u in enumerate(uses) if u.startswith("anthropics/claude-code-action@"))
     assert lab_auth < agent < claude
     assert job["steps"][lab_auth]["with"] == {"vault-role": "localstack-claude"}

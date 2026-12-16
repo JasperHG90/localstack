@@ -203,7 +203,8 @@ resource "nomad_dynamic_host_volume" "openviking_data_v2" {
   }
 }
 
-### driftwatch's baseline: one file of reference vectors, 60 rows of 768
+### Reserved: driftwatch is out of the cluster until it is reworked, and nothing
+### mounts this now. Its baseline is one file of reference vectors, 60 rows of 768
 ### float32. Sized at the plugin's floor rather than the data's, which is
 ### under a megabyte.
 ###
@@ -688,8 +689,7 @@ resource "nomad_job" "node_exporter" {
 ### with each action replaced, so a malformed file still fails plan.
 locals {
   prometheus_yml = trimspace(templatefile("${path.module}/services/prometheus/prometheus.yml", {
-    consul_address       = "192.168.2.30:8500"
-    bifrost_admin_secret = vault_kv_secret_v2.prometheus_bifrost_admin.path
+    consul_address = "192.168.2.30:8500"
   }))
 }
 

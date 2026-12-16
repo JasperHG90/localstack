@@ -29,7 +29,7 @@ sources:
 > and failure mode 4, which spike:postgres-dynamic-credentials/4 settled on
 > Bifrost 2.7.0. What it changed: the admin role names no `roles`, because the
 > provider strips its memberships on every update (ADR 0060). How it runs
-> today is [Postgres](/components/postgres.md#bifrost-logs-in-as-a-leased-user).
+> today is [Postgres](/components/postgres.md#logging-in-as-a-leased-user).
 > The rest of this page is the S2 record. The PoC it describes,
 > `deployments/applications/database-secrets-poc.tf` and its job, was deleted
 > in commit `19c1696` (2026-08-09), so the `-target` addresses in the runbook

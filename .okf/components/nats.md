@@ -99,8 +99,8 @@ also plans NATS on that node, unbuilt.
 - **No backup.** Neither backup job touches `nats_data`
   ([GCS backups](/components/gcs-backups.md)).
 - **Floating tag.** `2.10-alpine` takes any 2.10 patch on the next pull.
-- **radxa is crowded.** It also runs hermes, openviking, bifrost, redis, dash,
-  registry-ui, driftwatch, ov-sync-consumer and both backup jobs, among others. NATS
+- **radxa is crowded.** It also runs hermes, openviking, redis, dash,
+  registry-ui, ov-sync-consumer and both backup jobs, among others. NATS
   reserves 500 MHz and 512 MB for the server and 50 MHz and 64 MB for the
   exporter.
 

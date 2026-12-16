@@ -137,7 +137,7 @@ is the thing this design removes.
 ### Dense vector, live today
 
 `/api/v1/search/find` and `/api/v1/search/search` run pgvector cosine
-similarity and then rerank through `embark/reranker` on Bifrost.
+similarity and then rerank through `embark/reranker` on the LLM gateway.
 `/api/v1/search/search` with `mode: "context"` returns a token-budgeted,
 deduplicated context block. `/grep` and `/glob` scan a URI subtree literally
 and use no index.

@@ -83,7 +83,7 @@ to 1 GiB).
 
 `192.168.2.47` is also the source address that Prometheus scrapes from, so
 rules on the other nodes admit it: node-exporter on all five, postgres_exporter
-on firebat, embark on the Jetson, NATS's exporter, OpenViking and driftwatch
+on firebat, embark on the Jetson, NATS's exporter, OpenViking and agentgateway
 on radxa, and OpenObserve on orangepi4a. Moving Prometheus off this node means
 rewriting each of those.
 

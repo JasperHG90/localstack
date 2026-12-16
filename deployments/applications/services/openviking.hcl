@@ -1,4 +1,4 @@
-### OpenViking: context store for agents, on radxa beside Bifrost.
+### OpenViking: context store for agents, on radxa.
 ###
 ### SeaweedFS is reached with a STATIC key, not workload identity, and that is
 ### forced rather than chosen. `S3Config.validate_config` makes `access_key`
@@ -8,9 +8,8 @@
 ### bypassed. So `openviking` has no SeaweedFS role, only the static key at
 ### default/openviking/seaweedfs.
 ###
-### Rerank goes through Bifrost, which requires Bifrost >= 2.0.0: OpenViking's
-### OpenAI-compatible rerank clients send `documents` as bare strings and
-### 1.6.x rejected that shape at the gateway edge.
+### Every model call, rerank included, goes through agentgateway by way of the
+### llm-token-proxy sidecar, which adds this job's Vault token.
 job "openviking" {
   datacenters = ["localstack"]
   type        = "service"
@@ -122,7 +121,7 @@ job "openviking" {
 
         ### Readiness, and deliberately NO check_restart. /ready dials three
         ### other machines on every pass: SeaweedFS for the AGFS ls, Postgres for
-        ### the vector store, and Bifrost on to embark for a live one-token
+        ### the vector store, and agentgateway on to embark for a live one-token
         ### embedding. Any one of them down answers 503.
         ###
         ### A check_restart here killed a healthy server: every restart logged
@@ -130,7 +129,7 @@ job "openviking" {
         ### `Exit Code: 0`, with every dependency still registered in Consul.
         ###
         ### The stall is inside this process, not at any of those three hosts.
-        ### Bifrost meters the embedder it fronts at ~100ms mean and 250ms p99
+        ### The gateway meters the embedder it fronts at ~100ms mean and 250ms p99
         ### while OpenViking logs the same calls at `wait_ms` up to 30430 and
         ### `duration_ms` in seconds, and a Postgres task-store update logged
         ### 8322ms over the same window. One process stalling every backend at
@@ -182,7 +181,7 @@ job "openviking" {
         ### block is deleted, not when the target it names is down.
         ###
         ### 60s, not 30s. Each pass costs a live one-token embedding through
-        ### Bifrost, an S3 ls against SeaweedFS, and a Postgres query, on the one
+        ### agentgateway, an S3 ls against SeaweedFS, and a Postgres query, on the one
         ### CPU that is already the bottleneck. Halving the rate halves that
         ### self-inflicted load and delays nothing: no restart hangs off this
         ### check, and OpenVikingNotReady waits 10m before it fires.
@@ -239,7 +238,7 @@ job "openviking" {
       ###
       ### The OV_RETRIEVAL_ block restates ov-retrieval's own defaults rather
       ### than inheriting them. Cost is one reason: `pool_factor` multiplies
-      ### how many candidates the hierarchical descent and the Bifrost rerank
+      ### how many candidates the hierarchical descent and the rerank
       ### both run over, and this task holds one CPU and 1536 MB. None of these
       ### has been measured on this hardware, so pinning them keeps a future
       ### upstream default from moving the retrieval path without a commit
@@ -349,7 +348,6 @@ job "openviking" {
         data        = <<-EOF
         {{- $s3 := secret "${openviking_s3_secret}" -}}
         {{- $db := secret "${openviking_db_secret}" -}}
-        {{- $bifrost := secret "${openviking_bifrost_secret}" -}}
         {{- $root := secret "${openviking_root_key_secret}" -}}
         ${ov_conf}
         EOF
@@ -368,6 +366,50 @@ job "openviking" {
       resources {
         cpu    = 5000
         memory = 1536
+      }
+    }
+
+    ### Adds this job's Vault token to its model calls, on
+    ### 127.0.0.1:${llm_proxy_port} (services/agentgateway/token_proxy.yaml).
+    task "llm-token-proxy" {
+      driver = "podman"
+
+      lifecycle {
+        hook    = "prestart"
+        sidecar = true
+      }
+
+      vault {
+        role = "agentgateway-openviking"
+      }
+
+      config {
+        image        = "cr.agentgateway.dev/agentgateway:v${agentgateway_version}"
+        args         = ["-f", "/local/proxy.json"]
+        network_mode = "host"
+      }
+
+      template {
+        data        = <<EOF
+${llm_proxy_json}
+EOF
+        destination = "local/proxy.json"
+      }
+
+      ### noop: each poll mints a new token, and the proxy reads the new file by
+      ### itself.
+      template {
+        data        = <<EOF
+{{- with secret "identity/oidc/token/agentgateway-openviking" }}{{ .Data.token }}{{ end }}
+EOF
+        destination = "secrets/token"
+        change_mode = "noop"
+      }
+
+      ### 81 MiB peak with 6 parallel calls of 3 MB.
+      resources {
+        cpu    = 50
+        memory = 96
       }
     }
   }

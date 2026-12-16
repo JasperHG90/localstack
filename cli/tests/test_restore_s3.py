@@ -94,9 +94,9 @@ def test_openviking_reads_seaweedfs() -> None:
     jobspec = (APPS / "services" / "openviking.hcl").read_text()
     assert '{{- $s3 := secret "${openviking_s3_secret}" -}}' in jobspec
     services = (APPS / "services.tf").read_text()
-    assert (
-        'openviking_s3_secret      = vault_kv_secret_v2.seaweedfs_credentials["openviking"].path'
-        in services
+    assert re.search(
+        r'openviking_s3_secret\s*=\s*vault_kv_secret_v2\.seaweedfs_credentials\["openviking"\]\.path',
+        services,
     )
     assert re.search(
         r's3_endpoint\s*=\s*"http://\$\{data\.consul_service\.seaweedfs\.service\[0\]\.node_address\}:8333"',

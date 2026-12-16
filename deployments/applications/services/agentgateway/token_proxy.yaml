@@ -1,0 +1,17 @@
+# The `llm-token-proxy` sidecar's config. A job holds a fixed address and no
+# credential: this adds the Vault token Nomad keeps fresh in /secrets/token and
+# drops whatever credential the job sent. The call leaves over TLS, to the
+# gateway's own name at the edge. Loopback only, or anyone who reaches the port
+# would borrow the job's token.
+config: {adminAddr: "off", statsAddr: "off", readinessAddr: "off"}
+gateways:
+  default:
+    port: ${port}
+    bindAddress: 127.0.0.1
+routes:
+- backends:
+  - host: ${gateway}
+  policies:
+    requestHeaderModifier: {remove: [x-api-key, x-goog-api-key]}
+    backendTLS: {}
+    backendAuth: {key: {value: {file: /secrets/token}}}

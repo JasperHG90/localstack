@@ -1,0 +1,98 @@
+# agentgateway's config without the models, which model_sync.py adds. Terraform
+# fills in the values (services.tf) and model_sync.py writes the result.
+# A name in capitals after a dollar sign is an environment variable.
+config:
+  # The admin port has no login and would answer anything on the host.
+  adminAddr: "off"
+  statsAddr: 0.0.0.0:8091
+  readinessAddr: 0.0.0.0:8092
+  storage: {mode: readOnly}
+  modelCatalog:
+  - {file: /alloc/data/models.json}
+  metrics:
+    fields:
+      add:
+        caller: 'default(jwt.gateway_caller, default(apiKey.name, "none"))'
+        provider: 'default(llm.provider, "none")'
+        model: 'default(llm.requestModel, "none")'
+        upstream_key: 'default(response.headers["x-upstream-key"], "none")'
+gateways:
+  default:
+    port: 8090
+    # Each API has its own base URL, as clients expect.
+    transformations:
+      request: {set: {":path": 'request.pathAndQuery.regexReplace("^/(anthropic|typesafe)/", "/")'}}
+frontendPolicies:
+  # A long agent history passed 1 MB; the default is 2 MB.
+  http: {maxBufferSize: 33554432}
+  tracing:
+    host: 127.0.0.1:4319
+    protocol: grpc
+    randomSampling: "true"
+    resources: {service.name: '"agentgateway"'}
+    # The names OpenObserve's agent mapping, Sessions view and tool-call
+    # pipeline read (openobserve/gen_ai/). The messages put the
+    # role first and take no spaces, because tool_calls.sql cuts on that text.
+    attributes:
+      gateway.caller: 'default(jwt.gateway_caller, apiKey.name)'
+      gen_ai.conversation.id: 'coalesce(request.headers["x-session-id"], request.headers["x-claude-code-session-id"])'
+      gen_ai.input.messages: |
+        "[" + json(request.body).messages.map(m, type(m.content) == list && m.content.exists(b, b.type in ["tool_use", "tool_result"]) ?
+          (m.role == "assistant" ?
+            "{\"role\":\"assistant\",\"content\":" + toJson(m.content.filter(b, b.type == "text").map(b, b.text).join("")) + ",\"tool_calls\":" + toJson(m.content.filter(b, b.type == "tool_use").map(b, {"id": b.id, "type": "function", "name": b.name, "args": toJson(b.input)})) + "}"
+          : m.content.map(b, b.type == "tool_result" ? "{\"role\":\"tool\",\"tool_call_id\":" + toJson(b.tool_use_id) + ",\"content\":" + toJson(default(b.content, "")) + "}" : "{\"role\":\"user\",\"content\":" + toJson([b]) + "}").join(","))
+          : "{\"role\":" + toJson(m.role) + ",\"content\":" + toJson(default(m.content, "")) + (has(m.tool_calls) ? ",\"tool_calls\":" + toJson(m.tool_calls.map(c, {"id": c.id, "type": "function", "name": c["function"].name, "args": c["function"].arguments})) : "") + (has(m.tool_call_id) ? ",\"tool_call_id\":" + toJson(m.tool_call_id) : "") + "}").join(",") + "]"
+      gen_ai.output.messages: 'toJson([{"role": "assistant", "content": default(llm.completion, []).join(""), "tool_calls": default(llm.toolCalls, [])}])'
+ui:
+  gateways: default
+  policies:
+    oidc:
+      issuer: ${oidc_issuer}
+      clientId: $OIDC_CLIENT_ID
+      clientSecret: $OIDC_CLIENT_SECRET
+      redirectURI: ${ui_redirect_url}
+      scopes: [groups]
+    authorization:
+      rules:
+      - require: '"developer" in jwt.groups || "admin" in jwt.groups'
+llm:
+  policies:
+    # A Vault token or a virtual key, on the same header. Permissive lets each
+    # check ignore the other's credential, so the first rule below is what
+    # refuses a call that neither accepted.
+    jwtAuth:
+      mode: permissive
+      issuer: ${token_issuer}
+      audiences: [agentgateway]
+      jwks: {url: "${token_issuer}/.well-known/keys"}
+      location: &credential
+        expression: 'coalesce(request.headers["authorization"].stripPrefix("Bearer "), request.headers["x-api-key"], request.headers["x-goog-api-key"])'
+    apiKey:
+      mode: permissive
+      location: *credential
+      keys: ${virtual_keys}
+    authorization:
+      rules:
+      - require: 'has(jwt.gateway_caller) || has(apiKey.name)'
+      # What each token caller may use: a name ending in / is a whole provider.
+      # llm.requestModel is the model the gateway will call. The body is not
+      # enough: some routes name the model in the path, which wins.
+      - require: >-
+          !has(jwt.gateway_caller) || (jwt.gateway_caller in ${callers}
+          && ((request.method == "GET" && request.path == "/v1/models")
+          || ${callers}[jwt.gateway_caller].exists(allowed,
+          allowed.endsWith("/") ? llm.requestModel.startsWith(allowed)
+          : llm.requestModel == allowed)))
+    timeout: {backendRequestTimeout: 120s}
+    retry: {attempts: 2, backoff: 500ms, codes: [401, 403, 429, 500, 502, 503, 504]}
+  models:
+  - name: gemini/*
+    provider: gemini
+    params: {apiKey: $GEMINI_API_KEY}
+    transformation: {model: 'llmRequest.model.stripPrefix("gemini/")'}
+    responseHeaders: {set: {x-upstream-key: gemini_api_key}}
+  - name: typesafe/*
+    provider: typesafe
+    params: {apiKey: $TYPESAFE_API_KEY}
+    transformation: {model: 'llmRequest.model.stripPrefix("typesafe/")'}
+    responseHeaders: {set: {x-upstream-key: typesafe_api_key}}

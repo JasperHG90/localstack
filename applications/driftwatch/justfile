@@ -6,14 +6,7 @@ alias b := build
 alias p := push
 alias r := release
 
-# The tag, from the ONE `driftwatch_image` line in services.tf, so the image
-# this builds and the image Terraform deploys cannot drift.
-#
-# The grep tolerates a leading `#` so the image can still be built while the
-# job is commented out.
-_tag := ```
-    grep -E '^\s*#?\s*driftwatch_image\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
-    ```
+_tag := "ghcr.io/jasperhg90/driftwatch:v0.1.0"
 
 # Show what the recipes below would act on, without building anything.
 show:
@@ -27,10 +20,6 @@ build:
     #!/usr/bin/env bash
     set -euo pipefail
     image="{{ _tag }}"
-    if [ -z "${image}" ]; then
-        echo "!! driftwatch_image is missing from services.tf" >&2
-        exit 1
-    fi
     echo ">> building ${image}"
     docker build --pull --platform linux/arm64 -t "${image}" -f Dockerfile .
 

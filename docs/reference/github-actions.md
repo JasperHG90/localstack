@@ -1,5 +1,5 @@
 ---
-description: "The lab-auth, openviking-sync and bifrost-agent actions: their inputs, outputs, what they export and what the calling job must set."
+description: "The lab-auth, openviking-sync and agentgateway-agent actions: their inputs, outputs, what they export and what the calling job must set."
 stale_after: 2027-02-15
 sources:
   - resource: .github/actions/lab-auth/action.yml
@@ -11,7 +11,7 @@ sources:
   - resource: .github/workflows/openviking-sync.yaml
   - resource: deployments/infrastructure/oidc.tf
   - resource: deployments/infrastructure/services.tf
-  - resource: .github/actions/bifrost-agent/action.yml
+  - resource: .github/actions/agentgateway-agent/action.yml
   - resource: .github/workflows/claude-ollama.yaml
   - resource: deployments/applications/variables.tf
 ---
@@ -90,7 +90,7 @@ One `vault_jwt_auth_backend_role` per entry in `var.vault_ci_callers`, in
 | `bound_claims` (glob, `any_ref` callers) | `repository`, `environment`, and `workflow_ref` = `<repository>/.github/workflows/<workflow>@refs/*`; no `ref` |
 | `user_claim` | `repository` |
 | `token_ttl`, `token_max_ttl` | 300 and 600 seconds |
-| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true and `ci-bifrost-<key>` when `bifrost_agent` is true |
+| `token_policies` | `default`, plus `ci-ov-sync-<key>` when `ov_sync` is true and `agentgateway-<key>` when `agentgateway` is true |
 
 A `var.vault_ci_callers` entry has these fields:
 
@@ -102,7 +102,7 @@ A `var.vault_ci_callers` entry has these fields:
 | `environment` | `lab` |
 | `workflow` | `lab-auth-check.yaml`, a file name under `.github/workflows/` |
 | `ov_sync` | optional, default `false`; `true` lets the caller use openviking-sync |
-| `bifrost_agent` | optional, default `false`; `true` lets the caller read its Bifrost key through bifrost-agent |
+| `agentgateway` | optional, default `false`; `true` lets the caller get an agentgateway token through agentgateway-agent |
 
 Each caller sets exactly one of `ref` and `any_ref`; Terraform refuses the
 variable otherwise.
@@ -133,15 +133,18 @@ needs no `var.vault_ci_callers` entry, so it is bound to no branch, and any
 same-repository branch whose job runs in the `lab` Environment joins. Its
 credential for the service it calls is a GitHub secret.
 
-kmctl's knowledge audit calls Bifrost with the `kmctl-ci` virtual key
-(`bifrost_virtual_key.kmctl_ci` in `deployments/applications/services.tf`),
-held in its `AUDIT_API_KEY` GitHub secret. That key allows only
-`deepseek-v4.1-flash`, `gemma4:31b` and `inkling-2-small` on Ollama, named
-with the `ollama/` prefix, at `https://bifrost.lab.orangecluster.nl/v1`.
+kmctl's knowledge audit calls agentgateway at
+`https://agentgateway.lab.orangecluster.nl/v1` with the `kmctl-ci` virtual key,
+held in its `AUDIT_API_KEY` GitHub secret. The key is an entry in
+`agentgateway_virtual_keys` in `deployments/applications/variables.tf`, and its
+value is in Vault at `default/agentgateway/keys/kmctl-ci`. It allows only
+`deepseek-v4.1-flash`, `gemma4:31b` and `inkling-2-small` on Ollama, named with the
+`ollama/` prefix. The workflow in the kmctl repository has to use this key and
+address: the old Bifrost ones stop working with the switch.
 kmctl's audit still passes a `vault-role`, so it is not a tailnet-only
 caller, but the key stays in the GitHub secret. The steps for any repository
 are in
-[How to call Bifrost from a GitHub workflow](../how-to/call-bifrost-from-a-github-workflow.md).
+[How to give a client an agentgateway key](../how-to/give-a-client-an-agentgateway-key.md).
 
 ### lab-auth-check
 
@@ -209,56 +212,55 @@ newer queued run replaces an older queued one.
 `pull_request` trigger or loses its environment, permissions, timeout or
 one-at-a-time concurrency.
 
-## bifrost-agent
+## agentgateway-agent
 
-`.github/actions/bifrost-agent` points an AI agent in the job at Bifrost with
-the caller's own virtual key and one session id per run, so its model calls
-show in OpenObserve under the caller's name. A job runs it after `lab-auth`
-with a `vault-role` whose caller sets `bifrost_agent`. How to set a workflow
-up is
+`.github/actions/agentgateway-agent` points an AI agent in the job at
+[agentgateway](llm-gateway.md) with a Vault token that names the caller and one
+session id per run, so its model calls show in OpenObserve under the caller's
+name. A job runs it after `lab-auth` with a `vault-role` whose caller sets
+`agentgateway`. How to set a workflow up is
 [How to trace an AI agent in a GitHub workflow](../how-to/trace-an-ai-agent-in-a-github-workflow.md).
 
-### bifrost-agent inputs
+### agentgateway-agent inputs
 
 | Input | Required | Default | What it sets |
 | --- | --- | --- | --- |
-| `caller` | no | empty: the Vault role lab-auth logged in with | The `vault_ci_callers` key whose key to read |
-| `model` | no | empty: no model set | A model the key allows, with its provider prefix, such as `ollama/deepseek-v4.1-flash` |
+| `caller` | no | empty: the Vault role lab-auth logged in with | The `vault_ci_callers` key to get a token for |
+| `model` | no | empty: no model set | A model the caller may use, with its provider prefix, such as `ollama/deepseek-v4.1-flash` |
 | `session-id` | no | empty: `github-<run id>-<run attempt>` | The session OpenObserve groups the run's calls under |
-| `bifrost-url` | no | `https://bifrost.lab.orangecluster.nl` | Bifrost's address |
-| `kv-mount` | no | `secret` | Vault's KV v2 mount |
+| `gateway-url` | no | `https://agentgateway.lab.orangecluster.nl` | The gateway's address |
 
 Its one output, `session-id`, is the session the run's calls carry.
 
-### What bifrost-agent exports
+### What agentgateway-agent exports
 
-It reads `API_KEY` at `<kv-mount>/data/default/ci/<caller>/bifrost`, masks
-it, and writes these to `$GITHUB_ENV`, so every later step sees them:
+It reads a token from `identity/oidc/token/agentgateway-<caller>`, masks it,
+and writes these to `$GITHUB_ENV`, so every later step sees them:
 
 | Variable | Value |
 | --- | --- |
-| `BIFROST_API_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` | The key. claude-code-action refuses to start without `ANTHROPIC_API_KEY` |
-| `ANTHROPIC_BASE_URL` | `<bifrost-url>/anthropic` |
-| `BIFROST_SESSION_ID` | The session id |
-| `ANTHROPIC_CUSTOM_HEADERS` | Any header lines already set, then `x-bf-dim-traceloop.association.properties.session_id: <session id>`, replacing an older line for that header |
+| `AGENTGATEWAY_TOKEN`, `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` | The token, valid for one hour. claude-code-action refuses to start without `ANTHROPIC_API_KEY` |
+| `ANTHROPIC_BASE_URL` | `<gateway-url>/anthropic` |
+| `AGENTGATEWAY_SESSION_ID` | The session id |
+| `ANTHROPIC_CUSTOM_HEADERS` | Any header lines already set, then `x-session-id: <session id>`, replacing an older line for that header |
 | `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `ANTHROPIC_SMALL_FAST_MODEL` | The `model` input, only when it is set |
 
 It fails unless `VAULT_ADDR` and `VAULT_TOKEN` are set, and when Vault refuses
-the read.
+the token.
 
-### What a bifrost_agent caller gets
+### What an agentgateway caller gets
 
 | Piece | Name | Scope |
 | --- | --- | --- |
-| Vault policy | `ci-bifrost-<key>` | `read` on `secret/data/default/ci/<key>/bifrost` only |
-| Bifrost virtual key | `<key>` | the `ollama_models` its `ci_bifrost_agents` entry in `deployments/applications/variables.tf` names |
-| Vault KV secret | `default/ci/<key>/bifrost` | the key's value as `API_KEY` |
+| Vault token role | `agentgateway-<key>` | one-hour tokens whose `gateway_caller` is the key |
+| Vault policy | `agentgateway-<key>` | `read` on that role's token path only |
+| Models | `agentgateway_callers` in `deployments/applications/variables.tf` | the models its entry names |
 
 The key's name is the agent OpenObserve shows.
 
 ### Claude Code workflow
 
-`.github/workflows/claude-ollama.yaml` runs Claude Code through Bifrost as
+`.github/workflows/claude-ollama.yaml` runs Claude Code through agentgateway as
 `localstack-claude`, an `any_ref` caller, with `ollama/deepseek-v4.1-flash`. It runs on
 `workflow_dispatch`, on an opened issue, and on an `@claude` comment on an
 issue or a pull request. It has no `pull_request` trigger, so a pull request

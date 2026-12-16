@@ -38,15 +38,15 @@
       "provider": "openai",
       "model": "embark/embedding",
       "dimension": 384,
-      "api_base": "http://192.168.2.50:8080/v1",
-      "api_key": "{{ $bifrost.Data.data.API_KEY }}"
+      "api_base": "http://127.0.0.1:${llm_proxy_port}/v1",
+      "api_key": "unused-the-sidecar-supplies-the-token"
     }
   },
   "rerank": {
     "provider": "openai",
     "model": "embark/reranker",
-    "api_base": "http://192.168.2.50:8080/v1/rerank",
-    "api_key": "{{ $bifrost.Data.data.API_KEY }}",
+    "api_base": "http://127.0.0.1:${llm_proxy_port}/v1/rerank",
+    "api_key": "unused-the-sidecar-supplies-the-token",
     "timeout": 120,
     "max_input_tokens": 512,
     "threshold": 0.1
@@ -54,8 +54,8 @@
   "vlm": {
     "provider": "openai",
     "model": "ollama/inkling-2-small",
-    "api_base": "http://192.168.2.50:8080/v1",
-    "api_key": "{{ $bifrost.Data.data.API_KEY }}",
+    "api_base": "http://127.0.0.1:${llm_proxy_port}/v1",
+    "api_key": "unused-the-sidecar-supplies-the-token",
     "timeout": 120,
     "max_concurrent": 4,
     "max_retries": 1,
@@ -66,8 +66,8 @@
   "query_planner": {
     "provider": "openai",
     "model": "ollama/gemma4:31b",
-    "api_base": "http://192.168.2.50:8080/v1",
-    "api_key": "{{ $bifrost.Data.data.API_KEY }}",
+    "api_base": "http://127.0.0.1:${llm_proxy_port}/v1",
+    "api_key": "unused-the-sidecar-supplies-the-token",
     "timeout": 60
   },
   "encryption": {

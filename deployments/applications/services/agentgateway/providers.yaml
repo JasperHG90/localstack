@@ -1,0 +1,28 @@
+# The model providers agentgateway serves, one entry each. model_sync.py asks
+# each one for its model list once a day, so a model is never named here.
+#
+#   base_url  an OpenAI-compatible API: it answers GET <base_url>/models
+#   keys      environment variables holding its API keys. With two or more,
+#             calls spread over the keys and skip one that fails
+#   formats   the request formats it takes, in agentgateway's names
+#   details   "ollama" also asks Ollama's own API for context size and
+#             abilities, which its OpenAI-compatible list leaves out
+#   required  the gateway does not start until this provider's models are known
+#
+# Gemini and Typesafe are not here: agentgateway ships their model data.
+ollama:
+  base_url: https://ollama.com/v1
+  keys: [OLLAMA_KEY_PERSONAL, OLLAMA_KEY_SECOND]
+  formats: [completions, messages, responses, systemOne]
+  details: ollama
+  required: true
+
+embark:
+  base_url: http://192.168.2.46:8000/v1
+  keys: [EMBARK_API_KEY]
+  formats: [embeddings, rerank]
+
+local:
+  base_url: http://192.168.2.14:8080/v1
+  keys: [LOCAL_API_KEY]
+  formats: [completions, responses, anthropicTokenCount]

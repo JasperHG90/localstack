@@ -412,9 +412,7 @@ resource "vault_jwt_auth_backend_role" "redis_cache" {
 ### a test checks it. Apply this root first: a job whose JWT role is missing
 ### cannot log in to Vault.
 locals {
-  postgres_dynamic_consumers = toset([
-    "bifrost",
-  ])
+  postgres_dynamic_consumers = toset([])
 }
 
 ### Read on the job's own creds path only. The path is a literal because the
@@ -456,6 +454,53 @@ resource "vault_jwt_auth_backend_role" "postgres" {
 
   token_type             = "service"
   token_policies         = ["nomad-workloads", vault_policy.postgres_creds[each.key].name]
+  token_period           = 1800
+  token_explicit_max_ttl = 0
+}
+
+### --- agentgateway -----------------------------------------------------------
+
+### Each caller may mint its own agentgateway token (oidc.tf) and no other.
+resource "vault_policy" "agentgateway_token" {
+  for_each = vault_identity_oidc_role.agentgateway
+
+  name = each.value.name
+
+  policy = <<-EOT
+    path "identity/oidc/token/${each.value.name}" {
+      capabilities = ["read"]
+    }
+  EOT
+}
+
+### The role a job's `llm-token-proxy` sidecar logs in with. Bound to that task,
+### so no other task of the job can mint the token, and without nomad-workloads,
+### because the sidecar reads no KV secret.
+resource "vault_jwt_auth_backend_role" "agentgateway_caller" {
+  for_each = var.vault_agentgateway_jobs
+
+  backend   = "jwt-nomad"
+  role_name = "agentgateway-${each.key}"
+  role_type = "jwt"
+
+  bound_audiences = ["vault.io"]
+  bound_claims = {
+    nomad_namespace = "default"
+    nomad_job_id    = each.key
+    nomad_task      = "llm-token-proxy"
+  }
+
+  user_claim              = "/nomad_job_id"
+  user_claim_json_pointer = true
+
+  claim_mappings = {
+    nomad_namespace = "nomad_namespace"
+    nomad_job_id    = "nomad_job_id"
+    nomad_task      = "nomad_task"
+  }
+
+  token_type             = "service"
+  token_policies         = [vault_policy.agentgateway_token[each.key].name]
   token_period           = 1800
   token_explicit_max_ttl = 0
 }
@@ -555,24 +600,10 @@ resource "vault_policy" "ci_ov_sync" {
   EOT
 }
 
-### A `bifrost_agent` caller may read its own Bifrost virtual key, which the
-### applications root writes (`ci_bifrost_agents`, secrets.tf), and nothing
-### else under default/ci/.
-resource "vault_policy" "ci_bifrost" {
-  for_each = { for name, caller in var.vault_ci_callers : name => caller if caller.bifrost_agent }
-
-  name = "ci-bifrost-${each.key}"
-
-  policy = <<-EOT
-    path "${var.secret_mount}/data/default/ci/${each.key}/bifrost" {
-      capabilities = ["read"]
-    }
-  EOT
-}
-
 ### token_policies is Vault's default policy, plus the caller's ov-sync token
-### policy and Bifrost key policy when it has them. A caller that needs another path gets its own
-### policy attached here by the ticket that needs it.
+### and agentgateway token policies when it has them. A caller that
+### needs another path gets its own policy attached here by the ticket that needs
+### it.
 ###
 ### An `any_ref` caller drops `ref` and matches by glob, so `@refs/*` pins
 ### the workflow file on every ref while the other values still match whole
@@ -604,7 +635,7 @@ resource "vault_jwt_auth_backend_role" "github_ci" {
   token_policies = concat(
     ["default"],
     each.value.ov_sync ? [vault_policy.ci_ov_sync[each.key].name] : [],
-    each.value.bifrost_agent ? [vault_policy.ci_bifrost[each.key].name] : [],
+    each.value.agentgateway ? [vault_policy.agentgateway_token[each.key].name] : [],
   )
   token_ttl     = 300
   token_max_ttl = 600

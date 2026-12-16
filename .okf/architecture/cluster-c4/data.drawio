@@ -37,7 +37,7 @@
         <mxCell id="ov_dash" value="&lt;b&gt;ov-dash&lt;/b&gt;&lt;br&gt;[Container: web app on orangepi4a]&lt;br&gt;Browser view of OpenViking" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1980" y="200" width="200" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="postgres" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;[Container: pgvector on Postgres 18]&lt;br&gt;Databases for OpenViking, Bifrost and staged apps" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+        <mxCell id="postgres" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;[Container: pgvector on Postgres 18]&lt;br&gt;Databases for OpenViking, OpenFGA and Dex" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1980" y="760" width="200" height="130" as="geometry" />
         </mxCell>
         <mxCell id="backup_s3" value="&lt;b&gt;backup-s3&lt;/b&gt;&lt;br&gt;[Container: rclone batch job]&lt;br&gt;Nightly copy of durable buckets to GCS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">

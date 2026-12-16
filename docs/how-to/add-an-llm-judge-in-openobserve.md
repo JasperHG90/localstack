@@ -1,9 +1,9 @@
 ---
-description: "Write an OpenObserve LLM-judge scorer that scores through Bifrost, and test it before saving."
+description: "Write an OpenObserve LLM-judge scorer that scores through the lab's LLM gateway, and test it before saving."
 stale_after: 2027-03-11
 sources:
-  - resource: deployments/applications/openobserve/providers/bifrost.json
-  - resource: deployments/applications/openobserve/providers/bifrost_decisions.json
+  - resource: deployments/applications/openobserve/providers/agentgateway.json
+  - resource: deployments/applications/openobserve/providers/agentgateway_decisions.json
   - resource: scripts/openobserve_push_providers.sh
   - resource: scripts/openobserve_push_evals.sh
   - resource: deployments/applications/openobserve/evals/README.md
@@ -14,8 +14,8 @@ sources:
 ## Introduction
 
 An LLM judge is a scorer that asks a model to grade an LLM response. In
-OpenObserve, every judge calls Bifrost, the default provider. A judge can use
-any Ollama model Bifrost serves, and uses `ollama/deepseek-v4.1-flash` when you
+OpenObserve, every judge calls the default provider, `agentgateway`. A judge can use any Ollama model
+the gateway serves, and uses `ollama/deepseek-v4.1-flash` when you
 pick none. Follow these steps to add a judge that returns a score you can
 chart, and to test it before you save it.
 
@@ -24,8 +24,8 @@ chart, and to test it before you save it.
 - An OpenObserve login at <https://openobserve.lab.orangecluster.nl>. The root
   login is in Vault at `default/openobserve/root`
   ([How to log in to Vault](log-in-to-vault.md)).
-- The `Bifrost` provider, which every Terraform apply registers with every
-  Ollama model in Bifrost's catalog. It is listed under Settings, Providers.
+- The `agentgateway` provider, which every Terraform apply registers with every
+  Ollama model in the gateway's list. It is listed under Settings, Providers.
 
 ## Directions
 
@@ -39,12 +39,12 @@ shape of score to return.
 ### Step 2: Create the LLM judge
 
 Open Evaluate, then Scorers, choose New scorer, and pick the LLM judge. Select
-`Bifrost` as the provider and the score config from step 1. Pick a model from
-the list, or leave it empty to use `ollama/deepseek-v4.1-flash`. A model Bifrost
-added since the last apply of the applications root is not in the list yet,
+`agentgateway` as the provider and the score config from step 1. Pick a model from
+the list, or leave it empty to use `ollama/deepseek-v4.1-flash`. A model the
+gateway added since the last apply of the applications root is not in the list yet,
 and OpenObserve refuses a model outside it.
-To score with the decision model `ollama/clef:27b`, select `Bifrost
-decisions` instead: clef answers only on Bifrost's decisions route, which that
+To score with the decision model `ollama/clef:27b`, select `agentgateway
+decisions` instead: clef answers only on the gateway's decisions route, which that
 provider calls.
 
 ### Step 3: Write a template that names the output keys
@@ -95,7 +95,6 @@ apply before it writes anything.
 ## Additional resources
 
 - [OpenObserve component notes](../../.okf/components/openobserve.md#the-model-provider):
-  why the provider reaches Bifrost through a loopback forwarder.
-- [How to group Claude Code sessions in OpenObserve](group-claude-code-sessions-in-openobserve.md)
+  why the provider reaches the gateway through a loopback sidecar.
 - [OpenObserve component notes on evals from git](../../.okf/components/openobserve.md#evals-from-git):
   why the push compares before it writes.

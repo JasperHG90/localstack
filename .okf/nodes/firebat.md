@@ -195,8 +195,8 @@ any part of it:
   server here, so the registry, ov-sync-consumer and openobserve
   cannot trade their workload identity for fresh S3 credentials either
   (`local.seaweedfs_iam` in `deployments/infrastructure/services.tf`).
-- No Postgres: OpenViking, Bifrost's config store and every other database
-  consumer fails.
+- No model calls from any job: they reach agentgateway through this edge.
+- No Postgres: OpenViking and every other database consumer fails.
 
 The breakglass runbook (`cli/src/localstack_cli/commands/breakglass_runbook.md`)
 notes that the edge and the direct LAN address both die with firebat. Its

@@ -225,19 +225,19 @@
     "hint": "the model gateway and the agents behind it",
     "tiles": [
       {
-        "key": "bifrost",
-        "name": "bifrost",
+        "key": "agentgateway",
+        "name": "agentgateway",
         "desc": "llm gateway",
         "color": "#5fb8dc",
         "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M3.5 16.5 C3.5 9.5 8 5.5 11 5.5 C14 5.5 18.5 9.5 18.5 16.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M6.3 16.5 C6.3 11.2 9 8 11 8 C13 8 15.7 11.2 15.7 16.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M2 16.5 H20\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
         "jobs": [
           {
-            "name": "bifrost",
+            "name": "agentgateway",
             "node": "radxa-dragon-q6a"
           }
         ],
         "fe": {
-          "url": "https://bifrost.lab.orangecluster.nl"
+          "url": "https://agentgateway.lab.orangecluster.nl"
         }
       },
       {

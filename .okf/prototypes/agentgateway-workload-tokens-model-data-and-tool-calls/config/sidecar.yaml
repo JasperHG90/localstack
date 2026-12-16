@@ -1,0 +1,12 @@
+# Beside a caller that can only hold a fixed address and key: adds the token
+# Nomad keeps fresh in a file, and drops whatever credential the caller sent.
+config: {adminAddr: "off", readinessAddr: "0.0.0.0:15021"}
+binds:
+- port: 4000
+  listeners:
+  - routes:
+    - backends:
+      - host: gateway:4000
+      policies:
+        requestHeaderModifier: {remove: [x-api-key, x-goog-api-key]}
+        backendAuth: {key: {value: {file: /token/jwt}}}

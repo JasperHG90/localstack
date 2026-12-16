@@ -1,0 +1,4 @@
+28 models, 0 with no context size
+gemini/gemini-flash-latest {'context_length': 1048576, 'architecture': {'input_modalities': ['text', 'image', 'video', 'audio', 'file'], 'output_modalities': ['text']}, 'capabilities': {'reasoning': True, 'structured_outputs': True, 'tools': True, 'temperature': True}}
+ollama/gemma4:31b {'context_length': 262144, 'architecture': {'input_modalities': ['text', 'image'], 'output_modalities': ['text']}, 'capabilities': {'reasoning': True, 'tools': True}}
+ollama/clef:27b {'context_length': 65536, 'architecture': {'input_modalities': ['text', 'image'], 'output_modalities': ['text']}, 'capabilities': {'reasoning': False, 'tools': False}}

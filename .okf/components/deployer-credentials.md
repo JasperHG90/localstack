@@ -64,12 +64,10 @@ a shebang and is not affected.
 
 The other credentials each root needs come from Vault inside the run:
 
-- **Applications root.** `aws` (for SeaweedFS), `postgresql` and `bifrost` take admin
+- **Applications root.** `aws` (for SeaweedFS) and `postgresql` take admin
   credentials from `ephemeral "vault_kv_secret_v2"` reads, so they never
   enter state. The `consul` provider hardcodes its address because it does
-  not read one from the environment. `bifrost` reads its endpoint off
-  `null_resource.bifrost_ready` to get an ordering edge, since provider blocks
-  take no `depends_on`.
+  not read one from the environment.
 - **Infrastructure root.** Nomad ACL objects need a management token, which
   the deploy token is not. The aliased provider below supplies it.
 

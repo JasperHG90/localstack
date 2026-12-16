@@ -1,0 +1,7 @@
+{
+  "name": "agentgateway",
+  "providerType": "openai",
+  "path": "/v1",
+  "defaultModel": "ollama/deepseek-v4.1-flash",
+  "isDefault": true
+}

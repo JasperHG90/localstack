@@ -1,0 +1,20 @@
+chat | 200 ready {'prompt_tokens': 36, 'completion_tokens': 12, 'total_tokens': 48, 'prompt_tokens_details': {'cached_tokens': 0}}
+chat stream | 200 14 events, text: 1, 2, 3, 4, 5. usage: {'prompt_tokens': 38, 'completion_tokens': 43, 'total_tokens': 81, 'prompt_tokens_details': {'cached_tokens': 0}}
+tool call ollama/deepseek-v4.1-flash | 200 [{'id': 'call_7tlzuis3', 'index': 0, 'type': 'function', 'function': {'name': 'get_weather', 'arguments': '{"city":"Paris"}'}}]
+tool result ollama/deepseek-v4.1-flash | 200 The weather in Paris is currently **18°C with light rain** — you'd want an umbrella if you're heading out.
+tool call ollama/gemma4:31b | 200 [{'id': 'call_pukbicbv', 'index': 0, 'type': 'function', 'function': {'name': 'get_weather', 'arguments': '{"city":"Paris"}'}}]
+tool result ollama/gemma4:31b | 200 The weather in Paris is currently 18°C with light rain.
+tool call gemini/gemini-flash-lite-latest | 200 [{'type': 'function', 'id': 'call_13001839657399420253__thought__EqQBCqEBAVjVB3ssIOqzaBhz8rUpXxS2yrYjJZWcVV60AoolE2MkdYWajcOyxpfbxkPTpXCWZkgugmGlbzj7k0DrVX9Vh2REq/zMyDD0HcqafM5ZVavvNf8h6kaDOSuPdmqPVlDx0InjuplbDYXeA1eJXp6GhTUDA10xMC/X/xcPUV6+15+Dg7j+DAtRP7FKek9
+tool result gemini/gemini-flash-lite-latest | 200 The weather in Paris is 18°C with light rain.
+responses API | 200 [{'type': 'reasoning', 'id': 'rs_resp_7HP5JX7WM7WJCONWC35K3DBN6R', 'summary': [{'type': 'summary_text', 'text': 'We need answer word ready only. Need comply.'}], 'encrypted_content': 'We need answer word ready only. Need comply.'}, {'type': 'message', 'content
+Claude format tool | 200 [{'type': 'tool_use', 'id': 'call_tzu48k1w', 'name': 'get_weather', 'input': {'city': 'Rome'}}]
+image ollama/inkling-2-small | 200 Red
+image ollama/gemma4:31b | 200 Red
+image gemini/gemini-flash-lite-latest | 200 Red
+decision /v1/systemone | Hi there! | 200 {'tier': {'type': 'choice', 'choice': 'SIMPLE', 'confidence': 0.9713, 'probabilities': {'SIMPLE': 0.9928, 'COMPLEX': 0.0072}}}
+decision /typesafe/v1/systemone | Hi there! | 200 {'tier': {'type': 'choice', 'choice': 'SIMPLE', 'confidence': 0.9713, 'probabilities': {'SIMPLE': 0.9928, 'COMPLEX': 0.0072}}}
+decision /v1/systemone | Design a s | 200 {'tier': {'type': 'choice', 'choice': 'COMPLEX', 'confidence': 0.9864, 'probabilities': {'SIMPLE': 0.0034, 'COMPLEX': 0.9966}}}
+decision /typesafe/v1/systemone | Design a s | 200 {'tier': {'type': 'choice', 'choice': 'COMPLEX', 'confidence': 0.9864, 'probabilities': {'SIMPLE': 0.0034, 'COMPLEX': 0.9966}}}
+decision /v1/decisions | 200 b'{"model":"clef:27b","answers":[{"type":"choice","name":"tier","choice":"SIMPLE","probabilities":[{"value":"SIMPLE","probability":0.9854},{"value":"COMPLEX","probability":0.0146}],"confidence":0.9424}],"usage":{"input_tokens":119,"input_tokens_details":{"cach
+unknown model | 404 b'{"error":{"message":"model \\"no-such-model\\" not found. Try glm-5.3-flash:cloud.","type":"not_found_error","param":null,"code":null}}\n'
+Claude Code | {'result': 'It printed `spike-ok`.', 'is_error': False, 'num_turns': 2} [claude-code:unrecognized_model] {"model":"ollama/deepseek-v4.1-flash","query_source":"sdk"}

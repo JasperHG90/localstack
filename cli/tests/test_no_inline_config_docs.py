@@ -126,7 +126,6 @@ def test_detector_passes_a_non_document(body: str) -> None:
 # it; "verbatim" loads it unchanged into a local that a precondition decodes,
 # because the encoder would escape the quotes inside its {{ }} actions.
 MOVED = [
-    ("applications/services/bifrost/config.json", "json", "round-trip"),
     ("applications/services/hermes/config.yaml", "yaml", "round-trip"),
     ("applications/services/hermes/plugin.yaml", "yaml", "round-trip"),
     ("applications/services/registry/config.yml", "yaml", "round-trip"),

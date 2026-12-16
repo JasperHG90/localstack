@@ -1,5 +1,5 @@
-name: bifrost-provider
+name: agentgateway-provider
 kind: model-provider
 version: 1.0.0
-description: Self-hosted Bifrost LLM gateway (Ollama Cloud + Gemini)
+description: Self-hosted agentgateway LLM gateway (Ollama Cloud + Gemini)
 author: JasperHG90

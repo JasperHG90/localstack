@@ -1,0 +1,82 @@
+config:
+  adminAddr: "off"
+  statsAddr: 0.0.0.0:15020
+  readinessAddr: 0.0.0.0:15021
+  modelCatalog:
+  - {file: /cfg/models.json}
+  metrics: {fields: {add: {caller: 'default(jwt.gateway_caller, default(apiKey.name, "none"))', upstream_key: 'default(response.headers["x-upstream-key"], "none")'}}}
+gateways:
+  default:
+    port: 4000
+    transformations:
+      request: {set: {":path": 'request.pathAndQuery.regexReplace("^/(anthropic|typesafe)/", "/")'}}
+frontendPolicies:
+  http: {maxBufferSize: 33554432}
+  tracing:
+    host: openobserve:5080
+    protocol: http
+    path: /api/default/v1/traces
+    policies:
+      requestHeaderModifier: {set: {authorization: "Basic cm9vdEBleGFtcGxlLmNvbTpMb2NhbC1vbmx5LTE="}}
+    randomSampling: "true"
+    resources: {service.name: '"agentgateway"'}
+    attributes:
+      bifrost.virtual_key.name: 'default(jwt.gateway_caller, apiKey.name)'
+      gen_ai.conversation.id: 'coalesce(request.headers["x-session-id"], request.headers["x-claude-code-session-id"])'
+      gen_ai.input.messages: |
+        "[" + json(request.body).messages.map(m, type(m.content) == list && m.content.exists(b, b.type in ["tool_use", "tool_result"]) ?
+          (m.role == "assistant" ?
+            "{\"role\":\"assistant\",\"content\":" + toJson(m.content.filter(b, b.type == "text").map(b, b.text).join("")) + ",\"tool_calls\":" + toJson(m.content.filter(b, b.type == "tool_use").map(b, {"id": b.id, "type": "function", "name": b.name, "args": toJson(b.input)})) + "}"
+          : m.content.map(b, b.type == "tool_result" ? "{\"role\":\"tool\",\"tool_call_id\":" + toJson(b.tool_use_id) + ",\"content\":" + toJson(default(b.content, "")) + "}" : "{\"role\":\"user\",\"content\":" + toJson([b]) + "}").join(","))
+          : "{\"role\":" + toJson(m.role) + ",\"content\":" + toJson(default(m.content, "")) + (has(m.tool_calls) ? ",\"tool_calls\":" + toJson(m.tool_calls.map(c, {"id": c.id, "type": "function", "name": c["function"].name, "args": c["function"].arguments})) : "") + (has(m.tool_call_id) ? ",\"tool_call_id\":" + toJson(m.tool_call_id) : "") + "}").join(",") + "]"
+      gen_ai.output.messages: 'toJson([{"role": "assistant", "content": default(llm.completion, []).join(""), "tool_calls": default(llm.toolCalls, [])}])'
+      gen_ai.usage.cost: llm.cost.total
+      context_limit: llm.model.limits.context
+llm:
+  policies:
+    # Both read the same header. Permissive lets each ignore the other's
+    # credential, and the first rule below refuses a call neither accepted.
+    jwtAuth:
+      mode: permissive
+      issuer: http://vault:8200/v1/identity/oidc
+      audiences: [agentgateway]
+      location:
+        expression: 'coalesce(request.headers["authorization"].stripPrefix("Bearer "), request.headers["x-api-key"])'
+      jwks: {url: "http://vault:8200/v1/identity/oidc/.well-known/keys"}
+    apiKey:
+      mode: permissive
+      location:
+        expression: 'coalesce(request.headers["authorization"].stripPrefix("Bearer "), request.headers["x-api-key"])'
+      keys:
+      - {key: $VK_LAPTOP, metadata: {name: laptop}, allowedModels: ["ollama/*"]}
+    authorization:
+      rules:
+      - require: 'has(jwt.gateway_caller) || has(apiKey.name)'
+      - require: '!has(jwt.gateway_caller) || request.path.startsWith("/v1/models") || (jwt.gateway_caller in ["hermes", "openobserve", "ci-demo"] && {"hermes": ["ollama/", "embark/"], "openobserve": ["ollama/"], "ci-demo": ["ollama/small"]}[jwt.gateway_caller].exists(p, string(json(request.body).model).startsWith(p)))'
+    retry: {attempts: 2, backoff: 100ms, codes: [401, 403, 429, 500, 502, 503, 504]}
+  models:
+  - name: ollama/native
+    provider: {custom: {providerOverride: ollama, formats: [{type: completions}, {type: messages}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: up-a, model: small}
+  - name: pool-a/big
+    visibility: internal
+    provider: {custom: {providerOverride: ollama, formats: [{type: completions}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: up-a, model: big}
+    responseHeaders: {set: {x-upstream-key: key-a}}
+    health: {unhealthyExpression: 'response.code in [401, 403, 429] || response.code >= 500', eviction: {duration: 30s, consecutiveFailures: 1, restoreHealth: 1.0}}
+  - name: pool-b/big
+    visibility: internal
+    provider: {custom: {providerOverride: ollama, formats: [{type: completions}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: up-b, model: big}
+    responseHeaders: {set: {x-upstream-key: key-b}}
+    health: {unhealthyExpression: 'response.code in [401, 403, 429] || response.code >= 500', eviction: {duration: 30s, consecutiveFailures: 1, restoreHealth: 1.0}}
+  - name: ollama/small
+    provider: {custom: {providerOverride: ollama, formats: [{type: completions}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: up-a}
+    transformation: {model: 'llmRequest.model.stripPrefix("ollama/")'}
+  - name: embark/*
+    provider: {custom: {providerOverride: embark, formats: [{type: embeddings}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: up-e}
+    transformation: {model: 'llmRequest.model.stripPrefix("embark/")'}
+  virtualModels:
+  - {name: ollama/big, routing: {failover: {targets: [{model: pool-a/big, priority: 0}, {model: pool-b/big, priority: 0}]}}}

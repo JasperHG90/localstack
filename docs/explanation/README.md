@@ -7,7 +7,6 @@
 - [OpenViking identity](openviking-identity.md): Why OpenViking takes account and user from Vault entity metadata, what that costs, and why an agent shares its person's identity.
 - [Why lab names are in public DNS](public-lab-dns.md): Why lab names resolve from public DNS to a private address, what that exposes, and why there is no local resolver.
 - [Why registry-ui stays cheap, and where it stops scaling](registry-ui-cost.md): Why the registry-ui walk of the cluster registry stays cheap, and at what size it stops fitting.
-- [The retrieval-quality canary](retrieval-quality-canary.md): Why driftwatch dials embark directly, and what a canary over a fixed corpus cannot tell you.
 - [Two-factor auth on Vault logins](vault-login-mfa.md): Why the TOTP second factor is on the Vault userpass login, and what it leaves uncovered.
 - [Vault OIDC tokens, and what a relying party has to know](vault-oidc-tokens.md): What a service that verifies Vault OIDC tokens itself has to know, and how to revoke a long-lived ID token.
 - [Why monitoring is not behind the edge](why-monitoring-is-not-behind-the-edge.md): Why Prometheus has no route through the edge proxy, and what that costs.

@@ -492,121 +492,6 @@ def test_push_closes_the_tunnel(tmp_path: Path) -> None:
     assert any("-O" in call and "exit" in call for call in ssh), "the tunnel is left open"
 
 
-# ---- Bifrost's unmonitored keys (loop ticket openobserve-service-dashboards) ----
-
-PLACEHOLDER = "__BIFROST_UNMONITORED_KEYS__"
-UNMONITORED = "secret-key-one|secret-key-two"
-
-
-def _key_health_dashboard() -> dict[str, Any]:
-    return _file_dashboard(
-        title="Bifrost", sql=f'bifrost_provider_key_up{{key_name!~"ollama-({PLACEHOLDER})"}}'
-    )
-
-
-def _query_of(dashboard: dict[str, Any]) -> str:
-    query: str = dashboard["v8"]["tabs"][0]["panels"][0]["queries"][0]["query"]
-    return query
-
-
-def test_push_fills_in_unmonitored_keys_from_the_environment(tmp_path: Path) -> None:
-    result, state = _run_push(
-        tmp_path,
-        {"bifrost.json": _key_health_dashboard()},
-        folders=LAB,
-        extra_env={"BIFROST_UNMONITORED_KEYS": UNMONITORED},
-    )
-    assert result.returncode == 0, result.stderr
-    [stored] = _stored(state)
-    assert _query_of(stored) == f'bifrost_provider_key_up{{key_name!~"ollama-({UNMONITORED})"}}'
-
-
-def test_push_inserts_an_ampersand_in_unmonitored_keys_literally(tmp_path: Path) -> None:
-    # bash 5.2 turns an unquoted & in ${var//pat/rep} into the matched text.
-    keys = "key-a&b|key-c"
-    result, state = _run_push(
-        tmp_path,
-        {"bifrost.json": _key_health_dashboard()},
-        folders=LAB,
-        extra_env={"BIFROST_UNMONITORED_KEYS": keys},
-    )
-    assert result.returncode == 0, result.stderr
-    [stored] = _stored(state)
-    assert _query_of(stored) == f'bifrost_provider_key_up{{key_name!~"ollama-({keys})"}}'
-
-
-def test_push_compares_the_filled_in_file_so_unmonitored_keys_cause_no_put(
-    tmp_path: Path,
-) -> None:
-    env = {"BIFROST_UNMONITORED_KEYS": UNMONITORED}
-    body = _key_health_dashboard()
-    result, state = _run_push(tmp_path, {"bifrost.json": body}, folders=LAB, extra_env=env)
-    assert result.returncode == 0, result.stderr
-    first = _stored(state)
-    again = tmp_path / "again"
-    again.mkdir()
-    result, state = _run_push(
-        again, {"bifrost.json": body}, folders=LAB, dashboards=first, extra_env=env
-    )
-    assert result.returncode == 0, result.stderr
-    assert _requests(state, "PUT") == []
-    assert _stored(state) == first
-
-
-def test_push_keeps_unmonitored_keys_off_command_lines_and_output(tmp_path: Path) -> None:
-    edited = _seeded(_file_dashboard(title="Bifrost", sql="stale"), "500", "42")
-    result, state = _run_push(
-        tmp_path,
-        {"bifrost.json": _key_health_dashboard()},
-        folders=LAB,
-        dashboards=[edited],
-        extra_env={"BIFROST_UNMONITORED_KEYS": UNMONITORED},
-    )
-    assert result.returncode == 0, result.stderr
-    assert len(_requests(state, "PUT")) == 1
-    argv = (state / "argv.jsonl").read_text()
-    for key in UNMONITORED.split("|"):
-        assert key not in argv
-        assert key not in result.stdout
-        assert key not in result.stderr
-
-
-def test_push_refuses_unmonitored_keys_placeholder_without_a_value(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Pushed as is, the regex would match no key and show them all."""
-    monkeypatch.delenv("BIFROST_UNMONITORED_KEYS", raising=False)
-    result, state = _run_push(tmp_path, {"bifrost.json": _key_health_dashboard()}, folders=LAB)
-    assert result.returncode != 0
-    assert "BIFROST_UNMONITORED_KEYS" in result.stderr
-    assert _requests(state, "POST") == []
-
-
-def test_unmonitored_keys_variable_is_declared_and_shown_in_the_example() -> None:
-    assert re.search(
-        r'^variable "bifrost_unmonitored_keys"', (APPS / "variables.tf").read_text(), re.M
-    )
-    example = (APPS / "vars" / "prod.tfvars.example").read_text()
-    assert re.search(r"^bifrost_unmonitored_keys\s*=", example, re.M)
-
-
-def test_push_provisioner_passes_unmonitored_keys_in_its_environment() -> None:
-    provisioner = _block(_push_resource(), r'^\s*provisioner "local-exec"')
-    environment = _block(provisioner, r"^\s*environment\s*=")
-    assert re.search(
-        r"^\s*BIFROST_UNMONITORED_KEYS\s*=\s*var\.bifrost_unmonitored_keys\s*$", environment, re.M
-    )
-    command = re.search(r"command\s*=\s*join\(.*?\]\)", provisioner, re.S)
-    assert command
-    assert "bifrost_unmonitored_keys" not in command.group(0)
-
-
-def test_bifrost_dashboard_keeps_the_unmonitored_keys_placeholder() -> None:
-    """The key names stay out of the public repo: the push fills them in."""
-    text = (DASHBOARDS / "bifrost.json").read_text()
-    assert PLACEHOLDER in text
-
-
 # ---- metrics dashboards (eval row r2 of loop ticket openobserve-metrics-dashboards) ----
 
 # Grafana is gone since loop ticket `grafana-loki-removal`; the panel titles it
@@ -616,20 +501,20 @@ PROMETHEUS = (
     REPO_ROOT / "deployments" / "infrastructure" / "services" / "prometheus" / "prometheus.yml"
 )
 SERVICE_DASHBOARDS = [
-    "bifrost",
     "embark",
     "ingress",
     "nats",
     "node-detail",
     "openviking",
     "postgres",
-    "retrieval-quality",
     "services",
 ]
 METRICS_DASHBOARDS = ["cluster-overview", "nomad", "seaweedfs", *SERVICE_DASHBOARDS]
+# In the parity fixture, for services that are gone.
+REMOVED_SERVICES = {"bifrost", "retrieval-quality"}
 # Service dashboards built after Grafana left, so the parity fixture has no
 # entry for them.
-NEW_SERVICE_DASHBOARDS = ["omlx"]
+NEW_SERVICE_DASHBOARDS = ["agentgateway", "omlx"]
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -752,21 +637,13 @@ def test_scoped_keep_sends_every_other_name_from_any_job() -> None:
             assert job == ".*", name
 
 
-# The le bounds Prometheus held for the two thinned histograms on 2026-12-09.
-BIFROST_LE = (
-    "0.005 0.01 0.025 0.05 0.1 0.25 0.5 1.0 2.5 5.0 10.0 15.0 30.0 45.0 60.0 90.0 120.0 180.0 "
-    "300.0 600.0 900.0 +Inf"
-).split()
+# The le bounds Prometheus held for the thinned histogram on 2026-12-09.
 SEAWEEDFS_LE = (
     "0.0001 0.0002 0.0004 0.0008 0.0016 0.0032 0.0064 0.0128 0.0256 0.0512 0.1024 0.2048 "
     "0.4096 0.8192 1.6384 3.2768 6.5536 13.1072 26.2144 52.4288 104.8576 209.7152 419.4304 "
     "838.8608 +Inf"
 ).split()
 THINNED = {
-    "bifrost_upstream_latency_seconds_bucket": (
-        BIFROST_LE,
-        {"0.1", "0.5", "1.0", "2.5", "5.0", "10.0", "+Inf"},
-    ),
     "SeaweedFS_s3_request_seconds_bucket": (
         SEAWEEDFS_LE,
         {"0.1024", "0.4096", "0.8192", "3.2768", "6.5536", "13.1072", "+Inf"},
@@ -785,7 +662,7 @@ def _le_drop() -> dict[str, Any]:
     return rule
 
 
-def test_le_drop_thins_only_the_bifrost_and_seaweedfs_buckets() -> None:
+def test_le_drop_thins_only_the_seaweedfs_buckets() -> None:
     regex = _le_drop()["regex"]
     pairs = re.findall(r"([\w:]+);\(([^()]*)\)", regex)
     assert "|".join(f"{name};({bounds})" for name, bounds in pairs) == regex
@@ -804,7 +681,7 @@ def test_le_drop_keeps_inf_and_the_bound_nearest_each_target(name: str) -> None:
 
 def test_le_drop_leaves_other_histograms_whole() -> None:
     regex = _le_drop()["regex"]
-    for le in BIFROST_LE:
+    for le in SEAWEEDFS_LE:
         assert not re.fullmatch(regex, f"http_request_duration_seconds_bucket;{le}"), le
 
 
@@ -844,7 +721,6 @@ def test_metrics_dashboard_tables_show_one_row_per_series(name: str) -> None:
 
 # Curated names with no live series on 2026-12-09 (spike:openobserve-service-dashboards/1).
 NO_LIVE_SERIES = {
-    "bifrost_cost_total",
     "consul_catalog_services",
     "consul_raft_peers",
     "consul_health_node_status",
@@ -909,7 +785,9 @@ def _log_queries(name: str) -> list[tuple[str, str]]:
 
 def test_log_panel_dashboards_are_every_grafana_file_with_a_loki_panel() -> None:
     dashboards = json.loads(GRAFANA_PARITY.read_text())["dashboards"]
-    with_loki = sorted(name for name, panels in dashboards.items() if panels["loki"])
+    with_loki = sorted(
+        n for n, panels in dashboards.items() if panels["loki"] and n not in REMOVED_SERVICES
+    )
     assert with_loki == LOG_DASHBOARDS
 
 

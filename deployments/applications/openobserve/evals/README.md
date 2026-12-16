@@ -31,7 +31,7 @@ An LLM judge that produces a score.
 | `description` | What it judges. |
 | `type` | `llm_judge`, the only type the push supports. |
 | `scoreConfig` | The `name` of a file in `score_configs/`. |
-| `provider` | The name of a model provider, such as `Bifrost decisions` for `ollama/clef:27b` (see `../providers/`). |
+| `provider` | The name of a model provider, such as `agentgateway decisions` for `ollama/clef:27b` (see `../providers/`). |
 | `templateFile` | A text file beside the JSON holding the judge's prompt, with each input as `{{input}}`, `{{output}}` and so on. |
 | `params` | Judge settings: `temperature`, `output_parsing` (`structured`), `include_reasoning`. The script adds the provider's id. |
 

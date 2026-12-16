@@ -120,7 +120,7 @@ else
   echo "hermes: WARN failed to fetch external skills jasperhg90@$EXT_JG_REF (continuing)"
 fi
 
-# IaC-managed model-provider profiles (e.g. bifrost gateway). Auto-discovered
+# IaC-managed model-provider profiles (e.g. the LLM gateway). Auto-discovered
 # by the provider registry from $HERMES_HOME/plugins/model-providers/. Refreshed
 # each deploy so the profile stays in lockstep with config.yaml.
 if [ -d /tmp/hermes/model-providers ]; then
@@ -140,27 +140,23 @@ EOF
         perms       = "0755"
       }
 
-      # --- bifrost model-provider profile (drop-in user plugin) ---
-      # Routes all hermes model traffic through the co-located Bifrost gateway
-      # over loopback. Bifrost holds the upstream keys (Ollama Cloud, Gemini)
-      # and load-balances the two Ollama keys. Model names select the provider
-      # via Bifrost's "<provider>/<model>" prefix (e.g. ollama/glm-5.1:cloud,
-      # gemini/gemini-flash-latest); hermes handles fallback via fallback_model.
+      # --- LLM gateway model-provider profile (drop-in user plugin) ---
+      # What it does is in its docstring. hermes handles fallback via
+      # fallback_model.
       template {
         data = <<EOF
-"""Bifrost gateway provider profile.
+"""LLM gateway provider profile.
 
-Points hermes at the self-hosted Bifrost LLM gateway running on this node.
-Bifrost owns the upstream provider credentials; hermes only needs to reach
-the gateway's OpenAI-compatible endpoint. Model names carry Bifrost's
+Points hermes at agentgateway through the llm-token-proxy sidecar, which adds
+the job's Vault token, so hermes holds no key. Model names carry the
 "<provider>/<model>" prefix, e.g. "ollama/glm-5.1:cloud" or
-"gemini/gemini-flash-latest".
+"gemini/gemini-flash-latest". Sessions saved before the gateway changed name
+the old provider, so its name stays as an alias.
 
-Each chat call carries the hermes session id as a Bifrost dimension header.
-Bifrost copies it onto the chat span, where OpenObserve reads it as the
-session, so its Sessions view groups one conversation under the hermes agent.
-A gen_ai.* name would stay on the root span, which carries no agent. build_api_kwargs_extras is the only
-hook that gets the session id per request (hermes-agent v0.23.4).
+Each chat call carries the hermes session id in a header. The gateway copies it
+onto the chat span, where OpenObserve reads it as the session, so its Sessions
+view groups one conversation under the hermes agent. build_api_kwargs_extras is
+the only hook that gets the session id per request (hermes-agent v0.23.4).
 """
 
 from typing import Any
@@ -169,7 +165,7 @@ from providers import register_provider
 from providers.base import ProviderProfile
 
 
-class BifrostProfile(ProviderProfile):
+class AgentgatewayProfile(ProviderProfile):
     def build_api_kwargs_extras(
         self, *, reasoning_config: dict | None = None, **context: Any
     ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -177,24 +173,24 @@ class BifrostProfile(ProviderProfile):
         if not session_id:
             return {}, {}
         return {}, {
-            "extra_headers": {"x-bf-dim-traceloop.association.properties.session_id": session_id}
+            "extra_headers": {"x-session-id": session_id}
         }
 
 
-bifrost = BifrostProfile(
-    name="bifrost",
-    aliases=("bifrost-gateway",),
-    display_name="Bifrost Gateway",
-    description="Self-hosted Bifrost LLM gateway (Ollama Cloud + Gemini)",
-    env_vars=("BIFROST_API_KEY",),
-    base_url="http://127.0.0.1:8080/v1",
+agentgateway = AgentgatewayProfile(
+    name="agentgateway",
+    aliases=("bifrost", "bifrost-gateway"),
+    display_name="LLM Gateway",
+    description="Self-hosted agentgateway LLM gateway (Ollama Cloud + Gemini)",
+    env_vars=("AGENTGATEWAY_API_KEY",),
+    base_url="http://127.0.0.1:${llm_proxy_port}/v1",
     default_aux_model="ollama/deepseek-v4.1-flash",
 )
 
-register_provider(bifrost)
+register_provider(agentgateway)
 EOF
 
-        destination = "local/model-providers/bifrost/__init__.py"
+        destination = "local/model-providers/agentgateway/__init__.py"
       }
 
       template {
@@ -202,7 +198,7 @@ EOF
 ${plugin_yaml}
 EOF
 
-        destination = "local/model-providers/bifrost/plugin.yaml"
+        destination = "local/model-providers/agentgateway/plugin.yaml"
       }
 
       # --- .env (secrets from Vault) ---
@@ -230,9 +226,7 @@ NOMAD_ADDR=http://192.168.2.30:4646
 CONSUL_ADDR=http://192.168.2.30:8500
 HERMES_YOLO_MODE=true
 HERMES_HOME=/opt/data
-{{- with secret "${bifrost_key_secret}" }}
-BIFROST_API_KEY={{ .Data.data.API_KEY }}
-{{- end }}
+AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
 EOF
 
         destination = "local/hermes.env"
@@ -342,6 +336,50 @@ EOTOKEN
       }
     }
 
+    ### Adds this job's Vault token to its model calls, on
+    ### 127.0.0.1:${llm_proxy_port} (services/agentgateway/token_proxy.yaml).
+    task "llm-token-proxy" {
+      driver = "podman"
+
+      lifecycle {
+        hook    = "prestart"
+        sidecar = true
+      }
+
+      vault {
+        role = "agentgateway-hermes"
+      }
+
+      config {
+        image        = "cr.agentgateway.dev/agentgateway:v${agentgateway_version}"
+        args         = ["-f", "/local/proxy.json"]
+        network_mode = "host"
+      }
+
+      template {
+        data        = <<EOF
+${llm_proxy_json}
+EOF
+        destination = "local/proxy.json"
+      }
+
+      ### noop: each poll mints a new token, and the proxy reads the new file by
+      ### itself.
+      template {
+        data        = <<EOF
+{{- with secret "identity/oidc/token/agentgateway-hermes" }}{{ .Data.token }}{{ end }}
+EOF
+        destination = "secrets/token"
+        change_mode = "noop"
+      }
+
+      ### 81 MiB peak with 6 parallel calls of 3 MB.
+      resources {
+        cpu    = 50
+        memory = 96
+      }
+    }
+
     # GitHub App installation tokens expire after an hour and Vault cannot
     # renew them, and a Nomad template re-reads one at 85 to 95% of its lease,
     # which can leave hermes 3 minutes (spike:hermes-github-app-tokens/6). This
@@ -441,9 +479,7 @@ OPENVIKING_USER=${openviking_user}
 {{- with secret "${api_server_secret}" }}
 API_SERVER_KEY={{ .Data.data.key }}
 {{- end }}
-{{- with secret "${bifrost_key_secret}" }}
-BIFROST_API_KEY={{ .Data.data.API_KEY }}
-{{- end }}
+AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
 EOF
 
         destination = "secrets/file.env"

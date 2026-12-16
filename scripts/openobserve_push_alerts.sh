@@ -22,10 +22,9 @@
 # - The root password and the bot token may not reach a command line, where
 #   `ps` shows them. Never add `set -x`.
 #
-# Files may hold three placeholders, filled in by bash before comparing:
-# __TELEGRAM_BOT_TOKEN__ from Vault, __TELEGRAM_CHAT_ID__ from
-# $TELEGRAM_CHAT_ID, and __BIFROST_UNMONITORED_KEYS__ from
-# $BIFROST_UNMONITORED_KEYS, so none of them is in git.
+# Files may hold two placeholders, filled in by bash before comparing:
+# __TELEGRAM_BOT_TOKEN__ from Vault and __TELEGRAM_CHAT_ID__ from
+# $TELEGRAM_CHAT_ID, so neither is in git.
 
 set -euo pipefail
 
@@ -95,13 +94,6 @@ fill() {
   body=$(<"$1")
   body=${body//__TELEGRAM_BOT_TOKEN__/"$bot_token"}
   body=${body//__TELEGRAM_CHAT_ID__/"$TELEGRAM_CHAT_ID"}
-  if [[ $body == *__BIFROST_UNMONITORED_KEYS__* ]]; then
-    if [ -z "${BIFROST_UNMONITORED_KEYS:-}" ]; then
-      echo "$1 holds __BIFROST_UNMONITORED_KEYS__ but BIFROST_UNMONITORED_KEYS is not set" >&2
-      exit 1
-    fi
-    body=${body//__BIFROST_UNMONITORED_KEYS__/"$BIFROST_UNMONITORED_KEYS"}
-  fi
   printf '%s\n' "$body"
 }
 

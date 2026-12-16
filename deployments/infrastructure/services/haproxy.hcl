@@ -96,7 +96,7 @@ frontend https_in
     acl is_vault      hdr(host) -i vault.lab.orangecluster.nl
     acl is_nomad      hdr(host) -i nomad.lab.orangecluster.nl
     acl is_consul     hdr(host) -i consul.lab.orangecluster.nl
-    acl is_bifrost    hdr(host) -i bifrost.lab.orangecluster.nl
+    acl is_agentgateway hdr(host) -i agentgateway.lab.orangecluster.nl
     acl is_dash       hdr(host) -i dash.lab.orangecluster.nl
     acl is_registry   hdr(host) -i registry.lab.orangecluster.nl
     acl is_registryui hdr(host) -i registry-ui.lab.orangecluster.nl
@@ -110,7 +110,7 @@ frontend https_in
     use_backend vault      if is_vault
     use_backend nomad      if is_nomad
     use_backend consul     if is_consul
-    use_backend bifrost    if is_bifrost
+    use_backend agentgateway if is_agentgateway
     use_backend dash       if is_dash
     use_backend registry   if is_registry
     use_backend registryui if is_registryui
@@ -160,8 +160,12 @@ backend registry
     http-request set-header X-Forwarded-Proto https
     server registry1 192.168.2.47:5000 check
 
-backend bifrost
-    server bifrost1 192.168.2.50:8080 check
+# agentgateway: the only way in, for the jobs on the nodes as well. It checks
+# each caller's token itself. It tries a call up to three times at 120s each,
+# which outlasts the default `timeout server`.
+backend agentgateway
+    timeout server 600s
+    server agentgateway1 192.168.2.50:8090 check
 
 backend dash
     server dash1 192.168.2.50:4180 check
@@ -178,7 +182,7 @@ backend registryui
 # Not an auth exemption. OpenViking runs auth_mode oidc and refuses an
 # unauthenticated call on this port with a 401 -- measured against the live
 # service, on /api/v1/fs/ls and on /mcp. Only /ready and /health are open, and
-# they carry no data. Same shape as the bifrost backend above, which skips the
+# they carry no data. Same shape as the agentgateway backend above, which skips the
 # proxy for the same reason: the service authenticates its own callers.
 backend ovapi
     server ovapi1 192.168.2.50:1933 check
@@ -190,7 +194,7 @@ backend ovapi
 #
 # No `http-request auth`. The dashboard signs people into Vault itself and holds
 # the credential server-side, so a basic-auth prompt in front would be a second
-# password for the same person. Same reasoning as the bifrost and ovapi backends
+# password for the same person. Same reasoning as the agentgateway and ovapi backends
 # above: the service authenticates its own callers.
 backend ovdash
     server ovdash1 192.168.2.29:4182 check

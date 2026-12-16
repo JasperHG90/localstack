@@ -1,0 +1,129 @@
+# models.py
+{"id": "ollama/native", "object": "model", "created": 1797427252, "owned_by": "ollama", "name": "Small", "context_window": 131072, "context_length": 131072, "max_input_tokens": 131072, "capabilities": {"tools": true}, "supported_parameters": ["tool_choice", "tools"], "preferred_endpoints": ["/chat/completions", "/messages"]}
+{"id": "ollama/small", "object": "model", "created": 1797427252, "owned_by": "ollama", "name": "Small", "context_window": 131072, "context_length": 131072, "max_input_tokens": 131072, "capabilities": {"tools": true}, "supported_parameters": ["tool_choice", "tools"], "preferred_endpoints": ["/chat/completions"]}
+{"id": "ollama/big", "object": "model", "created": 1797427252, "owned_by": "virtual", "context_window": 262144, "context_length": 262144, "max_input_tokens": 262144, "max_tokens": 32768, "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, "capabilities": {"reasoning": true, "tools": true}, "supported_parameters": ["max_tokens", "reasoning", "tool_choice", "tools"], "preferred_endpoints": ["/chat/completions"]}
+as hermes: ['ollama/native', 'ollama/small', 'embark/embedding', 'embark/reranker', 'ollama/big']
+as ci-demo: ['ollama/native', 'ollama/small', 'embark/embedding', 'embark/reranker', 'ollama/big']
+no credential: 403
+one model: (200, b'{"id":"ollama/big","object":"model","created":1797427252,"owned_by":"virtual","context_window":262144,"context_length":262144,"max_input_tokens":262144,"max_tokens":32768,"architecture":{"input_modalities":["text","image"],"output_modalities":["text"]},"capabilities":{"reasoning":true,"tools":true},"supported_parameters":["max_tokens","reasoning","tool_choice","tools"],"preferred_endpoints":["/chat/completions"]}')
+catalog edit seen within 2 s, no restart
+broken file, small's context: [999]
+
+# tools.py
+agent mapping 200
+sent openai-parallel | 0 kB | 200 
+sent openai-stream | 0 kB | 200 
+sent openai-no-new-result | 0 kB | 200 
+sent openai-first-turn | 0 kB | 200 
+sent openai-1mb | 1033 kB | 200 
+sent openai-3mb | 3099 kB | 200 
+sent openai-list-content | 0 kB | 200 
+sent claude-parallel | 0 kB | 200 
+sent claude-thinking | 0 kB | 200 
+sent claude-empty-result | 0 kB | 400 b'failed to process LLM request: failed to parse Messages request: missing field `content`'
+sent claude-empty-native | 0 kB | 200 
+sent claude-empty-string | 0 kB | 200 
+sent responses-api | 0 kB | 200 
+chat span openai-parallel | agent hermes | cost None | context 262144 | input messages 515 chars | output [{"role":"assistant","content":"hi","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span openai-stream | agent hermes | cost None | context 262144 | input messages 194 chars | output [{"role":"assistant","content":"one two three ","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span openai-no-new-result | agent hermes | cost None | context 262144 | input messages 258 chars | output [{"role":"assistant","content":"hi","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span openai-first-turn | agent hermes | cost None | context 262144 | input messages 31 chars | output [{"role":"assistant","content":"hi","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span openai-1mb | agent hermes | cost None | context 262144 | input messages 1029165 chars | output [{"role":"assistant","content":"hi","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span openai-3mb | agent hermes | cost None | context 262144 | input messages 3087168 chars | output [{"role":"assistant","content":"hi","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span openai-list-content | agent hermes | cost None | context 262144 | input messages 223 chars | output [{"role":"assistant","content":"hi","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span claude-parallel | agent hermes | cost None | context 262144 | input messages 426 chars | output [{"role":"assistant","content":"","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span claude-thinking | agent hermes | cost None | context 262144 | input messages 205 chars | output [{"role":"assistant","content":"hi","tool_calls":[{"id":"new0","name":"get_weather","arguments":{"q":0}},{"id":"new1","name":"get_time","arguments":{"q":1}}]}]
+chat span claude-empty-result | agent None | cost None | context None | input messages 0 chars | output None
+chat span claude-empty-native | agent hermes | cost 9.5e-06 | context 131072 | input messages 205 chars | output [{"role":"assistant","content":"finished","tool_calls":[]}]
+chat span claude-empty-string | agent hermes | cost 9.5e-06 | context 131072 | input messages 205 chars | output [{"role":"assistant","content":"finished","tool_calls":[]}]
+chat span responses-api | agent hermes | cost None | context 262144 | input messages 0 chars | output None
+pipeline from git 200 (only its 10 minute delay shortened to 1)
+OK  openai-parallel: 2 rows, 2 expected [('get_weather', '{"city": "Paris"}', '18C\nline', 'hermes', True), ('get_time', '{"tz": "quo\\"te"}', 'noon', 'hermes', True)]
+OK  openai-stream: 1 rows, 1 expected [('get_weather', '{}', 'ok', 'hermes', True)]
+OK  openai-no-new-result: 0 rows, 0 expected []
+OK  openai-first-turn: 0 rows, 0 expected []
+OK  openai-1mb: 1 rows, 1 expected [('get_weather', '{}', 'big', 'hermes', True)]
+OK  openai-3mb: 1 rows, 1 expected [('get_weather', '{}', 'bigger', 'hermes', True)]
+OK  openai-list-content: 1 rows, 1 expected [('get_weather', '{}', '[{"type":"text","text":"listed"}]', 'hermes', True)]
+OK  claude-parallel: 2 rows, 2 expected [('Read', '{"file_path":"/a"}', '[{"type":"text","text":"body"}]', 'hermes', True), ('Bash', '{"command":"ls"}', 'files', 'hermes', True)]
+OK  claude-thinking: 1 rows, 1 expected [('Bash', '{"command":"pwd"}', '/', 'hermes', True)]
+BAD claude-empty-result: 0 rows, 1 expected []
+OK  claude-empty-native: 1 rows, 1 expected [('Bash', '{"command":"true"}', '', 'hermes', True)]
+OK  claude-empty-string: 1 rows, 1 expected [('Bash', '{"command":"true"}', '', 'hermes', True)]
+BAD responses-api: 0 rows, 1 expected []
+session {'session_id': 'responses-api', 'start_time': 1797427264848794052, 'end_time': 1797427264851121021, 'duration': 2326969, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'error_count': 0, 'first_user_message': None}
+session {'session_id': 'claude-empty-string', 'start_time': 1797427264803561640, 'end_time': 1797427264846687043, 'duration': 43125403, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 9.5e-06, 'gen_ai_unpriced_tokens': 0, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': '{"command":"true"}'}
+session {'session_id': 'claude-empty-native', 'start_time': 1797427264800133749, 'end_time': 1797427264802138550, 'duration': 2004801, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 9.5e-06, 'gen_ai_unpriced_tokens': 0, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': '{"command":"true"}'}
+session {'session_id': 'claude-empty-result', 'start_time': 1797427264797055360, 'end_time': 1797427264798242907, 'duration': 1187547, 'trace_count': 1, 'gen_ai_usage_input_tokens': 0, 'gen_ai_usage_output_tokens': 0, 'gen_ai_usage_total_tokens': 0, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 0, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 1, 'first_user_message': 'q'}
+session {'session_id': 'claude-thinking', 'start_time': 1797427264791857545, 'end_time': 1797427264794080014, 'duration': 2222469, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': '{"command":"pwd"}'}
+session {'session_id': 'claude-parallel', 'start_time': 1797427263282098231, 'end_time': 1797427264789977995, 'duration': 1507879764, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': '{"command":"ls"}'}
+session {'session_id': 'openai-list-content', 'start_time': 1797427263279917804, 'end_time': 1797427263280676141, 'duration': 758337, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': None}
+session {'session_id': 'openai-3mb', 'start_time': 1797427263186292423, 'end_time': 1797427263206759349, 'duration': 20466926, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': None}
+session {'session_id': 'openai-1mb', 'start_time': 1797427263088355939, 'end_time': 1797427263143863190, 'duration': 55507251, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': None}
+session {'session_id': 'openai-first-turn', 'start_time': 1797427263038522090, 'end_time': 1797427263081452783, 'duration': 42930693, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_unpriced_tokens': 10, 'error_count': 0, 'first_user_message': 'q'}
+session {'session_id': 'openai-no-new-result', 'start_time': 1797427263034696864, 'end_time': 1797427263036953499, 'duration': 2256635, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_unpriced_tokens': 10, 'error_count': 0, 'first_user_message': 'q'}
+session {'session_id': 'openai-stream', 'start_time': 1797427261519019064, 'end_time': 1797427263032768022, 'duration': 1513748958, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': None}
+session {'session_id': 'openai-parallel', 'start_time': 1797427261512761661, 'end_time': 1797427261517413974, 'duration': 4652313, 'trace_count': 1, 'gen_ai_usage_input_tokens': 7, 'gen_ai_usage_output_tokens': 3, 'gen_ai_usage_total_tokens': 10, 'gen_ai_usage_cost': 0.0, 'gen_ai_unpriced_tokens': 10, 'gen_ai_usage_cache_read_input_tokens': 0, 'gen_ai_usage_cache_creation_input_tokens': 0, 'gen_ai_usage_cost_cache_read_input': 0.0, 'gen_ai_usage_cost_cache_creation_input': 0.0, 'gen_ai_usage_cost_estimated_without_cache': 0.0, 'gen_ai_usage_cost_cache_read_savings': 0.0, 'gen_ai_usage_cost_net_cache_impact': 0.0, 'error_count': 0, 'first_user_message': '{"tz":"quo\\"te"}'}
+
+# claude_code.py
+exit 0 | {'result': 'finished', 'is_error': False, 'num_turns': 3} [claude-code:unrecognized_model] {"model":"ollama/native","query_source":"sdk"}
+
+/v1/messages?beta=true small 49160 bytes | results: []
+/v1/messages?beta=true small 49617 bytes | results: [{'tool_use_id': 'toolu_quiet', 'type': 'tool_result', 'content': '(Bash completed with no output)', 'is_error': 'False'}, {'tool_use_id': 'toolu_loud', 'type': 'tool_result', 'content': 'spike-says-hi', 'is_error': 'False', 'cache_control': "{'type': 'ephemeral'}"}]
+pipeline rows under Claude Code's own session id: 2, 2 expected [('Bash', '{"command":"true","description":"quiet"}', '(Bash completed with no output)', 'hermes'), ('Bash', '{"command":"echo spike-says-hi","description":"loud"}', 'spike-says-hi', 'hermes')]
+
+# deadkey.py
+both keys fine | callers saw {200: 20} | provider saw {'Bearer up-a': 12, 'Bearer up-b': 8}
+    {backend="/llm:virtual-model:ollama/big:0",protocol="llm",method="POST",status="200",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",caller="hermes",upstream_key="key-b"} 10
+    {backend="/llm:virtual-model:ollama/big:0",protocol="llm",method="POST",status="200",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",caller="hermes",upstream_key="key-a"} 20
+key up-a answers 429 | callers saw {200: 20} | provider saw {'Bearer up-b': 20, 'Bearer up-a': 1}
+    {backend="/llm:virtual-model:ollama/big:0",protocol="llm",method="POST",status="200",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",caller="hermes",upstream_key="key-b"} 30
+series naming a key: ['agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="ollama",gen_ai_request_model="big",gen_ai_response_model="big",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:re', 'agentgateway_gen_ai_client_token_usage_count{gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="ollama",gen_ai_request_model="big",gen_ai_response_model="big",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:', 'agentgateway_gen_ai_client_token_usage_bucket{le="1.0",gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="ollama",gen_ai_request_model="big",gen_ai_response_model="big",bind="bind/4000",gateway="default/default",listener="default",route="int', 'agentgateway_gen_ai_client_token_usage_bucket{le="4.0",gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="ollama",gen_ai_request_model="big",gen_ai_response_model="big",bind="bind/4000",gateway="default/default",listener="default",route="int', 'agentgateway_gen_ai_client_token_usage_bucket{le="16.0",gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="ollama",gen_ai_request_model="big",gen_ai_response_model="big",bind="bind/4000",gateway="default/default",listener="default",route="in', 'agentgateway_gen_ai_client_token_usage_bucket{le="64.0",gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="ollama",gen_ai_request_model="big",gen_ai_response_model="big",bind="bind/4000",gateway="default/default",listener="default",route="in']
+
+# tokens.py
+token hermes | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+key laptop, bearer | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+key laptop, x-api-key | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+no credential | 403 | b'authorization failed'
+unknown key | 403 | b'authorization failed'
+token for another audience | 403 | b'authorization failed'
+valid token, caller not in the list | 403 | b'authorization failed'
+claims edited | 403 | b'authorization failed'
+openobserve on a model outside its list | 403 | b'authorization failed'
+ci-demo small | 200 | b'{"model":"small","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"c'
+ci-demo big | 403 | b'authorization failed'
+laptop on embark | 403 | b'{"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error","code":"model_not_a'
+hermes embeddings | 200 | b'{"object": "list", "model": "embedding", "data": [{"object": "embedding", "index": 0, "embedding": [0.1, 0.2]}'
+another caller's role read with hermes's login: 403
+Anthropic format, token as x-api-key only | 200 | b'{"id":"c1","type":"message","role":"assistant","content":[{"type":"text","text":"hi"}],"model":"big","stop_rea'
+Anthropic format, token as bearer | 200 | b'{"id":"c1","type":"message","role":"assistant","content":[{"type":"text","text":"hi"}],"model":"big","stop_rea'
+5 s token, 0 s later than the line above | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+5 s token, 10 s later than the line above | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+5 s token, 60 s later than the line above | 403 | b'authorization failed'
+5 s token, 30 s later than the line above | 403 | b'authorization failed'
+
+## sidecar
+caller sends a made-up key | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+caller sends the laptop key, is it dropped | 200 | b'{"object": "list", "model": "embedding", "data": [{"object": "embedding", "index": 0, "embedding": [0.1, 0.2]}'
+stream chunks arrive at (s) [0.0, 0.5, 1.0]
+token file swapped to ci-demo, first call under the new token within 2 s
+file back to hermes | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+file replaced by rename, as Nomad does, now ci-demo | 403 | b'authorization failed'
+
+## Vault key rotation
+token minted after rotation 1, at once | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+token minted after rotation 2, at once | 403 | b'authorization failed'
+token from before both rotations | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+
+## Vault away
+running gateway, token | 200 | b'{"model":"big","usage":{"prompt_tokens":7,"completion_tokens":3,"total_tokens":10},"choices":[{"message":{"con'
+gateway restarted, token | 0 | b"ConnectionResetError(104, 'Connection reset by peer')"
+gateway restarted, key | 0 | b"ConnectionResetError(104, 'Connection reset by peer')"
+gateway state: running exit 0 | 2026-12-16T13:31:01.990432Z	info	management::hyper_helpers	listener established	address=0.0.0.0:15021 component="readiness"
+2026-12-16T13:31:02.005020Z	info	llm::catalog	model catalog loaded	providers=25 models=1145
+2026-12-16T13:31:02.005710Z	info	llm::catalog	watching model catalog files	count=1
+
+Vault back, tokens work again after about 0 s
+
+# sidecar memory
+agwt-sidecar 12.75MiB / 15.66GiB

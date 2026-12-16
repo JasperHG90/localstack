@@ -1,0 +1,139 @@
+---
+type: component
+title: agentgateway, the LLM gateway
+description: "How agentgateway runs on radxa behind the edge: one name for every caller, one YAML file, callers known by Vault identity tokens that a sidecar adds, virtual keys for the rest, a daily model-list sync, and the traps measured while building it."
+tags: [agentgateway, llm, gateway, vault, oidc, virtual-keys]
+generated:
+  by: claude-opus/5.5
+  at: 2026-12-16
+stale_after: 2027-06-16T00:00:00Z
+sources:
+  - resource: deployments/applications/services/agentgateway.hcl
+  - resource: deployments/applications/services/agentgateway
+  - resource: deployments/applications/services.tf
+  - resource: deployments/applications/variables.tf
+  - resource: deployments/infrastructure/oidc.tf
+  - resource: deployments/infrastructure/machine_roles.tf
+---
+
+# agentgateway, the LLM gateway
+
+agentgateway 1.8.1 (free build) is the one endpoint the cluster's agents call
+for chat, embeddings and rerank. It runs as job `agentgateway` on
+[radxa-dragon-q6a](/nodes/radxa-dragon-q6a.md), host networking, port 8090 for
+the API and the UI, 8091 for metrics and 8092 for readiness. It replaced Bifrost
+([the plan](/proposals/replace-bifrost-with-agentgateway.md)). What a user
+needs, with every address and caller, is in
+[the LLM gateway reference](../../docs/reference/llm-gateway.md).
+
+## The pieces
+
+| Piece | Where |
+|---|---|
+| Jobspec | `deployments/applications/services/agentgateway.hcl` |
+| Gateway config, with no models in it | `services/agentgateway/gateway.yaml` |
+| Providers, and the script that asks them for models | `services/agentgateway/providers.yaml`, `model_sync.py` |
+| The sidecar's config | `services/agentgateway/token_proxy.yaml` |
+| Who may use which models | `agentgateway_callers`, `agentgateway_virtual_keys` in the applications root's `variables.tf` |
+| Vault token roles and the UI's client | `vault_identity_oidc_role.agentgateway`, `vault_identity_oidc_client.agentgateway` in the infrastructure root's `oidc.tf` |
+| Who may read each token | `vault_policy.agentgateway_token`, `vault_jwt_auth_backend_role.agentgateway_caller` in `machine_roles.tf` |
+| The name | `local.agentgateway_domain` in `services.tf`, and its HAProxy route in the infrastructure root |
+| Provider keys | `default/agentgateway/providers/*`, which the shared Nomad role lets the job read |
+
+## One address
+
+Every caller uses `https://agentgateway.lab.orangecluster.nl`: jobs, GitHub
+workflows and laptops alike. HAProxy on firebat ends TLS there and dials 8090 on
+radxa. The firewall admits only HAProxy to 8090, so no other node can skip
+the name. Prometheus reads 8091 directly.
+
+The gateway tries a call up to three times at 120 seconds each, so its HAProxy
+backend waits 600 seconds where the others wait 300.
+
+## How a caller signs in
+
+Vault mints an identity token whose audience is `agentgateway` and whose
+`gateway_caller` claim names the caller. The claim is a literal in the role,
+so a caller cannot choose it. The gateway checks the signature against Vault's
+public keys, then looks the name up in `agentgateway_callers`.
+
+Hermes, OpenViking and OpenObserve never see a token. Each has an
+`llm-token-proxy` task: the same agentgateway image, on loopback, adding the
+token Nomad writes to a file and calling the gateway's name over TLS, with the
+certificate checked. A refresh changes the file and restarts nothing.
+Putting the token in the job's environment would restart the job at every
+refresh. The Vault role is bound to that task's name, so the job's main task
+cannot mint the token.
+
+Virtual keys are for a client that cannot send a Vault token: kmctl's CI and
+`leo`.
+
+## Models
+
+agentgateway does not discover models. The `models` prestart task and the
+`model-sync` sidecar ask each provider in `providers.yaml` for `GET /models`,
+add context sizes from Ollama's own API, and write the config the gateway
+reloads by itself. A provider that does not answer keeps its last list, and it
+alone is asked again every 15 minutes. The group's disk is sticky, so the lists
+outlive a redeploy. The gateway does not start until it has Ollama's models. A model
+Ollama adds is open to every caller allowed `ollama/`.
+
+## Monitoring
+
+Prometheus scrapes 8091. The `agentgateway` dashboard and four alerts in
+`openobserve/alerts/cluster-health.json` read it. Traces go to the node's own
+Alloy on `127.0.0.1:4319`. Alloy needed no new rule: agentgateway puts the LLM
+fields on one span per call. The span carries
+the caller as `gateway.caller`, the field OpenObserve's agent mapping reads.
+
+## Traps
+
+- **Both credential checks are permissive.** The gateway needs that to take a
+  token or a key on one header. The rule `has(jwt.gateway_caller) ||
+  has(apiKey.name)` is what refuses a call with neither.
+- **The model rule reads `llm.requestModel`, never the body.** Some routes name
+  the model in the path, such as `/model/<name>/invoke`, and the gateway takes
+  that one. A rule on the body let a caller name an allowed model and get
+  another. Only `GET /v1/models` skips the rule, because a GET with a body
+  reaches a provider too. Both were seen on the real image, and closed.
+- **A sidecar asks for no credential.** Any process on the node can call
+  `127.0.0.1:8093` as hermes or `:8094` as openviking, so on radxa the caller
+  name in a trace says which port was used. The older `ov-auth-proxy` has the
+  same property.
+- **It ends when it cannot read Vault's keys at start.** The `restart` block keeps
+  trying every 20 seconds or so. Once running, it does not need Vault.
+- **radxa is tight.** About 450 MB is left to reserve with the gateway and the
+  two sidecars in place, worked out from jobspecs on 2026-12-16. driftwatch had
+  384 MB of it, so bringing that back leaves about 66.
+- **Trace batching can kill it.** A span holds the whole prompt, and the
+  default batch of 512 spans used up 160 MB. `OTEL_BSP_MAX_EXPORT_BATCH_SIZE` is
+  1 for that reason.
+- **Memory follows prompt size times parallel calls.** Six parallel 3 MB calls
+  peaked at 218 MiB, and twelve of 4 MB passed 512 MB. The busiest week measured
+  had six at once.
+- **A dead provider key is silent.** The gateway retries on the other key and
+  counts only the final answer. `AgentgatewayOllamaKeyIdle` finds it by the
+  answers that key stopped giving.
+- **Alloy refuses a message over 4 MB**, so the trace of a larger call is lost.
+  The call itself is not.
+- **A listed model is not an allowed model.** `GET /v1/models` shows every
+  model to every token caller.
+- **The admin port is off.** It has no login and shows the config.
+- **`${...}` in `model_sync.py` would be filled in by Nomad**, because the
+  script is a template in the jobspec. A test refuses it.
+- **Two nodes must be up for a model call**: firebat for the name and
+  radxa for the gateway. Restarting HAProxy cuts the calls in flight.
+- **HAProxy to radxa is plain HTTP**, token included, as for every service
+  behind the edge. A token lasts one day.
+- **The Mac's LLM server admits one address**, radxa's. Moving the gateway to
+  another node cuts off `local/` until that rule changes too
+  ([oMLX](/components/omlx-local-llm.md)).
+
+## Checks
+
+`cli/tests/test_agentgateway.py` compares the callers in both roots and pins the
+sidecar's loopback address, the one name and the firewall behind it, the edge's
+timeout, the ports and the callback URL.
+`cli/tests/test_agentgateway_model_sync.py` runs the sync script. The behavior
+of the real image is in
+[the prototype](/prototypes/agentgateway-workload-tokens-model-data-and-tool-calls/README.md).

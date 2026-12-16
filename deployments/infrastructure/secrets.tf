@@ -121,36 +121,6 @@ resource "vault_kv_secret_v2" "redis_admin_credentials" {
   }
 }
 
-### Bifrost admin creds — synced copy for Prometheus /metrics basic_auth.
-### The bifrost admin creds live at default/bifrost/credentials (externally
-### seeded). Prometheus's nomad-workloads role grants read on default/prometheus/*
-### only, so rather than widen that policy we copy the creds into Prometheus's
-### own prefix here. Drift risk: rotating default/bifrost/credentials without a
-### terraform apply leaves Prometheus scraping with stale creds (401).
-### A data source (not an ephemeral read) is required: the synced creds persist
-### in state via data_json, and ephemeral values cannot flow into a
-### non-write-only attribute.
-data "vault_kv_secret_v2" "bifrost_admin" {
-  mount = var.secret_mount
-  name  = "default/bifrost/credentials"
-}
-
-resource "vault_kv_secret_v2" "prometheus_bifrost_admin" {
-  mount = vault_mount.kvv2.path
-  name  = "default/prometheus/bifrost-admin"
-  data_json = jsonencode({
-    username = data.vault_kv_secret_v2.bifrost_admin.data.username
-    password = data.vault_kv_secret_v2.bifrost_admin.data.password
-  })
-  delete_all_versions = false
-  custom_metadata {
-    max_versions = 5
-    data = {
-      managed_by = "terraform"
-    }
-  }
-}
-
 ### Each OpenViking consumer's userpass password. Same shape as the operator's
 ### below, one entry per person, and the only way that person learns it.
 resource "vault_kv_secret_v2" "openviking_consumer_credentials" {
@@ -332,6 +302,23 @@ resource "vault_kv_secret_v2" "dex_vault_client" {
   data_json = jsonencode({
     client_id     = vault_identity_oidc_client.dex.client_id
     client_secret = vault_identity_oidc_client.dex.client_secret
+  })
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+}
+
+### agentgateway's Vault client, for its UI login, under the job's own prefix.
+resource "vault_kv_secret_v2" "agentgateway_vault_client" {
+  mount = vault_mount.kvv2.path
+  name  = "default/agentgateway/vault-client"
+  data_json = jsonencode({
+    client_id     = vault_identity_oidc_client.agentgateway.client_id
+    client_secret = vault_identity_oidc_client.agentgateway.client_secret
   })
   delete_all_versions = false
   custom_metadata {

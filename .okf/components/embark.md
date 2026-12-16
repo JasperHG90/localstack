@@ -35,9 +35,9 @@ sources:
 embark is an OpenAI-compatible server for two ONNX models, an embedder and a
 cross-encoder reranker, on `jetson-orin-nano` (192.168.2.46), port 8000.
 Almost nothing calls embark directly. OpenViking and the other agents reach it
-through [Bifrost](/components/bifrost.md) as `embark/embedding` and
-`embark/reranker`. [driftwatch](/components/driftwatch.md) is the one direct
-caller.
+through [agentgateway](/components/agentgateway.md) as `embark/embedding` and
+`embark/reranker`. Nothing else calls it
+directly.
 
 ## The pieces
 
@@ -98,8 +98,7 @@ recorded in `pull.sh` and the jobspec:
 Changing the embedder changes every stored vector. The swap to
 `granite-embedding-97m-r2` at 384 dimensions (`d2cf84d`) touched embark,
 OpenViking's `dimension` and the config guard together. A future swap also
-needs OpenViking's collection re-embedded and driftwatch's baseline reset, in
-that order, per `docs/how-to/reseed-the-driftwatch-baseline.md`.
+needs OpenViking's collection re-embedded.
 
 ## The GPU, and how it silently goes missing
 
@@ -149,16 +148,16 @@ host about 460 MB, which moves the OOM onto the host. The next lever is
 
 Auth ships on and embark refuses to start with no keys, so one `read` key
 (`random_id.embark_api_key`) is rendered from `default/embark/auth` as an env
-file. The same value is copied to `default/bifrost/embark` and
-`default/driftwatch/embark`, because each consumer can read only its own
+file. The same value is copied to 
+`default/agentgateway/providers/embark`, because a job can read only its own
 prefix.
 
 `/metrics` is left unguarded (`EMBARK_AUTH__GUARD_METRICS = "false"`) so the
 shared `consul_services` scrape can read it through the `prometheus` tag. The
 guard's only other option was an `admin` key, which outranks `read` and would
 also open the model routes. The ufw rule on port 8000 is what protects it: it
-admits radxa (Bifrost and driftwatch), the Jetson itself (its Consul agent's
-check) and `ubuntu` (Prometheus). Rules only add, so a wider rule for port
+admits radxa (agentgateway), the Jetson itself (its Consul
+agent's check) and `ubuntu` (Prometheus). Rules only add, so a wider rule for port
 8000 outranks every narrow one. A job that held this node before embark left
 exactly such a rule on this host and port for a fortnight. Check `ufw status
 numbered` on the node before trusting the list in
