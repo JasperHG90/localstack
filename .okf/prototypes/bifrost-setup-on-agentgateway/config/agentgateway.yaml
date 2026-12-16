@@ -1,0 +1,157 @@
+config:
+  statsAddr: 0.0.0.0:15020
+  readinessAddr: 0.0.0.0:15021
+  adminAddr: 127.0.0.1:15000
+  storage: {mode: readOnly}
+  database: {url: $AGW_DB_URL}
+  metrics: {fields: {add: {virtual_key_name: 'default(apiKey.name, "none")'}}}
+  standardAttributes:
+    user: apiKey.name
+    session: 'coalesce(request.headers["x-bf-dim-traceloop.association.properties.session_id"], request.headers["x-claude-code-session-id"])'
+gateways:
+  default:
+    port: 4000
+    # Callers keep /anthropic and /typesafe base URLs.
+    transformations:
+      request:
+        set:
+          ":path": 'request.pathAndQuery.regexReplace("^/(anthropic|typesafe)/", "/")'
+frontendPolicies:
+  accessLog:
+    otlp:
+      host: openobserve:5080
+      protocol: http
+      path: /api/default/v1/logs
+      policies:
+        requestHeaderModifier: {set: {authorization: "Basic cm9vdEBleGFtcGxlLmNvbTpMb2NhbC1vbmx5LTE=", stream-name: agentgateway}}
+      fields: {add: {virtual_key: apiKey.name}}
+  tracing:
+    host: alloy:4319
+    protocol: grpc
+    randomSampling: "true"
+    resources: {service.name: '"agentgateway"'}
+    attributes:
+      gen_ai.agent.name: apiKey.name
+      bifrost.virtual_key.name: apiKey.name
+      gen_ai.conversation.id: request.agent.session
+      gen_ai.input.messages: |
+        "[" + json(request.body).messages.map(m, type(m.content) == list && m.content.exists(b, b.type in ["tool_use", "tool_result"]) ?
+          (m.role == "assistant" ?
+            "{\"role\":\"assistant\",\"content\":" + toJson(m.content.filter(b, b.type == "text").map(b, b.text).join("")) + ",\"tool_calls\":" + toJson(m.content.filter(b, b.type == "tool_use").map(b, {"id": b.id, "type": "function", "name": b.name, "args": toJson(b.input)})) + "}"
+          : m.content.map(b, b.type == "tool_result" ? "{\"role\":\"tool\",\"tool_call_id\":" + toJson(b.tool_use_id) + ",\"content\":" + toJson(default(b.content, "")) + "}" : "{\"role\":\"user\",\"content\":" + toJson([b]) + "}").join(","))
+          : "{\"role\":" + toJson(m.role) + ",\"content\":" + toJson(default(m.content, "")) + (has(m.tool_calls) ? ",\"tool_calls\":" + toJson(m.tool_calls.map(c, {"id": c.id, "type": "function", "name": c["function"].name, "args": c["function"].arguments})) : "") + (has(m.tool_call_id) ? ",\"tool_call_id\":" + toJson(m.tool_call_id) : "") + "}").join(",") + "]"
+      gen_ai.output.messages: 'toJson([{"role": "assistant", "content": default(llm.completion, []).join(""), "tool_calls": default(llm.toolCalls, [])}])'
+      gen_ai.output.tool_calls: 'toJson(llm.toolCalls)'
+      gen_ai.usage.cost: llm.cost.total
+llm:
+  policies:
+    apiKey:
+      mode: strict
+      location:
+        expression: 'coalesce(request.headers["authorization"].stripPrefix("Bearer "), request.headers["x-api-key"], request.headers["x-bf-vk"], request.headers["x-goog-api-key"])'
+      keys:
+      - {key: $VK_HERMES, metadata: {name: hermes}, allowedModels: ["embark/*", "gemini/*", "local/*", "ollama/*"]}
+      - {key: $VK_OPENVIKING, metadata: {name: openviking}, allowedModels: ["embark/*", "gemini/*", "local/*", "ollama/*"]}
+      - {key: $VK_ROUTER, metadata: {name: router}, allowedModels: ["router/*", "ollama/clef:27b", "ollama/deepseek-v4.1-flash", "ollama/gpt-oss:120b", "ollama/mistral-large-4", "typesafe/*"]}
+      - {key: $VK_OPENOBSERVE, metadata: {name: openobserve}, allowedModels: ["ollama/*", "haiku-model", "sonnet-model", "opus-model", "fable-model"]}
+      - {key: $VK_KMCTL, metadata: {name: kmctl-ci}, allowedModels: ["ollama/deepseek-v4.1-flash", "ollama/gemma4:31b", "ollama/inkling-2-small"]}
+      - {keyHash: "sha256:e720fe8929af61ea662168b70c277f65bff496a6b2332f799757d82049082df1", metadata: {name: hashed}, allowedModels: ["ollama/gemma4:31b"], budgets: [{name: day, limit: {unit: Tokens, amount: 60}, window: {rolling: 24h}, onBudgetExceeded: Block}]}
+      - {key: $VK_CLAUDE, metadata: {name: localstack-claude}, allowedModels: ["ollama/deepseek-v4.1-flash"]}
+    # The router key's chats go to the complexity router whatever model they name.
+    transformations:
+      request:
+        body: 'apiKey.name == "router" && request.path in ["/v1/chat/completions", "/v1/messages", "/v1/responses"] ? toJson(json(request.body).merge({"model": "router/" + string(json(request.body).model)})) : request.body'
+    timeout: {backendRequestTimeout: 120s}
+    retry: {attempts: 2, backoff: 500ms, codes: [401, 403, 429, 500, 502, 503, 504]}
+  models:
+  - name: ollama/clef:27b
+    provider: {custom: {providerOverride: ollama, formats: [{type: systemOne}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: $OLLAMA_KEY_PERSONAL}
+    transformation: {model: 'llmRequest.model.stripPrefix("ollama/")'}
+  - name: ollama-personal/*
+    visibility: internal
+    provider: {custom: {providerOverride: ollama, formats: [{type: completions}, {type: messages}, {type: responses}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: $OLLAMA_KEY_PERSONAL}
+    transformation: {model: 'llmRequest.model.stripPrefix("ollama-personal/")'}
+    health:
+      unhealthyExpression: 'response.code in [401, 403, 429] || response.code >= 500'
+      eviction: {duration: 30s, consecutiveFailures: 1, restoreHealth: 1.0}
+  - name: ollama-second/*
+    visibility: internal
+    provider: {custom: {providerOverride: ollama, formats: [{type: completions}, {type: messages}, {type: responses}]}}
+    params: {baseUrl: "http://upstream:9001/v1", apiKey: $OLLAMA_KEY_SECOND}
+    transformation: {model: 'llmRequest.model.stripPrefix("ollama-second/")'}
+    health:
+      unhealthyExpression: 'response.code in [401, 403, 429] || response.code >= 500'
+      eviction: {duration: 30s, consecutiveFailures: 1, restoreHealth: 1.0}
+  - name: gemini/*
+    provider: gemini
+    params: {apiKey: $GEMINI_API_KEY, baseUrl: "http://upstream:9002"}
+    transformation: {model: 'llmRequest.model.stripPrefix("gemini/")'}
+  - name: typesafe/*
+    provider: typesafe
+    params: {apiKey: $TYPESAFE_API_KEY, baseUrl: "http://upstream:9003/v1"}
+    transformation: {model: 'llmRequest.model.stripPrefix("typesafe/")'}
+  - name: embark/*
+    provider: {custom: {formats: [{type: embeddings}, {type: rerank}]}}
+    params: {apiKey: $EMBARK_API_KEY, baseUrl: "http://upstream:9004/v1"}
+    transformation: {model: 'llmRequest.model.stripPrefix("embark/")'}
+  - name: local/*
+    provider: {custom: {formats: [{type: completions}, {type: responses}, {type: anthropicTokenCount}]}}
+    params: {apiKey: $LOCAL_API_KEY, baseUrl: "http://upstream:9005/v1"}
+    transformation: {model: 'llmRequest.model.stripPrefix("local/")'}
+    requestTransformation:
+      body: 'request.path == "/v1/completions" ? toJson(json(request.body).merge({"model": string(json(request.body).model).stripPrefix("local/")})) : request.body'
+  virtualModels:
+  - {name: "ollama/deepseek-v4.1-flash", routing: {failover: {targets: [{model: "ollama-personal/deepseek-v4.1-flash", priority: 0}, {model: "ollama-second/deepseek-v4.1-flash", priority: 0}]}}}
+  - {name: "ollama/gemma4:31b", routing: {failover: {targets: [{model: "ollama-personal/gemma4:31b", priority: 0}, {model: "ollama-second/gemma4:31b", priority: 0}]}}}
+  - {name: "ollama/glm-5.3-flash", routing: {failover: {targets: [{model: "ollama-personal/glm-5.3-flash", priority: 0}, {model: "ollama-second/glm-5.3-flash", priority: 0}]}}}
+  - {name: "ollama/gpt-oss:120b", routing: {failover: {targets: [{model: "ollama-personal/gpt-oss:120b", priority: 0}, {model: "ollama-second/gpt-oss:120b", priority: 0}]}}}
+  - {name: "ollama/inkling-2-small", routing: {failover: {targets: [{model: "ollama-personal/inkling-2-small", priority: 0}, {model: "ollama-second/inkling-2-small", priority: 0}]}}}
+  - {name: "ollama/mistral-large-4", routing: {failover: {targets: [{model: "ollama-personal/mistral-large-4", priority: 0}, {model: "ollama-second/mistral-large-4", priority: 0}]}}}
+  - {name: haiku-model, routing: {failover: {targets: [{model: "ollama-personal/gpt-oss:120b", priority: 0}, {model: "ollama-second/gpt-oss:120b", priority: 0}]}}}
+  - {name: sonnet-model, routing: {failover: {targets: [{model: "ollama-personal/deepseek-v4.1-flash", priority: 0}, {model: "ollama-second/deepseek-v4.1-flash", priority: 0}]}}}
+  - {name: opus-model, routing: {failover: {targets: [{model: "ollama-personal/mistral-large-4", priority: 0}, {model: "ollama-second/mistral-large-4", priority: 0}]}}}
+  - {name: fable-model, routing: {failover: {targets: [{model: "ollama-personal/glm-5.3-flash", priority: 0}, {model: "ollama-second/glm-5.3-flash", priority: 0}]}}}
+  - name: "router/ollama/deepseek-v4.1-flash"
+    routing:
+      callout:
+        host: http://upstream:9001/v1/systemone
+        policies:
+          backendAuth: {key: $OLLAMA_KEY_PERSONAL}
+          http: {requestTimeout: 3s}
+        body: |
+          {"model": "clef:27b", "state": llmRequest.messages,
+           "questions": {"tier": {"type": "choice", "instructions": "How complex is the latest user message for a language model?",
+             "criteria": {"SIMPLE": "greetings, lookups, one-line answers", "MEDIUM": "summaries, explanations, single functions", "COMPLEX": "system design, proofs, trade-off analysis"}}}}
+        transformation:
+          model: '{"SIMPLE": "ollama/gpt-oss:120b", "MEDIUM": "ollama/deepseek-v4.1-flash", "COMPLEX": "ollama/mistral-large-4"}[callout.body.answers.tier.choice]'
+        failureMode: {fallback: "ollama/deepseek-v4.1-flash"}
+  - name: "router/ollama/gpt-oss:120b"
+    routing:
+      callout:
+        host: http://upstream:9001/v1/systemone
+        policies:
+          backendAuth: {key: $OLLAMA_KEY_PERSONAL}
+          http: {requestTimeout: 3s}
+        body: |
+          {"model": "clef:27b", "state": llmRequest.messages,
+           "questions": {"tier": {"type": "choice", "instructions": "How complex is the latest user message for a language model?",
+             "criteria": {"SIMPLE": "greetings, lookups, one-line answers", "MEDIUM": "summaries, explanations, single functions", "COMPLEX": "system design, proofs, trade-off analysis"}}}}
+        transformation:
+          model: '{"SIMPLE": "ollama/gpt-oss:120b", "MEDIUM": "ollama/deepseek-v4.1-flash", "COMPLEX": "ollama/mistral-large-4"}[callout.body.answers.tier.choice]'
+        failureMode: {fallback: "ollama/gpt-oss:120b"}
+  - name: "router/ollama/mistral-large-4"
+    routing:
+      callout:
+        host: http://upstream:9001/v1/systemone
+        policies:
+          backendAuth: {key: $OLLAMA_KEY_PERSONAL}
+          http: {requestTimeout: 3s}
+        body: |
+          {"model": "clef:27b", "state": llmRequest.messages,
+           "questions": {"tier": {"type": "choice", "instructions": "How complex is the latest user message for a language model?",
+             "criteria": {"SIMPLE": "greetings, lookups, one-line answers", "MEDIUM": "summaries, explanations, single functions", "COMPLEX": "system design, proofs, trade-off analysis"}}}}
+        transformation:
+          model: '{"SIMPLE": "ollama/gpt-oss:120b", "MEDIUM": "ollama/deepseek-v4.1-flash", "COMPLEX": "ollama/mistral-large-4"}[callout.body.answers.tier.choice]'
+        failureMode: {fallback: "ollama/mistral-large-4"}

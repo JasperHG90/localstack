@@ -1,0 +1,17 @@
+# Keys come from files on an in-memory volume that run.sh has Vault's own client fill.
+config: {adminAddr: "off", readinessAddr: "0.0.0.0:15021", modelCatalog: [{file: /cfg/models.json}]}
+gateways:
+  default:
+    port: 4000
+    transformations: {request: {set: {":path": 'request.pathAndQuery.regexReplace("^/(anthropic|typesafe)/", "/")'}}}
+frontendPolicies: {http: {maxBufferSize: 33554432}}
+llm:
+  models:
+  - name: ollama/*
+    provider: {custom: {providerOverride: ollama, formats: [{type: completions}, {type: messages}, {type: responses}, {type: systemOne}]}}
+    params: {baseUrl: "https://ollama.com/v1", apiKey: {file: /keys/ollama}}
+    transformation: {model: 'llmRequest.model.stripPrefix("ollama/")'}
+  - name: gemini/*
+    provider: gemini
+    params: {apiKey: {file: /keys/gemini}}
+    transformation: {model: 'llmRequest.model.stripPrefix("gemini/")'}

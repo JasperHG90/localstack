@@ -23,10 +23,10 @@ product.
 - **Observability:** Prometheus, node-exporter, Alloy and
   OpenObserve (dashboards, alerts, logs and traces)
 - **AI and knowledge:** [Hermes](https://github.com/JasperHG90/hermes) (the
-  agent), Bifrost (the LLM gateway), embark (embeddings and reranking on the
+  agent), agentgateway (the LLM gateway), embark (embeddings and reranking on the
   Jetson's GPU), OpenViking (the context store) with ov-dash as its browser
-  page, ov-sync-consumer (syncs repository docs from SeaweedFS into
-  OpenViking) and driftwatch (a retrieval-quality canary)
+  page, and ov-sync-consumer (syncs repository docs from SeaweedFS into
+  OpenViking)
 - **Pages:** dash (the cluster landing page) and registry-ui
 - **Backups:** nightly GCS off-site jobs for PostgreSQL and SeaweedFS, and a
   restore job run on demand

@@ -30,8 +30,8 @@ Four Vault engines mint short-lived credentials on this cluster: `nomad/`,
 `consul/`, `redis/` and `postgres/`. Besides these, jobs read static KV values and the
 identity tokens described in
 [the workload identity chain](/components/workload-identity-chain.md).
-Postgres credentials come from the `postgres/` engine for Bifrost and from KV
-for every other job
+Postgres credentials come from KV for every job. The `postgres/` engine has had
+no consumer since Bifrost was removed
 ([ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md)).
 
 ## Who owns what
@@ -74,7 +74,7 @@ failed on assuming the two were symmetric.
 | `nomad/creds/dash_read` | client token, `dash-read` policy | the dash job, through its `dash` JWT role |
 | `consul/creds/deploy` | token, Ansible's `deploy` policy (TTL 30m, max 60m) | `localstack login`, exported by `localstack env` for the state backend and the applications root's provider |
 | `redis/creds/cache-<job>` | a Redis ACL user limited to `~<job>:*` | the job named in `local.redis_cache_consumers`, `embark` today |
-| `postgres/creds/<job>` | a Postgres user `IN ROLE` the job's owner role, which it `SET ROLE`s to on login (1h renewal, 720h max) | the job named in `local.postgres_dynamic_consumers`, `bifrost` today, through JWT role `postgres-<job>` |
+| `postgres/creds/<job>` | a Postgres user `IN ROLE` the job's owner role, which it `SET ROLE`s to on login (1h renewal, 720h max) | the job named in `local.postgres_dynamic_consumers`, `agentgateway` today, through JWT role `postgres-<job>` |
 
 The operator reaches `nomad/creds/deploy`, `nomad/creds/manage` and
 `consul/creds/deploy` through exact grants in the `developer` policy

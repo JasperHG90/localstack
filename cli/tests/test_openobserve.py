@@ -595,8 +595,8 @@ def test_remote_write_source_is_admitted_on_5080() -> None:
 
 # ---- The AI assistant, off: loop ticket `openobserve-bifrost-llm`, then ask ----
 # The o2-ai agent's opencode was OOM-killed at 990 MB on jetson-orin-nano, so
-# the operator turned AI off until a lighter agent ships. The Bifrost key and
-# the Vault secrets stay, so turning it back on restores only the job
+# the operator turned AI off until a lighter agent ships. The
+# Vault secrets stay, so turning it back on restores only the job
 # (openobserve-agent.hcl in commit b485ad18b), its firewall entry and
 # OpenObserve's wiring.
 
@@ -641,15 +641,13 @@ def test_ai_secret_is_written_under_openobserves_prefix() -> None:
     assert re.search(r"secret\s*=\s*random_password\.openobserve_agent_secret\.result", kv)
 
 
-def test_ai_secret_and_bifrost_key_are_written_under_the_agents_prefix() -> None:
+def test_ai_secret_is_written_under_the_agents_prefix() -> None:
     kv = _block(_secrets_tf(), r'^resource "vault_kv_secret_v2" "openobserve_agent"')
     assert re.search(r'name\s*=\s*"default/openobserve-agent/agent"', kv)
-    assert re.search(r"API_KEY\s*=\s*bifrost_virtual_key\.openobserve\.value", kv)
     assert re.search(r"INTERNAL_SECRET\s*=\s*random_password\.openobserve_agent_secret\.result", kv)
 
 
-def test_ai_secret_and_key_appear_in_no_output() -> None:
+def test_ai_secret_appears_in_no_output() -> None:
     for path in DEPLOYMENTS.rglob("*.tf"):
         for output in re.findall(r'^output "[^"]+" \{.*?^\}', path.read_text(), re.M | re.S):
             assert "openobserve_agent" not in output, path
-            assert "bifrost_virtual_key.openobserve" not in output, path

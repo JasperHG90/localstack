@@ -1,0 +1,31 @@
+== firebat 6.8.0-142-generic x86_64
+podman version 4.9.3
+Mem:           15771        2923         459        1607       14338       12847
+/dev/kvm
+container memory limits MiB 6740
+== orangepi4a 5.15.147-sun55iw3 aarch64
+podman version 3.4.4
+Mem:            3848        1864         389          10        1595        1931
+ls: cannot access '/dev/kvm': No such file or directory
+CONFIG_ARM64_VA_BITS=39
+container memory limits MiB 2964
+== jetson-orin-nano 5.15.148-tegra aarch64
+podman version 3.4.4
+Mem:            7619        4056         256         144        3307        3174
+/dev/kvm
+CONFIG_ARM64_VA_BITS=48
+container memory limits MiB 6036
+== ubuntu 6.8.0-1065-raspi aarch64
+podman version 4.9.3
+Mem:            3784        1086         260           3        2628        2697
+/dev/kvm
+CONFIG_ARM64_VA_BITS=48
+container memory limits MiB 2004
+prometheus 191.9MB / 1.074GB
+== radxa-dragon-q6a 7.0.11-4-qcom aarch64
+podman version 4.9.3
+Mem:            7574        3763         176          17        3753        3811
+ls: cannot access '/dev/kvm': No such file or directory
+CONFIG_ARM64_VA_BITS=48
+container memory limits MiB 6772
+hermes 488.9MB / 2.147GB

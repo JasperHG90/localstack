@@ -99,3 +99,8 @@ has room, and rejected migrating MLflow's traces, since nothing reads them.
 - [ADR 0037](0037-mlflow-sign-in-uses-vault-oidc-through-mlflow-oidc-auth.md): MLflow is removed, so its Vault sign-in through mlflow-oidc-auth goes with it.
 - [ADR 0038](0038-mlflow-jobs-reach-the-gateway-through-a-plugin-patch.md): MLflow is removed, so its plugin patch, gateway script and judge endpoint go with it.
 - [ADR 0040](0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md): MLflow is removed, so kmctl's audit mints no MLflow token, and its any-ref caller stays only because kmctl's workflow still names the role.
+
+## Corrections
+
+- 2026-12-16: the `kmctl-knowledge-audit` role carries more than `default`: it
+  also mints the audit's own agentgateway token, so the caller stays for that.

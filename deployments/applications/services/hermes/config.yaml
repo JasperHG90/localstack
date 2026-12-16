@@ -1,10 +1,10 @@
 model:
-  provider: "bifrost"
+  provider: "agentgateway"
   default: "ollama/deepseek-v4.1-flash"
   context_length: 128000
 
 fallback_model:
-  provider: "bifrost"
+  provider: "agentgateway"
   model: "gemini/gemini-flash-lite-latest"
 
 agent:
@@ -82,16 +82,16 @@ approvals:
 
 auxiliary:
   compression:
-    provider: "bifrost"
+    provider: "agentgateway"
     model: "ollama/gemma4:31b"
   session_search:
-    provider: "bifrost"
+    provider: "agentgateway"
     model: "ollama/gemma4:31b"
   flush_memories:
-    provider: "bifrost"
+    provider: "agentgateway"
     model: "ollama/deepseek-v4.1-flash"
   title_generation:
-    provider: "bifrost"
+    provider: "agentgateway"
     model: "ollama/gemma4:31b"
 
 platform_toolsets:

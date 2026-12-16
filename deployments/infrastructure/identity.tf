@@ -240,6 +240,15 @@ resource "vault_identity_group" "local_ov_sync" {
   member_entity_ids = [vault_identity_entity.operator.id]
 }
 
+### The operator's agentgateway token (oidc.tf), for Claude Code on a laptop.
+resource "vault_identity_group" "agentgateway_operator" {
+  name     = "agentgateway-operator"
+  type     = "internal"
+  policies = [vault_policy.agentgateway_token["operator"].name]
+
+  member_entity_ids = [vault_identity_entity.operator.id]
+}
+
 ### --- jwt-lab: ID tokens from the lab provider ----------------------------
 
 ### A second human auth mount that holds no credential of its own. ov-dash

@@ -28,7 +28,7 @@ MOUNT = "jwt-github"
 ROLE_HEADER = 'resource "vault_jwt_auth_backend_role" "github_ci" {'
 VARIABLE_HEADER = 'variable "vault_ci_callers" {'
 OV_SYNC_POLICY_HEADER = 'resource "vault_policy" "ci_ov_sync" {'
-BIFROST_POLICY_HEADER = 'resource "vault_policy" "ci_bifrost" {'
+AGENTGATEWAY_ROLE_HEADER = 'resource "vault_identity_oidc_role" "agentgateway" {'
 CLAIMS = ("repository", "ref", "environment", "workflow_ref")
 LEGACY_CLIENT_ID = "T4Y1pq366F11CNTRL-kcbC29ubym11CNTRL"
 IMMUTABLE_CLIENT_ID = "T4Y1pq366F11CNTRL-kysCUqvnvH11CNTRL"
@@ -76,10 +76,7 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     body = body.replace("each.key", "key").replace("each.value", "value")
     # Each caller policy's own name expression, so the role sees the name
     # Terraform would hand it.
-    for resource, header in (
-        ("ci_ov_sync", OV_SYNC_POLICY_HEADER),
-        ("ci_bifrost", BIFROST_POLICY_HEADER),
-    ):
+    for resource, header in (("ci_ov_sync", OV_SYNC_POLICY_HEADER),):
         policy = _block((INFRA / "machine_roles.tf").read_text(), header)
         policy_name = re.search(r'^\s*name\s*=\s*("[^"\n]*")', policy, re.M)
         if not policy_name:
@@ -87,6 +84,13 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
         body = body.replace(
             f"vault_policy.{resource}[key].name", policy_name.group(1).replace("each.key", "key")
         )
+    # Its policy takes the token role's name (oidc.tf), so read it there.
+    token_role = _block((INFRA / "oidc.tf").read_text(), AGENTGATEWAY_ROLE_HEADER)
+    token_name = re.search(r'^\s*name\s*=\s*("[^"\n]*")', token_role, re.M)
+    assert token_name
+    body = body.replace(
+        "vault_policy.agentgateway_token[key].name", token_name.group(1).replace("each.key", "key")
+    )
     workdir = tmp_path_factory.mktemp("lab-auth")
     (workdir / "main.tf").write_text(
         variable
@@ -167,8 +171,8 @@ def test_caller_roles_bind_all_four_claims(rendered: dict[str, Any]) -> None:
                 "workflow_ref": workflow_ref,
             }
         ov_sync = [f"ci-ov-sync-{name}"] if caller["ov_sync"] else []
-        bifrost = [f"ci-bifrost-{name}"] if caller["bifrost_agent"] else []
-        assert role["token_policies"] == ["default", *ov_sync, *bifrost], name
+        agentgateway = [f"agentgateway-{name}"] if caller["agentgateway"] else []
+        assert role["token_policies"] == ["default", *ov_sync, *agentgateway], name
         # 0 would fall back to the mount's default, which is Vault's 32 days.
         assert 0 < role["token_ttl"] < 3600, f"{name} token_ttl is not minutes"
         assert 0 < role["token_max_ttl"] < 3600, f"{name} token_max_ttl is not minutes"
@@ -244,7 +248,7 @@ def test_action_shape() -> None:
 
 
 def test_default_callers(rendered: dict[str, Any]) -> None:
-    plain = {"any_ref": False, "bifrost_agent": False}
+    plain = {"any_ref": False, "agentgateway": False}
     assert rendered["callers"] == {
         "localstack-lab-auth-check": {
             "repository": "JasperHG90/localstack",
@@ -277,7 +281,16 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "workflow": "knowledge-audit.yml",
             "ov_sync": False,
             "any_ref": True,
-            "bifrost_agent": False,
+            "agentgateway": True,
+        },
+        "kmctl-release": {
+            "repository": "JasperHG90/kmctl",
+            "ref": None,
+            "environment": "lab",
+            "workflow": "release.yml",
+            "ov_sync": False,
+            "any_ref": True,
+            "agentgateway": True,
         },
         "localstack-claude": {
             "repository": "JasperHG90/localstack",
@@ -286,7 +299,7 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "workflow": "claude-ollama.yaml",
             "ov_sync": False,
             "any_ref": True,
-            "bifrost_agent": True,
+            "agentgateway": True,
         },
         "kmctl-openviking-sync": {
             "repository": "JasperHG90/kmctl",

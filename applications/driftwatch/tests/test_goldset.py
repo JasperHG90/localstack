@@ -7,8 +7,7 @@ import pytest
 
 from driftwatch import goldset
 
-# The goldsets stay beside the jobspec, because Terraform reads them at apply time.
-SHIPPED = Path(__file__).resolve().parents[3] / "deployments" / "applications" / "services" / "driftwatch"
+SHIPPED = Path(__file__).resolve().parents[1] / "goldsets"
 
 
 def write_rows(path: Path, rows: list[dict[str, str]]) -> Path:
@@ -75,7 +74,7 @@ def test_a_missing_file_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_shipped_goldset_loads() -> None:
-    """The file services.tf renders into the job has to be one this can read."""
+    """The file rendered into the job has to be one this can read."""
     shipped = SHIPPED / "goldset.jsonl"
 
     loaded = goldset.load(shipped)
@@ -86,7 +85,7 @@ def test_the_shipped_goldset_loads() -> None:
 
 
 def test_the_shipped_goldset_carries_no_template_syntax() -> None:
-    """services.tf folds this file into a Nomad template heredoc.
+    """A jobspec folds this file into a Nomad template heredoc.
 
     Consul-template parses `{{ }}` and Nomad's HCL2 parses `${ }` and `%{ }`
     in what it is handed, so a row containing one of them would render as
@@ -176,7 +175,7 @@ def test_the_rerank_pool_holds_the_hard_negative_for_its_query() -> None:
 
 
 def test_the_shipped_rerank_goldset_carries_no_template_syntax() -> None:
-    """services.tf folds this file into a Nomad template heredoc, same as the
+    """A jobspec folds this file into a Nomad template heredoc, same as the
     embedding gold set."""
     shipped = (SHIPPED / "rerank-goldset.jsonl").read_text(
         encoding="utf-8"

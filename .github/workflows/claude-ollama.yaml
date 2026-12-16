@@ -1,16 +1,16 @@
-name: Claude Code via Bifrost
+name: Claude Code via agentgateway
 
-# Routes anthropics/claude-code-action through the lab's Bifrost gateway with
-# the localstack-claude virtual key, read from Vault after lab-auth, so each
-# run shows in OpenObserve as agent localstack-claude, one session per run.
+# Routes anthropics/claude-code-action through agentgateway, the lab's LLM
+# gateway, with a one-hour Vault token minted after lab-auth, so each run shows
+# in OpenObserve as agent localstack-claude, one session per run.
 # Triggers:
 # - workflow_dispatch: ad-hoc testing with a custom prompt.
 # - issues opened: auto-triage the issue.
 # - issue_comment: respond when @claude is mentioned, on an issue or in a pull
 #   request's conversation, which is how a pull request gets a review. The
 #   pull_request and pull_request_review_comment triggers are gone: they run
-#   the pull request branch's own copy of this file, which could then read
-#   the job's Bifrost key without review.
+#   the pull request branch's own copy of this file, which could then mint
+#   the job's gateway token without review.
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ on:
         required: true
         default: 'Summarize the top-level structure of this repository in 5 bullets.'
       model:
-        description: A model the localstack-claude Bifrost key allows (ci_bifrost_agents in deployments/applications/variables.tf), with its provider prefix.
+        description: A model localstack-claude may use (agentgateway_callers in deployments/applications/variables.tf), with its provider prefix.
         required: true
         default: 'ollama/deepseek-v4.1-flash'
       max_turns:
@@ -67,7 +67,7 @@ jobs:
         with:
           vault-role: localstack-claude
 
-      - uses: ./.github/actions/bifrost-agent
+      - uses: ./.github/actions/agentgateway-agent
         with:
           model: ${{ inputs.model || 'ollama/deepseek-v4.1-flash' }}
 
@@ -112,7 +112,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       # No anthropic_api_key input: the action reads ANTHROPIC_API_KEY, which
-      # bifrost-agent exported, and it would send the input's key to
+      # agentgateway-agent exported, and it would send the input's key to
       # api.anthropic.com to classify inline comments.
       - uses: anthropics/claude-code-action@v1
         with:

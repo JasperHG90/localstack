@@ -1,13 +1,13 @@
 """The two embark calls one evaluation run makes.
 
-embark is dialed directly rather than through Bifrost, deliberately. The
+embark is dialed directly rather than through the gateway, deliberately. The
 gateway drops `input_type`, and that field selects the model's query prefix
 against its document prefix -- embedding a query with the document prefix
 costs recall on a bi-encoder trained with asymmetric prefixes, and nothing
 reports it. Measuring the model means talking to the model.
 
 The gateway path is not unmeasured as a result: OpenViking's own
-`openviking_embedding_call_duration_seconds` is the same call through Bifrost,
+`openviking_embedding_call_duration_seconds` is the same call through the gateway,
 and the gap between the two dashboards is the gateway's contribution.
 """
 

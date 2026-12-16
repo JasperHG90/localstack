@@ -93,7 +93,7 @@ split is `.claude/rules/terraform-file-layout.md`.
 |---|---|---|
 | Ansible | packages and HashiStack versions (`bootstrap/inventory/group_vars/all.yml`), every Consul, Vault and Nomad config file, Consul ACL bootstrap, Vault init and unseal, Nomad ACL bootstrap, the Consul ACL policies and tokens Vault and Nomad use to reach Consul, the Nomad `developer` ACL policy, the `jwt-nomad` auth mount with its default role and the shared `nomad-workloads` policy, the `nomad/` and `consul/` engine mounts and their `config/access`, the Consul `deploy` ACL policy, the `bootstrap/` KV mount and its two secrets, Podman, the NVIDIA runtime, Tailscale, ufw's default policy plus the HashiStack ports, and the NetworkManager DNS fallback on radxa and orange_pi_4a (`configure_dns.yml`) | any Nomad job, any Vault policy other than `nomad-workloads` |
 | Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies (the `postgres-<job>` ones included) and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all fourteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the two oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
-| Applications root | the application jobs (hermes, openobserve, openobserve-watcher, registry, embark, openviking, ov-dash, ov-sync-consumer, driftwatch, dash, registry-ui, bifrost), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), one known exception: the `postgres/` database engine with its connection, its `vault-dbengine-admin` role and one Vault database role per job (`database.tf`, ADR 0060), their KV secrets (`secrets.tf`), the Bifrost virtual keys, and their firewall rules | any Vault mount other than `postgres/`, any auth method, policy or JWT role, any host volume |
+| Applications root | the application jobs (hermes, openobserve, openobserve-watcher, registry, embark, openviking, ov-dash, ov-sync-consumer, dash, registry-ui, agentgateway), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), one known exception: the `postgres/` database engine with its connection, its `vault-dbengine-admin` role and one Vault database role per job (`database.tf`, ADR 0060), their KV secrets (`secrets.tf`), the agentgateway virtual keys, the models each agentgateway caller may use, and their firewall rules | any Vault mount other than `postgres/`, any auth method, policy or JWT role, any host volume |
 
 Five placements surprise a first reader:
 
@@ -169,11 +169,10 @@ the history: the commit that split the roots (`f76edbe`, 2025-10-31) put
 Postgres in infrastructure, and `1855ed9` added MinIO there a day later,
 together with a registry that an applications job later replaced.
 
-The applications root configures three providers from services that must
-already be running: `aws` (pointed at SeaweedFS) and `postgresql` from the
-Consul catalog and an admin credential in KV, and `bifrost` from its own job
-(`deployments/applications/providers.tf`). The `aws` and `postgresql`
-providers are fed by data-source and ephemeral reads that
+The applications root configures two providers from services that must
+already be running: `aws` (pointed at SeaweedFS) and `postgresql`, from the
+Consul catalog and an admin credential in KV
+(`deployments/applications/providers.tf`). Both are fed by data-source and ephemeral reads that
 run at plan time with no dependency edge
 (`deployments/applications/services.tf:1-19`), so their services must
 already be running when the plan starts. So:
@@ -182,16 +181,13 @@ already be running when the plan starts. So:
   (postgres, seaweedfs), and so does a service an infrastructure Vault engine
   connects to during apply (redis, `deployments/infrastructure/database.tf`)
 - anything written through those providers belongs in applications: buckets,
-  IAM, Postgres roles and databases, Bifrost keys
+  IAM, Postgres roles and databases
 - a job that needs one of those objects follows it into applications, which is
   why OpenObserve is not beside Prometheus
 
 On top of that, infrastructure holds all Vault configuration and the shared
 plumbing an application would otherwise rebuild (the edge, metrics, NATS,
-backups, host volumes). Bifrost shows the other way to do it: its provider is
-in the same root as its job and waits on it through a resource reference to
-`null_resource.bifrost_ready`, because provider blocks take no `depends_on`.
-That works, and was not used for MinIO, SeaweedFS or Postgres.
+backups, host volumes).
 
 ## How a later layer finds an earlier one
 
@@ -245,26 +241,17 @@ the first run uses the Vault root token and the Nomad and Consul bootstrap
 tokens from the manager (`/opt/vault/init.json`, `/opt/nomad/init.json`,
 `/opt/consul/bootstrap_token`). No runbook in the repo writes this down.
 
-An empty cluster also needs hand-seeded KV that no layer writes:
-`default/bifrost/credentials` and the other Bifrost and Hermes secrets listed
-in [the two Terraform roots](/components/terraform-roots.md#apply-order).
-Infrastructure reads `default/bifrost/credentials` with a data source
-(`data.vault_kv_secret_v2.bifrost_admin` in
-`deployments/infrastructure/secrets.tf`) from the `secret` mount the
-same root creates, so the first plan cannot succeed in one pass. No runbook
-writes the workaround down.
+An empty cluster also needs hand-seeded KV that no layer writes: the model
+provider keys and the Hermes secrets listed in
+[the two Terraform roots](/components/terraform-roots.md#apply-order).
 
-**Day 2.** Most changes touch one layer. Three do not:
+**Day 2.** Most changes touch one layer. Two do not:
 
 - Re-running all of `just bootstrap` also runs `seed_vault.yml`, which resets
   the bootstrap secrets from the environment. Run single playbooks instead
   ([the Ansible bootstrap](/components/bootstrap.md#day-0-and-day-2)).
 - Recreating the `jwt-nomad` mount changes its accessor, so the shared policy
   must be rendered again by Ansible before any workload can read.
-- Rotating the Bifrost admin password needs an infrastructure apply, which
-  copies it into Prometheus's prefix
-  (`vault_kv_secret_v2.prometheus_bifrost_admin` in
-  `deployments/infrastructure/secrets.tf`).
 
 ## Credentials each layer runs with
 
@@ -272,7 +259,7 @@ writes the workaround down.
 |---|---|
 | Ansible | SSH with `.ssh/id_rsa` and sudo (`bootstrap/ansible.cfg`). On the manager it reads the three bootstrap credentials from disk. On day 0 it reads GitHub and Tailscale secrets from the environment. |
 | Infrastructure | Day 0: the bootstrap tokens (see above). Day 2: the operator's `localstack login` session: `VAULT_TOKEN` carrying `developer`, a brokered Nomad deploy token and a brokered Consul token. A fresh brokered Nomad management token per run. `.ssh/id_rsa` for the ufw `null_resource`. gcloud credentials for the `google` provider. |
-| Applications | The same session. SeaweedFS, Postgres and Bifrost admin credentials read ephemerally from KV. `.ssh/id_rsa` for its ufw `null_resource`. |
+| Applications | The same session. SeaweedFS and Postgres admin credentials read ephemerally from KV. `.ssh/id_rsa` for its ufw `null_resource`. |
 
 Neither root has an identity of its own. Why the per-root deployers were
 dropped, and what `developer` can reach, is [Terraform deployer

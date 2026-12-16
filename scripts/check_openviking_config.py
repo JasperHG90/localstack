@@ -10,7 +10,7 @@ a healthy-looking service would hide:
     custom_params    ov-postgres forbids unknown keys; a typo fails at startup
     keyword_fields   unset, ov-postgres adds `content` and the index expression
                      stops matching the one the collection already carries
-    rerank target    pointing past Bifrost loses gateway governance
+    rerank target    pointing past agentgateway loses its logs and access rules
     auth_mode        anything but oidc means Vault stopped being the identity
     oidc.issuer      a wrong value starts fine and 401s every request after
     oidc.audience    must equal the identity-token role's client_id
@@ -26,10 +26,10 @@ a healthy-looking service would hide:
                      this check.
     vlm model        one that cannot see embeds an error string per image
     vlm reasoning    a thinking model left thinking makes ingest ~5x slower
-    vlm api_base     past Bifrost loses gateway governance, as rerank does
+    vlm api_base     past agentgateway loses the same
     metrics          off, /metrics 404s and the Prometheus job scrapes nothing
     traces           off or unpointed, and Alloy receives nothing, silently
-    query_planner    past Bifrost, or unset and it silently falls back to vlm
+    query_planner    past agentgateway, or unset and it silently falls back to vlm
 
 Two more live in the jobspec rather than in that document, and are asserted here
 for the same reason.
@@ -128,12 +128,15 @@ EXPECTED_AUDIENCE = "openviking"
 OV_ACCOUNT_CLAIM = "ov_account"
 OV_USER_CLAIM = "ov_user"
 IDENTITY_CLAIMS = {"account_id": OV_ACCOUNT_CLAIM, "user_id": OV_USER_CLAIM}
-BIFROST_PORT = "8080"
+# The llm-token-proxy sidecar, the only way to agentgateway that carries this
+# job's Vault token (llm_proxy_ports in the applications root's services.tf).
+LLM_PROXY = "http://127.0.0.1:${llm_proxy_port}/v1"
 # Alloy's loopback OTLP gRPC receiver. OpenViking runs with host networking,
 # so it reaches the Alloy on its own node, which forwards to the trace stores.
 ALLOY_OTLP = "127.0.0.1:4319"
 
-# Models MEASURED to accept an image through Bifrost, by POSTing a PNG to
+# Models MEASURED to accept an image through the gateway of the
+# time, Bifrost, by POSTing a PNG to
 # /v1/chat/completions and reading the answer back. Being in Bifrost's catalog
 # is not enough and is the trap this set exists to close: glm-5.3, glm-5.2,
 # glm-5.1 and both deepseek-v4 variants all answer text and refuse an image
@@ -163,7 +166,7 @@ VISION_MODELS = frozenset(
 )
 
 # Models that think by default. OpenViking sends its own reasoning_effort only
-# to OpenAI model names and Bifrost drops `think: false`, so the vlm block must
+# to OpenAI model names and Bifrost dropped `think: false`, so the vlm block must
 # carry extra_request_body.reasoning_effort = "none" for these
 # (.okf/prototypes/openviking-summary-model/).
 THINKING_MODELS = frozenset({"ollama/inkling-2-small"})
@@ -331,7 +334,7 @@ def failures(config: dict[str, Any]) -> list[str]:
     if dimension != EXPECTED_DIMENSION:
         found.append(
             f"embedding.dense.dimension is {dimension!r}, expected "
-            f"{EXPECTED_DIMENSION}. Measured against embark through Bifrost; a "
+            f"{EXPECTED_DIMENSION}. Measured against embark; a "
             "wrong value corrupts the collection without erroring."
         )
 
@@ -360,11 +363,11 @@ def failures(config: dict[str, Any]) -> list[str]:
         )
 
     rerank_base = config.get("rerank", {}).get("api_base", "")
-    if BIFROST_PORT not in rerank_base:
+    if not rerank_base.startswith(LLM_PROXY):
         found.append(
-            f"rerank.api_base is {rerank_base!r}, which is not Bifrost's port. "
-            "Rerank must traverse the gateway; a direct embark target loses its "
-            "logging, governance and virtual-key accounting."
+            f"rerank.api_base is {rerank_base!r}, which is not {LLM_PROXY}. "
+            "Rerank must go through the gateway; a direct embark target loses "
+            "its logging and access rules."
         )
 
     auth_mode = server.get("auth_mode")
@@ -397,10 +400,10 @@ def failures(config: dict[str, Any]) -> list[str]:
         )
 
     vlm_base = vlm.get("api_base", "")
-    if BIFROST_PORT not in vlm_base:
+    if not vlm_base.startswith(LLM_PROXY):
         found.append(
-            f"vlm.api_base is {vlm_base!r}, which is not Bifrost's port. The VLM "
-            "must traverse the gateway for the same reason rerank does."
+            f"vlm.api_base is {vlm_base!r}, which is not {LLM_PROXY}. The VLM "
+            "must go through the gateway for the same reason rerank does."
         )
 
     # Unset, query_planner falls back to the vlm block, so planning would run
@@ -412,10 +415,10 @@ def failures(config: dict[str, Any]) -> list[str]:
             "query_planner.model is unset, so retrieval planning falls back to "
             "the vlm block and runs on the vision model."
         )
-    if BIFROST_PORT not in planner.get("api_base", ""):
+    if not planner.get("api_base", "").startswith(LLM_PROXY):
         found.append(
             f"query_planner.api_base is {planner.get('api_base')!r}, which is "
-            "not Bifrost's port, so planning calls bypass the gateway."
+            f"not {LLM_PROXY}, so planning calls bypass the gateway."
         )
 
     observability = server.get("observability", {})
@@ -535,11 +538,14 @@ CLEAN: dict[str, Any] = {
         },
     },
     "embedding": {"dense": {"dimension": 384}},
-    "rerank": {"api_base": "http://192.168.2.50:8080/v1"},
-    "vlm": {"model": "ollama/glm-5.3-flash", "api_base": "http://192.168.2.50:8080/v1"},
+    "rerank": {"api_base": "http://127.0.0.1:${llm_proxy_port}/v1"},
+    "vlm": {
+        "model": "ollama/glm-5.3-flash",
+        "api_base": "http://127.0.0.1:${llm_proxy_port}/v1",
+    },
     "query_planner": {
         "model": "ollama/gemma4:31b",
-        "api_base": "http://192.168.2.50:8080/v1",
+        "api_base": "http://127.0.0.1:${llm_proxy_port}/v1",
     },
     "encryption": {"api_key_hashing": {"enabled": True}},
     "server": {
@@ -738,10 +744,7 @@ def _self_test() -> int:
             )
             return 1
 
-    good_args = (
-        f'args = ["-m", "{RETRIEVAL_MODULE}", "--host", "0.0.0.0", '
-        '"--port", "1933", "--with-bot"]'
-    )
+    good_args = f'args = ["-m", "{RETRIEVAL_MODULE}", "--host", "0.0.0.0", "--port", "1933", "--with-bot"]'
 
     def config_block(*lines: str) -> str:
         body = "".join(f"    {line}\n" for line in lines)

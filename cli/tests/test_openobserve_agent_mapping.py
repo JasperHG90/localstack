@@ -1,7 +1,7 @@
 """OpenObserve's gen_ai agent mapping and model prices live in git and a script pushes them.
 
 Loop ticket `llm-traces-sessions-agents`. The mapping names the span field
-OpenObserve reads an agent from at ingest, so each Bifrost virtual key shows as
+OpenObserve reads an agent from at ingest, so each gateway caller shows as
 its own agent. The API facts the fake below copies come from
 spike:llm-traces-sessions-agents/4 against OpenObserve Enterprise v1.2.0: GET
 returns all four keys, empty lists on a fresh org, and PUT replaces all four.
@@ -43,7 +43,7 @@ MODELS_API = "/api/default/llm/models"
 TOOL_CALLS_SQL = APPS / "openobserve" / "gen_ai" / "tool_calls.sql"
 TOOL_CALLS_PIPELINE = APPS / "openobserve" / "gen_ai" / "tool_calls_pipeline.json"
 
-# The Ollama Cloud models Bifrost serves on a flat subscription.
+# The Ollama Cloud models agentgateway serves on a flat subscription.
 OLLAMA_CLOUD_MODELS = {
     "inkling-2-small",
     "gpt-oss:120b",
@@ -75,7 +75,7 @@ def test_mapping_file_holds_exactly_the_four_keys() -> None:
 
 def test_mapping_file_reads_the_agent_from_the_virtual_key_name() -> None:
     mapping = _mapping()
-    assert mapping["agent_name_fields"] == ["bifrost.virtual_key.name"]
+    assert mapping["agent_name_fields"] == ["gateway.caller"]
     assert mapping["agent_id_fields"] == []
     assert mapping["env_fields"] == []
     assert mapping["version_fields"] == []

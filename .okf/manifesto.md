@@ -116,8 +116,8 @@ from the records they cite, and no test checks them.
 - **The household does not depend on the cluster.** Home DNS keeps working
   when the cluster is down, at the cost of publishing private addresses. See
   [ADR 0003](/decisions/0003-lab-names-resolve-from-public-dns.md).
-- **One path per kind of traffic.** Model calls go through Bifrost, even when
-  a direct route would be simpler. See
+- **One path per kind of traffic.** Model calls go through the LLM gateway,
+  even when a direct route would be simpler. See
   [ADR 0008](/decisions/0008-openviking-rerank-goes-through-bifrost.md).
 - **Measure before trusting.** A catalog entry, a passing `terraform validate`
   or a plan that reads well is not proof. Run it against the real thing first.

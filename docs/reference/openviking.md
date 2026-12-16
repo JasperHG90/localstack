@@ -14,9 +14,9 @@ sources:
 
 # OpenViking
 
-A context store for agents, on radxa beside Bifrost. Vectors go to Postgres,
-blobs to SeaweedFS, embeddings and rerank through Bifrost to embark, image
-and text summaries through Bifrost to Ollama Cloud. The browser surface is
+A context store for agents, on radxa. Vectors go to Postgres,
+blobs to SeaweedFS, embeddings and rerank through agentgateway to embark,
+image and text summaries through agentgateway to Ollama Cloud. The browser surface is
 ov-dash at `https://openviking.lab.orangecluster.nl`. The API takes only a
 Vault identity token.
 
@@ -30,9 +30,9 @@ Vault identity token.
 | Blobs | SeaweedFS `openviking-v2` bucket, S3 on `192.168.2.29:8333` (Consul service `seaweedfs`), with a static key from Vault `default/openviking/seaweedfs` |
 | Workspace | host volume `openviking_data_v2`, mounted at `/app/.openviking` |
 | Old store, read-only backup | bucket `openviking`, schema `openviking`, volume `openviking_data`, unused since 2026-10-20. Only the backup and restore keys reach the bucket |
-| Models | Bifrost, as `embark/embedding` and `embark/reranker` |
-| Image and text summaries | Bifrost, as `ollama/inkling-2-small`, thinking off |
-| Query planning | Bifrost, as `ollama/gemma4:31b` |
+| Models | agentgateway, as `embark/embedding` and `embark/reranker` |
+| Image and text summaries | agentgateway, as `ollama/inkling-2-small`, thinking off |
+| Query planning | agentgateway, as `ollama/gemma4:31b` |
 
 The image is derived, and building it is an operator step. See
 `applications/openviking/README.md`.
@@ -134,12 +134,12 @@ from disk per request instead, and Hermes holds a constant endpoint.
 
 The `vlm` block writes every summary: image descriptions, the per-file
 summaries and each directory's `.overview.md` and `.abstract.md`. It points at
-`ollama/inkling-2-small` through Bifrost, the same route as embedding and
-rerank. The virtual key carries `gemini`, `local` and `ollama` alongside `embark`.
+`ollama/inkling-2-small` through agentgateway, the same route as embedding and
+rerank. OpenViking may use every model of `embark` and `ollama`.
 
 Thinking is off through `extra_request_body: {"reasoning_effort": "none"}`.
 OpenViking sends its own `reasoning_effort` only to OpenAI model names, and
-Bifrost drops `think: false`, so this key is the one that reaches the model.
+Bifrost dropped `think: false`, so this key was the one that reached the model.
 With thinking on, the model ran about five times slower and once spent its
 whole token budget without answering.
 
@@ -239,7 +239,7 @@ per-user key, so `encryption.api_key_hashing` governs nothing reachable. The
 `auth_mode` assertion is what keeps both safe: a flip back to `api_key` fails
 the guard before either matters again.
 
-The dimension is **384**, measured against `embark/embedding` through Bifrost.
+The dimension is **384**, measured against `embark/embedding` through the gateway.
 A wrong value corrupts the collection without erroring, which is why the
 checker asserts it rather than a comment recording it.
 

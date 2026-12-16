@@ -1,6 +1,6 @@
 """OpenObserve alerts live as JSON in git and a script pushes them on every apply.
 
-Loop ticket `openobserve-alerts`. Every Grafana rule but Tempo's becomes an
+Loop ticket `openobserve-alerts`. Every Grafana rule but Tempo's and Bifrost's is an
 OpenObserve PromQL alert that sends to Telegram. Grafana is gone since
 `grafana-loki-removal`, so its rules are read from the frozen copy in
 fixtures/grafana_parity.json. The API facts the fake below
@@ -30,10 +30,33 @@ GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
 PARITY = Path(__file__).resolve().parent / "fixtures" / "grafana_parity.json"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
 BACKUPS = ALERTS / "backups.json"
-TEMPO = {"TempoMemoryHigh", "TempoOOMKilled", "TempoTracesDropped"}
+# Rules for services that are gone.
+REMOVED = {
+    "BifrostGatewayDown",
+    "BifrostMemoryHigh",
+    "BifrostProviderDown",
+    "BifrostProviderKeyDown",
+    "CanaryRecallDrop",
+    "CanaryStale",
+    "EmbeddingModelDrift",
+    "EmbeddingNormsUnstable",
+    "NeighborOverlapRising",
+    "PipelineRecallDrop",
+    "RerankCanaryDrop",
+    "RerankDemotesAnswers",
+    "TempoMemoryHigh",
+    "TempoOOMKilled",
+    "TempoTracesDropped",
+}
 # Alerts written after Grafana left, so the parity fixture has no rule for
 # them: each one's group file, severity and pending period.
-NEW_ALERTS = {"LocalModelProviderDown": ("cluster-health", "critical", "5m")}
+NEW_ALERTS = {
+    "AgentgatewayDown": ("cluster-health", "critical", "5m"),
+    "AgentgatewayMemoryHigh": ("cluster-health", "warning", "10m"),
+    "AgentgatewayOllamaKeyIdle": ("cluster-health", "warning", "10m"),
+    "AgentgatewayProviderDown": ("cluster-health", "critical", "5m"),
+    "LocalModelProviderDown": ("cluster-health", "critical", "5m"),
+}
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
 ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
@@ -45,7 +68,7 @@ USUAL_LABELS = {
     "node_cpu_seconds_total": {"instance", "job", "cpu", "mode"},
     "node_filesystem_avail_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
     "node_filesystem_size_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
-    "bifrost_provider_key_up": {"instance", "job", "provider", "key_name"},
+    "agentgateway_requests_total": {"instance", "job", "status", "caller", "upstream_key"},
 }
 
 
@@ -81,7 +104,7 @@ def _alerts() -> dict[str, tuple[str, dict[str, Any]]]:
 
 
 def _moved() -> list[str]:
-    return sorted(set(_grafana_rules()) - TEMPO)
+    return sorted(set(_grafana_rules()) - REMOVED)
 
 
 def _every_alert() -> list[str]:
@@ -171,7 +194,6 @@ def test_terraform_provisioner_runs_the_alert_script_on_the_alerts_folder() -> N
     assert '"default/alerting/telegram"' in provisioner
     assert "openobserve/alerts" in provisioner
     assert re.search(r"TELEGRAM_CHAT_ID\s*=\s*var\.telegram_alert_chat_id", provisioner)
-    assert re.search(r"BIFROST_UNMONITORED_KEYS\s*=\s*var\.bifrost_unmonitored_keys", provisioner)
 
 
 def test_terraform_chat_id_variable_is_declared_and_shown_in_the_example() -> None:
@@ -182,11 +204,11 @@ def test_terraform_chat_id_variable_is_declared_and_shown_in_the_example() -> No
 # ---- the alert files against the Grafana rules ----
 
 
-def test_every_rule_but_tempos_has_exactly_one_alert() -> None:
+def test_every_rule_for_a_live_service_has_exactly_one_alert() -> None:
     names = [a["name"] for alerts in _alert_files().values() for a in alerts]
     assert sorted(names) == _every_alert()
-    assert len(names) == 32 + len(NEW_ALERTS)
-    assert not set(names) & TEMPO
+    assert len(names) == 20 + len(NEW_ALERTS)
+    assert not set(names) & REMOVED
 
 
 def test_every_rule_is_in_the_file_of_its_grafana_group() -> None:
@@ -302,8 +324,44 @@ def test_local_model_provider_down_fires_once_on_any_of_its_three_failures() -> 
     assert fired([("up", target, 0.0)]) == 1
     assert fired(reading(1.0, 0.0, 0.0)) == 1
     assert fired(reading(1.0, 1.0, 0.0)) == 1
-    other = ("up", {"job": "bifrost", "instance": "192.168.2.50:8080"}, 0.0)
+    other = ("up", {"job": "agentgateway", "instance": "192.168.2.50:8091"}, 0.0)
     assert fired([*reading(1.0, 1.0, 1.0), other]) == 0
+
+
+def _answers(key: str, status: str, calls: float) -> tuple[str, dict[str, str], float]:
+    labels = {"job": "agentgateway", "upstream_key": key, "status": status}
+    return ("agentgateway_requests_total", labels, calls)
+
+
+def test_agentgateway_provider_down_needs_errors_and_no_success() -> None:
+    query = _promql("AgentgatewayProviderDown")
+    down = [(frozenset({("upstream_key", "embark_api_key")}), 3.0)]
+    assert evaluate(query, [_answers("embark_api_key", "503", 3.0)]) == down
+    assert evaluate(query, [_answers("embark_api_key", "429", 3.0)]) == down
+    assert evaluate(query, [_answers("embark_api_key", "503", 2.0)]) == [], "too few to tell"
+    recovered = [_answers("embark_api_key", "503", 3.0), _answers("embark_api_key", "200", 1.0)]
+    assert evaluate(query, recovered) == []
+    assert evaluate(query, [_answers("embark_api_key", "400", 3.0)]) == []
+    assert evaluate(query, [_answers("none", "403", 3.0)]) == []
+
+
+@pytest.mark.parametrize("idle", ["ollama_key_personal", "ollama_key_second"])
+def test_agentgateway_ollama_key_idle_names_the_silent_key(idle: str) -> None:
+    """agentgateway retries on the other key and does not count the failed try,
+    so a dead key shows only as one that answers nothing."""
+    query = _promql("AgentgatewayOllamaKeyIdle")
+    [other] = {"ollama_key_personal", "ollama_key_second"} - {idle}
+
+    def fired(series: list[tuple[str, dict[str, str], float]]) -> list[str]:
+        result = evaluate(query, series)
+        assert isinstance(result, list)
+        return [dict(labels)["upstream_key"] for labels, _ in result]
+
+    assert fired([_answers(other, "200", 50.0)]) == [idle]
+    assert fired([_answers(other, "200", 50.0), _answers(idle, "200", 0.0)]) == [idle]
+    assert fired([_answers(other, "200", 50.0), _answers(idle, "200", 9.0)]) == []
+    assert fired([_answers(other, "200", 5.0)]) == [], "too little traffic to tell"
+    assert fired([]) == []
 
 
 def test_trace_ingest_failing_fires_on_its_two_failure_cases_only() -> None:
@@ -614,7 +672,6 @@ class _Fake:
             "STUB_PASSWORD": ROOT_PASSWORD,
             "STUB_TOKEN": BOT_TOKEN,
             "TELEGRAM_CHAT_ID": CHAT_ID,
-            "BIFROST_UNMONITORED_KEYS": "keya|keyb",
             **(extra_env or {}),
         }
         return subprocess.run(
@@ -780,27 +837,6 @@ def test_push_alert_twice_leaves_one_copy_of_every_alert_in_the_repo(fake: _Fake
     names = [a["name"] for a in fake.stored("alerts")]
     assert sorted(names) == _every_alert()
     assert not fake.writes("/api/")
-
-
-def test_push_alert_fills_in_unmonitored_keys_before_comparing(fake: _Fake) -> None:
-    body = _alert("BifrostProviderKeyDown")
-    body["query_condition"]["promql"] = 'x{key_name!~"ollama-(__BIFROST_UNMONITORED_KEYS__)"} == 0'
-    fake.write_alerts("cluster-health.json", [body])
-    result = fake.run()
-    assert result.returncode == 0, result.stderr
-    [post] = fake.requests("POST", ALERTS_API)
-    assert post["body"]["query_condition"]["promql"] == 'x{key_name!~"ollama-(keya|keyb)"} == 0'
-    assert not fake.run().returncode and not fake.writes(ALERTS_API)
-
-
-def test_push_alert_refuses_the_unmonitored_keys_placeholder_without_a_value(
-    fake: _Fake,
-) -> None:
-    body = _alert("BifrostProviderKeyDown", "__BIFROST_UNMONITORED_KEYS__")
-    fake.write_alerts("cluster-health.json", [body])
-    result = fake.run({"BIFROST_UNMONITORED_KEYS": ""})
-    assert result.returncode != 0
-    assert not fake.writes(ALERTS_API)
 
 
 def test_push_backup_missed_sql_alerts_once_then_leaves_them_alone(fake: _Fake) -> None:

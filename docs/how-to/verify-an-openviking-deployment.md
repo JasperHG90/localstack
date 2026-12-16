@@ -1,12 +1,11 @@
 ---
-description: "Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through Bifrost."
+description: "Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through agentgateway."
 stale_after: 2027-01-19
 sources:
   - resource: deployments/applications/services/openviking.hcl
   - resource: deployments/applications/services/ov-dash.hcl
   - resource: scripts/ov_identity_probe.py
-  - resource: scripts/bifrost_smoke.py
-  - resource: scripts/embark_rerank.py
+  - resource: deployments/applications/services/agentgateway/gateway.yaml
   - resource: scripts/check_openviking_config.py
 ---
 
@@ -16,7 +15,7 @@ sources:
 
 Check a deployed OpenViking after an apply: that it refuses anonymous
 calls, answers authenticated ones in the caller's own tree, and reaches
-embark through Bifrost. `scripts/check_openviking_config.py` checks the
+embark through agentgateway. `scripts/check_openviking_config.py` checks the
 config statically and does **not** measure anything about a running
 service. These checks need a deployment, and nothing in this repo automates
 them.
@@ -82,22 +81,34 @@ $ python3 scripts/ov_identity_probe.py --account lab --user jasper
 
 ### Step 6: Check embeddings reach embark
 
-This checks that embeddings reach embark through the Bifrost gateway.
+This checks that embeddings reach embark through agentgateway. Get a token
+first. It stays in the shell variable and is valid for a day.
 
-```console
-$ python3 scripts/bifrost_smoke.py
+```sh
+TOKEN=$(VAULT_TOKEN=$(localstack token vault) vault read \
+  -address=https://vault.lab.orangecluster.nl \
+  -field=token identity/oidc/token/agentgateway-operator)
+curl -sSf https://agentgateway.lab.orangecluster.nl/v1/embeddings \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"model": "embark/embedding", "input": "hello"}' \
+  | jq '.data[0].embedding | length'
 ```
+
+You should see `384`.
 
 ### Step 7: Check rerank reaches embark
 
-This checks that rerank reaches embark, in the bare-string shape OpenViking
-sends. `scripts/bifrost_smoke.py` does NOT cover this: its rerank calls
-assert a 401 and deliberately send the object form, so a green run says
-nothing about it.
+This checks rerank in the shape OpenViking sends, with documents as bare
+strings.
 
-```console
-$ python3 scripts/embark_rerank.py
+```sh
+curl -sSf https://agentgateway.lab.orangecluster.nl/v1/rerank \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"model": "embark/reranker", "query": "fruit", "documents": ["an apple", "a car"]}' \
+  | jq '.results | length'
 ```
+
+You should see `2`.
 
 ### Step 8: Time an authenticated call
 

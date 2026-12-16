@@ -53,3 +53,10 @@ role follows today. The operator chose the GitHub secret.
 - The `kmctl-ci` key is a static credential outside Vault. Rotating it means
   replacing the Terraform resource and the kmctl secret by hand.
 - `docs/reference/github-actions.md` documents the mode and the kmctl caller.
+
+## Corrections
+
+- 2026-12-16: kmctl's audit no longer uses the `kmctl-ci` key or the
+  `AUDIT_API_KEY` secret. It mints a one-hour agentgateway token as
+  `kmctl-knowledge-audit`, and the release notes do so as `kmctl-release`. The
+  key is gone. A caller that needs no Vault token still leaves `vault-role` empty.

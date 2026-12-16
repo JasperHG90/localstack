@@ -4,25 +4,25 @@
 - [How to add a service to the edge](add-a-service-to-the-edge.md): Give a Nomad service an https://<name>.lab.orangecluster.nl route through the HAProxy edge.
 - [How to add a service that logs people in through Vault](add-a-vault-oidc-client.md): Register a service as a client of Vault's lab OIDC provider so people sign in to it with their Vault login.
 - [How to add an app-user tier](add-an-app-user-tier.md): Give a service its own access tier as a Vault group its OIDC client can admit, and put people in it.
-- [How to add an LLM judge in OpenObserve](add-an-llm-judge-in-openobserve.md): Write an OpenObserve LLM-judge scorer that scores through Bifrost, and test it before saving.
+- [How to add an LLM judge in OpenObserve](add-an-llm-judge-in-openobserve.md): Write an OpenObserve LLM-judge scorer that scores through the lab's LLM gateway, and test it before saving.
 - [How to apply a backup infrastructure change](apply-a-backup-infrastructure-change.md): Apply a Terraform change to the GCS backup bucket, its service account, IAM or key.
 - [How to authenticate a GitHub workflow to the lab](authenticate-a-github-workflow-to-the-lab.md): Let a workflow in one of your repositories join the tailnet and get a short-lived Vault token through the lab-auth action.
-- [How to call Bifrost from a GitHub workflow](call-bifrost-from-a-github-workflow.md): Let a GitHub workflow call models through the lab's Bifrost gateway with its own virtual key, joining the tailnet through lab-auth.
 - [How to call OpenViking from the CLI](call-openviking-from-the-cli.md): Make an authenticated call to the OpenViking API from a shell with a Vault identity token.
 - [How to add, remove, or reorder a dash tile](change-a-dash-tile.md): Add, remove or reorder the tiles and headings https://dash.lab.orangecluster.nl shows.
 - [How to check JetStream disk usage](check-jetstream-disk-usage.md): See how much disk each JetStream stream uses and how much room is left on radxa-dragon-q6a.
 - [How to check that lab names resolve](check-lab-dns.md): Confirm that lab.orangecluster.nl names resolve to the edge and the apex still points at the public site.
 - [How to check the edge certificate](check-the-edge-certificate.md): See when the edge's wildcard certificate last renewed, whether the nightly acme job succeeded, and whether clients trust it.
 - [How to connect a Nomad job to NATS](connect-a-nomad-job-to-nats.md): Hand a Nomad task the NATS broker's URL through its environment.
+- [How to connect Claude Code to agentgateway](connect-claude-code-to-agentgateway.md): Run Claude Code on your machine through the lab's LLM gateway, signed in with a one-day Vault token instead of a key.
 - [How to create a JetStream stream](create-a-jetstream-stream.md): Create a JetStream stream, publish to it and read it back through a durable consumer.
 - [How to delete a lost session's Nomad and Consul tokens](delete-a-lost-sessions-brokered-tokens.md): Close a lost localstack session by deleting its brokered Nomad and Consul tokens when its Vault token cannot be revoked.
 - [How to delete a Nomad dynamic host volume](delete-a-nomad-dynamic-host-volume.md): Delete a Nomad dynamic host volume that Terraform does not manage, through the Nomad HTTP API.
 - [How to exchange a workload JWT for SeaweedFS credentials](exchange-a-workload-jwt-for-seaweedfs-credentials.md): Trade a Nomad job's workload JWT for short-lived SeaweedFS credentials by hand, to prove a keyless job's role works.
 - [How to expose Python metrics to Prometheus](expose-python-metrics-to-prometheus.md): Expose a Python service's metrics and register them in Consul so Prometheus scrapes them with no config change.
 - [How to get the operator password](get-the-operator-password.md): Read the Vault operator password out of band once, so localstack login can prompt for it.
+- [How to give a client an agentgateway key](give-a-client-an-agentgateway-key.md): Make a virtual key for a client that cannot get a Vault token, limit it to named models, and use it.
 - [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with ov-sync-consumer as the example.
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as the registry does.
-- [How to group Claude Code sessions in OpenObserve](group-claude-code-sessions-in-openobserve.md): Install the Claude Code wrapper so each launch shows as one session, with its tokens, under its agent in OpenObserve.
 - [How to install the localstack CLI](install-the-localstack-cli.md): Install the released localstack CLI on any machine with uv, check its version, and log in to Vault.
 - [How to join and leave the admin group](join-and-leave-the-admin-group.md): Join the Vault admin group for an incident and leave it afterward, without wiping the group's other members.
 - [How to log in to Vault](log-in-to-vault.md): Log in to Vault as yourself with userpass and a TOTP passcode, so your token carries the identity that group membership and OIDC assignments need.
@@ -36,7 +36,6 @@
 - [How to remove a JetStream stream](remove-a-jetstream-stream.md): Delete a JetStream stream and the messages it holds.
 - [How to remove Vault login MFA completely](remove-vault-login-mfa.md): Remove Vault login MFA completely, enforcement first and then the TOTP method, without locking everyone out.
 - [How to request lab access for a workflow in another repository](request-lab-access-for-a-workflow-in-another-repository.md): For an agent working in another of the operator's repositories: get one of its GitHub workflows a Vault role, and an OpenViking sync if it needs one, by asking the operator for the right thing.
-- [How to re-seed the driftwatch baseline](reseed-the-driftwatch-baseline.md): Re-seed the driftwatch baseline after a deliberate embedding model change, so EmbeddingModelDrift stops firing.
 - [How to reset a JetStream consumer](reset-a-jetstream-consumer.md): Reset a misbehaving JetStream consumer by deleting it so the next subscriber re-creates it.
 - [How to respond to a retrieval-quality alert](respond-to-a-retrieval-quality-alert.md): Find the part of the retrieval stack behind a retrieval-quality alert and check it, rule by rule.
 - [How to revoke a lost or stolen session](revoke-a-lost-or-stolen-session.md): End a lost or stolen localstack session and its three brokered Nomad and Consul tokens, with or without the session file.
@@ -52,8 +51,8 @@
 - [How to sync a local folder to OpenViking with ovsq](sync-a-local-folder-to-openviking-with-ovsq.md): Mint 15-minute S3 credentials from your Vault session and sync a local folder into viking://user/jasper/resources/local/ with ovsq.
 - [How to sync repository folders to the ov-sync bucket](sync-repository-folders-to-the-ov-sync-bucket.md): Mirror a repository's docs/ and .okf/ into its own prefix of the ov-sync bucket on every push to main, so ov-sync-consumer writes them to OpenViking.
 - [How to test ACME job changes on staging](test-acme-job-changes-on-staging.md): Test a change to the acme job against Let's Encrypt staging, prove it does not re-issue, and switch back to production.
-- [How to trace an AI agent in a GitHub workflow](trace-an-ai-agent-in-a-github-workflow.md): Send an AI agent's model calls in a workflow through Bifrost with its own key from Vault, so each run shows in OpenObserve as one session under its agent.
+- [How to trace an AI agent in a GitHub workflow](trace-an-ai-agent-in-a-github-workflow.md): Send an AI agent's model calls in a workflow through the lab's gateway with a one-hour Vault token, so each run shows in OpenObserve as one session under its agent.
 - [How to turn off Vault login MFA](turn-off-vault-login-mfa.md): Stop Vault asking for a TOTP code by deleting the login enforcement, even when you cannot log in.
 - [How to use NATS from Python](use-nats-from-python.md): Publish, subscribe and consume JetStream streams on the cluster's NATS broker from Python with nats-py.
-- [How to verify an OpenViking deployment](verify-an-openviking-deployment.md): Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through Bifrost.
+- [How to verify an OpenViking deployment](verify-an-openviking-deployment.md): Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through agentgateway.
 - [How to verify the workload identity chain](verify-the-workload-identity-chain.md): Prove end to end that a Nomad job reads its own Vault secret with its workload identity and cannot read another job's.

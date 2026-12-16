@@ -3,7 +3,7 @@
   "description": "clef:27b decision judge: did an OpenViking viking_search call return at least one result relevant to its query? input = tool call arguments, output = tool call result.",
   "type": "llm_judge",
   "scoreConfig": "viking_search_hit",
-  "provider": "Bifrost decisions",
+  "provider": "agentgateway decisions",
   "templateFile": "viking_search_hit.txt",
   "params": {
     "temperature": 0.0,

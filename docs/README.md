@@ -37,7 +37,8 @@ and step with the arrow keys.
 - [Add a service that logs people in through Vault](how-to/add-a-vault-oidc-client.md)
 - [Authenticate a GitHub workflow to the lab](how-to/authenticate-a-github-workflow-to-the-lab.md)
 - [Request lab access for a workflow in another repository](how-to/request-lab-access-for-a-workflow-in-another-repository.md)
-- [Call Bifrost from a GitHub workflow](how-to/call-bifrost-from-a-github-workflow.md)
+- [Give a client an agentgateway key](how-to/give-a-client-an-agentgateway-key.md)
+- [Connect Claude Code to agentgateway](how-to/connect-claude-code-to-agentgateway.md)
 - [Sync repository folders to the ov-sync bucket](how-to/sync-repository-folders-to-the-ov-sync-bucket.md)
 - [Sync a local folder to OpenViking with ovsq](how-to/sync-a-local-folder-to-openviking-with-ovsq.md)
 
@@ -74,11 +75,9 @@ and step with the arrow keys.
 - [Expose Python metrics to Prometheus](how-to/expose-python-metrics-to-prometheus.md)
 - [Ship Python logs to OpenObserve](how-to/ship-python-logs-to-openobserve.md)
 - [Send traces to OpenObserve](how-to/send-traces-to-openobserve.md)
-- [Group Claude Code sessions in OpenObserve](how-to/group-claude-code-sessions-in-openobserve.md)
 - [Trace an AI agent in a GitHub workflow](how-to/trace-an-ai-agent-in-a-github-workflow.md)
 - [Add an LLM judge in OpenObserve](how-to/add-an-llm-judge-in-openobserve.md)
 - [Respond to a retrieval-quality alert](how-to/respond-to-a-retrieval-quality-alert.md)
-- [Re-seed the driftwatch baseline](how-to/reseed-the-driftwatch-baseline.md)
 
 **Backups**
 
@@ -132,6 +131,7 @@ and step with the arrow keys.
 **Edge**
 
 - [HAProxy routes and ports](reference/edge-routes.md)
+- [LLM gateway](reference/llm-gateway.md)
 - [DNS for the lab zone](reference/dns.md)
 - [TLS certificates](reference/tls-certificates.md)
 
@@ -162,7 +162,6 @@ and step with the arrow keys.
 - [Two-factor auth on Vault logins](explanation/vault-login-mfa.md)
 - [Why lab names are in public DNS](explanation/public-lab-dns.md)
 - [Why monitoring is not behind the edge](explanation/why-monitoring-is-not-behind-the-edge.md)
-- [The retrieval-quality canary](explanation/retrieval-quality-canary.md)
 - [Why each backup job has its own credentials](explanation/backup-job-credentials.md)
 - [OpenViking identity](explanation/openviking-identity.md)
 - [How dash reaches two tasks through one route](explanation/dash-routing.md)

@@ -1,7 +1,7 @@
 ---
 type: component
 title: OpenObserve, the trace and dashboard-metrics store
-description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI routed straight from the edge, with sign-in through Dex and Vault or its root login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices, tool-call pipeline, Bifrost model provider and eval objects (score configs, scorers, eval jobs, datasets) pushed from git, the loopback forwarder that provider calls through, the Alloy transform that leaves one LLM span per Bifrost call, the session headers from Hermes and the Claude Code wrapper, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
+description: "How OpenObserve Enterprise v1.2.0 runs on orangepi4a in the slot MLflow left: one process in local mode, roles checked against OpenFGA on loopback, data keyless in the openobserve SeaweedFS bucket, metadata on a host volume, its UI routed straight from the edge, with sign-in through Dex and Vault or its root login, a root user from Vault, the ingest-only tokens Alloy sends traces and logs and Prometheus sends metrics with, the dashboards, alerts, gen_ai agent mapping, model prices, tool-call pipeline, model providers and eval objects (score configs, scorers, eval jobs, datasets) pushed from git, the loopback forwarder that provider calls through, the LLM spans agentgateway sends, the session ids from Hermes and Claude Code, and why its AI assistant is off: the o2-ai agent ran out of memory on jetson-orin-nano, and what turning it back on takes. Lists the resources in each root, the firewall callers, how to rotate the token, and the settings that fail quietly."
 tags: [openobserve, tracing, observability, seaweedfs, keyless, dex, orangepi4a, openfga, enterprise]
 status: stable
 generated:
@@ -71,12 +71,8 @@ sources:
     resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - id: dashboards-test
     resource: cli/tests/test_openobserve_dashboards.py
-  - id: bifrost-jobspec
-    resource: deployments/applications/services/bifrost.hcl
-  - id: bifrost-jobspec-config
-    resource: deployments/applications/services/bifrost/config.json
-  - id: bifrost-otel-test
-    resource: cli/tests/test_bifrost_otel.py
+  - id: agentgateway-config
+    resource: deployments/applications/services/agentgateway/gateway.yaml
   - id: watcher-jobspec
     resource: deployments/applications/services/openobserve-watcher.hcl
   - id: watcher-script
@@ -94,25 +90,21 @@ sources:
   - id: hermes-jobspec-config
     resource: deployments/applications/services/hermes/config.yaml
   - id: hermes-session-test
-    resource: cli/tests/test_hermes_bifrost_session.py
+    resource: cli/tests/test_hermes_gateway_session.py
   - id: model-pricing
     resource: deployments/applications/openobserve/gen_ai/model_pricing.json
   - id: alloy-jobspec
     resource: deployments/infrastructure/services/alloy.hcl
   - id: alloy-test
     resource: cli/tests/test_alloy.py
-  - id: claude-session-wrapper
-    resource: scripts/claude_bifrost_session.sh
-  - id: claude-session-wrapper-test
-    resource: cli/tests/test_claude_bifrost_session.py
   - id: openviking-db-tracing-test
     resource: cli/tests/test_openviking_db_tracing.py
   - id: providers-push
     resource: scripts/openobserve_push_providers.sh
   - id: providers-file
-    resource: deployments/applications/openobserve/providers/bifrost.json
+    resource: deployments/applications/openobserve/providers/agentgateway.json
   - id: providers-decisions-file
-    resource: deployments/applications/openobserve/providers/bifrost_decisions.json
+    resource: deployments/applications/openobserve/providers/agentgateway_decisions.json
   - id: providers-test
     resource: cli/tests/test_openobserve_providers.py
   - id: tool-calls-sql
@@ -141,55 +133,13 @@ It serves LLM Insights (latency, tokens, cost), Agents and Sessions for spans
 with `gen_ai_*` attributes (spike:mlflow-to-openobserve/1). See
 [Agents and sessions](#agents-and-sessions).
 
-## Bifrost's LLM spans
+## agentgateway's LLM spans
 
-Bifrost 2.7.0 traces every call it proxies with its `otel` plugin, set in the
-`plugins` array of
-`deployments/applications/services/bifrost/config.json`. It sends OTLP gRPC to
-Alloy on `127.0.0.1:4319`, so Bifrost stays on host networking, with
-`service_name` `bifrost` and `trace_type` `genai_extension`
-(spike:bifrost-genai-traces/1). No app changes.
-
-Bifrost stores plugin state in its Postgres config store. An entry added to
-config.json turns the plugin on against a store that already holds data, but
-deleting the entry later does not turn it off: the stored row keeps it
-running. To turn the plugin off, set `"enabled": false` in the entry and
-re-apply (spike:bifrost-genai-traces/4). `cli/tests/test_bifrost_otel.py`
-pins the entry as present with `enabled: true`.
-
-Each call made 26 spans: 24 `plugin.*` hook spans, the root
-`/v1/chat/completions` span and the `chat <model>` generation span.
-`plugin_span_filter` `{"mode": "include", "plugins": []}` drops the hook
-spans, leaving 2. Before ticket `llm-spans-identity`, LLM Insights counted
-each call twice. Bifrost puts
-`gen_ai.operation.name` and token usage on the generation span only, but
-OpenObserve adds `gen_ai_operation_name` and its own token estimate to the
-root span when it ingests it. Spike 1 read the spans back from OpenObserve,
-which is why it found those fields on both spans, the root at 16 tokens
-against the generation span's 18. An OTel collector's debug exporter, placed
-where OpenObserve would be, shows them on the generation span alone.
-`disable_root_span_content` strips the messages
-from the root span, so OpenObserve estimates 0 tokens for it and token totals
-are right, but the root span still counts as a call. This was measured on a
-local OpenObserve Enterprise v1.2.0 with a fake upstream, on 2026-12-09.
-After the apply on 2026-12-09 the plugin ran on radxa: the smoke script's
-embedding call reached OpenObserve through Alloy as the root `/v1/embeddings`
-span (0 tokens) and the `embeddings embedding` generation span (4 input
-tokens), with no `plugin.*` spans, so the filter holds against the Postgres
-store and the double count is as measured.
-`export_overhead_spans` is off by default and stays unset.
-
-OpenObserve counts a span as an LLM span when it carries any of a set of
-keys, `gen_ai.operation.name` and `gen_ai.request.model` among them, and
-Bifrost puts such keys on both spans. An `otelcol.processor.transform
-"openobserve"` in `deployments/infrastructure/services/alloy.hcl`, on the
-OpenObserve leg only, removes them from Bifrost's root SERVER span, so each
-call counts once, as its `chat <model>` span.
-The transform keeps a root whose `bifrost.error.type` starts with `policy_`:
-Bifrost makes no chat span for a call it refuses (a blocked model or an
-unknown key), so that root is the call's only LLM span
-(spike:llm-spans-identity/2, /3). Streamed calls behave the same
-(spike:llm-spans-identity/5).
+[agentgateway](/components/agentgateway.md) sends its spans to Alloy on its own node.
+It puts the LLM fields, messages and tool calls on one span per call, in the
+shape Bifrost used, so the agent mapping, the Sessions view and `tool_calls.sql`
+read old and new spans alike. Its small child spans carry no LLM fields, so each
+call counts once and Alloy changes nothing.
 
 ## The Databases page
 
@@ -207,7 +157,7 @@ the page reads that plus a live tail of raw spans
 (spike:openobserve-databases-view/1).
 
 No other service can send such spans by config. OpenFGA's Postgres spans are
-INTERNAL with no `db.*` attributes, Bifrost's GORM store has no OpenTelemetry
+INTERNAL with no `db.*` attributes, Bifrost's GORM store had no OpenTelemetry
 plugin, and embark, the only Redis client, sends no traces.
 
 The Metrics tab is filled by `otel-postgres`
@@ -255,16 +205,15 @@ panels open as well it peaked at 1361 MiB under 1536 MB
 ## Agents and sessions
 
 The LLM section's Agents view groups spans on `gen_ai_agent_name`, and its
-Sessions view on `gen_ai_conversation_id`. Bifrost 2.7.0 sets neither, so
-both are filled from outside it (spike:llm-traces-sessions-agents/1, /3, /4).
+Sessions view on `gen_ai_conversation_id`
+(spike:llm-traces-sessions-agents/1, /3, /4).
 
 Agents come from OpenObserve's per-org agent mapping, which names the span
 fields it reads an agent from at ingest.
 `deployments/applications/openobserve/gen_ai/agent_mapping.json` sets
-`agent_name_fields` to `["bifrost.virtual_key.name"]`, so the `chat <model>`
-span, the only one carrying the key name, gains
-`gen_ai_agent_name=<key name>`. Each virtual key (hermes, openviking and the
-rest) shows as its own agent. The file names a field, never a key.
+`agent_name_fields` to `["gateway.caller"]`, the field
+agentgateway writes the caller's name to, so each caller (hermes, openviking and
+the rest) shows as its own agent.
 `terraform_data.openobserve_genai_settings` runs
 `scripts/openobserve_push_genai_settings.sh` on every apply. It GETs
 `/api/default/settings/gen_ai/agent_mapping` and PUTs the file only when the
@@ -272,31 +221,19 @@ stored mapping differs. A PUT replaces all four keys, so the file holds all
 four, and its empty `agent_id_fields`, `env_fields` and `version_fields`
 replace OpenObserve's defaults for those.
 
-Sessions filtered by agent need the session id and the agent on the same
-span. The otel plugin sets `apply_trace_dimensions_to_child_spans`, which
-copies each `x-bf-dim-*` header onto the chat span, except names under
-reserved prefixes such as `gen_ai.` and `session.`. So callers send the
-session as `x-bf-dim-traceloop.association.properties.session_id`, which
-OpenObserve reads into `gen_ai_conversation_id` on the chat span
-(spike:llm-spans-identity/1).
+agentgateway fills the session on the same span, from the first of these a
+request carries:
 
-- Hermes's Bifrost provider plugin, written by
-  `deployments/applications/services/hermes.hcl`, returns that header from
+- Hermes's provider plugin, written by
+  `deployments/applications/services/hermes.hcl`, returns
+  `x-session-id` from
   `build_api_kwargs_extras`, the one hook that gets the session id per
   request in hermes-agent v0.23.4 (spike:llm-traces-sessions-agents/2).
-- Claude Code sends its session id only in `x-claude-code-session-id`, which
-  Bifrost puts on the root span as `session.id`. The Alloy transform copies
-  it into `gen_ai.conversation.id` before it strips the root, so an unwrapped
-  launch still groups, with 0 tokens. `scripts/claude_bifrost_session.sh`,
-  installed on PATH as `claude` ahead of the real one, adds the traceloop
-  header with a fresh UUID to `ANTHROPIC_CUSTOM_HEADERS` on each launch, so
-  the chat span carries the session and its tokens. The copy skips a root
-  that carries the wrapper's header, or a wrapped launch would show twice
-  (spike:llm-spans-identity/6).
+- Claude Code sends `x-claude-code-session-id` by itself.
 - An AI agent in a GitHub workflow gets the header from the
-  `bifrost-agent` action, which adds it to `ANTHROPIC_CUSTOM_HEADERS` and
-  `BIFROST_SESSION_ID` with `github-<run id>-<run attempt>`, so each run is
-  one session under the caller's key name
+  `agentgateway-agent` action, which adds it to `ANTHROPIC_CUSTOM_HEADERS` and
+  `AGENTGATEWAY_SESSION_ID` with `github-<run id>-<run attempt>`, so each run is
+  one session under the caller's name
   ([ADR 0062](/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md)).
 - OpenViking sends no session id.
 
@@ -305,11 +242,11 @@ OpenObserve reads into `gen_ai_conversation_id` on the chat span
 The Session view's tool count, its Tool Hotspots and the server's tool queries
 count only spans whose `gen_ai_operation_name` is `execute_tool`
 (spike:openobserve-tool-calls/1). Nothing in the cluster sends one: Hermes
-runs its tools in process and Bifrost traces only the model call. The request
+runs its tools in process and the gateway traces only the model call. The request
 that sends tool results back to the model holds both halves of each call, in
 the chat span's `gen_ai.input.messages`: the last assistant message's
 `tool_calls: [{id, name, type, args}]`, then one `role: "tool"` message per
-result with its `tool_call_id` and `content`. Bifrost writes that shape, as
+result with its `tool_call_id` and `content`. The gateway writes that shape, as
 compact JSON with `role` first, for Hermes, Claude Code and unnamed callers
 alike (spike:openobserve-tool-call-payloads/2).
 
@@ -343,7 +280,7 @@ own rows. Over the busiest real hour on the production image, capped at
 The windows follow a cursor and never overlap, so each span is read once. A
 trace's `_timestamp` is the span's start, and a chat span reaches OpenObserve
 only when the call ends, so the delay must outlast the longest call. On prod
-the worst lag was 81 s; Bifrost's timeouts and retries allow about 6 minutes
+the worst lag was 81 s, and the gateway's timeouts and retries allow about 6 minutes
 (spike:openobserve-tool-calls-sql/5). A span that arrives after its window
 was read is never counted. OpenObserve drops rows older than its ingest limit
 (5 hours), so an outage longer than that loses those windows.
@@ -378,9 +315,9 @@ OpenObserve marks a span `unpriced` when no pricing definition matches its
 model, and `free` when one matches with every tier at $0. An org definition
 beats a built-in one. `deployments/applications/openobserve/gen_ai/model_pricing.json`
 holds a $0 definition for each model with no per-token cost: the Ollama Cloud
-models Bifrost serves on a flat subscription and embark's `embedding` and
-`reranker`. Each `match_pattern` is `^(?:[^/]+/)?<escaped model>$`: Bifrost
-strips the provider prefix, so OpenObserve prices the bare name.
+models the gateway serves on a flat subscription and embark's `embedding` and
+`reranker`. Each `match_pattern` is `^(?:[^/]+/)?<escaped model>$`, which
+matches with or without the provider prefix.
 `scripts/openobserve_push_genai_settings.sh` pushes the file on every apply,
 after the agent mapping: it finds each org definition by name, POSTs a
 missing one (201), PUTs `/api/default/llm/models/{id}` when a field differs
@@ -431,12 +368,10 @@ plugins from npm. Without a cap, opencode grew to 9.6 GB
 (spike:openobserve-bifrost-llm/6). Stub ticket `openobserve-agent-memory`
 holds the follow-up.
 
-**What stays.** `bifrost_virtual_key.openobserve`, which allows every ollama
-model and which the model provider now uses too, and
-`random_password.openobserve_agent_secret` written to Vault twice, because a
+**What stays.** `random_password.openobserve_agent_secret` written to Vault twice, because a
 job reads only its own prefix: `default/openobserve/agent` holds the shared
-secret for OpenObserve, and `default/openobserve-agent/agent` holds the Bifrost
-key and the secret for the agent.
+secret for OpenObserve, and `default/openobserve-agent/agent` holds the same
+secret for the agent. Its Bifrost key is gone.
 
 **Turning it back on.** Restore `deployments/applications/services/openobserve-agent.hcl`
 from git (`git show 400d98531:deployments/applications/services/openobserve-agent.hcl`,
@@ -445,12 +380,13 @@ the version with `memory_swap`; it was added in `b485ad18b`), with its
 admitting `.29` and `.46` to 8004. In `openobserve.hcl`, set
 `O2_AI_ENABLED=true` and `O2_AGENT_URL=http://<agent node>:8004`, and render
 `O2_AI_INTERNAL_SECRET` from `default/openobserve/agent` in a `template`
-block. `b485ad18b` shows all three. The agent needs more memory than 990 MB
+block. `b485ad18b` shows all three. The old jobspec calls Bifrost, so give the
+agent a token sidecar and an agentgateway caller instead. The agent needs more memory than 990 MB
 and a longer guard timeout first.
 
-**What the agent needed, as tested.** It used gateway mode: it POSTs
-`http://192.168.2.50:8080/v1/chat/completions` with the `openobserve` key as a
-bearer token (spike:openobserve-bifrost-llm/2, /8). Bifrost sends prompts on
+**What the agent needed, as tested against Bifrost.** It used gateway mode: it
+POSTed `http://192.168.2.50:8080/v1/chat/completions` with the `openobserve` key as a
+bearer token (spike:openobserve-bifrost-llm/2, /8). The gateway sends prompts on
 to Ollama Cloud, so log lines the agent read would leave the cluster to that
 provider. A user's chat turn carries the user's own OpenObserve credential,
 which the agent checks (`O2_VALIDATE_USER_TOKEN`). Server-to-server calls
@@ -476,45 +412,40 @@ every chat turn failed (spike:openobserve-bifrost-llm/8).
 ## The model provider
 
 OpenObserve's LLM judges, scorers, online evaluations and playground call the
-org's default model provider. That is Bifrost, as an `openai` provider with
-`ollama/deepseek-v4.1-flash` as its default, on the `openobserve` virtual key,
-which allows every ollama model (`allowed_models = ["*"]`).
-`deployments/applications/openobserve/providers/bifrost.json` holds it without
+org's default model provider. That is agentgateway, as an `openai` provider with
+`ollama/deepseek-v4.1-flash` as its default, calling as `openobserve`, which may
+use every ollama model.
+`deployments/applications/openobserve/providers/agentgateway.json` holds it without
 endpoint, key or model list, and `scripts/openobserve_push_providers.sh`
 registers it on every apply (`terraform_data.openobserve_providers`). The
 script finds the provider by name, POSTs it when missing and PUTs it by id
-otherwise. It PUTs on every run, because OpenObserve masks the stored key and
-a rotated key cannot be seen any other way. It adds the endpoint from its
-argument and the key from `default/openobserve/bifrost`, passed in a body file.
+otherwise. It adds the endpoint from its argument and a placeholder key, since
+the sidecar below supplies the real credential.
 
 **The model list.** OpenObserve enforces a provider's `availableModels`: a
 scorer naming a model outside it gets a 400 before any call
 (spike:openobserve-ollama-models/2). So on every apply the script reads
-Bifrost's catalog, `GET /v1/models` on the openobserve key at the address
-`null_resource.bifrost_ready` polls, and sends the `ollama/` ids, sorted, as
-`availableModels`. Bifrost lists every catalog model of the key's providers
-whatever models the key allows, 27 ollama ids on 2026-12-11
-(spike:openobserve-ollama-models/1). The key reaches curl on stdin. The apply
-fails when the catalog call fails, lists no ollama model, or lacks the
-default model. A model added to Bifrost's catalog reaches OpenObserve on the
-next apply of the applications root.
+the gateway's list, `GET /v1/models`, through the sidecar over SSH, and sends the
+`ollama/` ids, sorted, as `availableModels`. The apply fails when that call
+fails, lists no ollama model, or lacks the default model. A model the gateway
+added reaches OpenObserve on the next apply of the applications root.
 
-**The decision provider.** `providers/bifrost_decisions.json` adds `Bifrost
+**The decision provider.** `providers/agentgateway_decisions.json` adds `agentgateway
 decisions`, a `systemone` (System One) provider for scorers on
-`ollama/clef:27b`. clef is a decision model: Bifrost serves it on its
+`ollama/clef:27b`. clef is a decision model: the gateway serves it on its
 decisions routes and refuses it on chat completions. The file names its
 path, `/typesafe/v1`, and OpenObserve appends `/systemone`, the route on
-which Bifrost answers for any decision provider given a `provider/model`
+which it answers for any decision provider given a `provider/model`
 name. Checked live on 2026-12-12: OpenObserve v1.2.0 stored the provider
 with that endpoint, and `POST /api/default/scorers/test` with an LLM judge on
 it scored "Paris is the capital of France." for the capital of France at
 0.9476 and "Berlin ..." at 0.0189, with reasoning "System One yes-probability
 ... scaled onto 0-1". The file names its model, so the script sends that list
 after checking the model is in the catalog, and leaves clef out of the
-`Bifrost` provider's list, where chat completions would refuse it.
+`agentgateway` provider's list, where chat completions would refuse it.
 OpenObserve's docs say the type is for scorers only.
 
-Each provider file names its `path` on the forwarder (`/v1` for Bifrost). The
+Each provider file names its `path` on the sidecar (`/v1` for `agentgateway`). The
 script checks every file (a path, a default model, catalog models) before its
 first write, so a bad file leaves OpenObserve as it was.
 
@@ -523,14 +454,13 @@ keeps the key encrypted in its own database (spike:openobserve-model-provider/2)
 
 **Why loopback.** The SSRF guard refuses a provider on any private IP, and
 `ZO_SSRF_ALLOWED_CIDRS` covers only send-only destinations
-(spike:openobserve-model-provider/1). So the `bifrost-forwarder` task, socat
-in OpenObserve's group, forwards `127.0.0.1:18080` to Bifrost at the address
-`null_resource.bifrost_ready` polls, and OpenObserve runs with
-`ZO_SSRF_ALLOW_LOOPBACK=true`. The deploy token's Consul policy cannot read the
-`bifrost` service, so the address is not a Consul lookup. Loopback reach is
-why OpenFGA now takes a key (see Roles). It also lets a webhook reach Bifrost
-through the forwarder, where Bifrost's own virtual key and admin login still
-apply. ADR 0055 records the choice and what
+(spike:openobserve-model-provider/1). So the `llm-token-proxy` task in
+OpenObserve's group forwards `127.0.0.1:18080` to agentgateway's lab name, and OpenObserve
+runs with `ZO_SSRF_ALLOW_LOOPBACK=true`. Loopback reach is why OpenFGA now takes
+a key (see Roles). It also means a webhook, or any process on orangepi4a, can
+call Ollama models as `openobserve` through that port, because the sidecar adds
+the token to whatever arrives.
+ADR 0055 records the choice and what
 else a user can reach on loopback.
 
 **Writing a judge.** OpenObserve asks for a strict JSON schema
@@ -580,7 +510,7 @@ spans (health checks, chat completions) until the filter was fixed, on
 **The viking_search judge.** The one job today samples 10% of
 `execute_tool` spans for `viking_search` whose result holds `"results"` and is
 not Hermes' `<persisted-output>` stub of a large result, and scores them with
-`ollama/clef:27b` on the `Bifrost decisions` provider: is at least one
+`ollama/clef:27b` on the `agentgateway decisions` provider: is at least one
 returned result relevant to the query? clef answers with a yes-probability, so
 the score is that probability and the reasoning only repeats it. Scores land
 in the `_llm_scores` log stream. Nothing copies the judged spans into the
@@ -620,9 +550,8 @@ working across the swap from the open-source build
 
 | Piece | Root | Where | Port |
 |---|---|---|---|
-| `nomad_job.openobserve` | applications | orangepi4a, literal constraint | 5080 UI and OTLP/HTTP, 5081 gRPC (declared, nothing uses it), 18080 the `bifrost-forwarder` task on `127.0.0.1` |
-| `bifrost_virtual_key.openobserve`, KV `default/openobserve/bifrost` | applications | Bifrost, Vault | |
-| `terraform_data.openobserve_providers`, registers the Bifrost provider | applications | runs `scripts/openobserve_push_providers.sh` on every apply | |
+| `nomad_job.openobserve` | applications | orangepi4a, literal constraint | 5080 UI and OTLP/HTTP, 5081 gRPC (declared, nothing uses it), 18080 the `llm-token-proxy` task on `127.0.0.1` |
+| `terraform_data.openobserve_providers`, registers the model providers | applications | runs `scripts/openobserve_push_providers.sh` on every apply | |
 | `random_password.openobserve_agent_secret`, KV `default/openobserve/agent` and `default/openobserve-agent/agent`, kept while AI is off | applications | Vault | |
 | `random_password.openfga_preshared_key`, KV `default/openfga/preshared` and `default/openobserve/openfga` | applications | Vault | |
 | `nomad_job.openfga` | applications | orangepi4a, literal constraint | 8080 HTTP, 8081 gRPC, 2112 metrics, all on `127.0.0.1` |
@@ -667,9 +596,8 @@ and 475 MiB after LLM queries on a near-empty local instance
 minutes after the Enterprise build started, with traces only: OpenObserve
 used 324 MiB and OpenFGA 44 MiB (Nomad allocation stats).
 
-The `bifrost-forwarder` task reserves 32 MB and 20 MHz. socat used 8 MiB
-forwarding a request in a local container, and a dry-run `nomad job plan`
-placed it on orangepi4a on 2026-12-11.
+The `llm-token-proxy` task reserves 96 MB and 50 MHz. At 32 MB it was killed in a
+local container, and its peak there was 81 MiB.
 
 OpenObserve sizes its query memory pool and memtable from the cgroup limit,
 so the reservation is also what it plans against.
@@ -844,7 +772,7 @@ ingestion token named `prometheus` as the password. The token takes the same
 road as Alloy's: a placeholder at `default/prometheus/openobserve` from the
 infrastructure root, minted and patched in by the applications root, rendered
 into `secrets/openobserve_token` and read as `password_file`. Prometheus's job
-already read `default/prometheus/*` for Bifrost's credentials. The token gets
+may read `default/prometheus/*` and nothing else. The token gets
 401 on PromQL queries, series, label values, search and the stream list
 (spike:openobserve-metrics-dashboards/1).
 
@@ -857,7 +785,6 @@ each alternative is `(names);job`, with `.*` for names kept from any job.
 only for `embark`, the one service whose panels chart them, and every `pg_*`
 name only for the `postgres` job, since `postgres-exporter` scrapes the same
 server. A `drop` over `[__name__, le]` after it thins
-`bifrost_upstream_latency_seconds_bucket` and
 `SeaweedFS_s3_request_seconds_bucket` to `+Inf` and the bound nearest each of
 0.1, 0.5, 1, 2.5, 5 and 10 seconds. It lists the bounds it removes, because
 RE2 has no negative lookahead. Counted with those exact regexes before the
@@ -917,20 +844,18 @@ PromQL panels (`queryType: "promql"`, `stream_type: "metrics"`, the metric as
 for which Nomad emits no series. They have no template variables, so they show
 every job and node.
 
-Nine more rebuild the metric panels of Grafana's former service dashboards:
-`Bifrost`, `Embark`, `Ingress`, `NATS`, `Node Detail`, `OpenViking`,
-`PostgreSQL`, `Retrieval Quality` and `Application Services`. They keep the
+Seven more rebuild the metric panels of Grafana's former service dashboards:
+`Embark`, `Ingress`, `NATS`, `Node Detail`, `OpenViking`,
+`PostgreSQL` and `Application Services`. They keep the
 panels that say whether a service is up, how much traffic it serves, how much
 fails, how slow it is and how full it is, and each description names every
-Grafana metrics panel left out and why. Bifrost's key-health panel holds the
-placeholder `__BIFROST_UNMONITORED_KEYS__`. The push script replaces it with
-`$BIFROST_UNMONITORED_KEYS`, which the provisioner sets from the applications
-variable `bifrost_unmonitored_keys` in git-ignored tfvars, so the key names
-stay out of git and off every command line. A file with the placeholder and
-no value stops the push.
+Grafana metrics panel left out and why.
+
+`agentgateway` (`agentgateway.json`) charts the LLM gateway, with panels by caller and
+by provider key. It replaced the `Bifrost` dashboard.
 
 `Local LLM (oMLX)` (`omlx.json`) came after Grafana, so no Grafana panel
-backs it. It charts the operator's LAN LLM server, which Bifrost calls
+backs it. It charts the operator's LAN LLM server, which agentgateway calls
 provider `local`, from the `omlx` scrape job: up and ready, loaded models,
 active and waiting requests, request and token rates, cache efficiency,
 prefill and generation speed, model memory and per-model usage. oMLX runs
@@ -1062,8 +987,6 @@ token's path through Vault and the keep rule's case.
 `cli/tests/test_openobserve.py` also pins AI off: `O2_AI_ENABLED=false`, no
 agent job, firewall entry or agent wiring, no agent secret name anywhere in
 `deployments/`, and the kept secret and its two Vault writes.
-`cli/tests/test_bifrost_virtual_keys.py` pins the `openobserve` key to ollama
-`*`.
 `cli/tests/test_openobserve_dashboards.py` pins the metrics dashboards'
 PromQL shape, a twin or a named reason for every Grafana metrics panel in the
 frozen copy `cli/tests/fixtures/grafana_parity.json`,
@@ -1072,8 +995,7 @@ job-scoped keep and the `le` drop, no panel on a name without live series, and
 no template variables. It
 also pins the five trace panels' SQL, the push
 on every apply, and runs the push script against a fake API: create, leave
-alone, replace with the current hash, refuse a duplicate title, and fill in
-Bifrost's unmonitored keys from the environment.
+alone, replace with the current hash and refuse a duplicate title.
 `cli/tests/test_openobserve_agent_mapping.py` pins the agent mapping's four
 keys and its push on every apply, and runs the push script against a fake API:
 a PUT of the whole file on a fresh, missing or differing mapping, none on a
@@ -1087,14 +1009,14 @@ pipelines with one name. Its `docker` test, left out of the default run, runs
 the SQL on a local OpenObserve at the production digest over invented spans,
 checks the rows, and checks the server stores the pipeline as the push sends
 it.
-`cli/tests/test_openobserve_providers.py` pins the Bifrost provider file, its
-push on every apply, the forwarder task and `ZO_SSRF_ALLOW_LOOPBACK`, and
+`cli/tests/test_openobserve_providers.py` pins the provider files, their
+push on every apply, the sidecar task and `ZO_SSRF_ALLOW_LOOPBACK`, and
 OpenFGA's preshared key in both jobspecs and Vault. It runs the push script
-against a fake API and a fake Bifrost catalog: create when missing, PUT by id
+against a fake API and a fake model list: create when missing, PUT by id
 when present, no second provider, `availableModels` equal to the catalog's
 sorted `ollama/` ids, a failed push on an empty catalog, a catalog without the
-default model or a failed catalog call, and neither the Bifrost key nor the
-root password on a command line or in output.
+default model or a failed catalog call, and the root password kept off command
+lines and output.
 `cli/tests/test_openobserve_evals.py` pins the eval files (one of each kind,
 names for references, no ids), the push on every apply after the providers
 push, and the evals README. It runs the push against a fake API that bumps a
@@ -1102,7 +1024,7 @@ version on every PUT: create with ids resolved, nothing on a second run, adopt
 by name, re-point a scorer after its score config changes, never activate an
 active job, and refuse an unknown operator, name, provider, template or
 changed `dataType` before any write.
-`cli/tests/test_hermes_bifrost_session.py` loads Hermes's Bifrost plugin from
+`cli/tests/test_hermes_gateway_session.py` loads Hermes's model-provider plugin from
 the jobspec and pins the session header and the profile's settings.
 `cli/tests/test_alloy.py` pins the KV placeholder, the `secrets/` file, the
 restart on change, and that the batch processor feeds OpenObserve only.

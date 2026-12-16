@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Time embark's embedding endpoint across input lengths.
 
-Reports median latency per input size, through Bifrost and, where reachable,
+Reports median latency per input size, through agentgateway and, where reachable,
 against embark directly. The gap between the two is the gateway's overhead.
 
 By default each call carries a fresh nonce, because embark caches responses
@@ -9,18 +9,18 @@ in Redis keyed on the input: repeat one string and every length returns the
 same number, which is the cache's latency and not the model's. `--cached`
 measures that path deliberately.
 
-    EMBARK_KEY   embark's own API key   (secret/default/embark/auth)
-    BIFROST_VK   a Bifrost virtual key  (secret/default/hermes/bifrost)
+    EMBARK_KEY      embark's own API key (secret/default/embark/auth)
+    GATEWAY_TOKEN   a Vault identity token or a virtual key for the gateway
 
 Read from the environment when set, otherwise from Vault.
 
 `--target direct` only works from a host embark's firewall admits, which is
 radxa-dragon-q6a and the Jetson itself (deployments/applications/services.tf,
 `local.firewall_rules.embark`). Everywhere else it times out, by design:
-embark is reached through Bifrost. `--target bifrost` works from anywhere.
+embark is reached through the gateway. `--target gateway` works from anywhere.
 
 Usage:
-    python3 scripts/embark_bench.py                       # via Bifrost
+    python3 scripts/embark_bench.py                       # via the gateway
     python3 scripts/embark_bench.py --cached              # measure the cache
     python3 scripts/embark_bench.py --runs 20 --lengths 64,512,4096
 """
@@ -37,10 +37,14 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from chunk_embed import GATEWAY, gateway_token
+
 EMBARK_URL = "http://192.168.2.46:8000/v1/embeddings"
-BIFROST_URL = "http://192.168.2.50:8080/v1/embeddings"
 
 # Lengths in characters, not tokens: embark does not report a token count and
 # guessing a ratio would make the axis less honest than the thing measured.
@@ -164,7 +168,7 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=10, help="timed calls per length")
     ap.add_argument("--lengths", help="comma-separated character counts")
     ap.add_argument(
-        "--target", choices=("direct", "bifrost", "both"), default="bifrost"
+        "--target", choices=("direct", "gateway", "both"), default="gateway"
     )
     ap.add_argument(
         "--cached",
@@ -197,19 +201,17 @@ def main() -> int:
             ),
         )
 
-    if args.target in ("bifrost", "both"):
-        vk = os.environ.get("BIFROST_VK") or vault_field(
-            "secret/default/hermes/bifrost", "API_KEY"
-        )
-        if not vk:
-            print("no BIFROST_VK and vault read failed", file=sys.stderr)
+    if args.target in ("gateway", "both"):
+        token = gateway_token()
+        if not token:
+            print("no GATEWAY_TOKEN and Vault gave none", file=sys.stderr)
             return 1
         render(
-            f"via bifrost ({BIFROST_URL}), {args.runs} runs/length{mode}",
+            f"via agentgateway ({GATEWAY}), {args.runs} runs/length{mode}",
             bench(
-                BIFROST_URL,
+                f"{GATEWAY}/embeddings",
                 "embark/embedding",
-                {"x-bf-vk": vk},
+                {"Authorization": f"Bearer {token}"},
                 lengths,
                 args.runs,
                 args.cached,

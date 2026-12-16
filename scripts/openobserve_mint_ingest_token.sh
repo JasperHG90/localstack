@@ -63,7 +63,7 @@ as_root() {
     curl -K - --unix-socket "$sock" -fsS --max-time 30 "$@"
 }
 
-# Bounded like null_resource.bifrost_ready: two minutes, then fail the apply.
+# Two minutes, then fail the apply.
 ready=
 for _ in $(seq 1 60); do
   if curl --unix-socket "$sock" -fsS --max-time 5 -o /dev/null http://localhost/healthz 2>/dev/null; then

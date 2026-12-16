@@ -17,7 +17,8 @@ sources:
 
 # Measure a vision model before OpenViking uses it
 
-Image summaries route through Bifrost. The `vlm` block in
+Image summaries route through the LLM gateway, which was Bifrost when this was
+measured. The `vlm` block in
 `deployments/applications/services/openviking/ov.conf.json` names
 `ollama/inkling-2-small`, picked on 2026-11-23. Before that it was
 `gemini/gemini-3.5-flash-lite` (commit `66bed3c`, 2026-09-11), and before

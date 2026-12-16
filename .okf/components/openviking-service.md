@@ -51,8 +51,8 @@ page says where that commit changed what came before.
 | Config document | `deployments/applications/services/openviking/ov.conf.json` | applications |
 | Image build | `applications/openviking/`: `Dockerfile.openviking`, `keep-paid-results.patch`, `justfile`, `README.md` | none, an operator step |
 | `nomad_job.openviking`, `local.openviking_ov_conf` | `deployments/applications/services.tf` | applications |
-| Secrets it reads: `default/openviking/{db,seaweedfs,bifrost,root}` | `deployments/applications/secrets.tf` | applications |
-| Bifrost virtual key | `bifrost_virtual_key.openviking`, see [Bifrost](/components/bifrost.md) | applications |
+| Secrets it reads: `default/openviking/{db,seaweedfs,root}` | `deployments/applications/secrets.tf` | applications |
+| Model calls | the `llm-token-proxy` sidecar on 127.0.0.1:8094, see [agentgateway](/components/agentgateway.md) | applications |
 | `openviking_data_v2` host volume (`openviking_data` kept, unmounted) | `deployments/infrastructure/services.tf` | infrastructure |
 | Identity-token roles, the `openviking-user` group | `deployments/infrastructure/oidc.tf`, `identity.tf`, `machine_roles.tf` | infrastructure |
 | Edge route `openviking-api.lab` | backend `ovapi` in `deployments/infrastructure/services/haproxy.hcl` | infrastructure |
@@ -61,7 +61,7 @@ page says where that commit changed what came before.
 
 Apply infrastructure first. The job needs the host volume and the identity
 roles, and within the applications root it `depends_on` the Postgres database
-and the Bifrost key. `nomad_job.openviking` sets `detach = false`, so the apply
+and a healthy agentgateway. `nomad_job.openviking` sets `detach = false`, so the apply
 waits for the deployment rather than returning at registration.
 
 ## Content from the old store
@@ -193,8 +193,8 @@ Before `a055dcf` there was one check, on `/ready`, with `check_restart` and a
   sweep runs its LLM pass before the server binds. The old 60s grace killed at
   about 180s and turned one restart into a permanent loop.
 - **`openviking ready`** probes `/ready` every 60s with a 15s timeout and has
-  no `check_restart`. `/ready` dials SeaweedFS, Postgres, and Bifrost on to
-  embark.
+  no `check_restart`. `/ready` dials SeaweedFS, Postgres, and agentgateway on
+  to embark.
   A restart hanging off it killed healthy servers, and measurement put the
   stall inside OpenViking's own event loop, not the CPU quota (zero throttled
   periods) or the backends. Cycling the task repairs none of that.
@@ -274,7 +274,7 @@ Vault identity design was dropped from the loop and shipped outside it as
 `5ab5e30` on 2026-09-07, with identity carried in two claims rather than the
 entity rename the plan proposed. `d25daa7` removed the oauth2-proxy and Web
 Studio. The account provisioner is gone because no admin route is reachable
-under `oidc`, as the block after `nomad_job.driftwatch` in `services.tf`
+under `oidc`, as the "NO ACCOUNT PROVISIONER" block in `services.tf`
 explains.
 On 2026-10-20 (`seaweedfs-cutover-openviking`) the blobs moved from MinIO to
 SeaweedFS's `openviking` bucket on `orangepi4a`, restored from the GCS backup

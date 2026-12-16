@@ -101,7 +101,7 @@ only `secret/data/default/<job_id>/*`. The first deploy of the second proxy
 read `default/oauth2-proxy/*`, got a 403, never rendered its templates and
 never registered. Hence the copies under `default/oauth2-proxy-registry-ui/`,
 and the same reason for `default/registry-ui/registry`. embark's registry
-credential and Bifrost's virtual keys follow the same copy-under-the-consumer
+credential and agentgateway's embark key follow the same copy-under-the-consumer
 pattern.
 
 ## The credential can push

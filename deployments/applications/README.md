@@ -17,8 +17,8 @@ jobspecs in `services/` and the files Terraform reads when it deploys.
 
 ## Deploy a new image
 
-1. Bump the app's tag in `services.tf`, for example `dash_backend_version` or
-   `driftwatch_image`. The app's justfile reads the tag from there.
+1. Bump the app's tag in `services.tf`, for example
+   `dash_backend_version`. The app's justfile reads the tag from there.
 2. Build and push the image from the app's folder, as its README says, for
    example `cd applications/dash && just rebuild-backend`.
 3. Deploy this root as below.

@@ -82,8 +82,9 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
   Pushes that change `.okf/` Markdown also become memories
   ([ADR 0063](/decisions/0063-openviking-memories-come-from-repo-pushes-not-agent-sessions.md)).
-- kmctl's CI calls Bifrost with a GitHub secret
-  ([ADR 0035](/decisions/0035-lab-auth-can-join-the-tailnet-without-a-vault-login.md)).
+- [agentgateway](/components/agentgateway.md) replaces Bifrost, not yet
+  applied. Callers use one name and Vault tokens
+  ([ADR 0065](/decisions/0065-model-calls-go-through-agentgateway-and-callers-sign-in-with-vault-tokens.md)).
 - [OpenObserve](/components/openobserve.md) replaced MLflow
   ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md))
   and is the only trace
@@ -99,11 +100,9 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md)).
   Grafana: removed
   ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
-  Judges reach Bifrost over loopback
-  ([ADR 0055](/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md));
-  sign-in uses Dex
+  Sign-in uses Dex
   ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
-- Only Bifrost gets a leased Postgres user
+- Only agentgateway uses Vault's leased Postgres users
   ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
 - The manifesto's values await the operator.
 

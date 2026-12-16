@@ -1,8 +1,0 @@
-{
-  "name": "Bifrost decisions",
-  "providerType": "systemone",
-  "path": "/typesafe/v1",
-  "defaultModel": "ollama/clef:27b",
-  "availableModels": ["ollama/clef:27b"],
-  "isDefault": false
-}

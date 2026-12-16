@@ -25,7 +25,7 @@ to the HTTPS URL.
 | `vault.lab.orangecluster.nl` | firebat (192.168.2.30) | 8200 |
 | `nomad.lab.orangecluster.nl` | firebat (192.168.2.30) | 4646 |
 | `consul.lab.orangecluster.nl` | firebat (192.168.2.30) | 8500 |
-| `bifrost.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 8080 |
+| `agentgateway.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 8090 (the LLM gateway's API and UI) |
 | `dash.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 4180 |
 | `registry.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 5000 |
 | `registry-ui.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 4181 |
@@ -35,8 +35,9 @@ to the HTTPS URL.
 | `openobserve.lab.orangecluster.nl` | orangepi4a (192.168.2.29) | 5080 (OpenObserve, no proxy in front) |
 | `dex.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 5556 (Dex, OpenObserve's sign-in through Vault) |
 
-`bifrost` authenticates with its own native `governance.auth_config` (admin
-creds from Vault), so HAProxy no longer gates it. `dash` and `registry-ui`
+`agentgateway` checks a Vault
+token or a key on every model call and signs people in to its UI through Vault,
+so it has no gate in front. `dash` and `registry-ui`
 each sit behind their own oauth2-proxy instance, on 4180 and 4181, gated by
 Vault SSO. `openobserve` has no proxy: it signs people in itself. "Login with
 SSO" goes through `dex` and Vault, and the root user can still sign in with
@@ -44,8 +45,8 @@ its password, which is in Vault at `default/openobserve/root`. `dex` has no gate
 page, and OpenObserve calls its token and key endpoints through this route. Vault admits only members of `developer` or `admin`,
 through the `operators` assignment in `deployments/infrastructure/oidc.tf`. The
 proxies are network gates and forward no Vault ID token: each service decides
-for itself who the caller is. `openviking-api` skips the proxy for the same reason `bifrost`
-does, and answers 401 without a Vault identity token. `openviking` is ov-dash,
+for itself who the caller is. `openviking-api` skips the proxy for the same reason
+`agentgateway` does, and answers 401 without a Vault identity token. `openviking` is ov-dash,
 the browser face of that same service: it signs a person into Vault itself,
 mints their identity token server-side and never gives the browser one, so a
 proxy in front would be a second password for the same person. `hermes-gateway` is the Hermes dashboard that Hermes

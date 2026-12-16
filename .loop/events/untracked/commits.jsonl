@@ -93,3 +93,4 @@
 {"at": "2026-12-14T12:36:55+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "fd099488a12eb0e504be85a4f9d441dc1981bc0f", "subject": "operator: manual commit"}
 {"ask": "j-20261214T150342+0000-2277ab5b", "at": "2026-12-14T15:09:47+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "89bd341f8f1b1d640f060ac2c5d6b18e4cf354f6", "subject": "Say only PromQL alerts name stream_name up in openobserve.md"}
 {"ask": "j-20261214T151220+0000-7c5b1739", "at": "2026-12-14T15:26:38+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "80320f091bd714ff4d3ca184a9c6bdd60b996ed9", "subject": "Add content moderation prototype for Bifrost's decision model"}
+{"at": "2026-12-15T06:19:06+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "54f2aa1dd90de8568ec8ecbab59e05dd021aad5f", "subject": "operator: manual commits"}

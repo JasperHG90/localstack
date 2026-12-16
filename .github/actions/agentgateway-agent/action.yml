@@ -1,0 +1,85 @@
+name: agentgateway-agent
+description: >-
+  Point an AI agent in this job at agentgateway, the lab's LLM gateway, with a
+  one-hour Vault token that names the caller, and one session id per run, so
+  its model calls show in OpenObserve under the caller's name. Run it after
+  ./.github/actions/lab-auth with a vault-role whose caller sets agentgateway.
+
+inputs:
+  caller:
+    description: >-
+      The vault_ci_callers key to mint a token for. Empty means the
+      Vault role lab-auth logged in with.
+    default: ''
+  model:
+    description: >-
+      A model the caller may use, with its provider prefix, such as
+      ollama/deepseek-v4.1-flash. When set, Claude Code's main and background models are
+      pinned to it. Empty sets no model.
+    default: ''
+  session-id:
+    description: >-
+      The session OpenObserve groups this run's calls under. Empty means
+      github-<run id>-<run attempt>.
+    default: ''
+  gateway-url:
+    description: agentgateway's address, reached through the tailnet.
+    default: https://agentgateway.lab.orangecluster.nl
+
+outputs:
+  session-id:
+    description: The session id the run's calls carry.
+    value: ${{ steps.token.outputs.session-id }}
+
+runs:
+  using: composite
+  steps:
+    - id: token
+      shell: bash
+      env:
+        CALLER: ${{ inputs.caller }}
+        MODEL: ${{ inputs.model }}
+        SESSION_ID: ${{ inputs.session-id }}
+        GATEWAY_URL: ${{ inputs.gateway-url }}
+      run: |
+        set -euo pipefail
+        : "${VAULT_ADDR:?run ./.github/actions/lab-auth first: VAULT_ADDR is not set}"
+        : "${VAULT_TOKEN:?run ./.github/actions/lab-auth first: VAULT_TOKEN is not set}"
+        caller=$CALLER
+        if [ -z "$caller" ]; then
+          caller=$(curl -sSf -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/auth/token/lookup-self" \
+            | jq -er '.data.meta.role')
+        fi
+        if ! response=$(curl -sS --fail-with-body -H "X-Vault-Token: $VAULT_TOKEN" \
+          "$VAULT_ADDR/v1/identity/oidc/token/agentgateway-$caller"); then
+          echo "::error::Vault refused the agentgateway token of $caller: $response"
+          exit 1
+        fi
+        token=$(jq -er '.data.token' <<<"$response")
+        echo "::add-mask::$token"
+
+        session=${SESSION_ID:-github-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT}
+        # The gateway copies this header onto its chat span, where OpenObserve
+        # reads the session.
+        header=x-session-id
+        kept=$(printf '%s\n' "${ANTHROPIC_CUSTOM_HEADERS:-}" | grep -v "^$header:" || true)
+        headers="${kept:+$kept
+        }$header: $session"
+        delimiter="EOF_$(cat /proc/sys/kernel/random/uuid)"
+        {
+          echo "AGENTGATEWAY_TOKEN=$token"
+          # claude-code-action refuses to start without ANTHROPIC_API_KEY.
+          echo "ANTHROPIC_API_KEY=$token"
+          echo "ANTHROPIC_AUTH_TOKEN=$token"
+          echo "ANTHROPIC_BASE_URL=$GATEWAY_URL/anthropic"
+          echo "AGENTGATEWAY_SESSION_ID=$session"
+          if [ -n "$MODEL" ]; then
+            echo "ANTHROPIC_MODEL=$MODEL"
+            echo "ANTHROPIC_DEFAULT_HAIKU_MODEL=$MODEL"
+            echo "ANTHROPIC_SMALL_FAST_MODEL=$MODEL"
+          fi
+          echo "ANTHROPIC_CUSTOM_HEADERS<<$delimiter"
+          printf '%s\n' "$headers"
+          echo "$delimiter"
+        } >> "$GITHUB_ENV"
+        echo "session-id=$session" >> "$GITHUB_OUTPUT"

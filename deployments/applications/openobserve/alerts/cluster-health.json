@@ -416,7 +416,7 @@
     "notify_on_recovery": true
   },
   {
-    "name": "BifrostGatewayDown",
+    "name": "AgentgatewayDown",
     "stream_type": "metrics",
     "stream_name": "up",
     "is_real_time": false,
@@ -424,11 +424,11 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[critical] [bifrost] Bifrost LLM gateway is unreachable. Prometheus can't scrape Bifrost on 192.168.2.50:8080 for 5m. All LLM traffic routed through the gateway (e.g. hermes) is failing. Check the bifrost alloc on radxa-dragon-q6a.",
+    "description": "[critical] [agentgateway] The LLM gateway agentgateway is unreachable. Prometheus could not scrape 192.168.2.50:8091 for 5m. Every model call from hermes, OpenViking, OpenObserve and CI fails. Check the agentgateway alloc on radxa-dragon-q6a.",
     "pending_period_sec": 300,
     "query_condition": {
       "type": "promql",
-      "promql": "up{job=\"bifrost\"} == 0",
+      "promql": "up{job=\"agentgateway\"} == 0",
       "promql_multi_alert": true,
       "promql_condition": {
         "column": "value",
@@ -448,7 +448,7 @@
     "notify_on_recovery": true
   },
   {
-    "name": "BifrostProviderDown",
+    "name": "AgentgatewayProviderDown",
     "stream_type": "metrics",
     "stream_name": "up",
     "is_real_time": false,
@@ -456,11 +456,11 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[critical] [bifrost] Bifrost provider {provider} has no healthy keys. Every API key for provider {provider} reports down for 5m - that provider is fully unavailable and requests to it will fail. Check the upstream provider status and the account keys.",
+    "description": "[critical] [agentgateway] Every model call on {upstream_key} fails. At least 3 calls on that provider key failed in 10m, after retries, and none succeeded. Check the provider's status and the key in Vault under default/agentgateway/providers.",
     "pending_period_sec": 300,
     "query_condition": {
       "type": "promql",
-      "promql": "sum by (provider) (bifrost_provider_key_up) == 0",
+      "promql": "sum by (upstream_key) (increase(agentgateway_requests_total{upstream_key!=\"none\",status=~\"401|403|429|5..\"}[10m])) > 2 unless sum by (upstream_key) (increase(agentgateway_requests_total{status=\"200\"}[10m])) > 0",
       "promql_multi_alert": true,
       "promql_condition": {
         "column": "value",
@@ -480,7 +480,7 @@
     "notify_on_recovery": true
   },
   {
-    "name": "BifrostProviderKeyDown",
+    "name": "AgentgatewayOllamaKeyIdle",
     "stream_type": "metrics",
     "stream_name": "up",
     "is_real_time": false,
@@ -488,11 +488,11 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[warning] [bifrost] Bifrost key {key_name} ({provider}) is down. Bifrost reports key {key_name} for provider {provider} unhealthy for 10m. Weighted fallback keys still cover traffic, so this is degraded-not-down. Check the upstream account/API key.",
+    "description": "[warning] [agentgateway] Ollama key {upstream_key} answered no call in an hour while the other key did. agentgateway skips a key that fails, so this is degraded and not down. Check that Ollama account's limits and its key in Vault under default/agentgateway/providers.",
     "pending_period_sec": 600,
     "query_condition": {
       "type": "promql",
-      "promql": "bifrost_provider_key_up{key_name!~\"ollama-(__BIFROST_UNMONITORED_KEYS__)\"} == 0",
+      "promql": "(absent_over_time(agentgateway_requests_total{upstream_key=\"ollama_key_personal\",status=\"200\"}[1h]) or absent_over_time(agentgateway_requests_total{upstream_key=\"ollama_key_second\",status=\"200\"}[1h]) or sum by (upstream_key) (increase(agentgateway_requests_total{upstream_key=~\"ollama_key_.+\",status=\"200\"}[1h])) == 0) and on() sum(increase(agentgateway_requests_total{upstream_key=~\"ollama_key_.+\",status=\"200\"}[1h])) > 20",
       "promql_multi_alert": true,
       "promql_condition": {
         "column": "value",
@@ -512,7 +512,7 @@
     "notify_on_recovery": true
   },
   {
-    "name": "BifrostMemoryHigh",
+    "name": "AgentgatewayMemoryHigh",
     "stream_type": "metrics",
     "stream_name": "up",
     "is_real_time": false,
@@ -520,11 +520,11 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[warning] [bifrost] Bifrost alloc memory > 80% of limit. Peak RSS on the bifrost alloc is above 80% of its 512 MiB limit for 10m. Raise resources.memory in bifrost.hcl before it OOMs (exit 137).",
+    "description": "[warning] [agentgateway] agentgateway's peak memory is above 80% of its 512 MiB limit for 10m. The peak never falls, so this stays on until the task restarts. Memory follows prompt size times parallel calls. Raise resources.memory in agentgateway.hcl before it is killed (exit 137).",
     "pending_period_sec": 600,
     "query_condition": {
       "type": "promql",
-      "promql": "nomad_client_allocs_memory_max_usage{exported_job=\"bifrost\"} / (512 * 1024 * 1024) * 100 > 80",
+      "promql": "nomad_client_allocs_memory_max_usage{exported_job=\"agentgateway\",task=\"agentgateway\"} / (512 * 1024 * 1024) * 100 > 80",
       "promql_multi_alert": true,
       "promql_condition": {
         "column": "value",
@@ -552,7 +552,7 @@
     "destinations": [
       "telegram"
     ],
-    "description": "[critical] [omlx] Local model provider oMLX on 192.168.2.14 is down. For 5m Prometheus could not scrape its exporter on 192.168.2.14:9101, or the exporter reports oMLX not answering (omlx_up 0) or not ready (omlx_ready 0). Requests Bifrost sends to provider local fail. Check the oMLX server and its exporter on that host.",
+    "description": "[critical] [omlx] Local model provider oMLX on 192.168.2.14 is down. For 5m Prometheus could not scrape its exporter on 192.168.2.14:9101, or the exporter reports oMLX not answering (omlx_up 0) or not ready (omlx_ready 0). Requests agentgateway sends to provider local fail. Check the oMLX server and its exporter on that host.",
     "pending_period_sec": 300,
     "query_condition": {
       "type": "promql",
@@ -620,7 +620,7 @@
     "pending_period_sec": 600,
     "query_condition": {
       "type": "promql",
-      "promql": "(absent_over_time(up{job=\"node\"}[6m]) or absent_over_time(up{job=\"nomad\"}[6m]) or absent_over_time(up{job=\"consul\"}[6m]) or absent_over_time(up{job=\"haproxy\"}[6m]) or absent_over_time(up{job=\"postgres\"}[6m]) or absent_over_time(up{job=\"seaweedfs\"}[6m]) or absent_over_time(up{job=\"bifrost\"}[6m]) or absent_over_time(up{job=\"openviking\"}[6m]) or absent_over_time(up{job=\"driftwatch\"}[6m]) or absent_over_time(up{job=\"openobserve\"}[6m]) or absent_over_time(up{job=\"omlx\"}[6m])) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
+      "promql": "(absent_over_time(up{job=\"node\"}[6m]) or absent_over_time(up{job=\"nomad\"}[6m]) or absent_over_time(up{job=\"consul\"}[6m]) or absent_over_time(up{job=\"haproxy\"}[6m]) or absent_over_time(up{job=\"postgres\"}[6m]) or absent_over_time(up{job=\"seaweedfs\"}[6m]) or absent_over_time(up{job=\"agentgateway\"}[6m]) or absent_over_time(up{job=\"openviking\"}[6m]) or absent_over_time(up{job=\"openobserve\"}[6m]) or absent_over_time(up{job=\"omlx\"}[6m])) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
       "promql_multi_alert": true,
       "promql_condition": {
         "column": "value",

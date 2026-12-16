@@ -1,16 +1,16 @@
 ---
 type: component
 title: oMLX, the local LLM server
-description: "How the lab's local model runs: Qwen4-35B-A3B (4-bit) on oMLX 0.8.6rc1 on an Apple M5 Mac, why each setting was chosen, benchmarks, how to start it at login, the API key and firewall that let only Bifrost reach it, and the Prometheus exporter OpenObserve scrapes."
-tags: [omlx, llm, local-model, qwen4, bifrost, mac, prometheus]
+description: "How the lab's local model runs: Qwen4-35B-A3B (4-bit) on oMLX 0.8.6rc1 on an Apple M5 Mac, why each setting was chosen, benchmarks, how to start it at login, the API key and firewall that let only the LLM gateway reach it, and the Prometheus exporter OpenObserve scrapes."
+tags: [omlx, llm, local-model, qwen4, agentgateway, mac, prometheus]
 status: stable
 stale_after: 2027-03-13
 generated:
   by: claude-opus/5.5
   at: 2026-12-13
 sources:
-  - id: bifrost-config
-    resource: deployments/applications/services/bifrost/config.json
+  - id: agentgateway-providers
+    resource: deployments/applications/services/agentgateway/providers.yaml
   - id: prometheus-config
     resource: deployments/infrastructure/services/prometheus/prometheus.yml
   - id: omlx-dashboard
@@ -22,7 +22,7 @@ sources:
 # Local Qwen4 35B-A3B server (Apple M5, 32 GB)
 
 Qwen4-35B-A3B (4-bit) served with **oMLX 0.8.6rc1** on `http://192.168.2.14:8080/v1`, used by
-Claude Code via Bifrost. Model name: `mlx-community/Qwen4-35B-A3B-4bit`.
+Claude Code via agentgateway. Model name: `mlx-community/Qwen4-35B-A3B-4bit`.
 
 - Start by hand: `~/omlx/start-qwen4-server.sh` (Ctrl-C stops it)
 - Start at login: `~/omlx/install-autostart.sh` (see the end of this file)
@@ -33,7 +33,7 @@ Claude Code via Bifrost. Model name: `mlx-community/Qwen4-35B-A3B-4bit`.
 | Choice | Why |
 |---|---|
 | **Qwen4-35B-A3B, 4-bit, full build with image input** | Best quality of the models tried that still runs fast: a mixture-of-experts model with ~3B active parameters, so generation speed is set by those, not by its 35B total. The full build (not `-4bit-text`) includes the image encoder: +0.9 GB, same text speed. |
-| **oMLX instead of mlx_lm.server / mlx-vlm** | One package that does everything needed: the `/v1/responses` API Bifrost uses (plus `/v1/messages` and `/v1/chat/completions`), an 8-bit KV cache that keeps Qwen4's sparse attention, a prompt cache that survives Claude Code's mixed traffic, and 2.4x faster prompt processing. The mlx_lm route needed several home-made patches and still lost the cache between turns. |
+| **oMLX instead of mlx_lm.server / mlx-vlm** | One package that does everything needed: the `/v1/responses` API the gateway uses (plus `/v1/messages` and `/v1/chat/completions`), an 8-bit KV cache that keeps Qwen4's sparse attention, a prompt cache that survives Claude Code's mixed traffic, and 2.4x faster prompt processing. The mlx_lm route needed several home-made patches and still lost the cache between turns. |
 | **N-gram lookup tables on SSD** (`qwen4_ple_ssd_offload`) | Qwen4 carries ~11 GB of lookup tables, of which each token reads only a few rows. Keeping them on SSD brings the model from 30.6 GB (does not fit) to 18.7 GB, at a cost of a few percent in generation speed. |
 | **8-bit KV cache** (`affine8`) | Halves the memory of long conversations. oMLX's kernels keep sparse attention on with it. |
 | **Prompt cache in memory + SSD** (`~/.omlx/cache`) | Claude Code resends a ~25-30k-token prompt every turn and interleaves its own background prompts; with the cache only the new part is processed. Also survives restarts. |
@@ -43,7 +43,7 @@ Claude Code via Bifrost. Model name: `mlx-community/Qwen4-35B-A3B-4bit`.
 | **At most 2 parallel requests, chunked prefill** | Two large prompts at once can exceed memory; this keeps them from being aborted. |
 | **Memory guard `aggressive`** | oMLX keeps 1.5-4 GB for macOS instead of 3-8 GB. With the default, long new prompts on the full build were processed in small pieces (40k tokens: 99 s instead of 32 s). Fine on a Mac dedicated to the LLM. |
 | **Only Qwen4 is served** | `~/.omlx/models` holds just a link to it and the Hugging Face cache scan is off, so clients can't trigger loading other models. |
-| **API key, reachable only by Bifrost** | See the end of this file. |
+| **API key, reachable only by the gateway** | See the end of this file. |
 
 ### Tried and dropped
 - **mlx_lm.server + own patches** (disk lookup tables, Responses API translation): worked at
@@ -79,23 +79,26 @@ prompt interleaved between turns):
 Ranges cover greedy and agent sampling (temperature 1.0, top_p 0.95, top_k 20). Mean draft
 acceptance: 65%. Tool calls specifically were not benchmarked.
 
-## Start at login, reachable only by Bifrost
+## Start at login, reachable only by the gateway
+
+The script and the key file were written for Bifrost and keep its name. The
+gateway is now agentgateway on the same node, radxa, so the rule still fits.
 
 `~/omlx/install-autostart.sh` (asks for sudo once) sets up:
 
 1. **API key**: an inference-only oMLX sub key named `bifrost`, saved in `~/omlx/bifrost-api-key`
-   (readable only by you). Keyless inference is turned off; Bifrost sends
+   (readable only by you). Keyless inference is turned off; the gateway sends
    `Authorization: Bearer <key>`. The admin key (`auth.api_key` in `~/.omlx/settings.json`) is separate.
 2. **Login item** `local.omlx.qwen4`: starts the server at login, restarts it if it crashes.
    Log: `~/.omlx/logs/autostart.log`.
 3. **Boot-time system job** `local.omlx.system` (root): sets the GPU memory limit to 28 GB and loads
    a firewall rule (pf anchor `com.apple/250.omlx`, rules in `/etc/pf.anchors/local.omlx`) so that
-   port 8080 only accepts connections from this Mac and the Bifrost server (192.168.2.50).
-   Both this Mac and the Bifrost server have reserved IP addresses.
+   port 8080 only accepts connections from this Mac and the address given to `--bifrost`.
+   Both have reserved IP addresses.
 
 ```
-~/omlx/install-autostart.sh                   # install and start (Bifrost at 192.168.2.50)
-~/omlx/install-autostart.sh --bifrost <ip>    # Bifrost elsewhere
+~/omlx/install-autostart.sh                   # install and start (gateway at 192.168.2.50)
+~/omlx/install-autostart.sh --bifrost <ip>    # gateway elsewhere
 ~/omlx/install-autostart.sh --uninstall       # remove all of the above (keeps the API key)
 launchctl kickstart -k gui/$(id -u)/local.omlx.qwen4   # restart the server
 sudo pfctl -a com.apple/250.omlx -sr                   # show the firewall rule
@@ -137,7 +140,7 @@ Qwen4-35B-A3B (4-bit, with image input) on oMLX 0.8.6rc1 with DFlash, on this Ma
 
 - API: `http://192.168.2.14:8080/v1` (`/v1/responses`, `/v1/chat/completions`, `/v1/messages`)
 - Model name: `mlx-community/Qwen4-35B-A3B-4bit`
-- Reachable only from this Mac and the Bifrost server (192.168.2.50); needs an API key
+- Reachable only from this Mac and the LLM gateway (192.168.2.50); needs an API key
 - Metrics: `http://192.168.2.14:9101/metrics` (Prometheus, from the LAN)
 
 ### Starting
@@ -173,7 +176,7 @@ curl -s http://127.0.0.1:8080/health                                   # 200 = r
 curl -s http://127.0.0.1:9101/metrics | grep -E "^omlx_(up|ready) "    # both 1.0
 ```
 
-Test a request with the Bifrost key:
+Test a request with the gateway's key:
 
 ```
 curl -s http://127.0.0.1:8080/v1/responses \
@@ -181,12 +184,12 @@ curl -s http://127.0.0.1:8080/v1/responses \
   -d '{"model":"mlx-community/Qwen4-35B-A3B-4bit","input":"Say hi.","max_output_tokens":10}'
 ```
 
-From the Bifrost server: `curl -m 5 -s -o /dev/null -w "%{http_code}\n" http://192.168.2.14:8080/health`
+From radxa, where the gateway runs: `curl -m 5 -s -o /dev/null -w "%{http_code}\n" http://192.168.2.14:8080/health`
 should print `200`. A timeout means the firewall is blocking it.
 
 ### Keys
 
-- Bifrost: `cat ~/omlx/bifrost-api-key` (put it in Bifrost as the provider's API key)
+- LLM gateway: `cat ~/omlx/bifrost-api-key` (in Vault at `default/agentgateway/providers/local`)
 - Metrics exporter: `~/omlx/exporter-api-key` (used automatically)
 - Admin key: `auth.api_key` in `~/.omlx/settings.json`
 
@@ -194,7 +197,7 @@ should print `200`. A timeout means the firewall is blocking it.
 
 ```
 ~/omlx/install-autostart.sh                        # (re)install everything and start (asks for sudo)
-~/omlx/install-autostart.sh --bifrost <ip>         # Bifrost moved to another address
+~/omlx/install-autostart.sh --bifrost <ip>         # the gateway moved to another address
 ~/omlx/install-autostart.sh --metrics-from <ip>    # only this machine may scrape metrics
 ~/omlx/install-autostart.sh --uninstall            # remove autostart, firewall rule, boot job
 sudo pfctl -a com.apple/250.omlx -sr               # show the firewall rules
@@ -207,4 +210,4 @@ After `--uninstall` the GPU memory limit stays raised until the next reboot; res
 
 They use the same port 8080. Stop Qwen4 first (`launchctl bootout ...`, see above), then run
 `~/mlx-vlm/start-gemma-server.sh` or `~/mlx-vlm/start-nemotron-server.sh`. Note that the firewall
-rule also applies to them (only Bifrost and this Mac), and they have no API key.
+rule also applies to them (only the gateway and this Mac), and they have no API key.

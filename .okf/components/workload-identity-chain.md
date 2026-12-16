@@ -78,7 +78,7 @@ its own role, instead of reading entity metadata as the human role does.
 
 ## Dedicated roles in `machine_roles.tf`
 
-Five families today, all the same shape: a `vault_policy` naming the extra
+Six families today, all the same shape: a `vault_policy` naming the extra
 path, and a `vault_jwt_auth_backend_role` on `jwt-nomad` bound to one
 `nomad_job_id`.
 
@@ -87,7 +87,8 @@ path, and a `vault_jwt_auth_backend_role` on `jwt-nomad` bound to one
 | `acme` | write `secret/data/default/haproxy/tls` | `deployments/infrastructure/services/acme.hcl` |
 | `dash` | read `nomad/creds/dash_read` | `deployments/applications/services/dash.hcl` |
 | `redis-cache-<job>` | read `redis/creds/cache-<job>` | `embark` today |
-| `postgres-<job>` | read `postgres/creds/<job>`, from the engine in the applications root | `bifrost` today |
+| `postgres-<job>` | read `postgres/creds/<job>`, from the engine in the applications root | `agentgateway` today |
+| `agentgateway-<job>` | read `identity/oidc/token/agentgateway-<job>`, for the `llm-token-proxy` task only | `hermes`, `openobserve`, `openviking` |
 | `<job>` from `var.vault_openviking_workloads` | read `identity/oidc/token/openviking-<job>` | `hermes`, `leo-consumer` (a job from another repository), `ov-sync-consumer` |
 
 Every dedicated role has to copy three things from the Ansible role. Only

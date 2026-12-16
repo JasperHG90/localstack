@@ -3,9 +3,6 @@
   "url": "https://github.com/JasperHG90/localstack",
   "description": "Hermes on the operator's homelab. Vault mints its 1-hour installation tokens.",
   "public": false,
-  "hook_attributes": {
-    "active": false
-  },
   "default_permissions": {
     "contents": "write",
     "pull_requests": "write",

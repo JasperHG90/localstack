@@ -242,14 +242,6 @@ job "alloy" {
           }
         }
 
-        // OpenObserve counts a span as an LLM call when it carries any gen_ai
-        // key, and Bifrost sends two per call: the root SERVER span and the
-        // CLIENT chat span, which alone holds the agent, tokens and cost. So
-        // strip those keys from the root, but first copy its session.id
-        // (Claude Code's) into the key Sessions groups on, unless the chat
-        // span already carries a session. A policy refusal makes no chat
-        // span, so its root stays.
-        //
         // Database spans name firebat's Postgres by the DSN's address,
         // 192.168.2.30, and OpenObserve's Databases page matches its host
         // panels on that name against host.name, which is firebat. So rename
@@ -262,8 +254,6 @@ job "alloy" {
           trace_statements {
             context = "span"
             statements = [
-              `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil and attributes["traceloop.association.properties.session_id"] == nil`,
-              `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and not IsMatch(attributes["bifrost.error.type"], "^policy_")`,
               `set(attributes["net.peer.name"], "firebat") where kind == SPAN_KIND_CLIENT and attributes["db.system"] != nil and attributes["net.peer.name"] == "192.168.2.30"`,
               `set(attributes["server.address"], "firebat") where kind == SPAN_KIND_CLIENT and attributes["db.system"] != nil and attributes["server.address"] == "192.168.2.30"`,
             ]

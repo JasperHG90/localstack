@@ -82,7 +82,7 @@ resource "vault_identity_oidc_key" "identity_tokens" {
   rotation_period  = 604800  # 7d
   verification_ttl = 2592000 # 30d; >= the longest role ttl, and 4.3x the rotation
 
-  allowed_client_ids = [local.openviking_audience, local.seaweedfs_audience]
+  allowed_client_ids = [local.openviking_audience, local.seaweedfs_audience, local.agentgateway_audience]
 }
 
 ### The role OpenViking trusts.
@@ -198,7 +198,39 @@ resource "vault_identity_oidc_role" "local_ov_sync" {
   template = jsonencode({ local_ov_sync = local.local_ov_sync_prefix })
 }
 
+### One role per caller of agentgateway, the LLM gateway: each Nomad job in
+### var.vault_agentgateway_jobs, each `agentgateway` entry in
+### var.vault_ci_callers, and the operator. `gateway_caller` is a literal, and the
+### applications root's `agentgateway_callers` says which models that name may
+### use. As with the roles above, the ACL is the gate: one policy reads each path
+### (vault_policy.agentgateway_token, machine_roles.tf).
+###
+### A token cannot be revoked on its own, so a day bounds a leaked one. It also
+### lets a job keep calling models while Vault is away, because its sidecar
+### renders a fresh one every few minutes. A CI agent runs for 40 minutes at most.
 locals {
+  agentgateway_token_ttls = merge(
+    { for job in var.vault_agentgateway_jobs : job => 86400 },
+    { for name, caller in var.vault_ci_callers : name => 3600 if caller.agentgateway },
+    { operator = 86400 },
+  )
+}
+
+resource "vault_identity_oidc_role" "agentgateway" {
+  for_each = local.agentgateway_token_ttls
+
+  name      = "agentgateway-${each.key}"
+  key       = vault_identity_oidc_key.identity_tokens.name
+  client_id = local.agentgateway_audience
+  ttl       = each.value
+
+  template = jsonencode({ gateway_caller = each.key })
+}
+
+locals {
+  # `audiences` in the applications root's services/agentgateway/gateway.yaml.
+  agentgateway_audience = "agentgateway"
+
   # The identity-token role's client_id, which is also `server.oidc.audience`
   # in ov.conf.json. One literal, asserted on both sides by
   # scripts/check_openviking_config.py.
@@ -286,6 +318,7 @@ locals {
     vault_identity_oidc_client.ov_dash.client_id,
     vault_identity_oidc_client.hermes_dashboard.client_id,
     vault_identity_oidc_client.dex.client_id,
+    vault_identity_oidc_client.agentgateway.client_id,
   ]
 }
 
@@ -762,4 +795,29 @@ resource "vault_identity_oidc_client" "dex" {
 resource "vault_identity_oidc_key_allowed_client_id" "dex" {
   key_name          = vault_identity_oidc_key.lab.name
   allowed_client_id = vault_identity_oidc_client.dex.client_id
+}
+
+### --- agentgateway: the LLM gateway's admin UI ------------------------------
+### agentgateway signs people in itself, so nothing proxies it. Operators only:
+### the UI shows every caller's name and the gateway's whole config.
+###
+### Must equal `ui_redirect_url` in the applications root's
+### nomad_job.agentgateway, or Vault refuses the callback.
+resource "vault_identity_oidc_client" "agentgateway" {
+  name = "agentgateway"
+  key  = vault_identity_oidc_key.lab.name
+
+  redirect_uris = [
+    "https://agentgateway.lab.orangecluster.nl/oauth/callback",
+  ]
+
+  assignments      = [vault_identity_oidc_assignment.operators.name]
+  client_type      = "confidential"
+  id_token_ttl     = 3600
+  access_token_ttl = 3600
+}
+
+resource "vault_identity_oidc_key_allowed_client_id" "agentgateway" {
+  key_name          = vault_identity_oidc_key.lab.name
+  allowed_client_id = vault_identity_oidc_client.agentgateway.client_id
 }

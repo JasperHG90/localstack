@@ -5,9 +5,9 @@ fixed set of 30 questions and the 60 documents that answer them, ranks each
 question against the whole corpus, reranks the shortlist, and publishes what it
 measured as Prometheus gauges.
 
-The dashboard is **Retrieval Quality** in OpenObserve. The
-alerts are in
-`deployments/applications/openobserve/alerts/retrieval-quality.json`.
+**Not deployed.** The job, its dashboard and its alerts left the cluster on
+2026-12-16, to be reworked. `git show e355b0597:deployments/applications/services/driftwatch.hcl`
+is the last jobspec. The `driftwatch_data` volume is still there, unused.
 
 ## What it measures, and why each one is here
 
@@ -68,9 +68,7 @@ re-seeded automatically.
 
 ## The canary sets
 
-Both sets live in `deployments/applications/services/driftwatch/`, beside the
-jobspec, because Terraform reads them at apply time. The code that loads and
-builds them lives here.
+Both sets are in `goldsets/`.
 
 `goldset.jsonl`, one `{"query", "positive", "negative"}` object per line. That
 is the format `embark_forge.goldset` already reads, so this file and the one
@@ -100,20 +98,19 @@ adjacent, plausible, wrong answer, and a pool of other rows' answers does not
 supply one. embark's gold set already carries one per query, hand-written, and
 this set is where it gets used.
 
-Both are rendered into the job by `services.tf`, not baked into the image:
-changing which queries are watched is a `terraform apply`. Changing the
+Both were rendered into the job by Terraform, not baked into the image. Changing the
 embedding set re-seeds the baseline; changing the rerank set costs nothing,
 because that stage holds no state between runs.
 
 ## Why it dials embark directly
 
-Bifrost drops `input_type`, and that field picks the model's query prefix over
+The gateway it was built against dropped `input_type`, and that field picks the model's query prefix over
 its document prefix. A bi-encoder embedded with the wrong one retrieves worse
 and reports nothing. Measuring the model means talking to the model.
 
 The gateway path stays measured from the other side: OpenViking's own
 `openviking_embedding_call_duration_seconds` is these same models through
-Bifrost, so the gap between the two dashboards is the gateway's contribution.
+the gateway, so the gap between the two dashboards is the gateway's contribution.
 
 embark's firewall already admits radxa on port 8000
 (`local.firewall_rules.embark`), so this needs no new rule.
@@ -128,9 +125,7 @@ just build
 just push
 ```
 
-The tag comes from the one `driftwatch_image` line in
-`deployments/applications/services.tf`, so what is built and what is deployed
-cannot drift. `--platform linux/arm64` because it runs on radxa.
+The tag is at the top of the `justfile`. `--platform linux/arm64` because it runs on radxa.
 
 ## Running it locally
 
@@ -142,24 +137,3 @@ uv run mypy src tests
 
 The default test run needs no network and no models: the HTTP boundary is
 faked with respx and everything above it is the real code.
-
-## Deploy order
-
-Infrastructure first, then applications. The `driftwatch_data` host volume is
-a `nomad_dynamic_host_volume` in `deployments/infrastructure`, and this job
-mounts it, so applying the applications root first registers a job that no
-node can satisfy and leaves the alloc pending.
-
-That root also carries the `ScrapeJobMissing` alert, which now asserts a
-`driftwatch` scrape job exists. Between the two applies there is a window
-where the volume is there and the service is not, and the alert fires. It
-clears about one evaluation cycle after the job registers in Consul, so keep
-the second apply prompt rather than reordering around it.
-
-## Where it runs
-
-| Part | Defined in |
-|---|---|
-| Job | `deployments/applications/services/driftwatch.hcl`, `nomad_job.driftwatch` in `deployments/applications/services.tf` |
-| Canary sets | `goldset.jsonl` and `rerank-goldset.jsonl` in `deployments/applications/services/driftwatch/` |
-| Baseline volume | `nomad_dynamic_host_volume.driftwatch_data` in `deployments/infrastructure/services.tf` |

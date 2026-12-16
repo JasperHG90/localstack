@@ -5,23 +5,22 @@
 # login and the health wait work as in openobserve_push_alerts.sh.
 #
 # Each file in the folder is one provider without its endpoint or key: the
-# script joins the forwarder address from its argument with the file's `path`,
-# and adds the key from Vault. A file that names its availableModels keeps
-# them, and they must be in Bifrost's catalog. A file that names none gets
-# every other ollama/ model in the catalog, read on each run so the list
-# cannot go stale. OpenObserve refuses a scorer on a model outside that list
-# (spike:openobserve-ollama-models/2). It finds a
-# provider by name, POSTs a missing one and PUTs an existing one by id. It PUTs
-# on every run because OpenObserve masks the stored key, so a rotated key
-# cannot be told from an unchanged one (spike:openobserve-model-provider/1).
+# script joins the proxy address from its argument with the file's `path`. The
+# proxy is the openobserve job's llm-token-proxy sidecar, which adds the job's
+# Vault token, so the key stored here is a placeholder. A file that names its
+# availableModels keeps them, and they must be in the gateway's list. A file
+# that names none gets every other ollama/ model in that list, read on each run
+# so it cannot go stale. OpenObserve refuses a scorer on a model outside it
+# (spike:openobserve-ollama-models/2). The script finds a provider by name,
+# POSTs a missing one and PUTs an existing one by id.
 #
-# The root password and the Bifrost key may not reach a command line, where
-# `ps` shows them. Never add `set -x`.
+# The root password may not reach a command line, where `ps` shows it. Never
+# add `set -x`.
 
 set -euo pipefail
 
-if [ "$#" -ne 8 ]; then
-  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <providers_dir> <forwarder_url> <key_kv_path> <bifrost_url>" >&2
+if [ "$#" -ne 6 ]; then
+  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <providers_dir> <proxy_url>" >&2
   exit 64
 fi
 ssh_target=$1
@@ -30,15 +29,13 @@ kv_mount=$3
 root_path=$4
 providers=$5
 endpoint=$6
-key_path=$7
-bifrost=$8
 
 email=$(vault kv get -mount="$kv_mount" -field=email "$root_path")
 password=$(vault kv get -mount="$kv_mount" -field=password "$root_path")
-api_key=$(vault kv get -mount="$kv_mount" -field=api_key "$key_path")
 
 dir=$(mktemp -d)
 sock="$dir/openobserve.sock"
+proxy="$dir/proxy.sock"
 control="$dir/ssh.control"
 ssh_opts=(-i "$ssh_key" -o BatchMode=yes -o ConnectTimeout=10
   -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
@@ -50,21 +47,10 @@ close_tunnel() {
 }
 trap close_tunnel EXIT
 
-# Bifrost lists every catalog model of the key's providers, whatever models
-# the key allows (spike:openobserve-ollama-models/1). The key goes to curl on
-# stdin.
-printf 'header = "Authorization: Bearer %s"\n' "$api_key" |
-  curl -K - -fsS --max-time 30 "$bifrost/v1/models" >"$dir/catalog.json"
-jq '[.data[].id | select(startswith("ollama/"))] | sort' "$dir/catalog.json" >"$dir/models.json"
-if [ "$(jq length "$dir/models.json")" -eq 0 ]; then
-  echo "bifrost's catalog at $bifrost lists no ollama/ models" >&2
-  exit 1
-fi
-
 # The backgrounded master must not hold Terraform's output pipes open, or
 # local-exec waits on it.
 if ! ssh "${ssh_opts[@]}" -M -f -N -o ExitOnForwardFailure=yes \
-  -L "$sock:127.0.0.1:5080" "$ssh_target" >/dev/null 2>"$dir/ssh.err"; then
+  -L "$sock:127.0.0.1:5080" -L "$proxy:${endpoint#http://}" "$ssh_target" >/dev/null 2>"$dir/ssh.err"; then
   cat "$dir/ssh.err" >&2
   exit 1
 fi
@@ -90,6 +76,13 @@ if [ -z "$ready" ]; then
   exit 1
 fi
 
+curl --unix-socket "$proxy" -fsS --max-time 30 http://localhost/v1/models >"$dir/catalog.json"
+jq '[.data[].id | select(startswith("ollama/"))] | sort' "$dir/catalog.json" >"$dir/models.json"
+if [ "$(jq length "$dir/models.json")" -eq 0 ]; then
+  echo "agentgateway lists no ollama/ models through $endpoint" >&2
+  exit 1
+fi
+
 # Every file's models are checked before the first write, so a bad file
 # leaves OpenObserve as it was.
 for file in "$providers"/*.json; do
@@ -103,13 +96,13 @@ for file in "$providers"/*.json; do
   missing=$(jq -r --slurpfile models "$dir/models.json" \
     '[.defaultModel, (.availableModels // [])[]] - $models[0] | join(" ")' "$file")
   if [ -n "$missing" ]; then
-    echo "provider $(jq -r .name "$file"): $missing not in bifrost's catalog" >&2
+    echo "provider $(jq -r .name "$file"): $missing not in agentgateway's model list" >&2
     exit 1
   fi
 done
 
 # A model another file names belongs to that provider alone: clef answers only
-# on Bifrost's decisions route, so the chat provider must not offer it.
+# on the decisions route, so the chat provider must not offer it.
 jq -s '[.[].availableModels // [] | .[]]' "$providers"/*.json >"$dir/named.json"
 jq --slurpfile named "$dir/named.json" '. - $named[0]' "$dir/models.json" >"$dir/rest.json"
 
@@ -117,10 +110,9 @@ url=http://localhost/api/default/providers
 as_root "$url" >"$dir/stored.json"
 for file in "$providers"/*.json; do
   name=$(jq -r .name "$file")
-  # The key reaches jq through the environment, so it stays off argv.
-  API_KEY=$api_key jq --arg e "$endpoint" --slurpfile models "$dir/rest.json" \
+  jq --arg e "$endpoint" --slurpfile models "$dir/rest.json" \
     'del(.path) + {availableModels: (.availableModels // $models[0]), endpoint: ($e + .path),
-      authConfig: {api_key: env.API_KEY}}' \
+      authConfig: {api_key: "unused-the-sidecar-supplies-the-token"}}' \
     "$file" >"$dir/body.json"
   id=$(jq -r --arg n "$name" '[.list[] | select(.name == $n)][0].id // empty' "$dir/stored.json")
   if [ -z "$id" ]; then

@@ -60,9 +60,8 @@ job "prometheus" {
         destination = "/prometheus"
       }
 
-      # Reads the synced bifrost admin creds (default/prometheus/bifrost-admin)
-      # for the dedicated bifrost /metrics scrape job's basic_auth, and the
-      # OpenObserve token (default/prometheus/openobserve) for remote_write.
+      # Reads the OpenObserve token (default/prometheus/openobserve) for
+      # remote_write.
       vault {}
 
       template {

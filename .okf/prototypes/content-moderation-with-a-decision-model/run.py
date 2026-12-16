@@ -39,7 +39,7 @@ def decide(model: str, questions: list[dict], job: dict) -> dict:
     body = {
         "model": model,
         "input": f"{LABEL[job['side']]}:\n\n{job['text']}",
-        "questions": [{"type": q["type"], "name": q["name"], "instructions": q["instructions"]} for q in asked],
+        "questions": [{k: q[k] for k in ("type", "name", "instructions", "criteria") if k in q} for q in asked],
     }
     req = urllib.request.Request(
         URL,

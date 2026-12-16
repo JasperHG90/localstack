@@ -18,9 +18,8 @@ COPY --from=builder /build/src /app/src
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONPATH="/app/src"
 
-# The goldset is NOT baked in. It is rendered into the job from
-# services/driftwatch/goldset.jsonl (services.tf), so changing the canary set
-# is a terraform apply rather than a rebuild and a push. Same reason dash
+# The goldset is NOT baked in. A jobspec renders goldsets/ in, so changing
+# the canary set is a terraform apply rather than a rebuild and a push. Same reason dash
 # takes tiles.json and embark takes models.json that way.
 EXPOSE 8010
 CMD ["python", "-m", "driftwatch.main"]

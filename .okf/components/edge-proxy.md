@@ -124,7 +124,7 @@ The file holds no `http-request auth` any more. Each backend is one of these:
 - **Sign-in through Dex**: openobserve. "Login with SSO" goes through Dex and
   Vault, and the root password login stays on
   ([OpenObserve](/components/openobserve.md)).
-- **The service's own credential**: bifrost, openviking-api, the
+- **The service's own credential**: agentgateway, openviking-api, the
   S3 API (`s3.lab`, SeaweedFS on `192.168.2.29:8333` since 2026-10-20),
   registry (htpasswd, because podman and docker
   cannot answer an HAProxy challenge), and Vault, Nomad and Consul. The MinIO

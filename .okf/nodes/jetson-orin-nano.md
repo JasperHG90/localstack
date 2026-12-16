@@ -30,7 +30,7 @@ sources:
 
 # jetson-orin-nano, the GPU node
 
-The Jetson is the one node with a GPU, and it runs one service job, embark,
+The Jetson is the one node with a GPU. It runs one service job, embark,
 and one periodic batch job, openobserve-watcher. otel-postgres moved to
 [ubuntu](/nodes/ubuntu.md) on 2026-12-11.
 The cross-node picture is [node placement](/nodes/placement.md).
@@ -91,7 +91,7 @@ last result).
 |---|---|
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `node_exporter_jetson` 9100 from `.47` | `deployments/infrastructure/services.tf` |
-| `embark` 8000 from `.50` (Bifrost, driftwatch), `.46` (its own Consul check) and `.47` (Prometheus) | `deployments/applications/services.tf` |
+| `embark` 8000 from `.50` (agentgateway), `.46` (its own Consul check) and `.47` (Prometheus) | `deployments/applications/services.tf` |
 | Still live, no longer declared, checked on the node 2026-11-24: 6006 and 4317 from the LAN, 8100 from `.47`. Nothing listens on them. An old LAN-wide 8000 rule is gone | `ufw status` on the node |
 
 As a caller, `192.168.2.46` is admitted by Redis (6379) on radxa for embark's
@@ -102,8 +102,9 @@ delete allow from 192.168.2.46 to any port 8642 proto tcp` there.
 
 ## What dials it by literal address
 
-`embark_host` for Bifrost, `embark_url` for driftwatch, the embark firewall
-entry, and Prometheus's scrape targets, all `192.168.2.46`.
+embark's `base_url` in
+agentgateway's `providers.yaml`, the embark firewall entry, and Prometheus's
+scrape targets, all `192.168.2.46`.
 
 ## Quirks and traps
 
@@ -125,15 +126,13 @@ entry, and Prometheus's scrape targets, all `192.168.2.46`.
 
 ## If jetson-orin-nano goes down
 
-- No embeddings or reranking anywhere. Bifrost's `embark/*` models fail,
+- No embeddings or reranking anywhere. The gateway's `embark/*` models fail,
   OpenViking's readiness check answers 503, and its search stops.
-- driftwatch cannot score, since it dials embark directly.
 - Nothing else can take the work: no other node has a GPU, and embark's
   config asks for CUDA alone.
 
 Related: [host volumes](/components/host-volumes.md),
-[Bifrost](/components/bifrost.md),
-[driftwatch](/components/driftwatch.md),
+[agentgateway](/components/agentgateway.md),
 [Redis](/components/redis.md).
 
 ## Evidence

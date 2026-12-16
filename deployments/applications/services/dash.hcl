@@ -92,7 +92,7 @@ job "dash" {
 
       ### Single-nested `.Data.secret_id`, NOT `.Data.data.secret_id`. The
       ### double `data.data` nesting elsewhere in this repo (postgres.hcl,
-      ### redis.hcl, bifrost.hcl) is a KV2-specific artifact -- KV2 wraps
+      ### redis.hcl) is a KV2-specific artifact -- KV2 wraps
       ### its payload in an extra `data` key to carry versioning, which no
       ### other secrets engine does. `vault read nomad/creds/deploy`
       ### returns `secret_id` one level under `data`, confirmed against

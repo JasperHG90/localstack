@@ -3,11 +3,11 @@ locals {
     "ducklake_owner",
     "ducklake_reader",
     "phoenix",
-    "bifrost",
     "openviking",
     "openfga",
     "otel_postgres",
-    "dex"
+    "dex",
+    "agentgateway"
   ]
   ### postgresql_role sets a role's memberships to exactly what roles names,
   ### so a membership granted by postgresql_grant_role must be named here too.
@@ -22,14 +22,6 @@ locals {
     }
     phoenix = {
       owner      = "phoenix"
-      readers    = []
-      extensions = []
-    }
-    # Bifrost config_store: persists governance virtual keys across restarts so
-    # the admin UI can manage them. An empty DB is enough; Bifrost migrates its
-    # own schema on startup.
-    bifrost = {
-      owner      = "bifrost"
       readers    = []
       extensions = []
     }
@@ -49,6 +41,13 @@ locals {
     # creates its own tables on start.
     dex = {
       owner      = "dex"
+      readers    = []
+      extensions = []
+    }
+    # agentgateway's request log, which its Analytics and Logs pages read. It
+    # creates its own tables on start and never deletes a row.
+    agentgateway = {
+      owner      = "agentgateway"
       readers    = []
       extensions = []
     }
@@ -147,7 +146,7 @@ resource "postgresql_grant_role" "otel_postgres_monitor" {
 ### connection in the same apply (draft ADR 0060).
 locals {
   postgres_dynamic_consumers = {
-    bifrost = { owner = "bifrost" }
+    agentgateway = { owner = "agentgateway" }
   }
   postgres_dynamic_owners = toset([for c in local.postgres_dynamic_consumers : c.owner])
 

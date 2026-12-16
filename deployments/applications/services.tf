@@ -92,7 +92,7 @@ locals {
       ]
     }
     # embark on jetson-orin-nano. Three named callers, not the cluster: embark
-    # is reached through Bifrost (`embark/embedding`), so radxa is the only
+    # is reached through agentgateway (`embark/embedding`), so radxa is the only
     # node that dials the model routes and a direct consumer would have to be
     # added here on purpose. jetson-orin-nano admits itself because its own
     # Consul agent runs the health check against this address. .47 is
@@ -130,12 +130,15 @@ locals {
       ssh_user = "raspberry"
       rules    = ["allow from 192.168.2.30 to any port 5556 proto tcp"]
     }
-    # Bifrost LLM gateway on radxa-dragon-q6a — single OpenAI-compatible endpoint for all agent consumers (ADR-001)
-    bifrost = {
-      host     = "192.168.2.50"
+    # agentgateway on radxa-dragon-q6a. Every caller comes in by name through
+    # HAProxy on .30, so nothing else may dial 8090. .47 is Prometheus on the
+    # metrics port, which has no login.
+    agentgateway = {
+      host     = local.agentgateway_host
       ssh_user = "radxa"
       rules = [
-        "allow from 192.168.0.0/16 to any port 8080 proto tcp",
+        "allow from 192.168.2.30 to any port 8090 proto tcp",
+        "allow from 192.168.2.47 to any port 8091 proto tcp",
       ]
     }
     # Dash (landing page) on radxa-dragon-q6a (L3), colocated with
@@ -183,21 +186,6 @@ locals {
         "allow from 192.168.2.29 to any port 1933 proto tcp",
       ]
     }
-    # driftwatch on radxa. Two callers and no edge: .47 is Prometheus reading
-    # /metrics, and .50 is radxa's own Consul agent running the health check
-    # against this address. Nothing else has any reason to reach it -- the
-    # numbers are published through Prometheus, not through this port.
-    #
-    # No rule is needed in the other direction: driftwatch dials embark on
-    # 192.168.2.46:8000, and the embark entry above already admits .50.
-    driftwatch = {
-      host     = "192.168.2.50"
-      ssh_user = "radxa"
-      rules = [
-        "allow from 192.168.2.50 to any port 8010 proto tcp",
-        "allow from 192.168.2.47 to any port 8010 proto tcp",
-      ]
-    }
   }
 }
 
@@ -235,7 +223,9 @@ resource "null_resource" "firewall" {
 resource "nomad_job" "hermes" {
   jobspec = templatefile(
     "${path.module}/services/hermes.hcl",
-    {
+    merge(local.llm_proxy_vars.hermes, {
+      llm_proxy_placeholder = local.llm_proxy_placeholder
+
       hermes_hostname = "radxa-dragon-q6a"
       hermes_host     = "192.168.2.50"
       hermes_version  = "0.23.4-2"
@@ -278,7 +268,6 @@ resource "nomad_job" "hermes" {
       email_secret           = "${var.secret_mount}/data/default/hermes/email"
       nomad_secret           = "${var.secret_mount}/data/default/hermes/nomad"
       api_server_secret      = vault_kv_secret_v2.hermes_api_server.path
-      bifrost_key_secret     = vault_kv_secret_v2.bifrost_hermes_key.path
       telegram_allowed_users = var.telegram_allowed_users
       hermes_email_address   = var.hermes_email_address
       hermes_digest_email    = var.hermes_digest_email
@@ -287,11 +276,9 @@ resource "nomad_job" "hermes" {
         for f in fileset("${path.module}/services/hermes/skills", "**/SKILL.md") :
         trimsuffix(f, "/SKILL.md") => file("${path.module}/services/hermes/skills/${f}")
       }
-    }
+    })
   )
-  # Explicit dependency on the issued-key secret so terraform only deploys
-  # Hermes after the Bifrost virtual key exists in Vault (operator-required).
-  depends_on = [vault_kv_secret_v2.bifrost_hermes_key]
+  depends_on = [nomad_job.agentgateway]
 }
 
 ### OpenObserve — trace store on orangepi4a, SeaweedFS-backed.
@@ -308,19 +295,15 @@ resource "nomad_job" "openobserve" {
 
   jobspec = templatefile(
     "${path.module}/services/openobserve.hcl",
-    {
-      root_secret    = vault_kv_secret_v2.openobserve_root.path
-      s3_host        = data.consul_service.seaweedfs.service[0].node_address
-      s3_bucket      = aws_s3_bucket.seaweedfs["openobserve"].bucket
-      fga_key_secret = vault_kv_secret_v2.openobserve_openfga_key.path
-      # The deploy token's Consul policy reads only seaweedfs and postgres-db
-      # (bootstrap/playbooks/enable_consul_secrets.yml), so Bifrost's address
-      # comes from the endpoint this root already polls.
-      bifrost_address   = trimprefix(null_resource.bifrost_ready.triggers.endpoint, "http://")
+    merge(local.llm_proxy_vars.openobserve, {
+      root_secret       = vault_kv_secret_v2.openobserve_root.path
+      s3_host           = data.consul_service.seaweedfs.service[0].node_address
+      s3_bucket         = aws_s3_bucket.seaweedfs["openobserve"].bucket
+      fga_key_secret    = vault_kv_secret_v2.openobserve_openfga_key.path
       dex_issuer        = local.dex_issuer
       dex_redirect_url  = local.openobserve_dex_redirect_url
       dex_client_secret = vault_kv_secret_v2.openobserve_dex_client.path
-    }
+    })
   )
 
   # OpenObserve panics at start when OpenFGA does not answer, so it registers
@@ -347,9 +330,6 @@ resource "terraform_data" "openobserve_dashboards" {
       vault_kv_secret_v2.openobserve_root.name,
       "${abspath(path.module)}/openobserve/dashboards",
     ])
-    environment = {
-      BIFROST_UNMONITORED_KEYS = var.bifrost_unmonitored_keys
-    }
   }
 }
 
@@ -372,15 +352,14 @@ resource "terraform_data" "openobserve_alerts" {
       "${abspath(path.module)}/openobserve/alerts",
     ])
     environment = {
-      TELEGRAM_CHAT_ID         = var.telegram_alert_chat_id
-      BIFROST_UNMONITORED_KEYS = var.bifrost_unmonitored_keys
+      TELEGRAM_CHAT_ID = var.telegram_alert_chat_id
     }
   }
 }
 
 ### OpenObserve's gen_ai agent mapping and model prices, from
 ### openobserve/gen_ai/, pushed like the alerts above. The mapping names
-### Bifrost's virtual key name as the agent, so each caller shows as its own
+### the gateway's caller as the agent, so each caller shows as its own
 ### agent in the LLM section. The prices set $0 for models with no per-token
 ### cost, so their spans stop showing as unpriced. The tool-call pipeline runs
 ### tool_calls.sql every minute and adds an execute_tool row per tool call in a
@@ -406,18 +385,17 @@ resource "terraform_data" "openobserve_genai_settings" {
 }
 
 ### OpenObserve's model providers, from openobserve/providers/, pushed like the
-### alerts above. Bifrost is the default, so LLM judges, scorers and
-### evaluations call it. "Bifrost decisions" is a System One provider on
-### Bifrost's decisions route, for scorers on clef:27b, a decision model that
-### chat completions refuse. The provider reaches Bifrost through the forwarder on
-### 127.0.0.1:18080 in services/openobserve.hcl: OpenObserve refuses a
-### provider on a private IP (spike:openobserve-model-provider/1). The script
-### fills Bifrost's model list from Bifrost's catalog at the address
-### bifrost_ready polls, from this machine.
+### alerts above. "agentgateway" is the default, so LLM judges, scorers and
+### evaluations call it. "agentgateway decisions" is a System One provider on the
+### gateway's decisions route, for scorers on clef:27b, a decision model that
+### chat completions refuse. Both reach agentgateway, through the
+### llm-token-proxy sidecar in services/openobserve.hcl: OpenObserve refuses a
+### provider on a private IP (spike:openobserve-model-provider/1). The
+### script fills the model list from the gateway's, through the same sidecar.
 resource "terraform_data" "openobserve_providers" {
   triggers_replace = timestamp()
 
-  depends_on = [nomad_job.openobserve]
+  depends_on = [nomad_job.openobserve, nomad_job.agentgateway]
 
   provisioner "local-exec" {
     command = join(" ", [
@@ -427,9 +405,7 @@ resource "terraform_data" "openobserve_providers" {
       var.secret_mount,
       vault_kv_secret_v2.openobserve_root.name,
       "${abspath(path.module)}/openobserve/providers",
-      "http://127.0.0.1:18080",
-      vault_kv_secret_v2.openobserve_bifrost.name,
-      null_resource.bifrost_ready.triggers.endpoint,
+      "http://127.0.0.1:${local.llm_proxy_ports.openobserve}",
     ])
   }
 }
@@ -437,7 +413,7 @@ resource "terraform_data" "openobserve_providers" {
 ### OpenObserve's score configs, scorers, eval jobs and datasets, from
 ### openobserve/evals/, pushed like the alerts above. A scorer names its
 ### provider, so this runs after the providers push: on a fresh OpenObserve the
-### "Bifrost decisions" provider would not exist yet. The script writes only
+### "agentgateway decisions" provider would not exist yet. The script writes only
 ### what differs from the files, because every PUT bumps a version
 ### (spike:openobserve-evals-from-git/4).
 resource "terraform_data" "openobserve_evals" {
@@ -692,14 +668,15 @@ locals {
   openviking_ov_conf = jsonencode(jsondecode(templatefile(
     "${path.module}/services/openviking/ov.conf.json",
     {
-      s3_endpoint   = "http://${data.consul_service.seaweedfs.service[0].node_address}:8333"
-      s3_bucket     = aws_s3_bucket.seaweedfs["openviking-v2"].bucket
-      postgres_host = data.consul_service.postgres.service[0].node_address
+      s3_endpoint    = "http://${data.consul_service.seaweedfs.service[0].node_address}:8333"
+      s3_bucket      = aws_s3_bucket.seaweedfs["openviking-v2"].bucket
+      postgres_host  = data.consul_service.postgres.service[0].node_address
+      llm_proxy_port = local.llm_proxy_ports.openviking
     }
   )))
 }
 
-### OpenViking — context store for agents, on radxa beside Bifrost.
+### OpenViking — context store for agents, on radxa.
 ###
 ### The image is DERIVED: the upstream one carries neither ov-postgres nor
 ### psycopg, and storage.vectordb.backend names a dotted import path that
@@ -717,7 +694,7 @@ resource "nomad_job" "openviking" {
 
   jobspec = templatefile(
     "${path.module}/services/openviking.hcl",
-    {
+    merge(local.llm_proxy_vars.openviking, {
       openviking_hostname = "radxa-dragon-q6a"
       openviking_host     = "192.168.2.50"
 
@@ -733,26 +710,25 @@ resource "nomad_job" "openviking" {
       # because ov-ext opens its own pool rather than borrowing the backend's.
       postgres_host = data.consul_service.postgres.service[0].node_address
 
-      openviking_db_secret      = vault_kv_secret_v2.openviking_db_credentials.path
-      openviking_s3_secret      = vault_kv_secret_v2.seaweedfs_credentials["openviking"].path
-      openviking_bifrost_secret = vault_kv_secret_v2.bifrost_openviking_key.path
+      openviking_db_secret = vault_kv_secret_v2.openviking_db_credentials.path
+      openviking_s3_secret = vault_kv_secret_v2.seaweedfs_credentials["openviking"].path
 
       # The root key. It authenticates ROOT for account and user management;
       # humans use their own per-user keys (secrets.tf).
       openviking_root_key_secret = vault_kv_secret_v2.openviking_root_key.path
-    }
+    })
   )
 
-  # The database must exist before the adapter creates its tables, and the
-  # Bifrost key before the config template renders. No role dependency: this
-  # job authenticates to SeaweedFS with a static key (see secrets.tf). The
+  # The database must exist before the adapter creates its tables, and
+  # agentgateway must serve before the readiness check embeds. No role
+  # dependency: this job authenticates to SeaweedFS with a static key (see secrets.tf). The
   # bucket comes in through the ov.conf reference; the key's policy must also
   # exist before the first boot writes to the bucket. Moving the policy to a
   # new bucket replaces it, and the key's secret does not change, so nothing
   # else orders the job after it.
   depends_on = [
     postgresql_database.database,
-    vault_kv_secret_v2.bifrost_openviking_key,
+    nomad_job.agentgateway,
     aws_iam_user_policy.seaweedfs,
   ]
 }
@@ -884,71 +860,6 @@ resource "nomad_job" "ov_sync_consumer" {
   )
 }
 
-### driftwatch — the daily canary over the two retrieval models.
-###
-### The goldset is round-tripped through jsondecode/jsonencode line by line,
-### the same shape dash's tiles.json already uses:
-### a malformed row fails `terraform plan` rather than reaching the job and
-### crashing it on startup. jsonencode also guarantees one compact line per
-### row, which is what the JSONL reader on the other side expects however the
-### source file happens to be wrapped.
-locals {
-  driftwatch_goldset = join(
-    "\n",
-    [
-      for line in split("\n", trimspace(file("${path.module}/services/driftwatch/goldset.jsonl"))) :
-      jsonencode(jsondecode(line))
-    ]
-  )
-
-  ### The rerank set, same treatment. Its rows carry a `candidates` array, so
-  ### a malformed one is a plan-time failure here rather than a job that
-  ### starts and scores nothing.
-  driftwatch_rerank_goldset = join(
-    "\n",
-    [
-      for line in split("\n", trimspace(file("${path.module}/services/driftwatch/rerank-goldset.jsonl"))) :
-      jsonencode(jsondecode(line))
-    ]
-  )
-}
-
-resource "nomad_job" "driftwatch" {
-  jobspec = templatefile(
-    "${path.module}/services/driftwatch.hcl",
-    {
-      # radxa, not the Jetson. embark's firewall entry already admits this
-      # address on port 8000, and the canary stays off the node it measures.
-      driftwatch_hostname = "radxa-dragon-q6a"
-      driftwatch_host     = "192.168.2.50"
-
-      # Built and pushed by hand; see applications/driftwatch/README.md. The
-      # justfile beside it reads THIS line, so what is built and what is
-      # deployed cannot drift.
-      driftwatch_image = "ghcr.io/jasperhg90/driftwatch:v0.1.0"
-
-      # embark's own port, not the Bifrost gateway. See the header of
-      # services/driftwatch.hcl for why.
-      embark_url = "http://192.168.2.46:8000"
-
-      # The names embark itself serves, which are the keys of
-      # services/embark/models.json. NOT the `embark/embedding` form, which is
-      # Bifrost's provider-prefixed alias and means nothing to embark.
-      embedding_model = "embedding"
-      rerank_model    = "reranker"
-
-      embark_key_secret = vault_kv_secret_v2.driftwatch_embark_key.path
-      goldset           = local.driftwatch_goldset
-      rerank_goldset    = local.driftwatch_rerank_goldset
-    }
-  )
-
-  depends_on = [
-    nomad_job.embark,
-    vault_kv_secret_v2.driftwatch_embark_key,
-  ]
-}
-
 ### NO ACCOUNT PROVISIONER HERE, AND THAT IS NOT AN OVERSIGHT.
 ###
 ### This root used to carry a `null_resource.openviking_users` that POSTed one
@@ -1019,207 +930,96 @@ resource "nomad_job" "registry_ui" {
   )
 }
 
-### Bifrost — LLM gateway: load-balances two Ollama Cloud keys, falls back to Gemini (ADR-001)
-resource "nomad_job" "bifrost" {
-  # Registration is not readiness: the default (detach = true) returns as
-  # soon as Nomad accepts the job, so null_resource.bifrost_ready could poll
-  # the old allocation before it stopped.
+### agentgateway: the LLM gateway. Apply the infrastructure root first: it makes
+### the Vault role, the UI's client secret, the HAProxy route and the caller
+### tokens this job reads or trusts.
+###
+### yamldecode then jsonencode, so a broken file fails at plan.
+locals {
+  agentgateway_version = "1.8.1"
+
+  # Also in the infrastructure root's HAProxy backend and Prometheus target.
+  agentgateway_host = "192.168.2.50"
+  # The one address callers use, served by HAProxy.
+  agentgateway_domain = "agentgateway.lab.orangecluster.nl"
+
+  # Where each job's `llm-token-proxy` sidecar listens, on loopback. hermes and
+  # openviking share radxa, so the ports differ.
+  llm_proxy_ports = { hermes = 8093, openviking = 8094, openobserve = 18080 }
+  llm_proxy_vars = { for job, port in local.llm_proxy_ports : job => {
+    agentgateway_version = local.agentgateway_version
+    llm_proxy_port       = port
+    llm_proxy_json = jsonencode(yamldecode(templatefile(
+      "${path.module}/services/agentgateway/token_proxy.yaml",
+      { port = port, gateway = "${local.agentgateway_domain}:443" }
+    )))
+  } }
+  agentgateway_providers = "${var.secret_mount}/data/default/agentgateway/providers"
+  # Clients that insist on a key send this, and the sidecar drops it.
+  llm_proxy_placeholder = "unused-the-sidecar-supplies-the-token"
+
+  # Seeded by hand, except embark's.
+  agentgateway_provider_keys = {
+    OLLAMA_KEY_PERSONAL = { path = "${local.agentgateway_providers}/ollama-personal", field = "API_KEY" }
+    OLLAMA_KEY_SECOND   = { path = "${local.agentgateway_providers}/ollama-second", field = "API_KEY" }
+    EMBARK_API_KEY      = { path = vault_kv_secret_v2.agentgateway_embark_key.path, field = "API_KEY" }
+    LOCAL_API_KEY       = { path = "${local.agentgateway_providers}/local", field = "API_KEY" }
+    GEMINI_API_KEY      = { path = "${local.agentgateway_providers}/gemini", field = "GOOGLE_API_KEY" }
+    TYPESAFE_API_KEY    = { path = "${local.agentgateway_providers}/typesafe", field = "TYPESAFE_API_KEY" }
+  }
+  agentgateway_client_keys = {
+    OIDC_CLIENT_ID     = { path = "${var.secret_mount}/data/default/agentgateway/vault-client", field = "client_id" }
+    OIDC_CLIENT_SECRET = { path = "${var.secret_mount}/data/default/agentgateway/vault-client", field = "client_secret" }
+    OIDC_COOKIE_SECRET = { path = vault_kv_secret_v2.agentgateway_session.path, field = "cookie_secret" }
+  }
+  agentgateway_virtual_keys = {
+    for name in keys(var.agentgateway_virtual_keys) : "VK_${upper(replace(name, "-", "_"))}" => {
+      path = vault_kv_secret_v2.agentgateway_virtual_key[name].path, field = "API_KEY"
+    }
+  }
+  agentgateway_env = { for group, secrets in {
+    all       = merge(local.agentgateway_provider_keys, local.agentgateway_client_keys, local.agentgateway_virtual_keys)
+    providers = local.agentgateway_provider_keys
+    } : group => join("\n", [
+      for name, secret in secrets :
+      "${name}={{ with secret \"${secret.path}\" }}{{ .Data.data.${secret.field} }}{{ end }}"
+  ]) }
+}
+
+resource "nomad_job" "agentgateway" {
+  # Wait until it is healthy: the jobs that call it are applied next.
   detach = false
 
   jobspec = templatefile(
-    "${path.module}/services/bifrost.hcl",
+    "${path.module}/services/agentgateway.hcl",
     {
-      bifrost_hostname = "radxa-dragon-q6a"
-      bifrost_host     = "192.168.2.50"
-      bifrost_version  = "2.7.0"
-      # Externally seeded in Vault (not Terraform-managed):
-      #   vault kv put secret/default/bifrost/ollama-personal API_KEY=...
-      #   vault kv put secret/default/bifrost/ollama-xebia    API_KEY=...
-      #   vault kv put secret/default/bifrost/gemini          GOOGLE_API_KEY=...
-      #   vault kv put secret/default/bifrost/credentials username=... password=...
-      #   vault kv put secret/default/bifrost/typesafe        TYPESAFE_API_KEY=...
-      #   vault kv put secret/default/bifrost/olmx-local      API_KEY=...
-      ollama_personal_secret     = "${var.secret_mount}/data/default/bifrost/ollama-personal"
-      ollama_xebia_secret        = "${var.secret_mount}/data/default/bifrost/ollama-xebia"
-      gemini_secret              = "${var.secret_mount}/data/default/bifrost/gemini"
-      bifrost_credentials_secret = "${var.secret_mount}/data/default/bifrost/credentials"
-      typesafe_secret            = "${var.secret_mount}/data/default/bifrost/typesafe"
-      local_secret               = "${var.secret_mount}/data/default/bifrost/olmx-local"
-      # config_store is Postgres (see bifrost.hcl). Bifrost logs in as a user
-      # Vault mints per lease (database.tf), through the JWT role the
-      # infrastructure root makes for each local.postgres_dynamic_consumers job.
-      bifrost_postgres_host = data.consul_service.postgres.service[0].node_address
-      bifrost_vault_role    = "postgres-bifrost"
-      bifrost_db_secret     = "${vault_mount.postgres.path}/creds/${vault_database_secret_backend_role.postgres["bifrost"].name}"
-      # embark as a custom OpenAI-compatible provider, reached as
-      # "embark/embedding". Not user-facing: embark's firewall admits cluster
-      # nodes only, so Bifrost is how anything gets embeddings.
-      embark_key_secret = vault_kv_secret_v2.bifrost_embark_key.path
-      config_json = jsonencode(jsondecode(templatefile(
-        "${path.module}/services/bifrost/config.json",
-        { embark_host = "192.168.2.46" }
+      host              = local.agentgateway_host
+      version           = local.agentgateway_version
+      secrets_env       = local.agentgateway_env.all
+      vault_role        = "postgres-agentgateway"
+      db_secret         = "${vault_mount.postgres.path}/creds/${vault_database_secret_backend_role.postgres["agentgateway"].name}"
+      postgres_host     = data.consul_service.postgres.service[0].node_address
+      provider_keys_env = local.agentgateway_env.providers
+      model_sync_script = file("${path.module}/services/agentgateway/model_sync.py")
+      providers_json    = jsonencode(yamldecode(file("${path.module}/services/agentgateway/providers.yaml")))
+      gateway_json = jsonencode(yamldecode(templatefile(
+        "${path.module}/services/agentgateway/gateway.yaml",
+        {
+          oidc_issuer     = local.vault_oidc_issuer
+          token_issuer    = "https://vault.lab.orangecluster.nl/v1/identity/oidc"
+          ui_redirect_url = "https://${local.agentgateway_domain}/oauth/callback"
+          callers         = jsonencode(var.agentgateway_callers)
+          virtual_keys = jsonencode([
+            for name, models in var.agentgateway_virtual_keys : {
+              key           = "$VK_${upper(replace(name, "-", "_"))}"
+              metadata      = { name = name }
+              allowedModels = models
+            }
+          ])
+        }
       )))
     }
   )
-  # Bifrost migrates its config_store schema on startup, so the DB must exist
-  # first. The embark key must exist before the provider template renders.
-  depends_on = [postgresql_database.database, vault_kv_secret_v2.bifrost_embark_key]
-}
 
-# Admin creds the bifrost provider authenticates with and Bifrost itself reads
-# via env.BIFROST_ADMIN_USERNAME/PASSWORD. Externally seeded (see comment above).
-ephemeral "vault_kv_secret_v2" "bifrost_admin" {
-  mount = var.secret_mount
-  name  = "default/bifrost/credentials"
-}
-
-# The bifrost terraform provider has no retry/wait, so a virtual_key create can
-# 401/refuse against a not-yet-ready Bifrost. This gate polls /health (always
-# whitelisted, even with auth enabled) until the gateway is up before the key
-# resource runs.
-resource "null_resource" "bifrost_ready" {
-  depends_on = [nomad_job.bifrost]
-
-  # Carry the endpoint and a hash of the jobspec. The jobspec hash forces this
-  # gate to replace (and re-poll /health) on every Bifrost redeploy, so virtual
-  # keys (which depend on this resource) are only touched after the gateway is
-  # back up. Carrying the endpoint in triggers also makes the bifrost provider
-  # (providers.tf) depend on this resource: the provider cannot configure until
-  # Bifrost is up, instead of racing a restart against a hardcoded IP.
-  triggers = {
-    endpoint = "http://192.168.2.50:8080"
-    jobspec  = sha1(nomad_job.bifrost.jobspec)
-  }
-
-  provisioner "local-exec" {
-    interpreter = ["/bin/sh", "-c"]
-    command     = <<-EOT
-      for i in $(seq 1 60); do
-        if curl -fsS ${self.triggers.endpoint}/health >/dev/null 2>&1; then
-          echo "bifrost ready"
-          exit 0
-        fi
-        echo "waiting for bifrost /health..."
-        sleep 2
-      done
-      echo "bifrost did not become ready" >&2
-      exit 1
-    EOT
-  }
-}
-
-# Hermes virtual key: allow-all on ollama + gemini + embark + local. allowed_models=["*"] is the
-# wildcard (Bifrost IsUnrestricted); key_ids=["*"] allows all upstream keys.
-# Note: the wildcard does NOT bypass Bifrost's model catalog — a requested model
-# must still exist in the catalog for the provider (plugins/governance/resolver.go
-# IsModelAllowedForProvider). ollama models not in the catalog 403 as
-# "Model not allowed for this virtual key" regardless of this allowlist.
-# NOTE: keep provider_configs in ALPHABETICAL order by `provider`. The Bifrost
-# API returns this list sorted, but the Terraform provider models it as an
-# ordered list, so any other order fails the post-apply consistency check with
-# "produced an unexpected new value: .provider_configs[N].provider" -- the
-# write lands, the plan errors. Adding "embark" after "ollama"/"gemini" is what
-# first hit it.
-resource "bifrost_virtual_key" "hermes" {
-  name = "hermes"
-
-  provider_configs = [
-    { provider = "embark", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "gemini", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "local", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
-}
-
-# OpenViking virtual key.
-# embark carries embedding and rerank; ollama carries the VLM that writes image
-# summaries. Alphabetical by `provider` -- see the Hermes key's comment for why
-# any other order fails the post-apply consistency check.
-#
-# `allowed_models = ["*"]` does NOT bypass Bifrost's model catalog. Only
-# glm-5.3-flash was measured to accept an image: plain glm-5.3, glm-5.2,
-# glm-5.1 and both deepseek-v4 variants are in the catalog and answer text
-# while refusing image input with "this model does not support image input".
-resource "bifrost_virtual_key" "openviking" {
-  name = "openviking"
-
-  provider_configs = [
-    { provider = "embark", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "gemini", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "local", allowed_models = ["*"], key_ids = ["*"], weight = 1 },
-    { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
-}
-
-# Router virtual key: its chats go through the Complexity Router in bifrost.hcl,
-# which asks ollama/clef:27b how hard each prompt is and reroutes it to the tier
-# model. Every other key matches the passthrough rule (priority 10) before any
-# tier rule, so it keeps its model and pays no classifier call. Alphabetical by
-# `provider` -- see the Hermes key's comment.
-#
-# ollama names its four models instead of "*": the wildcard only admits catalog
-# models, and a model outside the catalog 403s as model_blocked
-# (spike:bifrost-decision-router/5). No consumer yet, so the key's value is read
-# from the admin UI and not written to Vault.
-resource "bifrost_virtual_key" "router" {
-  name = "router"
-
-  provider_configs = [
-    { provider = "ollama", allowed_models = ["clef:27b", "deepseek-v4.1-flash", "gpt-oss:120b", "mistral-large-4"], key_ids = ["*"], weight = 1 },
-    { provider = "typesafe", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
-}
-
-# OpenObserve's key: its model provider (terraform_data.openobserve_providers)
-# sends it, and the o2-ai agent would. It allows every ollama model, because
-# the provider offers every one in Bifrost's catalog for judges and scorers to
-# pick. AI is off and the agent job removed (o2-ai's opencode was OOM-killed
-# at 990 MB on jetson); the agent's Vault secrets in secrets.tf stay so turning
-# it back on restores only the job, its firewall entry and OpenObserve's wiring.
-resource "bifrost_virtual_key" "openobserve" {
-  name = "openobserve"
-
-  provider_configs = [
-    { provider = "ollama", allowed_models = ["*"], key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
-}
-
-# kmctl CI virtual key: kmctl's knowledge audit (JasperHG90/kmctl) calls these
-# three models through the edge, over a tailnet-only lab-auth join (ADR 0035).
-# The key sits in kmctl's AUDIT_API_KEY GitHub secret, not in Vault, so it
-# names its models instead of "*" and a leaked copy reaches only these. Read
-# its value from the admin UI. All three were measured in Bifrost's catalog
-# (spike:kmctl-ci-bifrost/1); a name outside it is refused whatever this says.
-resource "bifrost_virtual_key" "kmctl_ci" {
-  name = "kmctl-ci"
-
-  provider_configs = [
-    { provider = "ollama", allowed_models = ["deepseek-v4.1-flash", "gemma4:31b", "inkling-2-small"], key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
-}
-
-# One key per AI agent in a GitHub workflow (var.ci_bifrost_agents). Its name
-# is the agent OpenObserve shows. The key sits in Vault, read at run time with
-# the caller's five-minute Vault token, never in a GitHub secret. A caller that
-# can push a branch can still read it, so it names its models instead of "*".
-resource "bifrost_virtual_key" "ci_agent" {
-  for_each = var.ci_bifrost_agents
-
-  name = each.key
-
-  provider_configs = [
-    { provider = "ollama", allowed_models = each.value.ollama_models, key_ids = ["*"], weight = 1 }
-  ]
-
-  depends_on = [null_resource.bifrost_ready]
+  depends_on = [null_resource.firewall, postgresql_database.database]
 }

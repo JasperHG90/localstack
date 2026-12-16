@@ -1,8 +1,8 @@
 ---
 type: component
 title: Hermes, the agent gateway
-description: "How the hermes job is assembled across both Terraform roots: four tasks on radxa, a refresher that keeps an hourly GitHub App token in a file, a loopback sidecar that keeps a rotating OpenViking token out of Hermes's environment, Bifrost for every model call, and a Vault OIDC client for Hermes Desktop. Lists the cross-root literals and the traps that shaped it."
-tags: [hermes, agent, openviking, bifrost, vault, oidc, nomad]
+description: "How the hermes job is assembled across both Terraform roots: four tasks on radxa, a refresher that keeps an hourly GitHub App token in a file, a loopback sidecar that keeps a rotating OpenViking token out of Hermes's environment, agentgateway for every model call, and a Vault OIDC client for Hermes Desktop. Lists the cross-root literals and the traps that shaped it."
+tags: [hermes, agent, openviking, agentgateway, vault, oidc, nomad]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -47,23 +47,26 @@ sources:
 Hermes is one Nomad job, `hermes`, pinned to radxa-dragon-q6a (192.168.2.50).
 It runs the Hermes agent behind Telegram, email and an OpenAI-compatible API
 on 8642, plus the dashboard Hermes Desktop signs into on 9119. Its memory is
-OpenViking and every model call goes through Bifrost on the same node.
+OpenViking and every model call goes through
+[agentgateway](/components/agentgateway.md).
 
 ## The pieces
 
 **The jobspec**, `deployments/applications/services/hermes.hcl`, has one
-group with three tasks. Its `config.yaml` and the provider's `plugin.yaml` are
-files in `deployments/applications/services/hermes/`. All three share host networking, so `127.0.0.1` means
+group with four tasks. Its `config.yaml` and the provider's `plugin.yaml` are
+files in `deployments/applications/services/hermes/`. All four share host networking, so `127.0.0.1` means
 radxa itself.
 
 | Task | Lifecycle | What it does |
 |---|---|---|
-| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` onto the `hermes_data` volume, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the Bifrost model-provider plugin |
+| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` onto the `hermes_data` volume, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the model-provider plugin |
 | `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934 and forwards to OpenViking on 1933 with a fresh bearer token from `secrets/ov_token` |
+| `llm-token-proxy` | prestart sidecar | Listens on 127.0.0.1:8093 and forwards model calls to agentgateway with a Vault token Nomad refreshes in a file |
 | `hermes` | main | Runs `start-hermes.sh`, which prunes clashing bundled skills and then `exec hermes gateway run`. s6 supervises the dashboard beside the gateway because `HERMES_DASHBOARD=1` |
 
-The Bifrost model-provider plugin sends each main-loop call's session id as
-the header `x-bf-dim-traceloop.association.properties.session_id`, so one chat
+The model-provider plugin is named `agentgateway`, with its old name `bifrost` as
+an alias for sessions saved under it. It sends each main-loop call's session id as
+the header `x-session-id`, so one chat
 shows as one session under the hermes agent in OpenObserve ([OpenObserve](/components/openobserve.md#agents-and-sessions)).
 
 **The image** is `ghcr.io/jasperhg90/hermes:<hermes_version>`, built from
@@ -79,9 +82,8 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
 
 - `nomad_job.hermes` in `services.tf` feeds `SOUL.md`,
   `ov_auth_proxy.py`, `github_token_refresher.py` and every `skills/**/SKILL.md` into the template.
-- `vault_kv_secret_v2.hermes_api_server` and
-  `vault_kv_secret_v2.bifrost_hermes_key` in `secrets.tf`, the second holding
-  the value of `bifrost_virtual_key.hermes` (`services.tf`).
+- `vault_kv_secret_v2.hermes_api_server` in `secrets.tf`, and the models Hermes
+  may use, in `agentgateway_callers` (`variables.tf`).
 - Three KV paths seeded by hand, not by Terraform:
   `secret/default/hermes/{telegram,email,nomad}`.
 - `local.firewall_rules.hermes` in `services.tf`: 8642 and 9119 from HAProxy
@@ -96,7 +98,8 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
   (`oidc.tf`, published as `identity/oidc/token/openviking-hermes`), and
   `vault_policy.openviking_workload` plus `vault_jwt_auth_backend_role.openviking_workload`
   (`machine_roles.tf`). The JWT role is named `hermes`, which is what
-  `vault { role = "hermes" }` in all three tasks selects.
+  `vault { role = "hermes" }` in its other three tasks selects. `llm-token-proxy` logs in as
+  `agentgateway-hermes`.
 - `vault_identity_oidc_key.hermes_dashboard`,
   `vault_identity_oidc_client.hermes_dashboard` and its key registration in
   `oidc.tf`, plus the client's entry in `local.oidc_provider_client_ids`.
@@ -108,8 +111,7 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
 Apply the infrastructure root first. `data.vault_identity_oidc_client_creds.hermes_dashboard`
 in the applications root fails until the client exists, and the tasks cannot
 log in until the `hermes` JWT role does. Inside the applications root,
-`null_resource.bifrost_ready` gates `bifrost_virtual_key.hermes`, which gates
-the KV copy, which `nomad_job.hermes` names in `depends_on`.
+`nomad_job.hermes` waits for `nomad_job.agentgateway` to be healthy.
 
 Nothing but matching literals links the two roots. Three must agree:
 
@@ -269,11 +271,8 @@ logout. Ending every session means replacing the client
 applying the applications root. `docs/explanation/vault-oidc-tokens.md` has
 the general rules.
 
-**Model names must exist in Bifrost's catalog.** The virtual key allows `*`,
-but Bifrost still refuses a model its catalog lacks, with "Model not allowed
-for this virtual key". The `bifrost_virtual_key` blocks must list
-`provider_configs` alphabetically, or the post-apply consistency check fails
-after the write lands (`services.tf`).
+**Model names carry their provider's prefix.** agentgateway refuses a name
+outside Hermes's entry in `agentgateway_callers` with a 403.
 
 **Cron is registered by hand.** `applications/hermes/register-cron.sh` posts
 `/cron add` commands to the chat API. The jobs persist on the volume, so run
@@ -307,7 +306,7 @@ to 33, so there is no restore point for a rollback to `0.22.2-3`.
 
 ## Related concepts
 
-- [Bifrost, the model gateway](/components/bifrost.md)
+- [agentgateway, the LLM gateway](/components/agentgateway.md)
 - [The OpenViking service](/components/openviking-service.md)
 - [Vault's OIDC provider and its clients](/components/vault-oidc-provider.md)
 - [The workload identity chain, as built](/components/workload-identity-chain.md)

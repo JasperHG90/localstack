@@ -63,8 +63,8 @@ resource "vault_kv_secret_v2" "embark_auth" {
 ### `secret/data/<namespace>/<job_id>/*` and nothing else
 ### (bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2), so
 ### job `embark` reading the registry's own path gets a 403 and the prestart
-### task never renders. Same reason bifrost_hermes_key
-### below is a copy under its consumer's prefix.
+### task never renders. Same reason the other
+### copies here are under their consumer's prefix.
 ###
 ### Same values as vault_kv_secret_v2.registry_auth, minus the htpasswd hash:
 ### a puller needs the plaintext password, never the server's hash.
@@ -91,32 +91,14 @@ resource "vault_kv_secret_v2" "registry_ui_credentials" {
   })
 }
 
-### embark's API key, copied under Bifrost's OWN KV prefix so Bifrost can call
-### embark as a provider. embark ships auth on, and the nomad-workloads role
-### grants job `bifrost` read only under secret/data/default/bifrost/*, so
-### reading default/embark/auth would 403. Same copy-under-the-consumer shape
-### as embark_registry_credentials above, in the other direction: the other
-### bifrost_*_key secrets are keys Bifrost ISSUES, this one is a key it USES.
-resource "vault_kv_secret_v2" "bifrost_embark_key" {
+### embark's API key, copied beside the other provider keys so agentgateway can
+### call embark. embark ships auth on, and a job reads only its own prefix, so
+### reading default/embark/auth would 403.
+resource "vault_kv_secret_v2" "agentgateway_embark_key" {
   mount = var.secret_mount
-  name  = "default/bifrost/embark"
+  name  = "default/agentgateway/providers/embark"
   data_json = jsonencode({
     API_KEY = random_id.embark_api_key.b64_url
-  })
-}
-
-### The third copy of the same embark key, this one for driftwatch, and for
-### the same reason as the two above: the nomad-workloads role grants job
-### `driftwatch` read only under secret/data/default/driftwatch/*.
-###
-### The `read` key, not an admin one. driftwatch calls /v1/embeddings and
-### /v1/rerank and nothing else; embark's own /metrics is scraped straight
-### off port 8000 with no credential at all.
-resource "vault_kv_secret_v2" "driftwatch_embark_key" {
-  mount = var.secret_mount
-  name  = "default/driftwatch/embark"
-  data_json = jsonencode({
-    api_key = random_id.embark_api_key.b64_url
   })
 }
 
@@ -181,35 +163,11 @@ resource "vault_kv_secret_v2" "hermes_api_server" {
   })
 }
 
-# Bifrost virtual key issued to Hermes. Stored under Hermes's own KV prefix
-# (default/hermes/*) because the nomad-workloads role grants Hermes read only
-# there. `value` is set only on create and is sensitive.
-resource "vault_kv_secret_v2" "bifrost_hermes_key" {
-  mount = var.secret_mount
-  name  = "default/hermes/bifrost"
-  data_json = jsonencode({
-    API_KEY = bifrost_virtual_key.hermes.value
-  })
-  depends_on = [bifrost_virtual_key.hermes]
-}
-
-# Each CI agent's Bifrost key, at the one path its jwt-github role reads
-# (vault_policy.ci_bifrost in the infrastructure root).
-resource "vault_kv_secret_v2" "ci_bifrost_key" {
-  for_each = bifrost_virtual_key.ci_agent
-
-  mount = var.secret_mount
-  name  = "default/ci/${each.key}/bifrost"
-  data_json = jsonencode({
-    API_KEY = each.value.value
-  })
-}
-
 ### OpenObserve's AI agent. OpenObserve sends this secret in
 ### X-O2-Internal-Secret, and the agent refuses server-to-server calls without
 ### it. The nomad-workloads role grants each job read only under its own
-### prefix, so it is written twice: for job openobserve, and, with the agent's
-### Bifrost key, for job openobserve-agent.
+### prefix, so it is written twice: for job openobserve, and for job
+### openobserve-agent.
 resource "random_password" "openobserve_agent_secret" {
   length  = 48
   special = false
@@ -227,7 +185,6 @@ resource "vault_kv_secret_v2" "openobserve_agent" {
   mount = var.secret_mount
   name  = "default/openobserve-agent/agent"
   data_json = jsonencode({
-    API_KEY         = bifrost_virtual_key.openobserve.value
     INTERNAL_SECRET = random_password.openobserve_agent_secret.result
   })
 }
@@ -253,7 +210,7 @@ resource "vault_kv_secret_v2" "openfga_db_credentials" {
 }
 
 ### OpenFGA's preshared key. OpenObserve allows loopback URLs so its model
-### provider can reach the Bifrost forwarder, and that also lets its users
+### provider can reach the llm-token-proxy sidecar, and that also lets its users
 ### point a webhook at OpenFGA on 127.0.0.1, so OpenFGA no longer runs keyless
 ### (spike:openobserve-model-provider/3). Written under both jobs' prefixes.
 resource "random_password" "openfga_preshared_key" {
@@ -318,7 +275,7 @@ resource "vault_kv_secret_v2" "openobserve_dex_client" {
 ### default/openviking/*, the nomad-workloads role's grant (it allows a job
 ### read only on secret/data/<namespace>/<job_id>/*, so a path belonging to
 ### another job renders 403 and the task never starts) -- the same
-### copy-under-the-consumer shape as bifrost_hermes_key and
+### copy-under-the-consumer shape as
 ### embark_registry_credentials. What the job must NOT read -- the seed and the
 ### humans' keys -- sits outside it, under default/openviking-seed/ and
 ### default/openviking-users/.
@@ -474,16 +431,6 @@ resource "vault_kv_secret_v2" "openviking_db_credentials" {
   })
 }
 
-### The Bifrost virtual key OpenViking calls for embeddings and rerank.
-resource "vault_kv_secret_v2" "bifrost_openviking_key" {
-  mount = var.secret_mount
-  name  = "default/openviking/bifrost"
-  data_json = jsonencode({
-    API_KEY = bifrost_virtual_key.openviking.value
-  })
-  depends_on = [bifrost_virtual_key.openviking]
-}
-
 ### ov-dash
 
 ### The key that signs ov-dash's session cookies. 48 bytes rather than the
@@ -525,19 +472,6 @@ resource "vault_kv_secret_v2" "openobserve_root" {
   data_json = jsonencode({
     email    = "root@lab.orangecluster.nl"
     password = random_password.openobserve_root.result
-  })
-}
-
-### The Bifrost key OpenObserve's model provider sends, read by
-### scripts/openobserve_push_providers.sh at apply time. OpenObserve keeps
-### provider keys in its own database and cannot read Vault
-### (spike:openobserve-model-provider/2). Its own path, so retiring the o2-ai
-### agent's secrets cannot break the provider.
-resource "vault_kv_secret_v2" "openobserve_bifrost" {
-  mount = var.secret_mount
-  name  = "default/openobserve/bifrost"
-  data_json = jsonencode({
-    api_key = bifrost_virtual_key.openobserve.value
   })
 }
 
@@ -684,5 +618,37 @@ resource "vault_kv_secret_v2" "restore_seaweedfs_credentials" {
   data_json = jsonencode({
     access_key = aws_iam_access_key.seaweedfs_restore.id
     secret_key = aws_iam_access_key.seaweedfs_restore.secret
+  })
+}
+
+### agentgateway's virtual keys (var.agentgateway_virtual_keys), under its own
+### prefix because the gateway has to know every key it accepts.
+resource "random_password" "agentgateway_virtual_key" {
+  for_each = var.agentgateway_virtual_keys
+
+  length  = 48
+  special = false
+}
+
+resource "vault_kv_secret_v2" "agentgateway_virtual_key" {
+  for_each = var.agentgateway_virtual_keys
+
+  mount = var.secret_mount
+  name  = "default/agentgateway/keys/${each.key}"
+  data_json = jsonencode({
+    API_KEY = "sk-agw-${random_password.agentgateway_virtual_key[each.key].result}"
+  })
+}
+
+### Encrypts the UI's session cookie. A new value signs everyone out.
+resource "random_id" "agentgateway_cookie" {
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "agentgateway_session" {
+  mount = var.secret_mount
+  name  = "default/agentgateway/session"
+  data_json = jsonencode({
+    cookie_secret = random_id.agentgateway_cookie.hex
   })
 }

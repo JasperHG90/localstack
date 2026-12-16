@@ -39,8 +39,8 @@ OPERATORS = ["=", "!=", "contains", "not_contains"]
 ROOT_EMAIL = "root@lab.orangecluster.nl"
 ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
 PROVIDERS = [
-    {"id": "prov-chat", "name": "Bifrost"},
-    {"id": "prov-dec", "name": "Bifrost decisions"},
+    {"id": "prov-chat", "name": "agentgateway"},
+    {"id": "prov-dec", "name": "agentgateway decisions"},
 ]
 
 
@@ -110,7 +110,7 @@ def test_files_job_samples_ten_percent_of_viking_search_calls_with_clef() -> Non
     assert ("gen_ai_tool_name", "=", "viking_search") in pairs
     assert ("gen_ai_operation_name", "=", "execute_tool") in pairs
     [scorer] = [_load(f) for f in _files("scorers")]
-    assert scorer["provider"] == "Bifrost decisions"
+    assert scorer["provider"] == "agentgateway decisions"
 
 
 # ---- the Terraform that runs the push ----

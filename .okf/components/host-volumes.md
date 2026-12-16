@@ -40,8 +40,9 @@ whichever root runs the job that mounts them.
 | `nats_data` | radxa-dragon-q6a | nats | infrastructure |
 | `embark_data`, `openobserve_watcher_state` | jetson-orin-nano | embark, openobserve-watcher | applications |
 | `openobserve_data` | orangepi4a | openobserve | applications |
-| `hermes_data`, `openviking_data_v2`, `driftwatch_data`, `registry_ui_data` | radxa-dragon-q6a | hermes, openviking, driftwatch, registry-ui | applications |
+| `hermes_data`, `openviking_data_v2`, `registry_ui_data` | radxa-dragon-q6a | hermes, openviking, registry-ui | applications |
 | `alloy_data` | every node, one each | alloy (system job) | infrastructure |
+| `driftwatch_data` | radxa-dragon-q6a | none since 2026-12-16, kept for [driftwatch](/components/driftwatch.md)'s rework | none |
 | `openviking_data` | radxa-dragon-q6a | none since 2026-10-20, kept as the old store's backup | none |
 
 The `###` comment above each newer volume says what it holds and whether

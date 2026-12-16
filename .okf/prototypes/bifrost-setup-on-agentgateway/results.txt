@@ -1,0 +1,321 @@
+# Memory after start
+agwp-bifrost 336.9MiB / 15.66GiB
+agwp-agentgateway 13.8MiB / 15.66GiB
+
+# suite.py
+## auth: no key
+  bifrost      | 401 | {"type":"virtual_key_required","is_bifrost_error":false,"status_code":401,"error":{"message":"virtual key is required. Provide a virtual key via the x-bf-vk header."},"ex | []
+  agentgateway | 401 | authentication failed | []
+## auth: bogus key
+  bifrost      | 401 | {"type":"virtual_key_required","is_bifrost_error":false,"status_code":401,"error":{"message":"virtual key is required. Provide a virtual key via the x-bf-vk header."},"ex | []
+  agentgateway | 401 | authentication failed | []
+## auth via x-api-key
+  bifrost      | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+## auth via x-bf-vk
+  bifrost      | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+## auth via x-goog-api-key
+  bifrost      | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+## chat ollama
+  bifrost      | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | '' | ['ollama:/v1/chat/completions:gpt-oss:120b']
+## stream ollama
+  bifrost      | 200 | 40 events, usage=True, done=True | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | 41 events, usage=True, done=True | ['ollama:/v1/chat/completions:gpt-oss:120b']
+## chat gemini
+  bifrost      | 200 | 'gemini says hi' | ['gemini:/v1beta/models/gemini-flash-latest:generateContent:gemini-flash-latest']
+  agentgateway | 200 | 'gemini says hi' | ['gemini:/v1beta/models/gemini-flash-latest:generateContent:None']
+## stream gemini
+  bifrost      | 200 | 2 events, usage=True, done=True | ['gemini:/v1beta/models/gemini-flash-latest:streamGenerateContent:gemini-flash-latest']
+  agentgateway | 200 | 2 events, usage=True, done=True | ['gemini:/v1beta/models/gemini-flash-latest:streamGenerateContent:None']
+## chat local
+  bifrost      | 200 | 'Hello! 😊 How can I help you today?' | ['local:/v1/chat/completions:qwen3:0.6b']
+  agentgateway | 200 | '' | ['local:/v1/chat/completions:qwen3:0.6b']
+## stream local
+  bifrost      | 200 | 137 events, usage=True, done=True | ['local:/v1/chat/completions:qwen3:0.6b']
+  agentgateway | 200 | 41 events, usage=True, done=True | ['local:/v1/chat/completions:qwen3:0.6b']
+## tool call
+  bifrost      | 200 | [{'index': 0, 'type': 'function', 'id': 'call_1m1fzc48', 'function': {'name': 'get_weather', 'arguments': '{"city":"Paris"}'}}] | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | None | ['ollama:/v1/chat/completions:gpt-oss:120b']
+## vision-shaped + extra field
+  bifrost      | 200 | upstream reasoning_effort=none | ['ollama:/v1/chat/completions:inkling-2-small']
+  agentgateway | 200 | upstream reasoning_effort=none | ['ollama:/v1/chat/completions:inkling-2-small']
+## responses ollama
+  bifrost      | 200 | incomplete | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | completed | ['ollama:/v1/responses:gpt-oss:120b']
+## responses local
+  bifrost      | 200 | completed | ['local:/v1/responses:qwen3:0.6b']
+  agentgateway | 200 | completed | ['local:/v1/responses:qwen3:0.6b']
+## responses retrieve
+  bifrost      | 400 | {"is_bifrost_error":false,"error":{"error":"failed to get config for provider openai: not found","message":"failed to get config for provider openai: not found"},"extra_f | []
+  agentgateway | 400 | {"error":{"message":"LLM request body must be valid JSON","type":"invalid_request_error","code":"invalid_request_body"}} | []
+## legacy /v1/completions local
+  bifrost      | 200 | {"id":"cmpl-ESW4V3NNPWUCPCDKSDOANPCAWX","choices":[{"index":0,"finish_reason":"l | ['local:/v1/completions:qwen3:0.6b']
+  agentgateway | 200 | {"id":"cmpl-QNHPV7FKAED3776KF4V34WI7DO","object":"text_completion","created":179 | ['local:/v1/completions:qwen3:0.6b']
+## claude /anthropic/v1/messages
+  bifrost      | 200 | ['thinking']max_tokens | ['ollama:/v1/chat/completions:deepseek-v4.1-flash']
+  agentgateway | 200 | ['thinking']max_tokens | ['ollama:/v1/messages:deepseek-v4.1-flash']
+## claude stream
+  bifrost      | 200 | ['message_start', 'content_block_start', 'content_block_delta', 'content_block_stop', 'message_delta', 'message_stop'] | ['ollama:/v1/chat/completions:deepseek-v4.1-flash']
+  agentgateway | 200 | ['message_start', 'content_block_start', 'content_block_delta', 'content_block_stop', 'message_delta', 'message_stop'] | ['ollama:/v1/messages:deepseek-v4.1-flash']
+## claude tool use
+  bifrost      | 200 | [('thinking', None)] | ['ollama:/v1/chat/completions:deepseek-v4.1-flash']
+  agentgateway | 200 | [('thinking', None)] | ['ollama:/v1/messages:deepseek-v4.1-flash']
+## claude count_tokens
+  bifrost      | 400 | {"type":"error","error":{"type":"invalid_request_error","message":"count_tokens is not supported by ollama provider"}} | []
+  agentgateway | 200 | {"input_tokens":14} | []
+## alias haiku-model
+  bifrost      | 200 | gpt-oss:120b | ['ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 | gpt-oss:120b | ['ollama:/v1/messages:gpt-oss:120b']
+## alias fable-model
+  bifrost      | 200 | glm-5.3-flash | ['ollama:/v1/chat/completions:glm-5.3-flash']
+  agentgateway | 200 | glm-5.3-flash | ['ollama:/v1/messages:glm-5.3-flash']
+## embeddings
+  bifrost      | 200 | 2x384 | ['embark:/v1/embeddings:embedding']
+  agentgateway | 200 | 2x384 | ['embark:/v1/embeddings:embedding']
+## embeddings input_type
+  bifrost      | 200 | upstream input_type=None | ['embark:/v1/embeddings:embedding']
+  agentgateway | 200 | upstream input_type=query | ['embark:/v1/embeddings:embedding']
+## rerank strings
+  bifrost      | 200 | [2.5, -1.5] | ['embark:/v1/rerank:reranker']
+  agentgateway | 200 | [2.5, -1.5] | ['embark:/v1/rerank:reranker']
+## rerank objects
+  bifrost      | 200 | [2.5, -1.5] | ['embark:/v1/rerank:reranker']
+  agentgateway | 200 | [2.5, -1.5] | ['embark:/v1/rerank:reranker']
+## embark chat refused
+  bifrost      | 400 | {"is_bifrost_error":false,"error":{"code":"unsupported_operation","message":"chat_completion is not supported by embark provider"},"extra_fields":{"routing_info":{"provid | []
+  agentgateway | 400 | failed to process LLM request: unsupported conversion: from Completions to provider custom (supported: []) | []
+## local embeddings refused
+  bifrost      | 400 | {"is_bifrost_error":false,"error":{"code":"unsupported_operation","message":"embedding is not supported by local provider"},"extra_fields":{"routing_info":{"provider":"lo | []
+  agentgateway | 400 | failed to process LLM request: unsupported conversion: from Embeddings to provider custom | []
+## decisions clef
+  bifrost      | 200 | {"model":"clef:27b","answers":[{"type":"choice","name":"tier","choice":"SIMPLE","probabilities":[{"value":"SIMPLE","probability":0 | ['ollama:/v1/systemone:clef:27b']
+  agentgateway | 200 | {"model":"clef:27b","answers":[{"type":"choice","name":"tier","choice":"SIMPLE","probabilities":[{"value":"SIMPLE","probability":0 | ['ollama:/v1/systemone:clef:27b']
+## decisions jev
+  bifrost      | 200 | {"model":"jev-latest","answers":[{"type":"choice","name":"tier","choice":"SIMPLE","probabilities":[{"value":"SIMPLE","probability" | ['typesafe:/v1/systemone:jev-latest']
+  agentgateway | 200 | {"model":"jev-latest","answers":[{"type":"choice","name":"tier","choice":"SIMPLE","probabilities":[{"value":"SIMPLE","probability" | ['typesafe:/v1/systemone:jev-latest']
+## systemone /typesafe/v1
+  bifrost      | 200 | {"model":"clef:27b","answers":{"tier":{"type":"choice","choice":"SIMPLE","probabilities":{"COMPLEX":0.05,"SIMPLE":0.9,"MEDIUM":0.0 | ['ollama:/v1/systemone:clef:27b']
+  agentgateway | 200 | {"model": "clef:27b", "answers": {"tier": {"type": "choice", "choice": "SIMPLE", "probabilities": {"SIMPLE": 0.9, "MEDIUM": 0.05,  | ['ollama:/v1/systemone:clef:27b']
+## allowlist: kmctl ok
+  bifrost      | 200 | '' | ['ollama:/v1/chat/completions:gemma4:31b']
+  agentgateway | 200 | '' | ['ollama:/v1/chat/completions:gemma4:31b']
+## allowlist: kmctl denied
+  bifrost      | 403 | {"type":"model_blocked","is_bifrost_error":false,"status_code":403,"error":{"message":"Model 'mistral-large-4' is not allowed for virtual key 'kmctl-ci'"},"extra_fields": | []
+  agentgateway | 403 | {"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error","code":"model_not_allowed"}} | []
+## allowlist: openobserve gemini denied
+  bifrost      | 403 | {"type":"provider_blocked","is_bifrost_error":false,"status_code":403,"error":{"message":"Provider 'gemini' is not allowed for virtual key 'openobserve'"},"extra_fields": | []
+  agentgateway | 403 | {"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error","code":"model_not_allowed"}} | []
+## unknown model on wildcard key
+  bifrost      | 403 | {"type":"model_blocked","is_bifrost_error":false,"status_code":403,"error":{"message":"Model 'retired-model' is not allowed for virtual key 'hermes'"},"extra_fields":{"ro | []
+  agentgateway | 404 | {"error":{"message":"Model not found","type":"invalid_request_error","code":"model_not_found"}} | []
+## /v1/models hermes
+  bifrost      | 200 | 9: ['gemini/gemini-flash-latest', 'local/qwen3:0.6b', 'ollama/clef:27b', 'ollama/deepseek-v4.1-flash', 'ollama/gemma4:31b', 'ollama/glm-5.3-flash', 'ollama/gpt-oss:120b', 'ollama/inkling-2-small', 'ollama/mistral-large-4'] | []
+  agentgateway | 200 | 57: ['ollama/clef:27b', 'gemini/deep-research-max-preview-04-2026', 'gemini/deep-research-preview-04-2026', 'gemini/gemini-2.5-flash', 'gemini/gemini-2.5-flash-image', 'gemini/gemini-2.5-flash-lite', 'gemini/gemini-2.5-flash-native-au | []
+## /v1/models openobserve
+  bifrost      | 200 | 7: ['ollama/clef:27b', 'ollama/deepseek-v4.1-flash', 'ollama/gemma4:31b', 'ollama/glm-5.3-flash', 'ollama/gpt-oss:120b', 'ollama/inkling-2-small', 'ollama/mistral-large-4'] | []
+  agentgateway | 200 | 11: ['ollama/clef:27b', 'ollama/deepseek-v4.1-flash', 'ollama/gemma4:31b', 'ollama/glm-5.3-flash', 'ollama/gpt-oss:120b', 'ollama/inkling-2-small', 'ollama/mistral-large-4', 'haiku-model', 'sonnet-model', 'opus-model', 'fable-model'] | []
+## /v1/models kmctl-ci
+  bifrost      | 200 | 3: ['ollama/deepseek-v4.1-flash', 'ollama/gemma4:31b', 'ollama/inkling-2-small'] | []
+  agentgateway | 200 | 3: ['ollama/deepseek-v4.1-flash', 'ollama/gemma4:31b', 'ollama/inkling-2-small'] | []
+## router simple
+  bifrost      | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/chat/completions:gpt-oss:120b']
+  agentgateway | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/chat/completions:gpt-oss:120b']
+## router medium
+  bifrost      | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/chat/completions:deepseek-v4.1-flash']
+  agentgateway | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/chat/completions:deepseek-v4.1-flash']
+## router complex
+  bifrost      | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/chat/completions:mistral-large-4']
+  agentgateway | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/chat/completions:mistral-large-4']
+## router via anthropic
+  bifrost      | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/chat/completions:mistral-large-4']
+  agentgateway | 200 |  | ['ollama:/v1/systemone:clef:27b', 'ollama:/v1/messages:mistral-large-4']
+## hermes skips classifier
+  bifrost      | 200 |  | ['ollama:/v1/chat/completions:deepseek-v4.1-flash']
+  agentgateway | 200 |  | ['ollama:/v1/chat/completions:deepseek-v4.1-flash']
+## key split, 40 calls
+  bifrost      | {200: 40} | 0.1s each | {'/v1/chat/completions|up-ollama-personal|gemma4:31b': 20, '/v1/chat/completions|up-ollama-second|gemma4:31b': 20}
+  agentgateway | {200: 40} | 0.1s each | {'/v1/chat/completions|up-ollama-second|gemma4:31b': 13, '/v1/chat/completions|up-ollama-personal|gemma4:31b': 27}
+## one ollama key 429s, 20 calls
+  bifrost      | {200: 20} | 0.4s each | {'/v1/chat/completions|up-ollama-second|gemma4:31b': 12, '/v1/chat/completions|up-ollama-personal|gemma4:31b': 20}
+  agentgateway | {200: 20} | 0.1s each | {'/v1/chat/completions|up-ollama-personal|gemma4:31b': 20, '/v1/chat/completions|up-ollama-second|gemma4:31b': 1}
+## one ollama key 401s, 20 calls
+  bifrost      | {200: 20} | 0.1s each | {'/v1/chat/completions|up-ollama-second|gemma4:31b': 11, '/v1/chat/completions|up-ollama-personal|gemma4:31b': 20}
+  agentgateway | {200: 20} | 0.1s each | {'/v1/chat/completions|up-ollama-personal|gemma4:31b': 20}
+## embark 503 retries
+  bifrost      | {503: 1} | 1.7s each | {'/v1/embeddings|up-embark|embedding': 3}
+  agentgateway | {503: 1} | 1.0s each | {'/v1/embeddings|up-embark|embedding': 3}
+## classifier slow 5s, asked gpt-oss
+  bifrost      | {200: 1} | 3.2s each | {'/v1/systemone|up-ollama-personal|clef:27b': 1, '/v1/chat/completions|up-ollama-second|gpt-oss:120b': 1}
+  agentgateway | {200: 1} | 3.1s each | {'/v1/systemone|up-ollama-personal|clef:27b': 1, '/v1/chat/completions|up-ollama-second|gpt-oss:120b': 1}
+
+# Memory after the suite
+agwp-bifrost 254.8MiB / 15.66GiB
+agwp-agentgateway 48.48MiB / 15.66GiB
+
+# extras.py
+key stored as a hash, budget of 60 tokens: [200, 200, 429, 429] {"error":{"message":"budget exceeded","type":"rate_limit_error","code":"budget_exceeded"}}
+/v1/completions: hermes 200 | kmctl-ci 403
+GET, DELETE /v1/responses/{id}: [400, 400]
+both keys return 429: {429: 6}
+right after both recover: {200: 6}
+new key before reload: 401 | after: 200
+2 s timeout against a 4 s provider: 504 after 7.0 s, 3 upstream calls
+broken config: the old one still serves: 200
+key removed: 401
+admin port from the gateway's own network, no login: GET [200] | a provider key in the reply: False | the virtual key names in the reply: True
+  write: "UI is configured as read-only" [403]
+
+# recovery.py
+healthy, 4 bursts of 40: ['{200: 40} second key got 11 of 40', '{200: 40} second key got 9 of 40', '{200: 40} second key got 22 of 40', '{200: 40} second key got 21 of 40']
+
+429 on the second key: {200: 10} second key got 1 of 11. Then one burst of 20 every 10 s:
+  10 s: {200: 20} second key got 0 of 20
+  21 s: {200: 20} second key got 0 of 20
+  32 s: {200: 20} second key got 12 of 20
+  42 s: {200: 20} second key got 11 of 20
+  53 s: {200: 20} second key got 15 of 20
+  64 s: {200: 20} second key got 9 of 20
+  75 s: {200: 20} second key got 8 of 20
+  85 s: {200: 20} second key got 6 of 20
+  96 s: {200: 20} second key got 15 of 20
+  98 s: {200: 20} second key got 8 of 20
+  101 s: {200: 20} second key got 4 of 20
+  103 s: {200: 20} second key got 9 of 20
+
+429 on the second key: {200: 10} second key got 1 of 11. Then one burst of 20 every 45 s:
+  45 s: {200: 20} second key got 17 of 20
+  91 s: {200: 20} second key got 12 of 20
+  93 s: {200: 20} second key got 6 of 20
+  96 s: {200: 20} second key got 3 of 20
+  99 s: {200: 20} second key got 15 of 20
+
+429 on the second key: {200: 10} second key got 1 of 11. Then one burst of 20 every 90 s:
+  90 s: {200: 20} second key got 6 of 20
+  181 s: {200: 20} second key got 14 of 20
+  183 s: {200: 20} second key got 16 of 20
+  186 s: {200: 20} second key got 10 of 20
+  188 s: {200: 20} second key got 8 of 20
+
+# guards.py
+guard/reject | card in the prompt | stream=False | 403 | provider calls: 0, saw the card: False | reply has the matched text: False | b'The request was rejected due to inappropriate content'
+guard/reject | card in the prompt | stream=True | 403 | provider calls: 0, saw the card: False | reply has the matched text: False | b'The request was rejected due to inappropriate content'
+guard/reject | clean prompt, matching reply | stream=False | 403 | provider calls: 3, saw the card: False | reply has the matched text: False | b'The request was rejected due to inappropriate content'
+guard/reject | clean prompt, matching reply | stream=True | 200 | provider calls: 1, saw the card: False | reply has the matched text: True | b'data: {"id":"vertex-gemini-1797421205","choices":[{"index":0,"delta":{"content":"gemini says hi","role":"assis'
+guard/mask | card in the prompt | stream=False | 200 | provider calls: 1, saw the card: False | reply has the matched text: False | b'{"model":"gemini-flash-latest","usage":{"prompt_tokens":4,"completion_tokens":3,"total_tokens":7},"choices":[{'
+guard/mask | card in the prompt | stream=True | 200 | provider calls: 1, saw the card: False | reply has the matched text: True | b'data: {"id":"vertex-gemini-1797421206","choices":[{"index":0,"delta":{"content":"gemini says hi","role":"assis'
+guard/mask | clean prompt, matching reply | stream=False | 200 | provider calls: 1, saw the card: False | reply has the matched text: False | b'{"model":"gemini-flash-latest","usage":{"prompt_tokens":4,"completion_tokens":3,"total_tokens":7},"choices":[{'
+guard/mask | clean prompt, matching reply | stream=True | 200 | provider calls: 1, saw the card: False | reply has the matched text: True | b'data: {"id":"vertex-gemini-1797421206","choices":[{"index":0,"delta":{"content":"gemini says hi","role":"assis'
+guard/reject-streams | card in the prompt | stream=False | 403 | provider calls: 0, saw the card: False | reply has the matched text: False | b'The request was rejected due to inappropriate content'
+guard/reject-streams | card in the prompt | stream=True | 403 | provider calls: 0, saw the card: False | reply has the matched text: False | b'The request was rejected due to inappropriate content'
+guard/reject-streams | clean prompt, matching reply | stream=False | 403 | provider calls: 3, saw the card: False | reply has the matched text: False | b'The request was rejected due to inappropriate content'
+guard/reject-streams | clean prompt, matching reply | stream=True | 200 | provider calls: 1, saw the card: False | reply has the matched text: False | b'data: {"error":{"type":"guardrail_blocked","code":"guardrail_intervention","message":"The request was rejected'
+guard/mask-streams | card in the prompt | stream=False | 200 | provider calls: 1, saw the card: False | reply has the matched text: False | b'{"model":"gemini-flash-latest","usage":{"prompt_tokens":4,"completion_tokens":3,"total_tokens":7},"choices":[{'
+guard/mask-streams | card in the prompt | stream=True | 200 | provider calls: 1, saw the card: False | reply has the matched text: True | b'data: {"id":"vertex-gemini-1797421207","choices":[{"index":0,"delta":{"content":"gemini says hi","role":"assis'
+guard/mask-streams | clean prompt, matching reply | stream=False | 200 | provider calls: 1, saw the card: False | reply has the matched text: False | b'{"model":"gemini-flash-latest","usage":{"prompt_tokens":4,"completion_tokens":3,"total_tokens":7},"choices":[{'
+guard/mask-streams | clean prompt, matching reply | stream=True | 200 | provider calls: 1, saw the card: False | reply has the matched text: True | b'data: {"id":"vertex-gemini-1797421207","choices":[{"index":0,"delta":{"content":"gemini says hi","role":"assis'
+two keys, the first one's replies refused with 403, 30 calls: {200: 30}, provider calls per key {'up-b': 30, 'up-a': 1}
+two keys, the first one's replies refused with 400, 30 calls: {200: 24, 400: 6}, provider calls per key {'up-b': 24, 'up-a': 6}
+
+metric names: ['agentgateway_build_info', 'agentgateway_config_synchronized', 'agentgateway_cost_catalog_lookups_total', 'agentgateway_downstream_connections_shed_total', 'agentgateway_downstream_connections_total', 'agentgateway_downstream_received_bytes_total', 'agentgateway_downstream_sent_bytes_total', 'agentgateway_gen_ai_client_cost_usd_total', 'agentgateway_gen_ai_client_token_usage_count', 'agentgateway_gen_ai_client_token_usage_sum', 'agentgateway_gen_ai_server_inter_chunk_latency_count', 'agentgateway_gen_ai_server_inter_chunk_latency_sum', 'agentgateway_gen_ai_server_request_duration_count', 'agentgateway_gen_ai_server_request_duration_sum', 'agentgateway_gen_ai_server_time_per_output_token_count', 'agentgateway_gen_ai_server_time_per_output_token_sum', 'agentgateway_gen_ai_server_time_to_first_token_count', 'agentgateway_gen_ai_server_time_to_first_token_sum', 'agentgateway_guardrail_checks_total', 'agentgateway_request_duration_seconds_count', 'agentgateway_request_duration_seconds_sum', 'agentgateway_request_processing_seconds_count', 'agentgateway_request_processing_seconds_sum', 'agentgateway_requests_active', 'agentgateway_requests_shed_total', 'agentgateway_requests_total', 'agentgateway_response_bytes_total', 'agentgateway_response_processing_seconds_count', 'agentgateway_response_processing_seconds_sum', 'agentgateway_retries_total', 'agentgateway_substrate_request_parking_active', 'agentgateway_upstream_call_duration_seconds_count', 'agentgateway_upstream_call_duration_seconds_sum', 'agentgateway_upstream_connect_duration_seconds_count', 'agentgateway_upstream_connect_duration_seconds_sum', 'agentgateway_upstream_connections_active']
+series that name one of the two Ollama keys' entries: []
+series with a 429: ['agentgateway_requests_total{backend="unknown",protocol="http",method="POST",status="429",reason="RateLimit",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name="hashed"} 2', 'agentgateway_requests_total{backend="/llm:virtual-model:ollama/gemma4:31b:1",protocol="llm",method="POST",status="429",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name="hermes"} 6', 'agentgateway_response_bytes_total{backend="unknown",protocol="http",method="POST",status="429",reason="RateLimit",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name="hashed"} 180', 'agentgateway_response_bytes_total{backend="/llm:virtual-model:ollama/gemma4:31b:1",protocol="llm",method="POST",status="429",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name="hermes"} 324', 'agentgateway_request_duration_seconds_sum{backend="/llm:virtual-model:ollama/gemma4:31b:1",protocol="llm",method="POST",status="429",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name="hermes"} 6.2721583160000009', 'agentgateway_request_duration_seconds_count{backend="/llm:virtual-model:ollama/gemma4:31b:1",protocol="llm",method="POST",status="429",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name="hermes"} 6']
+retries: ['agentgateway_retries_total{backend="/llm:virtual-model:ollama/gemma4:31b:1",protocol="llm",method="POST",status="200",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_', 'agentgateway_retries_total{backend="/llm:model:guard/reject:5",protocol="llm",method="POST",status="403",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name="guards"', 'agentgateway_retries_total{backend="/llm:model:guard/reject-streams:0",protocol="llm",method="POST",status="403",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name=', 'agentgateway_retries_total{backend="/llm:virtual-model:guard/pair403:0",protocol="llm",method="POST",status="200",reason="Upstream",bind="bind/4000",gateway="default/default",listener="default",route="internal/llm:request",route_rule="unknown",virtual_key_name']
+
+# openobserve.py
+prod agent mapping PUT 200 b'{"agent_name_fields":["bifrost.virtual_key.name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}'
+calls [200, 200, 200, 200, 401]
+spans 50
+   ['agentgateway', '2', 'POST /*', 'span', None, None, None, 0, 0, 'ERROR']
+   ['agentgateway', '3', 'POST upstream:9004', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/embeddings', 'embeddings', 'hermes', 'run-sess', 'embedding', 3, 0, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'ERROR']
+   ['agentgateway', '2', 'POST /v1/messages', 'chat', 'openobserve', 'run-cc', 'deepseek-v4.1-flash', 155, 60, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', 'run-sess', 'gpt-oss:120b', 166, 60, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'ERROR']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', 'run-sess', 'gpt-oss:120b', 17, 40, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+   ['agentgateway', '2', 'POST /v1/chat/completions', 'chat', 'hermes', None, 'gemma4:31b', 17, 3, 'UNSET']
+   ['agentgateway', '3', 'POST upstream:9001', None, None, None, None, None, None, 'UNSET']
+prod tool_calls.sql rows: 2
+   {'gen_ai_tool_name': 'get_weather', 'gen_ai_tool_call_id': 't1', 'gen_ai_tool_call_arguments': '{"city":"Rome"}', 'gen_ai_tool_call_result': '21C', 'gen_ai_conversation_id': 'run-cc', 'gen_ai_agent_name': 'openobserve'}
+   {'gen_ai_tool_name': 'get_weather', 'gen_ai_tool_call_id': 'c1', 'gen_ai_tool_call_arguments': '{"city":"Paris"}', 'gen_ai_tool_call_result': '18C', 'gen_ai_conversation_id': 'run-sess', 'gen_ai_agent_name': 'hermes'}
+Sessions API 200
+   {'session_id': 'run-sess', 'start_time': 1797421214626488291, 'end_time': 1797421217417886992, 'duration': 2791398701, 'trace_count': 3, 'gen_ai_usage_input_tokens': 186, 'gen_ai_usage_output_tokens': 100, 'gen_ai_usage_total_tokens': 286, 'gen_ai_unpriced_tokens': 286, 'gen_ai_unpriced_models': ['embedding', 'gpt-oss:120b'], 'gen_ai_usage_cache_read_input_tokens': 139, 'error_count': 0, 'first_user_message': 'Say hi
+   {'session_id': 'run-cc', 'start_time': 1797421216143998332, 'end_time': 1797421217414325414, 'duration': 1270327082, 'trace_count': 1, 'gen_ai_usage_input_tokens': 155, 'gen_ai_usage_output_tokens': 60, 'gen_ai_usage_total_tokens': 215, 'gen_ai_usage_cost': 5.19e-05, 'gen_ai_unpriced_tokens': 0, 'gen_ai_usage_cache_read_input_tokens': 50, 'gen_ai_usage_cost_cache_read_input': 1.5e-07, 'gen_ai_usage_cost_estimated_wit
+Agents API 200 b'{"agents":[{"name":"hermes","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"1.8.1","first_seen":1797420750117045,"last_seen":1797421217416105},{"name":"openobserve","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"1.8.1","first_seen":1797420757108760,"last_seen":1797421216143998},{"name":"guards","id":null,"source_strea'
+logs stream: 45
+   {'_timestamp': '1797421217418924', 'body': 'POST /v1/chat/completions 401', 'client_address': '172.19.0.1', 'dropped_attributes_count': '0', 'duration': '0ms', 'error': 'api key authentication failure: invalid credentials', 'gateway': 'default/default', 'host_name': 'default.default.svc.cluster.local', 'http_request_method': 'POST', 'http_response_status_code': '401', 'instrumentation_library_name': 'agentgateway.access', 'listener': 'default', 'network_protocol_version': '1.1', 'protocol': 'http', 'reason': 'APIKeyAuth', 'route': 'internal/llm:request', 'server_address': 'localhost', 'server_port': '24000', 'service_name': 'agentgateway', 'service_version': '1.8.1', 'severity': 'ERROR', 'severity_number': '17', 'span_id': '16ffb82dc2131fbe', 'telemetry_sdk_language': 'rust', 'telemetry_sdk_name': 'opentelemetry', 'telemetry_sdk_version': '0.33.1', 'trace_id': '42c644147adc372d86693425bd08c9e3', 'url_path': '/v1/chat/completions', 'url_scheme': 'http'}
+
+# oidc_flow.py
+alice /ui without login: 302 /ui/login?returnTo=%2Fui%2F
+  login button: 302 http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize?response_ty
+  scope: openid groups email pkce: S256
+  vault authorize: 200
+  callback: 302 /ui 
+  /ui after login: 200 html
+  config api: 200 {"resources":[{"kind":"llm.model","id":"ollama/big","value":{"name":"ollama/big"
+bob /ui without login: 302 /ui/login?returnTo=%2Fui%2F
+  login button: 302 http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize?response_ty
+  scope: openid groups email pkce: S256
+  vault authorize: 200
+  callback: 302 /ui 
+  /ui after login: 403 authorization failed
+  config api: 403 authorization failed
+
+no credential                ollama/small 403 authorization failed
+forged token                 ollama/small 401 authentication failed
+alice vault token            ollama/small 200 
+alice vault token            ollama/big 200 
+alice vault token            trap/big 200 
+bob vault token              ollama/small 200 
+bob vault token              ollama/big 403 {"error":{"message":"Model authorization denied","type":"invalid_request_error","code":"mo
+bob vault token              trap/big 200 
+ci api key                   ollama/small 200 
+ci api key                   ollama/other 403 {"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error"
+ci api key                   ollama/big 403 {"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error"
+config api, no login: 302 
+
+# adminAddr: off, admin port from the gateway's own network
+000 Failed to connect to 127.0.0.1 port 15000 after 0 ms: Could not connect to server

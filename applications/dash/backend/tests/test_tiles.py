@@ -208,7 +208,7 @@ EXPECTED_TILES = {
     "storage": ["postgres", "redis", "seaweedfs"],
     "telemetry": ["openobserve", "prometheus", "alerting"],
     "events": ["nats"],
-    "agentic": ["bifrost", "hermes", "openviking", "ov-dash"],
+    "agentic": ["agentgateway", "hermes", "openviking", "ov-dash"],
     "artifacts": ["registry"],
 }
 

@@ -48,7 +48,7 @@ not run.
 
 ![Container diagram: edge and identity](cluster-c4/edge.drawio.png)
 
-Purple boxes are outside services. The S3, Bifrost and OpenViking
+Purple boxes are outside services. The S3, agentgateway and OpenViking
 routes on HAProxy are drawn on the diagrams that hold their backends.
 OpenObserve appears twice: here, routed straight from HAProxy, and on the
 observability diagram with its bucket. Dex, on ubuntu, signs people in to
@@ -66,8 +66,9 @@ Redis is on the AI diagram, beside embark, its only client.
 
 ![Container diagram: AI services](cluster-c4/ai.drawio.png)
 
-Purple boxes are outside services. Bifrost also stores its config in
-PostgreSQL, drawn on the data diagram.
+Purple boxes are outside services. Hermes, OpenViking and OpenObserve reach
+agentgateway through a sidecar that adds their Vault token, and then HAProxy,
+which serves the gateway's name. Both are left out.
 
 ## Containers: observability
 
@@ -92,8 +93,8 @@ PostgreSQL drawn on the data diagram.
 messages Telegram when it goes down or comes back, since OpenObserve's own
 alerts stop with it.
 Prometheus also scrapes Nomad, Consul,
-HAProxy, PostgreSQL, SeaweedFS, OpenObserve, Bifrost, OpenViking and the
-oMLX exporter on 192.168.2.14, outside the cluster. Those
+HAProxy, PostgreSQL, SeaweedFS, OpenObserve, agentgateway, OpenViking
+and the oMLX exporter on 192.168.2.14, outside the cluster. Those
 arrows are left out to keep the diagram readable.
 
 ## Depicts

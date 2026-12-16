@@ -1,0 +1,15 @@
+# Own table, so neither ufw nor netavark rewrites it. The sandbox bridge may
+# reach the internet and answer connections made to it, nothing else.
+table inet sandbox_egress {
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "sbx0" ct state established,related accept
+    iifname "sbx0" ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    iifname "sbx0" meta nfproto ipv6 drop
+  }
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname "sbx0" ct state established,related accept
+    iifname "sbx0" drop
+  }
+}

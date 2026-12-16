@@ -1,4 +1,6 @@
-"""Bifrost logs in to Postgres as a user Vault mints per lease.
+"""A job can log in to Postgres as a user Vault mints per lease.
+
+agentgateway is the one such job.
 
 Loop ticket `postgres-dynamic-credentials`, ADR 0005. The applications root
 mounts Vault's database engine at `postgres`, authenticates it as
@@ -43,13 +45,7 @@ def _database_tf() -> str:
 def _consumers() -> dict[str, str]:
     """`local.postgres_dynamic_consumers` as job id -> owner role."""
     body = _block(_database_tf(), r"^\s*postgres_dynamic_consumers\s*=")
-    found = dict(re.findall(r"^\s*([\w-]+)\s*=\s*\{\s*owner\s*=\s*\"([\w-]+)\"\s*\}", body, re.M))
-    assert found, "local.postgres_dynamic_consumers names no consumer"
-    return found
-
-
-def test_bifrost_is_a_consumer_of_its_own_role() -> None:
-    assert _consumers()["bifrost"] == "bifrost"
+    return dict(re.findall(r"^\s*([\w-]+)\s*=\s*\{\s*owner\s*=\s*\"([\w-]+)\"\s*\}", body, re.M))
 
 
 # ---- the engine and its admin (r1) ----
@@ -162,9 +158,8 @@ def test_creation_ttls_renew_hourly_and_remint_monthly() -> None:
 # ---- the static credential is gone (r3) ----
 
 
-def test_static_bifrost_is_a_dynamic_owner() -> None:
-    """Dropping bifrost from the consumers would give its role a login and a password again."""
-    assert "bifrost" in set(_consumers().values())
+def test_agentgateway_is_a_consumer_of_its_own_role() -> None:
+    assert _consumers() == {"agentgateway": "agentgateway"}
 
 
 def test_static_owner_roles_cannot_log_in_and_get_no_password() -> None:
@@ -182,14 +177,6 @@ def test_static_owner_roles_cannot_log_in_and_get_no_password() -> None:
         role,
         re.M,
     )
-
-
-def test_static_kv_for_bifrost_is_gone() -> None:
-    for tf in APPS.glob("*.tf"):
-        assert "default/bifrost/db" not in tf.read_text(), (
-            f"{tf.name} still writes default/bifrost/db"
-        )
-    assert "bifrost_db_credentials" not in (APPS / "services.tf").read_text()
 
 
 # ---- policies and JWT roles (r4) ----
@@ -251,40 +238,6 @@ def test_jwt_role_claim_mappings_mirror_the_shared_role() -> None:
     assert claims(ours) == claims(shared)
     assert '"/nomad_job_id"' in ours
     assert re.search(r"user_claim_json_pointer\s*=\s*true", ours)
-
-
-# ---- the bifrost job (r5) ----
-
-
-def test_bifrost_logs_in_with_its_postgres_role() -> None:
-    jobspec = (APPS / "services" / "bifrost.hcl").read_text()
-    vault = _block(jobspec, r"^\s*vault\s*\{")
-    assert re.search(r'^\s*role\s*=\s*"\$\{bifrost_vault_role\}"', vault, re.M)
-    job = _block((APPS / "services.tf").read_text(), r'^resource "nomad_job" "bifrost"')
-    assert re.search(r'^\s*bifrost_vault_role\s*=\s*"postgres-bifrost"', job, re.M)
-
-
-def test_bifrost_renders_pg_creds_from_the_lease() -> None:
-    jobspec = (APPS / "services" / "bifrost.hcl").read_text()
-    lease = re.search(
-        r'\{\{- with secret "\$\{bifrost_db_secret\}" \}\}\s*'
-        r"PG_USER=\{\{ \.Data\.username \}\}\s*PG_PASSWORD=\{\{ \.Data\.password \}\}",
-        jobspec,
-    )
-    assert lease, "PG_USER/PG_PASSWORD do not come from the lease's .Data"
-    template = (
-        jobspec[: lease.start()].rsplit("template {", 1)[1]
-        + jobspec[lease.end() :].split("\n      }\n", 1)[0]
-    )
-    modes = re.findall(r'^\s*change_mode\s*=\s*"(\w+)"', template, re.M)
-    assert modes in ([], ["restart"]), f"the lease's template sets change_mode {modes}"
-    job = _block((APPS / "services.tf").read_text(), r'^resource "nomad_job" "bifrost"')
-    assert re.search(
-        r'^\s*bifrost_db_secret\s*=\s*"\$\{vault_mount\.postgres\.path\}/creds/'
-        r'\$\{vault_database_secret_backend_role\.postgres\["bifrost"\]\.name\}"',
-        job,
-        re.M,
-    )
 
 
 # ---- the developer policy (r6) ----
