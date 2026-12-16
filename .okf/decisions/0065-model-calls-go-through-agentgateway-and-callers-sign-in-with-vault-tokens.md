@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: claude-opus/5.5
   at: 2026-12-16T16:43:17Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/agentgateway.hcl"
   - resource: "deployments/applications/services/agentgateway"
@@ -20,6 +20,9 @@ related:
   - "/decisions/0029-bifrost-routes-by-complexity-for-one-virtual-key-and-adds-jev.md"
   - "/decisions/0055-openobserve-reaches-bifrost-through-a-loopback-forwarder-with-openfga-keyed.md"
   - "/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md"
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-16T19:55:44Z
 ---
 
 # ADR 0065: Model calls go through agentgateway and callers sign in with Vault tokens
