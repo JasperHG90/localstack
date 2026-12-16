@@ -49,7 +49,9 @@ job "agentgateway" {
     task "agentgateway" {
       driver = "podman"
 
-      vault {}
+      vault {
+        role = "${vault_role}"
+      }
 
       service {
         name    = "agentgateway"
@@ -75,6 +77,9 @@ job "agentgateway" {
       template {
         data        = <<EOF
 ${secrets_env}
+{{- with secret "${db_secret}" }}
+DATABASE_URL=postgres://{{ .Data.username }}:{{ .Data.password }}@${postgres_host}:5432/agentgateway
+{{- end }}
 EOF
         destination = "secrets/agentgateway.env"
         env         = true

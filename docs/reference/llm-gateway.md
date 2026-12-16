@@ -73,15 +73,21 @@ calls `agentgateway.lab.orangecluster.nl`:
 | `openviking` | token | `embark/`, `ollama/` |
 | `openobserve` | token | `ollama/` |
 | `localstack-claude`, this repository's Claude workflow | token | `ollama/deepseek-v4.1-flash` |
+| `kmctl-knowledge-audit` and `kmctl-release`, two of kmctl's workflows | token | `ollama/deepseek-v4.1-flash` |
 | `operator`, a person's machine | token | all five |
-| `kmctl-ci` | virtual key | `ollama/deepseek-v4.1-flash`, `ollama/gemma4:31b`, `ollama/inkling-2-small` |
-| `leo` | virtual key | `ollama/` |
+| `leo` | virtual key | `local/`, `ollama/` |
 
 Token callers are in `agentgateway_callers` in
 `deployments/applications/variables.tf`. The infrastructure root makes the
 Vault role for each, from `vault_agentgateway_jobs` and from `vault_ci_callers`
 entries with `agentgateway = true`. `cli/tests/test_agentgateway.py` fails when
 the two roots name different callers.
+
+## Logs and analytics
+
+The Analytics and Logs pages at `https://agentgateway.lab.orangecluster.nl/ui/`
+show each call's caller, model, tokens, time and status. The caller is the
+**User** filter. Prompts and replies are in OpenObserve's LLM section.
 
 ## Limits
 

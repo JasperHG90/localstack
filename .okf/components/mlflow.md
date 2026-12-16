@@ -54,10 +54,8 @@ destroy does not undo:
 The nightly `pg_dumpall` dumps and the last `minio/mlflow/` mirror in GCS
 keep a copy until the 180-day rule deletes them ([GCS backups](/components/gcs-backups.md)). kmctl's
 `kmctl-knowledge-audit` caller stays in `vault_ci_callers`, without
-`mlflow_user`, because kmctl's workflow still passes it as lab-auth's
-`vault-role`, and lab-auth fails the job if Vault refuses the role. Its
-"Get an MLflow token" step is `continue-on-error`, so the audit runs
-untraced until `openobserve-ci-ingest` lands.
+`mlflow_user`, for the audit's agentgateway token. kmctl drops its MLflow step
+in the same change.
 
 Everything below is history.
 

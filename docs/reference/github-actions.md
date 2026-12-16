@@ -102,20 +102,19 @@ A `var.vault_ci_callers` entry has these fields:
 | `environment` | `lab` |
 | `workflow` | `lab-auth-check.yaml`, a file name under `.github/workflows/` |
 | `ov_sync` | optional, default `false`; `true` lets the caller use openviking-sync |
-| `agentgateway` | optional, default `false`; `true` lets the caller get an agentgateway token through agentgateway-agent |
+| `agentgateway` | optional, default `false`; `true` lets the caller get an agentgateway token, through agentgateway-agent or a direct Vault read |
 
 Each caller sets exactly one of `ref` and `any_ref`; Terraform refuses the
 variable otherwise.
 
-#### kmctl's knowledge audit
+#### kmctl's audit and release workflows
 
-`kmctl-knowledge-audit` is an `any_ref` caller: `JasperHG90/kmctl`,
-Environment `lab`, `knowledge-audit.yml`. Its audit runs on pull request
-refs, `main` and branches, so it cannot bind one ref. Its role carries only
-the `default` policy. It stays because kmctl's workflow still passes it as
-`vault-role`, and lab-auth fails the job if Vault refuses the role. The
-tailnet join does not depend on it. kmctl's `previous` job refuses a
-pull request from a fork before the audit job runs.
+`kmctl-knowledge-audit` (`knowledge-audit.yml`) and `kmctl-release`
+(`release.yml`) are `any_ref` callers of `JasperHG90/kmctl` in Environment
+`lab`. The audit runs on pull request refs, `main` and branches, and a release
+dry run may start from a branch. Each role reads only its own one-hour
+agentgateway token, which reaches `ollama/deepseek-v4.1-flash`. kmctl's
+`previous` job refuses a pull request from a fork before the audit job runs.
 
 ### What the runner reaches
 
@@ -133,17 +132,7 @@ needs no `var.vault_ci_callers` entry, so it is bound to no branch, and any
 same-repository branch whose job runs in the `lab` Environment joins. Its
 credential for the service it calls is a GitHub secret.
 
-kmctl's knowledge audit calls agentgateway at
-`https://agentgateway.lab.orangecluster.nl/v1` with the `kmctl-ci` virtual key,
-held in its `AUDIT_API_KEY` GitHub secret. The key is an entry in
-`agentgateway_virtual_keys` in `deployments/applications/variables.tf`, and its
-value is in Vault at `default/agentgateway/keys/kmctl-ci`. It allows only
-`deepseek-v4.1-flash`, `gemma4:31b` and `inkling-2-small` on Ollama, named with the
-`ollama/` prefix. The workflow in the kmctl repository has to use this key and
-address: the old Bifrost ones stop working with the switch.
-kmctl's audit still passes a `vault-role`, so it is not a tailnet-only
-caller, but the key stays in the GitHub secret. The steps for any repository
-are in
+To call agentgateway without a Vault token, such a caller needs a virtual key:
 [How to give a client an agentgateway key](../how-to/give-a-client-an-agentgateway-key.md).
 
 ### lab-auth-check

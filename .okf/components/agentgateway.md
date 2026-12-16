@@ -65,8 +65,8 @@ Putting the token in the job's environment would restart the job at every
 refresh. The Vault role is bound to that task's name, so the job's main task
 cannot mint the token.
 
-Virtual keys are for a client that cannot send a Vault token: kmctl's CI and
-`leo`.
+Virtual keys are for a client that cannot send a Vault token. Only `leo` has
+one.
 
 ## Models
 
@@ -118,6 +118,12 @@ the caller as `gateway.caller`, the field OpenObserve's agent mapping reads.
   The call itself is not.
 - **A listed model is not an allowed model.** `GET /v1/models` shows every
   model to every token caller.
+- **The UI's Analytics and Logs pages read Postgres**, database `agentgateway`
+  on firebat, with a login Vault mints per lease. A row holds the caller, model,
+  tokens and times, never the prompt, which is in OpenObserve. The gateway has
+  no setting that deletes old rows. Tested on 2026-12-16: with Postgres down,
+  model calls go on and the rows are written later, but the gateway does not
+  start.
 - **The admin port is off.** It has no login and shows the config.
 - **`${...}` in `model_sync.py` would be filled in by Nomad**, because the
   script is a template in the jobspec. A test refuses it.

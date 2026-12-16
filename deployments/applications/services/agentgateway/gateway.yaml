@@ -7,6 +7,8 @@ config:
   statsAddr: 0.0.0.0:8091
   readinessAddr: 0.0.0.0:8092
   storage: {mode: readOnly}
+  # The request log behind the UI's Analytics and Logs pages.
+  database: {url: $DATABASE_URL}
   modelCatalog:
   - {file: /alloc/data/models.json}
   metrics:
@@ -25,6 +27,10 @@ gateways:
 frontendPolicies:
   # A long agent history passed 1 MB; the default is 2 MB.
   http: {maxBufferSize: 33554432}
+  accessLog:
+    database:
+      add:
+        agentgateway.user: 'default(jwt.gateway_caller, apiKey.name)'
   tracing:
     host: 127.0.0.1:4319
     protocol: grpc

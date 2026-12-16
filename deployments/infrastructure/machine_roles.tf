@@ -412,7 +412,7 @@ resource "vault_jwt_auth_backend_role" "redis_cache" {
 ### a test checks it. Apply this root first: a job whose JWT role is missing
 ### cannot log in to Vault.
 locals {
-  postgres_dynamic_consumers = toset([])
+  postgres_dynamic_consumers = toset(["agentgateway"])
 }
 
 ### Read on the job's own creds path only. The path is a literal because the

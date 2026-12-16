@@ -6,7 +6,8 @@ locals {
     "openviking",
     "openfga",
     "otel_postgres",
-    "dex"
+    "dex",
+    "agentgateway"
   ]
   ### postgresql_role sets a role's memberships to exactly what roles names,
   ### so a membership granted by postgresql_grant_role must be named here too.
@@ -40,6 +41,13 @@ locals {
     # creates its own tables on start.
     dex = {
       owner      = "dex"
+      readers    = []
+      extensions = []
+    }
+    # agentgateway's request log, which its Analytics and Logs pages read. It
+    # creates its own tables on start and never deletes a row.
+    agentgateway = {
+      owner      = "agentgateway"
       readers    = []
       extensions = []
     }
@@ -137,9 +145,10 @@ resource "postgresql_grant_role" "otel_postgres_monitor" {
 ### write-only chain below must write that role, its KV copy and the Vault
 ### connection in the same apply (draft ADR 0060).
 locals {
-  # No job uses it. An entry is `<job id> = { owner = "<role>" }`.
-  postgres_dynamic_consumers = {}
-  postgres_dynamic_owners    = toset([for c in local.postgres_dynamic_consumers : c.owner])
+  postgres_dynamic_consumers = {
+    agentgateway = { owner = "agentgateway" }
+  }
+  postgres_dynamic_owners = toset([for c in local.postgres_dynamic_consumers : c.owner])
 
   ### One version for the whole write-only chain. An ephemeral value is made
   ### fresh on every run and stored nowhere, so the role, the connection and

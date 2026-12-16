@@ -150,6 +150,34 @@ def test_the_admin_port_is_off_and_the_ui_needs_a_login(tmp_path: Path) -> None:
     assert gateway["ui"]["policies"]["authorization"]["rules"]
 
 
+def test_the_ui_reads_its_logs_from_postgres(tmp_path: Path) -> None:
+    """Without a database the Analytics and Logs pages answer with an error."""
+    gateway = _gateway(tmp_path)
+    assert gateway["config"]["database"] == {"url": "$DATABASE_URL"}
+    assert gateway["frontendPolicies"]["accessLog"] == {
+        "database": {"add": {"agentgateway.user": "default(jwt.gateway_caller, apiKey.name)"}}
+    }, "each caller shows as a user, and no prompt text is stored (no `llm: full`)"
+
+
+def test_only_the_gateway_task_gets_the_postgres_login() -> None:
+    jobspec = (APPS / "services" / "agentgateway.hcl").read_text()
+    main, models = jobspec.split('task "models"')
+    assert 'role = "${vault_role}"' in main
+    assert re.search(
+        r'\{\{- with secret "\$\{db_secret\}" \}\}\s*'
+        r"DATABASE_URL=postgres://\{\{ \.Data\.username \}\}:\{\{ \.Data\.password \}\}"
+        r"@\$\{postgres_host\}:5432/agentgateway\n",
+        main,
+    )
+    assert "db_secret" not in models
+    assert "vault_role" not in models
+
+    job = _block((APPS / "services.tf").read_text(), 'resource "nomad_job" "agentgateway" {')
+    assert re.search(r'^\s*vault_role\s*=\s*"postgres-agentgateway"', job, re.M)
+    assert 'vault_database_secret_backend_role.postgres["agentgateway"].name' in job
+    assert "postgresql_database.database" in job.split("depends_on")[1]
+
+
 def test_no_key_is_written_in_the_config() -> None:
     for name in ("gateway.yaml", "providers.yaml"):
         text = (SERVICES / "agentgateway" / name).read_text()
@@ -259,7 +287,7 @@ def test_bifrost_and_driftwatch_are_gone_from_both_roots() -> None:
 
 
 def test_the_gateway_reads_every_secret_under_its_own_prefix() -> None:
-    """The shared Nomad role lets a job read `default/<job>/*` and nothing else."""
+    """The shared Nomad policy lets a job read `default/<job>/*` and nothing else in KV."""
     services = (APPS / "services.tf").read_text()
     assert 'agentgateway_providers = "${var.secret_mount}/data/default/agentgateway/providers"' in (
         services
@@ -282,7 +310,6 @@ def test_the_gateway_reads_every_secret_under_its_own_prefix() -> None:
     assert names
     for body in names:
         assert re.search(r'name\s+= "default/agentgateway/', body), body
-    assert "role =" not in (SERVICES / "agentgateway.hcl").read_text()
 
 
 # ---- literals the two roots share ----

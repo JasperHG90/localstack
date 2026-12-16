@@ -1,7 +1,6 @@
 """A job can log in to Postgres as a user Vault mints per lease.
 
-Bifrost was the only such job, so both consumer lists are empty and the engine
-waits for the next one.
+agentgateway is the one such job.
 
 Loop ticket `postgres-dynamic-credentials`, ADR 0005. The applications root
 mounts Vault's database engine at `postgres`, authenticates it as
@@ -157,6 +156,10 @@ def test_creation_ttls_renew_hourly_and_remint_monthly() -> None:
 
 
 # ---- the static credential is gone (r3) ----
+
+
+def test_agentgateway_is_a_consumer_of_its_own_role() -> None:
+    assert _consumers() == {"agentgateway": "agentgateway"}
 
 
 def test_static_owner_roles_cannot_log_in_and_get_no_password() -> None:

@@ -124,7 +124,7 @@ variable "vault_openviking_workloads" {
 }
 
 variable "vault_ci_callers" {
-  description = "GitHub Actions workflows that may log in to Vault through the lab-auth action (.github/actions/lab-auth), keyed by Vault role name. Each entry mints one `jwt-github` role (machine_roles.tf) bound to all four values, so one repository, one branch, one GitHub Environment and one workflow file, except an `any_ref` entry (below), which drops the branch. `workflow` is the file name under .github/workflows. Every value is matched exactly: a role bound only on repository and ref would also accept a token from any other workflow on that branch, such as one that runs an agent on issue text. `ov_sync = true` lets the caller write the repository's own `<owner>/<repo>/` prefix of the ov-sync bucket through the openviking-sync action: it mints a Vault identity-token role `ci-<key>` (oidc.tf), a policy that reads only that role's token path (machine_roles.tf), and a SeaweedFS role and policy `ci-<key>` (local.seaweedfs_iam in services.tf). `any_ref = true` replaces `ref`: the role matches by glob and accepts the workflow file on any ref, for a job that runs on pull requests. Give it only to a caller whose role grants something that is safe on an unmerged branch. `agentgateway = true` lets the caller mint its own token for agentgateway from the identity-token role `agentgateway-<key>` (oidc.tf), through the agentgateway-agent action; the applications root's `agentgateway_callers` must name the same key with the models it may use."
+  description = "GitHub Actions workflows that may log in to Vault through the lab-auth action (.github/actions/lab-auth), keyed by Vault role name. Each entry mints one `jwt-github` role (machine_roles.tf) bound to all four values, so one repository, one branch, one GitHub Environment and one workflow file, except an `any_ref` entry (below), which drops the branch. `workflow` is the file name under .github/workflows. Every value is matched exactly: a role bound only on repository and ref would also accept a token from any other workflow on that branch, such as one that runs an agent on issue text. `ov_sync = true` lets the caller write the repository's own `<owner>/<repo>/` prefix of the ov-sync bucket through the openviking-sync action: it mints a Vault identity-token role `ci-<key>` (oidc.tf), a policy that reads only that role's token path (machine_roles.tf), and a SeaweedFS role and policy `ci-<key>` (local.seaweedfs_iam in services.tf). `any_ref = true` replaces `ref`: the role matches by glob and accepts the workflow file on any ref, for a job that runs on pull requests. Give it only to a caller whose role grants something that is safe on an unmerged branch. `agentgateway = true` lets the caller mint its own token for agentgateway from the identity-token role `agentgateway-<key>` (oidc.tf), through the agentgateway-agent action or a direct Vault read; the applications root's `agentgateway_callers` must name the same key with the models it may use."
   type = map(object({
     repository   = string
     ref          = optional(string)
@@ -159,15 +159,23 @@ variable "vault_ci_callers" {
       workflow    = "openviking-sync.yaml"
       ov_sync     = true
     }
-    # Runs on pull requests, so it cannot bind one ref. Its role carries only
-    # the default policy. It stays because kmctl's workflow still passes
-    # `vault-role: kmctl-knowledge-audit` to lab-auth, which fails the job if
-    # Vault refuses the role. Drop it once that workflow stops passing it.
+    # Runs on pull requests, so it cannot bind one ref. Its role reads only its
+    # own agentgateway token, which reaches one model.
     kmctl-knowledge-audit = {
-      repository  = "JasperHG90/kmctl"
-      any_ref     = true
-      environment = "lab"
-      workflow    = "knowledge-audit.yml"
+      repository   = "JasperHG90/kmctl"
+      any_ref      = true
+      environment  = "lab"
+      workflow     = "knowledge-audit.yml"
+      agentgateway = true
+    }
+    # Rewrites kmctl's release notes. Bound to no ref so a dry run from a
+    # branch can test a change to the workflow, as for localstack-claude below.
+    kmctl-release = {
+      repository   = "JasperHG90/kmctl"
+      any_ref      = true
+      environment  = "lab"
+      workflow     = "release.yml"
+      agentgateway = true
     }
     # This repository's Claude Code workflow. Bound to no ref so a dispatch
     # from a branch can test a change to the workflow before merge. Its role

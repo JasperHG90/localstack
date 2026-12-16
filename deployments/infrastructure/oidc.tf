@@ -207,7 +207,7 @@ resource "vault_identity_oidc_role" "local_ov_sync" {
 ###
 ### A token cannot be revoked on its own, so a day bounds a leaked one. It also
 ### lets a job keep calling models while Vault is away, because its sidecar
-### renders a fresh one every few minutes. A CI job runs for 20 minutes at most.
+### renders a fresh one every few minutes. A CI agent runs for 40 minutes at most.
 locals {
   agentgateway_token_ttls = merge(
     { for job in var.vault_agentgateway_jobs : job => 86400 },

@@ -996,6 +996,9 @@ resource "nomad_job" "agentgateway" {
       host              = local.agentgateway_host
       version           = local.agentgateway_version
       secrets_env       = local.agentgateway_env.all
+      vault_role        = "postgres-agentgateway"
+      db_secret         = "${vault_mount.postgres.path}/creds/${vault_database_secret_backend_role.postgres["agentgateway"].name}"
+      postgres_host     = data.consul_service.postgres.service[0].node_address
       provider_keys_env = local.agentgateway_env.providers
       model_sync_script = file("${path.module}/services/agentgateway/model_sync.py")
       providers_json    = jsonencode(yamldecode(file("${path.module}/services/agentgateway/providers.yaml")))
@@ -1018,5 +1021,5 @@ resource "nomad_job" "agentgateway" {
     }
   )
 
-  depends_on = [null_resource.firewall]
+  depends_on = [null_resource.firewall, postgresql_database.database]
 }

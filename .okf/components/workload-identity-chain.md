@@ -87,7 +87,7 @@ path, and a `vault_jwt_auth_backend_role` on `jwt-nomad` bound to one
 | `acme` | write `secret/data/default/haproxy/tls` | `deployments/infrastructure/services/acme.hcl` |
 | `dash` | read `nomad/creds/dash_read` | `deployments/applications/services/dash.hcl` |
 | `redis-cache-<job>` | read `redis/creds/cache-<job>` | `embark` today |
-| `postgres-<job>` | read `postgres/creds/<job>`, from the engine in the applications root | none today |
+| `postgres-<job>` | read `postgres/creds/<job>`, from the engine in the applications root | `agentgateway` today |
 | `agentgateway-<job>` | read `identity/oidc/token/agentgateway-<job>`, for the `llm-token-proxy` task only | `hermes`, `openobserve`, `openviking` |
 | `<job>` from `var.vault_openviking_workloads` | read `identity/oidc/token/openviking-<job>` | `hermes`, `leo-consumer` (a job from another repository), `ov-sync-consumer` |
 

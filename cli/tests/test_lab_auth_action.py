@@ -281,7 +281,16 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "workflow": "knowledge-audit.yml",
             "ov_sync": False,
             "any_ref": True,
-            "agentgateway": False,
+            "agentgateway": True,
+        },
+        "kmctl-release": {
+            "repository": "JasperHG90/kmctl",
+            "ref": None,
+            "environment": "lab",
+            "workflow": "release.yml",
+            "ov_sync": False,
+            "any_ref": True,
+            "agentgateway": True,
         },
         "localstack-claude": {
             "repository": "JasperHG90/localstack",

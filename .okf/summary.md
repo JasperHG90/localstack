@@ -102,7 +102,7 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
   Sign-in uses Dex
   ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
-- No job uses Vault's leased Postgres users yet
+- Only agentgateway uses Vault's leased Postgres users
   ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
 - The manifesto's values await the operator.
 

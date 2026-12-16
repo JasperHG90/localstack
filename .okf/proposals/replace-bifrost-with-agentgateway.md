@@ -107,26 +107,38 @@ keys and four routing rules allow: step 6 deletes them.
    job has moved.
 5. **Back up Postgres, then stop Bifrost**:
    `nomad job periodic force backup-postgres`, and once the dump is in the bucket,
-   `nomad job stop bifrost`. Model calls fail from here until step 6 ends.
-6. **Apply the whole applications root.** Hermes, OpenViking and OpenObserve
+   `nomad job stop bifrost`. Model calls fail from here until step 6 ends. Wait
+   until Bifrost's last Postgres login is gone, at most about half an hour:
+
+   ```sh
+   vault list sys/leases/lookup/postgres/creds/bifrost
+   ```
+
+   Go on when it says `No value found`. While that login exists, Postgres should
+   refuse to take the `bifrost` role from Vault's admin, and step 6 would stop
+   before it reaches the gateway and its callers.
+6. **Apply the whole applications root.** Infrastructure must have made the
+   Vault role `postgres-agentgateway` first, so apply that root again if step 3
+   ran before the role was added. The gateway does not start without it, or
+   while Postgres is down. Hermes, OpenViking and OpenObserve
    restart on the new gateway, and Bifrost's job and database are destroyed.
    Then run steps 6 and 7 of
    [How to verify an OpenViking deployment](../../docs/how-to/verify-an-openviking-deployment.md),
-   and test one LLM judge in OpenObserve: the old `Bifrost` provider is still
-   marked default there until step 9.
+   and test one LLM judge in OpenObserve.
 7. **Merge**, so this repository's Claude workflow gets its new token.
 8. **Move the callers outside this repository** to
    `https://agentgateway.lab.orangecluster.nl`:
-   - kmctl's `knowledge-audit.yml` and `release.yml`, with the key at
-     `default/agentgateway/keys/kmctl-ci`.
+   - kmctl's `knowledge-audit.yml` and `release.yml`, which mint a token as
+     `kmctl-knowledge-audit` and `kmctl-release`.
    - Leo, with the key at `default/agentgateway/keys/leo`.
    - the operator's laptop:
      [How to connect Claude Code to agentgateway](../../docs/how-to/connect-claude-code-to-agentgateway.md).
 9. **Clean up by hand** what Terraform does not:
    - on radxa, the ufw rules for 8080 (Bifrost) and 8010 (driftwatch).
-   - in OpenObserve, the four `Bifrost*` alerts, the eight driftwatch alerts, the
-     `Bifrost` and `Retrieval Quality` dashboards, and the `Bifrost` and
-     `Bifrost decisions` model providers.
+   - in OpenObserve, nothing: on 2026-12-16 the 12 old alerts and two old
+     dashboards were deleted, and the two `Bifrost` model providers renamed in
+     place. Deleting them would have broken nine scorers that are not in git and
+     name their provider by id.
    - in Vault, everything left under `default/bifrost`, once the gateway has
      answered on every provider.
 
@@ -160,9 +172,5 @@ backup.
 - Which Ollama models do the four Claude names in Bifrost's database point at?
   The laptop's settings name models in full, so nothing needs them unless
   another client does.
-- Bifrost was the only user of the Vault Postgres engine
-  ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
-  The engine stays, with no consumers. Should it go, or should the next job
-  move to it?
 - The stubs `bifrost-guard-plugin` and `bifrost-traces-only` lose their reason.
   Should they be dropped?

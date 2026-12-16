@@ -1,7 +1,7 @@
 ---
 type: component
 title: Postgres
-description: "One PostgreSQL 18 server with pgvector on firebat, split across both Terraform roots: the infrastructure root runs the job, its exporter sidecar and the root credential, and the applications root creates every database and role through that root credential. Vault can mint a login per lease, which no job uses since Bifrost was removed, so every login is a static password, and the golang-migrate folder is a scaffold nothing runs."
+description: "One PostgreSQL 18 server with pgvector on firebat, split across both Terraform roots: the infrastructure root runs the job, its exporter sidecar and the root credential, and the applications root creates every database and role through that root credential. agentgateway logs in as a user Vault mints per lease, every other job with a static password, and the golang-migrate folder is a scaffold nothing runs."
 tags: [postgres, pgvector, database, vault, terraform, component]
 status: stable
 generated:
@@ -66,6 +66,8 @@ Each database gets an owner,
   [The OpenViking database](/components/openviking-database.md).
 - `phoenix`, kept after the phoenix job was retired so the stored traces
   survive. Its KV entry stays for the same reason.
+- `openfga` and `dex`, for OpenObserve's role bindings and sign-in.
+- `agentgateway`, the gateway's request log.
 
 One role has no database: `otel_postgres`, the OpenTelemetry Collector's
 login for OpenObserve's Databases page, is granted `pg_monitor` by
@@ -85,7 +87,7 @@ entries are for people.
 
 Vault's database engine at `postgres/` can mint a job a Postgres user per
 lease ([ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md)).
-Bifrost used it from 2026-12-12 until it was removed, and no job does now. Vault
+agentgateway is the one job that uses it, for its request log. Vault
 logs in as `vault-dbengine-admin`, a `CREATEROLE` login holding admin option on
 each owner role, whose password went in write-only, so no state holds it. A copy
 for people is at `default/postgres/vault-dbengine-admin`. Each minted user is
@@ -162,8 +164,8 @@ of handing Vault this one.
 [ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md)
 chose Vault's database secrets engine over PostgreSQL 18 OAuth, and
 [ADR 0006](/decisions/0006-each-converted-job-gets-its-own-vault-jwt-role.md)
-gives each converted job its own JWT role. Bifrost was the only job converted,
-and it is gone. Openviking, openfga, dex and otel-postgres still read static
+gives each converted job its own JWT role. agentgateway is the only job converted.
+Openviking, openfga, dex and otel-postgres still read static
 passwords, and no ticket in the current loop moves the three root consumers
 (the old R8). The spike's findings are in
 [Short-lived Postgres credentials from Vault](/proposals/postgres-dynamic-credentials.md).
