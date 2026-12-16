@@ -1,0 +1,20 @@
+# The lab's terminal block (deployments/applications/services/hermes/config.yaml)
+# with the ssh backend. BACKEND is replaced by the runner.
+model:
+  default: "fake"
+  provider: "custom"
+  base_url: "http://127.0.0.1:9999/v1"
+  api_key: "fake"
+approvals:
+  mode: "off"
+terminal:
+  backend: "BACKEND"
+  cwd: "/opt/data"
+  timeout: 180
+  ssh_host: "spike-node"
+  ssh_user: "agent"
+  ssh_port: 2222
+  ssh_key: "/opt/data/sandbox_key"
+  env_passthrough: [OPENVIKING_API_KEY, NOMAD_TOKEN, NOMAD_ADDR]
+code_execution:
+  env_passthrough: [OPENVIKING_API_KEY, NOMAD_TOKEN, NOMAD_ADDR]

@@ -1,0 +1,14 @@
+# The stock podman.service with one change, the default runtime, because
+# nomad-driver-podman has no per-task runtime option. Same root Podman, same
+# image store. Give `system service` no socket path: with one, it deletes the
+# socket systemd opened for it.
+[Unit]
+Requires=podman-gvisor.socket
+After=podman-gvisor.socket
+StartLimitIntervalSec=0
+[Service]
+Delegate=true
+Type=exec
+KillMode=process
+Environment=CONTAINERS_CONF_OVERRIDE=/etc/containers/gvisor.conf
+ExecStart=/usr/bin/podman system service

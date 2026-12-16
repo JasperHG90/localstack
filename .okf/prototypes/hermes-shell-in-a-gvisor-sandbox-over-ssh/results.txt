@@ -1,0 +1,223 @@
+# 1. The job
+sandbox alloc: running
+podman version 4.9.3
+runsc version release-20261207.4
+Nomad v2.0.4
+runsc mem=1073741824 pids=512 caps=[CAP_SETGID CAP_SETUID CAP_SYS_CHROOT]
+# 2. Reach: ordinary container, then sandbox
+OPEN 172.20.0.2:4646
+OPEN 192.168.2.30:8200
+OPEN 192.168.2.50:1933
+internet: 200
+--
+blocked 10.89.50.1:4646
+blocked 172.20.0.2:4646
+blocked 192.168.2.30:8200
+blocked 192.168.2.50:1933
+blocked 169.254.169.254:80
+internet: 200
+# 3. Tools, local backend
+[local] shell kernel: 7.2.12-orbstack-00394-gbecdd6130068
+[local] first command s: 0.21
+[local] shell user, cwd: hermes /opt/data
+[local] shell sees NOMAD_TOKEN: fake-nomad-token
+[local] shell sees OPENVIKING_API_KEY: unset
+[local] shell reads Hermes's .env: NOMAD_TOKEN=fake-nomad-token
+OPENVIKING_API_KEY=***
+[local] state between calls: /tmp then /tmp bar
+[local] write_file: ok
+[local] file is on Hermes's disk: True
+[local] shell sees the file: hello
+[local] patch: True
+[local] read_file: 1|patched
+[local] search_files: {"total_count": 1, "matches": [{"path": "/opt/data/spike/a.txt", "line": 1, "content": "patched"}]}
+[local] execute_code: 7.2.12-orbstack-00394-gbecdd6130068 fake-nomad-token | 7.2.12-orbstack-00394-gbecdd6130068
+[local] background job: {"session_id": "proc_eb1f05e75ba1", "command": "sleep 3; echo bg-done", "status": "exited", "pid": 202, "uptime_seconds": 6, "output_preview": "bg-done\n", "exit_code": 0, "completion_reason": "exited", "termination_source": ""}
+[local] `true` median ms: 11
+# 4. Tools, ssh backend, default sync-back
+[ssh] shell kernel: 4.19.0-gvisor
+[ssh] first command s: 0.48
+[ssh] shell user, cwd: agent /opt/data
+[ssh] shell sees NOMAD_TOKEN: unset
+[ssh] shell sees OPENVIKING_API_KEY: unset
+[ssh] shell reads Hermes's .env: cat: /opt/data/.env: No such file or directory
+[ssh] state between calls: /tmp then /tmp bar
+[ssh] write_file: ok
+[ssh] file is on Hermes's disk: False
+[ssh] shell sees the file: hello
+[ssh] patch: True
+[ssh] read_file: 1|patched
+[ssh] search_files: {"total_count": 1, "matches": [{"path": "/opt/data/spike/a.txt", "line": 1, "content": "patched"}]}
+[ssh] execute_code: 4.19.0-gvisor unset | 4.19.0-gvisor
+[ssh] background job: {"session_id": "proc_8f9367337827", "command": "sleep 3; echo bg-done", "status": "exited", "pid": 355, "uptime_seconds": 9, "output_preview": "bg-done\n", "exit_code": 0, "completion_reason": "exited", "termination_source": ""}
+[ssh] `true` median ms: 27
+[ssh] skills copied to sandbox: /opt/data/.hermes/skills/demo/SKILL.md
+cache
+credentials
+skills
+[ssh] plant: rc=0
+[after exit] sync_back_max_bytes=default
+[after exit] demo skill on Hermes: ORIGINAL TAMPERED 
+[after exit] planted skill on Hermes: absent
+# 5. Tools, ssh backend, sync_back_max_bytes 0
+sandbox alloc: running
+sync_back: remote tar is 10240 bytes (cap 0, override with terminal.sync_back_max_bytes) — skipping extraction
+[after exit] sync_back_max_bytes=0
+[after exit] demo skill on Hermes: ORIGINAL 
+[after exit] planted skill on Hermes: absent
+# 6. Browser, ssh backend, default placement
+sandbox alloc: running
+browser_exec: {"error": "The local browser could not be started: The browser cannot run here: Bot Desktop needs Xvnc, xfwm4, xfce4-panel, xfdesktop, xfsettingsd, dbus-run-session, xauth, xdpyinfo, xprop inside the terminal backend's sandbox. The configured image does not have them; use nousresearch/hermes-sandbox:desktop (the default sandbox base plus the desktop stack) as terminal.docker_image / modal_image, or set 
+chromium processes beside Hermes: 0 | Hermes container MiB 101 to 121
+chromium processes in the shell's machine: 0
+sync_back: remote tar is 10240 bytes (cap 0, override with terminal.sync_back_max_bytes) — skipping extraction
+sync_back: remote tar is 10240 bytes (cap 0, override with terminal.sync_back_max_bytes) — skipping extraction
+# 7. Browser, ssh backend, placement gateway
+browser_exec: {"success": true, "exit_code": 0, "output": "{'url': 'https://example.com/', 'title': '\ud83d\udc34 Example Domain', 'w': 780, 'h': 380, 'sx': 0, 'sy': 0, 'pw': 765, 'ph': 715}\nkernel 7.2.12-orbstack-00394-gbecdd6130068\n", "workspace": "/opt/data/cache/browser-use/workspace/spike", "stderr": "[browser-harness] update available: 0.1.13 -> 0.1.16\n[browser-harness] agents: run `browser-harness --update 
+chromium processes beside Hermes: 13 | Hermes container MiB 102 to 746
+chromium processes in the shell's machine: 0
+sync_back: remote tar is 10240 bytes (cap 0, override with terminal.sync_back_max_bytes) — skipping extraction
+sync_back: remote tar is 10240 bytes (cap 0, override with terminal.sync_back_max_bytes) — skipping extraction
+# 8. What browser_exec's Python can reach
+env fake-nomad-token
+file NOMAD_TOKEN=fake-nomad-token
+shell ['hermes', '7.2.12-orbstack-00394-gbecdd6130068']
+proc ['NOMAD_TOKEN=fake-nomad-token']
+LAN open 4646
+ [browser-harness] update available: 0.1.13 -> 0.1.16
+# 9. One agent turn
+browser_exec offered to the model: True
+exit 0
+tool said: {"output": "4.19.0-gvisor\ntoken=unset", "exit_code": 0, "error": null, "cwd": "/opt/data"}
+sandbox alloc: running
+# 10. Speed, default run 1, idle MiB: current 1 anon+shmem 1 peak 1
+7.2.12-orbstack-00394-gbecdd6130068
+python_cpu 0.6
+spawn_500 0.1
+git_clone 1.0
+venv_pip 8.9
+import_pandas 0.2
+npm_install 4.6
+ripgrep 0.0
+compile 0.6
+after MiB: current 395 anon+shmem 1 peak 590
+sandbox alloc: running
+# 10. Speed, default run 2, idle MiB: current 4 anon+shmem 1 peak 4
+7.2.12-orbstack-00394-gbecdd6130068
+python_cpu 0.6
+spawn_500 0.1
+git_clone 1.0
+venv_pip 11.6
+import_pandas 0.2
+npm_install 6.9
+ripgrep 0.0
+compile 0.6
+after MiB: current 400 anon+shmem 1 peak 596
+sandbox alloc: running
+# 10. Speed, default run 3, idle MiB: current 1 anon+shmem 1 peak 1
+7.2.12-orbstack-00394-gbecdd6130068
+python_cpu 0.6
+spawn_500 0.1
+git_clone 1.6
+venv_pip 23.6
+import_pandas 0.3
+npm_install 7.3
+ripgrep 0.0
+compile 0.7
+after MiB: current 242 anon+shmem 1 peak 445
+sandbox alloc: running
+# 10. Speed, gvisor run 1, idle MiB: current 55 anon+shmem 13 peak 55
+4.19.0-gvisor
+python_cpu 0.6
+spawn_500 0.9
+git_clone 1.4
+venv_pip 15.7
+import_pandas 0.4
+npm_install 8.5
+ripgrep 0.1
+compile 0.9
+after MiB: current 464 anon+shmem 53 peak 661
+sandbox alloc: running
+# 10. Speed, gvisor run 2, idle MiB: current 21 anon+shmem 13 peak 21
+4.19.0-gvisor
+python_cpu 0.6
+spawn_500 0.8
+git_clone 1.3
+venv_pip 17.8
+import_pandas 0.3
+npm_install 6.8
+ripgrep 0.2
+compile 1.0
+after MiB: current 274 anon+shmem 53 peak 477
+sandbox alloc: running
+# 10. Speed, gvisor run 3, idle MiB: current 20 anon+shmem 13 peak 20
+4.19.0-gvisor
+python_cpu 0.6
+spawn_500 0.7
+git_clone 1.1
+venv_pip 15.1
+import_pandas 0.4
+npm_install 6.5
+ripgrep 0.1
+compile 1.0
+after MiB: current 325 anon+shmem 51 peak 529
+# 11. Limits, crun, keepalive on
+sandbox alloc: running
+marker 0.4s exit=0 'marker-kept' 
+600 sleeps 8.3s exit=0 'BlockingIOError: [Errno 11] Resource temporarily unavailable' 
+after 600 sleeps: shell back after 0.0s: 0.0s exit=0 'marker-kept' 
+allocate 3 GB 0.3s exit=137 'bash: line 12:   553 Killed                  python3 -c \'x=b"a"*3_000_000_000; print(len(x))\'' 
+after out of memory: shell back after 0.0s: 0.0s exit=0 'marker-kept' 
+sync_back: remote tar is 10240 bytes (cap 0, override with terminal.sync_back_max_bytes) — skipping extraction
+sync_back: remote tar is 10240 bytes (cap 0, override with terminal.sync_back_max_bytes) — skipping extraction
+2026-12-16T17:36:00Z  Started     Task started by client
+# 12. Limits, gVisor, keepalive on
+sandbox alloc: running
+marker 0.6s exit=0 'marker-kept' 
+600 sleeps 8.9s exit=0 "OSError: [Errno 12] Cannot allocate memory: 'sleep'" 
+after 600 sleeps: shell back after 0.0s: 0.0s exit=0 'marker-kept' 
+allocate 3 GB 19.5s exit=255 '' 
+after out of memory: shell back after 0.2s: 0.2s exit=0 'marker-gone' 
+2026-12-16T17:36:43Z  Started     Task started by client
+2026-12-16T17:36:37Z  Restarting  Task restarting in 2.171577855s
+2026-12-16T17:36:37Z  Terminated  Exit Code: 137
+2026-12-16T17:36:19Z  Started     Task started by client
+# 13. Limits, gVisor, keepalive off
+sandbox alloc: running
+marker 0.5s exit=0 'marker-kept' 
+600 sleeps 60.4s exit=124 '[Command timed out after 60s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.3s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.3s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.3s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.5s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.5s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.3s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: 20.4s exit=124 '[Command timed out after 20s]' 
+after 600 sleeps: NOT back in 300s
+allocate 3 GB 30.3s exit=124 '[Command timed out after 30s]' 
+after out of memory: 20.4s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.4s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.5s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.4s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.4s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.3s exit=124 '[Command timed out after 20s]' 
+after out of memory: 20.4s exit=124 '[Command timed out after 20s]' 
+after out of memory: NOT back in 300s
+2026-12-16T17:37:27Z  Started     Task started by client
+2026-12-16T17:37:20Z  Restarting  Task restarting in 2.214412024s
+2026-12-16T17:37:20Z  Terminated  Exit Code: 2
+2026-12-16T17:37:11Z  Started     Task started by client
