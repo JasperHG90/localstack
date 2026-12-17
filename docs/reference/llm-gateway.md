@@ -105,7 +105,8 @@ agentgateway.
 
 A caller gets the tools and the saved memory of the operator's Telegram chat, so
 list only agents the operator runs. `SendMessage` waits up to 570 seconds for the
-reply.
+reply. Hermes takes five messages per conversation and replaces email addresses in
+its replies with `[redacted-email]`.
 
 ## Logs and analytics
 
