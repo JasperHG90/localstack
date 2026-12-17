@@ -35,6 +35,7 @@ tmp
 !/.claude/rules/slop-scan-for-docs.md
 !/.claude/skills/
 /.claude/skills/*
+!/.claude/skills/ask-hermes/
 !/.claude/skills/onboard-repo/
 !/.claude/skills/setup-ov-sync-ci/
 

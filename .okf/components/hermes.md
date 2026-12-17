@@ -161,10 +161,13 @@ agentgateway dials it
 on radxa's host network can reach the port too, but needs one of the tokens in
 `A2A_PEER_TOKENS`. The runtime has its own network and cannot.
 
-- **A caller is the operator, as far as Hermes can tell.** Tasks run in the main
-  profile, with the operator's saved memory and the Telegram tools
-  (`platform_toolsets.a2a`). Before an agent someone else runs gets a grant, move
-  A2A to a profile of its own.
+- **A caller gets the operator's memory and tools.** Tasks run in the main
+  profile, with the Telegram tools (`platform_toolsets.a2a`). Hermes tells its
+  model that the message comes from another agent and is untrusted, and it hides
+  email addresses in replies. The first is advice to a model, so before an agent
+  someone else runs gets a grant, move A2A to a profile of its own.
+- **A conversation takes five messages.** Hermes refuses the sixth as a possible
+  loop between agents. `A2A_MAX_PINGPONG_TURNS` raises that, to 20 at most.
 - **To turn it off, set `gateway.platforms.a2a.enabled` to `false`.** Deleting
   the entry does not, because `A2A_PORT` alone starts the server.
 - **Without `A2A_PEER_TOKENS` there is no login.** Hermes then serves any process
