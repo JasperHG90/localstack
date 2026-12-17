@@ -194,6 +194,121 @@ def test_the_sync_script_survives_both_template_passes() -> None:
         assert marker not in text
 
 
+# ---- the guard on what leaves for a provider ----
+
+# Invented values. Joined from parts so a secret scanner does not stop on them.
+RUN = "Aa0Bb1Cc2Dd3Ee4Ff5Gg6Hh7Ii8Jj9Kk0Ll1"
+OPENAI_MARK = "T3Blbk" + "FJ"
+PEM_KIND = "PRIVATE " + "KEY-----"
+INVENTED = {
+    "private key": f"-----BEGIN {PEM_KIND}\n{RUN}{RUN}\n{RUN}\n-----END {PEM_KIND}",
+    "vault": "hvs." + RUN,
+    "github": "ghp_" + RUN,
+    "github fine-grained": "github_" + "pat_" + (RUN * 3)[:82],
+    "aws id": "AKIA" + "ABCDEFGH234567AB",
+    "aws secret": "SECRET_ACCESS_KEY=" + (RUN + "/+Zz")[:40],
+    "google": "AIza" + RUN[:35],
+    "google since 2026-05": "AQ." + (RUN * 2)[:50],
+    "anthropic": "sk-" + "ant-api03-" + RUN,
+    "openrouter": "sk-" + "or-v1-" + "0123456789abcdef" * 4,
+    "openai": "sk-" + "proj-" + RUN + OPENAI_MARK + RUN,
+    "slack": "xoxb" + "-1234567890-" + RUN[:12],
+    "slack app": "xapp" + "-1-" + RUN[:20],
+    "tailscale": "tskey" + "-auth-" + RUN[:20],
+    "telegram": "12345678:AA" + RUN[:33],
+    "jwt": ".".join(["eyJ" + RUN[:20], "eyJ" + RUN[:20], RUN]),
+    "iban": "NL91 ABNA 0417 1643 00",
+    "bsn": "BSN: 123456782",
+}
+MASKED = "<masked>"
+
+
+def _guards(tmp_path: Path) -> list[dict[str, Any]]:
+    guards: list[dict[str, Any]] = _gateway(tmp_path)["llm"]["policies"]["guardrails"]["request"]
+    return guards
+
+
+def _patterns(tmp_path: Path) -> list[str]:
+    return [rule["pattern"] for guard in _guards(tmp_path) for rule in guard["regex"]["rules"]]
+
+
+def _mask(patterns: list[str], text: str) -> str:
+    """The gateway's regex engine is Rust's; re.A gives Python the same classes here."""
+    for pattern in patterns:
+        text = re.sub(pattern, MASKED, text, flags=re.A)
+    return text
+
+
+def test_one_guard_masks_every_scope_of_every_model(tmp_path: Path) -> None:
+    """`reject` would refuse every later call of a session that once held a key,
+    and the default scope leaves out tool arguments."""
+    gateway = _gateway(tmp_path)
+    [guard] = _guards(tmp_path)
+    assert guard["regex"]["action"] == "mask"
+    assert set(guard["scope"]) == {"systemPrompt", "messages", "toolOutput", "toolInput"}
+    assert len(guard["regex"]["rules"]) == 12
+    assert not [model["name"] for model in gateway["llm"]["models"] if "guardrails" in model]
+    for pattern in _patterns(tmp_path):
+        for marker in ("$", "%{", "{{"):
+            assert marker not in pattern, "a template pass or the gateway would fill it in"
+
+
+def test_the_guard_masks_every_listed_secret(tmp_path: Path) -> None:
+    """A newline in JSON text is a backslash and an n, so a pattern that starts
+    with \\b misses the key after it."""
+    patterns = _patterns(tmp_path)
+    for name, value in INVENTED.items():
+        for before in ("", "x ", "x\n", "x\t", "x\u2013"):
+            plain = f"{before}{value}\nafter"
+            assert _mask(patterns, plain) == f"{before}{MASKED}\nafter", (name, before)
+            encoded = _mask(patterns, json.dumps(plain))
+            assert json.loads(encoded) == f"{before}{MASKED}\nafter", (name, before)
+
+
+def test_masked_arguments_stay_valid_json(tmp_path: Path) -> None:
+    """Chat completions and responses carry tool arguments as JSON in a string."""
+    patterns = _patterns(tmp_path)
+    for name, value in INVENTED.items():
+        inner = {"path": "/tmp/x", "text": f"first\n{value}\nlast"}
+        arguments = json.dumps({"a": value, "n": 1797521998013124, "nested": json.dumps(inner)})
+        masked = json.loads(_mask(patterns, arguments))
+        nested = json.loads(masked.pop("nested"))
+        assert masked == {"a": MASKED, "n": 1797521998013124}, name
+        assert nested == {"path": "/tmp/x", "text": f"first\n{MASKED}\nlast"}, name
+    unlabeled = json.dumps({"bsn": "123456782", "SecretAccessKey": RUN + "/+Zz"})
+    assert _mask(patterns, unlabeled) == unlabeled, "a match across a quote would break the JSON"
+
+
+def test_the_guard_leaves_ordinary_text_alone(tmp_path: Path) -> None:
+    patterns = _patterns(tmp_path)
+    for text in (
+        "1797521998013124",
+        "2026-12-17T10:00:00.123456Z",
+        "d5f07f76ddf50c60f63469e59be5d5d05ebc9f36",
+        "image@sha256:" + "ab12" * 16,
+        "192.168.2.29:5080",
+        "$VAULT_TOKEN",
+        "hvs.$TOKEN",
+        "AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY",
+        "secret_access_key = random_password.seaweedfs_openobserve_secret_key.result",
+        "task-or-feature-branch-with-a-very-long-name-here",
+        "risk-admin-review-of-the-whole-cluster-2026",
+        "disk-ant-farm-simulation-project-files",
+        "mask-proj-settings-for-the-long-running-job",
+        "the BSN is a nine-digit number",
+        "order 123456782",
+        "FAQ.md",
+    ):
+        assert _mask(patterns, text) == text
+
+
+def test_the_span_says_when_a_call_was_masked(tmp_path: Path) -> None:
+    attributes = _gateway(tmp_path)["frontendPolicies"]["tracing"]["attributes"]
+    assert attributes["gateway.masked"] == (
+        'default(guardrails, []).exists(g, g.action == "mask")'
+    ), "true or false on every call"
+
+
 # ---- the token sidecars ----
 
 

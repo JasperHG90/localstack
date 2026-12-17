@@ -108,6 +108,54 @@ list only agents the operator runs. `SendMessage` waits up to 570 seconds for th
 reply. Hermes takes five messages per conversation and replaces email addresses in
 its replies with `[redacted-email]`.
 
+## Masked secrets
+
+The gateway replaces each secret it recognizes with `<masked>` before a call
+goes to a provider, for every caller and model. It reads the system prompt, the
+messages, tool results and tool arguments of chat, Anthropic messages and
+responses calls. The call goes on, and the model sees `<masked>`.
+
+| Masked | Recognized by |
+|---|---|
+| Private keys | a whole `BEGIN` to `END` block |
+| Tokens of Vault, GitHub, Slack, Tailscale and Telegram bots | their prefix or shape |
+| Keys of Anthropic, OpenAI, OpenRouter and Google | their prefix or shape |
+| AWS access key ids | `AKIA` or `ASIA` |
+| AWS secret keys | the label `secret_access_key`, then at most four of `=`, `:`, `'` and space |
+| JWTs | three parts, the first two starting `eyJ` |
+| Dutch IBANs | `NL`, in capitals |
+| BSNs | the word `BSN` or `burgerservicenummer` before nine digits |
+
+It catches accidents and is no barrier to someone who wants to get a secret
+past it. These still reach the provider:
+
+- An AWS secret key or BSN in double quotes or in its own JSON field, such as
+  `{"bsn": "123456782"}`.
+- An AWS secret key with no label, after a label written with spaces or dashes
+  such as `--secret-access-key` or the `aws configure` prompt, after a tab, or
+  lined up with more than four characters between label and key.
+- A BSN on the line after its label, with dots or spaces in it, or after a label
+  such as `bsn_number`.
+- An IBAN in lower case or grouped with dashes.
+- A private key cut off before its last line.
+- Up to two digits of a Telegram bot's id.
+- Anything in signed thinking blocks, the `reasoning` and `reasoning_content`
+  fields of a chat message, or tool descriptions.
+- Calls to `/v1/completions` and to Gemini's own API
+  (`/v1beta/models/<name>:generateContent`). Gemini models called through
+  `/v1/chat/completions` are covered.
+- Embeddings, rerank, Typesafe decisions, token counts and passthrough routes.
+- Card numbers, email addresses, phone numbers and any other format not in the
+  table.
+
+Replies are not checked. When a message has several text parts and one is
+masked, the gateway joins them into one part.
+
+To find masked calls in OpenObserve, filter the `default` traces stream on
+`gateway_masked = 'true'`. The trace does not say which format matched, and
+**it still holds the secret itself**, because it stores the prompt as the caller
+sent it.
+
 ## Logs and analytics
 
 The Analytics and Logs pages at `https://agentgateway.lab.orangecluster.nl/ui/`
