@@ -91,6 +91,14 @@ locals {
         "allow from 192.168.2.30 to any port 9119 proto tcp",
       ]
     }
+    # The runtime's bridge to Hermes's OpenViking proxy, which the LAN must not
+    # reach. The runtime's own SSH port is a published one, which ufw never
+    # sees; bootstrap/roles/gvisor_runtime guards it.
+    hermes_runtime = {
+      host     = "192.168.2.50"
+      ssh_user = "radxa"
+      rules    = ["allow from 10.89.50.0/24 to 192.168.2.50 port 1934 proto tcp"]
+    }
     # embark on jetson-orin-nano. Three named callers, not the cluster: embark
     # is reached through agentgateway (`embark/embedding`), so radxa is the only
     # node that dials the model routes and a direct consumer would have to be
@@ -219,6 +227,28 @@ resource "null_resource" "firewall" {
   }
 }
 
+locals {
+  hermes_runtime_host = "192.168.2.50"
+  # The static port in services/hermes-runtime.hcl.
+  hermes_runtime_ssh_port = 2222
+}
+
+### Where Hermes's shell, files, Python and browser run: a gVisor sandbox with
+### no credentials and no LAN. The node needs
+### bootstrap/playbooks/configure_gvisor.yml first.
+resource "nomad_job" "hermes_runtime" {
+  detach = false
+
+  jobspec = templatefile("${path.module}/services/hermes-runtime.hcl", {
+    hostname        = "radxa-dragon-q6a"
+    host            = local.hermes_runtime_host
+    version         = "0.1.2"
+    ssh_secret      = vault_kv_secret_v2.hermes_runtime_host.path
+    authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
+    ov_proxy        = "192.168.2.50:1934"
+  })
+}
+
 ### Hermes
 resource "nomad_job" "hermes" {
   jobspec = templatefile(
@@ -228,17 +258,26 @@ resource "nomad_job" "hermes" {
 
       hermes_hostname = "radxa-dragon-q6a"
       hermes_host     = "192.168.2.50"
-      hermes_version  = "0.23.4-2"
+      hermes_version  = "0.23.4-3"
 
       # Must equal the infrastructure root's `hermes_dashboard_redirect_url`
       # (oidc.tf) minus /auth/callback. Nothing links the two roots but this.
       config_yaml = trimspace(yamlencode(yamldecode(templatefile(
         "${path.module}/services/hermes/config.yaml",
-        { hermes_dashboard_public_url = "https://hermes-gateway.lab.orangecluster.nl" }
+        {
+          hermes_dashboard_public_url = "https://hermes-gateway.lab.orangecluster.nl"
+          runtime_host                = local.hermes_runtime_host
+          runtime_ssh_port            = local.hermes_runtime_ssh_port
+        }
       ))))
       plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer
+
+      # The path is the route's in services/agentgateway/gateway.yaml.
+      a2a_public_url = "https://${local.agentgateway_domain}/a2a/hermes"
+      a2a_secret     = vault_kv_secret_v2.hermes_a2a.path
+      a2a_callers    = join(",", var.hermes_a2a_callers)
 
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
       external_skills_jasperhg90_ref = "main"
@@ -264,6 +303,8 @@ resource "nomad_job" "hermes" {
       # hermes's git credential helper and GitHub MCP wrapper read it.
       github_token_file      = "/alloc/data/github-token"
       gitconfig              = file("${path.module}/services/hermes/gitconfig")
+      runtime_ssh_secret     = vault_kv_secret_v2.hermes_runtime_client.path
+      runtime_known_host     = "[${local.hermes_runtime_host}]:${local.hermes_runtime_ssh_port} ${trimspace(tls_private_key.hermes_runtime["host"].public_key_openssh)}"
       telegram_secret        = "${var.secret_mount}/data/default/hermes/telegram"
       email_secret           = "${var.secret_mount}/data/default/hermes/email"
       nomad_secret           = "${var.secret_mount}/data/default/hermes/nomad"
@@ -278,7 +319,7 @@ resource "nomad_job" "hermes" {
       }
     })
   )
-  depends_on = [nomad_job.agentgateway]
+  depends_on = [nomad_job.agentgateway, nomad_job.hermes_runtime]
 }
 
 ### OpenObserve — trace store on orangepi4a, SeaweedFS-backed.
@@ -977,8 +1018,17 @@ locals {
       path = vault_kv_secret_v2.agentgateway_virtual_key[name].path, field = "API_KEY"
     }
   }
+  # The token agentgateway shows Hermes for each A2A caller.
+  hermes_a2a_names = {
+    for caller in var.hermes_a2a_callers : caller => "HERMES_A2A_${upper(replace(caller, "-", "_"))}"
+  }
+  hermes_a2a_tokens = {
+    for name in values(local.hermes_a2a_names) : name => {
+      path = vault_kv_secret_v2.agentgateway_hermes_a2a.path, field = name
+    }
+  }
   agentgateway_env = { for group, secrets in {
-    all       = merge(local.agentgateway_provider_keys, local.agentgateway_client_keys, local.agentgateway_virtual_keys)
+    all       = merge(local.agentgateway_provider_keys, local.agentgateway_client_keys, local.agentgateway_virtual_keys, local.hermes_a2a_tokens)
     providers = local.agentgateway_provider_keys
     } : group => join("\n", [
       for name, secret in secrets :
@@ -1016,6 +1066,11 @@ resource "nomad_job" "agentgateway" {
               allowedModels = models
             }
           ])
+
+          hermes_a2a_callers = jsonencode(var.hermes_a2a_callers)
+          hermes_a2a_tokens = jsonencode({
+            for caller, name in local.hermes_a2a_names : caller => format("$%s", name)
+          })
         }
       )))
     }

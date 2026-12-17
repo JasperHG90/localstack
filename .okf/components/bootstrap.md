@@ -52,7 +52,7 @@ The operator steps for SSH keys and passwordless sudo are in
   repo's `.ssh/id_rsa` as the key.
 - `bootstrap/requirements.yml`: three pinned collections (`containers.podman`,
   `community.general`, `ansible.posix`), installed by `just setup`.
-- `bootstrap/playbooks/`: ten playbooks. `just bootstrap` runs them in this
+- `bootstrap/playbooks/`: eleven playbooks. `just bootstrap` runs them in this
   order.
 
 | # | Playbook | Hosts | What it does |
@@ -67,6 +67,7 @@ The operator steps for SSH keys and passwordless sudo are in
 | 8 | `configure_tailscale.yml` | all | manager is a subnet router for 192.168.2.0/24, workers stop tailscaled |
 | 9 | `configure_network.yml` | all | role `firewall`: ufw default deny and the HashiStack ports |
 | 10 | `configure_dns.yml` | `radxa`, `orange_pi_4a` | a NetworkManager global-DNS file adding public fallback resolvers after the router ([ADR 0033](/decisions/0033-networkmanager-nodes-get-public-fallback-resolvers.md)) |
+| 11 | `configure_gvisor.yml` | `radxa` | role `gvisor_runtime`: gVisor, its Podman socket and egress rules for [Hermes's runtime](/components/hermes.md#the-runtime) |
 
 ## The server roles depend on each other
 

@@ -190,9 +190,9 @@ Four alternatives were set aside for now:
   long TTL, which cannot be revoked token by token (the trade the
   `openviking` role already makes), or the person to sign in again.
 - Agent to agent: an `act` claim from step 3 does not nest. If Hermes calls
-  another agent through Bifrost's A2A gateway (the `hermes-a2a-bifrost`
-  ticket), the second agent loses the chain unless it copies the claim, and
-  Vault would not check the copy.
+  another agent over A2A (the `hermes-a2a-agentgateway` ticket covers
+  calls to Hermes), the second agent loses the chain unless it copies the
+  claim, and Vault would not check the copy.
 - Which service consumes the token first: OpenViking, or the lab MCP server
   from the `lab-mcp-read` ticket. Each needs its own OBO audience and its own
   check of `act.sub`.

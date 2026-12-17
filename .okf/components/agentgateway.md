@@ -68,6 +68,18 @@ cannot mint the token.
 Virtual keys are for a client that cannot send a Vault token. Only `leo` has
 one.
 
+## Hermes over A2A
+
+The `hermes-a2a` route in `gateway.yaml` lets other agents send Hermes tasks at
+`/a2a/hermes`. It checks the same Vault tokens as a model call, then the caller's
+name against `hermes_a2a_callers`. Hermes listens on radxa's loopback, port 9900,
+and knows only its own static tokens. Terraform makes one per caller and the
+route swaps it in for the Vault token, so no caller holds one.
+
+Hermes answers `ListTasks` with every caller's tasks, so the route passes five
+methods by name and refuses the rest. What was tried against the real images is
+in `.loop/spikes/hermes-a2a-agentgateway/1`.
+
 ## Models
 
 agentgateway does not discover models. The `models` prestart task and the
@@ -139,7 +151,8 @@ the caller as `gateway.caller`, the field OpenObserve's agent mapping reads.
 
 `cli/tests/test_agentgateway.py` compares the callers in both roots and pins the
 sidecar's loopback address, the one name and the firewall behind it, the edge's
-timeout, the ports and the callback URL.
+timeout, the ports and the callback URL. `cli/tests/test_hermes_a2a.py` pins the
+route to Hermes.
 `cli/tests/test_agentgateway_model_sync.py` runs the sync script. The behavior
 of the real image is in
 [the prototype](/prototypes/agentgateway-workload-tokens-model-data-and-tool-calls/README.md).

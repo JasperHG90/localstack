@@ -39,6 +39,7 @@ and step with the arrow keys.
 - [Request lab access for a workflow in another repository](how-to/request-lab-access-for-a-workflow-in-another-repository.md)
 - [Give a client an agentgateway key](how-to/give-a-client-an-agentgateway-key.md)
 - [Connect Claude Code to agentgateway](how-to/connect-claude-code-to-agentgateway.md)
+- [Send Hermes a task from another agent](how-to/send-hermes-a-task-from-another-agent.md)
 - [Sync repository folders to the ov-sync bucket](how-to/sync-repository-folders-to-the-ov-sync-bucket.md)
 - [Sync a local folder to OpenViking with ovsq](how-to/sync-a-local-folder-to-openviking-with-ovsq.md)
 
@@ -100,6 +101,7 @@ and step with the arrow keys.
 - [Call OpenViking from the CLI](how-to/call-openviking-from-the-cli.md)
 - [Verify an OpenViking deployment](how-to/verify-an-openviking-deployment.md)
 - [Save something to OpenViking through Hermes](how-to/save-something-to-openviking-through-hermes.md)
+- [Put Hermes's shell back inside Hermes](how-to/put-hermess-shell-back-inside-hermes.md)
 - [Sync a folder to OpenViking from the devcontainer](how-to/sync-a-folder-to-openviking-from-the-devcontainer.md)
 - [Add, remove, or reorder a dash tile](how-to/change-a-dash-tile.md)
 - [Rebuild and deploy the dash images](how-to/rebuild-the-dash-images.md)

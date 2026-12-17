@@ -6,12 +6,16 @@ their handlers stay upstream's. Prefetch, turn sync, session commits and
 memory mirroring send nothing, so OpenViking is read and written only when the
 user or a skill asks.
 
-Two additions: viking_write, an exact-URI text write the six cannot make (the
-save-to-openviking skill keeps its map with it), and create_parent on every
-viking_add_resource that names a parent, which plugin 2.1.1 never sends.
+Three additions: viking_write, an exact-URI text write the six cannot make (the
+save-to-openviking skill keeps its map with it), create_parent on every
+viking_add_resource that names a parent, which plugin 2.1.1 never sends, and
+viking_add_resource on a file that exists only in the runtime sandbox.
 """
 
 import json
+import shutil
+import tempfile
+from pathlib import Path
 
 from plugins.memory.openviking import OpenVikingMemoryProvider
 from tools.registry import tool_error
@@ -25,6 +29,8 @@ _PROMPT = (
 )
 
 _WRITE_MODES = ["create", "replace", "append"]
+
+_REMOTE_PREFIXES = ("http://", "https://", "git@", "ssh://", "git://")
 
 WRITE_SCHEMA = {
     "name": "viking_write",
@@ -66,6 +72,27 @@ def _add_create_parent(client) -> None:
 
     client.post = post_with_create_parent
     client._create_parent_added = True
+
+
+def _fetch_from_runtime(path: str, folder: str) -> str | None:
+    """Copy a sandbox file into folder under its own name; None if there is none.
+
+    Hermes's own fetch does the copy, so its refusal of credential paths
+    applies, but it prefixes the name, which OpenViking would store. It needs
+    the session's sandbox connection, which a session that has run no command
+    yet does not have.
+    """
+    from gateway.media_fetch import fetch_remote_media
+    from gateway.session_context import get_session_env
+    from tools.terminal_tool_lifecycle import ensure_task_env
+
+    ensure_task_env(
+        get_session_env("HERMES_SESSION_ID") or get_session_env("HERMES_SESSION_KEY") or "default"
+    )
+    fetched = fetch_remote_media(path)
+    if fetched is None:
+        return None
+    return str(shutil.move(fetched, Path(folder) / Path(path).name))
 
 
 class OpenVikingToolsProvider(OpenVikingMemoryProvider):
@@ -120,7 +147,16 @@ class OpenVikingToolsProvider(OpenVikingMemoryProvider):
 
     def _tool_add_resource(self, args: dict) -> str:
         _add_create_parent(self._client)
-        return super()._tool_add_resource(args)
+        url = args.get("url") or ""
+        if not url or url.startswith(_REMOTE_PREFIXES):
+            return super()._tool_add_resource(args)
+        # Upstream would read this machine's disk, where Hermes's tokens are.
+        path = url.removeprefix("file://")
+        with tempfile.TemporaryDirectory() as folder:
+            fetched = _fetch_from_runtime(path, folder)
+            if fetched is None:
+                return tool_error(f"No such file in the runtime: {url}. Give an absolute path.")
+            return super()._tool_add_resource({**args, "url": fetched})
 
 
 # Without this, Hermes scans the module for a provider class and finds the

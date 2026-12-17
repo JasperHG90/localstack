@@ -144,8 +144,7 @@ and names no literal.
   (`deployments/applications/services.tf`, the comment on `nomad_job.ov_dash`).
   Alloy's 256 MB reservation once could not place here, so this node shipped
   no logs while the other four looked healthy. The Alloy job now reserves
-  212 MB, 192 for Alloy and 20 for its sidecar, with no `memory_max`, which
-  oversubscription being off at the server would ignore. Before the raise from
+  212 MB, 192 for Alloy and 20 for its sidecar, with no `memory_max`. Before the raise from
   128 MB on 2026-12-12 this node had 8 MB free, until ov-dash and OpenFGA were
   cut (commit `40b8f7162`). Check its free memory before raising any system
   job.

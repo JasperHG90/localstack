@@ -100,6 +100,9 @@ when it was written and is not now.
   open to the LAN by rule anyway. The `redis` entry's single-caller rules
   filter nothing, and Redis's own per-user credentials are what keeps the LAN
   out. Host-network jobs bind the host address directly and are filtered.
+- **Hermes's sandbox has a fourth table.** `bootstrap/roles/gvisor_runtime` loads
+  the nftables table `sandbox_egress` on radxa. It filters the `sbx0` bridge
+  before ufw sees the packet, and ufw's own rules still apply after it.
 - **Loopback skips the user chain.** ufw accepts `-i lo` in
   `ufw-before-input`, so a host reaching itself on its own LAN address never
   meets these rules. Several entries admit their own host anyway, as a guard

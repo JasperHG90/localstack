@@ -252,9 +252,8 @@ token and its dashboards are built is
   placement on that node, and that node's logs stop shipping without an error.
   The same reasoning bounds Alloy's reservation, 192 MB for Alloy and 20 MB
   for its sidecar: it has to fit the node with the least free memory.
-- **The host metrics collector's 128 MB is a hard limit.** Memory
-  oversubscription is off on this cluster, so Nomad drops `memory_max` and
-  `memory` is the cgroup cap. Uncapped, the collector reached 198 MiB in its
+- **The host metrics collector's 128 MB is a hard limit.** The job
+  sets no `memory_max`, so `memory` is the cgroup cap. Uncapped, the collector reached 198 MiB in its
   first 90 seconds because Go's GC put off collecting
   (spike:openobserve-infra-views/6). With `GOMEMLIMIT=100MiB` and a
   `memory_limiter` first in the pipeline it peaked at 55 MiB under a 128 MiB

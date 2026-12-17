@@ -1,0 +1,8 @@
+---
+- name: Configure the gVisor runtime for Hermes's sandbox
+  hosts: radxa
+  become: true
+  roles:
+    - role: gvisor_runtime
+      vars:
+        gvisor_release: "20261207"

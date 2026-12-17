@@ -10,6 +10,10 @@ fallback_model:
 agent:
   max_turns: 90
   reasoning_effort: "medium"
+  # browser_exec runs the model's Python beside Hermes's tokens. Off for every
+  # platform: one that platform_toolsets leaves out, such as cron, gets it by
+  # default. The runtime has a `browse` command instead.
+  disabled_toolsets: ["browser"]
 
 dashboard:
   public_url: "${hermes_dashboard_public_url}"
@@ -48,28 +52,18 @@ stt:
 sessions:
   auto_prune: false
 
+# Shell, files and Python run in the hermes-runtime job. It holds no token and
+# gets none from here, so there is no env_passthrough.
 terminal:
-  backend: "local"
+  backend: "ssh"
   cwd: "/opt/data"
   timeout: 180
-  env_passthrough:
-    - OPENVIKING_ENDPOINT
-    - OPENVIKING_API_KEY
-    - OPENVIKING_ACCOUNT
-    - OPENVIKING_USER
-    - NOMAD_TOKEN
-    - NOMAD_ADDR
-    - CONSUL_ADDR
-
-code_execution:
-  env_passthrough:
-    - OPENVIKING_ENDPOINT
-    - OPENVIKING_API_KEY
-    - OPENVIKING_ACCOUNT
-    - OPENVIKING_USER
-    - NOMAD_TOKEN
-    - NOMAD_ADDR
-    - CONSUL_ADDR
+  ssh_host: "${runtime_host}"
+  ssh_port: ${runtime_ssh_port}
+  ssh_user: "agent"
+  ssh_key: "/secrets/runtime_key"
+  # Never copy the runtime's edits of synced skills back into Hermes.
+  sync_back_max_bytes: 0
 
 compression:
   enabled: true
@@ -94,11 +88,15 @@ auxiliary:
     provider: "agentgateway"
     model: "ollama/gemma4:31b"
 
+gateway:
+  platforms:
+    a2a:
+      enabled: true
+
 platform_toolsets:
   email:
     - terminal
     - web
-    - browser
     - memory
     - skills
     - file
@@ -106,7 +104,14 @@ platform_toolsets:
   telegram:
     - terminal
     - web
-    - browser
+    - memory
+    - skills
+    - file
+    - cronjob
+  # Other agents. Without this entry they get Hermes's full default set.
+  a2a:
+    - terminal
+    - web
     - memory
     - skills
     - file

@@ -50,7 +50,7 @@ def test_openviking_tools_wrapper_is_copied_beside_the_plugin() -> None:
 
 def test_hermes_version_matches_the_base() -> None:
     pins = re.findall(r'hermes_version\s*=\s*"([^"]+)"', (APPS / "services.tf").read_text())
-    assert pins == ["0.23.4-2"]
+    assert pins == ["0.23.4-3"]
 
 
 def test_config_selects_openviking_tools_and_keeps_sessions() -> None:
@@ -110,7 +110,7 @@ def test_platform_toolsets_name_only_known_toolsets() -> None:
     block = re.search(r"^platform_toolsets:\n((?:  .*\n)+)", hcl, re.M)
     assert block
     platforms = re.findall(r"^  (\w+):\n((?:    - .*\n)+)", block.group(1), re.M)
-    assert {name for name, _ in platforms} == {"email", "telegram"}
+    assert {name for name, _ in platforms} == {"a2a", "email", "telegram"}
     for name, entries in platforms:
         toolsets = re.findall(r"^    - (\S+)$", entries, re.M)
         assert set(toolsets) <= KNOWN_TOOLSETS, (name, set(toolsets) - KNOWN_TOOLSETS)
@@ -149,7 +149,7 @@ REMOVED_BROWSER_TOOLS = (
 )
 
 
-def test_browser_skills_use_browser_exec() -> None:
+def test_browser_skills_use_the_runtime_browser() -> None:
     hermes = APPS / "services" / "hermes"
     texts = {p: p.read_text() for p in [*hermes.rglob("SKILL.md"), hermes / "SOUL.md"]}
     stale = {
@@ -159,4 +159,4 @@ def test_browser_skills_use_browser_exec() -> None:
     }
     assert stale == {}
     medium = hermes / "skills" / "productivity" / "medium-reader" / "SKILL.md"
-    assert "browser_exec" in texts[medium]
+    assert "browse <url>" in texts[medium]

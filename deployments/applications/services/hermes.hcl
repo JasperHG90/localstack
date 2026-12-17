@@ -306,9 +306,11 @@ EOT
       }
 
       env {
-        OV_UPSTREAM    = "http://${openviking_host}:1933"
-        OV_TOKEN_FILE  = "/secrets/ov_token"
-        OV_LISTEN_HOST = "127.0.0.1"
+        OV_UPSTREAM   = "http://${openviking_host}:1933"
+        OV_TOKEN_FILE = "/secrets/ov_token"
+        # The runtime calls it across the sandbox bridge. ufw admits that
+        # bridge and nothing else.
+        OV_LISTEN_HOST = "0.0.0.0"
         OV_LISTEN_PORT = "${openviking_proxy_port}"
       }
 
@@ -480,6 +482,9 @@ OPENVIKING_USER=${openviking_user}
 API_SERVER_KEY={{ .Data.data.key }}
 {{- end }}
 AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
+{{- with secret "${a2a_secret}" }}
+A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
+{{- end }}
 EOF
 
         destination = "secrets/file.env"
@@ -524,6 +529,36 @@ EOGITCONFIG
         destination = "local/gitconfig"
       }
 
+      # uid 10000 is the image's `hermes` user. ssh refuses a key that others
+      # can read.
+      template {
+        data        = <<EOF
+{{- with secret "${runtime_ssh_secret}" }}{{ .Data.data.private_key }}{{ end }}
+EOF
+        destination = "secrets/runtime_key"
+        perms       = "0400"
+        uid         = 10000
+        gid         = 10000
+      }
+
+      template {
+        data        = <<EOF
+${runtime_known_host}
+EOF
+        destination = "local/ssh_known_hosts"
+      }
+
+      # Hermes shares one SSH connection and sets no keepalive. When the runtime
+      # restarts, the peer vanishes and every command hangs for 11 minutes.
+      template {
+        data        = <<EOF
+Host *
+  ServerAliveInterval 5
+  ServerAliveCountMax 3
+EOF
+        destination = "local/ssh_keepalive.conf"
+      }
+
       env {
         HERMES_HOME            = "/opt/data"
         HERMES_YOLO_MODE       = "true"
@@ -539,6 +574,15 @@ EOGITCONFIG
         API_SERVER_ENABLED     = "true"
         API_SERVER_HOST        = "0.0.0.0"
         GATEWAY_HEALTH_TIMEOUT = "5"
+
+        # Other agents reach Hermes through agentgateway, which runs on this
+        # node. The reply timeout stays under HAProxy's 600s.
+        A2A_HOST          = "127.0.0.1"
+        A2A_PORT          = "9900"
+        A2A_TRUSTED_PEERS = "${a2a_callers}"
+        A2A_PUBLIC_URL    = "${a2a_public_url}"
+        A2A_AGENT_NAME    = "Hermes"
+        A2A_REPLY_TIMEOUT = "570"
 
         # The dashboard is what Hermes Desktop connects to. s6 supervises it
         # beside the gateway once HERMES_DASHBOARD is set. It binds 0.0.0.0:9119
@@ -559,18 +603,16 @@ EOGITCONFIG
         volumes = [
           "local/start-hermes.sh:/local/start-hermes.sh:ro",
           "local/gitconfig:/etc/gitconfig:ro",
+          "local/ssh_known_hosts:/etc/ssh/ssh_known_hosts:ro",
+          "local/ssh_keepalive.conf:/etc/ssh/ssh_config.d/keepalive.conf:ro",
         ]
       }
 
-      # No `memory_max`. Oversubscription is off at the Nomad server, so the
-      # scheduler zeroes MemoryMaxMB and the cgroup comes from `memory` alone.
-      # embark.hcl carries the measurement. The 2560 that sat here was never
-      # granted and 2048 was always the cap, so nothing moves at steady state.
-      # The apply does: a task-resources diff replaces the alloc, and the
-      # `force_pull` above re-pulls the image on the way back up.
+      # The gateway and one voice transcription peak at 1.34 GB together. Shell,
+      # Python and browser memory is the hermes-runtime job's.
       resources {
-        cpu    = 6000
-        memory = 2048
+        cpu    = 2000
+        memory = 1536
       }
     }
   }

@@ -136,9 +136,9 @@ here, and its commented config waits in `config.toml`.
 The Orin Nano has 7619 MB of unified memory. There is no separate VRAM, so
 every CUDA arena is charged to the task's cgroup, and running out shows as
 `NvMapMemAllocInternalTagged ... error 12`. The task has `memory = 5632` and no
-`memory_max`. Memory oversubscription is off at the Nomad server, so the client
-sets the cgroup from `memory` alone. With `memory_max = 5120` the kernel showed
-a 4096 MiB cap, measured through podman inspect. 5632 is the figure after
+`memory_max`, so the client sets the cgroup from `memory` alone. While memory
+oversubscription was off, until 2026-12-17, `memory = 4096` with
+`memory_max = 5120` gave a 4096 MiB cap, measured through podman inspect. 5632 is the figure after
 OpenViking's rerank calls started invoking the reranker, which had been loaded
 but idle, so both sessions now hold CUDA arenas at once. 6144 would leave the
 host about 460 MB, which moves the OOM onto the host. The next lever is

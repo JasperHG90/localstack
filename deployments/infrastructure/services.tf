@@ -60,6 +60,44 @@ resource "nomad_dynamic_host_volume" "hermes_data" {
   }
 }
 
+### Files Hermes's shell works on. Apart from hermes_data, which holds
+### Hermes's secrets and which the runtime must not see.
+resource "nomad_dynamic_host_volume" "hermes_runtime_data" {
+  name      = "hermes_runtime_data"
+  namespace = "default"
+  plugin_id = "mkdir"
+  node_pool = "default"
+
+  capacity_max = "20 GiB"
+  capacity_min = "1 GiB"
+
+  constraint {
+    attribute = "$${attr.unique.hostname}"
+    value     = "radxa-dragon-q6a"
+  }
+
+  capability {
+    access_mode     = "single-node-writer"
+    attachment_mode = "file-system"
+  }
+}
+
+### Lets a job burst above its `memory` up to its `memory_max`. A job that sets
+### no `memory_max` keeps `memory` as its cap.
+resource "nomad_scheduler_config" "cluster" {
+  provider = nomad.manage
+
+  scheduler_algorithm             = "binpack"
+  memory_oversubscription_enabled = true
+
+  preemption_config = {
+    system_scheduler_enabled   = true
+    batch_scheduler_enabled    = false
+    service_scheduler_enabled  = false
+    sysbatch_scheduler_enabled = false
+  }
+}
+
 resource "nomad_dynamic_host_volume" "prometheus_data" {
   name      = "prometheus_data"
   namespace = "default"

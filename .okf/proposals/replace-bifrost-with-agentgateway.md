@@ -157,15 +157,9 @@ backup.
   need `streaming: Enabled`, `reject`, and status 400, because the gateway
   retries a 403 and drops the key that returned it. No model may match both a
   guarded entry and an open wildcard.
-- **Other agents calling Hermes over A2A.** The stub ticket
-  `hermes-a2a-bifrost` plans this through Bifrost. Hermes v0.23.4 has an A2A
-  server on port 9900, off by default, and agentgateway has an `a2a` route
-  policy that rewrites the agent card's address. The gateway would check the
-  caller's Vault token. Hermes takes only its own static bearer tokens, so the
-  gateway would hold one for it. With one token Hermes sees all callers as one
-  peer, who share tasks and conversations. With one per caller it keeps them
-  apart. A task runs in a live Hermes session with its memory and tools, so the
-  list of callers has to be short. None of this has been run.
+- **Other agents calling Hermes over A2A.** Built in the ticket
+  `hermes-a2a-agentgateway`, and described in
+  [agentgateway](/components/agentgateway.md#hermes-over-a2a).
 
 ## Open questions
 

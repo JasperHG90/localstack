@@ -28,6 +28,12 @@ sources:
     resource: deployments/applications/services/hermes/SOUL.md
   - id: save-to-openviking-skill
     resource: deployments/applications/services/hermes/skills/productivity/save-to-openviking/SKILL.md
+  - id: runtime-jobspec
+    resource: deployments/applications/services/hermes-runtime.hcl
+  - id: runtime-image
+    resource: applications/hermes-runtime
+  - id: runtime-node
+    resource: bootstrap/roles/gvisor_runtime
   - id: app-services
     resource: deployments/applications/services.tf
   - id: app-secrets
@@ -44,8 +50,10 @@ sources:
 
 # Hermes, the agent gateway
 
-Hermes is one Nomad job, `hermes`, pinned to radxa-dragon-q6a (192.168.2.50).
-It runs the Hermes agent behind Telegram, email and an OpenAI-compatible API
+Hermes is two Nomad jobs pinned to radxa-dragon-q6a (192.168.2.50). `hermes`
+is the gateway and holds every token. `hermes-runtime` runs what the model
+writes and holds none ([below](#the-runtime)).
+`hermes` runs the agent behind Telegram, email and an OpenAI-compatible API
 on 8642, plus the dashboard Hermes Desktop signs into on 9119. Its memory is
 OpenViking and every model call goes through
 [agentgateway](/components/agentgateway.md).
@@ -60,7 +68,7 @@ radxa itself.
 | Task | Lifecycle | What it does |
 |---|---|---|
 | `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` onto the `hermes_data` volume, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the model-provider plugin |
-| `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934 and forwards to OpenViking on 1933 with a fresh bearer token from `secrets/ov_token` |
+| `ov-auth-proxy` | prestart sidecar | Listens on port 1934, for Hermes over loopback and for the runtime's bridge through ufw, and forwards to OpenViking on 1933 with a fresh bearer token from `secrets/ov_token` |
 | `llm-token-proxy` | prestart sidecar | Listens on 127.0.0.1:8093 and forwards model calls to agentgateway with a Vault token Nomad refreshes in a file |
 | `hermes` | main | Runs `start-hermes.sh`, which prunes clashing bundled skills and then `exec hermes gateway run`. s6 supervises the dashboard beside the gateway because `HERMES_DASHBOARD=1` |
 
@@ -73,7 +81,7 @@ shows as one session under the hermes agent in OpenObserve ([OpenObserve](/compo
 `applications/hermes/Dockerfile`: the
 `nousresearch/hermes-agent:v0.23.4` base plus `jq`, faster-whisper for voice
 notes (installed with the base's own uv 0.13.5), the OpenViking memory-provider plugin and the
-`openviking_tools` wrapper around it. The tag (`0.23.4-2`) is set once, in `nomad_job.hermes` in
+`openviking_tools` wrapper around it. The tag (`0.23.4-3`) is set once, in `nomad_job.hermes` in
 `deployments/applications/services.tf`, and `just rebuild` in
 `applications/hermes/justfile` reads it from there. Build and push
 before applying a tag change. `force_pull = true` re-pulls on every alloc.
@@ -86,6 +94,8 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
   may use, in `agentgateway_callers` (`variables.tf`).
 - Three KV paths seeded by hand, not by Terraform:
   `secret/default/hermes/{telegram,email,nomad}`.
+- `random_id.hermes_a2a` and the two secrets that carry it, one for each job
+  that needs it.
 - `local.firewall_rules.hermes` in `services.tf`: 8642 and 9119 from HAProxy
   (.30).
 
@@ -106,12 +116,70 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
 - `backend hermesgw` in `services/haproxy.hcl`, routing
   `hermes-gateway.lab.orangecluster.nl` to 192.168.2.50:9119.
 
+## The runtime
+
+`hermes-runtime` (`deployments/applications/services/hermes-runtime.hcl`) is an
+sshd in gVisor. Hermes's `terminal.backend: ssh` sends it every shell command,
+file tool call and `execute_code` script
+([ADR 0066](/decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md),
+measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ssh/README.md)).
+
+- **Memory.** 896 MB reserved, 3072 MB cap. The cap works because
+  `nomad_scheduler_config.cluster` turns memory oversubscription on. 1024 MB
+  reserved does not fit on radxa beside Hermes's 1536.
+- **Node setup.** `bootstrap/roles/gvisor_runtime` installs gVisor from a dated
+  release channel, adds a second root Podman socket whose default runtime is
+  `runsc`, and loads the `sandbox_egress` nftables table. The socket's service
+  requires that table, because without it the sandbox reaches the whole LAN.
+- **Network.** Out to the internet and to `192.168.2.50:1934`. In from radxa
+  only: a published port skips ufw, so the same table drops other callers of
+  2222. `start.sh` relays `127.0.0.1:1934` inside the sandbox to that proxy, so
+  scripts keep the address they always used.
+- **Files.** `/opt/data` is the `hermes_runtime_data` volume. `newspaper`,
+  `state` and `tmp` were copied there from `hermes_data` on 2026-12-17, and the
+  two copies drift from then on. Cron `script` jobs still run in Hermes and read
+  `hermes_data`.
+- **Skills** are synced to `~/.hermes/skills`, with `/opt/data/skills` linked to
+  it. `sync_back_max_bytes: 0` stops the sandbox from editing Hermes's copy.
+- **Browser.** `browse URL` with `--links`, `--html` or `--screenshot FILE`.
+  Hermes's `browser_exec` is off, since it runs the model's Python in Hermes.
+- **Saving files.** The `openviking_tools` wrapper fetches a path from the
+  runtime and refuses one that is not there. Upstream would read Hermes's own
+  disk, `/secrets` included.
+- **Task folders.** Nomad mounts `/local`, `/secrets` and `/alloc`
+  world-writable. `start.sh` closes them, or the model could swap a mounted file
+  for a symlink and have the next restart mount a host path.
+
+Going back to a Hermes of 2048 MB needs the runtime stopped first:
+`docs/how-to/put-hermess-shell-back-inside-hermes.md`.
+
+## Other agents
+
+Hermes's A2A server takes tasks from other agents on 127.0.0.1:9900. Only
+agentgateway dials it
+([how the route works](/components/agentgateway.md#hermes-over-a2a)). Any process
+on radxa's host network can reach the port too, but needs one of the tokens in
+`A2A_PEER_TOKENS`. The runtime has its own network and cannot.
+
+- **A caller is the operator, as far as Hermes can tell.** Tasks run in the main
+  profile, with the operator's saved memory and the Telegram tools
+  (`platform_toolsets.a2a`). Before an agent someone else runs gets a grant, move
+  A2A to a profile of its own.
+- **To turn it off, set `gateway.platforms.a2a.enabled` to `false`.** Deleting
+  the entry does not, because `A2A_PORT` alone starts the server.
+- **Without `A2A_PEER_TOKENS` there is no login.** Hermes then serves any process
+  on radxa's host network. `hermes_a2a_callers` refuses an empty list for that
+  reason.
+- **A task sent while Hermes starts is lost.** It comes back completed and empty.
+  The operator accepted that on 2026-12-17.
+
 ## Apply order and the links between roots
 
 Apply the infrastructure root first. `data.vault_identity_oidc_client_creds.hermes_dashboard`
 in the applications root fails until the client exists, and the tasks cannot
 log in until the `hermes` JWT role does. Inside the applications root,
-`nomad_job.hermes` waits for `nomad_job.agentgateway` to be healthy.
+`nomad_job.hermes` waits for `nomad_job.agentgateway` and
+`nomad_job.hermes_runtime` to be healthy.
 
 Nothing but matching literals links the two roots. Three must agree:
 
@@ -219,16 +287,16 @@ faster-whisper 1.2.1 against the base's `uv.lock`, and `config.yaml` sets
 `stt.provider: local` with the `base` model, which downloads to
 `/opt/data/.cache` on the first voice note. The first transcription peaked at
 593 MB, so with the gateway's ~800 MB the worst case is about 1.34 GB of the
-2048 MB cap (spike:ov-save-skill/10). An unpinned install pulls PyAV 19.0.1
+1536 MB cap (spike:ov-save-skill/10). An unpinned install pulls PyAV 19.0.1
 and breaks every transcription (spike:ov-save-skill/8).
 
 **Sessions are kept.** v0.22 pruned ended sessions idle for 90 days at
 startup by default. v0.23 turned that default off again; `config.yaml` still
 sets `sessions.auto_prune: false` so the choice does not depend on it.
 
-**Browsing goes through `browser_exec`.** v0.23.0 removed agent-browser and
-the ten `browser_*` tools. Skills name `browser_exec`, which drives the
-chromium the base image ships, so the image installs no system chromium.
+**Browsing goes through the runtime's `browse`.** v0.23.0 removed agent-browser
+and the ten `browser_*` tools, and its `browser_exec` stays off here (see
+[the runtime](#the-runtime)).
 
 **Cron jobs follow the main model.** Under 0.21 every job pinned the main
 model of the day it was created (`ollama/deepseek-v4-flash:0731`). When
@@ -256,11 +324,6 @@ skills missing.
 the volume, then drops to the `hermes` user, which needs `CAP_SETGID`. radxa's
 podman driver is rootful, so this works. Do not set a non-root `user` on the
 `hermes` task.
-
-**No `memory_max`.** `a055dcf` dropped `memory_max = 2560` from the `hermes`
-task. Oversubscription is off at the Nomad server, so the scheduler zeroed it
-and 2048 was always the cap. Applying it still replaces the alloc, because any
-task-resources diff does. The measurement is in `services/embark.hcl`.
 
 **The dashboard is admin-grade.** Hermes runs with `HERMES_YOLO_MODE=true`,
 `approvals.mode: "off"`, a Nomad token and a GitHub App token, so the dashboard

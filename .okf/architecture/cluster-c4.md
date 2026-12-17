@@ -68,7 +68,9 @@ Redis is on the AI diagram, beside embark, its only client.
 
 Purple boxes are outside services. Hermes, OpenViking and OpenObserve reach
 agentgateway through a sidecar that adds their Vault token, and then HAProxy,
-which serves the gateway's name. Both are left out.
+which serves the gateway's name. Both are left out, as is the way back: other
+agents send Hermes tasks through agentgateway
+([Hermes over A2A](/components/agentgateway.md#hermes-over-a2a)).
 
 ## Containers: observability
 

@@ -163,6 +163,54 @@ resource "vault_kv_secret_v2" "hermes_api_server" {
   })
 }
 
+### Hermes logs in to its runtime over SSH with one key pair and checks the
+### runtime against the other. A job reads only its own prefix, so each gets
+### the private half it needs and no more.
+resource "tls_private_key" "hermes_runtime" {
+  for_each  = toset(["client", "host"])
+  algorithm = "ED25519"
+}
+
+resource "vault_kv_secret_v2" "hermes_runtime_client" {
+  mount = var.secret_mount
+  name  = "default/hermes/runtime_ssh"
+  data_json = jsonencode({
+    private_key = tls_private_key.hermes_runtime["client"].private_key_openssh
+  })
+}
+
+resource "vault_kv_secret_v2" "hermes_runtime_host" {
+  mount = var.secret_mount
+  name  = "default/hermes-runtime/ssh"
+  data_json = jsonencode({
+    host_key = tls_private_key.hermes_runtime["host"].private_key_openssh
+  })
+}
+
+### One token per A2A caller, which is how Hermes tells them apart. Written twice
+### because a job reads only its own prefix: agentgateway sends it, Hermes checks
+### it, and the caller never sees it.
+resource "random_id" "hermes_a2a" {
+  for_each    = var.hermes_a2a_callers
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "hermes_a2a" {
+  mount = var.secret_mount
+  name  = "default/hermes/a2a"
+  data_json = jsonencode({
+    peer_tokens = join(",", [for caller, token in random_id.hermes_a2a : "${caller}:${token.b64_url}"])
+  })
+}
+
+resource "vault_kv_secret_v2" "agentgateway_hermes_a2a" {
+  mount = var.secret_mount
+  name  = "default/agentgateway/hermes-a2a"
+  data_json = jsonencode({
+    for caller, name in local.hermes_a2a_names : name => random_id.hermes_a2a[caller].b64_url
+  })
+}
+
 ### OpenObserve's AI agent. OpenObserve sends this secret in
 ### X-O2-Internal-Secret, and the agent refuses server-to-server calls without
 ### it. The nomad-workloads role grants each job read only under its own

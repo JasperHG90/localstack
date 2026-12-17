@@ -73,6 +73,8 @@ def _gateway(tmp_path: Path, callers: str = "{}", virtual_keys: str = "[]") -> d
         "ui_redirect_url": "https://gateway.test/oauth/callback",
         "callers": callers,
         "virtual_keys": virtual_keys,
+        "hermes_a2a_callers": "[]",
+        "hermes_a2a_tokens": "{}",
     }
     arguments = "{" + ", ".join(f"{k} = {json.dumps(v)}" for k, v in values.items()) + "}"
     loaded: dict[str, Any] = _console(

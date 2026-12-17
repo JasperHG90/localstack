@@ -1,0 +1,37 @@
+#!/opt/browser/bin/python
+"""Open a page in headless Chromium and print it: browse URL [--html | --links | --screenshot FILE]."""
+
+import argparse
+
+from playwright.sync_api import sync_playwright
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("url")
+output = parser.add_mutually_exclusive_group()
+output.add_argument("--html", action="store_true", help="print the rendered HTML")
+output.add_argument("--links", action="store_true", help="print one 'text<TAB>url' line per link")
+output.add_argument("--screenshot", metavar="FILE", help="save a full-page PNG")
+args = parser.parse_args()
+
+with sync_playwright() as p:
+    # gVisor is the sandbox; Chromium's own needs capabilities the job drops.
+    browser = p.chromium.launch(
+        executable_path="/usr/bin/chromium",
+        args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+    )
+    page = browser.new_page()
+    page.goto(args.url, wait_until="domcontentloaded", timeout=60_000)
+    page.wait_for_timeout(2_000)
+    if args.screenshot:
+        page.screenshot(path=args.screenshot, full_page=True)
+        print(args.screenshot)
+    elif args.html:
+        print(page.content())
+    elif args.links:
+        for text, href in page.eval_on_selector_all(
+            "a[href]", "links => links.map(a => [a.innerText.trim().replace(/\\s+/g, ' '), a.href])"
+        ):
+            print(f"{text}\t{href}")
+    else:
+        print(page.title(), page.inner_text("body"), sep="\n\n")
+    browser.close()
