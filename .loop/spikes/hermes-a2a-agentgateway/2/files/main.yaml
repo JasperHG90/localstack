@@ -1,0 +1,8 @@
+# Stands in for the operator's Hermes: saved memory on, more tools.
+model: {default: fake, provider: custom, base_url: "http://127.0.0.1:9999/v1", api_key: fake}
+platform_toolsets: {a2a: ["todo", "memory", "session_search", "terminal"]}
+gateway:
+  platforms:
+    a2a:
+      enabled: true
+      extra: {port: 9900, agents: {guest: {profile: guest, name: Hermes, advertised_toolsets: [todo]}}}

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-a2a-agentgateway",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/all.sh /tmp/claude-1000/s/178916295249/scratchpad/a2a/spike",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/all.sh",
+      "copy": "files/all.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/run.sh",
+      "copy": "files/run.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/gateway.yaml",
+      "copy": "files/gateway.yaml"
+    },
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/gateway-open.yaml",
+      "copy": "files/gateway-open.yaml"
+    },
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/hermes.yaml",
+      "copy": "files/hermes.yaml"
+    },
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/model.py",
+      "copy": "files/model.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/keys.py",
+      "copy": "files/keys.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/178916295249/scratchpad/a2a/spike/client.py",
+      "copy": "files/client.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "01e737aef23736bf8be860bbf48285df4e611e2a",
+  "fingerprint": "799f01ecd96cdac711dd74ae41d9d48513ae08cc13e3bb0f16f5dd9606885396",
+  "started_at": "2026-12-17T09:10:11+00:00",
+  "finished_at": "2026-12-17T09:10:35+00:00",
+  "duration_seconds": 23.338,
+  "timeout_seconds": 300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

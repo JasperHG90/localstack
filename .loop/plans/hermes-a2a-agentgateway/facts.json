@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-a2a-agentgateway",
+  "plan_hash": "b82552caee3b1fe7f07fba3adea9f101c0df2ddc64baf73ab32ecbd2bfd3c947",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "An agent off the cluster has no A2A way to hand Hermes a task and read the reply."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes lets any A2A caller list every other caller's tasks, and so read and continue them."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A granted agent sends Hermes a task through agentgateway and gets the reply, and nobody else can."
+    },
+    {
+      "id": "G2",
+      "text": "One A2A caller cannot find another caller's tasks."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A task sent to Hermes through agentgateway gets a reply for a granted caller only",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "an A2A client sending one task with a granted token, one with an ungranted token and one with none",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "agentgateway refuses a request that lists tasks",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/agentgateway/gateway.yaml"
+      ],
+      "checked_by": "two callers, where the second asks for the task list and is refused",
+      "seen_by": "operator"
+    }
+  ]
+}
