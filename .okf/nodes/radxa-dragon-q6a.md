@@ -97,10 +97,16 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 
 ## Quirks and traps
 
-- **Two repositories fail `apt update`.** On 2026-12-17 the HashiCorp signing key
-  was missing (`NO_PUBKEY FC9CA96ACA026560`) and Radxa's own repository had
-  changed its `Origin`. Nobody has accepted either. The gVisor role refreshes
-  only its own list, so it works around them.
+- **A relabeled repository stops `apt update`.** On 2026-12-17 Radxa's `noble`
+  repository had changed its `Origin` and `Label`. Radxa's own key had signed
+  it, so one `apt-get update` with `--allow-releaseinfo-change-origin
+  --allow-releaseinfo-change-label` accepted it. Before accepting another one,
+  check the repository's `InRelease` file with `gpgv --keyring
+  /usr/share/keyrings/radxa-archive-keyring.gpg`.
+- **A package upgrade touches the boot firmware.** It would replace Radxa's
+  `edk2-radxa-dragon-q6a` and `radxa-firmware`. `install_dependencies.yml`
+  upgrades every package and can reboot the node, so run it here with
+  `--tags hashicorp_key` when only the HashiCorp key is stale.
 - **Restarting Nomad can restart jobs.** The restart on 2026-12-17 replaced
   agentgateway and one `backend` container with
   `failed to start logmon`. The other 20 containers kept running.
