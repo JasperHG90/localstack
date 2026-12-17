@@ -98,6 +98,35 @@ Alloy on `127.0.0.1:4319`. Alloy needed no new rule: agentgateway puts the LLM
 fields on one span per call. The span carries
 the caller as `gateway.caller`, the field OpenObserve's agent mapping reads.
 
+## The secret guard
+
+`llm.policies.guardrails` in `gateway.yaml` holds one request guard of twelve
+patterns. What it masks and misses is in
+[the reference](../../docs/reference/llm-gateway.md#masked-secrets).
+
+- **It masks and does not reject.** An agent sends its whole history with each
+  call, so one leaked key would get every later call of that session refused. The
+  default 403 of `reject` also took a healthy Ollama key out of use.
+- **`toolInput` is named in the scope**, because the default leaves out tool
+  arguments.
+- **A pattern must not match a double quote or start with `\b`.** Chat and
+  responses calls carry tool arguments as JSON in a string. A match across a
+  quote breaks that JSON. A newline in it is a backslash and an `n`, so a key on
+  a new line is at no word boundary.
+- **Google's `AQ.` keys are a guess.** Its docs give no format for the keys made
+  since 28 May 2026. The prefix comes from its developer forum. The cluster's
+  own key was checked on 2026-12-17: it is the older `AIza` kind and matches.
+  Check again when it is replaced.
+- **No card numbers.** The built-in rule took one in ten microsecond timestamps
+  for a card, and OpenObserve writes its times that way.
+- **The span keeps the raw prompt.** `gateway.masked` on the span says only that
+  the provider got a masked one.
+
+In stored traffic of 8 to 17 December 2026 the patterns matched no tool
+argument, so no agent was seen passing on a key it had read. The runs are in
+`.loop/spikes/bifrost-guard-plugin/`, the final patterns in 7 and the count in
+8.
+
 ## Traps
 
 - **Both credential checks are permissive.** The gateway needs that to take a
@@ -151,7 +180,8 @@ the caller as `gateway.caller`, the field OpenObserve's agent mapping reads.
 
 `cli/tests/test_agentgateway.py` compares the callers in both roots and pins the
 sidecar's loopback address, the one name and the firewall behind it, the edge's
-timeout, the ports and the callback URL. `cli/tests/test_hermes_a2a.py` pins the
+timeout, the ports and the callback URL, and runs the guard's patterns over
+invented secrets and ordinary text. `cli/tests/test_hermes_a2a.py` pins the
 route to Hermes.
 `cli/tests/test_agentgateway_model_sync.py` runs the sync script. The behavior
 of the real image is in
