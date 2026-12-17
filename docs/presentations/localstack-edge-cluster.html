@@ -186,7 +186,7 @@ section.active .in { animation-name: rise; }
 </div>
 <div class="in" style="--i:5; background:#5B2645; border-radius:20px; padding:32px 40px; display:flex; flex-direction:column; gap:8px">
 <p style="font-size:32px; color:#F3EFE8; font-weight:500">Later I added services I wanted to keep at home.</p>
-<p style="font-size:26px; color:#E6D6DF">OpenViking as the context store, Bifrost as the LLM gateway, and Hermes, the agent that uses both.</p>
+<p style="font-size:26px; color:#E6D6DF">OpenViking as the context store, agentgateway as the LLM gateway, and Hermes, the agent that uses both.</p>
 </div>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
 <aside>The cluster began as an experiment. The AI services came later and are now the main reason it runs.</aside>
@@ -199,7 +199,7 @@ section.active .in { animation-name: rise; }
 <div class="stats">
 <div class="stat in" style="--i:1"><p class="n">5</p><p class="l">nodes: an amd64 manager and four arm64 workers, including a Jetson with a GPU</p></div>
 <div class="stat in" style="--i:2"><p class="n">30</p><p class="l">Nomad jobs, from HAProxy at the edge to Hermes the agent</p></div>
-<div class="stat in" style="--i:3"><p class="n">62</p><p class="l">decision records, each naming the option I rejected</p></div>
+<div class="stat in" style="--i:3"><p class="n">66</p><p class="l">decision records, each naming the option I rejected</p></div>
 <div class="stat in" style="--i:4"><p class="n">14</p><p class="l">months, from the first commit in October 2025 to December 2026</p></div>
 </div>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
@@ -216,7 +216,7 @@ section.active .in { animation-name: rise; }
 <tr><td class="us">Infrastructure</td><td><span style="color:#93365F">deployments/infrastructure/</span></td><td>Terraform: Vault, Postgres, SeaweedFS, edge, backups</td></tr>
 <tr><td class="us">Applications</td><td><span style="color:#93365F">deployments/applications/</span></td><td>Terraform: DB roles, buckets, registry, app jobs</td></tr>
 <tr><td class="us">CLI</td><td><span style="color:#93365F">cli/</span></td><td>The <b>localstack</b> command for login, env, status and secret</td></tr>
-<tr><td class="us">App code</td><td><span style="color:#93365F">applications/</span></td><td>dash, ov-sync-consumer, driftwatch and others</td></tr>
+<tr><td class="us">App code</td><td><span style="color:#93365F">applications/</span></td><td>dash, ov-sync-consumer, hermes-runtime and others</td></tr>
 <tr><td class="us">CI</td><td><span style="color:#93365F">.github/</span></td><td>lab-auth and openviking-sync, so other repos reach the lab</td></tr>
 </table>
 <p class="small in" style="--i:3">Terraform state is in Consul. Every secret is in Vault KV2, so the repo holds none.</p>
@@ -242,17 +242,17 @@ section.active .in { animation-name: rise; }
 <div class="node in" style="--i:3; left:424px; top:250px; width:392px; height:370px">
 <p class="nm">jetson-orin-nano</p>
 <p class="hw">GPU · arm64</p>
-<p class="jobs">embark: embeddings and reranking on the only GPU, plus otel-postgres and openobserve-watcher</p>
+<p class="jobs">embark: embeddings and reranking on the only GPU, plus openobserve-watcher</p>
 </div>
 <div class="node in" style="--i:4; left:848px; top:250px; width:392px; height:370px">
 <p class="nm">ubuntu</p>
 <p class="hw">raspberry pi 4b · arm64</p>
-<p class="jobs">Prometheus, the OCI registry, Dex and the nightly ACME renewal</p>
+<p class="jobs">Prometheus, the OCI registry, Dex, otel-postgres, the nightly backups and ACME renewal</p>
 </div>
 <div class="node in" style="--i:5; left:1272px; top:250px; width:392px; height:370px">
 <p class="nm">radxa-dragon-q6a</p>
 <p class="hw">apps · arm64</p>
-<p class="jobs">Hermes, Bifrost, OpenViking, dash, registry-ui, driftwatch, ov-sync-consumer, Redis, NATS, oauth2-proxy, backups</p>
+<p class="jobs">Hermes, hermes-runtime, agentgateway, OpenViking, dash, registry-ui, ov-sync-consumer, Redis, NATS, oauth2-proxy</p>
 </div>
 <svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah1" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M832.0 170.0 L832.0 210.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M196.0 210.0 L1468.0 210.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M196.0 210.0 L196.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/><path d="M620.0 210.0 L620.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/><path d="M1044.0 210.0 L1044.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/><path d="M1468.0 210.0 L1468.0 250.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah1)"/></svg>
 </div>
@@ -262,31 +262,31 @@ section.active .in { animation-name: rise; }
 <section id="resources">
 <div class="head">
 <p class="eyebrow">&gt;_ where the resources go</p>
-<h2>AI and agents take half the CPU</h2>
+<h2>AI and agents take over half the CPU</h2>
 </div>
 <div class="bars">
 <div class="bar-col">
 <h3>CPU reserved, MHz</h3>
-<div class="bar-row"><p class="lbl">AI and agents</p><div class="track"><div class="fill ai" style="--i:0; width:440px"></div><p class="v">16,700</p></div></div>
-<div class="bar-row"><p class="lbl">Observability</p><div class="track"><div class="fill" style="--i:1; width:157px"></div><p class="v">5,970</p></div></div>
-<div class="bar-row"><p class="lbl">Data</p><div class="track"><div class="fill" style="--i:2; width:144px"></div><p class="v">5,450</p></div></div>
-<div class="bar-row"><p class="lbl">Batch jobs</p><div class="track"><div class="fill" style="--i:3; width:75px"></div><p class="v">2,850</p></div></div>
-<div class="bar-row"><p class="lbl">Edge, identity</p><div class="track"><div class="fill" style="--i:4; width:26px"></div><p class="v">1,000</p></div></div>
+<div class="bar-row"><p class="lbl">AI and agents</p><div class="track"><div class="fill ai" style="--i:0; width:440px"></div><p class="v">18,540</p></div></div>
+<div class="bar-row"><p class="lbl">Observability</p><div class="track"><div class="fill" style="--i:1; width:142px"></div><p class="v">6,000</p></div></div>
+<div class="bar-row"><p class="lbl">Data</p><div class="track"><div class="fill" style="--i:2; width:129px"></div><p class="v">5,450</p></div></div>
+<div class="bar-row"><p class="lbl">Batch jobs</p><div class="track"><div class="fill" style="--i:3; width:68px"></div><p class="v">2,850</p></div></div>
+<div class="bar-row"><p class="lbl">Edge, identity</p><div class="track"><div class="fill" style="--i:4; width:24px"></div><p class="v">1,000</p></div></div>
 <div class="bar-row"><p class="lbl">Pages</p><div class="track"><div class="fill" style="--i:5; width:13px"></div><p class="v">500</p></div></div>
 </div>
 <div class="bar-col">
 <h3>Memory reserved, MB</h3>
-<div class="bar-row"><p class="lbl">AI and agents</p><div class="track"><div class="fill ai" style="--i:0; width:440px"></div><p class="v">10,880</p></div></div>
-<div class="bar-row"><p class="lbl">Observability</p><div class="track"><div class="fill" style="--i:1; width:203px"></div><p class="v">5,028</p></div></div>
-<div class="bar-row"><p class="lbl">Data</p><div class="track"><div class="fill" style="--i:2; width:330px"></div><p class="v">8,160</p></div></div>
-<div class="bar-row"><p class="lbl">Batch jobs</p><div class="track"><div class="fill" style="--i:3; width:83px"></div><p class="v">2,048</p></div></div>
+<div class="bar-row"><p class="lbl">AI and agents</p><div class="track"><div class="fill ai" style="--i:0; width:440px"></div><p class="v">11,200</p></div></div>
+<div class="bar-row"><p class="lbl">Observability</p><div class="track"><div class="fill" style="--i:1; width:200px"></div><p class="v">5,092</p></div></div>
+<div class="bar-row"><p class="lbl">Data</p><div class="track"><div class="fill" style="--i:2; width:321px"></div><p class="v">8,160</p></div></div>
+<div class="bar-row"><p class="lbl">Batch jobs</p><div class="track"><div class="fill" style="--i:3; width:80px"></div><p class="v">2,048</p></div></div>
 <div class="bar-row"><p class="lbl">Edge, identity</p><div class="track"><div class="fill" style="--i:4; width:18px"></div><p class="v">448</p></div></div>
 <div class="bar-row"><p class="lbl">Pages</p><div class="track"><div class="fill" style="--i:5; width:13px"></div><p class="v">320</p></div></div>
 </div>
 </div>
-<p class="small">Sums of the <span style="color:#93365F">resources</span> blocks in every jobspec, which can differ from what the jobs use. Jobs on all five nodes count five times. Totals: 32,470 MHz, 26,884 MB.</p>
+<p class="small">Sums of the <span style="color:#93365F">resources</span> blocks in every jobspec, which can differ from what the jobs use. Jobs on all five nodes count five times. Totals: 34,340 MHz, 27,268 MB.</p>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
-<aside>AI and agents: Hermes, Bifrost, embark, OpenViking, ov-dash, ov-sync-consumer, driftwatch. Observability: Prometheus, OpenObserve, openobserve-watcher, OpenFGA, Alloy, node-exporter, host and Postgres collectors. Data: Postgres, SeaweedFS, Redis, NATS, registry. Batch: nightly backups, restore, ACME. Edge: HAProxy, two oauth2-proxy gates, Dex. Pages: dash and registry-ui. Postgres alone reserves 6 GB of the data memory.</aside>
+<aside>AI and agents: Hermes and its sandbox, agentgateway, embark, OpenViking, ov-dash, ov-sync-consumer. Observability: Prometheus, OpenObserve, openobserve-watcher, OpenFGA, Alloy, node-exporter, host and Postgres collectors. Data: Postgres, SeaweedFS, Redis, NATS, registry. Batch: nightly backups, restore, ACME. Edge: HAProxy, two oauth2-proxy gates, Dex. Pages: dash and registry-ui. Postgres alone reserves 6 GB of the data memory.</aside>
 </section>
 <section id="edge-flow" class="paper" style="gap:32px">
 <div class="head">
@@ -351,31 +351,32 @@ section.active .in { animation-name: rise; }
 <p class="note" style="left:0px; top:470px; width:760px">Workflows triggered by pull requests are refused, because code from a fork would get the token.</p>
 </div>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
-<aside>Decisions 0027 (the public lab-auth action and a Vault role per caller), 0031 (which Tailscale identity to use), 0035 (join the tailnet without a Vault login) and 0028 (openviking-sync). AI agents in workflows also call Bifrost with a virtual key read from Vault, so their model calls show up as traces (0062).</aside>
+<aside>Decisions 0027 (the public lab-auth action and a Vault role per caller), 0031 (which Tailscale identity to use), 0035 (join the tailnet without a Vault login) and 0028 (openviking-sync). AI agents in workflows also call agentgateway with a Vault token that lasts an hour, so their model calls show up as traces (0065).</aside>
 </section>
 <section id="ai-flow" class="paper" style="gap:32px">
 <div class="head">
 <p class="eyebrow">&gt;_ diagram · the AI path</p>
-<h2>Every model call goes through Bifrost</h2>
+<h2>Every model call goes through agentgateway</h2>
 </div>
 <div class="graph">
-<!-- Hermes 0,0,300,150  Bifrost 880,0  Cloud 1320,0  OpenViking 880,235  embark 1320,235  Local 1320,470  CI 0,470  bucket 440,470  consumer 880,470 -->
+<!-- Hermes 0,0,300,150  Runtime 0,235  agentgateway 880,0  Cloud 1320,0  OpenViking 880,235  embark 1320,235  Local 1320,470  CI 0,470  bucket 440,470  consumer 880,470 -->
 <div class="node in" style="--i:0; left:0px; top:0px; width:300px; height:150px"><p class="nm">Hermes</p><p class="jobs">the agent, on radxa</p></div>
-<div class="node mgr in" style="--i:1; left:880px; top:0px; width:300px; height:150px"><p class="nm">Bifrost</p><p class="jobs">LLM gateway, logs every call to OpenObserve</p></div>
+<div class="node in" style="--i:1; left:0px; top:235px; width:300px; height:150px"><p class="nm">Runtime</p><p class="jobs">a gVisor sandbox for its commands</p></div>
+<div class="node mgr in" style="--i:1; left:880px; top:0px; width:300px; height:150px"><p class="nm">agentgateway</p><p class="jobs">LLM gateway, traces every call</p></div>
 <div class="node in" style="--i:2; left:1320px; top:0px; width:300px; height:150px"><p class="nm">Cloud models</p><p class="jobs">Ollama Cloud, Gemini</p></div>
 <div class="node in" style="--i:3; left:880px; top:235px; width:300px; height:150px"><p class="nm">OpenViking</p><p class="jobs">the context store</p></div>
 <div class="node in" style="--i:4; left:1320px; top:235px; width:300px; height:150px"><p class="nm">embark</p><p class="jobs">embed and rerank on the Jetson GPU</p></div>
 <div class="node in" style="--i:5; left:0px; top:470px; width:300px; height:150px"><p class="nm">GitHub CI</p><p class="jobs">lab-auth, then sync</p></div>
 <div class="node in" style="--i:6; left:440px; top:470px; width:300px; height:150px"><p class="nm">ov-sync bucket</p><p class="jobs">SeaweedFS fires an event</p></div>
-<div class="node in" style="--i:7; left:880px; top:470px; width:300px; height:150px"><p class="nm">ov-sync-consumer</p><p class="jobs">Go, reads the JetStream queue</p></div>
+<div class="node in" style="--i:7; left:880px; top:470px; width:300px; height:150px"><p class="nm">ov-sync-consumer</p><p class="jobs">Go, reads a queue</p></div>
 <div class="node in" style="--i:8; left:1320px; top:470px; width:300px; height:150px; border-style:dashed"><p class="nm">Local model</p><p class="jobs">Qwen4 35B on oMLX, a Mac on the LAN</p></div>
-<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah5" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 75.0 L880.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1180.0 75.0 L1320.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1180.0 115.0 L1250.0 115.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 115.0 L1250.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 310.0 L1320.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1250.0 310.0 L1250.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 545.0 L1320.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M150.0 150.0 L150.0 310.0 L880.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1030.0 235.0 L1030.0 150.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M300.0 545.0 L440.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M740.0 545.0 L880.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1030.0 470.0 L1030.0 385.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/></svg>
+<svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah5" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 75.0 L880.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1180.0 75.0 L1320.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1180.0 115.0 L1250.0 115.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 115.0 L1250.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 310.0 L1320.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1250.0 310.0 L1250.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 545.0 L1320.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M150.0 150.0 L150.0 235.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M300.0 115.0 L370.0 115.0 L370.0 310.0 L880.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1030.0 235.0 L1030.0 150.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M300.0 545.0 L440.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M740.0 545.0 L880.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/><path d="M1030.0 470.0 L1030.0 385.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah5)"/></svg>
 <p class="cap" style="left:460px; top:91px; width:300px">every model call</p>
 <p class="cap" style="left:460px; top:324px; width:220px">tools only</p>
 <p class="cap" style="left:780px; top:172px; width:230px">embed, rerank</p>
 </div>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
-<aside>The top two rows show how Hermes calls models and reads context. It uses OpenViking only through tools (decision 0020), and OpenViking embeds and reranks through Bifrost too (0008). Bifrost exports a trace of every call to OpenObserve, through the Alloy on its node. Bifrost also reaches a local Qwen4 35B model served by oMLX on a Mac outside the cluster. Only Bifrost can reach it. The bottom row shows how docs get in. Repo docs land in the ov-sync bucket, a receiver puts each event on a JetStream queue, and the Go consumer writes them into OpenViking (0026).</aside>
+<aside>The top two rows show how Hermes calls models and reads context. It uses OpenViking only through tools (decision 0020), and OpenViking embeds and reranks through agentgateway too. Hermes runs the model’s shell, files and browser in a separate job under gVisor, so that job never holds its tokens (0066). Callers sign in to agentgateway with short-lived Vault tokens (0065). It exports a trace of every call to OpenObserve, through the Alloy on its node, and also serves a local Qwen4 35B model that oMLX runs on a Mac outside the cluster. Other agents can send Hermes tasks over A2A, also through agentgateway. The bottom row shows how docs get in. Repo docs land in the ov-sync bucket, a receiver puts each event on a JetStream queue, and the Go consumer writes them into OpenViking (0026).</aside>
 </section>
 <section id="obs-flow" style="gap:32px">
 <div class="head">
@@ -384,10 +385,10 @@ section.active .in { animation-name: rise; }
 </div>
 <div class="graph">
 <!-- Jobs 0,0,300,150  Endpoints 0,235  HostsPg 0,470  Alloy 440,0  Prometheus 440,235  Collectors 440,470  OpenObserve 880,235  Dashboards 1320,0  Alerts 1320,235  SignIn 1320,470 -->
-<div class="node mgr in" style="--i:0; left:0px; top:0px; width:300px; height:150px"><p class="nm">Bifrost</p><p class="jobs">a trace span for every LLM call</p></div>
-<div class="node in" style="--i:1; left:0px; top:235px; width:300px; height:150px"><p class="nm">/metrics</p><p class="jobs">Nomad, Consul, HAProxy, Bifrost and more</p></div>
+<div class="node mgr in" style="--i:0; left:0px; top:0px; width:300px; height:150px"><p class="nm">agentgateway</p><p class="jobs">a trace span for every LLM call</p></div>
+<div class="node in" style="--i:1; left:0px; top:235px; width:300px; height:150px"><p class="nm">/metrics</p><p class="jobs">Nomad, Consul, HAProxy and more</p></div>
 <div class="node in" style="--i:2; left:0px; top:470px; width:300px; height:150px"><p class="nm">Hosts, Postgres</p><p class="jobs">CPU, disk, memory and database stats</p></div>
-<div class="node in" style="--i:3; left:440px; top:0px; width:300px; height:150px"><p class="nm">Alloy</p><p class="jobs">reads every job’s logs, takes Bifrost’s spans</p></div>
+<div class="node in" style="--i:3; left:440px; top:0px; width:300px; height:150px"><p class="nm">Alloy</p><p class="jobs">reads job logs, takes LLM spans</p></div>
 <div class="node in" style="--i:4; left:440px; top:235px; width:300px; height:150px"><p class="nm">Prometheus</p><p class="jobs">scrapes, keeps 30 days, writes on</p></div>
 <div class="node in" style="--i:5; left:440px; top:470px; width:300px; height:150px"><p class="nm">OTel collectors</p><p class="jobs">for host and Postgres metrics</p></div>
 <div class="node mgr in" style="--i:6; left:880px; top:235px; width:300px; height:150px"><p class="nm">OpenObserve</p><p class="jobs">stores it all in SeaweedFS</p></div>
@@ -397,7 +398,7 @@ section.active .in { animation-name: rise; }
 <svg aria-hidden="true" width="1664" height="620" viewBox="0 0 1664 620" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="ah6" orient="auto" markerWidth="5" markerHeight="5" refX="3" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#93365F"/></marker></defs><path d="M300.0 75.0 L440.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M300.0 310.0 L440.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M300.0 545.0 L440.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M740.0 75.0 L810.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M740.0 545.0 L810.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M810.0 75.0 L810.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M740.0 310.0 L880.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M1180.0 310.0 L1320.0 310.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M1250.0 75.0 L1250.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round"/><path d="M1250.0 75.0 L1320.0 75.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/><path d="M1250.0 545.0 L1320.0 545.0" fill="none" stroke="#93365F" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah6)"/></svg>
 </div>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
-<aside>Bifrost’s otel plugin sends a gen_ai span for every model call to the Alloy on its node. That covers Hermes, OpenViking, Claude Code and the CI agents. OpenObserve then writes one row per tool call from those spans (0059, 0061). In December 2026 OpenObserve replaced Grafana, Tempo and Loki (decisions 0052, 0054, 0058). Alloy reads journald and every Nomad allocation’s log files. Every workload sends traces to Alloy on loopback, so none of them names the store. Prometheus still scrapes and writes on to OpenObserve. Host metrics come from an OpenTelemetry Collector job because Alloy has no host-metrics receiver (0049). Dashboards and alerts are JSON files in git that every apply pushes (0046, 0050).</aside>
+<aside>agentgateway sends a gen_ai span for every model call to the Alloy on its node. That covers Hermes, OpenViking, Claude Code and the CI agents. OpenObserve then writes one row per tool call from those spans (0059, 0061). In December 2026 OpenObserve replaced Grafana, Tempo and Loki (decisions 0052, 0054, 0058). Alloy reads journald and every Nomad allocation’s log files. Every workload sends traces to Alloy on loopback, so none of them names the store. Prometheus still scrapes and writes on to OpenObserve. Host metrics come from an OpenTelemetry Collector job because Alloy has no host-metrics receiver (0049). Dashboards and alerts are JSON files in git that every apply pushes (0046, 0050).</aside>
 </section>
 <section id="compare-ops">
 <div class="head">
@@ -429,7 +430,7 @@ section.active .in { animation-name: rise; }
 <tr><td class="us">Messaging</td><td>NATS JetStream</td><td>Pub/Sub</td><td>Service Bus</td></tr>
 <tr><td class="us">Cache</td><td>Redis</td><td>Memorystore</td><td>Azure Cache for Redis</td></tr>
 <tr><td class="us">Telemetry</td><td>OpenObserve, Prometheus, Alloy</td><td>Cloud Monitoring, Logging</td><td>Azure Monitor</td></tr>
-<tr><td class="us">LLM gateway</td><td>Bifrost</td><td>Vertex AI</td><td>Azure AI Foundry</td></tr>
+<tr><td class="us">LLM gateway</td><td>agentgateway</td><td>Vertex AI</td><td>Azure AI Foundry</td></tr>
 </table>
 <p class="small in" style="--i:3">Only the off-site backups leave the house. Nightly jobs copy Postgres and SeaweedFS to a GCS bucket.</p>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
@@ -503,16 +504,16 @@ section.active .in { animation-name: rise; }
 <div class="stop fragment"><div class="dot"></div><p class="when">Sep 2026</p><p class="what">GPU and context store</p><p class="why">embark runs on the Jetson GPU and OpenViking arrives. I start writing decisions down.</p><p class="pill">Retired: Phoenix</p></div>
 <div class="stop fragment"><div class="dot"></div><p class="when">Oct 2026</p><p class="what">Storage swap</p><p class="why">SeaweedFS takes over S3. OpenViking starts over on a v2 store.</p><p class="pill">Retired: MinIO</p></div>
 <div class="stop fragment"><div class="dot"></div><p class="when">Nov 2026</p><p class="what">CI joins the lab</p><p class="why">The lab-auth action lets CI in. Repo docs reach OpenViking through a JetStream queue.</p><p class="pill">Retired: Memex</p></div>
-<div class="stop fragment"><div class="dot"></div><p class="when">Dec 2026</p><p class="what">OpenObserve takes over</p><p class="why">OpenObserve now holds every log, metric and trace.</p><p class="pill">Retired: MLflow, Grafana, Tempo, Loki</p></div>
+<div class="stop fragment"><div class="dot"></div><p class="when">Dec 2026</p><p class="what">OpenObserve takes over</p><p class="why">It holds every log, metric and trace. agentgateway replaces Bifrost, and Hermes’s commands move to a gVisor sandbox.</p><p class="pill">Retired: MLflow, Grafana, Tempo, Loki, Bifrost</p></div>
 </div>
 </div>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
-<aside>In the second half I mostly removed things: seven services in four months, most with a decision record. Alloy and Tempo also arrived in September, and Dex in December.</aside>
+<aside>In the second half I mostly removed things: eight services in four months, most with a decision record. Alloy and Tempo also arrived in September, and Dex in December.</aside>
 </section>
 <section id="graveyard">
 <div class="head">
 <p class="eyebrow">&gt;_ the graveyard</p>
-<h2>I retired nine services</h2>
+<h2>I retired ten services</h2>
 </div>
 <table class="in" style="--i:1; font-size:26px">
 <tr style="background:#E9E1D5"><th style="width:22%">Retired</th><th style="width:16%">When</th><th style="width:62%">Replaced by, and why</th></tr>
@@ -523,6 +524,7 @@ section.active .in { animation-name: rise; }
 <tr><td class="us">Memex</td><td>Nov 2026</td><td>OpenViking as the only context store</td></tr>
 <tr><td class="us">MLflow</td><td>Dec 2026</td><td>OpenObserve as the trace store</td></tr>
 <tr><td class="us">Grafana, Tempo, Loki</td><td>Dec 2026</td><td>OpenObserve, for dashboards, alerts, traces and logs</td></tr>
+<tr><td class="us">Bifrost</td><td>Dec 2026</td><td>agentgateway, where callers sign in with Vault tokens instead of stored keys</td></tr>
 </table>
 <div class="foot"><p class="brandmark">localstack</p><p class="pg"></p></div>
 <aside>When one person runs it, every service I drop means less to patch and watch. Most removals have a record in .okf/decisions.</aside>

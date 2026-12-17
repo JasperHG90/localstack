@@ -99,16 +99,43 @@
       aarch64: arm64
       x86_64: amd64
     hashicorp_arch: "{{ hashicorp_arch_map[ansible_architecture] | default(ansible_architecture) }}"
+    hashicorp_keyring: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+    # From https://www.hashicorp.com/trust/security. HashiCorp last rotated it on
+    # 2026-09-10 (HCSEC-2026-33). The next rotation needs a new value here,
+    # then a run with `--tags hashicorp_key`, which upgrades and restarts nothing.
+    hashicorp_key_fingerprint: D55C0D1AC78A8D8126CB631CFC9CA96ACA026560
 
   tasks:
-    - name: Add HashiCorp GPG key
+    - name: Read the installed HashiCorp signing key
+      ansible.builtin.command:
+        cmd: gpg --show-keys --with-colons {{ hashicorp_keyring }}
+      register: hashicorp_installed_key
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      tags: hashicorp_key
+
+    - name: Install the HashiCorp signing key
       ansible.builtin.shell:
-        cmd: wget -O - https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-        creates: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+        cmd: |
+          set -euo pipefail
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          wget -qO "$key" https://apt.releases.hashicorp.com/gpg
+          found=$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "pub" {p = 1} $1 == "fpr" && p {print $10; p = 0}')
+          if [ "$found" != "{{ hashicorp_key_fingerprint }}" ]; then
+            echo "expected only key {{ hashicorp_key_fingerprint }}, HashiCorp served: $found" >&2
+            exit 1
+          fi
+          gpg --dearmor --yes -o {{ hashicorp_keyring }} "$key"
+          chmod 0644 {{ hashicorp_keyring }}
+        executable: /bin/bash
+      when: hashicorp_installed_key.stdout | regex_findall('pub:.*\nfpr:+(\w+):') != [hashicorp_key_fingerprint]
+      tags: hashicorp_key
 
     - name: Add HashiCorp repository
       ansible.builtin.apt_repository:
-        repo: "deb [arch={{ hashicorp_arch }} signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main"
+        repo: "deb [arch={{ hashicorp_arch }} signed-by={{ hashicorp_keyring }}] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main"
         state: present
         filename: hashicorp
 
