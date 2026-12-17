@@ -1,0 +1,97 @@
+---
+- name: Add the gVisor signing key
+  ansible.builtin.shell:
+    cmd: curl -fsSL https://gvisor.dev/archive.key | gpg --dearmor -o /usr/share/keyrings/gvisor.gpg
+    creates: /usr/share/keyrings/gvisor.gpg
+
+# The dated channel holds one version for good. `release` keeps only the newest.
+- name: Add the gVisor repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/gvisor.list
+    mode: "0644"
+    content: |
+      deb [arch={{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }} signed-by=/usr/share/keyrings/gvisor.gpg] https://storage.googleapis.com/gvisor/releases {{ gvisor_release }} main
+  register: gvisor_repository
+
+- name: Read the installed packages
+  ansible.builtin.package_facts:
+    manager: apt
+
+# Only this list: a fault in another repository on the node must not stop it.
+- name: Fetch the gVisor package list
+  ansible.builtin.command:
+    cmd: >-
+      apt-get update
+      -o Dir::Etc::sourcelist=sources.list.d/gvisor.list
+      -o Dir::Etc::sourceparts=-
+      -o APT::Get::List-Cleanup=0
+  when: gvisor_repository.changed or ansible_facts.packages.runsc is not defined
+  changed_when: false
+
+- name: Install gVisor and nftables
+  ansible.builtin.apt:
+    name:
+      - "runsc={{ gvisor_release }}*"
+      - nftables
+    state: present
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+# Its stock config starts with `flush ruleset`, which would drop ufw's rules.
+- name: Keep the stock nftables service off
+  ansible.builtin.systemd_service:
+    name: nftables.service
+    enabled: false
+    masked: true
+
+- name: Ensure the nftables rules directory exists
+  ansible.builtin.file:
+    path: /etc/nftables.d
+    state: directory
+    mode: "0755"
+
+- name: Copy the runtime config, egress rules and units
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - { src: gvisor.conf, dest: /etc/containers/gvisor.conf }
+    - { src: sandbox-egress.nft, dest: /etc/nftables.d/sandbox-egress.nft }
+    - { src: sandbox-egress.service, dest: /etc/systemd/system/sandbox-egress.service }
+    - { src: podman-gvisor.service, dest: /etc/systemd/system/podman-gvisor.service }
+    - { src: podman-gvisor.socket, dest: /etc/systemd/system/podman-gvisor.socket }
+  register: gvisor_files
+
+- name: Create the sandbox network
+  ansible.builtin.command:
+    cmd: podman network create --disable-dns --interface-name sbx0 --subnet 10.89.50.0/24 sandbox
+    creates: /etc/containers/networks/sandbox.json
+
+- name: Load the egress rules
+  ansible.builtin.systemd_service:
+    name: sandbox-egress.service
+    enabled: true
+    daemon_reload: true
+    state: "{{ 'restarted' if gvisor_files.changed else 'started' }}"
+
+- name: Listen on the gVisor Podman socket
+  ansible.builtin.systemd_service:
+    name: podman-gvisor.socket
+    enabled: true
+    state: started
+
+- name: Give Nomad the gVisor socket
+  ansible.builtin.copy:
+    src: nomad-gvisor.hcl
+    dest: /etc/nomad.d/sandbox.hcl
+    owner: nomad
+    group: nomad
+    mode: "0644"
+  register: gvisor_nomad
+
+- name: Restart Nomad to load the socket
+  ansible.builtin.systemd_service:
+    name: nomad
+    state: restarted
+  when: gvisor_nomad.changed

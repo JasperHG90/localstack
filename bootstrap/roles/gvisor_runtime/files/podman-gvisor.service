@@ -1,0 +1,15 @@
+# The stock podman.service with one change, the default runtime, because
+# nomad-driver-podman has no per-task runtime option. Give `system service` no
+# socket path: with one, it deletes the socket systemd opened for it.
+[Unit]
+# No egress rules, no sandbox: without them the sandbox reaches the whole LAN.
+Requires=podman-gvisor.socket sandbox-egress.service
+After=podman-gvisor.socket sandbox-egress.service
+StartLimitIntervalSec=0
+
+[Service]
+Delegate=true
+Type=exec
+KillMode=process
+Environment=CONTAINERS_CONF_OVERRIDE=/etc/containers/gvisor.conf
+ExecStart=/usr/bin/podman system service

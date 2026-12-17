@@ -1,0 +1,20 @@
+# Own table, so neither ufw nor netavark rewrites it. The sandbox may reach the
+# internet and, on this host, Hermes's OpenViking proxy. Nothing else.
+table inet sandbox_egress
+delete table inet sandbox_egress
+table inet sandbox_egress {
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "sbx0" ct state established,related accept
+    iifname "sbx0" ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    iifname "sbx0" meta nfproto ipv6 drop
+    # A published port skips ufw. Only this host may open a connection in.
+    oifname "sbx0" ct state new drop
+  }
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname "sbx0" ct state established,related accept
+    iifname "sbx0" ip daddr 192.168.2.50 tcp dport 1934 accept
+    iifname "sbx0" drop
+  }
+}

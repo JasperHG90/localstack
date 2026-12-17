@@ -1,0 +1,12 @@
+[Unit]
+Description=Firewall rules for the gVisor sandbox bridge
+Before=podman-gvisor.service nomad.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/sandbox-egress.nft
+ExecStop=/usr/sbin/nft delete table inet sandbox_egress
+
+[Install]
+WantedBy=multi-user.target
