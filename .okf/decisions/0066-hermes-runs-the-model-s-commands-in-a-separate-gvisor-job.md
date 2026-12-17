@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-17T07:23:30Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/hermes-runtime.hcl"
   - resource: "bootstrap/roles/gvisor_runtime"
@@ -14,6 +14,9 @@ sources:
 related:
   - /prototypes/hermes-shell-in-a-gvisor-sandbox-over-ssh/README.md
   - /decisions/0064-cluster-agents-get-github-credentials-as-github-app-tokens-minted-by-vault.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-17T11:36:05Z
 ---
 
 # ADR 0066: Hermes runs the model's commands in a separate gVisor job
