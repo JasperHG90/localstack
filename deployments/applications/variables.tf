@@ -37,6 +37,22 @@ variable "agentgateway_callers" {
   }
 }
 
+variable "hermes_a2a_callers" {
+  description = "Agents that may send Hermes tasks over A2A, by the `gateway_caller` name in their Vault token, so each must also be in `agentgateway_callers`. A caller gets what a Telegram chat with Hermes gets: its tools and its saved memory."
+  type        = set(string)
+  default     = ["operator"]
+
+  # With no token to check, Hermes serves anyone on its node without a login.
+  validation {
+    condition     = length(var.hermes_a2a_callers) > 0
+    error_message = "Name at least one caller. To turn A2A off, set gateway.platforms.a2a.enabled to false in services/hermes/config.yaml."
+  }
+  validation {
+    condition     = alltrue([for name in var.hermes_a2a_callers : can(regex("^[a-z0-9-]+$", name))])
+    error_message = "A caller's name may hold lowercase letters, digits and dashes."
+  }
+}
+
 variable "agentgateway_virtual_keys" {
   description = "Callers that cannot get a Vault token, each with the models its key may use (`*` is a wildcard). Each key is made here and written to Vault at `default/agentgateway/keys/<name>`."
   type        = map(list(string))

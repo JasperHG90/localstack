@@ -1,7 +1,7 @@
 ---
 type: plan
 title: 'Plan: hermes-a2a-agentgateway'
-description: Let a named agent off the cluster send Hermes tasks over A2A through agentgateway, signed in with a Vault token and held to a short list of tools.
+description: Let a named agent off the cluster send Hermes tasks over A2A through agentgateway, signed in with a Vault token and given the tools of a Telegram chat.
 slug: hermes-a2a-agentgateway
 schema_version: '2.0'
 status: draft
@@ -33,7 +33,7 @@ Three parts change:
   server that `v0.23.4` carries, on port 9900. Give each caller its own token
   in `A2A_PEER_TOKENS` and name it in `A2A_TRUSTED_PEERS`: Hermes tells peers
   apart only by token. Only the gateway holds these tokens. Set
-  `A2A_PUBLIC_URL` to the gateway's address without a path.
+  `A2A_PUBLIC_URL` to the route's address, path included.
 - **The tools a caller gets** (`config.yaml`, `platform_toolsets.a2a`). Tasks
   run in Hermes's main profile, with its saved memory, because the operator is
   the only one who uses Hermes (operator, 2026-12-17).

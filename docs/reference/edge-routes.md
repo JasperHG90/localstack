@@ -25,7 +25,7 @@ to the HTTPS URL.
 | `vault.lab.orangecluster.nl` | firebat (192.168.2.30) | 8200 |
 | `nomad.lab.orangecluster.nl` | firebat (192.168.2.30) | 4646 |
 | `consul.lab.orangecluster.nl` | firebat (192.168.2.30) | 8500 |
-| `agentgateway.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 8090 (the LLM gateway's API and UI) |
+| `agentgateway.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 8090 (the LLM gateway's API and UI, and Hermes for other agents) |
 | `dash.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 4180 |
 | `registry.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 5000 |
 | `registry-ui.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 4181 |

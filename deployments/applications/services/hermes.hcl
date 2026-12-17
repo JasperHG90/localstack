@@ -482,6 +482,9 @@ OPENVIKING_USER=${openviking_user}
 API_SERVER_KEY={{ .Data.data.key }}
 {{- end }}
 AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
+{{- with secret "${a2a_secret}" }}
+A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
+{{- end }}
 EOF
 
         destination = "secrets/file.env"
@@ -571,6 +574,15 @@ EOF
         API_SERVER_ENABLED     = "true"
         API_SERVER_HOST        = "0.0.0.0"
         GATEWAY_HEALTH_TIMEOUT = "5"
+
+        # Other agents reach Hermes through agentgateway, which runs on this
+        # node. The reply timeout stays under HAProxy's 600s.
+        A2A_HOST          = "127.0.0.1"
+        A2A_PORT          = "9900"
+        A2A_TRUSTED_PEERS = "${a2a_callers}"
+        A2A_PUBLIC_URL    = "${a2a_public_url}"
+        A2A_AGENT_NAME    = "Hermes"
+        A2A_REPLY_TIMEOUT = "570"
 
         # The dashboard is what Hermes Desktop connects to. s6 supervises it
         # beside the gateway once HERMES_DASHBOARD is set. It binds 0.0.0.0:9119

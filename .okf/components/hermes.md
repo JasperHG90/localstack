@@ -94,6 +94,8 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
   may use, in `agentgateway_callers` (`variables.tf`).
 - Three KV paths seeded by hand, not by Terraform:
   `secret/default/hermes/{telegram,email,nomad}`.
+- `random_id.hermes_a2a` and the two secrets that carry it, one for each job
+  that needs it.
 - `local.firewall_rules.hermes` in `services.tf`: 8642 and 9119 from HAProxy
   (.30).
 
@@ -150,6 +152,26 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 
 Going back to a Hermes of 2048 MB needs the runtime stopped first:
 `docs/how-to/put-hermess-shell-back-inside-hermes.md`.
+
+## Other agents
+
+Hermes's A2A server takes tasks from other agents on 127.0.0.1:9900. Only
+agentgateway dials it
+([how the route works](/components/agentgateway.md#hermes-over-a2a)). Any process
+on radxa's host network can reach the port too, but needs one of the tokens in
+`A2A_PEER_TOKENS`. The runtime has its own network and cannot.
+
+- **A caller is the operator, as far as Hermes can tell.** Tasks run in the main
+  profile, with the operator's saved memory and the Telegram tools
+  (`platform_toolsets.a2a`). Before an agent someone else runs gets a grant, move
+  A2A to a profile of its own.
+- **To turn it off, set `gateway.platforms.a2a.enabled` to `false`.** Deleting
+  the entry does not, because `A2A_PORT` alone starts the server.
+- **Without `A2A_PEER_TOKENS` there is no login.** Hermes then serves any process
+  on radxa's host network. `hermes_a2a_callers` refuses an empty list for that
+  reason.
+- **A task sent while Hermes starts is lost.** It comes back completed and empty.
+  The operator accepted that on 2026-12-17.
 
 ## Apply order and the links between roots
 

@@ -44,6 +44,7 @@
 - [How to rotate the Vault operator password](rotate-the-vault-operator-password.md): Replace the operator's generated Vault userpass password with one targeted Terraform apply, and read the new one.
 - [How to run a backup job on demand](run-a-backup-job-on-demand.md): Force the nightly Postgres or object storage backup job to run now, and check its logs and what landed in GCS.
 - [How to save something to OpenViking through Hermes](save-something-to-openviking-through-hermes.md): Ask Hermes on Telegram to save a link, a note or a voice note into the right folder of your OpenViking resources.
+- [How to send Hermes a task from another agent](send-hermes-a-task-from-another-agent.md): Send Hermes a task over A2A from your machine or another agent, signed in with a Vault token, and read its reply.
 - [How to send traces to OpenObserve](send-traces-to-openobserve.md): Post an OTLP span to Alloy's loopback receiver on a node, the way an app does, and find it in OpenObserve's UI.
 - [How to set up the nats CLI](set-up-the-nats-cli.md): Install the nats CLI, point a context at the cluster's broker, and check the connection.
 - [How to ship Python logs to OpenObserve](ship-python-logs-to-openobserve.md): Get a Python service's logs into OpenObserve as JSON by writing them to stdout for Alloy to ship.

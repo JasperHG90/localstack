@@ -274,6 +274,11 @@ resource "nomad_job" "hermes" {
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer
 
+      # The path is the route's in services/agentgateway/gateway.yaml.
+      a2a_public_url = "https://${local.agentgateway_domain}/a2a/hermes"
+      a2a_secret     = vault_kv_secret_v2.hermes_a2a.path
+      a2a_callers    = join(",", var.hermes_a2a_callers)
+
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
       external_skills_jasperhg90_ref = "main"
       openviking_host                = "192.168.2.50"
@@ -1013,8 +1018,17 @@ locals {
       path = vault_kv_secret_v2.agentgateway_virtual_key[name].path, field = "API_KEY"
     }
   }
+  # The token agentgateway shows Hermes for each A2A caller.
+  hermes_a2a_names = {
+    for caller in var.hermes_a2a_callers : caller => "HERMES_A2A_${upper(replace(caller, "-", "_"))}"
+  }
+  hermes_a2a_tokens = {
+    for name in values(local.hermes_a2a_names) : name => {
+      path = vault_kv_secret_v2.agentgateway_hermes_a2a.path, field = name
+    }
+  }
   agentgateway_env = { for group, secrets in {
-    all       = merge(local.agentgateway_provider_keys, local.agentgateway_client_keys, local.agentgateway_virtual_keys)
+    all       = merge(local.agentgateway_provider_keys, local.agentgateway_client_keys, local.agentgateway_virtual_keys, local.hermes_a2a_tokens)
     providers = local.agentgateway_provider_keys
     } : group => join("\n", [
       for name, secret in secrets :
@@ -1052,6 +1066,11 @@ resource "nomad_job" "agentgateway" {
               allowedModels = models
             }
           ])
+
+          hermes_a2a_callers = jsonencode(var.hermes_a2a_callers)
+          hermes_a2a_tokens = jsonencode({
+            for caller, name in local.hermes_a2a_names : caller => format("$%s", name)
+          })
         }
       )))
     }

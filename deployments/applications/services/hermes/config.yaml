@@ -88,6 +88,11 @@ auxiliary:
     provider: "agentgateway"
     model: "ollama/gemma4:31b"
 
+gateway:
+  platforms:
+    a2a:
+      enabled: true
+
 platform_toolsets:
   email:
     - terminal
@@ -97,6 +102,14 @@ platform_toolsets:
     - file
     - cronjob
   telegram:
+    - terminal
+    - web
+    - memory
+    - skills
+    - file
+    - cronjob
+  # Other agents. Without this entry they get Hermes's full default set.
+  a2a:
     - terminal
     - web
     - memory

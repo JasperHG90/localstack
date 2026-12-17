@@ -110,7 +110,7 @@ def test_platform_toolsets_name_only_known_toolsets() -> None:
     block = re.search(r"^platform_toolsets:\n((?:  .*\n)+)", hcl, re.M)
     assert block
     platforms = re.findall(r"^  (\w+):\n((?:    - .*\n)+)", block.group(1), re.M)
-    assert {name for name, _ in platforms} == {"email", "telegram"}
+    assert {name for name, _ in platforms} == {"a2a", "email", "telegram"}
     for name, entries in platforms:
         toolsets = re.findall(r"^    - (\S+)$", entries, re.M)
         assert set(toolsets) <= KNOWN_TOOLSETS, (name, set(toolsets) - KNOWN_TOOLSETS)

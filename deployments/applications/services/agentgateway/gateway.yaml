@@ -49,6 +49,34 @@ frontendPolicies:
           : m.content.map(b, b.type == "tool_result" ? "{\"role\":\"tool\",\"tool_call_id\":" + toJson(b.tool_use_id) + ",\"content\":" + toJson(default(b.content, "")) + "}" : "{\"role\":\"user\",\"content\":" + toJson([b]) + "}").join(","))
           : "{\"role\":" + toJson(m.role) + ",\"content\":" + toJson(default(m.content, "")) + (has(m.tool_calls) ? ",\"tool_calls\":" + toJson(m.tool_calls.map(c, {"id": c.id, "type": "function", "name": c["function"].name, "args": c["function"].arguments})) : "") + (has(m.tool_call_id) ? ",\"tool_call_id\":" + toJson(m.tool_call_id) : "") + "}").join(",") + "]"
       gen_ai.output.messages: 'toJson([{"role": "assistant", "content": default(llm.completion, []).join(""), "tool_calls": default(llm.toolCalls, [])}])'
+routes:
+# Other agents' tasks for Hermes, over A2A. Hermes listens on this node only.
+- name: hermes-a2a
+  gateways: default
+  matches:
+  - path: {pathPrefix: /a2a/hermes}
+  policies:
+    urlRewrite: {path: {prefix: /}}
+    jwtAuth:
+      mode: strict
+      issuer: ${token_issuer}
+      audiences: [agentgateway]
+      jwks: {url: "${token_issuer}/.well-known/keys"}
+    authorization:
+      rules:
+      - require: 'jwt.gateway_caller in ${hermes_a2a_callers}'
+      # Hermes lists every caller's tasks to any of them, so ListTasks is not here.
+      - require: >-
+          (request.method == "GET" && request.path.endsWith("/.well-known/agent-card.json"))
+          || (request.method == "POST" && json(request.body).method in
+          ["SendMessage", "SendStreamingMessage", "GetTask", "CancelTask", "SubscribeToTask"])
+    # Hermes takes only its own tokens, one per caller.
+    backendAuth:
+      credentials:
+      - location: {header: {name: authorization, prefix: "Bearer "}}
+        expression: '${hermes_a2a_tokens}[jwt.gateway_caller]'
+  backends:
+  - host: 127.0.0.1:9900
 ui:
   gateways: default
   policies:

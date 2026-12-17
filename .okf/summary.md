@@ -82,8 +82,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0026](/decisions/0026-repo-docs-reach-openviking-through-a-webhook-receiver-a-jetstream-queue-and-a-consumer.md)).
   Pushes that change `.okf/` Markdown also become memories
   ([ADR 0063](/decisions/0063-openviking-memories-come-from-repo-pushes-not-agent-sessions.md)).
-- [agentgateway](/components/agentgateway.md) replaces Bifrost, not yet
-  applied. Callers use one name and Vault tokens
+- [agentgateway](/components/agentgateway.md) replaced Bifrost.
+  Callers use one name and Vault tokens, also to send Hermes tasks over A2A
   ([ADR 0065](/decisions/0065-model-calls-go-through-agentgateway-and-callers-sign-in-with-vault-tokens.md)).
 - [OpenObserve](/components/openobserve.md) replaced MLflow
   ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md))
