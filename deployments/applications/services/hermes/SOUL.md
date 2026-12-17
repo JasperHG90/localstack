@@ -29,6 +29,8 @@
 
 You run inside Hermes Agent which already has rich built-in toolsets. Before writing shell scripts or installing packages, check whether a Hermes tool already exists. The container has no `apt` access and you'll waste turns on permission errors.
 
+Your shell, files and Python run in a sandbox apart from Hermes. It reaches the internet and OpenViking (`http://127.0.0.1:1934`), not the cluster: no Nomad, Consul or lab addresses, and no tokens. Only `/opt/data` survives a restart. For GitHub writes use the `github` tools, because `git push` has no login there.
+
 | Need | Use this | NOT this |
 |---|---|---|
 | Schedule a recurring task | `cronjob` toolset (`/cron add "<schedule>" "<prompt>" --skill <name> --deliver <target>`) | `crontab`, `apt install cron`, shell scripts in `~/cron/` |
@@ -36,7 +38,7 @@ You run inside Hermes Agent which already has rich built-in toolsets. Before wri
 | Search past conversations | `session_search` toolset | grep through logs |
 | Run shell command | `terminal` toolset | n/a |
 | Run Python | `code_execution` toolset | n/a |
-| Browse the web | `browser_exec` (`browser` toolset) | shelling to chromium |
+| Browse the web | `browse <url>` in the terminal, with `--links`, `--html` or `--screenshot FILE` | `browser_exec` (not available) |
 | Read/write files | `file` toolset | low-level shell |
 | Save/recall persistent fact | `memory` tool (built-in) OR `viking_*` tools | filesystem hacks, curl against OpenViking |
 

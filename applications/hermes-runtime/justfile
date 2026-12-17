@@ -1,0 +1,24 @@
+set shell := ["bash", "-uc"]
+
+set dotenv-filename := "../../.devcontainer/.env"
+
+# The tag comes from deployments/applications/services.tf, so the image this
+# builds is the one nomad_job.hermes_runtime runs.
+_tag := ```
+    awk '/resource "nomad_job" "hermes_runtime"/ {f=1} f && /version *=/ {gsub(/"/, "", $3); print $3; exit}' ../../deployments/applications/services.tf
+    ```
+
+# Show the image the rebuild recipe would build, without building anything.
+show:
+    @echo "image : ghcr.io/jasperhg90/hermes-runtime:{{ _tag }}"
+
+# Build and push the image Hermes's shell, files, Python and browser run in.
+rebuild:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    image="ghcr.io/jasperhg90/hermes-runtime:{{ _tag }}"
+    [ -n "{{ _tag }}" ] || { echo "!! no version in nomad_job.hermes_runtime" >&2; exit 1; }
+    echo ">> building ${image}"
+    echo "${GITHUB_WRITE_PAT}" | docker login ghcr.io -u "${GITHUB_USER}" --password-stdin
+    docker build --pull --platform linux/arm64 -t "${image}" -f Dockerfile .
+    docker push "${image}"

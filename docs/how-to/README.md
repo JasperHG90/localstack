@@ -29,6 +29,7 @@
 - [How to move the Orange Pi OS to an NVMe drive](move-orange-pi-os-to-nvme.md): Move a running Orange Pi's operating system from its SD card to an NVMe drive and point the bootloader at it.
 - [How to narrow the monitoring firewall rules](narrow-the-monitoring-firewall-rules.md): Narrow who may connect to a monitoring port such as Prometheus, without ufw silently dropping rules, and delete the broad rule it replaces.
 - [How to publish and subscribe with the nats CLI](publish-and-subscribe-with-the-nats-cli.md): Send and receive fire-and-forget messages with core NATS pub/sub from the nats CLI.
+- [How to put Hermes's shell back inside Hermes](put-hermess-shell-back-inside-hermes.md): Undo the split between Hermes and its runtime, first live and then in Terraform.
 - [How to reach Prometheus directly](reach-prometheus-directly.md): Reach the Prometheus UI through an SSH tunnel to the monitoring node.
 - [How to rebuild and deploy the dash images](rebuild-the-dash-images.md): Build, push and deploy new dash-backend and dash-frontend images.
 - [How to rebuild and deploy the registry-ui images](rebuild-the-registry-ui-images.md): Build, push and deploy new registry-ui backend and frontend images.

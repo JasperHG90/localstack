@@ -1,6 +1,6 @@
 <mxfile host="drawio">
   <diagram id="ai" name="ai">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="1000" math="0" shadow="0">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="1220" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -11,7 +11,7 @@
           <mxGeometry x="40" y="62" width="1880" height="24" as="geometry" />
         </mxCell>
         <mxCell id="lab" value="&lt;b&gt;Homelab cluster&lt;/b&gt;&lt;br&gt;[Software System]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;dashPattern=6 4;verticalAlign=bottom;align=left;spacingLeft=12;spacingBottom=8;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;container=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="320" y="320" width="1600" height="600" as="geometry" />
+          <mxGeometry x="320" y="320" width="1600" height="820" as="geometry" />
         </mxCell>
         <mxCell id="operator" value="&lt;b&gt;Operator&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;Talks to Hermes from Hermes Desktop" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#e6e6e6;strokeColor=#8a8a8a;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="90" y="429" width="50" height="72" as="geometry" />
@@ -21,6 +21,9 @@
         </mxCell>
         <mxCell id="hermes" value="&lt;b&gt;Hermes&lt;/b&gt;&lt;br&gt;[Container: Python agent on radxa]&lt;br&gt;AI agent that saves to and recalls from OpenViking" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="380" y="400" width="200" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="hermes_runtime" value="&lt;b&gt;Hermes runtime&lt;/b&gt;&lt;br&gt;[Container: sshd in gVisor on radxa]&lt;br&gt;Runs Hermes's shell, files, Python and browser" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="930" width="200" height="130" as="geometry" />
         </mxCell>
         <mxCell id="agentgateway" value="&lt;b&gt;agentgateway&lt;/b&gt;&lt;br&gt;[Container: LLM gateway on radxa]&lt;br&gt;Checks each caller&amp;#x27;s Vault token and routes model calls" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="780" y="400" width="200" height="130" as="geometry" />
@@ -42,6 +45,14 @@
         </mxCell>
         <mxCell id="e_hermes_ov" value="Saves and searches context in&lt;br&gt;[HTTP API]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="hermes" target="openviking">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_hermes_runtime" value="Runs commands in&lt;br&gt;[SSH]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="hermes" target="hermes_runtime">
+          <mxGeometry relative="1" as="geometry" x="0.46">
+            <Array as="points">
+              <mxPoint x="345" y="510.5" />
+              <mxPoint x="345" y="995" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="e_ov_agentgateway" value="Sends embedding and summary calls to&lt;br&gt;[HTTPS via HAProxy]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="openviking" target="agentgateway">
           <mxGeometry relative="1" as="geometry" x="-0.3">

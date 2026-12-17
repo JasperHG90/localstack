@@ -306,9 +306,11 @@ EOT
       }
 
       env {
-        OV_UPSTREAM    = "http://${openviking_host}:1933"
-        OV_TOKEN_FILE  = "/secrets/ov_token"
-        OV_LISTEN_HOST = "127.0.0.1"
+        OV_UPSTREAM   = "http://${openviking_host}:1933"
+        OV_TOKEN_FILE = "/secrets/ov_token"
+        # The runtime calls it across the sandbox bridge. ufw admits that
+        # bridge and nothing else.
+        OV_LISTEN_HOST = "0.0.0.0"
         OV_LISTEN_PORT = "${openviking_proxy_port}"
       }
 
@@ -524,6 +526,36 @@ EOGITCONFIG
         destination = "local/gitconfig"
       }
 
+      # uid 10000 is the image's `hermes` user. ssh refuses a key that others
+      # can read.
+      template {
+        data        = <<EOF
+{{- with secret "${runtime_ssh_secret}" }}{{ .Data.data.private_key }}{{ end }}
+EOF
+        destination = "secrets/runtime_key"
+        perms       = "0400"
+        uid         = 10000
+        gid         = 10000
+      }
+
+      template {
+        data        = <<EOF
+${runtime_known_host}
+EOF
+        destination = "local/ssh_known_hosts"
+      }
+
+      # Hermes shares one SSH connection and sets no keepalive. When the runtime
+      # restarts, the peer vanishes and every command hangs for 11 minutes.
+      template {
+        data        = <<EOF
+Host *
+  ServerAliveInterval 5
+  ServerAliveCountMax 3
+EOF
+        destination = "local/ssh_keepalive.conf"
+      }
+
       env {
         HERMES_HOME            = "/opt/data"
         HERMES_YOLO_MODE       = "true"
@@ -559,18 +591,16 @@ EOGITCONFIG
         volumes = [
           "local/start-hermes.sh:/local/start-hermes.sh:ro",
           "local/gitconfig:/etc/gitconfig:ro",
+          "local/ssh_known_hosts:/etc/ssh/ssh_known_hosts:ro",
+          "local/ssh_keepalive.conf:/etc/ssh/ssh_config.d/keepalive.conf:ro",
         ]
       }
 
-      # No `memory_max`. Oversubscription is off at the Nomad server, so the
-      # scheduler zeroes MemoryMaxMB and the cgroup comes from `memory` alone.
-      # embark.hcl carries the measurement. The 2560 that sat here was never
-      # granted and 2048 was always the cap, so nothing moves at steady state.
-      # The apply does: a task-resources diff replaces the alloc, and the
-      # `force_pull` above re-pulls the image on the way back up.
+      # The gateway and one voice transcription peak at 1.34 GB together. Shell,
+      # Python and browser memory is the hermes-runtime job's.
       resources {
-        cpu    = 6000
-        memory = 2048
+        cpu    = 2000
+        memory = 1536
       }
     }
   }

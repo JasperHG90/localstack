@@ -404,9 +404,7 @@ def test_jobspec_reads_token_file() -> None:
     # The file always holds 20 minutes; a respawn every 15 keeps the server's copy live.
     assert 0 < github["max_lifetime_seconds"] < 1200
     for section in ("terminal", "code_execution"):
-        passthrough = config[section]["env_passthrough"]
-        assert "GH_TOKEN" not in passthrough
-        assert "GITHUB_PERSONAL_ACCESS_TOKEN" not in passthrough
+        assert "env_passthrough" not in config.get(section, {})
 
 
 def resource(tf: str, kind: str, name: str) -> str:

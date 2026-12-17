@@ -211,8 +211,9 @@ alerts `OpenVikingNotReady` (a reachable service with a sick backend) and
 restart loop with fast boots, is recorded above those rules in
 `alert-rules.yaml`.
 
-`resources` has `memory = 1536` and no `memory_max`: oversubscription is off,
-so the old `memory_max = 2560` was headroom the kernel never granted.
+`resources` has `memory = 1536` and no `memory_max`, so 1536 is the cap.
+Oversubscription was off until 2026-12-17, so the old `memory_max = 2560` was
+never granted.
 
 ## Retrieval and reflection knobs
 

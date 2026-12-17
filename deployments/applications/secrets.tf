@@ -163,6 +163,30 @@ resource "vault_kv_secret_v2" "hermes_api_server" {
   })
 }
 
+### Hermes logs in to its runtime over SSH with one key pair and checks the
+### runtime against the other. A job reads only its own prefix, so each gets
+### the private half it needs and no more.
+resource "tls_private_key" "hermes_runtime" {
+  for_each  = toset(["client", "host"])
+  algorithm = "ED25519"
+}
+
+resource "vault_kv_secret_v2" "hermes_runtime_client" {
+  mount = var.secret_mount
+  name  = "default/hermes/runtime_ssh"
+  data_json = jsonencode({
+    private_key = tls_private_key.hermes_runtime["client"].private_key_openssh
+  })
+}
+
+resource "vault_kv_secret_v2" "hermes_runtime_host" {
+  mount = var.secret_mount
+  name  = "default/hermes-runtime/ssh"
+  data_json = jsonencode({
+    host_key = tls_private_key.hermes_runtime["host"].private_key_openssh
+  })
+}
+
 ### OpenObserve's AI agent. OpenObserve sends this secret in
 ### X-O2-Internal-Secret, and the agent refuses server-to-server calls without
 ### it. The nomad-workloads role grants each job read only under its own

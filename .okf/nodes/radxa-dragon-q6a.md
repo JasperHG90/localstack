@@ -53,7 +53,8 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 
 | Job | Ports | Why here |
 |---|---|---|
-| `hermes` (four tasks, 6000 MHz and 2048 MB for the gateway) | 8642, 9119, sidecars 1934 and 8093 on loopback | Deployed here in `669435d`. It stays with OpenViking, which it reaches on `192.168.2.50:1933` over `lo`. See [Hermes](/components/hermes.md). |
+| `hermes-runtime` (6000 MHz, 896 MB reserved and 3072 MB cap) | 2222, from this node only | Where Hermes's commands run, under gVisor. This node has the second Podman socket it needs. See [Hermes](/components/hermes.md#the-runtime). |
+| `hermes` (five tasks, 2000 MHz and 1536 MB for the gateway) | 8642, 9119, sidecars 1934 (open to the runtime's bridge) and 8093 on loopback | Deployed here in `669435d`. It stays with OpenViking, which it reaches on `192.168.2.50:1933` over `lo`. See [Hermes](/components/hermes.md). |
 | `agentgateway` (400 MHz and 512 MB, plus a 32 MB `model-sync` sidecar) | 8090, 8091, 8092 | The operator's choice, in the room Bifrost left. The Jetson is kept for embark. See [agentgateway](/components/agentgateway.md). |
 | `openviking` (5000 MHz, 1536 MB) | 1933, sidecar 8094 on loopback | It was put beside Bifrost. Its calls now go through the edge, so the gateway does not tie it here. See [the OpenViking service](/components/openviking-service.md). |
 | `dash` (two tasks) | 8000, 8001 | Next to `oauth2-proxy`, which reaches it at `127.0.0.1:8000` and `:8001`. See [dash](/components/dash.md). |
@@ -65,7 +66,7 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 
 The system jobs `node-exporter` and `alloy` run here too.
 
-Host volumes: `hermes_data` (1 to 5 GiB), `openviking_data_v2` and the unused
+Host volumes: `hermes_data` (1 to 5 GiB), `hermes_runtime_data` (1 to 20 GiB), `openviking_data_v2` and the unused
 `openviking_data` (1 to 10 GiB each),
 `driftwatch_data` (unused) and `registry_ui_data` (100 MiB to 1 GiB each), `nats_data`
 (2 to 20 GiB).
@@ -96,6 +97,13 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 
 ## Quirks and traps
 
+- **Two repositories fail `apt update`.** On 2026-12-17 the HashiCorp signing key
+  was missing (`NO_PUBKEY FC9CA96ACA026560`) and Radxa's own repository had
+  changed its `Origin`. Nobody has accepted either. The gVisor role refreshes
+  only its own list, so it works around them.
+- **Restarting Nomad can restart jobs.** The restart on 2026-12-17 replaced
+  agentgateway and one `backend` container with
+  `failed to start logmon`. The other 20 containers kept running.
 - **Loopback pairs move together.** dash with `oauth2-proxy` and registry-ui
   with `oauth2-proxy-registry-ui` dial `127.0.0.1`. The two proxies are in the infrastructure root and their
   upstreams are literals there, so moving either half breaks the pair with no

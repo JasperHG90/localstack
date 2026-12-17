@@ -100,6 +100,7 @@ and step with the arrow keys.
 - [Call OpenViking from the CLI](how-to/call-openviking-from-the-cli.md)
 - [Verify an OpenViking deployment](how-to/verify-an-openviking-deployment.md)
 - [Save something to OpenViking through Hermes](how-to/save-something-to-openviking-through-hermes.md)
+- [Put Hermes's shell back inside Hermes](how-to/put-hermess-shell-back-inside-hermes.md)
 - [Sync a folder to OpenViking from the devcontainer](how-to/sync-a-folder-to-openviking-from-the-devcontainer.md)
 - [Add, remove, or reorder a dash tile](how-to/change-a-dash-tile.md)
 - [Rebuild and deploy the dash images](how-to/rebuild-the-dash-images.md)

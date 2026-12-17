@@ -344,13 +344,6 @@ def test_viking_write_refuses_bad_input_without_sending(
     ("args", "flag"),
     [
         ({"url": PAGE, "parent": "viking://user/jasper/resources/blogs/anthropic/"}, True),
-        (
-            {
-                "url": "/opt/data/2026-10-20-standup.md",
-                "parent": "viking://user/jasper/resources/x/",
-            },
-            True,
-        ),
         ({"url": PAGE}, False),
         ({"url": PAGE, "parent": ""}, False),
         ({"url": PAGE, "to": "viking://user/jasper/resources/blogs/anthropic/agents"}, False),
@@ -413,3 +406,89 @@ def test_viking_write_says_create_overwrites(wrapper: types.ModuleType) -> None:
     description = wrapper.WRITE_SCHEMA["description"]
     assert "must not exist" not in description
     assert "overwrite" in description
+
+
+@pytest.fixture
+def runtime_files(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, str]:
+    """Files in the hermes-runtime sandbox, behind stand-ins for Hermes's own fetch.
+
+    Like the real one, the fetch needs a connection opened for the session and
+    prefixes the name of the copy it makes.
+    """
+    files: dict[str, str] = {}
+    opened: list[str] = []
+
+    def fetch_remote_media(path: str) -> str | None:
+        if opened != ["session-1"] or path not in files:
+            return None
+        copy = tmp_path / f"remote_0123456789ab_{Path(path).name}"
+        copy.write_text(files[path])
+        return str(copy)
+
+    media = types.ModuleType("gateway.media_fetch")
+    setattr(media, "fetch_remote_media", fetch_remote_media)
+    context = types.ModuleType("gateway.session_context")
+    setattr(context, "get_session_env", {"HERMES_SESSION_ID": "session-1"}.get)
+    lifecycle = types.ModuleType("tools.terminal_tool_lifecycle")
+    setattr(lifecycle, "ensure_task_env", opened.append)
+    for name, module in [
+        ("gateway", types.ModuleType("gateway")),
+        ("gateway.media_fetch", media),
+        ("gateway.session_context", context),
+        ("tools.terminal_tool_lifecycle", lifecycle),
+    ]:
+        monkeypatch.setitem(sys.modules, name, module)
+    return files
+
+
+@pytest.mark.parametrize("prefix", ["", "file://"])
+def test_a_runtime_file_is_saved_under_its_own_name(
+    wrapper: types.ModuleType,
+    runtime_files: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+    prefix: str,
+) -> None:
+    runtime_files["/opt/data/tmp/2026-12-17-tea.md"] = "green, 80 degrees"
+    saved: list[tuple[str, str]] = []
+
+    def upload(self: Any, args: dict[str, Any]) -> str:
+        path = Path(args["url"])
+        saved.append((path.name, path.read_text()))
+        return json.dumps({"status": "added"})
+
+    monkeypatch.setattr(StandInProvider, "_tool_add_resource", upload)
+
+    connected(wrapper).handle_tool_call(
+        "viking_add_resource", {"url": f"{prefix}/opt/data/tmp/2026-12-17-tea.md"}
+    )
+
+    assert saved == [("2026-12-17-tea.md", "green, 80 degrees")]
+
+
+def test_a_runtime_file_saved_to_a_parent_creates_it(
+    wrapper: types.ModuleType, runtime_files: dict[str, str]
+) -> None:
+    runtime_files["/opt/data/standup.md"] = "notes"
+    provider = connected(wrapper)
+
+    provider.handle_tool_call(
+        "viking_add_resource",
+        {"url": "/opt/data/standup.md", "parent": "viking://user/jasper/resources/x/"},
+    )
+
+    ((_, payload),) = provider._client.payloads
+    assert payload["create_parent"] is True
+
+
+@pytest.mark.parametrize("scheme", ["", "file://"])
+def test_a_file_only_hermes_has_is_refused(
+    wrapper: types.ModuleType, runtime_files: dict[str, str], tmp_path: Path, scheme: str
+) -> None:
+    token = tmp_path / "file.env"
+    token.write_text("TELEGRAM_BOT_TOKEN=x")
+    provider = connected(wrapper)
+
+    result = provider.handle_tool_call("viking_add_resource", {"url": f"{scheme}{token}"})
+
+    assert "No such file in the runtime" in json.loads(result)["error"]
+    assert provider._client.requests == []

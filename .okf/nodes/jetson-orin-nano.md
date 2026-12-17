@@ -113,10 +113,12 @@ scrape targets, all `192.168.2.46`.
   allocator hitting that limit. embark's `memory = 5632` leaves about 967 MB
   for a host baseline measured at about 1019 MB. 6144 would move the failure
   to the host OOM killer (commit `528ef7f`).
-- **`memory_max` is not headroom.** Oversubscription is off at the server,
-  so the cgroup is set from `memory` alone. This was measured here, with
+- **`memory_max` works since 2026-12-17.** `nomad_scheduler_config.cluster`
+  turned oversubscription on for [Hermes's runtime](/components/hermes.md#the-runtime).
+  Until then the cgroup came from `memory` alone. That was measured here, with
   `memory=4096/memory_max=5120` producing a 4096 MiB cgroup, and every other
-  jobspec that cites the finding points at `embark.hcl`.
+  jobspec that cites the finding points at `embark.hcl`. Those comments are out
+  of date, and editing one would register its job again.
 - **Reservations did not match the box.** On 2026-08-22, with a second,
   6.5 GB job still here, the node had 389 MiB available of 7.4 GiB (SY1 plan
   review). Check `free -m` before trusting Nomad's numbers on this host.
