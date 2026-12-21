@@ -118,8 +118,8 @@ Results are in OpenObserve:
   its trace or its logs.
 - **The trace** of a call has the prompt on agentgateway's span and an
   `llm-guard` span under it, with `guard_verdict`, `guard_hits` and
-  `guard_scores`. The question to the decision model (`/v1/systemone`) is under
-  that.
+  `guard_scores`. The question to the decision model (`/v1/systemone`) is in
+  the same trace.
 - **Dataset `guard_prompts`** gets each scored prompt within about five minutes:
   the message as input, the guard model's verdict and scores as output. Its tags are
   the verdict, the caller and the policies hit. It leaves out a prompt with a masked
