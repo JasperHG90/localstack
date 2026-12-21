@@ -104,5 +104,6 @@
     }
   ],
   "samplingMode": "rate",
-  "samplingValue": 1.0
+  "samplingValue": 1.0,
+  "paused": true
 }

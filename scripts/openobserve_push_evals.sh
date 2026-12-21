@@ -109,6 +109,8 @@ for file in $(files eval_jobs); do
       and all(.scorers[]; (.name as $n | $names[0] | index($n)) and (.inputMapping | type == "object"))' \
     "$file" >/dev/null ||
     { echo "$file: every entry in scorers needs a name that a file in scorers names, and an inputMapping" >&2; exit 1; }
+  jq -e '.paused | type == "boolean" or . == null' "$file" >/dev/null ||
+    { echo "$file: paused must be true or false" >&2; exit 1; }
 done
 
 # The backgrounded master must not hold Terraform's output pipes open, or
@@ -227,7 +229,7 @@ done
 for file in $(files eval_jobs); do
   name=$(jq -r .name "$file")
   jq --slurpfile ids "$dir/scorer_ids.json" \
-    '. + {scorers: [.scorers[] | $ids[0][.name]],
+    'del(.paused) + {scorers: [.scorers[] | $ids[0][.name]],
       inputMapping: ([.scorers[] | {($ids[0][.name]): .inputMapping}] | add),
       spanSelectors: (.spanSelectors // []), spanSelectorBindings: (.spanSelectorBindings // {}),
       traceConfig: (.traceConfig // null), sessionConfig: (.sessionConfig // null)}' \
@@ -240,7 +242,13 @@ for file in $(files eval_jobs); do
     echo "updating eval job $name" >&2
     as_root -X PUT --data @"$dir/body.json" "$api/eval_jobs/$(jq -r .id <<<"$row")" >/dev/null
   fi
-  if [ "$(jq -r .status <<<"$row")" != active ]; then
+  status=$(jq -r .status <<<"$row")
+  if jq -e .paused "$file" >/dev/null; then
+    if [ "$status" = active ]; then
+      echo "pausing eval job $name" >&2
+      as_root -X POST --data '{}' "$api/eval_jobs/$(jq -r .id <<<"$row")/pause" >/dev/null
+    fi
+  elif [ "$status" != active ]; then
     echo "activating eval job $name" >&2
     as_root -X POST --data '{}' "$api/eval_jobs/$(jq -r .id <<<"$row")/activate" >/dev/null
   fi

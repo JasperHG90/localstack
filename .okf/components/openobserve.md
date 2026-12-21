@@ -510,7 +510,7 @@ POST of a score config or scorer name answers 409, but a second POST of an eval
 job name makes a duplicate in `draft`, so the script never POSTs a job name it
 finds. PUT keeps a job's status, and activating an active job answers 400, so
 the script activates only a job that is not `active`, which also turns a job
-paused in the UI back on (spike:openobserve-evals-from-git/3).
+paused in the UI back on. `"paused": true` in the job's file keeps it off (spike:openobserve-evals-from-git/3).
 
 **An unknown filter operator matches everything.** `PUT eval_jobs` stored a
 filter with `operator: "bogus_op"` and 200, and the job then scored unrelated
@@ -552,7 +552,11 @@ that one dataset. Scorers and the log streams answer it 403.
 `default/openobserve-dataset-feeder/openobserve`. OpenObserve shows a token only
 when it makes or rotates one. To rotate, set `token` there to `unset` and apply.
 
-**The shadow guard.** Scorers `guard_hate`, `guard_secrets` and 11 more ask the
+**The shadow guard is off.** Both its eval jobs are paused since 2026-12-21, because
+[llm-guard](/components/llm-guard.md) checks the same prompts at the gateway. Since
+then nothing scores replies. To turn a job on, drop `paused` from its file in
+`openobserve/evals/eval_jobs/` and apply. The rest of this part says how it works
+when on. Scorers `guard_hate`, `guard_secrets` and 11 more ask the
 questions of the
 [moderation prototype](/prototypes/content-moderation-with-a-decision-model/README.md)
 about every model call, and block nothing. Eval job `Shadow guard: inputs` asks 12

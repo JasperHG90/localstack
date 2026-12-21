@@ -109,6 +109,7 @@ def test_guard_scores_only_the_fields_the_gateway_cuts_to_one_message() -> None:
     gateway = (APPS / "services" / "agentgateway" / "gateway.yaml").read_text()
     jobs = _guard("eval_jobs")
     assert set(jobs) == {"guard_input", "guard_output"}
+    assert all(job["paused"] is True for job in jobs.values()), "llm-guard took over"
     for field, job in jobs.items():
         mappings = [scorer["inputMapping"] for scorer in job["scorers"]]
         assert mappings == [{"input": f"{{{{{field}}}}}"}] * len(mappings)
@@ -373,6 +374,13 @@ if method == "POST" and len(parts) == 3 and parts[2] == "activate":
     job["status"] = "active"
     save()
     answer(job)
+if method == "POST" and len(parts) == 3 and parts[2] == "pause":
+    [job] = [r for r in rows if r["id"] == parts[1]]
+    if job["status"] != "active":
+        sys.exit(22)
+    job["status"] = "paused"
+    save()
+    answer(job)
 sys.exit(22)
 """
 
@@ -478,6 +486,34 @@ def test_push_second_run_with_unchanged_files_writes_nothing(fake: _Fake) -> Non
     _ok(fake.run())
     assert fake.writes() == []
     assert {k: [r.get("version") for r in fake.db()[k]] for k in KINDS} == versions
+
+
+def test_push_pauses_a_job_whose_file_says_so_and_turns_it_back_on(
+    fake: _Fake, tmp_path: Path
+) -> None:
+    def paused(value: object) -> Path:
+        return _broken(
+            tmp_path / json.dumps(value).strip('"'),
+            "eval_jobs",
+            "viking_search_relevance.json",
+            {"paused": value},
+        )
+
+    _ok(fake.run())
+    off = paused(True)
+    _ok(fake.run(off))
+    [write] = fake.writes()
+    assert write["path"].endswith("/pause")
+    [job] = fake.db()["eval_jobs"]
+    assert job["status"] == "paused" and "paused" not in job
+    _ok(fake.run(off))
+    assert fake.writes() == []
+    _ok(fake.run(paused(False)))
+    assert fake.db()["eval_jobs"][0]["status"] == "active"
+
+    refused = fake.run(paused("yes"))
+    assert refused.returncode != 0 and "paused must be true or false" in refused.stderr
+    assert fake.writes() == []
 
 
 def test_push_adopts_existing_objects_by_name_without_a_second_post(fake: _Fake) -> None:

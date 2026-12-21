@@ -52,6 +52,7 @@ Which spans to score, how often, and with which scorers.
 | `filterCondition` | Which spans qualify: a `group` of `condition`s, each a `column`, an `operator` and a `value`. |
 | `scorers` | A list of `{"name": ..., "inputMapping": {...}}`. `name` is a file in `scorers/`. `inputMapping` fills each template variable from a span field, as in `{"input": "{{gen_ai_tool_call_arguments}}"}`. |
 | `samplingMode`, `samplingValue` | `rate` and a fraction: `0.1` scores one span in ten. |
+| `paused` | Optional. `true` keeps the job but stops it scoring. |
 
 The filter allows the operators `=`, `!=`, `contains` and `not_contains`.
 Before it writes anything, the push refuses any other operator, a condition
@@ -74,7 +75,8 @@ tool call.
 
 ## The shadow guard
 
-The `guard_*` files score every model call for harmful content, secrets and prompt
+Both jobs are paused since 2026-12-21: llm-guard now checks prompts at the gateway.
+When on, the `guard_*` files score every model call for harmful content, secrets and prompt
 injection, and block nothing. They read `guard_input` and `guard_output`, span
 fields that hold one message each. See "The shadow guard" in
 `.okf/components/openobserve.md`.
@@ -92,6 +94,6 @@ fields that hold one message each. See "The shadow guard" in
 3. Points a scorer at its score config's latest version, so a changed score
    config also updates its scorers.
 4. Activates every eval job that is not active, so a job paused in the UI is
-   turned back on. To stop a job, delete its file and the job in the UI.
+   turned back on. To stop a job, set `"paused": true` in its file.
 
 It never deletes an object that has no file.

@@ -101,7 +101,8 @@ format and keeps them.
 ## What it misses
 
 - **Replies.** Only prompts are checked. OpenObserve's [shadow
-  guard](/components/openobserve.md) scores replies afterwards.
+  guard](/components/openobserve.md) can score replies afterwards, but its jobs are
+  paused since 2026-12-21.
 - **Tool results**, where injected instructions arrive.
 - **Text after 8,000 characters**, conversations over 8 MiB, and text a caller
   wraps in `<system-reminder>` itself. Each is a way around it once it blocks.

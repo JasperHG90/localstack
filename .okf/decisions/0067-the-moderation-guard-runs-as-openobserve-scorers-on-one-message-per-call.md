@@ -79,3 +79,7 @@ probes, but it sends the text to Ollama and costs per call.
 - d1's false alarms hide real hits, or the Mac slows its other models.
 - A question is ready to block, which moves it into agentgateway.
 - OpenObserve can map part of a field, or ask several questions in one call.
+
+## Corrections
+
+- 2026-12-21: both eval jobs are paused, because llm-guard (ADR 0068) checks prompts at the gateway.
