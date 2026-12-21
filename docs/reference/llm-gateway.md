@@ -123,7 +123,8 @@ Results are in OpenObserve:
   the same trace.
 - **Dataset `guard_prompts`** gets each scored prompt within about five minutes:
   the message as input, the guard model's verdict and scores as output. Its tags are
-  the verdict, the caller and the policies hit. It leaves out a prompt with a masked
+  the verdict, the caller and the policies hit. A text sent more than once gets one
+  item, with the first caller's tag. It leaves out a prompt with a masked
   secret or a hit on `secrets`, OpenViking's prompts that hit nothing, and the checks of Claude Code's auto
   mode, which resend the whole chat.
 - **The logs** of job `llm-guard` hold the scores and the trace id, never the

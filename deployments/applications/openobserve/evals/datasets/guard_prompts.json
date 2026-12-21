@@ -1,6 +1,6 @@
 {
   "name": "guard_prompts",
-  "description": "What llm-guard's model was asked and answered, one item per checked prompt: the newest user message as input, the verdict and every score as output. Tagged with the verdict, the caller and each policy it hit. The output is the model's guess: correct it to label an item. Left out: prompts with a masked secret or a hit on the secrets policy, OpenViking's prompts that hit nothing, and the checks of Claude Code's auto mode, which resend the whole chat. Filled every 5 minutes by Nomad job openobserve-dataset-feeder.",
+  "description": "What llm-guard's model was asked and answered, one item per different prompt: the newest user message as input, the verdict and every score as output. Tagged with the verdict, the caller and each policy it hit. The output is the model's guess: correct it to label an item. Left out: prompts with a masked secret or a hit on the secrets policy, OpenViking's prompts that hit nothing, and the checks of Claude Code's auto mode, which resend the whole chat. Filled every 5 minutes by Nomad job openobserve-dataset-feeder.",
   "tags": [
     "llm-guard"
   ]

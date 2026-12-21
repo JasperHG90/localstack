@@ -564,7 +564,8 @@ these are `manual` items. OpenObserve does not refuse a second copy of those, so
 the job looks for the call's span id in the metadata first. The trace holds the raw
 prompt, so one in which the gateway masked a secret is left out, going by
 `guard.prompt_masked`. So is one that hit the `secrets` policy, since a plain password
-matches no masking pattern. `gateway.masked` is no use for that: one old secret in a chat
+matches no masking pattern, and a text already among the newest items, since Hermes
+sends each message to a second model for a title. `gateway.masked` is no use for that: one old secret in a chat
 sets it on every later call. Checked live on 2026-12-21: the
 item list returns the metadata, and later runs added no item twice.
 

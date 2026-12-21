@@ -206,7 +206,7 @@ def _prompt(number: int, **fields: Any) -> dict[str, Any]:
         "call_id": f"c{number}",
         "trace_id": f"t{number}",
         "called_at": 1000 + number,
-        "prompt": "Message a user sent to an AI assistant:\n\nhello\n\nthere",
+        "prompt": f"Message a user sent to an AI assistant:\n\nhello\n\nthere {number}",
         "outcome": 4,
         "hits": "harassment=0.90 (flag), pii=0.80 (monitor)",
         "scores": "harassment=0.90, pii=0.80, hate=0.01",
@@ -225,7 +225,7 @@ def test_feed_adds_each_guarded_prompt_once_with_its_verdict(openobserve: _OpenO
     assert len(openobserve.guard_items) == 61
     first, last = openobserve.guard_items[0], openobserve.guard_items[-1]
     assert first["entryPoint"] == "manual"
-    assert first["input"] == "hello\n\nthere"
+    assert first["input"] == "hello\n\nthere 0"
     assert first["tags"] == ["flag", "operator", "harassment", "pii"]
     assert first["expectedOutput"] == {
         "verdict": "flag",
@@ -234,6 +234,15 @@ def test_feed_adds_each_guarded_prompt_once_with_its_verdict(openobserve: _OpenO
     }
     assert first["metadata"]["trace_id"] == "t0"
     assert last["tags"] == ["pass", "operator"]
+
+
+def test_feed_adds_a_repeated_text_once(openobserve: _OpenObserve) -> None:
+    text = "Message a user sent to an AI assistant:\n\nsame"
+    openobserve.prompts = [_prompt(1, prompt=text), _prompt(2, prompt=text), _prompt(3)]
+    assert "3 calls, 2 added, 0 failed, 1 left out" in openobserve.run().stdout
+    openobserve.prompts.append(_prompt(4, prompt=text))
+    assert "4 calls, 0 added" in openobserve.run().stdout
+    assert [i["metadata"]["span_id"] for i in openobserve.guard_items] == ["c1", "c3"]
 
 
 def test_feed_takes_an_openviking_prompt_only_when_a_policy_was_hit(

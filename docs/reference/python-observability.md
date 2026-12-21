@@ -48,7 +48,7 @@ The steps for each are in
 - **Traces:** the Traces page. Search by service name, or paste a trace ID.
 - **Correlation:** a log line's `trace_id` is its own column in
   the `nomad` stream, and the log detail's "View Trace" button opens that
-  trace.
+  trace, once you pick the `default` stream beside it.
 
 ### Dashboards
 

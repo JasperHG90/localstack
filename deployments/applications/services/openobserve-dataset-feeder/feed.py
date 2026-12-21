@@ -18,7 +18,9 @@ A guarded prompt is one user message llm-guard scored: the message is the input 
 the guard model's verdict and scores are the output. It leaves out the chat's
 history, which only a "manual" item can do: a "telemetry" one takes the whole input
 of its span. OpenObserve does not spot a repeat of those, so
-the call's span id goes in the metadata and a run looks for it there. The trace has
+the call's span id goes in the metadata and a run looks for it there. Only the first
+call with a given text goes in: Hermes sends each message to a second model for a
+title. A run compares with the newest items, so an old text can return. The trace has
 the prompt as the caller sent it, so two kinds are left out, because a dataset
 keeps its items for good: one in which the gateway masked a secret, and one that hit
 the "secrets" policy, such as a plain password no pattern matches.
@@ -116,18 +118,21 @@ def rows(sql: str, start: int, end: int) -> list[Json]:
             return found
 
 
-def newest_items(path: str, count: int) -> set[str]:
-    """The spans behind at least the newest `count` items, deleted ones included."""
+def newest_items(path: str, count: int) -> tuple[set[str], set[str]]:
+    """The spans and texts of at least the newest `count` items, deleted ones included."""
     spans: set[str] = set()
+    texts: set[str] = set()
     for start in range(0, count, PAGE):
         page = call(f"{path}?includeDeleted=true&from={start}&size={PAGE}")["list"]
         for held in page:
             span = held.get("sourceSpanId") or (held.get("metadata") or {}).get("span_id")
             if span:
                 spans.add(span)
+            if isinstance(held.get("input"), str):
+                texts.add(held["input"])
         if len(page) < PAGE:
             break
-    return spans
+    return spans, texts
 
 
 def item(span: Json) -> Json:
@@ -176,14 +181,20 @@ def prompt_item(row: Json) -> Json:
 def add(name: str, found: int, items: dict[str, Json]) -> bool:
     """Post the items, keyed by span, that the dataset lacks. False when one failed."""
     path = f"datasets/{dataset_id(name)}/items"
-    known = newest_items(path, found + PAGE)
+    spans, texts = newest_items(path, found + PAGE)
     added = failed = 0
     left_out = found - len(items)
     for span, body in items.items():
-        if span in known:
+        if span in spans:
+            continue
+        # Only a prompt has its text here. The same text gets the same scores.
+        if body.get("input") in texts:
+            left_out += 1
             continue
         try:
             added += call(path, body)["created"]
+            if "input" in body:
+                texts.add(body["input"])
         except OSError as error:
             reason = error.read(300) if isinstance(error, urllib.error.HTTPError) else b""
             if b"input cannot be empty" in reason:
