@@ -47,8 +47,8 @@ The steps for each are in
   column.
 - **Traces:** the Traces page. Search by service name, or paste a trace ID.
 - **Correlation:** a log line's `trace_id` is its own column in
-  the `nomad` stream, and the log detail's "View Trace" button opens that
-  trace, once you pick the `default` stream beside it.
+  the `nomad` stream, and "Open trace" in the menu on that field opens the
+  trace.
 
 ### Dashboards
 
@@ -65,7 +65,7 @@ until the next apply. See
 - Log levels: `DEBUG`/`INFO`/`WARNING`/`ERROR`/`CRITICAL`, uppercase, standard
   Python.
 - Trace IDs: if you propagate them, log them under the field name `trace_id`
-  so OpenObserve's "View Trace" button works without per-app config.
+  so OpenObserve's "Open trace" link works without per-app config.
 
 ## See also
 

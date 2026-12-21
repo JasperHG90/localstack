@@ -91,6 +91,8 @@ sources:
     resource: scripts/openobserve_push_genai_settings.sh
   - id: agent-mapping
     resource: deployments/applications/openobserve/gen_ai/agent_mapping.json
+  - id: cross-links
+    resource: deployments/applications/openobserve/cross_links.json
   - id: agent-mapping-test
     resource: cli/tests/test_openobserve_agent_mapping.py
   - id: hermes-jobspec
@@ -227,7 +229,8 @@ the rest) shows as its own agent.
 `/api/default/settings/gen_ai/agent_mapping` and PUTs the file only when the
 stored mapping differs. A PUT replaces all four keys, so the file holds all
 four, and its empty `agent_id_fields`, `env_fields` and `version_fields`
-replace OpenObserve's defaults for those.
+replace OpenObserve's defaults for those. The same script pushes the log links in
+`deployments/applications/openobserve/cross_links.json`.
 
 agentgateway fills the session on the same span, from the first of these a
 request carries:

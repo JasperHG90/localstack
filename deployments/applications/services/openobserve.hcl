@@ -75,6 +75,9 @@ job "openobserve" {
       ### The log detail shows "View Trace" for a row's trace_id column only
       ### with service streams off (spike:openobserve-log-trace-links/2). It
       ### loses the "Correlated" tabs, which a nomad row cannot fill anyway.
+      ### That button starts on the first trace stream by name, _evaluator, and
+      ### no setting changes it, so openobserve/cross_links.json adds a link
+      ### that always opens the default stream.
       ###
       ### RUST_LOG is warn (OpenObserve reads no ZO_LOG_LEVEL): at info, OpenObserve's access and search lines
       ### were about 84,000 an hour, 80% of the nomad stream, and Alloy shipped
@@ -96,6 +99,7 @@ job "openobserve" {
         O2_OPENFGA_BASE_URL              = "http://127.0.0.1:8080"
         O2_OPENFGA_AUTH_METHOD           = "api_token"
         O2_SERVICE_STREAMS_ENABLED       = "false"
+        ZO_ENABLE_CROSS_LINKING          = "true"
         RUST_LOG                         = "warn"
         AWS_WEB_IDENTITY_TOKEN_FILE      = "/secrets/nomad_seaweedfs.jwt"
         AWS_ROLE_ARN                     = "arn:aws:iam::role/openobserve"

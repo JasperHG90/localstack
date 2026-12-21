@@ -41,6 +41,8 @@ PRICING = APPS / "openobserve" / "gen_ai" / "model_pricing.json"
 EMBARK_MODELS = APPS / "services" / "embark" / "models.json"
 MODELS_API = "/api/default/llm/models"
 TOOL_CALLS_SQL = APPS / "openobserve" / "gen_ai" / "tool_calls.sql"
+CROSS_LINKS = APPS / "openobserve" / "cross_links.json"
+SETTINGS_API = "/api/default/settings"
 TOOL_CALLS_PIPELINE = APPS / "openobserve" / "gen_ai" / "tool_calls_pipeline.json"
 
 # The Ollama Cloud models agentgateway serves on a flat subscription.
@@ -221,6 +223,12 @@ elif name == "curl":
         if method == "PUT":
             (state / "mapping.json").write_text(json.dumps(body))
         answer(200, json.loads((state / "mapping.json").read_text()))
+    if path == "/api/default/settings":
+        settings = json.loads((state / "settings.json").read_text())
+        if method == "POST":
+            (state / "settings.json").write_text(json.dumps({**settings, **body}))
+            answer(200, {"successful": "true"})
+        answer(200, {"data": settings})
     functions = json.loads((state / "functions.json").read_text())
     if path == "/api/default/functions":
         if method == "GET":
@@ -322,6 +330,7 @@ class _Fake:
         self.seed_models([])
         self.seed_functions([])
         self.seed_pipelines([])
+        self.seed_cross_links([])
         stub = _STUB.replace("__PYTHON__", sys.executable)
         for command in ("vault", "ssh", "curl", "sleep"):
             (self.bin / command).write_text(stub)
@@ -338,6 +347,10 @@ class _Fake:
 
     def seed_pipelines(self, stored: list[dict[str, Any]]) -> None:
         (self.state / "pipelines.json").write_text(json.dumps(stored))
+
+    def seed_cross_links(self, links: list[dict[str, Any]]) -> None:
+        settings = {"scrape_interval": 15, "cross_links": links}
+        (self.state / "settings.json").write_text(json.dumps(settings))
 
     def stored(self, name: str) -> list[dict[str, Any]]:
         loaded: list[dict[str, Any]] = json.loads((self.state / f"{name}.json").read_text())
@@ -365,6 +378,7 @@ class _Fake:
                 str(PRICING),
                 str(TOOL_CALLS_SQL),
                 str(TOOL_CALLS_PIPELINE),
+                str(CROSS_LINKS),
             ],
             env=env,
             stdin=subprocess.DEVNULL,
@@ -430,6 +444,29 @@ def test_push_keeps_the_root_password_off_command_lines_and_output(fake: _Fake) 
     assert ROOT_PASSWORD not in argv
     assert ROOT_PASSWORD not in result.stdout
     assert ROOT_PASSWORD not in result.stderr
+
+
+# ---- the cross-links push ----
+
+
+def test_the_trace_link_opens_the_default_stream_from_a_trace_id() -> None:
+    [link] = json.loads(CROSS_LINKS.read_text())
+    assert link["fields"] == [{"name": "trace_id"}]
+    assert "stream=default&trace_id=${field.__value}&" in link["url"]
+
+
+def test_push_sends_only_the_cross_links_and_only_when_they_differ(fake: _Fake) -> None:
+    for posts in (1, 0):
+        result = fake.run()
+        assert result.returncode == 0, result.stderr
+        sent = [r["body"] for r in fake.requests("POST", SETTINGS_API)]
+        assert sent == [{"cross_links": json.loads(CROSS_LINKS.read_text())}] * posts
+
+
+def test_terraform_provisioner_passes_the_cross_links_file() -> None:
+    assert "openobserve/cross_links.json" in _block(
+        _push_resource(), r'^\s*provisioner "local-exec"'
+    )
 
 
 # ---- the price push ----

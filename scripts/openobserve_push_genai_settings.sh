@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Push OpenObserve's gen_ai agent mapping, model prices and tool-call pipeline from git, so the
+# Push OpenObserve's gen_ai agent mapping, model prices, tool-call pipeline and cross-links from git, so the
 # files win over a UI edit or a wiped volume. Run by terraform_data.openobserve_genai_settings
 # (deployments/applications/services.tf) on every apply. The tunnel, the root
 # login and the health wait work as in openobserve_push_alerts.sh.
@@ -29,13 +29,16 @@
 # pipeline_id and version GET returns, only when a field the file sets
 # differs; a PUT keeps the run cursor, a delete and POST would reset it.
 #
+# A cross-link is a menu entry on a log field. The org settings POST changes only
+# the keys it is sent, so it carries cross_links alone.
+#
 # The root password may not reach a command line, where `ps` shows it. Never
 # add `set -x`.
 
 set -euo pipefail
 
-if [ "$#" -ne 8 ]; then
-  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <agent_mapping_json> <model_pricing_json> <tool_calls_sql> <tool_calls_pipeline_json>" >&2
+if [ "$#" -ne 9 ]; then
+  echo "usage: $0 <ssh_target> <ssh_key> <kv_mount> <root_kv_path> <agent_mapping_json> <model_pricing_json> <tool_calls_sql> <tool_calls_pipeline_json> <cross_links_json>" >&2
   exit 64
 fi
 ssh_target=$1
@@ -46,6 +49,7 @@ mapping=$5
 pricing=$6
 tool_calls_sql=$7
 tool_calls_pipeline=$8
+cross_links=$9
 
 email=$(vault kv get -mount="$kv_mount" -field=email "$root_path")
 password=$(vault kv get -mount="$kv_mount" -field=password "$root_path")
@@ -120,6 +124,16 @@ for model in $(jq -r 'keys[]' "$pricing"); do
     as_root -X PUT --data @"$dir/want.json" "$url/$(jq -r .id "$dir/have.json")" >/dev/null
   fi
 done
+
+url=http://localhost/api/default/settings
+as_root "$url" >"$dir/settings.json"
+if jq -e --slurpfile f "$cross_links" '.data.cross_links == $f[0]' "$dir/settings.json" >/dev/null; then
+  echo "cross-links are up to date" >&2
+else
+  echo "updating cross-links" >&2
+  jq '{cross_links: .}' "$cross_links" >"$dir/want.json"
+  as_root -X POST --data @"$dir/want.json" "$url" >/dev/null
+fi
 
 # True when every field the file sets is stored with the same value. GET adds
 # server fields (pipeline_id, version, positions as floats), so the two are

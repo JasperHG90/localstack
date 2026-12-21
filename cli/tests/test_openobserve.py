@@ -99,6 +99,10 @@ def test_service_streams_are_off_so_log_detail_shows_view_trace(env: dict[str, s
     assert env.get("O2_SERVICE_STREAMS_ENABLED") == "false"
 
 
+def test_cross_linking_is_on_so_a_trace_id_offers_open_trace(env: dict[str, str]) -> None:
+    assert env.get("ZO_ENABLE_CROSS_LINKING") == "true"
+
+
 def test_log_level_is_warn_so_its_own_info_lines_stay_out_of_the_log_streams(
     env: dict[str, str],
 ) -> None:

@@ -214,7 +214,11 @@ OpenObserve's log detail shows "View Trace" for that column only with
 "Correlated" tabs (spike:openobserve-log-trace-links/2). It also breaks "View
 Logs" on a span: v1.2.0 asks that service which streams to search, so the button
 always says "No correlated logs found for this span". Turned on in a local copy,
-the service still learned no stream, so it stays off. Journald lines are
+the service still learned no stream, so it stays off. "View Trace" starts on the
+first trace stream by name, which is `_evaluator`, and says "Trace not found" there.
+No setting changes that, so `ZO_ENABLE_CROSS_LINKING` is on and
+`deployments/applications/openobserve/cross_links.json` adds "Open trace" to the
+`trace_id` field, which always opens `default`. Journald lines are
 not parsed: no unit writes trace ids there.
 
 `loki.source.journal "journal"` sets no `path`, so Alloy reads both the

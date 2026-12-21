@@ -19,6 +19,7 @@ sources:
   - resource: scripts/openobserve_push_genai_settings.sh
   - resource: deployments/applications/openobserve/gen_ai/tool_calls.sql
   - resource: deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json
+  - resource: deployments/applications/openobserve/cross_links.json
   - resource: cli/src/localstack_cli/commands/monitor.py
 ---
 
@@ -133,10 +134,10 @@ Traces and logs cross-link in both directions once an app emits a `trace_id`
 on its log lines:
 
 - From a log line to the trace: in OpenObserve's `nomad` stream, a
-  line's `trace_id` is its own column, and the log detail's "View
-  Trace" button opens that trace. Pick `default` in the list beside the button
-  first: it starts on `_evaluator`, where OpenObserve keeps its own eval runs, and
-  then says "Trace not found".
+  line's `trace_id` is its own column. Open the line, open the menu on its
+  `trace_id` field and pick "Open trace". The "View Trace" button works only after
+  you pick `default` in the list beside it: it starts on `_evaluator`, where
+  OpenObserve keeps its own eval runs, and then says "Trace not found".
 - From a span to the logs: search the `nomad` stream for
   `trace_id='<the trace id>'`. The span's own "View Logs" button does not work
   here and always says "No correlated logs found". For a prompt, click its row on

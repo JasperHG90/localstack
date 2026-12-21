@@ -404,7 +404,8 @@ resource "terraform_data" "openobserve_alerts" {
 ### agent in the LLM section. The prices set $0 for models with no per-token
 ### cost, so their spans stop showing as unpriced. The tool-call pipeline runs
 ### tool_calls.sql every minute and adds an execute_tool row per tool call in a
-### chat span, so the Session view counts tool calls.
+### chat span, so the Session view counts tool calls. The cross-links add
+### "Open trace" to a log line's trace_id.
 resource "terraform_data" "openobserve_genai_settings" {
   triggers_replace = timestamp()
 
@@ -421,6 +422,7 @@ resource "terraform_data" "openobserve_genai_settings" {
       "${abspath(path.module)}/openobserve/gen_ai/model_pricing.json",
       "${abspath(path.module)}/openobserve/gen_ai/tool_calls.sql",
       "${abspath(path.module)}/openobserve/gen_ai/tool_calls_pipeline.json",
+      "${abspath(path.module)}/openobserve/cross_links.json",
     ])
   }
 }

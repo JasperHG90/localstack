@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Open trace",
+    "url": "https://openobserve.lab.orangecluster.nl/web/traces/trace-details?stream=default&trace_id=${field.__value}&from=${start_time}&to=${end_time}&org_identifier=default",
+    "fields": [
+      {
+        "name": "trace_id"
+      }
+    ]
+  }
+]
