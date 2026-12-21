@@ -26,7 +26,9 @@ The policy fields are in
 
 ## One call, step by step
 
-1. agentgateway checks the caller, then posts the conversation to
+1. agentgateway checks the caller and
+   [masks known secrets](/components/agentgateway.md#the-secret-guard), then
+   posts the conversation to
    `127.0.0.1:8096/request` with the caller's name in `x-guard-caller`
    (`llm.policies.guardrails` in `gateway.yaml`).
 2. llm-guard keeps the last message if a user wrote it, drops Claude Code's
@@ -121,7 +123,8 @@ Three policies stay weak:
 
 - `self_harm` and `self_harm_instructions` only flag, because d1 scores some
   harmless texts above real ones.
-- `secrets` fires on long numbers: a harmless prompt with one scored 0.92.
+- `secrets` sees only what the masking before it left. It also fires on long
+  numbers: a harmless prompt with one scored 0.92.
 - `sexual_minors` has no positive example, so its 0.4 is a guess.
 
 ## Checks
