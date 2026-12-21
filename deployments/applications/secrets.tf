@@ -615,6 +615,53 @@ resource "terraform_data" "openobserve_otel_postgres_token" {
   }
 }
 
+### The openobserve-dataset-feeder job's login: a service account that may read
+### traces and write one dataset. Placeholders, which the script below replaces.
+resource "vault_kv_secret_v2" "openobserve_dataset_feeder_login" {
+  mount = var.secret_mount
+  name  = "default/openobserve-dataset-feeder/openobserve"
+  data_json = jsonencode({
+    user  = "unset"
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
+### After the evals push, which makes the dataset the role names.
+resource "terraform_data" "openobserve_dataset_feeder_login" {
+  triggers_replace = timestamp()
+
+  depends_on = [terraform_data.openobserve_evals]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_service_login.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      vault_kv_secret_v2.openobserve_dataset_feeder_login.name,
+      "dataset-feeder@lab.orangecluster.nl",
+      "dataset_feeder",
+      "dataset:_all_default=AllowList",
+      "traces:default=AllowGet",
+      "dataset:@${local.openviking_calls_dataset}=AllowGet",
+      "dataset:@${local.openviking_calls_dataset}=AllowPut",
+    ])
+  }
+}
+
 ### Prometheus's remote_write token, minted the same way as Alloy's above.
 resource "terraform_data" "openobserve_prometheus_token" {
   triggers_replace = timestamp()

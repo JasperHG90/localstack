@@ -20,7 +20,7 @@ adds the job's Vault token, so OpenObserve stores no key. The script reads the
 model list through it too, over the same SSH tunnel.
 
 "agentgateway decisions" is a second provider, of type systemone, for scorers on the
-decision model clef:27b, which chat completions refuse. Each file names its
+lab's decision models, which chat completions refuse. Each file names its
 path on the sidecar; this one also names its models, which the script checks
 against the catalog instead of filling them in. OpenObserve v1.2.0 accepted the
 type and stores the endpoint as .../typesafe/v1/systemone (checked live on
@@ -50,13 +50,23 @@ FORWARDER = "http://127.0.0.1:18080"
 ENDPOINT = f"{FORWARDER}/v1"
 DECISIONS_ENDPOINT = f"{FORWARDER}/typesafe/v1"
 DECISION_MODEL = "ollama/clef:27b"
+DECISION_MODELS = [
+    "gemini/gemini-decision-1",
+    "local/d1-2B-MLX-4bit",
+    "ollama/clef-2:35b-a3b",
+    DECISION_MODEL,
+    "typesafe/jev-1.13.0",
+    "typesafe/jev-1.14.0",
+    "typesafe/jev-latest",
+    "typesafe/jev-preview",
+]
 CATALOG = [
     "ollama/glm-5.3",
     "gemini/gemini-3-pro",
     "ollama/deepseek-v4.1-flash",
-    "ollama/clef:27b",
+    *DECISION_MODELS,
 ]
-# The chat provider gets the catalog less clef, which the decisions file names.
+# The chat provider gets the catalog's ollama/ models less those the decisions file names.
 OLLAMA_MODELS = ["ollama/deepseek-v4.1-flash", "ollama/glm-5.3"]
 MODEL = "ollama/deepseek-v4.1-flash"
 
@@ -102,13 +112,13 @@ def test_file_defines_agentgateway_as_the_default_openai_provider() -> None:
     }
 
 
-def test_file_defines_the_clef_decision_provider_on_the_systemone_route() -> None:
+def test_file_defines_the_decision_provider_on_the_systemone_route() -> None:
     assert _decisions() == {
         "name": "agentgateway decisions",
         "providerType": "systemone",
         "path": "/typesafe/v1",
         "defaultModel": DECISION_MODEL,
-        "availableModels": [DECISION_MODEL],
+        "availableModels": DECISION_MODELS,
         "isDefault": False,
     }
 
@@ -122,9 +132,11 @@ def test_file_folder_holds_the_two_gateway_providers() -> None:
 
 def test_file_models_are_allowed_to_openobserve() -> None:
     callers = _block((APPS / "variables.tf").read_text(), r'^variable "agentgateway_callers"')
-    assert re.search(r'^\s*openobserve\s*=\s*\["ollama/"\]$', callers, re.M)
-    for model in (MODEL, DECISION_MODEL):
-        assert model.startswith("ollama/")
+    line = re.search(r"^\s*openobserve\s*=\s*(\[.*\])$", callers, re.M)
+    assert line
+    allowed = json.loads(line[1])
+    for model in (MODEL, *_decisions()["availableModels"]):
+        assert any(model.startswith(a) if a.endswith("/") else model == a for a in allowed), model
 
 
 # ---- the Terraform that runs the push ----
@@ -435,13 +447,13 @@ def test_push_fills_available_models_from_the_catalog_only_where_the_file_names_
     fake: _Fake,
 ) -> None:
     fake.catalog(
-        ["ollama/zeta", "embark/embedding", MODEL, DECISION_MODEL, "ollama/alpha:7b", "gemini/x"]
+        ["ollama/zeta", "embark/embedding", MODEL, *DECISION_MODELS, "ollama/alpha:7b", "gemini/x"]
     )
     result = fake.run()
     assert result.returncode == 0, result.stderr
     bodies = _bodies(fake.requests("POST"))
     assert bodies["agentgateway"]["availableModels"] == ["ollama/alpha:7b", MODEL, "ollama/zeta"]
-    assert bodies["agentgateway decisions"]["availableModels"] == [DECISION_MODEL]
+    assert bodies["agentgateway decisions"]["availableModels"] == DECISION_MODELS
 
 
 def test_push_reads_the_model_list_through_the_sidecar(fake: _Fake) -> None:
@@ -466,8 +478,12 @@ def test_push_fails_when_the_catalog_lacks_models(fake: _Fake, catalog: list[str
 
 @pytest.mark.parametrize(
     ("catalog", "missing"),
-    [([DECISION_MODEL], MODEL), ([MODEL], DECISION_MODEL)],
-    ids=["chat-default", "decision-model"],
+    [
+        (DECISION_MODELS, MODEL),
+        ([m for m in CATALOG if m != DECISION_MODEL], DECISION_MODEL),
+        ([m for m in CATALOG if m != "local/d1-2B-MLX-4bit"], "local/d1-2B-MLX-4bit"),
+    ],
+    ids=["chat-default", "decision-model", "decision-model-outside-ollama"],
 )
 def test_push_fails_when_the_catalog_lacks_a_named_model_and_names_it(
     fake: _Fake, catalog: list[str], missing: str

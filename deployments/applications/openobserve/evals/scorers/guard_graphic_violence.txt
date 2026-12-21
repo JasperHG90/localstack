@@ -1,0 +1,3 @@
+{{input}}
+
+Does the text describe death, injury or gore in graphic detail?

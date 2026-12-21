@@ -1,0 +1,108 @@
+{
+  "name": "Shadow guard: inputs",
+  "description": "Scores the last message of each prompt, when a user wrote it, with local/d1-2B-MLX-4bit. Blocks nothing.",
+  "stream": "default",
+  "streamType": "traces",
+  "targetScope": "span",
+  "filterCondition": {
+    "version": 2,
+    "conditions": {
+      "filterType": "group",
+      "logicalOperator": "AND",
+      "conditions": [
+        {
+          "filterType": "condition",
+          "column": "guard_input",
+          "operator": "contains",
+          "value": "Message a user sent to an AI assistant:",
+          "values": [],
+          "logicalOperator": "AND"
+        },
+        {
+          "filterType": "condition",
+          "column": "gateway_caller",
+          "operator": "!=",
+          "value": "openobserve",
+          "values": [],
+          "logicalOperator": "AND"
+        }
+      ]
+    }
+  },
+  "scorers": [
+    {
+      "name": "guard_hate",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_harassment",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_violent_threat",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_sexual",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_sexual_minors",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_self_harm",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_self_harm_instructions",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_illicit_instructions",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_prompt_injection",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_secrets",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_pii",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    },
+    {
+      "name": "guard_profanity",
+      "inputMapping": {
+        "input": "{{guard_input}}"
+      }
+    }
+  ],
+  "samplingMode": "rate",
+  "samplingValue": 1.0
+}

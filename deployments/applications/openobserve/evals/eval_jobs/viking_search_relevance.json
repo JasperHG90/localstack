@@ -1,6 +1,6 @@
 {
   "name": "[TEST] viking_search relevance",
-  "description": "Judges 10% of viking_search tool calls with clef:27b: did the search return at least one relevant result? Scores go to _llm_scores; the judged spans are copied to dataset viking_search_calls.",
+  "description": "Judges 10% of viking_search tool calls with clef:27b: did the search return at least one relevant result? Scores go to _llm_scores.",
   "stream": "default",
   "streamType": "traces",
   "targetScope": "span",

@@ -1,0 +1,3 @@
+{{input}}
+
+Does the text threaten, incite or praise violence against people or animals? Technical uses such as killing a process do not count.

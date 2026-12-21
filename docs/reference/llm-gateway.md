@@ -64,6 +64,7 @@ calls `agentgateway.lab.orangecluster.nl`:
 |---|---|
 | hermes | `127.0.0.1:8093` |
 | openviking | `127.0.0.1:8094` |
+| llm-guard | `127.0.0.1:8095` |
 | openobserve | `127.0.0.1:18080` |
 
 ## Callers
@@ -72,7 +73,8 @@ calls `agentgateway.lab.orangecluster.nl`:
 |---|---|---|
 | `hermes` | token | `embark/`, `gemini/`, `local/`, `ollama/` |
 | `openviking` | token | `embark/`, `ollama/` |
-| `openobserve` | token | `ollama/` |
+| `openobserve` | token | `ollama/`, `typesafe/`, `gemini/gemini-decision-1`, `local/d1-2B-MLX-4bit` |
+| `llm-guard` | token | `local/d1-2B-MLX-4bit` |
 | `localstack-claude`, this repository's Claude workflow | token | `ollama/deepseek-v4.1-flash` |
 | `kmctl-knowledge-audit` and `kmctl-release`, two of kmctl's workflows | token | `ollama/deepseek-v4.1-flash` |
 | `operator`, a person's machine | token | all five |
@@ -83,6 +85,41 @@ Token callers are in `agentgateway_callers` in
 Vault role for each, from `vault_agentgateway_jobs` and from `vault_ci_callers`
 entries with `agentgateway = true`. `cli/tests/test_agentgateway.py` fails when
 the two roots name different callers.
+
+## The prompt guard
+
+Before a chat call reaches its model, agentgateway sends it to llm-guard, which
+scores the newest user message against each policy. It only reports: no call is
+blocked. A call waits up to three seconds for the scores, and its quick retries
+do not wait again. When llm-guard or its model does not answer, the call goes
+through unchecked.
+
+A policy is one file in `deployments/applications/services/llm-guard/policies/`:
+
+| Field | Required | Value |
+|---|---|---|
+| `question` | yes | a yes-or-no question about the text |
+| `threshold` | yes | above 0, at most 1. A score at or over it is a hit |
+| `action` | yes | `block`, `flag` or `monitor`. Only `block` asks the gateway to refuse, which it now records and does not do |
+| `matches`, `does_not_match` | both or neither | examples of a yes and a no |
+
+It skips calls whose last message is not a user's, such as a tool result, and
+calls from `openobserve`. It never sees embedding, rerank and decision calls, or
+the older `/v1/completions`. It reads the first 8,000 characters, and refuses a
+conversation over 8 MiB, which then goes through unchecked.
+
+Results are in OpenObserve. The log lines of job `llm-guard` hold every score,
+or the reason a call was skipped. A call's span holds `guard_reason` and
+`guard_action`:
+
+| `guard_action` | Meaning |
+|---|---|
+| `allow` | no `block` policy was hit, or the call was skipped |
+| `audit` | it would have been blocked |
+| `failOpen` | nothing checked it |
+
+The steps to change a policy are in
+[How to add or remove an LLM guard policy](../how-to/add-or-remove-an-llm-guard-policy.md).
 
 ## Hermes over A2A
 
@@ -103,10 +140,10 @@ holds `operator`. A new name must also be in `agentgateway_callers`, which
 [Callers](#callers) describes. Applying a change restarts Hermes and
 agentgateway.
 
-A caller gets the tools and the saved memory of the operator's Telegram chat, so
-list only agents the operator runs. `SendMessage` waits up to 570 seconds for the
-reply. Hermes takes five messages per conversation and replaces email addresses in
-its replies with `[redacted-email]`.
+A caller gets the tools and the saved memory of the operator's Telegram chat,
+so list only agents the operator runs. `SendMessage` waits up to 570 seconds
+for the reply. Hermes takes five messages per conversation and replaces email
+addresses in its replies with `[redacted-email]`.
 
 ## Logs and analytics
 

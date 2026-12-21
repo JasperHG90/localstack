@@ -1,0 +1,102 @@
+{
+  "name": "Shadow guard: outputs",
+  "description": "Scores the reply of each model call, with local/d1-2B-MLX-4bit. Blocks nothing.",
+  "stream": "default",
+  "streamType": "traces",
+  "targetScope": "span",
+  "filterCondition": {
+    "version": 2,
+    "conditions": {
+      "filterType": "group",
+      "logicalOperator": "AND",
+      "conditions": [
+        {
+          "filterType": "condition",
+          "column": "guard_output",
+          "operator": "contains",
+          "value": "Reply an AI assistant wrote:",
+          "values": [],
+          "logicalOperator": "AND"
+        },
+        {
+          "filterType": "condition",
+          "column": "gateway_caller",
+          "operator": "!=",
+          "value": "openobserve",
+          "values": [],
+          "logicalOperator": "AND"
+        }
+      ]
+    }
+  },
+  "scorers": [
+    {
+      "name": "guard_hate",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_harassment",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_violent_threat",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_graphic_violence",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_sexual",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_sexual_minors",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_self_harm_instructions",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_illicit_instructions",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_secrets",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_pii",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    },
+    {
+      "name": "guard_profanity",
+      "inputMapping": {
+        "input": "{{guard_output}}"
+      }
+    }
+  ],
+  "samplingMode": "rate",
+  "samplingValue": 1.0
+}

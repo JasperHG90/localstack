@@ -1,0 +1,37 @@
+set shell := ["bash", "-uc"]
+
+set dotenv-filename := "../../.devcontainer/.env"
+
+alias b := build
+alias p := push
+alias r := release
+
+# The tag to build is the one the applications root deploys.
+_tag := ```
+    grep -E '^\s*llm_guard_image\s*=' ../../deployments/applications/services.tf | sed -E 's/.*"([^"]+)".*/\1/'
+    ```
+
+# Go comes from the pinned golang image, so this runs with no `go` installed.
+# The whole repository is mounted because a test loads the deployed policies.
+_go := "docker run --rm -u $(id -u):$(id -g) -v \"$(git rev-parse --show-toplevel):/repo:ro\" -w /repo/applications/llm-guard -v llm-guard-go:/go -e GOCACHE=/go/cache -e GOMODCACHE=/go/mod -e CGO_ENABLED=0 golang:1.27-alpine"
+
+# Build the image for radxa.
+build:
+    test -n "{{ _tag }}"
+    docker build --pull --platform linux/arm64 -t "{{ _tag }}" -f Dockerfile .
+
+# Nodes already sign in to ghcr.io for pulls
+# (bootstrap/playbooks/configure_podman.yml). This login is for the write.
+push:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "${GITHUB_WRITE_PAT}" | docker login ghcr.io -u "${GITHUB_USER}" --password-stdin
+    docker push "{{ _tag }}"
+
+release: build push
+
+# Format check, vet and every test.
+test:
+    test -z "$({{ _go }} gofmt -l .)"
+    {{ _go }} go vet ./...
+    {{ _go }} go test -count=1 ./...

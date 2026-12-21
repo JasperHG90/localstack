@@ -428,8 +428,8 @@ resource "terraform_data" "openobserve_genai_settings" {
 ### OpenObserve's model providers, from openobserve/providers/, pushed like the
 ### alerts above. "agentgateway" is the default, so LLM judges, scorers and
 ### evaluations call it. "agentgateway decisions" is a System One provider on the
-### gateway's decisions route, for scorers on clef:27b, a decision model that
-### chat completions refuse. Both reach agentgateway, through the
+### gateway's decisions route, for scorers on the decision models, which chat
+### completions refuse. Both reach agentgateway, through the
 ### llm-token-proxy sidecar in services/openobserve.hcl: OpenObserve refuses a
 ### provider on a private IP (spike:openobserve-model-provider/1). The
 ### script fills the model list from the gateway's, through the same sidecar.
@@ -508,6 +508,27 @@ resource "nomad_job" "openobserve_watcher" {
       healthz_url            = "http://192.168.2.29:5080/healthz"
       telegram_secret        = vault_kv_secret_v2.openobserve_watcher_telegram.path
       telegram_alert_chat_id = var.telegram_alert_chat_id
+    }
+  )
+}
+
+locals {
+  # Named in openobserve/evals/datasets/viking_search_calls.json.
+  openviking_calls_dataset = "viking_search_calls"
+}
+
+### Copies every OpenViking tool call from the traces into a dataset, every 15
+### minutes, because OpenObserve cannot link spans to one.
+resource "nomad_job" "openobserve_dataset_feeder" {
+  depends_on = [terraform_data.openobserve_dataset_feeder_login]
+
+  jobspec = templatefile(
+    "${path.module}/services/openobserve-dataset-feeder.hcl",
+    {
+      feed_script     = file("${path.module}/services/openobserve-dataset-feeder/feed.py")
+      login_secret    = vault_kv_secret_v2.openobserve_dataset_feeder_login.path
+      openobserve_url = "https://openobserve.lab.orangecluster.nl"
+      dataset         = local.openviking_calls_dataset
     }
   )
 }
@@ -984,9 +1005,11 @@ locals {
   # The one address callers use, served by HAProxy.
   agentgateway_domain = "agentgateway.lab.orangecluster.nl"
 
-  # Where each job's `llm-token-proxy` sidecar listens, on loopback. hermes and
-  # openviking share radxa, so the ports differ.
-  llm_proxy_ports = { hermes = 8093, openviking = 8094, openobserve = 18080 }
+  # Where each job's `llm-token-proxy` sidecar listens, on loopback. hermes,
+  # openviking and llm-guard share radxa, so the ports differ.
+  llm_proxy_ports = { hermes = 8093, openviking = 8094, llm-guard = 8095, openobserve = 18080 }
+  # Loopback, on agentgateway's node.
+  llm_guard_port = 8096
   llm_proxy_vars = { for job, port in local.llm_proxy_ports : job => {
     agentgateway_version = local.agentgateway_version
     llm_proxy_port       = port
@@ -1059,6 +1082,7 @@ resource "nomad_job" "agentgateway" {
           token_issuer    = "https://vault.lab.orangecluster.nl/v1/identity/oidc"
           ui_redirect_url = "https://${local.agentgateway_domain}/oauth/callback"
           callers         = jsonencode(var.agentgateway_callers)
+          llm_guard       = "127.0.0.1:${local.llm_guard_port}"
           virtual_keys = jsonencode([
             for name, models in var.agentgateway_virtual_keys : {
               key           = "$VK_${upper(replace(name, "-", "_"))}"
@@ -1077,4 +1101,27 @@ resource "nomad_job" "agentgateway" {
   )
 
   depends_on = [null_resource.firewall, postgresql_database.database]
+}
+
+### llm-guard: the moderation webhook agentgateway calls before each chat call.
+### Apply the infrastructure root first: it makes the job's token role.
+resource "nomad_job" "llm_guard" {
+  # Wait until it is healthy: a bad policy file stops it at start.
+  detach = false
+
+  jobspec = templatefile(
+    "${path.module}/services/llm-guard.hcl",
+    merge(local.llm_proxy_vars["llm-guard"], {
+      # applications/llm-guard/justfile builds and pushes THIS tag.
+      llm_guard_image = "ghcr.io/jasperhg90/llm-guard:v0.1.0"
+      port            = local.llm_guard_port
+      model           = "local/d1-2B-MLX-4bit"
+      policies_json = jsonencode({
+        for name in fileset("${path.module}/services/llm-guard/policies", "*") :
+        name => file("${path.module}/services/llm-guard/policies/${name}")
+      })
+    })
+  )
+
+  depends_on = [nomad_job.agentgateway]
 }

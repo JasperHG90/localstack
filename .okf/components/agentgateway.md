@@ -57,7 +57,7 @@ Vault mints an identity token whose audience is `agentgateway` and whose
 so a caller cannot choose it. The gateway checks the signature against Vault's
 public keys, then looks the name up in `agentgateway_callers`.
 
-Hermes, OpenViking and OpenObserve never see a token. Each has an
+Hermes, OpenViking, OpenObserve and llm-guard never see a token. Each has an
 `llm-token-proxy` task: the same agentgateway image, on loopback, adding the
 token Nomad writes to a file and calling the gateway's name over TLS, with the
 certificate checked. A refresh changes the file and restarts nothing.
@@ -67,6 +67,16 @@ cannot mint the token.
 
 Virtual keys are for a client that cannot send a Vault token. Only `leo` has
 one.
+
+## The prompt guard
+
+`llm.policies.guardrails` sends every chat prompt to
+[llm-guard](/components/llm-guard.md) on radxa's loopback before the model gets
+it. It records what the guard would block (`audit`) and lets the call through,
+also when the guard does not answer (`failOpen`). Both are set because the
+gateway's defaults are the opposite. Each chat call waits for the answer, up to 3
+seconds. The gateway asks again on every retry of a call, so llm-guard keeps its
+answers for a while.
 
 ## Hermes over A2A
 
@@ -109,14 +119,15 @@ the caller as `gateway.caller`, the field OpenObserve's agent mapping reads.
   another. Only `GET /v1/models` skips the rule, because a GET with a body
   reaches a provider too. Both were seen on the real image, and closed.
 - **A sidecar asks for no credential.** Any process on the node can call
-  `127.0.0.1:8093` as hermes or `:8094` as openviking, so on radxa the caller
+  `127.0.0.1:8093` as hermes, `:8094` as openviking or `:8095` as llm-guard, so on radxa the caller
   name in a trace says which port was used. The older `ov-auth-proxy` has the
   same property.
 - **It ends when it cannot read Vault's keys at start.** The `restart` block keeps
   trying every 20 seconds or so. Once running, it does not need Vault.
-- **radxa is tight.** About 450 MB is left to reserve with the gateway and the
-  two sidecars in place, worked out from jobspecs on 2026-12-16. driftwatch had
-  384 MB of it, so bringing that back leaves about 66.
+- **radxa is full on paper.** On 2026-12-21 Nomad had 66 MB left to reserve
+  there, while 3.8 GB was free. llm-guard and its sidecar took 56 of the 66.
+  driftwatch needs 384 MB, so it no longer fits. Prometheus has the real figure
+  as `nomad_client_unallocated_memory`.
 - **Trace batching can kill it.** A span holds the whole prompt, and the
   default batch of 512 spans used up 160 MB. `OTEL_BSP_MAX_EXPORT_BATCH_SIZE` is
   1 for that reason.

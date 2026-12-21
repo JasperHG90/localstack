@@ -32,6 +32,7 @@ def gateway(tmp_path: Path) -> dict[str, Any]:
         "ui_redirect_url": "https://gateway.test/oauth/callback",
         "callers": "{}",
         "virtual_keys": "[]",
+        "llm_guard": "127.0.0.1:1",
         "hermes_a2a_callers": json.dumps(list(TOKENS)),
         "hermes_a2a_tokens": json.dumps(TOKENS),
     }

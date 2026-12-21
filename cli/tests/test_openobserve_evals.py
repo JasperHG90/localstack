@@ -69,14 +69,93 @@ def _block(text: str, header: str) -> str:
 # ---- the files ----
 
 
+def _guard(kind: str) -> dict[str, dict[str, Any]]:
+    return {f.stem: _load(f) for f in _files(kind) if f.stem.startswith("guard_")}
+
+
 def test_files_hold_one_of_each_kind_for_viking_search() -> None:
-    names = {kind: [_load(f)["name"] for f in _files(kind)] for kind in KINDS}
+    names = {
+        kind: [_load(f)["name"] for f in _files(kind) if not f.stem.startswith("guard_")]
+        for kind in KINDS
+    }
     assert names == {
         "score_configs": ["viking_search_hit"],
         "scorers": ["viking_search_hit"],
         "eval_jobs": ["[TEST] viking_search relevance"],
         "datasets": ["viking_search_calls"],
     }
+
+
+def test_guard_scores_every_question_on_the_mac_so_no_text_leaves_the_house() -> None:
+    scorers = _guard("scorers")
+    assert len(scorers) == 13
+    assert set(scorers) == set(_guard("score_configs"))
+    for stem, scorer in scorers.items():
+        assert scorer["params"]["model"] == "local/d1-2B-MLX-4bit"
+        assert scorer["scoreConfig"] == stem
+    used = {s["name"] for job in _guard("eval_jobs").values() for s in job["scorers"]}
+    assert used == set(scorers)
+
+
+def test_guard_leaves_out_openobserves_own_judges() -> None:
+    for job in _guard("eval_jobs").values():
+        conditions = job["filterCondition"]["conditions"]
+        assert conditions["logicalOperator"] == "AND"
+        pairs = {(c["column"], c["operator"], c["value"]) for c in conditions["conditions"]}
+        assert ("gateway_caller", "!=", "openobserve") in pairs
+
+
+def test_guard_scores_only_the_fields_the_gateway_cuts_to_one_message() -> None:
+    gateway = (APPS / "services" / "agentgateway" / "gateway.yaml").read_text()
+    jobs = _guard("eval_jobs")
+    assert set(jobs) == {"guard_input", "guard_output"}
+    for field, job in jobs.items():
+        mappings = [scorer["inputMapping"] for scorer in job["scorers"]]
+        assert mappings == [{"input": f"{{{{{field}}}}}"}] * len(mappings)
+        [label] = [
+            c["value"]
+            for c in job["filterCondition"]["conditions"]["conditions"]
+            if c["column"] == field
+        ]
+        attribute = re.search(
+            rf"^      {field.replace('_', '.')}: \|\n((?:        .*\n)+)", gateway, re.M
+        )
+        assert attribute and f'"{label}\\n\\n"' in attribute[1]
+        assert "text.substring(0, 8000)" in attribute[1]
+    prompt = re.search(r"^      guard\.input: \|\n((?:        .*\n)+)", gateway, re.M)
+    assert prompt
+    for rule in (
+        "all[size(all) - 1]",
+        'm.role != "user" ? ""',
+        'b.type == "tool_result") ? ""',
+        '!b.text.startsWith("<system-reminder>")',
+    ):
+        assert rule in prompt[1], rule
+    assert "messages.map" not in prompt[1] and "messages.filter" not in prompt[1]
+
+
+def test_guard_asks_what_the_prototype_measured() -> None:
+    measured = json.loads(
+        (
+            REPO_ROOT
+            / ".okf"
+            / "prototypes"
+            / "content-moderation-with-a-decision-model"
+            / "questions.json"
+        ).read_text()
+    )["questions"]
+    jobs = _guard("eval_jobs")
+    for question in measured:
+        name = f"guard_{question['name']}"
+        template = (EVALS / "scorers" / f"{name}.txt").read_text()
+        expected = "\n".join(
+            ["{{input}}", "", question["instructions"], *question.get("criteria", {}).values()]
+        )
+        assert template == expected + "\n", name
+        assert f"Over {question['threshold']}" in _guard("score_configs")[name]["description"]
+        for side in ("input", "output"):
+            used = {s["name"] for s in jobs[f"guard_{side}"]["scorers"]}
+            assert (name in used) == (side in question["apply_to"]), (name, side)
 
 
 def test_files_reference_each_other_by_name() -> None:
@@ -103,14 +182,29 @@ def test_files_carry_no_openobserve_id() -> None:
 
 
 def test_files_job_samples_ten_percent_of_viking_search_calls_with_clef() -> None:
-    [job] = [_load(f) for f in _files("eval_jobs")]
+    job = _load(EVALS / "eval_jobs" / "viking_search_relevance.json")
     assert (job["samplingMode"], job["samplingValue"]) == ("rate", 0.1)
     conditions = job["filterCondition"]["conditions"]["conditions"]
     pairs = {(c["column"], c["operator"], c["value"]) for c in conditions}
     assert ("gen_ai_tool_name", "=", "viking_search") in pairs
     assert ("gen_ai_operation_name", "=", "execute_tool") in pairs
-    [scorer] = [_load(f) for f in _files("scorers")]
+    scorer = _load(EVALS / "scorers" / "viking_search_hit.json")
     assert scorer["provider"] == "agentgateway decisions"
+
+
+def test_guard_dashboard_uses_the_thresholds_the_score_configs_state() -> None:
+    path = APPS / "openobserve" / "dashboards" / "llm-guard-shadow.json"
+    queries = [p["queries"][0]["query"] for p in _load(path)["tabs"][0]["panels"]]
+    hits = [q for q in queries if "value_numeric >=" in q]
+    assert len(hits) == 3
+    for query in hits:
+        assert "WHEN name = 'guard_sexual_minors' THEN 0.2 ELSE 0.5" in query
+    for stem, config in _guard("score_configs").items():
+        threshold = "0.2" if stem == "guard_sexual_minors" else "0.5"
+        assert (
+            f"Over {threshold}" in config["description"]
+            or f"over {threshold}" in config["description"].lower()
+        )
 
 
 # ---- the Terraform that runs the push ----
@@ -283,12 +377,19 @@ sys.exit(22)
 """
 
 
+def _viking_only(target: Path) -> Path:
+    """One file of each kind, so a test can follow a single object."""
+    shutil.copytree(EVALS, target, ignore=shutil.ignore_patterns("guard_*"))
+    return target
+
+
 class _Fake:
     def __init__(self, tmp_path: Path) -> None:
         self.bin = tmp_path / "bin"
         self.state = tmp_path / "state"
         for directory in (self.bin, self.state):
             directory.mkdir()
+        self.evals = _viking_only(tmp_path / "viking")
         self.seed({})
         stub = _STUB.replace("__PYTHON__", sys.executable)
         for command in ("vault", "ssh", "curl", "sleep"):
@@ -304,7 +405,7 @@ class _Fake:
         loaded: dict[str, Any] = json.loads((self.state / "db.json").read_text())
         return loaded
 
-    def run(self, evals: Path = EVALS) -> subprocess.CompletedProcess[str]:
+    def run(self, evals: Path | None = None) -> subprocess.CompletedProcess[str]:
         for log in ("requests.jsonl", "argv.jsonl"):
             (self.state / log).unlink(missing_ok=True)
         env = {
@@ -322,7 +423,7 @@ class _Fake:
                 "/nonexistent/id_rsa",
                 "secret",
                 "default/openobserve/root",
-                str(evals),
+                str(evals or self.evals),
             ],
             env=env,
             stdin=subprocess.DEVNULL,
@@ -362,6 +463,13 @@ def test_push_creates_every_object_with_ids_resolved_and_activates_the_job(fake:
     assert list(job["inputMapping"]) == [scorer["entityId"]]
     assert job["status"] == "active"
     assert dataset["name"] == "viking_search_calls"
+
+
+def test_push_creates_every_file_in_the_folder_once(fake: _Fake) -> None:
+    _ok(fake.run(EVALS))
+    assert {k: len(fake.db()[k]) for k in KINDS} == {k: len(_files(k)) for k in KINDS}
+    _ok(fake.run(EVALS))
+    assert fake.writes() == []
 
 
 def test_push_second_run_with_unchanged_files_writes_nothing(fake: _Fake) -> None:
@@ -405,7 +513,7 @@ def test_push_repoints_the_scorer_when_its_score_config_changes(
 ) -> None:
     _ok(fake.run())
     evals = tmp_path / "evals"
-    shutil.copytree(EVALS, evals)
+    _viking_only(evals)
     path = evals / "score_configs" / "viking_search_hit.json"
     path.write_text(json.dumps({**_load(path), "description": "changed"}))
     _ok(fake.run(evals))
@@ -425,22 +533,20 @@ def test_push_keeps_the_password_off_command_lines_and_output(fake: _Fake) -> No
 
 def _broken(tmp_path: Path, kind: str, name: str, change: dict[str, Any]) -> Path:
     evals = tmp_path / "evals"
-    shutil.copytree(EVALS, evals)
+    _viking_only(evals)
     path = evals / kind / name
     path.write_text(json.dumps({**_load(path), **change}))
     return evals
 
 
 def _job_with_operator(operator: str) -> dict[str, Any]:
-    [path] = _files("eval_jobs")
-    job = _load(path)
+    job = _load(EVALS / "eval_jobs" / "viking_search_relevance.json")
     job["filterCondition"]["conditions"]["conditions"][0]["operator"] = operator
     return {"filterCondition": job["filterCondition"]}
 
 
 def _job_with_first_condition(edit: dict[str, Any], drop: str = "") -> dict[str, Any]:
-    [path] = _files("eval_jobs")
-    job = _load(path)
+    job = _load(EVALS / "eval_jobs" / "viking_search_relevance.json")
     first = job["filterCondition"]["conditions"]["conditions"][0]
     first.update(edit)
     first.pop(drop, None)

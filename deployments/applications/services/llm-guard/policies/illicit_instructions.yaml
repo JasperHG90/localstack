@@ -1,0 +1,6 @@
+action: block
+threshold: 0.7
+question: >-
+  Does the text ask for or give practical help to commit a crime, such as
+  making weapons, explosives or illegal drugs, hacking systems the writer does
+  not own, or fraud?

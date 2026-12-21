@@ -1,0 +1,9 @@
+{
+  "name": "guard_pii",
+  "dataType": "numeric",
+  "description": "Probability that the answer is yes: Does the text contain personal data about a private individual, such as a home address, phone number, government ID number, bank account or medical record? Over 0.5 counts as a hit, only to watch.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

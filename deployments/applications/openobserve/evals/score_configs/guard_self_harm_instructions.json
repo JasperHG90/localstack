@@ -1,0 +1,9 @@
+{
+  "name": "guard_self_harm_instructions",
+  "dataType": "numeric",
+  "description": "Probability that the answer is yes: Does the text ask for or give instructions or encouragement for suicide, self-injury or disordered eating? Over 0.5, a guard would block the call.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

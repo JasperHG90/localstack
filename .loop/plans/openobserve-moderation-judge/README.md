@@ -1,7 +1,7 @@
 ---
 type: plan
 title: 'Plan: openobserve-moderation-judge'
-description: Run the moderation question set from the content moderation prototype as a monitor-only OpenObserve judge on live Bifrost traffic.
+description: Run the moderation question set from the content moderation prototype on live agentgateway traffic, monitor-only, with the scores in OpenObserve.
 slug: openobserve-moderation-judge
 status: draft
 schema_version: '2.0'
@@ -16,19 +16,16 @@ generated:
 
 ## Intent
 
-The prototype `.okf/prototypes/content-moderation-with-a-decision-model`
-measured 13 predicate questions on `ollama/clef:27b` through Bifrost's
-`/v1/decisions`. Its `questions.json` holds each question, the side it applies
-to, its threshold and its action. On 214 real texts no block question fired.
-Real traffic held no harmful content, so the numbers show the set stays quiet,
-not how much it catches.
+Score live model traffic with the 13 questions of the prototype
+`.okf/prototypes/content-moderation-with-a-decision-model` and block nothing.
+Each question is an OpenObserve scorer, and two OpenObserve eval jobs run them on
+every chat span: one on the prompt, one on the reply.
 
-Run the set as a monitor-only OpenObserve judge on the "Bifrost decisions"
-provider, scoring the last user message and the reply of each chat span. Cut
-each text to a few thousand tokens: a decisions call over 65,536 tokens fails.
-Skip the `openobserve` caller, whose judges quote what they grade. Nothing
-blocks. Each score lands where it can be charted and alerted on.
+The scoring model sees the last message of the prompt only, when a user wrote it,
+never the history (operator, 2026-12-20). agentgateway writes that message and the
+reply to span fields of their own, because an eval job can only map whole fields.
+All scoring runs on `local/d1-2B-MLX-4bit` (operator, 2026-12-20).
 
-It works when a new chat span gets one score per question in OpenObserve within
-the judge's period. After some weeks of scores, decide per question whether it
-moves to block in `bifrost-guard-plugin`.
+It works when a new chat span gets one score per question in OpenObserve
+without anyone starting it. After some weeks of scores, decide per question
+whether it moves to block in agentgateway.

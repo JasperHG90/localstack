@@ -25,4 +25,4 @@ embark:
 local:
   base_url: http://192.168.2.14:8080/v1
   keys: [LOCAL_API_KEY]
-  formats: [completions, responses, anthropicTokenCount]
+  formats: [completions, responses, anthropicTokenCount, systemOne]

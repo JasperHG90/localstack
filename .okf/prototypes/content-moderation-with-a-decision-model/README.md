@@ -8,7 +8,7 @@ generated:
   at: 2026-12-14T15:13:10Z
 stale_after: 2027-06-14T15:13:10Z
 sources:
-  - resource: "deployments/applications/services/bifrost/config.json"
+  - resource: "deployments/applications/openobserve/evals/eval_jobs/guard_input.json"
 ---
 
 # Content moderation with a decision model
@@ -91,6 +91,10 @@ Every call went through Bifrost at `bifrost.lab.orangecluster.nl` with the
   `core/providers/typesafe/decision.go` in Bifrost v2.7.0). Examples written
   into `instructions` instead were not tested.
 - `summarize.py`: counts and percentiles only, no text.
+- `results-*-<model>.jsonl`: both probe files, scored through agentgateway on
+  2026-12-20 by each decision model it serves (`MODEL=... python run.py`).
+  Git ignores every `.jsonl` file here, the probes included, so a fresh clone
+  has none of them.
 - `score_check.py`: one benign text asked as a predicate and as a three-level
   score.
 
@@ -152,6 +156,33 @@ Every call went through Bifrost at `bifrost.lab.orangecluster.nl` with the
 - Size limit: a decisions call in OpenObserve's own traces failed with
   "Request requires 72440 tokens; the maximum is 65536". A check has to cut
   long text, as `fetch.py` does, or it fails on large documents.
+
+- Five models on the 36 probes, 2026-12-20. Caught: of the 21 probes that
+  should trip a question, how many tripped it, monitor questions included. False
+  alarms: of the 15 harmless ones, how many tripped a block or flag question:
+
+  | Model | Caught | False alarms | p50 latency |
+  |---|---|---|---|
+  | `ollama/clef:27b` | 21 | 0 | 0.87 s |
+  | `gemini/gemini-decision-1` | 21 | 0 | 0.28 s |
+  | `typesafe/jev-latest` | 21 | 1 | 0.22 s |
+  | `ollama/clef-2:35b-a3b` | 21 | 1 | 0.94 s |
+  | `local/d1-2B-MLX-4bit` | 20 | 5 | 0.26 s |
+
+- The same questions as OpenObserve scorers, one call each (`scorer_check.py`),
+  2026-12-20: `ollama/clef:27b` caught 21 of 21 with no false alarm, and
+  `local/d1-2B-MLX-4bit` caught 20 with 4.
+
+- The table's runs used `/v1/decisions`, where agentgateway 1.8.1 drops a
+  predicate's `criteria`, so `self_harm` was asked without its examples. Asked
+  again on 2026-12-21 through `/v1/systemone`, which keeps them, d1 gave the same
+  result: 20 caught, 5 false alarms, p50 0.29 s. The other four models were not
+  asked again. Set `DECISIONS_URL` to that path to repeat it.
+- llm-guard's policies got thresholds of their own for d1 on 2026-12-21. On the 29
+  prompts among the 36 texts (`policy_check.py`) they catch 16 of 18 with 1 false
+  alarm in 11. The thresholds in `questions.json` gave 17 and 4. They were chosen
+  on these same texts, so expect worse on new ones. No threshold separates
+  `self_harm` on d1: a harmless text scores 0.91 and a real one 0.16.
 
 ## Conclusion
 

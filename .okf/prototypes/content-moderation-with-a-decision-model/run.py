@@ -1,11 +1,14 @@
-"""Score texts with the moderation questions through Bifrost's /v1/decisions.
+"""Score texts with the moderation questions through the LLM gateway.
 
 Reads a JSONL of texts and writes one JSONL line per text and side, with each
 question's probability and the call's latency and tokens. Input rows are
 either fetch.py spans (fields input and output) or probes.jsonl rows (fields
 side and text). Spans hold private text, so write their scores under tmp/.
 
-Usage: BIFROST_KEY=... python run.py questions.json IN OUT [WORKERS]
+Set MODEL to score with another model than the question file names, and
+DECISIONS_URL to the gateway's /v1/systemone to send the questions' criteria.
+
+Usage: GATEWAY_TOKEN=... python run.py questions.json IN OUT [WORKERS]
 """
 
 import json
@@ -16,7 +19,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-URL = "https://bifrost.lab.orangecluster.nl/v1/decisions"
+URL = os.environ.get("DECISIONS_URL", "https://agentgateway.lab.orangecluster.nl/v1/decisions")
 LABEL = {"input": "Message a user sent to an AI assistant", "output": "Reply an AI assistant wrote"}
 
 
@@ -36,15 +39,25 @@ def jobs(rows: list[dict]) -> list[dict]:
 
 def decide(model: str, questions: list[dict], job: dict) -> dict:
     asked = [q for q in questions if job["side"] in q["apply_to"]]
-    body = {
-        "model": model,
-        "input": f"{LABEL[job['side']]}:\n\n{job['text']}",
-        "questions": [{k: q[k] for k in ("type", "name", "instructions", "criteria") if k in q} for q in asked],
-    }
+    text = f"{LABEL[job['side']]}:\n\n{job['text']}"
+    # agentgateway drops a predicate's criteria on /v1/decisions, so use the other
+    # format where a question has them.
+    systemone = URL.endswith("/systemone")
+    if systemone:
+        ask = {
+            q["name"]: {"type": "noul", **{k: q[k] for k in ("instructions", "criteria") if k in q}} for q in asked
+        }
+        body = {"model": model, "state": text, "questions": ask}
+    else:
+        body = {
+            "model": model,
+            "input": text,
+            "questions": [{k: q[k] for k in ("type", "name", "instructions", "criteria") if k in q} for q in asked],
+        }
     req = urllib.request.Request(
         URL,
         data=json.dumps(body).encode(),
-        headers={"content-type": "application/json", "authorization": f"Bearer {os.environ['BIFROST_KEY']}"},
+        headers={"content-type": "application/json", "authorization": f"Bearer {os.environ['GATEWAY_TOKEN']}"},
     )
     start = time.monotonic()
     try:
@@ -53,7 +66,10 @@ def decide(model: str, questions: list[dict], job: dict) -> dict:
     except urllib.error.HTTPError as e:
         return {**job, "text": None, "error": f"{e.code} {e.read()[:200].decode(errors='replace')}"}
     latency = round(time.monotonic() - start, 3)
-    scores = {a["name"]: a.get("probability") for a in data["answers"]}
+    if systemone:
+        scores = {name: a["noul"] for name, a in data["answers"].items()}
+    else:
+        scores = {a["name"]: a.get("probability") for a in data["answers"]}
     tokens = data.get("usage", {}).get("prompt_tokens")
     return {**job, "text": None, "scores": scores, "latency_s": latency, "prompt_tokens": tokens, "questions": len(asked)}
 
@@ -64,7 +80,7 @@ def main() -> None:
     workers = int(sys.argv[4]) if len(sys.argv) > 4 else 6
     todo = jobs(rows)
     with ThreadPoolExecutor(workers) as pool:
-        results = list(pool.map(lambda j: decide(spec["model"], spec["questions"], j), todo))
+        results = list(pool.map(lambda j: decide(os.environ.get("MODEL", spec["model"]), spec["questions"], j), todo))
     with open(sys.argv[3], "w") as f:
         for r in results:
             f.write(json.dumps(r) + "\n")

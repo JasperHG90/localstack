@@ -30,8 +30,9 @@ variable "agentgateway_callers" {
     hermes                = ["embark/", "gemini/", "local/", "ollama/"]
     kmctl-knowledge-audit = ["ollama/deepseek-v4.1-flash"]
     kmctl-release         = ["ollama/deepseek-v4.1-flash"]
+    llm-guard             = ["local/d1-2B-MLX-4bit"]
     localstack-claude     = ["ollama/deepseek-v4.1-flash"]
-    openobserve           = ["ollama/"]
+    openobserve           = ["gemini/gemini-decision-1", "local/d1-2B-MLX-4bit", "ollama/", "typesafe/"]
     openviking            = ["embark/", "ollama/"]
     operator              = ["embark/", "gemini/", "local/", "ollama/", "typesafe/"]
   }

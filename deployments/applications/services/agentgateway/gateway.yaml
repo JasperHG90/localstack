@@ -49,6 +49,24 @@ frontendPolicies:
           : m.content.map(b, b.type == "tool_result" ? "{\"role\":\"tool\",\"tool_call_id\":" + toJson(b.tool_use_id) + ",\"content\":" + toJson(default(b.content, "")) + "}" : "{\"role\":\"user\",\"content\":" + toJson([b]) + "}").join(","))
           : "{\"role\":" + toJson(m.role) + ",\"content\":" + toJson(default(m.content, "")) + (has(m.tool_calls) ? ",\"tool_calls\":" + toJson(m.tool_calls.map(c, {"id": c.id, "type": "function", "name": c["function"].name, "args": c["function"].arguments})) : "") + (has(m.tool_call_id) ? ",\"tool_call_id\":" + toJson(m.tool_call_id) : "") + "}").join(",") + "]"
       gen_ai.output.messages: 'toJson([{"role": "assistant", "content": default(llm.completion, []).join(""), "tool_calls": default(llm.toolCalls, [])}])'
+      # What OpenObserve's shadow guard scores (openobserve/evals/eval_jobs/guard_*.json):
+      # the last message when a user wrote it, and the reply. A message that
+      # carries a tool result counts as the tool's, and Claude Code's
+      # <system-reminder> blocks are its own, not the user's. The eval jobs pick
+      # spans by these first lines. 8000 characters is what the questions were
+      # measured at.
+      guard.input: |
+        json(request.body).messages.with(all, all[size(all) - 1]).with(m, m.role != "user" ? "" :
+          type(m.content) != list ? m.content :
+          m.content.exists(b, b.type == "tool_result") ? "" :
+          m.content.filter(b, b.type == "text" && !b.text.startsWith("<system-reminder>")).map(b, b.text).join("\n")
+        ).with(text, text == "" ? "" : "Message a user sent to an AI assistant:\n\n" + (size(text) > 8000 ? text.substring(0, 8000) : text))
+      # What the llm-guard webhook under llm.policies did: allow, audit (it would
+      # have blocked) or failOpen, and which policies were hit.
+      guard.action: 'guardrails.filter(g, g.guard == "webhook")[0].action'
+      guard.reason: 'guardrails.filter(g, g.guard == "webhook")[0].actionReason'
+      guard.output: |
+        llm.completion.join("").with(text, text == "" ? "" : "Reply an AI assistant wrote:\n\n" + (size(text) > 8000 ? text.substring(0, 8000) : text))
 routes:
 # Other agents' tasks for Hermes, over A2A. Hermes listens on this node only.
 - name: hermes-a2a
@@ -117,6 +135,17 @@ llm:
           || ${callers}[jwt.gateway_caller].exists(allowed,
           allowed.endsWith("/") ? llm.requestModel.startsWith(allowed)
           : llm.requestModel == allowed)))
+    # llm-guard (applications/llm-guard) scores the newest user message. It only
+    # reports: action audit records a block and lets the call through, and
+    # failOpen does the same when llm-guard or its model is down. Decision and
+    # embedding calls skip guardrails, so its own calls do not come back to it.
+    guardrails:
+      request:
+      - webhook:
+          target: {host: "${llm_guard}"}
+          action: audit
+          failureMode: failOpen
+          headers: {x-guard-caller: 'default(jwt.gateway_caller, apiKey.name)'}
     timeout: {backendRequestTimeout: 120s}
     retry: {attempts: 2, backoff: 500ms, codes: [401, 403, 429, 500, 502, 503, 504]}
   models:

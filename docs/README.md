@@ -39,6 +39,7 @@ and step with the arrow keys.
 - [Request lab access for a workflow in another repository](how-to/request-lab-access-for-a-workflow-in-another-repository.md)
 - [Give a client an agentgateway key](how-to/give-a-client-an-agentgateway-key.md)
 - [Connect Claude Code to agentgateway](how-to/connect-claude-code-to-agentgateway.md)
+- [Add or remove an LLM guard policy](how-to/add-or-remove-an-llm-guard-policy.md)
 - [Send Hermes a task from another agent](how-to/send-hermes-a-task-from-another-agent.md)
 - [Sync repository folders to the ov-sync bucket](how-to/sync-repository-folders-to-the-ov-sync-bucket.md)
 - [Sync a local folder to OpenViking with ovsq](how-to/sync-a-local-folder-to-openviking-with-ovsq.md)

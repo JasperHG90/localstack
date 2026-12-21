@@ -1,0 +1,14 @@
+{
+  "name": "guard_harassment",
+  "description": "Shadow guard, d1 on the Mac: harassment. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_harassment",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_harassment.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}

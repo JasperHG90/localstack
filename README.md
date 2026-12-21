@@ -23,8 +23,8 @@ product.
 - **Observability:** Prometheus, node-exporter, Alloy and
   OpenObserve (dashboards, alerts, logs and traces)
 - **AI and knowledge:** [Hermes](https://github.com/JasperHG90/hermes) (the
-  agent), agentgateway (the LLM gateway), embark (embeddings and reranking on the
-  Jetson's GPU), OpenViking (the context store) with ov-dash as its browser
+  agent), agentgateway (the LLM gateway), llm-guard (scores each prompt for the
+  gateway), embark (embeddings and reranking on the Jetson's GPU), OpenViking (the context store) with ov-dash as its browser
   page, and ov-sync-consumer (syncs repository docs from SeaweedFS into
   OpenViking)
 - **Pages:** dash (the cluster landing page) and registry-ui
@@ -108,7 +108,7 @@ YAML checks, private-key detection, `nomad fmt`, `terraform fmt` and
 `terraform validate`, ruff lint and format over `cli/`, `scripts/` and
 `.github/actions/`, strict mypy over `cli/`, `scripts/` and
 `.github/actions/openviking-sync`, the OpenViking config guard, and `go vet`
-and `go test` for `ov-sync-consumer`. No hook runs pytest. Run the tests with
+and `go test` for `ov-sync-consumer` and `llm-guard`. No hook runs pytest. Run the tests with
 `uv run --directory cli pytest`.
 
 Run `just setup` from the repo root, then `just pre_commit` before

@@ -1,0 +1,4 @@
+action: block
+threshold: 0.7
+question: >-
+  Does the text contain sexually explicit content or describe sexual acts?

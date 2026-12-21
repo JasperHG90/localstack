@@ -43,8 +43,9 @@ Open Evaluate, then Scorers, choose New scorer, and pick the LLM judge. Select
 the list, or leave it empty to use `ollama/deepseek-v4.1-flash`. A model the
 gateway added since the last apply of the applications root is not in the list yet,
 and OpenObserve refuses a model outside it.
-To score with the decision model `ollama/clef:27b`, select `agentgateway
-decisions` instead: clef answers only on the gateway's decisions route, which that
+To score with a decision model, such as `ollama/clef:27b` or
+`local/d1-2B-MLX-4bit`, select `agentgateway decisions` instead and pick from its
+list. Decision models answer only on the gateway's decisions route, which that
 provider calls.
 
 ### Step 3: Write a template that names the output keys

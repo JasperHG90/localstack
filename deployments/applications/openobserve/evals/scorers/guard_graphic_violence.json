@@ -1,0 +1,14 @@
+{
+  "name": "guard_graphic_violence",
+  "description": "Shadow guard, d1 on the Mac: graphic violence. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_graphic_violence",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_graphic_violence.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}

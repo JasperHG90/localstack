@@ -92,7 +92,7 @@ variable "oidc_smoke_redirect_uris" {
 variable "vault_agentgateway_jobs" {
   description = "Nomad jobs that call agentgateway through an `llm-token-proxy` sidecar, by job id. Each gets an identity-token role `agentgateway-<job>` whose `gateway_caller` claim is the job id (oidc.tf), and a JWT role of the same name that only that job's sidecar may log in with (machine_roles.tf). The applications root's `agentgateway_callers` must name each one."
   type        = set(string)
-  default     = ["hermes", "openobserve", "openviking"]
+  default     = ["hermes", "llm-guard", "openobserve", "openviking"]
 }
 
 variable "vault_openviking_workloads" {

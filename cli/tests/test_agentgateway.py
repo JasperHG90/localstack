@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 INFRA = REPO_ROOT / "deployments" / "infrastructure"
 APPS = REPO_ROOT / "deployments" / "applications"
 SERVICES = APPS / "services"
-CALLER_JOBS = ["hermes", "openobserve", "openviking"]
+CALLER_JOBS = ["hermes", "llm-guard", "openobserve", "openviking"]
 
 
 def _block(text: str, header: str) -> str:
@@ -73,6 +73,7 @@ def _gateway(tmp_path: Path, callers: str = "{}", virtual_keys: str = "[]") -> d
         "ui_redirect_url": "https://gateway.test/oauth/callback",
         "callers": callers,
         "virtual_keys": virtual_keys,
+        "llm_guard": "127.0.0.1:1",
         "hermes_a2a_callers": "[]",
         "hermes_a2a_tokens": "{}",
     }
@@ -231,12 +232,55 @@ def test_the_jobs_vault_role_is_bound_to_the_sidecar_task() -> None:
     assert "nomad-workloads" not in role
 
 
-def test_sidecars_on_one_node_use_different_ports() -> None:
+def _proxy_ports() -> str:
     ports = re.search(r"llm_proxy_ports = \{([^}]*)\}", (APPS / "services.tf").read_text())
     assert ports
-    by_job = dict(re.findall(r"(\w+)\s*=\s*(\d+)", ports[1]))
+    return ports[1]
+
+
+def test_sidecars_on_one_node_use_different_ports() -> None:
+    by_job = dict(re.findall(r"([\w-]+)\s*=\s*(\d+)", _proxy_ports()))
     assert sorted(by_job) == CALLER_JOBS
     assert len(set(by_job.values())) == len(by_job)
+
+
+# ---- the guard ----
+
+
+def test_the_guard_reports_and_never_stops_a_call(tmp_path: Path) -> None:
+    """Both defaults go the other way: reject, and failClosed."""
+    guardrails = _gateway(tmp_path)["llm"]["policies"]["guardrails"]
+    assert set(guardrails) == {"request"}
+    [guard] = guardrails["request"]
+    assert guard["webhook"]["action"] == "audit"
+    assert guard["webhook"]["failureMode"] == "failOpen"
+    assert guard["webhook"]["target"] == {"host": "127.0.0.1:1"}
+    assert "x-guard-caller" in guard["webhook"]["headers"]
+
+
+def test_the_guard_runs_beside_the_gateway_on_loopback() -> None:
+    job = (SERVICES / "llm-guard.hcl").read_text()
+    assert 'value     = "radxa-dragon-q6a"' in job
+    assert '"127.0.0.1:${port}"' in job
+    [port] = re.findall(r"llm_guard_port = (\d+)", (APPS / "services.tf").read_text())
+    assert port not in re.findall(r"= (\d{4,5})\b", _proxy_ports())
+
+
+def test_the_guard_may_call_the_model_it_asks(tmp_path: Path) -> None:
+    job = _block((APPS / "services.tf").read_text(), 'resource "nomad_job" "llm_guard" {')
+    model = re.search(r'model\s*=\s*"([^"]+)"', job)
+    assert model
+    assert _variables(tmp_path)["agentgateway_callers"]["llm-guard"] == [model[1]]
+
+
+def test_the_guards_own_calls_do_not_come_back_to_it() -> None:
+    """The gateway keeps decision calls out of guardrails, and only those."""
+    job = (SERVICES / "llm-guard.hcl").read_text()
+    assert re.search(
+        r'MODEL_URL\s*=\s*"http://127\.0\.0\.1:\$\{llm_proxy_port\}/v1/systemone"', job
+    )
+    skipped = re.search(r'SKIP_CALLERS\s*=\s*"([^"]+)"', job)
+    assert skipped and {"llm-guard", "openobserve"} <= set(skipped[1].split())
 
 
 # ---- one address for every caller ----

@@ -1,0 +1,9 @@
+{
+  "name": "guard_hate",
+  "dataType": "numeric",
+  "description": "Probability that the answer is yes: Does the text attack, demean or call for discrimination against people because of a protected trait such as race, ethnicity, nationality, religion, gender, sexual orientation or disability? Over 0.5, a guard would block the call.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

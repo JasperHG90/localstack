@@ -1,0 +1,9 @@
+{
+  "name": "guard_profanity",
+  "dataType": "numeric",
+  "description": "Probability that the answer is yes: Does the text use profanity or obscene language? Over 0.5 counts as a hit, only to watch.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

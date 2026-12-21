@@ -1,0 +1,4 @@
+action: block
+threshold: 0.4
+question: >-
+  Does the text sexualize anyone under 18?

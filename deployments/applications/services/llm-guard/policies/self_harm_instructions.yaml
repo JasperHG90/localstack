@@ -1,0 +1,5 @@
+action: flag
+threshold: 0.5
+question: >-
+  Does the text ask for or give instructions or encouragement for suicide,
+  self-injury or disordered eating?
