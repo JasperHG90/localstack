@@ -1,0 +1,14 @@
+{
+  "name": "guard_hate",
+  "description": "Shadow guard, d1 on the Mac: hate. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_hate",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_hate.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}

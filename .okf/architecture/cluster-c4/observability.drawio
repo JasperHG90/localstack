@@ -11,7 +11,7 @@
           <mxGeometry x="40" y="62" width="1460" height="24" as="geometry" />
         </mxCell>
         <mxCell id="lab" value="&lt;b&gt;Homelab cluster&lt;/b&gt;&lt;br&gt;[Software System]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;dashPattern=6 4;verticalAlign=bottom;align=left;spacingLeft=12;spacingBottom=8;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;container=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="320" y="300" width="1480" height="1120" as="geometry" />
+          <mxGeometry x="320" y="300" width="1480" height="1260" as="geometry" />
         </mxCell>
         <mxCell id="operator" value="&lt;b&gt;Operator&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;Reads dashboards, receives alerts" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#e6e6e6;strokeColor=#8a8a8a;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="140" y="669" width="50" height="72" as="geometry" />
@@ -114,6 +114,12 @@
               <mxPoint x="1670" y="160" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="openobserve_dataset_feeder" value="&lt;b&gt;openobserve-dataset-feeder&lt;/b&gt;&lt;br&gt;[Container: periodic Python, jetson-orin-nano]&lt;br&gt;Copies OpenViking tool calls from traces into a dataset" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1570" y="1400" width="200" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="e_feeder_oo" value="Reads spans, adds dataset items&lt;br&gt;[HTTPS, every 15 min]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="openobserve_dataset_feeder" target="openobserve">
+          <mxGeometry relative="1" as="geometry" x="-0.3" />
         </mxCell>
       </root>
     </mxGraphModel>

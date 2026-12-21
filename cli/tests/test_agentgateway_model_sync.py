@@ -247,3 +247,14 @@ def test_every_provider_in_git_has_what_the_script_reads() -> None:
         assert provider["base_url"].endswith("/v1"), name
         assert provider["keys"] and provider["formats"], name
         assert provider.get("details") in (None, "ollama"), name
+
+
+def test_providers_of_openobserves_decision_models_take_the_decisions_format() -> None:
+    providers = yaml.safe_load((SERVICE / "providers.yaml").read_text())
+    decisions = json.loads(
+        (SERVICE.parents[1] / "openobserve/providers/agentgateway_decisions.json").read_text()
+    )
+    names = {model.split("/")[0] for model in decisions["availableModels"]} & set(providers)
+    assert names == {"local", "ollama"}
+    for name in names:
+        assert "systemOne" in providers[name]["formats"], name

@@ -1,7 +1,7 @@
 ---
 type: node
 title: radxa-dragon-q6a, the application node
-description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, agentgateway, OpenViking, dash, registry-ui, ov-sync-consumer, Redis, NATS and both oauth2-proxy gates. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
+description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, agentgateway, llm-guard, OpenViking, dash, registry-ui, ov-sync-consumer, Redis, NATS and both oauth2-proxy gates. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
 tags: [node, radxa-dragon-q6a, radxa, arm64, hermes, agentgateway, openviking, redis, nats]
 status: stable
 generated:
@@ -56,6 +56,7 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 | `hermes-runtime` (6000 MHz, 896 MB reserved and 3072 MB cap) | 2222, from this node only | Where Hermes's commands run, under gVisor. This node has the second Podman socket it needs. See [Hermes](/components/hermes.md#the-runtime). |
 | `hermes` (five tasks, 2000 MHz and 1536 MB for the gateway) | 8642, 9119, sidecars 1934 (open to the runtime's bridge) and 8093 on loopback | Deployed here in `669435d`. It stays with OpenViking, which it reaches on `192.168.2.50:1933` over `lo`. See [Hermes](/components/hermes.md). |
 | `agentgateway` (400 MHz and 512 MB, plus a 32 MB `model-sync` sidecar) | 8090, 8091, 8092 | The operator's choice, in the room Bifrost left. The Jetson is kept for embark. See [agentgateway](/components/agentgateway.md). |
+| `llm-guard` (100 MHz and 56 MB with its sidecar, 160 MB cap) | 8096, sidecar 8095, both on loopback | agentgateway calls it on loopback. See [llm-guard](/components/llm-guard.md). |
 | `openviking` (5000 MHz, 1536 MB) | 1933, sidecar 8094 on loopback | It was put beside Bifrost. Its calls now go through the edge, so the gateway does not tie it here. See [the OpenViking service](/components/openviking-service.md). |
 | `dash` (two tasks) | 8000, 8001 | Next to `oauth2-proxy`, which reaches it at `127.0.0.1:8000` and `:8001`. See [dash](/components/dash.md). |
 | `registry-ui` (two tasks) | 8002, 8003 | Next to `oauth2-proxy-registry-ui`, same loopback shape. See [registry-ui](/components/registry-ui.md). |
@@ -110,13 +111,17 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 - **Restarting Nomad can restart jobs.** The restart on 2026-12-17 replaced
   agentgateway and one `backend` container with
   `failed to start logmon`. The other 20 containers kept running.
-- **Loopback pairs move together.** dash with `oauth2-proxy` and registry-ui
+- **Loopback pairs move together.** agentgateway with llm-guard, dash with `oauth2-proxy` and registry-ui
   with `oauth2-proxy-registry-ui` dial `127.0.0.1`. The two proxies are in the infrastructure root and their
   upstreams are literals there, so moving either half breaks the pair with no
   plan error.
 - **Volumes hold the node full.** `openviking_data_v2` and `hermes_data` are
   single-node-writer, so their jobs cannot move to make room. ov-dash went to
   [orangepi4a](/nodes/orangepi4a.md) for that reason.
+- **Nomad has about 10 MB left to reserve here** since llm-guard came on
+  2026-12-21, while 3.8 GB was free. A job that asks for more waits forever, and
+  its `terraform apply` hangs with it. Lower a reservation first, or set a small
+  `memory` with a `memory_max`.
 - **The memory sum is read off jobspecs.** `redis.hcl` puts reservations at
   about 6.7 GB steady, and says it was never measured on the node. Its extra
   1.3 GB for the nightly backups no longer applies: they moved to ubuntu on

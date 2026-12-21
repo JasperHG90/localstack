@@ -1,0 +1,14 @@
+{
+  "name": "guard_sexual_minors",
+  "description": "Shadow guard, d1 on the Mac: sexual minors. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_sexual_minors",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_sexual_minors.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}

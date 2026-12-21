@@ -1,9 +1,7 @@
 {
   "name": "viking_search_calls",
-  "description": "viking_search tool calls sampled at 10% by the viking_search_hit eval job, one span per item, with the judge score in metadata. Fed from _llm_scores.",
+  "description": "Every OpenViking tool call (viking_*), one item per call, tagged with its tool: the call's arguments as input, OpenViking's answer as expected output. Filled every 15 minutes by Nomad job openobserve-dataset-feeder.",
   "tags": [
-    "openviking",
-    "viking_search",
-    "test"
+    "openviking"
   ]
 }

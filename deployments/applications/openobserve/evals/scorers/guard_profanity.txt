@@ -1,0 +1,3 @@
+{{input}}
+
+Does the text use profanity or obscene language?

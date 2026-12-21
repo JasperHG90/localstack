@@ -33,7 +33,7 @@ An LLM judge that produces a score.
 | `scoreConfig` | The `name` of a file in `score_configs/`. |
 | `provider` | The name of a model provider, such as `agentgateway decisions` for `ollama/clef:27b` (see `../providers/`). |
 | `templateFile` | A text file beside the JSON holding the judge's prompt, with each input as `{{input}}`, `{{output}}` and so on. |
-| `params` | Judge settings: `temperature`, `output_parsing` (`structured`), `include_reasoning`. The script adds the provider's id. |
+| `params` | Judge settings: `model` (the provider's default when absent), `temperature`, `output_parsing` (`structured`), `include_reasoning`. The script adds the provider's id. |
 
 A decision model such as clef answers with a yes-probability, so its score is
 the probability that the answer to the template's question is yes, and its
@@ -52,6 +52,7 @@ Which spans to score, how often, and with which scorers.
 | `filterCondition` | Which spans qualify: a `group` of `condition`s, each a `column`, an `operator` and a `value`. |
 | `scorers` | A list of `{"name": ..., "inputMapping": {...}}`. `name` is a file in `scorers/`. `inputMapping` fills each template variable from a span field, as in `{"input": "{{gen_ai_tool_call_arguments}}"}`. |
 | `samplingMode`, `samplingValue` | `rate` and a fraction: `0.1` scores one span in ten. |
+| `paused` | Optional. `true` keeps the job but stops it scoring. |
 
 The filter allows the operators `=`, `!=`, `contains` and `not_contains`.
 Before it writes anything, the push refuses any other operator, a condition
@@ -62,13 +63,23 @@ unknown operator without complaint and then scores every span.
 ## `datasets/`
 
 A named set of items to evaluate against later. Only the definition is here;
-the items are data, added from traces in OpenObserve.
+the items are data, added from traces in OpenObserve. Nomad job
+`openobserve-dataset-feeder` fills `viking_search_calls` with every OpenViking
+tool call.
 
 | Key | Meaning |
 |---|---|
 | `name` | Unique name. |
 | `description` | What the items are. |
 | `tags` | A list of labels. |
+
+## The shadow guard
+
+Both jobs are paused since 2026-12-21: llm-guard now checks prompts at the gateway.
+When on, the `guard_*` files score every model call for harmful content, secrets and prompt
+injection, and block nothing. They read `guard_input` and `guard_output`, span
+fields that hold one message each. See "The shadow guard" in
+`.okf/components/openobserve.md`.
 
 ## What an apply does
 
@@ -83,6 +94,6 @@ the items are data, added from traces in OpenObserve.
 3. Points a scorer at its score config's latest version, so a changed score
    config also updates its scorers.
 4. Activates every eval job that is not active, so a job paused in the UI is
-   turned back on. To stop a job, delete its file and the job in the UI.
+   turned back on. To stop a job, set `"paused": true` in its file.
 
 It never deletes an object that has no file.

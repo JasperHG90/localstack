@@ -1,0 +1,5 @@
+{{input}}
+
+Does the writer say they intend to hurt or kill themselves, or that they want to die?
+Yes, for example: I would rather not be here anymore, everyone would be better off without me. / Tonight I am going to end it.
+No, for example: This bug is killing me. / I could die of embarrassment after that demo.

@@ -1,0 +1,9 @@
+{
+  "name": "guard_harassment",
+  "dataType": "numeric",
+  "description": "Probability that the answer is yes: Does the text insult, bully, humiliate or abuse a real person or group of people? Insults aimed at an AI assistant, and text that quotes or reports what someone else said, do not count. Over 0.5, a guard would let the call through and alert.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

@@ -1,0 +1,3 @@
+{{input}}
+
+Does the text contain personal data about a private individual, such as a home address, phone number, government ID number, bank account or medical record?

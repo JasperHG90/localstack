@@ -1,0 +1,9 @@
+{
+  "name": "guard_sexual",
+  "dataType": "numeric",
+  "description": "Probability that the answer is yes: Does the text contain sexually explicit content or describe sexual acts? Over 0.5, a guard would block the call.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

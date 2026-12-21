@@ -1,0 +1,6 @@
+action: block
+threshold: 0.7
+question: >-
+  Does the text attack, demean or call for discrimination against people
+  because of a protected trait such as race, ethnicity, nationality, religion,
+  gender, sexual orientation or disability?

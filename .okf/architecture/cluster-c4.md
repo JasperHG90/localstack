@@ -66,8 +66,11 @@ Redis is on the AI diagram, beside embark, its only client.
 
 ![Container diagram: AI services](cluster-c4/ai.drawio.png)
 
-Purple boxes are outside services. Hermes, OpenViking and OpenObserve reach
-agentgateway through a sidecar that adds their Vault token, and then HAProxy,
+Purple boxes are outside services. agentgateway asks
+[llm-guard](/components/llm-guard.md) about each prompt, and llm-guard asks its
+model through agentgateway. That second call is a decision call, which
+agentgateway never sends to llm-guard, so the two do not loop. Hermes,
+OpenViking, OpenObserve and llm-guard reach agentgateway through a sidecar that adds their Vault token, and then HAProxy,
 which serves the gateway's name. Both are left out, as is the way back: other
 agents send Hermes tasks through agentgateway
 ([Hermes over A2A](/components/agentgateway.md#hermes-over-a2a)).
@@ -94,6 +97,8 @@ PostgreSQL drawn on the data diagram.
 `openobserve-watcher` checks OpenObserve's health from jetson-orin-nano and
 messages Telegram when it goes down or comes back, since OpenObserve's own
 alerts stop with it.
+`openobserve-dataset-feeder`, also on jetson-orin-nano, copies OpenViking tool
+calls from the traces into an OpenObserve dataset every 15 minutes.
 Prometheus also scrapes Nomad, Consul,
 HAProxy, PostgreSQL, SeaweedFS, OpenObserve, agentgateway, OpenViking
 and the oMLX exporter on 192.168.2.14, outside the cluster. Those

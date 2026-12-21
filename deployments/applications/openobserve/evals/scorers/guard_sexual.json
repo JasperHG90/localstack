@@ -1,0 +1,14 @@
+{
+  "name": "guard_sexual",
+  "description": "Shadow guard, d1 on the Mac: sexual. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_sexual",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_sexual.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}

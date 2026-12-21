@@ -74,9 +74,9 @@ Alloy's read positions.
 |---|---|---|
 | [`firebat`](/nodes/firebat.md) | haproxy, postgres | `postgres` |
 | [`orangepi4a`](/nodes/orangepi4a.md) | seaweedfs (with the ov-sync receiver as a sidecar), ov-dash, openobserve, openfga | `seaweedfs_data`, `openobserve_data` |
-| [`jetson-orin-nano`](/nodes/jetson-orin-nano.md) | embark, openobserve-watcher | `embark_data`, `openobserve_watcher_state` |
+| [`jetson-orin-nano`](/nodes/jetson-orin-nano.md) | embark, openobserve-watcher, openobserve-dataset-feeder | `embark_data`, `openobserve_watcher_state` |
 | [`ubuntu`](/nodes/ubuntu.md) | prometheus, registry, acme, dex, otel-postgres, backup-postgres, backup-s3 and restore-s3 | `prometheus_data`, `acme_lego_state` |
-| [`radxa-dragon-q6a`](/nodes/radxa-dragon-q6a.md) | hermes, hermes-runtime, agentgateway, openviking, dash, registry-ui, ov-sync-consumer, redis, nats and both oauth2-proxy jobs | `hermes_data`, `hermes_runtime_data`, `openviking_data_v2`, `openviking_data` (unused), `driftwatch_data` (unused), `registry_ui_data`, `nats_data` |
+| [`radxa-dragon-q6a`](/nodes/radxa-dragon-q6a.md) | hermes, hermes-runtime, agentgateway, llm-guard, openviking, dash, registry-ui, ov-sync-consumer, redis, nats and both oauth2-proxy jobs | `hermes_data`, `hermes_runtime_data`, `openviking_data_v2`, `openviking_data` (unused), `driftwatch_data` (unused), `registry_ui_data`, `nats_data` |
 
 Why each node holds what it does, and what stops when it goes down, is on
 that node's page.

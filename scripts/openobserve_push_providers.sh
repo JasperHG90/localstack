@@ -77,7 +77,8 @@ if [ -z "$ready" ]; then
 fi
 
 curl --unix-socket "$proxy" -fsS --max-time 30 http://localhost/v1/models >"$dir/catalog.json"
-jq '[.data[].id | select(startswith("ollama/"))] | sort' "$dir/catalog.json" >"$dir/models.json"
+jq '[.data[].id]' "$dir/catalog.json" >"$dir/all.json"
+jq 'map(select(startswith("ollama/"))) | sort' "$dir/all.json" >"$dir/models.json"
 if [ "$(jq length "$dir/models.json")" -eq 0 ]; then
   echo "agentgateway lists no ollama/ models through $endpoint" >&2
   exit 1
@@ -93,7 +94,7 @@ for file in "$providers"/*.json; do
     echo "$file: needs a path starting with /, a defaultModel, and no empty availableModels" >&2
     exit 1
   fi
-  missing=$(jq -r --slurpfile models "$dir/models.json" \
+  missing=$(jq -r --slurpfile models "$dir/all.json" \
     '[.defaultModel, (.availableModels // [])[]] - $models[0] | join(" ")' "$file")
   if [ -n "$missing" ]; then
     echo "provider $(jq -r .name "$file"): $missing not in agentgateway's model list" >&2
@@ -101,8 +102,8 @@ for file in "$providers"/*.json; do
   fi
 done
 
-# A model another file names belongs to that provider alone: clef answers only
-# on the decisions route, so the chat provider must not offer it.
+# A model another file names belongs to that provider alone: a decision model
+# answers only on the decisions route, so the chat provider must not offer it.
 jq -s '[.[].availableModels // [] | .[]]' "$providers"/*.json >"$dir/named.json"
 jq --slurpfile named "$dir/named.json" '. - $named[0]' "$dir/models.json" >"$dir/rest.json"
 

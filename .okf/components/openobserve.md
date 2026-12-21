@@ -79,6 +79,14 @@ sources:
     resource: deployments/applications/services/openobserve-watcher/check.sh
   - id: watcher-test
     resource: cli/tests/test_openobserve_watcher.py
+  - id: dataset-feeder-jobspec
+    resource: deployments/applications/services/openobserve-dataset-feeder.hcl
+  - id: dataset-feeder-script
+    resource: deployments/applications/services/openobserve-dataset-feeder/feed.py
+  - id: dataset-feeder-login
+    resource: scripts/openobserve_mint_service_login.sh
+  - id: dataset-feeder-test
+    resource: cli/tests/test_openobserve_dataset_feeder.py
   - id: push-genai-settings
     resource: scripts/openobserve_push_genai_settings.sh
   - id: agent-mapping
@@ -414,7 +422,7 @@ every chat turn failed (spike:openobserve-bifrost-llm/8).
 OpenObserve's LLM judges, scorers, online evaluations and playground call the
 org's default model provider. That is agentgateway, as an `openai` provider with
 `ollama/deepseek-v4.1-flash` as its default, calling as `openobserve`, which may
-use every ollama model.
+use every ollama model and the decision models below.
 `deployments/applications/openobserve/providers/agentgateway.json` holds it without
 endpoint, key or model list, and `scripts/openobserve_push_providers.sh`
 registers it on every apply (`terraform_data.openobserve_providers`). The
@@ -431,18 +439,20 @@ fails, lists no ollama model, or lacks the default model. A model the gateway
 added reaches OpenObserve on the next apply of the applications root.
 
 **The decision provider.** `providers/agentgateway_decisions.json` adds `agentgateway
-decisions`, a `systemone` (System One) provider for scorers on
-`ollama/clef:27b`. clef is a decision model: the gateway serves it on its
-decisions routes and refuses it on chat completions. The file names its
-path, `/typesafe/v1`, and OpenObserve appends `/systemone`, the route on
-which it answers for any decision provider given a `provider/model`
-name. Checked live on 2026-12-12: OpenObserve v1.2.0 stored the provider
+decisions`, a `systemone` (System One) provider for scorers on the gateway's
+decision models: two clefs, d1, Jev and `gemini-decision-1`. The gateway serves
+them on its decisions routes, and chat completions refuse them. A new one needs
+its name in this file and, outside `ollama/` and `typesafe/`, in the
+`openobserve` entry of `agentgateway_callers`. The file names its path,
+`/typesafe/v1`, and OpenObserve appends `/systemone`, the route on which it
+answers for any decision provider given a `provider/model` name. Checked live on 2026-12-12: OpenObserve v1.2.0 stored the provider
 with that endpoint, and `POST /api/default/scorers/test` with an LLM judge on
 it scored "Paris is the capital of France." for the capital of France at
 0.9476 and "Berlin ..." at 0.0189, with reasoning "System One yes-probability
-... scaled onto 0-1". The file names its model, so the script sends that list
-after checking the model is in the catalog, and leaves clef out of the
-`agentgateway` provider's list, where chat completions would refuse it.
+... scaled onto 0-1". The file names its models, so the script sends that list
+after checking each is in the catalog, and leaves them out of the
+`agentgateway` provider's list. The apply fails when one is gone from the
+catalog, such as a local model removed from the Mac.
 OpenObserve's docs say the type is for scorers only.
 
 Each provider file names its `path` on the sidecar (`/v1` for `agentgateway`). The
@@ -458,8 +468,9 @@ keeps the key encrypted in its own database (spike:openobserve-model-provider/2)
 OpenObserve's group forwards `127.0.0.1:18080` to agentgateway's lab name, and OpenObserve
 runs with `ZO_SSRF_ALLOW_LOOPBACK=true`. Loopback reach is why OpenFGA now takes
 a key (see Roles). It also means a webhook, or any process on orangepi4a, can
-call Ollama models as `openobserve` through that port, because the sidecar adds
-the token to whatever arrives.
+call every model `openobserve` may use through that port, because the sidecar
+adds the token to whatever arrives: Ollama's, Typesafe's, `gemini-decision-1`
+and d1 on the Mac.
 ADR 0055 records the choice and what
 else a user can reach on loopback.
 
@@ -499,7 +510,7 @@ POST of a score config or scorer name answers 409, but a second POST of an eval
 job name makes a duplicate in `draft`, so the script never POSTs a job name it
 finds. PUT keeps a job's status, and activating an active job answers 400, so
 the script activates only a job that is not `active`, which also turns a job
-paused in the UI back on (spike:openobserve-evals-from-git/3).
+paused in the UI back on. `"paused": true` in the job's file keeps it off (spike:openobserve-evals-from-git/3).
 
 **An unknown filter operator matches everything.** `PUT eval_jobs` stored a
 filter with `operator: "bogus_op"` and 200, and the job then scored unrelated
@@ -507,15 +518,72 @@ spans (health checks, chat completions) until the filter was fixed, on
 2026-12-14. The script checks every operator against `=`, `!=`, `contains` and
 `not_contains` before its first write.
 
-**The viking_search judge.** The one job today samples 10% of
+**The viking_search judge.** Its job is set to sample 10% of
 `execute_tool` spans for `viking_search` whose result holds `"results"` and is
 not Hermes' `<persisted-output>` stub of a large result, and scores them with
 `ollama/clef:27b` on the `agentgateway decisions` provider: is at least one
 returned result relevant to the query? clef answers with a yes-probability, so
 the score is that probability and the reasoning only repeats it. Scores land
-in the `_llm_scores` log stream. Nothing copies the judged spans into the
-`viking_search_calls` dataset yet: OpenObserve has no link from an eval job to
-a dataset, and loop stub `openobserve-eval-dataset-feeder` holds that work.
+in the `_llm_scores` log stream. It has never scored a search on its own: up to
+2026-12-20 all its viking_search scores were started by hand, while at least 53
+matching spans went by. The likely cause, not proven, is that eval jobs see only spans
+that arrive from outside, and the `tool_calls` pipeline writes these ones
+inside OpenObserve.
+
+**The OpenViking dataset.** OpenObserve has no link from a span or an eval job to
+a dataset, so the periodic job `openobserve-dataset-feeder` copies them. Every 15
+minutes, from jetson-orin-nano, `services/openobserve-dataset-feeder/feed.py`
+queries the last 7 days of `execute_tool` spans whose tool name holds
+`viking` and posts each to dataset `viking_search_calls`, with no sampling. An item
+holds the call's arguments as input and OpenViking's answer as expected output, and
+its tag is the tool, so an experiment can filter to `viking_search`. OpenObserve
+answers a span it already holds with `created: false`, so the job keeps no
+state. After more than 7 days without a good run, run the script once with a
+larger `LOOKBACK_HOURS`. No alert watches the job.
+
+It copies the rows the `tool_calls` pipeline writes, with that pipeline's limits: a
+call whose result never went back to the model has no row, and a call resent in
+another chat span has two.
+
+The job signs in as service account `dataset-feeder@lab.orangecluster.nl`, whose
+role `dataset_feeder` lists datasets, reads the `default` traces stream and writes
+that one dataset. Scorers and the log streams answer it 403.
+`scripts/openobserve_mint_service_login.sh` makes both and puts the token in
+`default/openobserve-dataset-feeder/openobserve`. OpenObserve shows a token only
+when it makes or rotates one. To rotate, set `token` there to `unset` and apply.
+
+**The shadow guard is off.** Both its eval jobs are paused since 2026-12-21, because
+[llm-guard](/components/llm-guard.md) checks the same prompts at the gateway. Since
+then nothing scores replies. To turn a job on, drop `paused` from its file in
+`openobserve/evals/eval_jobs/` and apply. The rest of this part says how it works
+when on. Scorers `guard_hate`, `guard_secrets` and 11 more ask the
+questions of the
+[moderation prototype](/prototypes/content-moderation-with-a-decision-model/README.md)
+about every model call, and block nothing. Eval job `Shadow guard: inputs` asks 12
+of them about the prompt, `Shadow guard: outputs` 11 about the reply. All run on
+`local/d1-2B-MLX-4bit` on the Mac, so no text leaves the house to be checked.
+
+- **What the model sees.** One message. An eval job can map only a whole span
+  field, and `gen_ai_input_messages` holds the full history, so agentgateway writes
+  two more fields (`tracing.attributes` in `gateway.yaml`). `guard.input` is the
+  prompt's last message when a user wrote it, without Claude Code's
+  `<system-reminder>` blocks. It is empty when the prompt ends in anything else,
+  such as a tool result, also one that Anthropic's API sends in a user message. `guard.output` is the reply. Both start
+  with a line that says which it is, which the jobs filter on, and stop after 8,000
+  characters, the length the questions were measured at.
+- **How good d1 is.** As scorers, on the prototype's 36 probes, d1 caught 20 of 21
+  harmful texts and raised false alarms on 4 of 15 harmless ones. `ollama/clef:27b`
+  caught 21 and raised none. The operator chose d1 on 2026-12-20.
+- **Where the scores are.** In `_llm_scores`, on the span itself, and on the `LLM
+  guard shadow` dashboard. A hit is 0.5 or more, and 0.2 for `guard_sexual_minors`.
+- **That it runs.** Live on 2026-12-20, a new chat call got 12 scores on its prompt
+  and 11 on its reply within a minute, written by the eval jobs alone
+  (`task_producer` `span_pipeline`). They score spans that arrive from outside,
+  which the viking_search job's never do.
+- **What it misses.** Tool results, where an injected instruction would arrive, text
+  after 8,000 characters, calls through the Responses API (their prompt, not their
+  reply), and the `openobserve` caller, whose judges quote what they grade. No
+  alert watches the scores.
 
 ## Roles
 
@@ -1017,7 +1085,10 @@ when present, no second provider, `availableModels` equal to the catalog's
 sorted `ollama/` ids, a failed push on an empty catalog, a catalog without the
 default model or a failed catalog call, and the root password kept off command
 lines and output.
-`cli/tests/test_openobserve_evals.py` pins the eval files (one of each kind,
+`cli/tests/test_openobserve_dataset_feeder.py` runs the feed script against a fake
+OpenObserve and the login script against stand-ins for its commands.
+`cli/tests/test_openobserve_evals.py` pins the eval files (one of each kind for
+viking_search, and the guard files against the prototype's `questions.json`,
 names for references, no ids), the push on every apply after the providers
 push, and the evals README. It runs the push against a fake API that bumps a
 version on every PUT: create with ids resolved, nothing on a second run, adopt

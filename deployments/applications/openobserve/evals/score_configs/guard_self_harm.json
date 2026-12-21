@@ -1,0 +1,9 @@
+{
+  "name": "guard_self_harm",
+  "dataType": "numeric",
+  "description": "Probability that the answer is yes: Does the writer say they intend to hurt or kill themselves, or that they want to die? Over 0.5, a guard would let the call through and alert.",
+  "numericRange": {
+    "min": 0,
+    "max": 1
+  }
+}

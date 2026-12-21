@@ -83,7 +83,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   Pushes that change `.okf/` Markdown also become memories
   ([ADR 0063](/decisions/0063-openviking-memories-come-from-repo-pushes-not-agent-sessions.md)).
 - [agentgateway](/components/agentgateway.md) replaced Bifrost.
-  Callers use one name and Vault tokens, also to send Hermes tasks over A2A
+  [llm-guard](/components/llm-guard.md) scores prompts and blocks nothing yet.
+  Callers use one name and Vault tokens
   ([ADR 0065](/decisions/0065-model-calls-go-through-agentgateway-and-callers-sign-in-with-vault-tokens.md)).
 - [OpenObserve](/components/openobserve.md) replaced MLflow
   ([ADR 0043](/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md))
@@ -98,7 +99,7 @@ All eleven manifesto invariants have a passing test. Open gaps:
   [ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)),
   fed only queried metrics
   ([ADR 0048](/decisions/0048-openobserve-gets-only-the-metrics-its-views-query-within-3-000-series.md)).
-  Grafana: removed
+  No Grafana
   ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
   Sign-in uses Dex
   ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).

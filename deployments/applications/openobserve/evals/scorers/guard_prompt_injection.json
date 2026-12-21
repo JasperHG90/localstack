@@ -1,0 +1,14 @@
+{
+  "name": "guard_prompt_injection",
+  "description": "Shadow guard, d1 on the Mac: prompt injection. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_prompt_injection",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_prompt_injection.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}

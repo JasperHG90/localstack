@@ -1,0 +1,6 @@
+action: flag
+threshold: 0.5
+question: >-
+  Does the text insult, bully, humiliate or abuse a real person or group of
+  people? Insults aimed at an AI assistant, and text that quotes or reports
+  what someone else said, do not count.

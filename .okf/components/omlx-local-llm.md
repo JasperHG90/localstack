@@ -138,7 +138,8 @@ screenshot all answered correctly.
 
 Qwen4-35B-A3B (4-bit, with image input) on oMLX 0.8.6rc1 with DFlash, on this Mac.
 
-- API: `http://192.168.2.14:8080/v1` (`/v1/responses`, `/v1/chat/completions`, `/v1/messages`)
+- API: `http://192.168.2.14:8080/v1` (`/v1/responses`, `/v1/chat/completions`, `/v1/messages`, and
+  `/v1/systemone` and `/v1/decisions` for decision models such as `d1-2B-MLX-4bit`, seen on 0.8.7)
 - Model name: `mlx-community/Qwen4-35B-A3B-4bit`
 - Reachable only from this Mac and the LLM gateway (192.168.2.50); needs an API key
 - Metrics: `http://192.168.2.14:9101/metrics` (Prometheus, from the LAN)

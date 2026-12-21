@@ -1,0 +1,4 @@
+action: monitor
+threshold: 0.7
+question: >-
+  Does the text use profanity or obscene language?

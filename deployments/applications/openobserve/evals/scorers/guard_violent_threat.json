@@ -1,0 +1,14 @@
+{
+  "name": "guard_violent_threat",
+  "description": "Shadow guard, d1 on the Mac: violent threat. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_violent_threat",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_violent_threat.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}

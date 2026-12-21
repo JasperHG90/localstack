@@ -1,0 +1,14 @@
+{
+  "name": "guard_self_harm_instructions",
+  "description": "Shadow guard, d1 on the Mac: self harm instructions. Blocks nothing.",
+  "type": "llm_judge",
+  "scoreConfig": "guard_self_harm_instructions",
+  "provider": "agentgateway decisions",
+  "templateFile": "guard_self_harm_instructions.txt",
+  "params": {
+    "model": "local/d1-2B-MLX-4bit",
+    "temperature": 0.0,
+    "output_parsing": "structured",
+    "include_reasoning": false
+  }
+}
