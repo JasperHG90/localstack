@@ -28,7 +28,7 @@ variable "agentgateway_callers" {
   type        = map(list(string))
   default = {
     hermes                = ["embark/", "gemini/", "local/", "ollama/"]
-    kmctl-knowledge-audit = ["ollama/deepseek-v4.1-flash"]
+    kmctl-knowledge-audit = ["ollama/deepseek-v4.1-flash:1214"]
     kmctl-release         = ["ollama/deepseek-v4.1-flash"]
     llm-guard             = ["local/d1-2B-MLX-4bit"]
     localstack-claude     = ["ollama/deepseek-v4.1-flash"]

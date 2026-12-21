@@ -158,6 +158,12 @@ def test_pricing_patterns_match_the_whole_model_name_with_an_optional_provider()
             assert not pattern.search(near_miss), (model, near_miss)
 
 
+def test_pricing_covers_the_dated_deepseek_tag() -> None:
+    pattern = re.compile(_pricing()["deepseek-v4.1-flash"]["match_pattern"])
+    assert pattern.search("ollama/deepseek-v4.1-flash:1214")
+    assert pattern.search("deepseek-v4.1-flash:1214")
+
+
 def test_pricing_tiers_are_all_zero_and_definitions_are_enabled() -> None:
     names = [d["name"] for d in _pricing().values()]
     assert len(set(names)) == len(names), "POST refuses a taken name"

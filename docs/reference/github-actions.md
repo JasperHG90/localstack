@@ -113,7 +113,8 @@ variable otherwise.
 (`release.yml`) are `any_ref` callers of `JasperHG90/kmctl` in Environment
 `lab`. The audit runs on pull request refs, `main` and branches, and a release
 dry run may start from a branch. Each role reads only its own one-hour
-agentgateway token, which reaches `ollama/deepseek-v4.1-flash`. kmctl's
+agentgateway token. The audit's reaches `ollama/deepseek-v4.1-flash:1214` and the
+release's `ollama/deepseek-v4.1-flash`. kmctl's
 `previous` job refuses a pull request from a fork before the audit job runs.
 
 ### What the runner reaches

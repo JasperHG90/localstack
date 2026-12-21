@@ -31,7 +31,7 @@
   },
   "deepseek-v4.1-flash": {
     "name": "Lab flat-fee deepseek-v4.1-flash",
-    "match_pattern": "^(?:[^/]+/)?deepseek\\-v4\\.1\\-flash$",
+    "match_pattern": "^(?:[^/]+/)?deepseek\\-v4\\.1\\-flash(?::1214)?$",
     "enabled": true,
     "description": "Ollama Cloud subscription, no per-token cost",
     "tiers": [
