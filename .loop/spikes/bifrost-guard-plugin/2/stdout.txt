@@ -1,0 +1,62 @@
+
+real user messages: 134 texts, 635491 chars
+  private_key            0 hits in 0 texts
+  vault                  0 hits in 0 texts
+  github                 0 hits in 0 texts
+  aws                    0 hits in 0 texts
+  google                 0 hits in 0 texts
+  anthropic_openai       0 hits in 0 texts
+  slack                  0 hits in 0 texts
+  tailscale              0 hits in 0 texts
+  telegram               0 hits in 0 texts
+  jwt                    0 hits in 0 texts
+  iban_any               0 hits in 0 texts, 0 pass mod-97
+  iban_nl                0 hits in 0 texts, 0 pass mod-97
+  bsn_labeled            0 hits in 0 texts
+  nine_digits            0 hits in 0 texts
+  email                  5 hits in 5 texts
+  card+luhn              0 hits in 0 texts, 0 start with 1
+
+real replies: 80 texts, 189611 chars
+  private_key            0 hits in 0 texts
+  vault                  0 hits in 0 texts
+  github                 0 hits in 0 texts
+  aws                    0 hits in 0 texts
+  google                 0 hits in 0 texts
+  anthropic_openai       0 hits in 0 texts
+  slack                  0 hits in 0 texts
+  tailscale              0 hits in 0 texts
+  telegram               0 hits in 0 texts
+  jwt                    0 hits in 0 texts
+  iban_any               0 hits in 0 texts, 0 pass mod-97
+  iban_nl                0 hits in 0 texts, 0 pass mod-97
+  bsn_labeled            0 hits in 0 texts
+  nine_digits            0 hits in 0 texts
+  email                  0 hits in 0 texts
+  card+luhn              0 hits in 0 texts, 0 start with 1
+
+tracked files, standing in for tool output: 7641 texts, 30208381 chars
+  private_key            0 hits in 0 texts
+  vault                  1 hits in 1 texts
+  github                 2 hits in 2 texts
+  aws                    1 hits in 1 texts
+  google                 0 hits in 0 texts
+  anthropic_openai       0 hits in 0 texts
+  slack                  0 hits in 0 texts
+  tailscale              2 hits in 2 texts
+  telegram               0 hits in 0 texts
+  jwt                    1 hits in 1 texts
+  iban_any               1 hits in 1 texts, 0 pass mod-97
+  iban_nl                0 hits in 0 texts, 0 pass mod-97
+  bsn_labeled            0 hits in 0 texts
+  nine_digits         1166 hits in 62 texts
+  email               1456 hits in 715 texts
+  card+luhn             51 hits in 17 texts, 26 start with 1
+vault ['cli/tests/test_hermes_github_tokens.py']
+github ['.devcontainer/.env.example', '.okf/proposals/bootstrap-credential-rotation.md']
+aws ['.loop/spikes/seaweedfs-workload-identity/5/stdout.txt']
+jwt ['.loop/events/untracked/gate-output/675d8e3fc020ede441dc6bb18e8e9d1d3e1b6c59c538e6e70535366f0553013d.txt']
+tailscale ['.devcontainer/.env.example', '.okf/proposals/bootstrap-credential-rotation.md']
+
+microsecond timestamps read as a card: 0.09952
+millisecond timestamps read as a card: 0.0

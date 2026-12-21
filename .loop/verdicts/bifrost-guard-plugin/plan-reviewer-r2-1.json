@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The round 1 patterns missed a secret after an escaped newline or tab in JSON held as a string. Spike 5's set masks all of them, and its assertions test that.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The count behind mask used patterns blind to line starts in JSON. Spike 6 recounted with the same file as spike 5, and the plan states the results and the short Claude Code sample.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "G1 and the Intent claimed more than the guard covers. G1 is now limited to the four scopes, three APIs and the known gaps, which name the reasoning fields, tool descriptions and Typesafe.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "The prescribed set does not mask the current secret of two vendors the plan lists. Google: the pattern knows only AIza keys, but AI Studio has issued only auth keys, which start with AQ., since 2026-05-28, and they pass on the real image. AWS: the pattern masks the access key id, while the secret access key passes, and the known gaps do not say so. O1 (each listed secret replaced) is false for both.",
+      "anchor": ".loop/spikes/bifrost-guard-plugin/5/files/patterns.json:6",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "21a6addde08ceac4ce53e3acdafef787837bcb5878b0955f99d27165700a063b"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-17T18:56:29+00:00",
+  "checklist": null
+}

@@ -1,0 +1,10 @@
+self-check, a key after an escaped newline is found: True
+spike 2's 214 prompts and replies, matches: 0
+tool calls
+  hermes: 2075 rows, 133 without text; result_jwt in 1 rows (1 different)
+  other callers: 64 rows, 2 without text; no match
+whole prompts (each call repeats its history)
+  other callers: 2562 rows, 2070 without text; no match
+  claude-code: 731 rows, 0 without text; no match
+  hermes: 2488 rows, 0 without text; prompt_jwt in 4 rows (1 different)
+  openviking: 4042 rows, 201 without text; prompt_github in 1 rows (1 different), prompt_tailscale in 1 rows (1 different)

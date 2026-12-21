@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The reference page now names every gap seen on the real image, and the AWS table row states the limit of four characters.",
+      "anchor": "docs/reference/llm-gateway.md:124",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The component page records that the cluster's own Gemini key was checked and is the AIza kind, which the pattern matches.",
+      "anchor": ".okf/components/agentgateway.md:116",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7957ba5b8ce74b6411799e7319cf94bce7067b684f142513e635aaa0c74befbd",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-17T19:40:54+00:00",
+  "checklist": null
+}

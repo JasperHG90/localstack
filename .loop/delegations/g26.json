@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "id": "g26",
+  "granted_by": "human:jasperginn@gmail.com",
+  "at": "2026-12-17T09:23:42+00:00",
+  "until": "2026-12-18T09:23:42+00:00",
+  "steps": [
+    "eval-sign",
+    "plan-keep-whole",
+    "ticket-promote",
+    "ticket-drop",
+    "ticket-done-outside",
+    "ticket-override",
+    "state-resume",
+    "drive-install",
+    "drive-uninstall",
+    "judgements-label"
+  ],
+  "epic": null,
+  "tickets": [],
+  "revoked": null
+}

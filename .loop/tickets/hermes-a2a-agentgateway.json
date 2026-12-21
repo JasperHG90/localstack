@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-a2a-agentgateway",
-  "stage": "stub",
+  "stage": "done",
   "attempts": 0,
   "plan_rounds": 0,
   "review_rounds": 0,
@@ -13,8 +13,8 @@
   "split": null,
   "split_plan_hash": null,
   "split_hold": false,
-  "commit_sha": null,
-  "closed_outside": false,
+  "commit_sha": "2316950f4fa9a280581d7c507c7addeff420d9c1",
+  "closed_outside": true,
   "dropped": false,
   "archived": false,
   "worktree": null,
@@ -35,7 +35,14 @@
     "depends_on": [],
     "priority": null
   },
-  "history": [],
+  "history": [
+    {
+      "from": "stub",
+      "to": "done",
+      "at": "2026-12-17T15:04:15+00:00",
+      "by": "done-outside"
+    }
+  ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-17T08:41:28+00:00"
+  "at": "2026-12-17T15:04:15+00:00"
 }

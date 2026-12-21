@@ -1,0 +1,6 @@
+== patterns of spike 5: 1512 texts; leaked 108, broken JSON 0, other text changed 0
+   leaked after: ['backslash', 'backslash-n', 'dash', 'equals', 'escape', 'newline', 'quote', 'return', 'space', 'start', 'tab', 'zero-width'] for ['aws', 'google', 'slack']
+== new patterns: 1512 texts; leaked 0, broken JSON 0, other text changed 0
+near misses wrongly masked: none
+image data with a key-shaped run left alone: True
+known gaps, passed unmasked: ['reasoning_content', 'reasoning', 'tool description']
