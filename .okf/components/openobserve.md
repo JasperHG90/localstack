@@ -531,7 +531,7 @@ that arrive from outside, and the `tool_calls` pipeline writes these ones
 inside OpenObserve.
 
 **The OpenViking dataset.** OpenObserve has no link from a span or an eval job to
-a dataset, so the periodic job `openobserve-dataset-feeder` copies them. Every 15
+a dataset, so the periodic job `openobserve-dataset-feeder` copies them. Every 5
 minutes, from jetson-orin-nano, `services/openobserve-dataset-feeder/feed.py`
 queries the last 7 days of `execute_tool` spans whose tool name holds
 `viking` and posts each to dataset `viking_search_calls`, with no sampling. An item
@@ -547,10 +547,25 @@ another chat span has two.
 
 The job signs in as service account `dataset-feeder@lab.orangecluster.nl`, whose
 role `dataset_feeder` lists datasets, reads the `default` traces stream and writes
-that one dataset. Scorers and the log streams answer it 403.
+those two datasets. Scorers and the log streams answer it 403.
 `scripts/openobserve_mint_service_login.sh` makes both and puts the token in
 `default/openobserve-dataset-feeder/openobserve`. OpenObserve shows a token only
 when it makes or rotates one. To rotate, set `token` there to `unset` and apply.
+
+**The guarded prompts.** The same job copies each prompt
+[llm-guard](/components/llm-guard.md) scored in the last 24 hours into dataset
+`guard_prompts`. The input is the one message, the output is d1's verdict
+and scores, and the tags are the verdict, the caller and the policies it hit. The
+output is a guess, so an item counts as labeled only after a person corrected it.
+OpenViking's prompts go in only when they hit a policy: they are templates around
+documents, and were 33 of the first 42 items. A linked
+(`telemetry`) item takes its span's whole input, which is the full history, so
+these are `manual` items. OpenObserve does not refuse a second copy of those, so
+the job looks for the call's span id in the metadata first. The trace holds the raw
+prompt, so one in which the gateway masked a secret is left out, going by
+`guard.prompt_masked`. `gateway.masked` is no use for that: one old secret in a chat
+sets it on every later call. Checked live on 2026-12-21: the
+item list returns the metadata, and later runs added no item twice.
 
 **The shadow guard is off.** Both its eval jobs are paused since 2026-12-21, because
 [llm-guard](/components/llm-guard.md) checks the same prompts at the gateway. Since
@@ -568,7 +583,7 @@ of them about the prompt, `Shadow guard: outputs` 11 about the reply. All run on
   two more fields (`tracing.attributes` in `gateway.yaml`). `guard.input` is the
   prompt's last message when a user wrote it, without Claude Code's
   `<system-reminder>` blocks. It is empty when the prompt ends in anything else,
-  such as a tool result, also one that Anthropic's API sends in a user message. `guard.output` is the reply. Both start
+  such as a tool result. Text a user typed beside a tool result counts. `guard.output` is the reply. Both start
   with a line that says which it is, which the jobs filter on, and stop after 8,000
   characters, the length the questions were measured at.
 - **How good d1 is.** As scorers, on the prototype's 36 probes, d1 caught 20 of 21
@@ -581,8 +596,7 @@ of them about the prompt, `Shadow guard: outputs` 11 about the reply. All run on
   (`task_producer` `span_pipeline`). They score spans that arrive from outside,
   which the viking_search job's never do.
 - **What it misses.** Tool results, where an injected instruction would arrive, text
-  after 8,000 characters, calls through the Responses API (their prompt, not their
-  reply), and the `openobserve` caller, whose judges quote what they grade. No
+  after 8,000 characters, and the `openobserve` caller, whose judges quote what they grade. No
   alert watches the scores.
 
 ## Roles

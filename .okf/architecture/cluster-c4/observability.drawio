@@ -115,10 +115,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="openobserve_dataset_feeder" value="&lt;b&gt;openobserve-dataset-feeder&lt;/b&gt;&lt;br&gt;[Container: periodic Python, jetson-orin-nano]&lt;br&gt;Copies OpenViking tool calls from traces into a dataset" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
+        <mxCell id="openobserve_dataset_feeder" value="&lt;b&gt;openobserve-dataset-feeder&lt;/b&gt;&lt;br&gt;[Container: periodic Python, jetson-orin-nano]&lt;br&gt;Copies OpenViking tool calls and guarded prompts from traces into two datasets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dca26c;strokeColor=#b9804b;fontColor=#ffffff;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=16;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="1570" y="1400" width="200" height="140" as="geometry" />
         </mxCell>
-        <mxCell id="e_feeder_oo" value="Reads spans, adds dataset items&lt;br&gt;[HTTPS, every 15 min]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="openobserve_dataset_feeder" target="openobserve">
+        <mxCell id="e_feeder_oo" value="Reads spans, adds dataset items&lt;br&gt;[HTTPS, every 5 min]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endSize=8;strokeWidth=1.5;jumpStyle=arc;jumpSize=12;fontFamily=Trebuchet MS,Liberation Sans,sans-serif;fontSize=14;labelBackgroundColor=light-dark(#E8E8E88D,#2a2a2a8D);exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="openobserve_dataset_feeder" target="openobserve">
           <mxGeometry relative="1" as="geometry" x="-0.3" />
         </mxCell>
       </root>

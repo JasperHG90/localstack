@@ -22,7 +22,7 @@ func main() {
 
 func run() error {
 	env := map[string]string{}
-	for _, name := range []string{"LISTEN_ADDR", "POLICY_DIR", "MODEL_URL", "MODEL", "TIMEOUT"} {
+	for _, name := range []string{"LISTEN_ADDR", "POLICY_DIR", "MODEL_URL", "MODEL", "TIMEOUT", "TRACES_URL"} {
 		if env[name] = os.Getenv(name); env[name] == "" {
 			return fmt.Errorf("%s is not set", name)
 		}
@@ -44,6 +44,7 @@ func run() error {
 		Judge:       Judge{URL: env["MODEL_URL"], Model: env["MODEL"], Client: &http.Client{}},
 		Timeout:     timeout,
 		SkipCallers: skip,
+		Tracer:      NewTracer(env["TRACES_URL"]),
 	}
 	slog.Info("llm-guard started", "policies", len(policies), "model", env["MODEL"])
 	server := &http.Server{Addr: env["LISTEN_ADDR"], Handler: guard.Handler(), ReadHeaderTimeout: 5 * time.Second}

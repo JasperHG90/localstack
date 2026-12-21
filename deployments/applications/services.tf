@@ -513,12 +513,13 @@ resource "nomad_job" "openobserve_watcher" {
 }
 
 locals {
-  # Named in openobserve/evals/datasets/viking_search_calls.json.
+  # Named in openobserve/evals/datasets/, one file each.
   openviking_calls_dataset = "viking_search_calls"
+  guard_prompts_dataset    = "guard_prompts"
 }
 
-### Copies every OpenViking tool call from the traces into a dataset, every 15
-### minutes, because OpenObserve cannot link spans to one.
+### Copies OpenViking tool calls and the prompts llm-guard scored from the traces
+### into two datasets, every 5 minutes, because OpenObserve cannot link spans to one.
 resource "nomad_job" "openobserve_dataset_feeder" {
   depends_on = [terraform_data.openobserve_dataset_feeder_login]
 
@@ -529,6 +530,7 @@ resource "nomad_job" "openobserve_dataset_feeder" {
       login_secret    = vault_kv_secret_v2.openobserve_dataset_feeder_login.path
       openobserve_url = "https://openobserve.lab.orangecluster.nl"
       dataset         = local.openviking_calls_dataset
+      guard_dataset   = local.guard_prompts_dataset
     }
   )
 }
@@ -1113,7 +1115,7 @@ resource "nomad_job" "llm_guard" {
     "${path.module}/services/llm-guard.hcl",
     merge(local.llm_proxy_vars["llm-guard"], {
       # applications/llm-guard/justfile builds and pushes THIS tag.
-      llm_guard_image = "ghcr.io/jasperhg90/llm-guard:v0.1.0"
+      llm_guard_image = "ghcr.io/jasperhg90/llm-guard:v0.2.3"
       port            = local.llm_guard_port
       model           = "local/d1-2B-MLX-4bit"
       policies_json = jsonencode({

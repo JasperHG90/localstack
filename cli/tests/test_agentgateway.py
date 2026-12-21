@@ -372,6 +372,7 @@ def test_the_guard_reports_and_never_stops_a_call(tmp_path: Path) -> None:
     assert guard["webhook"]["failureMode"] == "failOpen"
     assert guard["webhook"]["target"] == {"host": "127.0.0.1:1"}
     assert "x-guard-caller" in guard["webhook"]["headers"]
+    assert "traceparent" in guard["webhook"]["headers"]["x-guard-traceparent"]
 
 
 def test_the_guard_runs_beside_the_gateway_on_loopback() -> None:

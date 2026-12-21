@@ -47,6 +47,8 @@ EOF
         MODEL       = "${model}"
         ### Every chat call waits for this. The gateway itself gives up at 10s.
         TIMEOUT = "3s"
+        ### Alloy on this node takes OTLP over HTTP here.
+        TRACES_URL = "http://127.0.0.1:4320/v1/traces"
         ### OpenObserve's judges quote the messages they grade. The gateway
         ### already keeps llm-guard's own calls from coming back: this is the
         ### second lock on that loop.

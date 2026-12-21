@@ -79,7 +79,7 @@ breaks embark.
 |---|---|
 | `embark` (prestart 200 MHz and 256 MB, server 4000 MHz and 5632 MB), port 8000 | Built for this GPU: `embark_hostname = "jetson-orin-nano"`, "embark is built for the Orin Nano's GPU" (`deployments/applications/services.tf`). Its image, `embark-jetson`, is built and pushed by hand. See [embark](/components/embark.md). |
 | `openobserve-watcher` (50 MHz and 32 MB, every five minutes) | Checks OpenObserve on orangepi4a from outside it. jetson had the most free memory among the nodes that do not run OpenObserve (spike:openobserve-watcher/1). See [OpenObserve](/components/openobserve.md#what-watches-openobserve). |
-| `openobserve-dataset-feeder` (50 MHz and 64 MB, every 15 minutes) | Copies OpenViking tool calls from OpenObserve's traces into a dataset. orangepi4a, where OpenObserve runs, has no memory to spare. See [OpenObserve](/components/openobserve.md). |
+| `openobserve-dataset-feeder` (50 MHz and 64 MB, every 5 minutes) | Copies OpenViking tool calls and guarded prompts from OpenObserve's traces into two datasets. orangepi4a, where OpenObserve runs, has no memory to spare. See [OpenObserve](/components/openobserve.md). |
 
 The system jobs `node-exporter` and `alloy` run here too.
 

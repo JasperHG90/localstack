@@ -4,7 +4,7 @@ job "openobserve-dataset-feeder" {
   namespace   = "default"
 
   periodic {
-    crons            = ["*/15 * * * *"]
+    crons            = ["*/5 * * * *"]
     time_zone        = "Europe/Amsterdam"
     prohibit_overlap = true
   }
@@ -61,11 +61,16 @@ EOF
         OPENOBSERVE_URL = "${openobserve_url}"
         DATASET         = "${dataset}"
         LOOKBACK_HOURS  = "168"
+        GUARD_DATASET   = "${guard_dataset}"
+        ### Shorter: every prompt is in it, and a run reads all items this new.
+        GUARD_LOOKBACK_HOURS = "24"
       }
 
       resources {
         cpu    = 50
         memory = 64
+        ### 3,000 long prompts in a day took 71 MB to read.
+        memory_max = 256
       }
     }
   }

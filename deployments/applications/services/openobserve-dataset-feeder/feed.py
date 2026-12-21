@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy every OpenViking tool call from OpenObserve's traces into a dataset.
+"""Copy OpenViking tool calls and guarded prompts from traces into two datasets.
 
 OpenObserve cannot link spans to a dataset, and its eval jobs have never scored
 these spans on their own: the scheduled tool_calls pipeline writes them, and
@@ -12,7 +12,14 @@ a second, so a run first skips the spans among the dataset's newest items. An it
 deleted in the UI stays deleted.
 
 OpenObserve refuses a span with no arguments, so a run counts those and does not
-send them. Only calls before 2026-12-13 lack them.
+send them. It also refuses arguments it finds empty, and those count as left out.
+
+A guarded prompt is one user message llm-guard scored: the message is the input and
+the guard model's verdict and scores are the output. It leaves out the chat's history, which only a "manual" item can do: a "telemetry" one
+takes the whole input of its span. OpenObserve does not spot a repeat of those, so
+the call's span id goes in the metadata and a run looks for it there. The trace has
+the prompt as the caller sent it, so a prompt in which the gateway masked a
+secret is left out: a dataset keeps its items for good.
 
 Nomad reads this file inside a jobspec, so it must not hold a dollar sign or
 percent sign followed by a brace, or two opening braces in a row.
@@ -41,6 +48,31 @@ WHERE gen_ai_operation_name = 'execute_tool' AND gen_ai_tool_name LIKE '%viking%
 ORDER BY _timestamp, span_id
 """
 
+# llm-guard's span names the span of the call it checked, so grouping by that id
+# puts its verdict and the gateway's prompt in one row. A retried call has several
+# such spans, and the most serious verdict counts: a failed first try is no result.
+VERDICTS = {3: "pass", 4: "flag", 5: "block"}
+PROMPTS = """
+SELECT trace_id, call_id, max(_timestamp) AS called_at, max(guard_input) AS prompt,
+       max(CASE guard_verdict WHEN 'block' THEN 5 WHEN 'flag' THEN 4 WHEN 'pass' THEN 3
+           ELSE 0 END) AS outcome, max(guard_hits) AS hits, max(guard_scores) AS scores,
+       max(guard_action) AS action, max(gateway_caller) AS caller,
+       max(guard_prompt_masked) AS masked
+FROM (SELECT *, coalesce(guard_call_span_id, span_id) AS call_id FROM "default"
+      WHERE guard_action IS NOT NULL OR guard_verdict IS NOT NULL)
+GROUP BY trace_id, call_id
+HAVING max(CASE WHEN guard_verdict IN ('pass', 'flag', 'block') THEN 1 ELSE 0 END) = 1
+   AND max(guard_input) != ''
+ORDER BY called_at, call_id
+"""
+
+# Its prompts are templates around documents, dozens an hour, and would bury the
+# others. One that hits a policy still goes in.
+ONLY_HITS = "openviking"
+# Claude Code's auto mode sends the whole chat as one message to a second model that
+# judges its next step. Each user message in it was scored when it was typed.
+TRANSCRIPT = "<transcript>"
+
 Json = dict[str, Any]
 
 
@@ -66,11 +98,11 @@ def dataset_id(name: str) -> str:
     sys.exit(f"no dataset named {name}")
 
 
-def tool_calls(start: int, end: int) -> list[Json]:
+def rows(sql: str, start: int, end: int) -> list[Json]:
     found: list[Json] = []
     while True:
         query = {
-            "sql": CALLS,
+            "sql": sql,
             "start_time": start,
             "end_time": end,
             "from": len(found),
@@ -87,7 +119,10 @@ def newest_items(path: str, count: int) -> set[str]:
     spans: set[str] = set()
     for start in range(0, count, PAGE):
         page = call(f"{path}?includeDeleted=true&from={start}&size={PAGE}")["list"]
-        spans |= {item["sourceSpanId"] for item in page if item.get("sourceSpanId")}
+        for held in page:
+            span = held.get("sourceSpanId") or (held.get("metadata") or {}).get("span_id")
+            if span:
+                spans.add(span)
         if len(page) < PAGE:
             break
     return spans
@@ -114,26 +149,67 @@ def item(span: Json) -> Json:
     return body
 
 
-def main() -> None:
-    end = time.time_ns() // 1000
-    start = end - int(os.environ["LOOKBACK_HOURS"]) * HOUR_MICROSECONDS
-    path = f"datasets/{dataset_id(os.environ['DATASET'])}/items"
-    spans = tool_calls(start, end)
-    sendable = [span for span in spans if span.get("gen_ai_tool_call_arguments")]
-    known = newest_items(path, len(spans) + PAGE)
+def prompt_item(row: Json) -> Json:
+    verdict = VERDICTS[row["outcome"]]
+    hits = [hit.split("=")[0] for hit in (row.get("hits") or "").split(", ") if hit]
+    return {
+        "entryPoint": "manual",
+        "input": row["prompt"].split("\n\n", 1)[-1].strip(),
+        "expectedOutput": {
+            "verdict": verdict,
+            "hits": row.get("hits") or "",
+            "scores": {n: float(s) for n, s in (p.split("=") for p in row["scores"].split(", "))},
+        },
+        "tags": [verdict, row.get("caller") or "unknown", *hits],
+        "metadata": {
+            "span_id": row["call_id"],
+            "trace_id": row["trace_id"],
+            "called_at": row["called_at"],
+            "caller": row.get("caller"),
+            "gateway_action": row.get("action"),
+        },
+    }
+
+
+def add(name: str, found: int, items: dict[str, Json]) -> bool:
+    """Post the items, keyed by span, that the dataset lacks. False when one failed."""
+    path = f"datasets/{dataset_id(name)}/items"
+    known = newest_items(path, found + PAGE)
     added = failed = 0
-    for span in sendable:
-        if span["span_id"] in known:
+    left_out = found - len(items)
+    for span, body in items.items():
+        if span in known:
             continue
         try:
-            added += call(path, item(span))["created"]
+            added += call(path, body)["created"]
         except OSError as error:
-            failed += 1
             reason = error.read(300) if isinstance(error, urllib.error.HTTPError) else b""
-            print(f"span {span['span_id']}: {error!r} {reason!r}", file=sys.stderr)
-    empty = len(spans) - len(sendable)
-    print(f"{len(spans)} calls, {added} added, {failed} failed, {empty} without arguments")
-    if failed:
+            if b"input cannot be empty" in reason:
+                left_out += 1
+                continue
+            failed += 1
+            print(f"span {span}: {error!r} {reason!r}", file=sys.stderr)
+    print(f"{name}: {found} calls, {added} added, {failed} failed, {left_out} left out")
+    return not failed
+
+
+def main() -> None:
+    end = time.time_ns() // 1000
+    calls = rows(CALLS, end - int(os.environ["LOOKBACK_HOURS"]) * HOUR_MICROSECONDS, end)
+    with_arguments = {c["span_id"]: item(c) for c in calls if c.get("gen_ai_tool_call_arguments")}
+    done = add(os.environ["DATASET"], len(calls), with_arguments)
+
+    start = end - int(os.environ["GUARD_LOOKBACK_HOURS"]) * HOUR_MICROSECONDS
+    prompts = rows(PROMPTS, start, end)
+    kept = {
+        p["call_id"]: prompt_item(p)
+        for p in prompts
+        if p.get("masked") == "false"
+        and TRANSCRIPT not in p["prompt"]
+        and (p.get("hits") or p.get("caller") != ONLY_HITS)
+    }
+    done &= add(os.environ["GUARD_DATASET"], len(prompts), kept)
+    if not done:
         sys.exit(1)
 
 

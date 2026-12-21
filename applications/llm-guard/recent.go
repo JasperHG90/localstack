@@ -21,21 +21,20 @@ type Recent struct {
 }
 
 type outcome struct {
-	verdict verdict
-	failed  bool
-	until   time.Time
+	result result
+	until  time.Time
 }
 
-func (r *Recent) get(text string) (outcome, bool) {
+func (r *Recent) get(text string) (result, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	o, ok := r.seen[sha256.Sum256([]byte(text))]
-	return o, ok && time.Now().Before(o.until)
+	return o.result, ok && time.Now().Before(o.until)
 }
 
-func (r *Recent) put(text string, v verdict, failed bool) {
+func (r *Recent) put(text string, res result) {
 	keep := keepVerdict
-	if failed {
+	if res.outcome == outcomeFailed {
 		keep = keepFailure
 	}
 	now := time.Now()
@@ -49,5 +48,5 @@ func (r *Recent) put(text string, v verdict, failed bool) {
 			delete(r.seen, key)
 		}
 	}
-	r.seen[sha256.Sum256([]byte(text))] = outcome{verdict: v, failed: failed, until: now.Add(keep)}
+	r.seen[sha256.Sum256([]byte(text))] = outcome{result: res, until: now.Add(keep)}
 }

@@ -1,6 +1,6 @@
 {
   "name": "viking_search_calls",
-  "description": "Every OpenViking tool call (viking_*), one item per call, tagged with its tool: the call's arguments as input, OpenViking's answer as expected output. Filled every 15 minutes by Nomad job openobserve-dataset-feeder.",
+  "description": "Every OpenViking tool call (viking_*), one item per call, tagged with its tool: the call's arguments as input, OpenViking's answer as expected output. Filled every 5 minutes by Nomad job openobserve-dataset-feeder.",
   "tags": [
     "openviking"
   ]

@@ -465,12 +465,37 @@ def test_trace_id_nomad_enrich_forwards_only_to_the_process(config: str) -> None
     }
 
 
-def test_trace_id_process_extracts_and_labels_trace_id(trace_id_process: str) -> None:
-    stage_json = _block(trace_id_process, r"^\s*stage\.json\s*\{")
-    assert re.search(r'expressions\s*=\s*\{\s*trace_id\s*=\s*""\s*\}', stage_json)
+TRACE, SPAN = "0af7651916cd43dd8448eb211c80319c", "b7ad6b7169203331"
+PODMAN = "2026-12-21T13:37:33.536097244+00:00 stdout F "
+
+
+@pytest.mark.parametrize(
+    ("line", "found"),
+    [
+        (f'{{"msg":"x","trace_id":"{TRACE}","span_id":"{SPAN}"}}', (TRACE, SPAN)),
+        (f'{{"trace_id": "{TRACE}", "msg": "x"}}', (TRACE, None)),
+        (f"info\trequest http.status=200 trace.id={TRACE} span.id={SPAN} p=llm", (TRACE, SPAN)),
+        (f"INFO trace_id={TRACE} message=x", (TRACE, None)),
+        ('{"trace_id":"","span_id":""}', (None, None)),
+        ("INFO trace_id=- message=x", (None, None)),
+        (f'{{"trace_id":"{TRACE}ff"}}', (None, None)),
+        ("plain text", (None, None)),
+    ],
+)
+def test_trace_id_process_finds_the_ids_behind_podmans_prefix(
+    trace_id_process: str, line: str, found: tuple[str | None, str | None]
+) -> None:
+    trace, span = (
+        re.search(expression, PODMAN + line)
+        for expression in re.findall(r"expression = `([^`]+)`", trace_id_process)
+    )
+    assert (trace and trace["trace_id"], span and span["span_id"]) == found
+
+
+def test_trace_id_process_labels_both_ids(trace_id_process: str) -> None:
     stage_labels = _block(trace_id_process, r"^\s*stage\.labels\s*\{")
-    assert re.search(r'values\s*=\s*\{\s*trace_id\s*=\s*""\s*\}', stage_labels)
-    assert trace_id_process.index("stage.json") < trace_id_process.index("stage.labels")
+    assert re.search(r'values\s*=\s*\{\s*trace_id = "", span_id = ""\s*\}', stage_labels)
+    assert trace_id_process.rindex("stage.regex") < trace_id_process.index("stage.labels")
 
 
 def test_trace_id_process_feeds_only_the_nomad_stream(trace_id_process: str) -> None:

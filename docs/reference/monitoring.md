@@ -132,11 +132,13 @@ receiver, so it needs no firewall rule.
 Traces and logs cross-link in both directions once an app emits a `trace_id`
 on its log lines:
 
-- From a log line to the trace: in OpenObserve's `nomad` stream, a JSON
-  line's top-level `trace_id` is its own column, and the log detail's "View
+- From a log line to the trace: in OpenObserve's `nomad` stream, a
+  line's `trace_id` is its own column, and the log detail's "View
   Trace" button opens that trace.
-- From a span to the logs: search the `nomad` stream for the span's
-  `trace_id`.
+- From a span to the logs: search the `nomad` stream for
+  `trace_id='<the trace id>'`. The span's own "View Logs" button does not work
+  here and always says "No correlated logs found". For a prompt, click its row on
+  the `LLM guard` dashboard and pick "Open its logs".
 
 OpenObserve keeps traces and logs for 30 days, so a trace and the logs that
 reference it expire together.

@@ -98,7 +98,8 @@ PostgreSQL drawn on the data diagram.
 messages Telegram when it goes down or comes back, since OpenObserve's own
 alerts stop with it.
 `openobserve-dataset-feeder`, also on jetson-orin-nano, copies OpenViking tool
-calls from the traces into an OpenObserve dataset every 15 minutes.
+calls and the prompts llm-guard scored from the traces into two OpenObserve
+datasets every 5 minutes.
 Prometheus also scrapes Nomad, Consul,
 HAProxy, PostgreSQL, SeaweedFS, OpenObserve, agentgateway, OpenViking
 and the oMLX exporter on 192.168.2.14, outside the cluster. Those

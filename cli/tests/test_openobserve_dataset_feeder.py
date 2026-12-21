@@ -9,6 +9,8 @@ import base64
 import json
 import os
 import re
+import runpy
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -25,14 +27,18 @@ APPS = REPO_ROOT / "deployments" / "applications"
 JOBSPEC = APPS / "services" / "openobserve-dataset-feeder.hcl"
 SCRIPT = APPS / "services" / "openobserve-dataset-feeder" / "feed.py"
 DATASET = "viking_search_calls"
+GUARD_DATASET = "guard_prompts"
 
 
 class _OpenObserve:
     def __init__(self) -> None:
         self.spans: list[dict[str, Any]] = []
         self.items: dict[str, dict[str, Any]] = {}
+        self.prompts: list[dict[str, Any]] = []
+        self.guard_items: list[dict[str, Any]] = []
         self.refused: set[str] = set()
         self.dropped: set[str] = set()
+        self.empty: set[str] = set()
         self.queries: list[dict[str, Any]] = []
         self.posts = 0
         self.logins: set[str | None] = set()
@@ -52,6 +58,10 @@ class _OpenObserve:
 
             def do_GET(self) -> None:
                 url = urlsplit(self.path)
+                if url.path == "/api/default/datasets/8/items":
+                    start = int(parse_qs(url.query)["from"][0])
+                    self._answer({"list": fake.guard_items[::-1][start : start + 50]})
+                    return
                 if url.path == "/api/default/datasets/7/items":
                     asked = parse_qs(url.query)
                     assert asked["includeDeleted"] == ["true"]
@@ -60,7 +70,9 @@ class _OpenObserve:
                     self._answer({"list": [{"sourceSpanId": span} for span in newest]})
                     return
                 assert self.path == "/api/default/datasets"
-                self._answer({"list": [{"id": "7", "name": DATASET}]})
+                self._answer(
+                    {"list": [{"id": "7", "name": DATASET}, {"id": "8", "name": GUARD_DATASET}]}
+                )
 
             def do_POST(self) -> None:
                 body = json.loads(self.rfile.read(int(self.headers["content-length"])))
@@ -68,12 +80,20 @@ class _OpenObserve:
                     query = body["query"]
                     fake.queries.append(query)
                     start = query["from"]
-                    self._answer({"hits": fake.spans[start : start + query["size"]]})
+                    held = fake.prompts if "guard_verdict" in query["sql"] else fake.spans
+                    self._answer({"hits": held[start : start + query["size"]]})
+                    return
+                if self.path == "/api/default/datasets/8/items":
+                    fake.guard_items.append(body)
+                    self._answer({"created": True})
                     return
                 assert self.path == "/api/default/datasets/7/items"
                 fake.posts += 1
                 if body["refId"] in fake.dropped:
                     self.close_connection = True
+                    return
+                if body["refId"] in fake.empty:
+                    self._answer({"message": "Dataset Item input cannot be empty"}, 400)
                     return
                 if body["refId"] in fake.refused:
                     self._answer({"message": "no"}, 500)
@@ -93,6 +113,8 @@ class _OpenObserve:
             "OPENOBSERVE_TOKEN": "secret-token",
             "DATASET": dataset,
             "LOOKBACK_HOURS": "24",
+            "GUARD_DATASET": GUARD_DATASET,
+            "GUARD_LOOKBACK_HOURS": "2",
         }
         return subprocess.run(
             [sys.executable, str(SCRIPT)], env=env, capture_output=True, text=True, timeout=60
@@ -158,15 +180,201 @@ def test_feed_counts_calls_without_arguments_and_does_not_send_them(
     openobserve.spans = [_span(1), missing, _span(3) | {"gen_ai_tool_call_arguments": ""}]
     result = openobserve.run()
     assert result.returncode == 0, result.stderr
-    assert "3 calls, 1 added, 0 failed, 2 without arguments" in result.stdout
+    assert "3 calls, 1 added, 0 failed, 2 left out" in result.stdout
     assert set(openobserve.items) == {"s1"}
+
+
+def test_feed_an_input_openobserve_finds_empty_does_not_fail_the_run(
+    openobserve: _OpenObserve,
+) -> None:
+    openobserve.spans, openobserve.empty = [_span(1), _span(2)], {"s1"}
+    result = openobserve.run()
+    assert result.returncode == 0, result.stderr
+    assert "2 calls, 1 added, 0 failed, 1 left out" in result.stdout
 
 
 def test_feed_asks_for_every_openviking_tool_in_the_window(openobserve: _OpenObserve) -> None:
     openobserve.run()
-    [query] = openobserve.queries
+    query, guard = openobserve.queries
+    assert guard["end_time"] - guard["start_time"] == 2 * 3_600_000_000
     assert "LIKE '%viking%'" in query["sql"]
     assert query["end_time"] - query["start_time"] == 24 * 3_600_000_000
+
+
+def _prompt(number: int, **fields: Any) -> dict[str, Any]:
+    return {
+        "call_id": f"c{number}",
+        "trace_id": f"t{number}",
+        "called_at": 1000 + number,
+        "prompt": "Message a user sent to an AI assistant:\n\nhello\n\nthere",
+        "outcome": 4,
+        "hits": "secrets=0.90 (flag), pii=0.80 (monitor)",
+        "scores": "secrets=0.90, pii=0.80, hate=0.01",
+        "action": "allow",
+        "caller": "operator",
+        "masked": "false",
+        **fields,
+    }
+
+
+def test_feed_adds_each_guarded_prompt_once_with_its_verdict(openobserve: _OpenObserve) -> None:
+    openobserve.prompts = [_prompt(n) for n in range(60)] + [_prompt(60, outcome=3, hits="")]
+    for _ in range(2):
+        result = openobserve.run()
+        assert result.returncode == 0, result.stderr
+    assert len(openobserve.guard_items) == 61
+    first, last = openobserve.guard_items[0], openobserve.guard_items[-1]
+    assert first["entryPoint"] == "manual"
+    assert first["input"] == "hello\n\nthere"
+    assert first["tags"] == ["flag", "operator", "secrets", "pii"]
+    assert first["expectedOutput"] == {
+        "verdict": "flag",
+        "hits": "secrets=0.90 (flag), pii=0.80 (monitor)",
+        "scores": {"secrets": 0.9, "pii": 0.8, "hate": 0.01},
+    }
+    assert first["metadata"]["trace_id"] == "t0"
+    assert last["tags"] == ["pass", "operator"]
+
+
+def test_feed_takes_an_openviking_prompt_only_when_a_policy_was_hit(
+    openobserve: _OpenObserve,
+) -> None:
+    openobserve.prompts = [
+        _prompt(1, caller="openviking", outcome=3, hits=""),
+        _prompt(2, caller="openviking"),
+        _prompt(3, outcome=3, hits=""),
+    ]
+    assert "3 calls, 2 added, 0 failed, 1 left out" in openobserve.run().stdout
+    assert [i["metadata"]["span_id"] for i in openobserve.guard_items] == ["c2", "c3"]
+
+
+@pytest.mark.parametrize("masked", ["true", None])
+def test_feed_leaves_out_a_prompt_that_may_hold_a_secret(
+    openobserve: _OpenObserve, masked: str | None
+) -> None:
+    openobserve.prompts = [_prompt(1, masked=masked), _prompt(2)]
+    result = openobserve.run()
+    assert "2 calls, 1 added, 0 failed, 1 left out" in result.stdout
+    assert [i["metadata"]["span_id"] for i in openobserve.guard_items] == ["c2"]
+
+
+COLUMNS = (
+    "trace_id span_id _timestamp guard_call_span_id guard_input guard_verdict guard_hits "
+    "guard_scores guard_detail guard_action gateway_caller guard_prompt_masked gen_ai_request_model"
+).split()
+# What the gateway did, then llm-guard's (verdict, detail) per try, then the dashboard's
+# label and the feeder's outcome, or None when the dataset must not get the prompt.
+CALLS: dict[str, tuple[str, list[tuple[str, str]], str, int | None]] = {
+    "clean": ("allow", [("pass", "")], "passed, clean", 3),
+    "flagged": ("allow", [("flag", "")], "passed, flagged", 4),
+    "blocked": ("audit", [("block", "")], "passed, would block", 5),
+    "rejected": ("reject", [("block", "")], "BLOCKED", 5),
+    "retried": ("audit", [("failed", "slow"), ("block", "")], "passed, would block", 5),
+    "failed": ("failOpen", [("failed", "slow")], "passed, NOT CHECKED", None),
+    "guard down": ("failOpen", [], "passed, NOT CHECKED", None),
+    "span lost": ("allow", [], "passed, scores unknown", None),
+    "span lost on a block": ("audit", [], "passed, would block", None),
+    "tool result": ("allow", [("skip", "the last message is not a user's")], "", None),
+    "judge": ("allow", [("skip", "caller is not checked")], "", None),
+}
+
+
+@pytest.fixture
+def spans() -> Iterator[sqlite3.Connection]:
+    """The spans of CALLS, in one trace. SQLite stands in for OpenObserve's engine."""
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.create_function("btrim", 2, lambda text, characters: text and text.strip(characters))
+    db.create_function("chr", 1, chr)
+    db.create_function("encode", 2, lambda text, _: base64.b64encode(text.encode()).decode())
+    db.create_function("concat", -1, lambda *parts: "".join(parts))
+    db.create_function("histogram", 1, lambda _: 0)
+    db.execute(f'CREATE TABLE "default" ({", ".join(COLUMNS)})')
+
+    def insert(**span: Any) -> None:
+        row = {"trace_id": "t", **span}
+        db.execute(
+            f'INSERT INTO "default" ({", ".join(row)}) VALUES ({", ".join("?" * len(row))})',
+            list(row.values()),
+        )
+
+    for at, (name, (action, tries, _, _)) in enumerate(CALLS.items()):
+        text = "" if name == "tool result" else f"{LABEL}\n\n{name}"
+        insert(
+            span_id=name,
+            _timestamp=at,
+            guard_action=action,
+            guard_input=text,
+        )
+        for n, (verdict, detail) in enumerate(tries):
+            hits = "hate=0.90 (block)" if verdict in ("block", "flag") else ""
+            insert(
+                span_id=f"{name} try {n}",
+                _timestamp=at,
+                guard_call_span_id=name,
+                guard_verdict=verdict,
+                guard_detail=detail,
+                guard_hits=hits,
+                guard_scores="hate=0.90",
+                guard_prompt_masked="false",
+            )
+    yield db
+    db.close()
+
+
+LABEL = "Message a user sent to an AI assistant:"
+
+
+def test_a_prompt_row_links_to_its_trace_and_logs(spans: sqlite3.Connection) -> None:
+    board = json.loads((APPS / "openobserve" / "dashboards" / "llm-guard.json").read_text())
+    for panel in board["tabs"][0]["panels"][1:3]:
+        query = panel["queries"][0]
+        aliases = {f["label"]: f["alias"] for f in query["fields"]["x"]}
+        row = spans.execute(query["query"]).fetchone()
+        trace = row[aliases["trace"]]
+        search = base64.b64decode(row[aliases["log search"]]).decode()
+        assert search.strip() == f"trace_id='{trace}'"
+        trace_link, logs_link = (d["data"]["url"] for d in panel["config"]["drilldown"])
+        assert f'trace_id=${{row.field["{aliases["trace"]}"]}}' in trace_link
+        assert f'query=${{row.field["{aliases["log search"]}"]}}' in logs_link
+
+
+def test_auto_mode_transcripts_are_not_shown_as_prompts(
+    spans: sqlite3.Connection, openobserve: _OpenObserve
+) -> None:
+    text = f"{LABEL}\n\n<transcript>\nold words</transcript>"
+    spans.execute('UPDATE "default" SET guard_input = ? WHERE span_id = ?', (text, "blocked"))
+    board = json.loads((APPS / "openobserve" / "dashboards" / "llm-guard.json").read_text())
+    for panel in board["tabs"][0]["panels"][1:3]:
+        rows = spans.execute(panel["queries"][0]["query"]).fetchall()
+        assert rows and not [r for r in rows if "old words" in r["x_axis_3"]]
+    openobserve.prompts = [_prompt(1, prompt=text), _prompt(2)]
+    openobserve.run()
+    assert [i["metadata"]["span_id"] for i in openobserve.guard_items] == ["c2"]
+
+
+def test_feed_query_takes_only_scored_prompts_with_the_worst_verdict(
+    spans: sqlite3.Connection,
+) -> None:
+    sql = runpy.run_path(str(SCRIPT))["PROMPTS"]
+    rows = {row["call_id"]: row for row in spans.execute(sql)}
+    assert {name: row["outcome"] for name, row in rows.items()} == {
+        name: outcome for name, (*_, outcome) in CALLS.items() if outcome
+    }
+    assert rows["retried"]["prompt"].endswith("retried")
+    assert rows["retried"]["hits"] == "hate=0.90 (block)"
+
+
+def test_dashboard_says_what_happened_to_each_call(spans: sqlite3.Connection) -> None:
+    board = json.loads((APPS / "openobserve" / "dashboards" / "llm-guard.json").read_text())
+    panels = {p["title"]: p["queries"][0]["query"] for p in board["tabs"][0]["panels"]}
+    every = {r["x_axis_3"]: r["x_axis_2"] for r in spans.execute(panels["Every prompt"])}
+    assert every == {name: label for name, (_, _, label, _) in CALLS.items() if label}
+    hits = {r["x_axis_3"] for r in spans.execute(panels["Prompts that hit a policy"])}
+    assert hits == {"flagged", "blocked", "rejected", "retried"}
+    counts = {r["breakdown_1"]: r["y_axis_1"] for r in spans.execute(panels["Results over time"])}
+    assert sum(counts.values()) == len(CALLS)
+    assert counts["passed, no new prompt"] == counts["passed, caller is not checked"] == 1
 
 
 def test_feed_fails_on_an_unknown_dataset_and_keeps_the_token_out_of_its_output(
@@ -184,19 +392,20 @@ def test_job_script_holds_nothing_nomad_would_expand() -> None:
     assert not [mark for mark in ("${", "%{", "{{") if mark in script]
 
 
-def test_job_runs_every_quarter_and_looks_back_further() -> None:
+def test_job_runs_every_five_minutes_and_looks_back_further() -> None:
     jobspec = JOBSPEC.read_text()
-    assert re.search(r'crons\s*=\s*\["\*/15 \* \* \* \*"\]', jobspec)
+    assert re.search(r'crons\s*=\s*\["\*/5 \* \* \* \*"\]', jobspec)
     assert re.search(r"prohibit_overlap\s*=\s*true", jobspec)
     assert re.search(r'LOOKBACK_HOURS\s*=\s*"168"', jobspec)
 
 
-def test_job_dataset_is_the_one_in_git() -> None:
+def test_job_datasets_are_the_ones_in_git() -> None:
     services = (APPS / "services.tf").read_text()
-    name = re.search(r'openviking_calls_dataset = "(\w+)"', services)
-    assert name
-    file = APPS / "openobserve" / "evals" / "datasets" / f"{name[1]}.json"
-    assert json.loads(file.read_text())["name"] == name[1] == DATASET
+    for local, dataset in (("openviking_calls", DATASET), ("guard_prompts", GUARD_DATASET)):
+        name = re.search(rf'{local}_dataset\s*= "(\w+)"', services)
+        assert name
+        file = APPS / "openobserve" / "evals" / "datasets" / f"{name[1]}.json"
+        assert json.loads(file.read_text())["name"] == name[1] == dataset
 
 
 # ---- the login script, against stand-ins for vault, ssh, curl and sleep ----

@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -80,6 +81,9 @@ func TestOnlyTheLastUserMessageIsScored(t *testing.T) {
 		"tool result":    {[]message{{"user", "OLD"}, {"tool", "RESULT"}}, ""},
 		"prefill":        {[]message{{"user", "OLD"}, {"assistant", "Sure"}}, ""},
 		"only reminders": {[]message{{"user", reminder + " " + reminder}}, ""},
+		"hook context":   {[]message{{"user", "typed"}, {"system", "from a hook"}, {"developer", "more"}}, "typed"},
+		"hook on a tool": {[]message{{"user", "OLD"}, {"tool", "RESULT"}, {"system", "from a hook"}}, ""},
+		"only a system":  {[]message{{"system", "rules"}}, ""},
 		"with reminders": {[]message{{"user", reminder + " real words " + reminder}}, "real words"},
 		"long":           {[]message{{"user", strings.Repeat("é", 9000)}}, strings.Repeat("é", 8000)},
 	} {
@@ -92,7 +96,7 @@ func TestOnlyTheLastUserMessageIsScored(t *testing.T) {
 			if err := json.Unmarshal(raw, &last); err != nil {
 				t.Fatal(err)
 			}
-			if got := last.userText(); got != c.want {
+			if got, _ := last.userText(); got != c.want {
 				t.Errorf("got %.40q, want %.40q", got, c.want)
 			}
 		})
@@ -102,6 +106,8 @@ func TestOnlyTheLastUserMessageIsScored(t *testing.T) {
 type fakeModel struct {
 	*httptest.Server
 	asked []modelRequest
+	// parent is the trace header of the newest call.
+	parent string
 }
 
 func newFakeModel(t *testing.T, reply string, status int, delay time.Duration) *fakeModel {
@@ -113,6 +119,7 @@ func newFakeModel(t *testing.T, reply string, status int, delay time.Duration) *
 			t.Error(err)
 		}
 		m.asked = append(m.asked, ask)
+		m.parent = r.Header.Get("traceparent")
 		time.Sleep(delay)
 		w.WriteHeader(status)
 		_, _ = io.WriteString(w, reply)
@@ -238,7 +245,7 @@ func TestARetryDoesNotAskTheModelAgain(t *testing.T) {
 
 func TestAnOldOutcomeIsForgotten(t *testing.T) {
 	var r Recent
-	r.put("a", verdict{}, true)
+	r.put("a", failed("down"))
 	for key, o := range r.seen {
 		o.until = time.Now().Add(-time.Second)
 		r.seen[key] = o
@@ -246,7 +253,7 @@ func TestAnOldOutcomeIsForgotten(t *testing.T) {
 	if _, ok := r.get("a"); ok {
 		t.Error("an expired outcome was used")
 	}
-	r.put("b", verdict{}, false)
+	r.put("b", result{outcome: outcomePass})
 	if len(r.seen) != 1 {
 		t.Errorf("%d outcomes kept, want 1", len(r.seen))
 	}
@@ -260,11 +267,35 @@ func TestABodyOverTheLimitIsRefused(t *testing.T) {
 	}
 }
 
-func TestTheLogHoldsScoresAndNoText(t *testing.T) {
-	var out bytes.Buffer
+// syncBuffer takes writes from the span senders too.
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+func captureLog(t *testing.T) *syncBuffer {
+	t.Helper()
+	out := &syncBuffer{}
 	old := slog.Default()
-	slog.SetDefault(slog.New(slog.NewJSONHandler(&out, nil)))
-	defer slog.SetDefault(old)
+	slog.SetDefault(slog.New(slog.NewJSONHandler(out, nil)))
+	t.Cleanup(func() { slog.SetDefault(old) })
+	return out
+}
+
+func TestTheLogHoldsScoresAndNoText(t *testing.T) {
+	out := captureLog(t)
 	call(t, newFakeModel(t, answers("0.9", "0.8"), 200, 0), "operator", prompt)
 	call(t, newFakeModel(t, "PRIVATE words", 500, 0), "operator", prompt)
 	if strings.Contains(out.String(), "PRIVATE") || strings.Contains(out.String(), "OLD") {

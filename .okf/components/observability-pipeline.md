@@ -204,12 +204,17 @@ with a delay and leaves Alloy running, but one whose image fails to pull fails
 the whole allocation (spike:nomad-log-job-label/16).
 
 On the way to the `nomad` stream, `loki.process "nomad_trace_id"` lifts
-a JSON line's top-level `trace_id` into a label, which becomes a column
-(spike:openobserve-log-trace-links/1). A line that is not JSON, or has none,
-passes unchanged, and `"trace_id":""` lands as an empty string.
+a line's trace id and span id into labels, which become the columns `trace_id`
+and `span_id`. It finds them with a regex as `"trace_id":"..."`, `trace_id=...`
+or agentgateway's `trace.id=...`. Podman puts a time, the stream and an `F` before
+each line, so the `stage.json` used until 2026-12-21 matched no real line and the
+column never existed. A line without an id passes unchanged.
 OpenObserve's log detail shows "View Trace" for that column only with
 `O2_SERVICE_STREAMS_ENABLED = "false"` in its job, which drops the
-"Correlated" tabs (spike:openobserve-log-trace-links/2). Journald lines are
+"Correlated" tabs (spike:openobserve-log-trace-links/2). It also breaks "View
+Logs" on a span: v1.2.0 asks that service which streams to search, so the button
+always says "No correlated logs found for this span". Turned on in a local copy,
+the service still learned no stream, so it stays off. Journald lines are
 not parsed: no unit writes trace ids there.
 
 `loki.source.journal "journal"` sets no `path`, so Alloy reads both the

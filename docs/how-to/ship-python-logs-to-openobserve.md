@@ -53,7 +53,7 @@ This produces:
 
 Alloy ships the line as-is into the `nomad` stream. The line is in `body`,
 and `host` (the node), `task`, `nomad_job`, `alloc_id` and `stream`
-(`stdout` or `stderr`) are columns. A top-level `trace_id` in the JSON
+(`stdout` or `stderr`) are columns. A `trace_id` or `span_id` in the line
 becomes its own column too.
 
 **Don't log to files.** Logging to a file inside the container loses the

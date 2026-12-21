@@ -128,8 +128,9 @@ def test_guard_scores_only_the_fields_the_gateway_cuts_to_one_message() -> None:
     for rule in (
         "all[size(all) - 1]",
         'm.role != "user" ? ""',
-        'b.type == "tool_result") ? ""',
-        '!b.text.startsWith("<system-reminder>")',
+        "has(b.messages) ? b.messages",
+        '!(m.role in ["system", "developer"])',
+        "<system-reminder>.*?</system-reminder>",
     ):
         assert rule in prompt[1], rule
     assert "messages.map" not in prompt[1] and "messages.filter" not in prompt[1]

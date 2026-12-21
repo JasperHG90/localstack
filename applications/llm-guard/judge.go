@@ -44,7 +44,7 @@ type modelResponse struct {
 
 // Scores returns the probability of a yes for each policy, by name. A policy
 // the model left unanswered is an error: a missing score is not a pass.
-func (j Judge) Scores(ctx context.Context, policies []Policy, text string) (map[string]float64, error) {
+func (j Judge) Scores(ctx context.Context, policies []Policy, text, parent string) (map[string]float64, error) {
 	ask := modelRequest{Model: j.Model, State: text, Questions: map[string]question{}}
 	for _, p := range policies {
 		q := question{Type: "noul", Instructions: p.Question}
@@ -62,6 +62,9 @@ func (j Judge) Scores(ctx context.Context, policies []Policy, text string) (map[
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if parent != "" {
+		req.Header.Set("traceparent", parent)
+	}
 	res, err := j.Client.Do(req)
 	if err != nil {
 		return nil, err

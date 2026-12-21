@@ -13,6 +13,7 @@ sources:
   - resource: deployments/applications/services/llm-guard.hcl
   - resource: deployments/applications/services/llm-guard/policies
   - resource: deployments/applications/services/agentgateway/gateway.yaml
+  - resource: deployments/applications/openobserve/dashboards/llm-guard.json
 ---
 
 # llm-guard, the prompt guard behind agentgateway
@@ -31,7 +32,8 @@ The policy fields are in
    posts the conversation to
    `127.0.0.1:8096/request` with the caller's name in `x-guard-caller`
    (`llm.policies.guardrails` in `gateway.yaml`).
-2. llm-guard keeps the last message if a user wrote it, drops Claude Code's
+2. llm-guard keeps the last message if a user wrote it, not counting system
+   messages after it, drops Claude Code's
    `<system-reminder>` blocks and cuts the rest to 8,000 characters. The
    history goes no further.
 3. It asks `local/d1-2B-MLX-4bit` every policy's question in one `/v1/systemone`
@@ -41,9 +43,35 @@ The policy fields are in
    reject with status 403. `flag` and `monitor` hits are only logged.
 5. agentgateway writes the outcome on the call's span as `guard.action` and
    `guard.reason`, and sends the call on.
+6. llm-guard sends a span of its own to Alloy (`TRACES_URL`), under the gateway's
+   span, with the verdict, the hits and every score (`trace.go`).
 
-llm-guard logs one line per checked call with the caller, the time, the hits and
-every score, and one per skipped call with the reason. It never logs the text.
+llm-guard logs one line per checked call with the caller, the time, the hits,
+every score, the trace id and the span id, and one per skipped call with the reason. It never
+logs the text.
+
+## Finding a prompt with its verdict
+
+The prompt is on the gateway's span and the scores are on llm-guard's.
+agentgateway 1.8.1 drops the reason of an allowed call, so its own span shows no
+flag and no score. The gateway therefore sends its `traceparent` in
+`x-guard-traceparent`, and llm-guard's span repeats the gateway's span id as
+`guard.call_span_id`. A query that groups by `coalesce(guard_call_span_id,
+span_id)` gets both in one row without a join. The `LLM guard` dashboard does
+that, and so does `openobserve-dataset-feeder`, which copies each scored prompt
+into dataset `guard_prompts` ([OpenObserve](/components/openobserve.md)).
+
+Claude Code puts what a prompt hook returned, such as OpenViking's recalled
+memories, in a `system` message after the user's. Until v0.2.2 that made llm-guard
+skip every such prompt as "not a user's".
+
+`guard.input` in `gateway.yaml` must pick the same text as `userText` in `guard.go`,
+or a scored prompt has no text beside it.
+
+The call to the decision model carries llm-guard's span as its `traceparent`, so
+it is part of the prompt's trace. Until v0.2.3 each one was a trace of its own.
+
+A span is sent in the background and may be lost: a slow Alloy never holds a call.
 
 ## The pieces
 
@@ -108,8 +136,6 @@ format and keeps them.
   wraps in `<system-reminder>` itself. Each is a way around it once it blocks.
 - **`/v1/completions` and realtime calls.** The gateway runs no guardrail on
   them. Realtime is read from its source, not tried.
-- **Text beside a tool result** in one Anthropic message is scored, because the
-  webhook leaves the tool result out. The shadow guard skips such a message.
 
 ## Before it blocks
 

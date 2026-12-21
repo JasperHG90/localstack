@@ -57,9 +57,9 @@ and calls made in that moment go through unchecked.
 
 ### Step 4: Watch it score
 
-Send any prompt through the gateway, then search the logs in OpenObserve for
-`llm-guard`. The newest `checked` line names your policy under `scores`, and
-under its action too when the score reached the threshold.
+Send any prompt through the gateway, then open the `LLM guard` dashboard in
+OpenObserve. The newest row holds your prompt. It names your policy under `all
+scores`, and under `policies hit` when the score reached the threshold.
 
 ## Additional resources
 

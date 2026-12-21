@@ -104,20 +104,45 @@ A policy is one file in `deployments/applications/services/llm-guard/policies/`:
 | `action` | yes | `block`, `flag` or `monitor`. Only `block` asks the gateway to refuse, which it now records and does not do |
 | `matches`, `does_not_match` | both or neither | examples of a yes and a no |
 
-It skips calls whose last message is not a user's, such as a tool result, and
+It skips calls whose last message is not a user's, such as a tool result, not
+counting system messages after it, and
 calls from `openobserve`. It never sees embedding, rerank and decision calls, or
 the older `/v1/completions`. It reads the first 8,000 characters, and refuses a
 conversation over 8 MiB, which then goes through unchecked.
 
-Results are in OpenObserve. The log lines of job `llm-guard` hold every score,
-or the reason a call was skipped. A call's span holds `guard_reason` and
-`guard_action`:
+Results are in OpenObserve:
+
+- **Dashboard `LLM guard`** has a table with the hits and scores of every policy, a
+  chart of the hits over time, and one row per checked prompt: the text, whether it
+  went through, the policies it hit, every score and the trace. Click a row to open
+  its trace or its logs.
+- **The trace** of a call has the prompt on agentgateway's span and an
+  `llm-guard` span under it, with `guard_verdict`, `guard_hits` and
+  `guard_scores`. The question to the decision model (`/v1/systemone`) is under
+  that.
+- **Dataset `guard_prompts`** gets each scored prompt within about five minutes:
+  the message as input, the guard model's verdict and scores as output. Its tags are
+  the verdict, the caller and the policies hit. It leaves out a prompt with a masked
+  secret, OpenViking's prompts that hit nothing, and the checks of Claude Code's auto
+  mode, which resend the whole chat.
+- **The logs** of job `llm-guard` hold the scores and the trace id, never the
+  prompt. Search the `nomad` stream on `trace_id` to get the gateway's line too.
+
+| `guard_verdict` | Meaning |
+|---|---|
+| `block` | a `block` policy was hit |
+| `flag` | a `flag` policy was hit, and no `block` one |
+| `pass` | neither was hit |
+| `skip` | nothing to check: the last message is not a user's, or the caller is skipped |
+| `failed` | the check did not work, so nothing checked the prompt |
+
+What the gateway did with that is `guard_action` on its own span:
 
 | `guard_action` | Meaning |
 |---|---|
 | `allow` | no `block` policy was hit, or the call was skipped |
 | `audit` | it would have been blocked |
-| `failOpen` | nothing checked it |
+| `failOpen` | nothing checked it, and it went through |
 
 The steps to change a policy are in
 [How to add or remove an LLM guard policy](../how-to/add-or-remove-an-llm-guard-policy.md).

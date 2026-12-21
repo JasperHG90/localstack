@@ -658,6 +658,8 @@ resource "terraform_data" "openobserve_dataset_feeder_login" {
       "traces:default=AllowGet",
       "dataset:@${local.openviking_calls_dataset}=AllowGet",
       "dataset:@${local.openviking_calls_dataset}=AllowPut",
+      "dataset:@${local.guard_prompts_dataset}=AllowGet",
+      "dataset:@${local.guard_prompts_dataset}=AllowPut",
     ])
   }
 }

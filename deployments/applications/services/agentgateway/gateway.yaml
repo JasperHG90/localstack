@@ -50,18 +50,19 @@ frontendPolicies:
           : m.content.map(b, b.type == "tool_result" ? "{\"role\":\"tool\",\"tool_call_id\":" + toJson(b.tool_use_id) + ",\"content\":" + toJson(default(b.content, "")) + "}" : "{\"role\":\"user\",\"content\":" + toJson([b]) + "}").join(","))
           : "{\"role\":" + toJson(m.role) + ",\"content\":" + toJson(default(m.content, "")) + (has(m.tool_calls) ? ",\"tool_calls\":" + toJson(m.tool_calls.map(c, {"id": c.id, "type": "function", "name": c["function"].name, "args": c["function"].arguments})) : "") + (has(m.tool_call_id) ? ",\"tool_call_id\":" + toJson(m.tool_call_id) : "") + "}").join(",") + "]"
       gen_ai.output.messages: 'toJson([{"role": "assistant", "content": default(llm.completion, []).join(""), "tool_calls": default(llm.toolCalls, [])}])'
-      # What OpenObserve's shadow guard scores (openobserve/evals/eval_jobs/guard_*.json):
-      # the last message when a user wrote it, and the reply. A message that
-      # carries a tool result counts as the tool's, and Claude Code's
-      # <system-reminder> blocks are its own, not the user's. The eval jobs pick
-      # spans by these first lines. 8000 characters is what the questions were
-      # measured at.
+      # The text llm-guard scores, so its verdict has a prompt beside it: the last
+      # message when a user wrote it, without Claude Code's <system-reminder>
+      # blocks. System messages do not count: Claude Code puts what a prompt hook
+      # returned in one after the user's message. Keep it the same as userText in applications/llm-guard/guard.go.
+      # OpenObserve's shadow guard (openobserve/evals/eval_jobs/guard_*.json)
+      # reads it and the reply, and picks spans by these first lines. 8000
+      # characters is what the questions were measured at.
       guard.input: |
-        json(request.body).messages.with(all, all[size(all) - 1]).with(m, m.role != "user" ? "" :
-          type(m.content) != list ? m.content :
-          m.content.exists(b, b.type == "tool_result") ? "" :
-          m.content.filter(b, b.type == "text" && !b.text.startsWith("<system-reminder>")).map(b, b.text).join("\n")
-        ).with(text, text == "" ? "" : "Message a user sent to an AI assistant:\n\n" + (size(text) > 8000 ? text.substring(0, 8000) : text))
+        json(request.body).with(b, has(b.messages) ? b.messages : !request.path.endsWith("/responses") ? [] : type(b.input) == list ? b.input : [{"role": "user", "content": b.input}])
+        .filter(m, !has(m.role) || !(m.role in ["system", "developer"])).with(all, all[size(all) - 1]).with(m, !has(m.role) || m.role != "user" ? "" :
+          type(m.content) != list ? m.content : m.content.filter(b, has(b.text)).map(b, b.text).join(" "))
+        .regexReplace("(?s)<system-reminder>.*?</system-reminder>", "").with(text, text.trim() == "" ? "" :
+          "Message a user sent to an AI assistant:\n\n" + (size(text) > 8000 ? text.substring(0, 8000) : text))
       # What the llm-guard webhook under llm.policies did: allow, audit (it would
       # have blocked) or failOpen, and which policies were hit.
       guard.action: 'guardrails.filter(g, g.guard == "webhook")[0].action'
@@ -167,7 +168,10 @@ llm:
           target: {host: "${llm_guard}"}
           action: audit
           failureMode: failOpen
-          headers: {x-guard-caller: 'default(jwt.gateway_caller, apiKey.name)'}
+          headers:
+            x-guard-caller: 'default(jwt.gateway_caller, apiKey.name)'
+            # llm-guard puts its verdict and scores on this trace.
+            x-guard-traceparent: 'request.headers["traceparent"]'
     timeout: {backendRequestTimeout: 120s}
     retry: {attempts: 2, backoff: 500ms, codes: [401, 403, 429, 500, 502, 503, 504]}
   models:
