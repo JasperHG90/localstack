@@ -311,6 +311,14 @@ def test_the_span_says_when_a_call_was_masked(tmp_path: Path) -> None:
     ), "true or false on every call"
 
 
+def test_a_replys_tool_calls_are_parts_of_its_content(tmp_path: Path) -> None:
+    """OpenObserve shows a reply's content and no other field."""
+    attributes = _gateway(tmp_path)["frontendPolicies"]["tracing"]["attributes"]
+    reply = attributes["gen_ai.output.messages"]
+    assert '{"type": "tool_call", "id": c.id, "name": c.name, "arguments": c.arguments}' in reply
+    assert '"tool_calls"' not in reply
+
+
 # ---- the token sidecars ----
 
 

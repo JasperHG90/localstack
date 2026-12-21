@@ -250,6 +250,11 @@ request carries:
 
 ## Tool calls
 
+OpenObserve shows only the `content` of a reply. The gateway therefore writes a reply's
+tool calls into it as `{"type": "tool_call", ...}` parts, after any text. Until
+2026-12-21 they had a field of their own, and a reply with only tool calls showed as
+empty.
+
 The Session view's tool count, its Tool Hotspots and the server's tool queries
 count only spans whose `gen_ai_operation_name` is `execute_tool`
 (spike:openobserve-tool-calls/1). Nothing in the cluster sends one: Hermes
