@@ -1,6 +1,6 @@
 model:
   provider: "agentgateway"
-  default: "ollama/deepseek-v4.1-flash"
+  default: "ollama/deepseek-v4.1-flash:1214"
   context_length: 128000
 
 fallback_model:
@@ -83,7 +83,7 @@ auxiliary:
     model: "ollama/gemma4:31b"
   flush_memories:
     provider: "agentgateway"
-    model: "ollama/deepseek-v4.1-flash"
+    model: "ollama/deepseek-v4.1-flash:1214"
   title_generation:
     provider: "agentgateway"
     model: "ollama/gemma4:31b"
