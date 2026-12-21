@@ -208,8 +208,8 @@ def _prompt(number: int, **fields: Any) -> dict[str, Any]:
         "called_at": 1000 + number,
         "prompt": "Message a user sent to an AI assistant:\n\nhello\n\nthere",
         "outcome": 4,
-        "hits": "secrets=0.90 (flag), pii=0.80 (monitor)",
-        "scores": "secrets=0.90, pii=0.80, hate=0.01",
+        "hits": "harassment=0.90 (flag), pii=0.80 (monitor)",
+        "scores": "harassment=0.90, pii=0.80, hate=0.01",
         "action": "allow",
         "caller": "operator",
         "masked": "false",
@@ -226,11 +226,11 @@ def test_feed_adds_each_guarded_prompt_once_with_its_verdict(openobserve: _OpenO
     first, last = openobserve.guard_items[0], openobserve.guard_items[-1]
     assert first["entryPoint"] == "manual"
     assert first["input"] == "hello\n\nthere"
-    assert first["tags"] == ["flag", "operator", "secrets", "pii"]
+    assert first["tags"] == ["flag", "operator", "harassment", "pii"]
     assert first["expectedOutput"] == {
         "verdict": "flag",
-        "hits": "secrets=0.90 (flag), pii=0.80 (monitor)",
-        "scores": {"secrets": 0.9, "pii": 0.8, "hate": 0.01},
+        "hits": "harassment=0.90 (flag), pii=0.80 (monitor)",
+        "scores": {"harassment": 0.9, "pii": 0.8, "hate": 0.01},
     }
     assert first["metadata"]["trace_id"] == "t0"
     assert last["tags"] == ["pass", "operator"]
@@ -260,7 +260,8 @@ def test_feed_leaves_out_a_prompt_that_may_hold_a_secret(
 
 COLUMNS = (
     "trace_id span_id _timestamp guard_call_span_id guard_input guard_verdict guard_hits "
-    "guard_scores guard_detail guard_action gateway_caller guard_prompt_masked gen_ai_request_model"
+    "guard_scores guard_detail guard_action gateway_caller gateway_masked guard_prompt_masked "
+    "gen_ai_request_model"
 ).split()
 # What the gateway did, then llm-guard's (verdict, detail) per try, then the dashboard's
 # label and the feeder's outcome, or None when the dataset must not get the prompt.
@@ -337,6 +338,39 @@ def test_a_prompt_row_links_to_its_trace_and_logs(spans: sqlite3.Connection) -> 
         trace_link, logs_link = (d["data"]["url"] for d in panel["config"]["drilldown"])
         assert f'trace_id=${{row.field["{aliases["trace"]}"]}}' in trace_link
         assert f'query=${{row.field["{aliases["log search"]}"]}}' in logs_link
+
+
+def test_a_prompt_with_a_secret_stays_out_of_the_dataset(openobserve: _OpenObserve) -> None:
+    openobserve.prompts = [
+        _prompt(1, masked="true"),
+        _prompt(2, masked=None),
+        _prompt(3, hits="secrets=0.90 (flag)"),
+        _prompt(4),
+    ]
+    openobserve.run()
+    assert [i["metadata"]["span_id"] for i in openobserve.guard_items] == ["c4"]
+
+
+def test_the_dashboard_hides_a_prompt_with_a_masked_secret(spans: sqlite3.Connection) -> None:
+    spans.execute(
+        """UPDATE "default" SET guard_prompt_masked = 'true' WHERE span_id = 'blocked try 0'"""
+    )
+    spans.execute("""UPDATE "default" SET gateway_masked = 'true' WHERE span_id = 'guard down'""")
+    board = json.loads((APPS / "openobserve" / "dashboards" / "llm-guard.json").read_text())
+    shown = [
+        [r["x_axis_3"] for r in spans.execute(panel["queries"][0]["query"])]
+        for panel in board["tabs"][0]["panels"][1:3]
+    ]
+    assert [texts.count("(held a secret, see the trace)") for texts in shown] == [1, 2]
+    assert not {"blocked", "guard down"} & set(sum(shown, []))
+
+
+def test_policy_panels_count_calls_and_not_tries_or_transcripts() -> None:
+    board = json.loads((APPS / "openobserve" / "dashboards" / "llm-guard.json").read_text())
+    for panel in board["tabs"][0]["panels"][3:]:
+        sql = panel["queries"][0]["query"]
+        assert "GROUP BY trace_id, call_id" in sql
+        assert "prompt != '' AND prompt NOT LIKE '%<transcript>%'" in sql
 
 
 def test_auto_mode_transcripts_are_not_shown_as_prompts(

@@ -106,7 +106,8 @@ A policy is one file in `deployments/applications/services/llm-guard/policies/`:
 
 It skips calls whose last message is not a user's, such as a tool result, not
 counting system messages after it, and
-calls from `openobserve`. It never sees embedding, rerank and decision calls, or
+calls from `openobserve`. On `/v1/responses` agentgateway hides tool steps from it, so
+it scores the message before them again. It never sees embedding, rerank and decision calls, or
 the older `/v1/completions`. It reads the first 8,000 characters, and refuses a
 conversation over 8 MiB, which then goes through unchecked.
 
@@ -123,7 +124,7 @@ Results are in OpenObserve:
 - **Dataset `guard_prompts`** gets each scored prompt within about five minutes:
   the message as input, the guard model's verdict and scores as output. Its tags are
   the verdict, the caller and the policies hit. It leaves out a prompt with a masked
-  secret, OpenViking's prompts that hit nothing, and the checks of Claude Code's auto
+  secret or a hit on `secrets`, OpenViking's prompts that hit nothing, and the checks of Claude Code's auto
   mode, which resend the whole chat.
 - **The logs** of job `llm-guard` hold the scores and the trace id, never the
   prompt. Search the `nomad` stream on `trace_id` to get the gateway's line too.

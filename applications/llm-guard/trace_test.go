@@ -146,3 +146,26 @@ func TestTheModelCallAndTheLogPointAtTheCheck(t *testing.T) {
 		t.Errorf("a call without a trace sent %q", m.parent)
 	}
 }
+
+func TestARepeatedPromptIsLoggedOnItsOwnTrace(t *testing.T) {
+	const second = "1bf7651916cd43dd8448eb211c80319c"
+	for name, m := range map[string]*fakeModel{
+		`"msg":"checked"`:     newFakeModel(t, answers("0.9", "0"), 200, 0),
+		`"msg":"not checked"`: newFakeModel(t, "no", 500, 0),
+	} {
+		logged := captureLog(t)
+		g := newGuard(m)
+		for _, trace := range []string{traceID, second} {
+			r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(prompt))
+			r.Header.Set(traceHeader, "00-"+trace+"-"+callSpan+"-01")
+			g.checkPrompt(httptest.NewRecorder(), r)
+		}
+		lines := strings.Split(strings.TrimSpace(logged.String()), "\n")
+		if len(m.asked) != 1 || len(lines) != 2 {
+			t.Fatalf("%s: %d calls, log %q", name, len(m.asked), lines)
+		}
+		if last := lines[1]; !strings.Contains(last, name) || !strings.Contains(last, second) || !strings.Contains(last, `"reused":true`) {
+			t.Errorf("second line = %s", last)
+		}
+	}
+}

@@ -47,8 +47,9 @@ The policy fields are in
    span, with the verdict, the hits and every score (`trace.go`).
 
 llm-guard logs one line per checked call with the caller, the time, the hits,
-every score, the trace id and the span id, and one per skipped call with the reason. It never
-logs the text.
+every score, the trace id and the span id, and one per skipped call with the
+reason. A repeat of a prompt within 7 minutes gets the old scores, logged as
+`reused`. It never logs the text.
 
 ## Finding a prompt with its verdict
 

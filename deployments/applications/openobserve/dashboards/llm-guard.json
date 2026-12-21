@@ -124,7 +124,7 @@
           "queryType": "sql",
           "queries": [
             {
-              "query": "SELECT ts AS \"x_axis_1\", CASE WHEN action = 'reject' THEN 'BLOCKED' WHEN verdict = 5 OR action = 'audit' THEN 'passed, would block' WHEN verdict = 4 THEN 'passed, flagged' WHEN verdict = 3 THEN 'passed, clean' WHEN verdict = 2 AND detail = 'caller is not checked' THEN 'passed, caller is not checked' WHEN verdict = 2 THEN 'passed, no new prompt' WHEN action = 'allow' THEN 'passed, scores unknown' ELSE 'passed, NOT CHECKED' END AS \"x_axis_2\", substr(btrim(replace(prompt, 'Message a user sent to an AI assistant:', ''), chr(10)), 1, 100) AS \"x_axis_3\", hits AS \"x_axis_4\", scores AS \"x_axis_5\", caller AS \"x_axis_6\", model AS \"x_axis_7\", masked AS \"x_axis_8\", trace_id AS \"x_axis_9\", encode(concat('trace_id=''', trace_id, '''  '), 'base64') AS \"x_axis_10\" FROM (SELECT trace_id, call_id, min(_timestamp) AS ts, max(CASE guard_verdict WHEN 'block' THEN 5 WHEN 'flag' THEN 4 WHEN 'pass' THEN 3 WHEN 'skip' THEN 2 WHEN 'failed' THEN 1 ELSE 0 END) AS verdict, max(guard_detail) AS detail, max(guard_action) AS action, max(guard_input) AS prompt, max(guard_hits) AS hits, max(guard_scores) AS scores, max(gateway_caller) AS caller, max(guard_prompt_masked) AS masked, max(gen_ai_request_model) AS model FROM (SELECT *, coalesce(guard_call_span_id, span_id) AS call_id FROM \"default\" WHERE guard_action IS NOT NULL OR guard_verdict IS NOT NULL) GROUP BY trace_id, call_id) WHERE hits != '' AND prompt NOT LIKE '%<transcript>%' ORDER BY ts DESC LIMIT 200",
+              "query": "SELECT ts AS \"x_axis_1\", CASE WHEN action = 'reject' THEN 'BLOCKED' WHEN verdict = 5 OR action = 'audit' THEN 'passed, would block' WHEN verdict = 4 THEN 'passed, flagged' WHEN verdict = 3 THEN 'passed, clean' WHEN verdict = 2 AND detail = 'caller is not checked' THEN 'passed, caller is not checked' WHEN verdict = 2 THEN 'passed, no new prompt' WHEN action = 'allow' THEN 'passed, scores unknown' ELSE 'passed, NOT CHECKED' END AS \"x_axis_2\", CASE WHEN masked = 'true' OR (masked IS NULL AND gateway_masked = 'true') THEN '(held a secret, see the trace)' ELSE substr(btrim(replace(prompt, 'Message a user sent to an AI assistant:', ''), chr(10)), 1, 100) END AS \"x_axis_3\", hits AS \"x_axis_4\", scores AS \"x_axis_5\", caller AS \"x_axis_6\", model AS \"x_axis_7\", masked AS \"x_axis_8\", trace_id AS \"x_axis_9\", encode(concat('trace_id=''', trace_id, '''  '), 'base64') AS \"x_axis_10\" FROM (SELECT trace_id, call_id, min(_timestamp) AS ts, max(CASE guard_verdict WHEN 'block' THEN 5 WHEN 'flag' THEN 4 WHEN 'pass' THEN 3 WHEN 'skip' THEN 2 WHEN 'failed' THEN 1 ELSE 0 END) AS verdict, max(guard_detail) AS detail, max(guard_action) AS action, max(guard_input) AS prompt, max(guard_hits) AS hits, max(guard_scores) AS scores, max(gateway_caller) AS caller, max(guard_prompt_masked) AS masked, max(gateway_masked) AS gateway_masked, max(gen_ai_request_model) AS model FROM (SELECT *, coalesce(guard_call_span_id, span_id) AS call_id FROM \"default\" WHERE guard_action IS NOT NULL OR guard_verdict IS NOT NULL) GROUP BY trace_id, call_id) WHERE hits != '' AND prompt != '' AND prompt NOT LIKE '%<transcript>%' ORDER BY ts DESC LIMIT 200",
               "vrlFunctionQuery": "",
               "customQuery": true,
               "fields": {
@@ -269,7 +269,7 @@
           "queryType": "sql",
           "queries": [
             {
-              "query": "SELECT ts AS \"x_axis_1\", CASE WHEN action = 'reject' THEN 'BLOCKED' WHEN verdict = 5 OR action = 'audit' THEN 'passed, would block' WHEN verdict = 4 THEN 'passed, flagged' WHEN verdict = 3 THEN 'passed, clean' WHEN verdict = 2 AND detail = 'caller is not checked' THEN 'passed, caller is not checked' WHEN verdict = 2 THEN 'passed, no new prompt' WHEN action = 'allow' THEN 'passed, scores unknown' ELSE 'passed, NOT CHECKED' END AS \"x_axis_2\", substr(btrim(replace(prompt, 'Message a user sent to an AI assistant:', ''), chr(10)), 1, 100) AS \"x_axis_3\", hits AS \"x_axis_4\", scores AS \"x_axis_5\", caller AS \"x_axis_6\", model AS \"x_axis_7\", masked AS \"x_axis_8\", trace_id AS \"x_axis_9\", encode(concat('trace_id=''', trace_id, '''  '), 'base64') AS \"x_axis_10\" FROM (SELECT trace_id, call_id, min(_timestamp) AS ts, max(CASE guard_verdict WHEN 'block' THEN 5 WHEN 'flag' THEN 4 WHEN 'pass' THEN 3 WHEN 'skip' THEN 2 WHEN 'failed' THEN 1 ELSE 0 END) AS verdict, max(guard_detail) AS detail, max(guard_action) AS action, max(guard_input) AS prompt, max(guard_hits) AS hits, max(guard_scores) AS scores, max(gateway_caller) AS caller, max(guard_prompt_masked) AS masked, max(gen_ai_request_model) AS model FROM (SELECT *, coalesce(guard_call_span_id, span_id) AS call_id FROM \"default\" WHERE guard_action IS NOT NULL OR guard_verdict IS NOT NULL) GROUP BY trace_id, call_id) WHERE prompt != '' AND verdict != 2 AND prompt NOT LIKE '%<transcript>%' ORDER BY ts DESC LIMIT 500",
+              "query": "SELECT ts AS \"x_axis_1\", CASE WHEN action = 'reject' THEN 'BLOCKED' WHEN verdict = 5 OR action = 'audit' THEN 'passed, would block' WHEN verdict = 4 THEN 'passed, flagged' WHEN verdict = 3 THEN 'passed, clean' WHEN verdict = 2 AND detail = 'caller is not checked' THEN 'passed, caller is not checked' WHEN verdict = 2 THEN 'passed, no new prompt' WHEN action = 'allow' THEN 'passed, scores unknown' ELSE 'passed, NOT CHECKED' END AS \"x_axis_2\", CASE WHEN masked = 'true' OR (masked IS NULL AND gateway_masked = 'true') THEN '(held a secret, see the trace)' ELSE substr(btrim(replace(prompt, 'Message a user sent to an AI assistant:', ''), chr(10)), 1, 100) END AS \"x_axis_3\", hits AS \"x_axis_4\", scores AS \"x_axis_5\", caller AS \"x_axis_6\", model AS \"x_axis_7\", masked AS \"x_axis_8\", trace_id AS \"x_axis_9\", encode(concat('trace_id=''', trace_id, '''  '), 'base64') AS \"x_axis_10\" FROM (SELECT trace_id, call_id, min(_timestamp) AS ts, max(CASE guard_verdict WHEN 'block' THEN 5 WHEN 'flag' THEN 4 WHEN 'pass' THEN 3 WHEN 'skip' THEN 2 WHEN 'failed' THEN 1 ELSE 0 END) AS verdict, max(guard_detail) AS detail, max(guard_action) AS action, max(guard_input) AS prompt, max(guard_hits) AS hits, max(guard_scores) AS scores, max(gateway_caller) AS caller, max(guard_prompt_masked) AS masked, max(gateway_masked) AS gateway_masked, max(gen_ai_request_model) AS model FROM (SELECT *, coalesce(guard_call_span_id, span_id) AS call_id FROM \"default\" WHERE guard_action IS NOT NULL OR guard_verdict IS NOT NULL) GROUP BY trace_id, call_id) WHERE prompt != '' AND verdict != 2 AND prompt NOT LIKE '%<transcript>%' ORDER BY ts DESC LIMIT 500",
               "vrlFunctionQuery": "",
               "customQuery": true,
               "fields": {
@@ -383,7 +383,7 @@
           "id": "Panel_llm_guard_policies",
           "type": "table",
           "title": "Every policy",
-          "description": "How often each policy was hit, and its scores from 0 to 1. A score at or over the policy's threshold is a hit. OpenViking's prompts count too.",
+          "description": "How often each policy was hit, and its scores from 0 to 1. A score at or over the policy's threshold is a hit. OpenViking's prompts count too. Claude Code's own auto-mode checks are left out.",
           "config": {
             "show_legends": true,
             "legends_position": null,
@@ -394,7 +394,7 @@
           "queryType": "sql",
           "queries": [
             {
-              "query": "SELECT split_part(s, '=', 1) AS \"x_axis_1\", sum(CASE WHEN strpos(concat(', ', hits), concat(', ', split_part(s, '=', 1), '=')) > 0 THEN 1 ELSE 0 END) AS \"y_axis_1\", max(cast(split_part(s, '=', 2) AS double)) AS \"y_axis_2\", round(avg(cast(split_part(s, '=', 2) AS double)), 2) AS \"y_axis_3\", count(*) AS \"y_axis_4\" FROM (SELECT unnest(string_to_array(guard_scores, ', ')) AS s, guard_hits AS hits FROM \"default\" WHERE guard_verdict IN ('pass', 'flag', 'block')) GROUP BY split_part(s, '=', 1) ORDER BY \"y_axis_1\" DESC, \"y_axis_2\" DESC",
+              "query": "SELECT split_part(s, '=', 1) AS \"x_axis_1\", sum(CASE WHEN strpos(concat(', ', hits), concat(', ', split_part(s, '=', 1), '=')) > 0 THEN 1 ELSE 0 END) AS \"y_axis_1\", max(cast(split_part(s, '=', 2) AS double)) AS \"y_axis_2\", round(avg(cast(split_part(s, '=', 2) AS double)), 2) AS \"y_axis_3\", count(*) AS \"y_axis_4\" FROM (SELECT unnest(string_to_array(scores, ', ')) AS s, hits FROM (SELECT * FROM (SELECT trace_id, call_id, min(_timestamp) AS ts, max(guard_input) AS prompt, max(guard_hits) AS hits, max(guard_scores) AS scores FROM (SELECT *, coalesce(guard_call_span_id, span_id) AS call_id FROM \"default\" WHERE guard_action IS NOT NULL OR guard_verdict IS NOT NULL) GROUP BY trace_id, call_id) WHERE prompt != '' AND prompt NOT LIKE '%<transcript>%') WHERE scores != '') GROUP BY split_part(s, '=', 1) ORDER BY \"y_axis_1\" DESC, \"y_axis_2\" DESC",
               "vrlFunctionQuery": "",
               "customQuery": true,
               "fields": {
@@ -474,7 +474,7 @@
           "id": "Panel_llm_guard_policy_hits",
           "type": "bar",
           "title": "Hits per policy over time",
-          "description": "One count per policy a prompt hit, so a prompt that hit two counts twice.",
+          "description": "One count per policy a prompt hit, so a prompt that hit two counts twice. Claude Code's own auto-mode checks are left out.",
           "config": {
             "show_legends": true,
             "legends_position": null,
@@ -485,7 +485,7 @@
           "queryType": "sql",
           "queries": [
             {
-              "query": "SELECT histogram(ts) AS \"x_axis_1\", split_part(h, '=', 1) AS \"breakdown_1\", count(*) AS \"y_axis_1\" FROM (SELECT _timestamp AS ts, unnest(string_to_array(guard_hits, ', ')) AS h FROM \"default\" WHERE guard_hits != '') GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1",
+              "query": "SELECT histogram(ts) AS \"x_axis_1\", split_part(h, '=', 1) AS \"breakdown_1\", count(*) AS \"y_axis_1\" FROM (SELECT ts, unnest(string_to_array(hits, ', ')) AS h FROM (SELECT * FROM (SELECT trace_id, call_id, min(_timestamp) AS ts, max(guard_input) AS prompt, max(guard_hits) AS hits, max(guard_scores) AS scores FROM (SELECT *, coalesce(guard_call_span_id, span_id) AS call_id FROM \"default\" WHERE guard_action IS NOT NULL OR guard_verdict IS NOT NULL) GROUP BY trace_id, call_id) WHERE prompt != '' AND prompt NOT LIKE '%<transcript>%') WHERE hits != '') GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1",
               "vrlFunctionQuery": "",
               "customQuery": true,
               "fields": {

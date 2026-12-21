@@ -479,6 +479,7 @@ PODMAN = "2026-12-21T13:37:33.536097244+00:00 stdout F "
         ('{"trace_id":"","span_id":""}', (None, None)),
         ("INFO trace_id=- message=x", (None, None)),
         (f'{{"trace_id":"{TRACE}ff"}}', (None, None)),
+        (f"GET /web/traces/trace-details?stream=default&trace_id={TRACE}&from=1", (None, None)),
         ("plain text", (None, None)),
     ],
 )

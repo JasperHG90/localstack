@@ -1115,7 +1115,7 @@ resource "nomad_job" "llm_guard" {
     "${path.module}/services/llm-guard.hcl",
     merge(local.llm_proxy_vars["llm-guard"], {
       # applications/llm-guard/justfile builds and pushes THIS tag.
-      llm_guard_image = "ghcr.io/jasperhg90/llm-guard:v0.2.3"
+      llm_guard_image = "ghcr.io/jasperhg90/llm-guard:v0.2.4"
       port            = local.llm_guard_port
       model           = "local/d1-2B-MLX-4bit"
       policies_json = jsonencode({

@@ -205,15 +205,16 @@ job "alloy" {
         // Lifts a line's trace and span id into labels, which the receiver
         // turns into the columns OpenObserve links logs and traces by. Podman
         // puts a time, the stream and an F before each line, so no line is
-        // JSON as a whole. The second spelling is agentgateway's. A line
-        // without an id passes unchanged.
+        // JSON as a whole. The second spelling is agentgateway's. It
+        // needs a space before it, because HAProxy logs URLs that hold
+        // trace_id=. A line without an id passes unchanged.
         loki.process "nomad_trace_id" {
           stage.regex {
-            expression = `(?:"trace_id":\s*"|\btrace[._]id=)(?P<trace_id>[0-9a-f]{32})\b`
+            expression = `(?:"trace_id":\s*"|\strace[._]id=)(?P<trace_id>[0-9a-f]{32})\b`
           }
 
           stage.regex {
-            expression = `(?:"span_id":\s*"|\bspan[._]id=)(?P<span_id>[0-9a-f]{16})\b`
+            expression = `(?:"span_id":\s*"|\sspan[._]id=)(?P<span_id>[0-9a-f]{16})\b`
           }
 
           stage.labels {

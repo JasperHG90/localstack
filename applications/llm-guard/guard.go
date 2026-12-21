@@ -209,6 +209,11 @@ func (g *Guard) check(w http.ResponseWriter, r *http.Request, caller string, at 
 	}
 	if res, ok := g.recent.get(text); ok {
 		res.masked = masked
+		if res.outcome == outcomeFailed {
+			log.Error("not checked", "reused", true, "error", res.detail)
+		} else {
+			logChecked(log.With("reused", true), res)
+		}
 		return res, http.StatusBadGateway
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), g.Timeout)
@@ -229,9 +234,13 @@ func (g *Guard) check(w http.ResponseWriter, r *http.Request, caller string, at 
 	res := decide(g.Policies, scores)
 	res.masked = masked
 	g.recent.put(text, res)
-	log.Info("checked", "ms", ms, "verdict", res.outcome,
-		"block", res.hits[Block], "flag", res.hits[Flag], "monitor", res.hits[Monitor], "scores", scores)
+	logChecked(log.With("ms", ms), res)
 	return res, http.StatusOK
+}
+
+func logChecked(log *slog.Logger, res result) {
+	log.Info("checked", "verdict", res.outcome,
+		"block", res.hits[Block], "flag", res.hits[Flag], "monitor", res.hits[Monitor], "scores", res.scores)
 }
 
 // skip lets a call through unscored. The gateway shows it as allowed, so the log

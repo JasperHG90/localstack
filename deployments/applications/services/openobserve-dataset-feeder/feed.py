@@ -15,11 +15,13 @@ OpenObserve refuses a span with no arguments, so a run counts those and does not
 send them. It also refuses arguments it finds empty, and those count as left out.
 
 A guarded prompt is one user message llm-guard scored: the message is the input and
-the guard model's verdict and scores are the output. It leaves out the chat's history, which only a "manual" item can do: a "telemetry" one
-takes the whole input of its span. OpenObserve does not spot a repeat of those, so
+the guard model's verdict and scores are the output. It leaves out the chat's
+history, which only a "manual" item can do: a "telemetry" one takes the whole input
+of its span. OpenObserve does not spot a repeat of those, so
 the call's span id goes in the metadata and a run looks for it there. The trace has
-the prompt as the caller sent it, so a prompt in which the gateway masked a
-secret is left out: a dataset keeps its items for good.
+the prompt as the caller sent it, so two kinds are left out, because a dataset
+keeps its items for good: one in which the gateway masked a secret, and one that hit
+the "secrets" policy, such as a plain password no pattern matches.
 
 Nomad reads this file inside a jobspec, so it must not hold a dollar sign or
 percent sign followed by a brace, or two opening braces in a row.
@@ -205,6 +207,7 @@ def main() -> None:
         p["call_id"]: prompt_item(p)
         for p in prompts
         if p.get("masked") == "false"
+        and "secrets=" not in (p.get("hits") or "")
         and TRANSCRIPT not in p["prompt"]
         and (p.get("hits") or p.get("caller") != ONLY_HITS)
     }
