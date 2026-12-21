@@ -187,7 +187,7 @@ def add(name: str, found: int, items: dict[str, Json]) -> bool:
     for span, body in items.items():
         if span in spans:
             continue
-        # Only a prompt has its text here. The same text gets the same scores.
+        # Only a prompt has its text here. The first verdict stays, even after a policy change.
         if body.get("input") in texts:
             left_out += 1
             continue
