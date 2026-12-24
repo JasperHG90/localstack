@@ -1,0 +1,31 @@
+set shell := ["bash", "-euc"]
+
+# Keep this equal to the Grafeo version in go.mod.
+grafeo := "v0.6.4"
+_src := '-v "$PWD:/src" -w /src -v cluster-agent-go:/go'
+_cross := "apt-get update -qq && apt-get install -y -qq gcc-riscv64-linux-gnu >/dev/null"
+_env := "export CGO_ENABLED=1 GOOS=linux GOARCH=riscv64 CC=riscv64-linux-gnu-gcc CGO_LDFLAGS=-L/src/lib CGO_CFLAGS=-Wno-deprecated-declarations"
+_flags := "-trimpath -tags grafeo,netgo,osusergo -ldflags='-s -w -linkmode external -extldflags -static'"
+
+# Grafeo's C library for the board, which its project does not publish. Needed once per version.
+grafeo:
+    mkdir -p lib
+    docker run --rm -v "$PWD/lib:/out" rust:1.100-slim-trixie bash -euc '{{ _cross }} git ca-certificates; \
+      rustup target add riscv64gc-unknown-linux-gnu; \
+      git clone -q --depth 1 --branch {{ grafeo }} https://github.com/GrafeoDB/grafeo /b; cd /b; rm rust-toolchain.toml; \
+      export CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER=riscv64-linux-gnu-gcc CC_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-gcc; \
+      cargo build --locked --profile ci-release -p grafeo-c --features full --target riscv64gc-unknown-linux-gnu; \
+      cp target/riscv64gc-unknown-linux-gnu/ci-release/libgrafeo_c.a /out/'
+
+# A static binary for the RISC-V board. Run `just grafeo` first.
+build:
+    docker run --rm {{ _src }} golang:1.27-trixie bash -euc "{{ _cross }}; {{ _env }}; go build -buildvcs=false {{ _flags }} -o cluster-agent ."
+
+# Format check, vet and the tests that need no Grafeo library, such as on a laptop.
+test:
+    docker run --rm -v "$PWD/../../..:/repo:ro" -w /repo/.okf/prototypes/cluster-agent -v cluster-agent-go:/go golang:1.27-trixie bash -euc 'test -z "$(gofmt -l .)"; go vet ./...; go test -count=1 ./...'
+
+# Every test, the memory's too, on emulated RISC-V. Run `just grafeo` first.
+test-board:
+    docker run --rm {{ _src }} golang:1.27-trixie bash -euc "{{ _cross }}; {{ _env }}; go test -c -buildvcs=false {{ _flags }} -o lib/cluster-agent.test ."
+    docker run --rm --platform linux/riscv64 -v "$PWD/../../..:/repo:ro" -w /repo/.okf/prototypes/cluster-agent alpine lib/cluster-agent.test
