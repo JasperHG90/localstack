@@ -376,7 +376,9 @@ def test_the_dashboard_hides_a_prompt_with_a_masked_secret(spans: sqlite3.Connec
 
 def test_policy_panels_count_calls_and_not_tries_or_transcripts() -> None:
     board = json.loads((APPS / "openobserve" / "dashboards" / "llm-guard.json").read_text())
-    for panel in board["tabs"][0]["panels"][3:]:
+    policy_panels = [p for p in board["tabs"][0]["panels"] if "_polic" in p["id"]]
+    assert len(policy_panels) == 2
+    for panel in policy_panels:
         sql = panel["queries"][0]["query"]
         assert "GROUP BY trace_id, call_id" in sql
         assert "prompt != '' AND prompt NOT LIKE '%<transcript>%'" in sql

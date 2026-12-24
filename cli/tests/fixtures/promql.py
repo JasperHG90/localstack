@@ -43,7 +43,8 @@ def metric_names(expr: str) -> set[str]:
 # sum/min/max/avg/count with by(), and a few functions. Range functions return
 # the value fed for their series, so a test feeds what increase() or rate()
 # would have returned. absent() and absent_over_time() ignore their range;
-# tests read the range from the query text.
+# tests read the range from the query text. `m offset 1h` reads the series fed
+# under the name "m offset 1h".
 
 Labels = frozenset[tuple[str, str]]
 Vector = list[tuple[Labels, float]]
@@ -68,7 +69,7 @@ _PRECEDENCE = {
     "/": 5,
 }
 _AGGREGATIONS = {"sum", "min", "max", "avg", "count"}
-_RANGE_FUNCTIONS = {"rate", "increase", "avg_over_time"}
+_RANGE_FUNCTIONS = {"rate", "increase", "avg_over_time", "min_over_time", "last_over_time"}
 
 
 def _tokens(expr: str) -> list[str]:
@@ -208,6 +209,10 @@ class _Evaluator:
     def selector(self, name: str) -> Vector:
         matchers = self.matchers()
         self.skip_range()
+        fed_as = name
+        if self.peek() == "offset":
+            self.take("offset")
+            fed_as = f"{name} offset {self.take()}{self.take()}"
         if self.shape:
             labels = {label: "x" for label in self.usual_labels.get(name, {"instance", "job"})}
             labels.update({lb: v for lb, op, v in matchers if op == "="})
@@ -215,7 +220,7 @@ class _Evaluator:
             return [(frozenset(labels.items()), 1.0)]
         out = []
         for series_name, labels, value in self.series:
-            if series_name != name:
+            if series_name != fed_as:
                 continue
             ok = True
             for label, op, want in matchers:

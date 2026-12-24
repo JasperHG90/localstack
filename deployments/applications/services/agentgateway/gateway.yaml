@@ -43,7 +43,12 @@ frontendPolicies:
       gateway.caller: 'default(jwt.gateway_caller, apiKey.name)'
       gateway.masked: 'default(guardrails, []).exists(g, g.action == "mask")'
       gen_ai.conversation.id: 'coalesce(request.headers["x-session-id"], request.headers["x-claude-code-session-id"])'
+      # A decision call has no messages, and guardrails skip it, so its secrets
+      # are masked here, with every pattern under llm.policies.guardrails.
+      # regexReplace would mask only the first one.
       gen_ai.input.messages: |
+        request.path.endsWith("/systemone") ? json(request.body).with(b, "[{\"role\":\"user\",\"content\":" + toJson(toJson({"state": b.state, "questions": b.questions})
+          .regexReplaceAll(r"(?:-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY(?: BLOCK)?-----[^\x22]{64,}?-----END[ A-Z0-9_-]{0,100}PRIVATE KEY(?: BLOCK)?-----)|(?:hv[sbr]\.[A-Za-z0-9_-]{24,})|(?:(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{82}))|(?:(?:(?:AKIA|ASIA)[A-Z2-7]{16}\b|(?i:secret_?access_?key)[ =:']{1,4}[A-Za-z0-9/+]{40}))|(?:(?:AIza[A-Za-z0-9_-]{35}|AQ\.[A-Za-z0-9_-]{40,}))|(?:sk-(?:ant-[a-z]+[0-9]{2}-[A-Za-z0-9_-]{20,}|or-v1-[0-9a-f]{64}|[A-Za-z0-9_-]{20,}T3BlbkFJ[A-Za-z0-9_-]{20,}))|(?:(?:xox[abeoprs]|xapp)-[A-Za-z0-9-]{10,})|(?:tskey-[a-z]+-[A-Za-z0-9-]{10,})|(?:[0-9]{8}:AA[A-Za-z0-9_-]{33})|(?:eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})|(?:NL[0-9]{2} ?[A-Z]{4} ?[0-9]{4} ?[0-9]{4} ?[0-9]{2}\b)|(?:(?i)(?:bsn|burgerservicenummer)\b(?:[^0-9\n\x22\\]|\\+t){0,20}[0-9]{9}\b)", "<masked>")) + "}]") :
         "[" + json(request.body).messages.map(m, type(m.content) == list && m.content.exists(b, b.type in ["tool_use", "tool_result"]) ?
           (m.role == "assistant" ?
             "{\"role\":\"assistant\",\"content\":" + toJson(m.content.filter(b, b.type == "text").map(b, b.text).join("")) + ",\"tool_calls\":" + toJson(m.content.filter(b, b.type == "tool_use").map(b, {"id": b.id, "type": "function", "name": b.name, "args": toJson(b.input)})) + "}"
@@ -51,6 +56,7 @@ frontendPolicies:
           : "{\"role\":" + toJson(m.role) + ",\"content\":" + toJson(default(m.content, "")) + (has(m.tool_calls) ? ",\"tool_calls\":" + toJson(m.tool_calls.map(c, {"id": c.id, "type": "function", "name": c["function"].name, "args": c["function"].arguments})) : "") + (has(m.tool_call_id) ? ",\"tool_call_id\":" + toJson(m.tool_call_id) : "") + "}").join(",") + "]"
       # OpenObserve shows a reply's content only, so tool calls go in it as parts.
       gen_ai.output.messages: |
+        request.path.endsWith("/systemone") ? "[{\"role\":\"assistant\",\"content\":" + toJson(toJson(json(response.body).answers)) + "}]" :
         default(llm.completion, []).join("").with(text, default(llm.toolCalls, []).with(calls, toJson([{"role": "assistant", "content": size(calls) == 0 ? text :
           (text == "" ? [] : [{"type": "text", "text": text}]) + calls.map(c, {"type": "tool_call", "id": c.id, "name": c.name, "arguments": c.arguments})}])))
       # The text llm-guard scores, so its verdict has a prompt beside it: the last
@@ -64,7 +70,7 @@ frontendPolicies:
         json(request.body).with(b, has(b.messages) ? b.messages : !request.path.endsWith("/responses") ? [] : type(b.input) == list ? b.input : [{"role": "user", "content": b.input}])
         .filter(m, !has(m.role) || !(m.role in ["system", "developer"])).with(all, all[size(all) - 1]).with(m, !has(m.role) || m.role != "user" ? "" :
           type(m.content) != list ? m.content : m.content.filter(b, has(b.text)).map(b, b.text).join(" "))
-        .regexReplace("(?s)<system-reminder>.*?</system-reminder>", "").with(text, text.trim() == "" ? "" :
+        .regexReplaceAll("(?s)<system-reminder>.*?</system-reminder>", "").with(text, text.trim() == "" ? "" :
           "Message a user sent to an AI assistant:\n\n" + (size(text) > 8000 ? text.substring(0, 8000) : text))
       # What the llm-guard webhook under llm.policies did: allow, audit (it would
       # have blocked) or failOpen, and which policies were hit.
@@ -162,7 +168,7 @@ llm:
           - pattern: '[0-9]{8}:AA[A-Za-z0-9_-]{33}' # Telegram bots
           - pattern: 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}' # JWTs
           - pattern: 'NL[0-9]{2} ?[A-Z]{4} ?[0-9]{4} ?[0-9]{4} ?[0-9]{2}\b' # Dutch IBANs
-          - pattern: '(?i)(?:bsn|burgerservicenummer)\b[^0-9\n\x22\\]{0,20}[0-9]{9}\b' # BSNs after the word BSN
+          - pattern: '(?i)(?:bsn|burgerservicenummer)\b(?:[^0-9\n\x22\\]|\\+t){0,20}[0-9]{9}\b' # BSNs after the word BSN
       # llm-guard (applications/llm-guard) scores the newest user message. It only
       # reports: action audit records a block and lets the call through, and
       # failOpen does the same when llm-guard or its model is down. Decision and

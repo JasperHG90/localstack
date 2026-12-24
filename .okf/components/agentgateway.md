@@ -65,8 +65,8 @@ Putting the token in the job's environment would restart the job at every
 refresh. The Vault role is bound to that task's name, so the job's main task
 cannot mint the token.
 
-Virtual keys are for a client that cannot send a Vault token. Only `leo` has
-one.
+Virtual keys are for a client that cannot send a Vault token: `leo`, and
+`local-dev` for apps in development on a person's machine.
 
 ## The prompt guard
 
@@ -131,6 +131,10 @@ runs before llm-guard, which so gets the masked text. What it masks and misses i
   for a card, and OpenObserve writes its times that way.
 - **The span keeps the raw prompt.** `gateway.masked` on the span says only that
   the provider got a masked one.
+- **A decision call is masked on the span only.** Guardrails skip
+  `/v1/systemone`, so the model gets the raw text. The tracing expression in
+  `gateway.yaml` repeats the twelve patterns for `state` and `questions`, and
+  `cli/tests/test_agentgateway.py` fails when the two lists differ.
 
 In stored traffic of 8 to 17 December 2026 the patterns matched no tool
 argument, so no agent was seen passing on a key it had read. The runs are in

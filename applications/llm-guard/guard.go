@@ -132,6 +132,9 @@ func (g *Guard) Handler() http.Handler {
 	return mux
 }
 
+// phaseInput says a log line or span is about a prompt, the model's input.
+const phaseInput = "input"
+
 // What happened to a prompt. The first three are verdicts on its scores.
 const (
 	outcomePass   = "pass"
@@ -181,7 +184,8 @@ func (g *Guard) checkPrompt(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	caller := r.Header.Get("x-guard-caller")
 	at := readPosition(r.Header.Get(traceHeader))
-	log := slog.With("caller", caller)
+	// Only prompts reach the guard: the gateway checks no reply.
+	log := slog.With("phase", phaseInput, "caller", caller)
 	if at.trace != "" {
 		log = log.With("trace_id", at.trace, "span_id", at.span)
 	}

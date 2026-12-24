@@ -56,6 +56,9 @@ NEW_ALERTS = {
     "AgentgatewayOllamaKeyIdle": ("cluster-health", "warning", "10m"),
     "AgentgatewayProviderDown": ("cluster-health", "critical", "5m"),
     "LocalModelProviderDown": ("cluster-health", "critical", "5m"),
+    "OpenVikingQueueBlocked": ("cluster-health", "warning", "0s"),
+    "OpenVikingQueueErrors": ("cluster-health", "warning", "0s"),
+    "OpenVikingTaskStuck": ("cluster-health", "warning", "0s"),
 }
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
@@ -69,6 +72,11 @@ USUAL_LABELS = {
     "node_filesystem_avail_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
     "node_filesystem_size_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
     "agentgateway_requests_total": {"instance", "job", "status", "caller", "upstream_key"},
+    "openviking_queue_pending": {"instance", "job", "queue"},
+    "openviking_queue_errors_total": {"instance", "job", "queue"},
+    "openviking_queue_process_duration_seconds_count": {"instance", "job", "queue", "outcome"},
+    "openviking_task_cancelling": {"instance", "job", "task_type"},
+    "openviking_task_running": {"instance", "job", "task_type"},
 }
 
 
@@ -326,6 +334,64 @@ def test_local_model_provider_down_fires_once_on_any_of_its_three_failures() -> 
     assert fired(reading(1.0, 1.0, 0.0)) == 1
     other = ("up", {"job": "agentgateway", "instance": "192.168.2.50:8091"}, 0.0)
     assert fired([*reading(1.0, 1.0, 1.0), other]) == 0
+
+
+Series = list[tuple[str, dict[str, str], float]]
+
+
+def _openviking(metric: str, label: str, values: dict[str, float], **more: str) -> Series:
+    return [
+        (metric, {"job": "openviking", label: name, **more}, float(v)) for name, v in values.items()
+    ]
+
+
+def _fired(name: str, label: str, series: Series) -> list[str]:
+    result = evaluate(_promql(name), series)
+    assert isinstance(result, list)
+    return sorted(dict(labels)[label] for labels, _ in result)
+
+
+def test_openviking_task_stuck_needs_an_hour_of_history() -> None:
+    """`min_over_time` is above 0 on a series one minute old, so the value an hour
+    ago has to be above 0 too. A task asked to cancel leaves `running`."""
+    running, cancelling = "openviking_task_running", "openviking_task_cancelling"
+    series = [
+        *_openviking(running, "task_type", {"fs_rm": 1, "content_write": 0, "compile": 1}),
+        *_openviking(f"{running} offset 1h", "task_type", {"fs_rm": 1, "content_write": 1}),
+        *_openviking(cancelling, "task_type", {"fs_rm": 0, "add_resource": 1}),
+        *_openviking(f"{cancelling} offset 1h", "task_type", {"add_resource": 1}),
+    ]
+    assert _fired("OpenVikingTaskStuck", "task_type", series) == ["add_resource", "fs_rm"]
+
+
+def test_openviking_queue_errors_counts_a_queues_first_error() -> None:
+    """The counter starts at its first error, where increase() reads 0, so a
+    series that did not exist 30 minutes ago fires as well."""
+    counter = "openviking_queue_errors_total"
+    old = _openviking(f"{counter} offset 30m", "queue", {"Embedding": 9, "Semantic": 2})
+    # One value is fed for increase() and for the bare counter alike.
+    quiet = _openviking(counter, "queue", {"Embedding": 0, "Semantic": 0})
+    assert _fired("OpenVikingQueueErrors", "queue", [*quiet, *old]) == []
+    series = [*_openviking(counter, "queue", {"Embedding": 1, "Semantic": 0}), *old]
+    assert _fired("OpenVikingQueueErrors", "queue", series) == ["Embedding"]
+    born = _openviking(counter, "queue", {"ExternalTask": 1})
+    assert _fired("OpenVikingQueueErrors", "queue", [*quiet, *old, *born]) == ["ExternalTask"]
+    assert "unless last_over_time(" in _promql("OpenVikingQueueErrors")
+
+
+def test_openviking_queue_blocked_counts_only_jobs_that_succeed() -> None:
+    """`openviking_queue_processed_total` rises on a requeue, so an embedding
+    outage would look like progress."""
+    pending = "openviking_queue_pending"
+    done = "openviking_queue_process_duration_seconds_count"
+    waiting: dict[str, float] = {"Semantic": 5, "Embedding": 5, "Reindex": 5, "ContentWrite": 0}
+    series = [
+        *_openviking(pending, "queue", {**waiting, "AddResource": 5}),
+        *_openviking(f"{pending} offset 1h", "queue", waiting),
+        *_openviking(done, "queue", {"Semantic": 40, "Embedding": 0}, outcome="success"),
+        *_openviking(done, "queue", {"Embedding": 25}, outcome="requeued"),
+    ]
+    assert _fired("OpenVikingQueueBlocked", "queue", series) == ["Embedding", "Reindex"]
 
 
 def _answers(key: str, status: str, calls: float) -> tuple[str, dict[str, str], float]:

@@ -702,5 +702,101 @@
       "timezone": "UTC"
     },
     "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingTaskStuck",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [openviking] An OpenViking {task_type} task has been running or cancelling for an hour without a pause. Queue jobs normally end within 20 minutes, so it is probably hung. A bulk sync that keeps this type busy for an hour looks the same. List them with your OpenViking token: GET /api/v1/tasks?include_internal=true with status=running, then status=cancelling.",
+    "pending_period_sec": 0,
+    "query_condition": {
+      "type": "promql",
+      "promql": "(min_over_time(openviking_task_running[1h]) > 0 and openviking_task_running offset 1h > 0) or (min_over_time(openviking_task_cancelling[1h]) > 0 and openviking_task_cancelling offset 1h > 0)",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingQueueErrors",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [openviking] A job failed in the OpenViking {queue} queue in the last 30 minutes. ExternalTask runs the compiles. Read the reason with your OpenViking token: GET /api/v1/tasks?include_internal=true with status=failed, or in the openviking logs. It resolves 30 minutes after the last failure, fixed or not.",
+    "pending_period_sec": 0,
+    "query_condition": {
+      "type": "promql",
+      "promql": "increase(openviking_queue_errors_total[30m]) > 0 or (openviking_queue_errors_total unless last_over_time(openviking_queue_errors_total[1h] offset 30m))",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
+    "name": "OpenVikingQueueBlocked",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [openviking] The OpenViking {queue} queue has had work waiting for an hour and completed none of it. Either its worker is dead or held by a stuck job, or every job fails or goes back on the queue, as when embedding is down. Check the OpenViking dashboard and the openviking logs.",
+    "pending_period_sec": 0,
+    "query_condition": {
+      "type": "promql",
+      "promql": "(min_over_time(openviking_queue_pending[1h]) > 0 and openviking_queue_pending offset 1h > 0) unless on(queue) increase(openviking_queue_process_duration_seconds_count{outcome=\"success\"}[1h]) > 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
   }
 ]

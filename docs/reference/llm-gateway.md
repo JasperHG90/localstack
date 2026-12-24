@@ -80,6 +80,7 @@ calls `agentgateway.lab.orangecluster.nl`:
 | `kmctl-release`, kmctl's release workflow | token | `ollama/deepseek-v4.1-flash` |
 | `operator`, a person's machine | token | all five |
 | `leo` | virtual key | `local/`, `ollama/` |
+| `local-dev`, apps in development on a person's machine | virtual key | `local/`, `ollama/`, `typesafe/` |
 
 Token callers are in `agentgateway_callers` in
 `deployments/applications/variables.tf`. The infrastructure root makes the
@@ -117,7 +118,8 @@ Results are in OpenObserve:
 - **Dashboard `LLM guard`** has a table with the hits and scores of every policy, a
   chart of the hits over time, and one row per checked prompt: the text, whether it
   went through, the policies it hit, every score and the trace. Click a row to open
-  its trace or its logs.
+  its trace or its logs. Two panels show the time the guard adds to each call,
+  from the gateway's `Guardrail` span. Replies get none: only prompts are checked.
 - **The trace** of a call has the prompt on agentgateway's span and an
   `llm-guard` span under it, with `guard_verdict`, `guard_hits` and
   `guard_scores`. The question to the decision model (`/v1/systemone`) is in
@@ -129,7 +131,8 @@ Results are in OpenObserve:
   change. It leaves out a prompt with a masked secret or a hit on `secrets`,
   OpenViking's prompts that hit nothing, and the checks of Claude Code's auto mode,
   which resend the whole chat.
-- **The logs** of job `llm-guard` hold the scores and the trace id, never the
+- **The logs** of job `llm-guard` hold `phase` (`input` for a prompt, the only
+  kind it checks), the scores and the trace id, never the
   prompt. Search the `nomad` stream on `trace_id` to get the gateway's line too.
 
 | `guard_verdict` | Meaning |
@@ -222,6 +225,12 @@ To find masked calls in OpenObserve, filter the `default` traces stream on
 `gateway_masked = 'true'`. The trace does not say which format matched, and
 **it still holds the secret itself**, because it stores the prompt as the caller
 sent it.
+
+Decision calls to `/v1/systemone` work the other way around. The model gets the
+text as sent, and the trace has `state` and `questions` with the secrets in the
+table replaced by `<masked>`. The formats missed above are missed here too, such
+as a BSN in its own JSON field. `gateway_masked` stays `false`. The answers are
+stored unmasked. Calls to `/v1/decisions` show no input or output.
 
 ## Logs and analytics
 

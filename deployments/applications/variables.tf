@@ -58,6 +58,7 @@ variable "agentgateway_virtual_keys" {
   description = "Callers that cannot get a Vault token, each with the models its key may use (`*` is a wildcard). Each key is made here and written to Vault at `default/agentgateway/keys/<name>`."
   type        = map(list(string))
   default = {
-    leo = ["local/*", "ollama/*"]
+    leo       = ["local/*", "ollama/*"]
+    local-dev = ["local/*", "ollama/*", "typesafe/*"]
   }
 }

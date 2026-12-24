@@ -220,6 +220,7 @@ INVENTED = {
     "jwt": ".".join(["eyJ" + RUN[:20], "eyJ" + RUN[:20], RUN]),
     "iban": "NL91 ABNA 0417 1643 00",
     "bsn": "BSN: 123456782",
+    "bsn after a tab": "BSN\t123456782",
 }
 MASKED = "<masked>"
 
@@ -317,6 +318,29 @@ def test_a_replys_tool_calls_are_parts_of_its_content(tmp_path: Path) -> None:
     reply = attributes["gen_ai.output.messages"]
     assert '{"type": "tool_call", "id": c.id, "name": c.name, "arguments": c.arguments}' in reply
     assert '"tool_calls"' not in reply
+
+
+def test_a_decision_call_shows_its_question_and_answers_with_secrets_masked(
+    tmp_path: Path,
+) -> None:
+    """Guardrails skip decision calls, so the span masks with the guard's patterns."""
+    attributes = _gateway(tmp_path)["frontendPolicies"]["tracing"]["attributes"]
+    asked, answered = attributes["gen_ai.input.messages"], attributes["gen_ai.output.messages"]
+    for expression in (asked, answered):
+        assert expression.startswith('request.path.endsWith("/systemone") ? ')
+    every_pattern = "|".join(f"(?:{pattern})" for pattern in _patterns(tmp_path))
+    masking = (
+        'toJson({"state": b.state, "questions": b.questions})'
+        f'.regexReplaceAll(r"{every_pattern}", "{MASKED}")'
+    )
+    assert masking in re.sub(r"\n\s*", "", asked), "the span's patterns and the guard's differ"
+    assert "json(response.body).answers" in answered
+
+
+def test_the_guards_prompt_on_the_span_loses_every_reminder(tmp_path: Path) -> None:
+    """regexReplace takes out the first one only; guard.go takes out all."""
+    attributes = _gateway(tmp_path)["frontendPolicies"]["tracing"]["attributes"]
+    assert '.regexReplaceAll("(?s)<system-reminder>' in attributes["guard.input"]
 
 
 # ---- the token sidecars ----

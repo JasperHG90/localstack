@@ -117,6 +117,7 @@ func (t *Tracer) post(body []byte) error {
 func span(at position, start, end time.Time, res result) map[string]any {
 	attributes := []attribute{
 		text("guard.call_span_id", at.call),
+		text("guard.phase", phaseInput),
 		text("guard.verdict", res.outcome),
 		text("guard.hits", res.hitList()),
 		text("guard.detail", res.detail),

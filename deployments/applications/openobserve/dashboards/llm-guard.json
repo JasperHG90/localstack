@@ -80,7 +80,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 16,
+            "y": 30,
             "w": 192,
             "h": 12,
             "i": 1
@@ -225,7 +225,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 28,
+            "y": 42,
             "w": 192,
             "h": 20,
             "i": 2
@@ -370,7 +370,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 48,
+            "y": 62,
             "w": 192,
             "h": 28,
             "i": 3
@@ -543,6 +543,182 @@
             "w": 96,
             "h": 16,
             "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_llm_guard_latency",
+          "type": "table",
+          "title": "Time the guard adds",
+          "description": "Per model call. Share of call time: the guard's time as a percentage of the whole call's. Time agentgateway spent waiting for llm-guard, from its Guardrail span. The masking guard runs inside the gateway and is not in it. There is no reply guard, so replies get no added time. Scores unknown: no llm-guard span, as for every call before 2026-12-21 12:29 UTC or when llm-guard did not answer.",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT kind AS \"x_axis_1\", count(*) AS \"y_axis_1\", round(approx_percentile_cont(ms, 0.5)) AS \"y_axis_2\", round(approx_percentile_cont(ms, 0.95)) AS \"y_axis_3\", round(max(ms)) AS \"y_axis_4\", round(100.0 * sum(ms) / sum(call_ms), 1) AS \"y_axis_5\" FROM (SELECT g.ts, g.ms, c.call_ms, CASE WHEN v.verdict IN ('pass', 'flag', 'block') THEN 'scored by the model' WHEN v.verdict = 'skip' THEN 'skipped, no new prompt' ELSE 'scores unknown' END AS kind FROM (SELECT trace_id, reference_parent_span_id AS call_id, min(_timestamp) AS ts, max(duration) / 1000.0 AS ms FROM \"default\" WHERE service_name = 'agentgateway' AND operation_name = 'Guardrail' GROUP BY trace_id, call_id) g LEFT JOIN (SELECT trace_id, reference_parent_span_id AS call_id, max(guard_verdict) AS verdict FROM \"default\" WHERE service_name = 'llm-guard' GROUP BY trace_id, call_id) v ON v.trace_id = g.trace_id AND v.call_id = g.call_id LEFT JOIN (SELECT trace_id, span_id AS call_id, max(duration) / 1000.0 AS call_ms FROM \"default\" WHERE guard_action IS NOT NULL GROUP BY trace_id, call_id) c ON c.trace_id = g.trace_id AND c.call_id = g.call_id) GROUP BY x_axis_1 ORDER BY y_axis_1 DESC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "traces",
+                "x": [
+                  {
+                    "label": "check",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "calls",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "median ms",
+                    "alias": "y_axis_2",
+                    "column": "y_axis_2",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "p95 ms",
+                    "alias": "y_axis_3",
+                    "column": "y_axis_3",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "max ms",
+                    "alias": "y_axis_4",
+                    "column": "y_axis_4",
+                    "color": null,
+                    "isDerived": false
+                  },
+                  {
+                    "label": "share of call time %",
+                    "alias": "y_axis_5",
+                    "column": "y_axis_5",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 16,
+            "w": 96,
+            "h": 14,
+            "i": 6
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_llm_guard_latency_over_time",
+          "type": "line",
+          "title": "Time the guard adds, p95 over time",
+          "description": "95th percentile per time bucket, in milliseconds. Time agentgateway spent waiting for llm-guard, from its Guardrail span. The masking guard runs inside the gateway and is not in it. There is no reply guard, so replies get no added time. Scores unknown: no llm-guard span, as for every call before 2026-12-21 12:29 UTC or when llm-guard did not answer.",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 0,
+            "connect_nulls": false
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(ts) AS \"x_axis_1\", kind AS \"breakdown_1\", round(approx_percentile_cont(ms, 0.95)) AS \"y_axis_1\" FROM (SELECT g.ts, g.ms, c.call_ms, CASE WHEN v.verdict IN ('pass', 'flag', 'block') THEN 'scored by the model' WHEN v.verdict = 'skip' THEN 'skipped, no new prompt' ELSE 'scores unknown' END AS kind FROM (SELECT trace_id, reference_parent_span_id AS call_id, min(_timestamp) AS ts, max(duration) / 1000.0 AS ms FROM \"default\" WHERE service_name = 'agentgateway' AND operation_name = 'Guardrail' GROUP BY trace_id, call_id) g LEFT JOIN (SELECT trace_id, reference_parent_span_id AS call_id, max(guard_verdict) AS verdict FROM \"default\" WHERE service_name = 'llm-guard' GROUP BY trace_id, call_id) v ON v.trace_id = g.trace_id AND v.call_id = g.call_id LEFT JOIN (SELECT trace_id, span_id AS call_id, max(duration) / 1000.0 AS call_ms FROM \"default\" WHERE guard_action IS NOT NULL GROUP BY trace_id, call_id) c ON c.trace_id = g.trace_id AND c.call_id = g.call_id) GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "traces",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "p95 ms",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "check",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null,
+                    "isDerived": false
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 16,
+            "w": 96,
+            "h": 14,
+            "i": 7
           },
           "htmlContent": "",
           "markdownContent": "",

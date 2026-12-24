@@ -181,6 +181,46 @@ not the env block, because env is stored in the jobspec and printed by
 that key as a credential added on a false premise, so it reads as live while
 granting nothing.
 
+## Task queues
+
+A hung or failed background task changes no health check: `/health` and every
+readiness metric stay green. On 2026-12-24 two tasks had been running and one
+cancelling for days before anyone looked. Three warnings in
+`cluster-health.json` cover this, with panels on the `OpenViking` dashboard:
+
+| Alert | Fires when |
+|---|---|
+| `OpenVikingTaskStuck` | one type of task has been running or cancelling for an hour without a pause |
+| `OpenVikingQueueErrors` | a job failed in a queue in the last 30 minutes |
+| `OpenVikingQueueBlocked` | a queue has had work waiting for an hour and completed none |
+
+- **An hour is far past normal.** The 7,563 successful queue jobs OpenViking had
+  timed by 2026-12-24 took under 1,000 seconds each, waiting included. `fs_rm`
+  has no queue, so nothing measures it. A bulk sync that keeps one type busy
+  for an hour still sets off `OpenVikingTaskStuck`.
+- **No alert reads `openviking_task_failed`.** It counts the tasks in one
+  process's memory. A restart empties it, and old failures come back when the
+  tasks are next read, which looks like new failures.
+- **A counter starts at its first error**, where `increase` reads 0. The errors
+  alert therefore also fires on a series that did not exist 30 minutes ago. In
+  the 90 minutes after a restart it can miss a queue's first error.
+- **Old errors look new after a gap.** The errors alert fires once for every queue
+  with an error when OpenObserve first gets the counter, and after a gap of an
+  hour or more in the metrics. On the first rollout, apply the infrastructure
+  root, wait 30 minutes, then apply the applications root.
+- **A failed task that never reached a queue raises no alert.** `fs_rm` is one.
+  It shows in "Failed tasks by type" on the dashboard.
+- **Two alerts can overstate.** Time without samples counts as running, so a
+  type busy before and after a long boot can set off `OpenVikingTaskStuck`. A
+  queue's first success since a restart reads 0, so `OpenVikingQueueBlocked` can
+  fire after exactly one.
+- **`openviking_queue_processed_total` is no sign of progress.** It counts jobs put
+  back on the queue and leaves out failed ones. The blocked alert counts
+  `outcome="success"` instead.
+- **`openviking_component_health{component="queue"}` has no alert.** It drops to 0
+  when any queue has had an error since the server started and some work is
+  open, so one old error makes a busy server look unhealthy.
+
 ## Health checks, sized off a measured boot
 
 Before `a055dcf` there was one check, on `/ready`, with `check_restart` and a

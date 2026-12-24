@@ -981,9 +981,10 @@ the backups, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
-every five, 33 alerts in all: 32 with the names Grafana's rules had, and
-`LocalModelProviderDown`, which came after and fires when the `omlx` scrape
-fails or oMLX reports itself down or not ready for 5 minutes.
+every five, 28 alerts in all: 20 with the names Grafana's rules had, and eight
+that came after. `LocalModelProviderDown` fires when the `omlx` scrape
+fails or oMLX reports itself down or not ready for 5 minutes. Three read
+OpenViking's [task queues](/components/openviking-service.md#task-queues).
 `backups.json` holds the only two SQL alerts, `BackupPostgresMissed` and
 `BackupS3Missed`. They run hourly over 26 hours of the `nomad` log stream and
 fire on zero rows, with trigger `operator "<", threshold 1`. `count(*)`

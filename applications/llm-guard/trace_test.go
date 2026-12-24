@@ -64,7 +64,7 @@ func TestTheSpanSaysWhatHappenedToTheCall(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			span, raw := sentSpan(t, newFakeModel(t, answers(c.hate, c.injection), c.status, 0), "operator", c.body, parent)
-			if span["traceId"] != traceID || span["parentSpanId"] != callSpan || !strings.Contains(raw, `"guard.call_span_id"`) {
+			if span["traceId"] != traceID || span["parentSpanId"] != callSpan || !strings.Contains(raw, `"guard.call_span_id"`) || !strings.Contains(raw, `"guard.phase","value":{"stringValue":"input"}`) {
 				t.Fatalf("not on the call's trace: %s", raw)
 			}
 			for _, want := range c.want {
@@ -164,7 +164,7 @@ func TestARepeatedPromptIsLoggedOnItsOwnTrace(t *testing.T) {
 		if len(m.asked) != 1 || len(lines) != 2 {
 			t.Fatalf("%s: %d calls, log %q", name, len(m.asked), lines)
 		}
-		if last := lines[1]; !strings.Contains(last, name) || !strings.Contains(last, second) || !strings.Contains(last, `"reused":true`) {
+		if last := lines[1]; !strings.Contains(last, name) || !strings.Contains(last, second) || !strings.Contains(last, `"reused":true`) || !strings.Contains(last, `"phase":"input"`) {
 			t.Errorf("second line = %s", last)
 		}
 	}

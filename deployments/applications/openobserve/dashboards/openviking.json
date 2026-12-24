@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "OpenViking",
-  "description": "Grafana's OpenViking (Context Store) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. Its trace panels are on the \"OpenViking traces\" dashboard. Left out because OpenViking exports no series for them: \"Retrieval rate (5m)\", \"Zero-result ratio (1h)\", \"Retrieval p95 (5m)\" and \"Embedding errors by code (5m)\", and the panels built on those metrics, \"Results per retrieval (1h)\", \"Retrieval rate by context type (5m)\", \"Zero-result ratio by context type (1h)\" and \"Retrieval latency quantiles (5m)\". Traffic and errors come from \"HTTP rate by route and status (5m)\" instead. Left out as debugging detail: \"Rerank fallback ratio (1h)\", \"Vectors through the funnel (5m)\", \"Funnel selectivity (1h)\", \"Model call rate (5m)\", \"Model call p95 (5m)\", \"Token throughput by model (5m)\", \"Cache hit ratio by level (1h)\", \"Operation rate by status (5m)\", \"Operation p95 (5m)\", \"Stage duration p95 (5m)\", \"Tasks by state\", \"Locks\", \"Memory extraction actions (1h)\" and \"Dropped metric series\". \"openviking logs\" reads the nomad log stream. Pushed from git on every apply: edits made here are overwritten.",
+  "description": "Grafana's OpenViking (Context Store) dashboard, rebuilt on the metrics Prometheus copies here, keeping the panels that say whether the service is up, how much traffic it serves, how much fails, how slow it is and how full it is. Metric names are lowercase because OpenObserve lowercases them on ingest and PromQL does not. Its trace panels are on the \"OpenViking traces\" dashboard. Left out because OpenViking exports no series for them: \"Retrieval rate (5m)\", \"Zero-result ratio (1h)\", \"Retrieval p95 (5m)\" and \"Embedding errors by code (5m)\", and the panels built on those metrics, \"Results per retrieval (1h)\", \"Retrieval rate by context type (5m)\", \"Zero-result ratio by context type (1h)\" and \"Retrieval latency quantiles (5m)\". Traffic and errors come from \"HTTP rate by route and status (5m)\" instead. Left out as debugging detail: \"Rerank fallback ratio (1h)\", \"Vectors through the funnel (5m)\", \"Funnel selectivity (1h)\", \"Model call rate (5m)\", \"Model call p95 (5m)\", \"Token throughput by model (5m)\", \"Cache hit ratio by level (1h)\", \"Operation rate by status (5m)\", \"Operation p95 (5m)\", \"Stage duration p95 (5m)\", \"Memory extraction actions (1h)\" and \"Dropped metric series\". The task and queue panels came after Grafana. The task counts cover the tasks OpenViking has in memory: failed ones leave after 7 days, and a restart empties the counts until the tasks are read again, so read failures over time from \"Queue errors (1h)\". A queue's first error after a restart reads 0 there. \"Component health\" shows queue at 0 while a queue that has had an error since the server started still has work open. \"openviking logs\" reads the nomad log stream. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-09T00:00:00Z",
@@ -180,6 +180,564 @@
           "customChartContent": ""
         },
         {
+          "id": "Panel_tasks_by_state",
+          "type": "line",
+          "title": "Tasks by state",
+          "description": "",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum(openviking_task_pending)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_task_pending",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "pending",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            },
+            {
+              "query": "sum(openviking_task_running)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_task_running",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "running",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            },
+            {
+              "query": "sum(openviking_task_cancelling)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_task_cancelling",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "cancelling",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            },
+            {
+              "query": "sum(openviking_task_failed)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_task_failed",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "failed",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 18,
+            "w": 96,
+            "h": 16,
+            "i": 10
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_queue_errors_1h",
+          "type": "line",
+          "title": "Queue errors (1h)",
+          "description": "",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (queue) (increase(openviking_queue_errors_total[1h]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_queue_errors_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "{queue}",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 18,
+            "w": 96,
+            "h": 16,
+            "i": 11
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_unfinished_tasks_by_type",
+          "type": "table",
+          "title": "Unfinished tasks by type",
+          "description": "",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false,
+            "promql_table_mode": "all",
+            "table_aggregations": [
+              "last"
+            ]
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (task_type) (openviking_task_pending) + sum by (task_type) (openviking_task_running) + sum by (task_type) (openviking_task_cancelling)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_task_pending",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 34,
+            "w": 64,
+            "h": 18,
+            "i": 12
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_failed_tasks_by_type",
+          "type": "table",
+          "title": "Failed tasks by type",
+          "description": "",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false,
+            "promql_table_mode": "all",
+            "table_aggregations": [
+              "last"
+            ]
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (task_type) (openviking_task_failed)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_task_failed",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 64,
+            "y": 34,
+            "w": 64,
+            "h": 18,
+            "i": 13
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_component_health",
+          "type": "table",
+          "title": "Component health",
+          "description": "",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false,
+            "promql_table_mode": "all",
+            "table_aggregations": [
+              "last"
+            ]
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "max by (component) (openviking_component_health)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_component_health",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 128,
+            "y": 34,
+            "w": 64,
+            "h": 18,
+            "i": 14
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_jobs_by_queue_and_outcome_5m",
+          "type": "line",
+          "title": "Jobs by queue and outcome (5m)",
+          "description": "",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (queue, outcome) (increase(openviking_queue_process_duration_seconds_count[5m]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_queue_process_duration_seconds_count",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "{queue} {outcome}",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 52,
+            "w": 96,
+            "h": 16,
+            "i": 15
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_locks",
+          "type": "line",
+          "title": "Locks",
+          "description": "",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum(openviking_lock_active)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_lock_active",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "active",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            },
+            {
+              "query": "sum(openviking_lock_waiting)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_lock_waiting",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "waiting",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            },
+            {
+              "query": "sum(openviking_lock_stale)",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_lock_stale",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "stale",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            },
+            {
+              "query": "sum(increase(openviking_lock_conflicts_total[5m]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "openviking_lock_conflicts_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "conflicts (5m)",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 52,
+            "w": 96,
+            "h": 16,
+            "i": 16
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
           "id": "Panel_retrieval_backend",
           "type": "table",
           "title": "Retrieval backend",
@@ -228,7 +786,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 18,
+            "y": 68,
             "w": 96,
             "h": 18,
             "i": 4
@@ -286,7 +844,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 36,
+            "y": 86,
             "w": 192,
             "h": 18,
             "i": 5
@@ -340,7 +898,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 54,
+            "y": 104,
             "w": 96,
             "h": 16,
             "i": 6
@@ -394,7 +952,7 @@
           ],
           "layout": {
             "x": 96,
-            "y": 54,
+            "y": 104,
             "w": 96,
             "h": 16,
             "i": 7
@@ -476,7 +1034,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 70,
+            "y": 120,
             "w": 96,
             "h": 16,
             "i": 8
@@ -559,7 +1117,7 @@
           ],
           "layout": {
             "x": 0,
-            "y": 86,
+            "y": 136,
             "w": 192,
             "h": 20,
             "i": 9
