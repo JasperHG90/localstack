@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-split",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -108,8 +108,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "deea1e5bc05a25dd9fd9010d95e07d425098c70a47f8f99cbcc03c017a60d7bf",
   "intent": {
@@ -141,8 +141,14 @@
       "to": "verifying",
       "at": "2026-12-25T12:34:14+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-25T12:50:11+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-25T12:34:17+00:00"
+  "at": "2026-12-25T12:50:11+00:00"
 }
