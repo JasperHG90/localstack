@@ -32,7 +32,7 @@
   "commit_sha": "281a7e4fa959d9167151fe624eee0cca1035e600",
   "closed_outside": false,
   "dropped": false,
-  "archived": false,
+  "archived": true,
   "worktree": "/home/vscode/workspace.worktrees/docs-staleness-fix",
   "branch": "loop/docs-staleness-fix",
   "stamps": [
@@ -251,6 +251,6 @@
       "by": "done"
     }
   ],
-  "by": "process:loopctl/3.1.1",
-  "at": "2026-12-13T19:41:21+00:00"
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T20:48:52+00:00"
 }
