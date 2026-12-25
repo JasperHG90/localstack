@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-split",
-  "plan_hash": "be7903946491a612d7934139269f2b35f703e7fff860f945ba0b73d1734884f1",
+  "plan_hash": "84254e830a4dc74ad276776968491b0f5acdf6007a2d6ac55f663e20efc24ab8",
   "problems": [
     {
       "id": "P1",
@@ -58,6 +58,26 @@
     },
     {
       "id": "O3",
+      "change": "Hermes can call the diagnostician and is refused by the maintainer",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/cluster-maintainer/internal/server/server.go"
+      ],
+      "checked_by": "a test that sends a valid Hermes token to both programs",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O4",
       "change": "Pre-commit runs gofmt, go vet and the Go tests of the new module",
       "kind": "support",
       "goal": "G1",
