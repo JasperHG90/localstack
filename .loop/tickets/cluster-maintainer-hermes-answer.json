@@ -3,7 +3,7 @@
   "slug": "cluster-maintainer-hermes-answer",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "963c51707036ac824b69cec34f93ed5c408a56161546fe6b26c1b5fb2fe51721",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "59cc705d8df325870916c679fce80284d79de54d6a0cf990a5cfbfe555ad5de5",
+    "started_at": "2026-12-25T22:35:40+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "59cc705d8df325870916c679fce80284d79de54d6a0cf990a5cfbfe555ad5de5",
   "intent": {
     "epic": "cluster-maintainer",
     "depends_on": [
@@ -47,5 +66,5 @@
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T22:35:37+00:00"
+  "at": "2026-12-25T22:35:40+00:00"
 }
