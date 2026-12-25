@@ -6,7 +6,9 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
@@ -24,6 +26,13 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	listener, err := server.Listen(env["LISTEN_ADDR"])
+	if err != nil {
+		return err
+	}
+	if err := limit(env); err != nil {
+		return err
+	}
 	memory, err := diagnostician.OpenMemory(env["MEMORY_DIR"])
 	if err != nil {
 		return err
@@ -32,5 +41,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	return server.Serve(diagnostician.Name, env["LISTEN_ADDR"], handler)
+	return server.Serve(diagnostician.Name, listener, handler)
+}
+
+// limit leaves the program its own files and the proxy.
+func limit(env map[string]string) error {
+	api.UseProxy(env["PROXY_SOCKET"])
+	return sandbox.Apply(env, env["MEMORY_DIR"])
 }

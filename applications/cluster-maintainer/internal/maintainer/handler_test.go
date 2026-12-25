@@ -18,8 +18,8 @@ func start(t *testing.T) *httptest.Server {
 	given := map[string]string{
 		"LISTEN_ADDR": "127.0.0.1:0", "PUBLIC_URL": "https://gateway.test/maintain",
 		"CALLERS_FILE": testkit.TokenFile(t, testkit.Callers), "MODEL_URL": "http://127.0.0.1:1", "MODEL": "m",
-		"GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"),
-		"GITHUB_REPO":        "me/lab", "GITHUB_TOKEN_FILE": testkit.TokenFile(t, "github-token"),
+		"GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"), "PROXY_SOCKET": "/nonexistent",
+		"GITHUB_REPO": "me/lab", "GITHUB_TOKEN_FILE": testkit.TokenFile(t, "github-token"),
 	}
 	env, err := settings.Load(func(name string) string { return given[name] }, Settings)
 	if err != nil {

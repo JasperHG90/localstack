@@ -8,7 +8,9 @@ import (
 	"os"
 	"time"
 
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
@@ -28,6 +30,9 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
+		if err := limit(env); err != nil {
+			return err
+		}
 		ctx, cancel := context.WithTimeout(ctx, 45*time.Minute)
 		defer cancel()
 		summary, err := maintainer.Check(ctx, env)
@@ -38,9 +43,22 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	listener, err := server.Listen(env["LISTEN_ADDR"])
+	if err != nil {
+		return err
+	}
+	if err := limit(env); err != nil {
+		return err
+	}
 	handler, err := maintainer.NewHandler(ctx, env)
 	if err != nil {
 		return err
 	}
-	return server.Serve(maintainer.Name, env["LISTEN_ADDR"], handler)
+	return server.Serve(maintainer.Name, listener, handler)
+}
+
+// limit leaves the program its own files and the proxy.
+func limit(env map[string]string) error {
+	api.UseProxy(env["PROXY_SOCKET"])
+	return sandbox.Apply(env)
 }
