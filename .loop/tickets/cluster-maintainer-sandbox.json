@@ -1,14 +1,31 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-sandbox",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "f8b23f025b4defce6e7b48d32b0f3358d41d7c3c0bdadecab483006a609a6ea0",
+    "tree": "0395dd13c37b2ba1aa3611d6880eaa554caa0dcc",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0070-cluster-maintainer-programs-limit-themselves-with-landlock-and-seccomp.md",
+          "applications/cluster-maintainer/README.md"
+        ]
+      }
+    ],
+    "at": "2026-12-25T20:06:36+00:00"
+  },
   "ask": "j-20261225T110817+0000-c8845cbd",
   "split": "j-20261225T122605+0000-8e7b2fc4",
   "split_plan_hash": "d30593d0d7af83b68a87e54616d2abc58aa0e4d4d75a9f9681af36c9189d6350",
@@ -143,8 +160,14 @@
       "to": "fixing",
       "at": "2026-12-25T19:57:51+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-25T20:06:36+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-25T20:06:14+00:00"
+  "at": "2026-12-25T20:06:36+00:00"
 }
