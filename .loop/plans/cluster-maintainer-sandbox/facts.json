@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-sandbox",
-  "plan_hash": "580f2df91784989398b8024bfda86c3af5d68605cf778b625d26408fbb9dbd46",
+  "plan_hash": "d30593d0d7af83b68a87e54616d2abc58aa0e4d4d75a9f9681af36c9189d6350",
   "problems": [
     {
       "id": "P1",
@@ -71,7 +71,7 @@
       "touches": [
         "new:applications/cluster-maintainer/internal/sandbox/sandbox.go"
       ],
-      "checked_by": "a test that starts a program where Landlock is unavailable",
+      "checked_by": "a test that starts a program where Landlock is missing, and one where it is older than ABI 4",
       "seen_by": "operator"
     }
   ]
