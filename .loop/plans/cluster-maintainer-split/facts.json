@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-split",
+  "plan_hash": "5c2ec38d9b559122a601bf7e760f3babab67354271ff8a457f3e24fad30291e8",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "One process holds both the OpenObserve login and the GitHub token, so only code keeps private logs away from the public repository."
+    },
+    {
+      "id": "P2",
+      "text": "The maintainer can ask Hermes, and Hermes can ask the diagnostician, which opens a path from private logs to a public issue."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Nothing that can publish can reach the logs, directly or through another agent."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The diagnostician and the maintainer are two programs, each refusing to start with the other's credential set",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/cluster-maintainer/cmd/diagnostician/main.go",
+        "new:applications/cluster-maintainer/cmd/maintainer/main.go"
+      ],
+      "checked_by": "tests that start each program's settings with its own variables, and with the other's credential added",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The maintainer has no tool or setting that reaches Hermes",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/cluster-maintainer/internal/maintainer/maintainer.go"
+      ],
+      "checked_by": "a test on the maintainer's exact list of tool names",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Pre-commit runs gofmt, go vet and the Go tests of the new module",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".pre-commit-config.yaml"
+      ],
+      "checked_by": "the hook failing on a broken Go test",
+      "seen_by": "operator"
+    }
+  ]
+}
