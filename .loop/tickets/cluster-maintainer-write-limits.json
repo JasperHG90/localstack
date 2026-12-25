@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-write-limits",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/cluster-maintainer-write-limits",
+  "branch": "loop/cluster-maintainer-write-limits",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -129,8 +129,14 @@
       "to": "ready",
       "at": "2026-12-25T21:52:48+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-25T21:52:50+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T21:52:48+00:00"
+  "at": "2026-12-25T21:52:50+00:00"
 }
