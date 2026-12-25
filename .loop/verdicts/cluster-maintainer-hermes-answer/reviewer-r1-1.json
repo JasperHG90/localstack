@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The word splitter knows only ASCII marks, so a verbatim copy reaches Hermes when the answer or the log line uses other separators: curly quotes, an ellipsis, an em dash, a no-break space, a zero-width space, key:value pairs, semicolons, ANSI color codes or doubly escaped JSON.",
+      "anchor": "applications/cluster-maintainer/internal/diagnostician/hermes.go:119",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "remember checks only what the tools returned in this run, not log text already in the conversation. In a second question the operator's kept answer holds the log line, remember accepts it as a conclusion, and recall then passes it to Hermes unchecked.",
+      "anchor": "applications/cluster-maintainer/internal/diagnostician/memory.go:273",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The text of a failed tool call goes to the model but is never added to seen, so up to 300 characters of an OpenObserve or Nomad error body, or an internal address in a connection error, can be copied to Hermes.",
+      "anchor": "applications/cluster-maintainer/internal/agent/tool.go:24",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "1d46ac9acfa8c790fd10eeaa23c773bc65d375a68d6d68a6f29cb2abfc7dc617",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T23:43:12+00:00",
+  "checklist": null
+}
