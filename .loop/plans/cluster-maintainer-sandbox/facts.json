@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-sandbox",
+  "plan_hash": "8c384e427612a8d4d429611e47e8d6cc9cd76adb3898f22f7f9e68152888d0fd",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Nothing limits what either program can read, start or connect to if its model or a library is turned against it."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A program that is turned against the operator reaches only the files and hosts it needs, wherever the build runs."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each built image refuses files, new processes and hosts outside its own list",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/cluster-maintainer/internal/sandbox/sandbox.go",
+        "new:applications/cluster-maintainer/Dockerfile"
+      ],
+      "checked_by": "tests run inside the built images that try each forbidden action",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A program exits with a clear error when the kernel cannot apply its limits",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/cluster-maintainer/internal/sandbox/sandbox.go"
+      ],
+      "checked_by": "a test that starts a program where Landlock is unavailable",
+      "seen_by": "operator"
+    }
+  ]
+}
