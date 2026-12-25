@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-hermes-answer",
+  "plan_hash": "59cc705d8df325870916c679fce80284d79de54d6a0cf990a5cfbfe555ad5de5",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes gets the whole diagnosis, log lines included, and can publish it."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "What Hermes is told holds no copied log line and no secret."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes gets the cause and the next step of a diagnosis, and nothing copied from the logs",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/diagnostician/handler.go",
+        "applications/cluster-maintainer/internal/diagnostician/tools.go",
+        "applications/cluster-maintainer/internal/server/server.go",
+        "new:applications/cluster-maintainer/internal/diagnostician/hermes.go",
+        "applications/cluster-maintainer/cmd/fakes/world.go",
+        "applications/cluster-maintainer/README.md"
+      ],
+      "checked_by": "tests over A2A as hermes and as operator with the same fake model, and the local run",
+      "seen_by": "operator"
+    }
+  ]
+}
