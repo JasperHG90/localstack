@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-write-limits",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261225T214903+0000-8a1c07b6",
   "split_plan_hash": "ae76d0e2813898df1b7ecfc51fbc9455d7b3d2b5fb0c6f7246cfc7ae97ee5b9f",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "6f9773c9c6b67cf8f6eda78d50054ce2c0537c19",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -143,8 +143,14 @@
       "to": "verifying",
       "at": "2026-12-25T22:01:17+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T22:10:22+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T22:09:47+00:00"
+  "at": "2026-12-25T22:10:22+00:00"
 }
