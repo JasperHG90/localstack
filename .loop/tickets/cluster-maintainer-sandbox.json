@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-sandbox",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -101,8 +101,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "d30593d0d7af83b68a87e54616d2abc58aa0e4d4d75a9f9681af36c9189d6350",
   "intent": {
@@ -136,8 +136,14 @@
       "to": "verifying",
       "at": "2026-12-25T19:43:03+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-25T19:57:51+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-25T19:43:09+00:00"
+  "at": "2026-12-25T19:57:51+00:00"
 }
