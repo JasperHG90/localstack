@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The plan allowed free edits to five job files because they hold no rule about who may do what, which is false. The revised plan allows no job file, only Markdown under docs/.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The plan force-moved a leftover branch without checking who had pushed to it. The revised plan never moves an existing branch and uses a new name instead.",
+      "anchor": null,
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "O2 and O3 were marked support though each could ship alone, and P3 folded two causes into one problem. All outcomes are now behaviours, and merged work and paging are separate problems and outcomes.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "ae76d0e2813898df1b7ecfc51fbc9455d7b3d2b5fb0c6f7246cfc7ae97ee5b9f"
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T21:52:05+00:00",
+  "checklist": null
+}
