@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Whole log lines and Nomad event messages of three words or more are now withheld, the run is five words, and G1 and O1 say what is promised.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The kept conversation holds only what the caller was sent, so a later question has nothing withheld to repeat.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Only a remembered fact's evidence counts as log text, and remember refuses a conclusion or fix that breaks the rules. memory.go is in the touches.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "8fab329290b7f4024f74e3b446a0b7f34b8856af16a645f572bf0cbef4cecb13"
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T22:37:43+00:00",
+  "checklist": null
+}
