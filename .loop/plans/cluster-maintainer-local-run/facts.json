@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-local-run",
+  "plan_hash": "78f30f42782d227fa453105224a28498a15988e4477df98a7f896542c77900fb",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "There is no way to run the agents and ask them something without deploying them."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can judge the agents on their own machine before deploying them."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "One command starts the sandboxed images against fakes, and a question gets an answer",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/cluster-maintainer/justfile",
+        "new:applications/cluster-maintainer/compose.yaml"
+      ],
+      "checked_by": "an end-to-end run that asks a question and starts an update check",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The same command in live mode uses real services and prints the issues and pull requests it would file",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/cluster-maintainer/justfile"
+      ],
+      "checked_by": "a test that live mode always sets DRY_RUN, and a run by the operator",
+      "seen_by": "operator"
+    }
+  ]
+}
