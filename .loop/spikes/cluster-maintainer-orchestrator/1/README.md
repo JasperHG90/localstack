@@ -6,7 +6,7 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.2.0
-  at: '2026-12-25T22:02:40+00:00'
+  at: '2026-12-25T22:02:51+00:00'
 slug: cluster-maintainer-orchestrator
 n: 1
 outcome_written: true
@@ -26,7 +26,7 @@ export PATH=$PATH:$HOME/.cache/prek/tools/go/1.27.4/bin GOTOOLCHAIN=local; cp /t
 
 Yes. SendMessage with ReturnImmediately came back in under a millisecond with the task in state submitted. Its context was then canceled. The task ran on for its 3 seconds, and GetTask returned it as completed with its answer.
 
-This settles the risk: the orchestrator can start a 45-minute check and ask for the result later. It used a3-second task on the in-memory task store that the agents use, so a restart of the maintainer still loses a running check.
+This settles the risk: the orchestrator can start a 45-minute check and ask for the result later. The spike used a 3-second task on the in-memory task store that the agents use, so a restart of the maintainer still loses a running check.
 
 ## Files
 
