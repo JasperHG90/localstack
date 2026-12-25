@@ -1,0 +1,64 @@
+docker 29.9.1-1 arm64 kernel 7.2.12-orbstack-00394-gbecdd6130068
+ [name=seccomp,profile=builtin name=cgroupns]
+
+go version go1.27.5 linux/arm64
+	github.com/elastic/go-seccomp-bpf v1.6.0
+	github.com/landlock-lsm/go-landlock v0.11.2
+	golang.org/x/sys v0.49.0 // indirect
+	kernel.org/pub/linux/libs/security/libcap/psx v1.2.78 // indirect
+	build	CGO_ENABLED=0
+	build	GOARCH=riscv64
+
+ELASTIC arm64 err=<nil>
+ELASTIC amd64 err=<nil>
+ELASTIC riscv64 err=unsupported arch: riscv64
+
+== landlock=none seccomp=none
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=ok exec=ok data_write=ok tcp_8080=ok tcp_8081=ok
+OLDTHREADS 8 allowed_read=ok forbidden_read=ok exec=ok data_write=ok tcp_8080=ok tcp_8081=ok
+
+== landlock=tsync seccomp=none
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=EACCES exec=ok data_write=ok tcp_8080=ok tcp_8081=EACCES
+OLDTHREADS 8 allowed_read=ok forbidden_read=EACCES exec=ok data_write=ok tcp_8080=ok tcp_8081=EACCES
+
+== landlock=allthreads seccomp=none
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=EACCES exec=ok data_write=ok tcp_8080=ok tcp_8081=EACCES
+OLDTHREADS 8 allowed_read=ok forbidden_read=EACCES exec=ok data_write=ok tcp_8080=ok tcp_8081=EACCES
+
+== landlock=none seccomp=raw
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=ok exec=EPERM data_write=ok tcp_8080=ok tcp_8081=ok
+OLDTHREADS 8 allowed_read=ok forbidden_read=ok exec=EPERM data_write=ok tcp_8080=ok tcp_8081=ok
+
+== landlock=none seccomp=elastic
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=ok exec=EPERM data_write=ok tcp_8080=ok tcp_8081=ok
+OLDTHREADS 8 allowed_read=ok forbidden_read=ok exec=EPERM data_write=ok tcp_8080=ok tcp_8081=ok
+
+== landlock=tsync seccomp=raw
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=EACCES exec=EPERM data_write=ok tcp_8080=ok tcp_8081=EACCES
+OLDTHREADS 8 allowed_read=ok forbidden_read=EACCES exec=EPERM data_write=ok tcp_8080=ok tcp_8081=EACCES
+
+== landlock=tsync seccomp=elastic
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=EACCES exec=EPERM data_write=ok tcp_8080=ok tcp_8081=EACCES
+OLDTHREADS 8 allowed_read=ok forbidden_read=EACCES exec=EPERM data_write=ok tcp_8080=ok tcp_8081=EACCES
+
+== landlock=allthreads seccomp=raw
+ABI 10 err=<nil>
+ENV Uid: 65532 65532 65532 65532; CapEff: 0000000000000000; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2; Seccomp_filters: 1 ; rootfs_write=EROFS
+MAIN allowed_read=ok forbidden_read=EACCES exec=EPERM data_write=ok tcp_8080=ok tcp_8081=EACCES
+OLDTHREADS 8 allowed_read=ok forbidden_read=EACCES exec=EPERM data_write=ok tcp_8080=ok tcp_8081=EACCES
+
+MISMATCHES none
