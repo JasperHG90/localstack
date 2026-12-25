@@ -208,6 +208,9 @@ while a program runs.
   gateway caller.
 - What the diagnostician tells Hermes can still be published by Hermes, which has
   a GitHub token of its own.
+- The maintainer may move a watched version, and edit Markdown under `docs/`.
+  Anything else it files as an issue. Job files stay out: a job's name decides
+  which secrets it may read.
 - The maintainer's conversations end when it stops.
 - A new part both programs import must not bring in either agent's package.
   `programs_test.go` checks the imports.

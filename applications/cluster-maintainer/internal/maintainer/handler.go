@@ -122,7 +122,7 @@ func NewHandler(ctx context.Context, env map[string]string) (http.Handler, error
 func card(publicURL string) *a2a.AgentCard {
 	return server.NewCard(Name, "Maintains the public localstack repository: updates, release notes, issues and small pull requests. Cannot see the cluster.", publicURL, a2a.AgentSkill{
 		ID: "maintain", Name: "Maintain the localstack repository", Tags: []string{"updates", "release-notes", "github"},
-		Description: "Checks for updates and reads their release notes, files issues, and opens draft pull requests for updates and simple changes. What it files is public.",
-		Examples:    []string{"What does the newest Alloy change for us?", "Open a pull request that pins the rclone backup image."},
+		Description: "Checks for updates and reads their release notes, files issues, and opens draft pull requests for updates and small documentation changes. What it files is public.",
+		Examples:    []string{"What does the newest Alloy change for us?", "Open a pull request that fixes the port in docs/reference/openviking.md."},
 	})
 }
