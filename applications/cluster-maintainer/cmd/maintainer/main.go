@@ -6,7 +6,6 @@ import (
 	"context"
 	"log/slog"
 	"os"
-	"time"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer"
@@ -33,7 +32,7 @@ func run(args []string) error {
 		if err := limit(env); err != nil {
 			return err
 		}
-		ctx, cancel := context.WithTimeout(ctx, 45*time.Minute)
+		ctx, cancel := context.WithTimeout(ctx, maintainer.CheckTimeout)
 		defer cancel()
 		summary, err := maintainer.Check(ctx, env)
 		slog.Info("scheduled check", "summary", summary)

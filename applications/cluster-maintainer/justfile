@@ -29,15 +29,17 @@ _grafeo-native:
 grafeo:
     docker build --platform linux/riscv64 --target grafeo --output lib/riscv64 .
 
-# The three images, for this machine or for another PLATFORM such as linux/riscv64.
-images PLATFORM="": (_build PLATFORM "diagnostician maintainer proxy")
+# The four images, for this machine or for another PLATFORM such as linux/riscv64.
+images PLATFORM="": (_build PLATFORM "diagnostician maintainer orchestrator proxy")
 
+# Provenance would give an unchanged image a new id, and `just ask` would then restart
+# every program, which loses the orchestrator's running work.
 _build PLATFORM TARGETS:
     for target in {{ TARGETS }}; do \
-      docker build -q {{ if PLATFORM == "" { "" } else { "--platform " + PLATFORM } }} --target $target -t cluster-maintainer-$target:{{ if PLATFORM == "" { "local" } else { file_name(PLATFORM) } }} .; done
+      docker build -q --provenance=false {{ if PLATFORM == "" { "" } else { "--platform " + PLATFORM } }} --target $target -t cluster-maintainer-$target:{{ if PLATFORM == "" { "local" } else { file_name(PLATFORM) } }} .; done
 
 # Try to break out of the built images. Without a NAME it runs every test in images_test.py.
-test-sandbox NAME="": images (_build "" "diagnostician-attack maintainer-attack peer")
+test-sandbox NAME="": images (_build "" "diagnostician-attack maintainer-attack orchestrator-attack peer")
     python3 images_test.py {{ NAME }}
 
 # The seccomp filter's test on every architecture the images are built for, emulated.
@@ -54,9 +56,9 @@ test-board:
 up: images (_build "" "fakes") _credentials
     {{ _compose }} up -d --wait
 
-# Ask a running agent a question, the diagnostician unless AGENT says otherwise.
-ask QUESTION AGENT="diagnostician": up
-    {{ _compose }} run --rm -T ask ask http://{{ AGENT }}:8080/ /secrets/callers {{ quote(QUESTION) }}
+# Ask a running agent a question, the orchestrator unless AGENT says otherwise.
+ask QUESTION AGENT="orchestrator": up
+    {{ _compose }} run --rm -T ask ask http://{{ AGENT }}:8080/ /secrets/{{ AGENT }}-token {{ quote(QUESTION) }}
 
 # Check for updates once, and print what the maintainer would file.
 check: up
@@ -78,12 +80,16 @@ _credentials:
     set -euo pipefail
     umask 027
     folder=local/{{ mode }}
-    mkdir -p $folder/{caller,diagnostician,maintainer}
-    if [ ! -s $folder/caller/callers ]; then
-      echo "operator:$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')" > $folder/caller/callers
-    fi
-    for agent in diagnostician maintainer; do cmp -s $folder/caller/callers $folder/$agent/callers || cp $folder/caller/callers $folder/$agent/callers; done
-    for file in diagnostician/gateway-token diagnostician/openobserve-login maintainer/gateway-token maintainer/github-token; do
+    mkdir -p $folder/{caller,diagnostician,maintainer,orchestrator}
+    token() { [ -s $1 ] || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > $1; cat $1; }
+    # Every caller has another token for each agent. With one token for all, an agent
+    # could read the operator's in its own callers file, and pose as the operator.
+    for agent in diagnostician maintainer orchestrator; do
+      callers="operator:$(token $folder/caller/$agent-token)"
+      if [ $agent != orchestrator ]; then callers+=$'\n'"orchestrator:$(token $folder/orchestrator/$agent-token)"; fi
+      cmp -s <(echo "$callers") $folder/$agent/callers || echo "$callers" > $folder/$agent/callers
+    done
+    for file in {diagnostician,maintainer,orchestrator}/gateway-token diagnostician/openobserve-login maintainer/github-token; do
       if [ ! -s $folder/$file ]; then
         if [ {{ mode }} = live ]; then echo "$folder/$file is missing. The README says what goes in it." >&2; exit 1; fi
         echo made:up > $folder/$file

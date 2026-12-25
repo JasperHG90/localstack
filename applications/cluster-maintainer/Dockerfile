@@ -1,5 +1,5 @@
-# The images of the cluster maintainer: diagnostician, maintainer and proxy are
-# what gets deployed. The *-attack and peer targets are for `just test-sandbox`, and
+# The images of the cluster maintainer: diagnostician, maintainer, orchestrator and
+# proxy are what gets deployed. The *-attack and peer targets are for `just test-sandbox`, and
 # fakes is for running the others on a laptop.
 ARG GRAFEO=v0.6.4
 
@@ -14,8 +14,9 @@ FROM source AS plain
 ARG TARGETARCH
 RUN --mount=type=cache,target=/root/.cache/go-build \
     export CGO_ENABLED=0 GOARCH=$TARGETARCH; \
-    go build -trimpath -ldflags='-s -w' -o /out/ ./cmd/maintainer ./cmd/proxy ./cmd/fakes ./internal/sandbox/peer \
-    && go test -c -trimpath -o /out/maintainer.test ./cmd/maintainer
+    go build -trimpath -ldflags='-s -w' -o /out/ ./cmd/maintainer ./cmd/orchestrator ./cmd/proxy ./cmd/fakes ./internal/sandbox/peer \
+    && go test -c -trimpath -o /out/maintainer.test ./cmd/maintainer \
+    && go test -c -trimpath -o /out/orchestrator.test ./cmd/orchestrator
 
 # Grafeo's C library. Its project publishes none for riscv64, so that one is
 # compiled here, as a static library.
@@ -71,6 +72,10 @@ FROM gcr.io/distroless/static-debian13:nonroot AS maintainer
 COPY --from=plain /out/maintainer /maintainer
 ENTRYPOINT ["/maintainer"]
 
+FROM gcr.io/distroless/static-debian13:nonroot AS orchestrator
+COPY --from=plain /out/orchestrator /orchestrator
+ENTRYPOINT ["/orchestrator"]
+
 FROM gcr.io/distroless/static-debian13:nonroot AS proxy
 COPY --from=plain /out/proxy /proxy
 COPY --from=source --chown=65532:65532 /empty /run/proxy
@@ -83,6 +88,10 @@ COPY --from=plain /out/peer /peer
 
 FROM maintainer AS maintainer-attack
 COPY --from=plain /out/maintainer.test /attack
+COPY --from=plain /out/peer /peer
+
+FROM orchestrator AS orchestrator-attack
+COPY --from=plain /out/orchestrator.test /attack
 COPY --from=plain /out/peer /peer
 
 FROM gcr.io/distroless/static-debian13:nonroot AS peer

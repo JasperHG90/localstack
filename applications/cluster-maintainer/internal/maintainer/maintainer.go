@@ -49,6 +49,10 @@ type Maintainer struct {
 type runState struct {
 	writes   atomic.Int32
 	snapshot *Snapshot
+	only     string // the one component this run may update, or empty for all
+
+	mu    sync.Mutex
+	filed []string
 }
 
 type runKey struct{}
@@ -69,6 +73,17 @@ func (r *runState) spend() error {
 		return fmt.Errorf("this run has used its %d writes, so leave the rest for the next one", maxWrites)
 	}
 	return nil
+}
+
+// record keeps the address of what was filed.
+func (r *runState) record(address string, err error) (any, error) {
+	if err != nil {
+		return nil, err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.filed = append(r.filed, address)
+	return address, nil
 }
 
 func (m *Maintainer) Tools() ([]tool.BaseTool, error) {
@@ -264,6 +279,9 @@ func (m *Maintainer) openUpdatePR(ctx context.Context, in updatePRInput) (any, e
 	if !slices.ContainsFunc(releases, func(r Release) bool { return r.Version == in.Version }) {
 		return nil, fmt.Errorf("%s is not a release after %s", in.Version, pinned)
 	}
+	if only := current(ctx).only; only != "" && (c.Name != only || in.Version != releases[0].Version) {
+		return nil, fmt.Errorf("this run may only move %s to its newest release", only)
+	}
 	title := fmt.Sprintf("Update %s from %s to %s", c.Name, pinned, in.Version)
 	return m.openPR(ctx, c.Name+"-"+in.Version, title, in.Body, snapshot.Move(c, in.Version))
 }
@@ -324,7 +342,7 @@ func (m *Maintainer) openPR(ctx context.Context, name, title, body string, files
 	if err := current(ctx).spend(); err != nil {
 		return nil, err
 	}
-	return m.Repo.OpenPR(ctx, current(ctx).snapshot, "cluster-maintainer/"+name, title, body+signature, files)
+	return current(ctx).record(m.Repo.OpenPR(ctx, current(ctx).snapshot, "cluster-maintainer/"+name, title, body+signature, files))
 }
 
 type issueInput struct {
@@ -348,7 +366,7 @@ func (m *Maintainer) fileIssue(ctx context.Context, in issueInput) (any, error) 
 	if err := current(ctx).spend(); err != nil {
 		return nil, err
 	}
-	return m.Repo.OpenIssue(ctx, in.Title, in.Body+signature)
+	return current(ctx).record(m.Repo.OpenIssue(ctx, in.Title, in.Body+signature))
 }
 
 const signature = "\n\n---\nWritten by localstack-maintainer. Nothing here was run or tested."

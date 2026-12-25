@@ -1,4 +1,4 @@
-// Package server is the A2A front door both agents share: who may call, and each
+// Package server is the A2A front door the agents share: who may call, and each
 // caller's conversations.
 package server
 
@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	runTimeout = 8 * time.Minute // under the edge's 600 seconds
+	RunTimeout = 8 * time.Minute // for a question, under the edge's 600 seconds
 	maxHistory = 20              // messages kept per conversation
 	maxRequest = 1 << 20
 )
@@ -94,6 +94,16 @@ type Conversations interface {
 	SaveMessages(session string, messages []*schema.Message) error
 }
 
+// Task is a fixed piece of work, for a caller that may not ask a question. It has
+// no conversation.
+type Task struct {
+	Prompt  string
+	Timeout time.Duration
+	Begin   func(context.Context) (context.Context, error)
+	// Answer replaces the model's words, which go to the log only.
+	Answer func(context.Context) string
+}
+
 // Config is one agent's server.
 type Config struct {
 	Agent         *agent.Agent
@@ -102,6 +112,9 @@ type Config struct {
 	Callers       Callers
 	Refused       []string // callers turned away even when Callers names them
 	Conversations Conversations
+	// Task returns the work that a message asks for, nil when the caller may ask a
+	// question, or why the message is refused. It may be nil.
+	Task func(caller string, message *a2a.Message) (*Task, error)
 }
 
 // New serves the agent card to anyone and A2A calls to callers.
@@ -135,20 +148,37 @@ type executor struct{ Config }
 
 func (e *executor) Execute(ctx context.Context, call *a2asrv.ExecutorContext) iter.Seq2[a2a.Event, error] {
 	return func(yield func(a2a.Event, error) bool) {
+		task, err := e.task(call)
+		if err != nil {
+			slog.Warn("task refused", "id", call.TaskID, "caller", call.User.Name)
+			refused := a2a.NewSubmittedTask(call, call.Message)
+			refused.Status = a2a.TaskStatus{State: a2a.TaskStateRejected, Message: a2a.NewMessage(a2a.MessageRoleAgent, a2a.NewTextPart(err.Error()))}
+			yield(refused, nil)
+			return
+		}
 		if call.StoredTask == nil && !yield(a2a.NewSubmittedTask(call, call.Message), nil) {
 			return
 		}
 		if !yield(a2a.NewStatusUpdateEvent(call, a2a.TaskStateWorking, nil), nil) {
 			return
 		}
-		ctx, cancel := context.WithTimeout(ctx, runTimeout)
+		timeout := RunTimeout
+		if task != nil {
+			timeout = task.Timeout
+		}
+		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 		start := time.Now()
-		answer, err := e.ask(ctx, call)
+		var answer string
+		if task != nil {
+			answer, err = e.work(ctx, task)
+		} else {
+			answer, err = e.ask(ctx, call)
+		}
 		slog.Info("task", "id", call.TaskID, "caller", call.User.Name, "seconds", time.Since(start).Seconds(), "error", err)
 		if err != nil {
 			// The cause stays in the log: it can hold addresses the caller has no use for.
-			text := a2a.NewTextPart("The run failed before it reached an answer. The cause is in the log of " + e.Card.Name + ".")
+			text := a2a.NewTextPart("The run failed before it reached an answer. The cause is in the log of " + e.Card.Name + ". " + answer)
 			yield(a2a.NewStatusUpdateEvent(call, a2a.TaskStateFailed, a2a.NewMessage(a2a.MessageRoleAgent, text)), nil)
 			return
 		}
@@ -156,6 +186,24 @@ func (e *executor) Execute(ctx context.Context, call *a2asrv.ExecutorContext) it
 			yield(a2a.NewStatusUpdateEvent(call, a2a.TaskStateCompleted, nil), nil)
 		}
 	}
+}
+
+func (e *executor) task(call *a2asrv.ExecutorContext) (*Task, error) {
+	if e.Task == nil {
+		return nil, nil
+	}
+	return e.Task(call.User.Name, call.Message)
+}
+
+// work returns the task's answer even when the run failed, since part of it may be done.
+func (e *executor) work(ctx context.Context, task *Task) (string, error) {
+	ctx, err := task.Begin(ctx)
+	if err != nil {
+		return "", err
+	}
+	said, err := e.Agent.Ask(ctx, []*schema.Message{schema.UserMessage(task.Prompt)})
+	slog.Info("task ended", "model", said)
+	return task.Answer(ctx), err
 }
 
 func (e *executor) Cancel(_ context.Context, call *a2asrv.ExecutorContext) iter.Seq2[a2a.Event, error] {

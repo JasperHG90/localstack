@@ -27,7 +27,7 @@ const Name = "localstack-maintainer"
 var CheckSettings = settings.Names{
 	Required:  []string{"MODEL_URL", "MODEL", "GATEWAY_TOKEN_FILE", "PROXY_SOCKET", "GITHUB_REPO", "GITHUB_TOKEN_FILE"},
 	Optional:  []string{"DRY_RUN", "GITHUB_API_URL", "GITHUB_ARCHIVE_URL"},
-	Forbidden: []string{"OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE", "NOMAD_URL", "NOMAD_TOKEN_FILE", "MEMORY_DIR"},
+	Forbidden: []string{"OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE", "NOMAD_URL", "NOMAD_TOKEN_FILE", "MEMORY_DIR", "DIAGNOSTICIAN_TOKEN_FILE", "MAINTAINER_TOKEN_FILE"},
 }
 
 // Settings are the environment variables of the server.
@@ -109,14 +109,19 @@ func NewHandler(ctx context.Context, env map[string]string) (http.Handler, error
 	if err != nil {
 		return nil, err
 	}
+	return newServer(m, maintain, callers, env["PUBLIC_URL"]), nil
+}
+
+func newServer(m *Maintainer, maintain *agent.Agent, callers server.Callers, publicURL string) http.Handler {
 	return server.New(server.Config{
 		Agent:         maintain,
 		Begin:         func(ctx context.Context, _ string) (context.Context, error) { return m.Begin(ctx) },
-		Card:          card(env["PUBLIC_URL"]),
+		Card:          card(publicURL),
 		Callers:       callers,
 		Refused:       refused,
 		Conversations: &server.InProcess{},
-	}), nil
+		Task:          m.task,
+	})
 }
 
 func card(publicURL string) *a2a.AgentCard {

@@ -80,3 +80,8 @@ finding across.
 
 - The repository becomes private.
 - Hermes no longer holds a token that can publish.
+
+## Corrections
+
+- 2026-12-25: The orchestrator is built, as `cmd/orchestrator` of
+  `applications/cluster-maintainer`. There are three programs to run.

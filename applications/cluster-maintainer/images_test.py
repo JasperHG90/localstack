@@ -33,6 +33,13 @@ SETTINGS = {
         "OPENOBSERVE_LOGIN_FILE": "/secrets/login",
     },
     "maintainer": {"GITHUB_REPO": "me/lab", "GITHUB_TOKEN_FILE": "/secrets/token"},
+    "orchestrator": {
+        "DIAGNOSTICIAN_URL": "http://peer:8000",
+        "DIAGNOSTICIAN_TOKEN_FILE": "/secrets/token",
+        "MAINTAINER_URL": "http://peer:8000",
+        "MAINTAINER_TOKEN_FILE": "/secrets/token",
+        "CHECK_AT": "Mon 06:00",
+    },
 }
 
 
@@ -114,6 +121,23 @@ class ImageTest(unittest.TestCase):
         env = SETTINGS["both"] | SETTINGS[program]
         return [arg for name, value in env.items() for arg in ("-e", f"{name}={value}")]
 
+    def refuses_faults(self, program: str, *command: str) -> None:
+        expected = {
+            "landlock-missing": "this kernel has no Landlock",
+            "landlock-3": "this kernel has Landlock ABI 3, and the sandbox needs Landlock ABI 4",
+            "seccomp-refused": "the seccomp filter was not loaded",
+        }
+        for fault, message in expected.items():
+            with self.subTest(command=command, fault=fault):
+                result = docker(
+                    "run", "--rm", f"--label=run={RUN}", *program_args(program), *self.settings(program),
+                    "--entrypoint=/peer", image(f"{program}-attack"), "kernel", fault, *command,
+                    check=False,
+                )  # fmt: skip
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(message, result.stdout)
+                self.assertNotIn('"started"', result.stdout)
+
 
 class TestImageRefusesFilesAndProcesses(ImageTest):
     def test(self) -> None:
@@ -188,26 +212,16 @@ class TestMemoryWorksInTheImage(ImageTest):
 
 class TestRefusesToStartWithoutItsLimits(ImageTest):
     def test(self) -> None:
-        expected = {
-            "landlock-missing": "this kernel has no Landlock",
-            "landlock-3": "this kernel has Landlock ABI 3, and the sandbox needs Landlock ABI 4",
-            "seccomp-refused": "the seccomp filter was not loaded",
-        }
-        for program in PROGRAMS:
-            commands = [[f"/{program}"]] + (
-                [["/maintainer", "check"]] if program == "maintainer" else []
-            )
-            for command in commands:
-                for fault, message in expected.items():
-                    with self.subTest(command=command, fault=fault):
-                        result = docker(
-                            "run", "--rm", f"--label=run={RUN}", *program_args(program), *self.settings(program),
-                            "--entrypoint=/peer", image(f"{program}-attack"), "kernel", fault, *command,
-                            check=False,
-                        )  # fmt: skip
-                        self.assertEqual(result.returncode, 1, result.stdout)
-                        self.assertIn(message, result.stdout)
-                        self.assertNotIn('"started"', result.stdout)
+        self.refuses_faults("diagnostician", "/diagnostician")
+        self.refuses_faults("maintainer", "/maintainer")
+        self.refuses_faults("maintainer", "/maintainer", "check")
+
+
+class TestOrchestratorImageHoldsItsLimits(ImageTest):
+    def test(self) -> None:
+        for attack in ("files", "connections", "fastopen-seccomp", "fastopen-landlock"):
+            self.attack("orchestrator", attack)
+        self.refuses_faults("orchestrator", "/orchestrator")
 
 
 if __name__ == "__main__":
