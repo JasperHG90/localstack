@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-write-limits",
+  "plan_hash": "2dd142acbf7ec95535d1166e93df7fcb3bf3a7974a1e7671e11283ec270d081c",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The maintainer may edit files that decide who may do what."
+    },
+    {
+      "id": "P2",
+      "text": "A pull request that failed halfway can never be opened again."
+    },
+    {
+      "id": "P3",
+      "text": "The maintainer takes merged work for refused work, and cannot see work older than the newest 100 items."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The maintainer can be given a GitHub token without risking access rules, lost updates or repeated issues."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A free edit outside the allowed paths is refused, and the agent is told to file an issue",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/maintainer/maintainer.go"
+      ],
+      "checked_by": "a test that tries real paths of each kind, allowed and refused",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A retry opens the pull request that is missing from a branch, and refuses when there is one",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/maintainer/repo.go"
+      ],
+      "checked_by": "a test whose fake GitHub fails the first pull request",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Merged work is listed as merged, and work on a later page is found",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/maintainer/repo.go",
+        "applications/cluster-maintainer/internal/maintainer/maintainer.go"
+      ],
+      "checked_by": "a test with a merged pull request and more than 100 items",
+      "seen_by": "operator"
+    }
+  ]
+}
