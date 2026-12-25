@@ -1,0 +1,1 @@
+{"at": "2026-12-25T11:06:33+00:00", "command": "uv run --no-project python /tmp/claude-1000/s/852205602085/scratchpad/spike-split/check.py", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}

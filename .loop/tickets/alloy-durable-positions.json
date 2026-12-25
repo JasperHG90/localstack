@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "slug": "alloy-durable-positions",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "0cc1650f3403d6be8320f0b5472c0a4109dba1c5fb988d3d6223a125bced4ec2",
+    "tree": "b70be26f8f9fcb7358436e72dfdfd63ed4df6802",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/architecture/deployment-layers.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/host-volumes.md",
+          ".okf/components/index.md"
+        ]
+      }
+    ],
+    "at": "2026-12-10T08:05:31+00:00"
+  },
+  "ask": null,
+  "split": "j-20261210T074059+0000-8d1a7714",
+  "split_plan_hash": "78ecc155c2626799410c4aec3a5eedb7a1231c051fe5eb4be126abb8318bb090",
+  "split_hold": false,
+  "commit_sha": "8a92c67bd5c844883cc6ff118aed098c9ee3b6f1",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/alloy-durable-positions",
+  "branch": "loop/alloy-durable-positions",
+  "stamps": [
+    "a37fb99de4384c1d134ded5815f86a05243992680be49bfe0651eac650fc00bb",
+    "f3dee96eb6364a96d503973f696f3d1ac691844a22a3702e560dc6a7cc0cd024",
+    "0cc1650f3403d6be8320f0b5472c0a4109dba1c5fb988d3d6223a125bced4ec2"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+    "hash": "1b18eb64a25091b1d33c74ffbfe73d13e81288403cd48d848a2af017d1fa4a7a",
+    "at": "2026-12-10T07:42:31+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: deployments/infrastructure/services.tf creates nomad_dynamic_host_volume \"alloy_data\" with the mkdir plugin on exactly the five node hostnames (firebat, jetson-orin-nano, orangepi4a, radxa-dragon-q6a, ubuntu), each offering access_mode single-node-writer",
+      "fails_when": "a hostname is missing or extra, the plugin differs, or a volume does not offer single-node-writer",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k alloy_data",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "O2: the Alloy job claims volume alloy_data (type host, access_mode single-node-writer, attachment_mode file-system), mounts it, and runs with --storage.path under that mount, not under /alloc; the source labels loki.source.file \"nomad_alloc\" and loki.source.journal \"journal\" are unchanged",
+      "fails_when": "the claim, mount or modes differ, --storage.path is missing or under /alloc, or a source label changes",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k storage",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "O2: gates pass and the knowledge pages name the alloy_data volume",
+      "fails_when": "just pre_commit, the cli tests or kmctl check fails, or observability-pipeline.md or placement.md omits alloy_data",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check && grep -q alloy_data .okf/components/observability-pipeline.md .okf/nodes/placement.md",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "after the apply, nomad volume status lists five alloy_data volumes, Alloy runs on all five nodes, and a second re-registration (nomad job restart -reschedule alloy or a real field change, not a comment-only edit) shows no replay: Loki's ingest rate and memory stay near steady instead of spiking as on 2026-12-09",
+      "fails_when": "fewer than five volumes or Alloy allocations, or the second re-registration spikes Loki's ingest or OOM-restarts it",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [
+    {
+      "risk_hash": "95116793e4c1dc06878d194f10779ef2e4289f7f8b63cb0d12d7b006c71324ab",
+      "reason": "one last replay into Loki, as every Alloy apply today",
+      "by": "human:jasperginn@gmail.com",
+      "at": "2026-12-09T19:54:30+00:00"
+    },
+    {
+      "risk_hash": "da4bf2e079e5ef787cd81a63283d00c1ea0ae8d0c2d16b29cd4d45629daa8941",
+      "reason": "one last replay into Loki, ~2 min of Loki lines lost, as on 2026-12-09",
+      "by": "human:jasperginn@gmail.com",
+      "at": "2026-12-10T07:40:43+00:00"
+    }
+  ],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "0cc1650f3403d6be8320f0b5472c0a4109dba1c5fb988d3d6223a125bced4ec2",
+    "started_at": "2026-12-10T08:05:35+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "b70be26f8f9fcb7358436e72dfdfd63ed4df6802",
+    "plan_hash": "78ecc155c2626799410c4aec3a5eedb7a1231c051fe5eb4be126abb8318bb090",
+    "eval_hash": "1b18eb64a25091b1d33c74ffbfe73d13e81288403cd48d848a2af017d1fa4a7a",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "78ecc155c2626799410c4aec3a5eedb7a1231c051fe5eb4be126abb8318bb090",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-09T19:19:26+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-10T07:42:17+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-10T07:43:02+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-10T07:50:10+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-10T07:56:03+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-10T08:05:31+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-10T08:11:15+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T08:11:15+00:00"
+}

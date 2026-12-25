@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "decisions/index.md line for ADR 0042 does not match the record's front matter description; regenerate with kmctl check --fix",
+      "anchor": ".okf/decisions/index.md:46",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "README Layout row says applications/ holds dash, ov-sync-consumer 'and the rest', but no other app has moved yet",
+      "anchor": "README.md:44",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "openviking-dashboard proposal still says it measured deployments/applications/services/dash, whose code moved; the plan listed this file for an update",
+      "anchor": ".okf/proposals/openviking-dashboard.md:113",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "a7e8f0145937f8e50f56cbc4df0f6dbb0ec722410a89f19c83404cd10ffdb7b9",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T20:58:46+00:00",
+  "checklist": null
+}

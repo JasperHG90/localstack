@@ -1,0 +1,2 @@
+{"at": "2026-12-11T12:53:33+00:00", "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/ollama-models/catalog_spike.sh", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-12-11T12:54:37+00:00", "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/ollama-models/available_spike.sh", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}

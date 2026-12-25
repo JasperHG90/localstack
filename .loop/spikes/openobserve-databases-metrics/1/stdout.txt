@@ -1,0 +1,25 @@
+ingest spans peer=192.168.2.30 n=10: 200 {}
+ingest spans peer=firebat n=12: 200 {}
+ingest hostmetrics host.name=firebat: 200 {}
+ingest hostmetrics host.name=spkotherhost: 200 {}
+trace o2_db_* fields: ['o2_db_batch_multiplier', 'o2_db_env', 'o2_db_fingerprint', 'o2_db_instance', 'o2_db_namespace', 'o2_db_operation', 'o2_db_query_norm', 'o2_db_status_code', 'o2_db_stmt_class', 'o2_db_system', 'o2_db_user']
+databases: 200 {"hits":[{"statements":12,"calls":12,"errors":0,"total_time_ns":171000000,"traces":12,"p50_ns":14250000,"p95_ns":30000000,"p99_ns":30000000,"max_ns":30000000,"db_system":"postgresql","db_instance":"firebat","db_namespace":"quornelt","trace_stream_name":"default","trace_streams":["default"],"calling_services":["openviking"],"qps":0.0032258064516129032},{"statements":10,"calls":10,"errors":0,"total_time_ns":160000000,"traces":10,"p50_ns":16000000,"p95_ns":30000000,"p99_ns":30000000,"max_ns":30000000,"db_system":"postgresql","db_instance":"192.168.2.30","db_namespace":"quornelt","trace_stream_name":"default","trace_streams":["default"],"calling_services":["openviking"],"qps":0.002688172043010753}],"top_n_subset":false,"freshness":{"data_through":0,"live_tail":true,"tail_covers_from":1796971886101692,"tail_through":1796975606101692,"tail_truncated":false,"percentiles_estimated":true,"traces_upper_bound":true}}
+instances: {'firebat': 12, '192.168.2.30': 10}
+queries instance=firebat: 200 rows=4 calls=12 {"hits":[{"statements":3,"calls":3,"errors":0,"total_time_ns":55000000,"traces":3,"p50_ns":23000000,"p95_ns":30000000,"p99_ns":30000000,"max_ns":30000000,"fingerprint":"9629de0cb2fc03b6","db_system":"postgresql","db_instance":"firebat","trace_stream_name":"default","trace_streams":["default"],"query_norm":"SELECT id, plimvet FROM zarqon WHERE id = ?","operation":"SELECT","stmt_class":"query","db_namespace":"quornelt","namespaces":["quornelt"],"envs":[],"services":["openviking"]},{"statements":3,"calls":3,"errors":0,"total_time_ns":48000000,"traces":3,"p50_ns":16000000,"p95_ns":23000000,"p99_ns
+samples instance=firebat: 200 rows=12 {"hits":[{"_timestamp":1796975366101692,"trace_id":"4f621810ed77715565db9330259046fc","duration_ns":30000000,"fingerprint":"f5074fe164be8c9d","query_norm":"INSERT INTO zarqon (plimvet, durnak) VALUES (?)","db_system":"postgresql","db_instance":"firebat","db_namespace":"quornelt","operation":"INSERT","stmt_class":"query","service_name":"openviking","span_status":"UNSET","trace_stream_name":"default
+queries instance=192.168.2.30: 200 rows=4 calls=10 {"hits":[{"statements":3,"calls":3,"errors":0,"total_time_ns":55000000,"traces":3,"p50_ns":23000000,"p95_ns":30000000,"p99_ns":30000000,"max_ns":30000000,"fingerprint":"9629de0cb2fc03b6","db_system":"postgresql","db_instance":"192.168.2.30","trace_stream_name":"default","trace_streams":["default"],"query_norm":"SELECT id, plimvet FROM zarqon WHERE id = ?","operation":"SELECT","stmt_class":"query","db_namespace":"quornelt","namespaces":["quornelt"],"envs":[],"services":["openviking"]},{"statements":3,"calls":3,"errors":0,"total_time_ns":41000000,"traces":3,"p50_ns":9000000,"p95_ns":30000000,"p9
+samples instance=192.168.2.30: 200 rows=10 {"hits":[{"_timestamp":1796974166101692,"trace_id":"bdfe6e0aae4350196c3857b97cee4883","duration_ns":30000000,"fingerprint":"f5074fe164be8c9d","query_norm":"INSERT INTO zarqon (plimvet, durnak) VALUES (?)","db_system":"postgresql","db_instance":"192.168.2.30","db_namespace":"quornelt","operation":"INSERT","stmt_class":"query","service_name":"openviking","span_status":"UNSET","trace_stream_name":"de
+
+host selector for instance 'firebat': host_name=~"firebat(\\..*)?"
+  cpu: 1 series hosts=[''] [[1796975486, '33.33333333333333']]
+  memory: 1 series hosts=['firebat'] [[1796975486, '8000000000']]
+  network: 1 series hosts=['firebat'] [[1796975486, '6666.666666666667']]
+  disk: 1 series hosts=['firebat'] [[1796975486, '33333.333333333336']]
+
+host selector for instance '192.168.2.30': host_name=~"192\\.168\\.2\\.30(\\..*)?"
+  cpu: 0 series hosts=[] []
+  memory: 0 series hosts=[] []
+  network: 0 series hosts=[] []
+  disk: 0 series hosts=[] []
+
+RESULT risk does not hold

@@ -1,0 +1,26 @@
+{"at": "2026-11-15T19:48:52+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
+{"at": "2026-11-15T19:55:20+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T19:56:01+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T20:16:51+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T20:51:44+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T20:52:21+00:00", "binds": "db0aab3c5777df90e8451d8ee8c8124f8669f98f81cf82136c8d1cf279752ebc", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-11-15T20:55:24+00:00", "dispatched_at": "2026-11-15T20:52:21+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-11-15T20:54:58+00:00"}}
+{"at": "2026-11-15T23:07:54+00:00", "kind": "spike-note", "n": 5, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T23:07:55+00:00", "kind": "spike-note", "n": 6, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T23:07:56+00:00", "kind": "spike-note", "n": 7, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-16T08:00:46+00:00", "binds": "2611019a6f527bfce8de61370702d76735bbedd3864d0e88c3962c2ebadc62b1", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-11-16T08:02:17+00:00", "dispatched_at": "2026-11-16T08:00:46+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-11-16T08:02:02+00:00"}}
+{"at": "2026-11-16T08:02:18+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-11-16T08:02:39+00:00", "grant": "g4", "hash": "0e4a429292e21ea9a4beed6007ac292dd08545d67e06e7c3e052f34b2067c77d", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus-5-5", "step": "eval-sign"}
+{"at": "2026-11-16T08:07:12+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-11-16T08:25:41+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-11-16T08:25:48+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-11-16T08:25:50+00:00", "binds": "e40a0c02f7b8c564c3ebbe26190b4428577a0e79b71d4d183249bd3ee1065e42", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "1fc77c786932eec3a6c225a57a4e29ce162b2e52"}
+{"at": "2026-11-16T08:31:53+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-11-16T08:31:53+00:00", "dispatched_at": "2026-11-16T08:25:50+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-16T08:31:32+00:00"}}
+{"at": "2026-11-16T08:35:25+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-11-16T08:35:40+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-11-16T08:35:45+00:00", "binds": "73b23952fdd406f2c923f9af2d572a882b65529b2236cf13355301024ad2f659", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "34c77a99187c58277ceb2777bafd3a4fa66187cf"}
+{"at": "2026-11-16T08:39:27+00:00", "dispatched_at": "2026-11-16T08:35:45+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-16T08:39:13+00:00"}}
+{"at": "2026-11-16T08:39:45+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "f84702c254a098f653962f952571e72e3fd3c977"}
+{"at": "2026-11-16T08:41:37+00:00", "branch": "loop/bifrost-decision-router", "kind": "land", "schema_version": "1.0", "sha": "940739c65ac4a2b2bf58d2c0006adec791bf8e1f"}

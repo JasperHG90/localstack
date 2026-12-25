@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-github-app-tokens",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 4,
+  "review_rounds": 2,
+  "extra_plan_rounds": 1,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "c671953982b6d4e04493cf233c22c2649421341a0a47543bf3fa93f5a9e47009",
+    "tree": "6a8b37453522e28c1e3ccb851f6dfce2015705de",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "deployments/applications/services/hermes/config.yaml"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "cli/tests/test_hermes_github_tokens.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261214T153952+0000-0ea20fbf",
+        "paths": [
+          "cli/tests/test_hermes_github_tokens.py",
+          "deployments/applications/services/hermes/github_token_refresher.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/terraform-roots.md"
+        ]
+      }
+    ],
+    "at": "2026-12-14T15:39:52+00:00"
+  },
+  "ask": "j-20261214T113252+0000-2daf2f1e",
+  "split": "j-20261214T124157+0000-6e28ec1a",
+  "split_plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
+  "split_hold": false,
+  "commit_sha": "ec1466a6d36f525e6695fc88410135834c6514cc",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/hermes-github-app-tokens",
+  "branch": "loop/hermes-github-app-tokens",
+  "stamps": [
+    "04224468cc89e2cca149520e56a34f0a69a89f8c986528e9f7b23f7e80dec062",
+    "ec6f9fe857dcd6945f421beaaa7a7310752d6b6754e5313c7c3b3ddc2e34f74f",
+    "814227e0e88a9a01194db4aa84c59cc14e9f07849ba7061c65664de59f6835db",
+    "ee36a722d1ba7a0c94efab5b3e023904f0b97380713ceb4d5e63d1156ddc5508",
+    "c671953982b6d4e04493cf233c22c2649421341a0a47543bf3fa93f5a9e47009"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus-5.5",
+    "hash": "53b16762f97148c18eabac6143eeefc5d03e61358041e74c0e4eb6561ebdaac1",
+    "at": "2026-12-14T15:11:22+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the refresher writes a GitHub token to the shared file atomically and mints a new one once fewer than GH_MARGIN_SECONDS are left, so the file never holds a token with less than the margin left while Vault answers",
+      "fails_when": "after a poll the file holds a token whose expires_at is under the margin while the faked Vault would mint a fresh one, or a reader can see a partly written file",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_refresher_keeps_margin -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "when Vault fails or times out, the refresher keeps the last good token in the file, keeps running and retries; the file never holds the Vault token",
+      "fails_when": "a Vault error empties or deletes the file, ends the refresher, or the Vault token's text appears in the file or the refresher's output",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_refresher_survives_vault_outage -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "github_app_create.py exchanges the manifest code and writes the App id and PKCS1 private key only to Vault's github/config, then prints the install URL",
+      "fails_when": "with GitHub and Vault faked, the private key reaches a file on disk, stdout or stderr, or the Vault write misses the App id or key",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_app_create_key_only_to_vault -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the hermes job runs github-token-refresher as a prestart sidecar task with its own Vault role, and hermes's git (credential helper) and GitHub MCP server (sh wrapper) read the token from the shared file; no task reads default/hermes/github and GH_TOKEN is gone",
+      "fails_when": "the rendered jobspec lacks the sidecar task or its vault role, a template still reads the KV path or sets GITHUB_PERSONAL_ACCESS_TOKEN or GH_TOKEN from Vault, or the git or MCP config does not read the file",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_jobspec_reads_token_file -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "Terraform defines the github mount, the hermes permission set with exactly contents, pull_requests, actions and issues write plus metadata read, and a jwt-nomad role bound to job hermes and task github-token-refresher whose policy reads only github/token/hermes",
+      "fails_when": "the permission set holds a permission outside those five (administration, workflows included), the policy grants the bare github/token or any other github path, or the role is not bound on nomad_task",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_terraform_scopes_github_tokens -q && scripts/tf_validate.sh",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "the Vault server config sets plugin_directory, the Ansible role installs the pinned plugin binary there only if its SHA-256 matches the pin, and Terraform registers it by that same SHA-256 and version",
+      "fails_when": "the rendered vault.hcl has no plugin_directory, the install task does not compare the pinned SHA-256, or the Terraform registration's checksum or version differs from the Ansible pin",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_tokens.py::test_ansible_installs_pinned_plugin -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "on the cluster: vault plugin info shows the pinned version and SHA-256, github/ is mounted, github/config holds the App, and a read of github/token/hermes with the refresher role returns the five permissions and an expiry at most 1 hour out, while github/token and reads under hermes's own role are denied",
+      "fails_when": "any of those reads differs, or a denied read succeeds",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "inside the hermes alloc: a PR opens and a workflow re-runs on a personal repo, repository creation and a push under .github/workflows are refused, the organization's private repos are not listed, git and an MCP call work across a token renewal with no task restart, and no GitHub token is in the data volume's .env",
+      "fails_when": "any of those checks differs from the behavior",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r9",
+      "behavior": "the operator has revoked the classic PAT and default/hermes/github is deleted",
+      "fails_when": "the PAT still authenticates or the KV path still exists",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r10",
+      "behavior": "a draft decision record says how cluster agents get GitHub credentials, the hermes and Terraform-roots pages match, and the knowledge bundle stays valid",
+      "fails_when": "kmctl check fails, or no draft record covers the GitHub App choice",
+      "command": "kmctl check && grep -rl 'vault-plugin-secrets-github' .okf/decisions/ .okf/components/hermes.md .okf/components/terraform-roots.md",
+      "judgment": false
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude-opus-5.5",
+      "reason": "r6: Terraform (vault_plugin) registers the plugin by its SHA-256, not Ansible, so the playbook needs no privileged Vault token; the row now checks the Ansible and Terraform pins match.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r6": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-14T15:11:22+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [
+    {
+      "edge": "plan-cap",
+      "reason": "Operator asked for one more plan round after fixing p4 (problem credit) and p6 (services.tf in O5's touches); plan lints clean with every risk settled.",
+      "by": "delegated:jasperginn@gmail.com/agent",
+      "at": "2026-12-14T13:14:38+00:00"
+    }
+  ],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "c671953982b6d4e04493cf233c22c2649421341a0a47543bf3fa93f5a9e47009",
+    "started_at": "2026-12-14T15:39:56+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "6a8b37453522e28c1e3ccb851f6dfce2015705de",
+    "plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
+    "eval_hash": "53b16762f97148c18eabac6143eeefc5d03e61358041e74c0e4eb6561ebdaac1",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "b89038313a9ee5d2d0602cc57128d47cc09b8512108d1b95a0baa0feacfaf4cd",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-14T11:33:55+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-14T12:41:40+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-14T13:15:36+00:00",
+      "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-14T15:03:46+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-14T15:25:20+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-14T15:31:52+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-14T15:39:52+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T15:44:06+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T15:44:06+00:00"
+}

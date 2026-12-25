@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The three OpenObserve PromQL table panels (Cluster Overview 'Service health', Nomad 'Restarts (top 15, 6h)' and 'OOM kills (1h)') set config.promql_table_mode to \"single\". In OpenObserve v1.2.0 that is the 'Time series' mode: buildRows emits one (timestamp, value) row per sample and the panel shows one series at a time, chosen from a legend dropdown. Their Grafana twins are instant tables with one row per job or target. The 'Aggregate' mode (\"all\") does that, and it is the mode the UI's own PromQL panel builder sets for every table (m===\"table\"&&(g.promql_table_mode=\"all\")). The table_aggregations: [\"last\"] the builder already set applies only in \"all\" mode. As written, r4's 'same shape as its Grafana twin' fails for these three panels, and nothing in the tests pins the mode.",
+      "anchor": "deployments/applications/openobserve/dashboards/cluster-overview.json (Panel_service_health config.promql_table_mode)",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Two labels still say OpenObserve holds only traces. .okf/components/openobserve.md keeps the title 'OpenObserve, the trace store', and the observability diagram's OpenObserve-to-SeaweedFS edge still reads 'Stores traces in [S3, keyless]', but the box beside it now says 'Stores traces and metrics in SeaweedFS'.",
+      "anchor": ".okf/components/openobserve.md:3",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b0da256d56a5e5cf3c1398e2a95dfd42b2ddf06c1e8f4720caf466fda89e25b6",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T15:31:02+00:00",
+  "checklist": null
+}

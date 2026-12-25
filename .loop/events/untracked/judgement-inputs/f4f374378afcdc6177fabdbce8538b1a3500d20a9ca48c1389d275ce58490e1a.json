@@ -1,0 +1,1 @@
+{"ask":"MLflow UI judges and Detect Issues must use a Bifrost gateway endpoint: patch mlflow-oidc-auth in our image so MLflow's internal gateway calls from loopback are allowed, create the bifrost endpoint from Terraform, drop the gpt-5-mini routing rule"}

@@ -1,0 +1,22 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T14:01:47.333Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T14:01:47.333Z	[34mINFO[0m	running all migrations
+2026-12-09T14:01:47.398Z	[34mINFO[0m	migration done
+[ok] root mints ingestion token: 200
+[ok] token is o2oi_...: o2oi_
+prometheus: prometheus, version 3.2.1 (branch: HEAD, revision: 804c49d58f3f3784c77c9c8ec17c9062092cae27)
+queue after 90s: {'sent': 8605.0, 'failed': 0.0, 'dropped': 0, 'pending': 0.0, 'ts_in': 1796824999.0, 'ts_sent': 1796824999.0}
+[ok] remote_write sent samples, none failed: {'sent': 8605.0, 'failed': 0.0, 'dropped': 0, 'pending': 0.0, 'ts_in': 1796824999.0, 'ts_sent': 1796824999.0}
+[ok] root PromQL query sees remote-written up: 200 {"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"spka-node:9100","job":"node"},"value":[1796825010,"1"]}]},"tr
+[ok] token: PromQL query 401: 401 Unauthorized Access
+[ok] token: PromQL query_range 401: 401 Unauthorized Access
+[ok] token: PromQL series 401: 401 Unauthorized Access
+[ok] token: PromQL label values 401: 401 Unauthorized Access
+--- outage: openobserve stopped for 120s
+queue while down: {'sent': 40602.0, 'failed': 0.0, 'dropped': 0, 'pending': 13080.0, 'ts_in': 1796825119.0, 'ts_sent': 1796825006.0}
+[ok] prometheus ready, running, 0 restarts while openobserve down: ready=200 running/restarts=true 0
+[ok] backlog held: send lag > 60s, 0 dropped: lag=113s
+[ok] queue drains after openobserve returns: 10s, {'sent': 57845.0, 'failed': 0.0, 'dropped': 0, 'pending': 16.0, 'ts_in': 1796825134.0, 'ts_sent': 1796825134.0}
+[ok] outage window backfilled (raw samples scraped while down): 7 samples in the 114s before restart, 15s scrape; 200 {"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"spka-node:9100","job":"node"},"value"
+[ok] prometheus never restarted: true 0
+R1: 13/13

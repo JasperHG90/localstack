@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-metrics-dashboards",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 4,
+  "review_rounds": 2,
+  "extra_plan_rounds": 1,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "3bc36b2e95259e8e7073c51d64c2595ea8840a24ae29a475be79e8da645bee7d",
+    "tree": "7a3bc6aad9f806827a47d44624eae92e7df1f068",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "cli/tests/test_openobserve_dashboards.py",
+          "deployments/applications/openobserve/dashboards/cluster-overview.json",
+          "deployments/applications/openobserve/dashboards/nomad.json"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261209T153607+0000-f4b51b68",
+        "paths": [
+          ".okf/architecture/cluster-c4/observability.drawio",
+          ".okf/architecture/cluster-c4/observability.drawio.png",
+          ".okf/components/index.md",
+          ".okf/components/openobserve.md"
+        ]
+      }
+    ],
+    "at": "2026-12-09T15:36:07+00:00"
+  },
+  "ask": "j-20261209T132716+0000-62baf213",
+  "split": "j-20261209T141119+0000-c8717272",
+  "split_plan_hash": "e5942970c4a4f98c70240095a9d25ebf284271cfc9e49978068e9906ca7039a7",
+  "split_hold": false,
+  "commit_sha": "cb46b8879df70a818a56c906c37f27b9f14cfdfd",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/openobserve-metrics-dashboards",
+  "branch": "loop/openobserve-metrics-dashboards",
+  "stamps": [
+    "b0da256d56a5e5cf3c1398e2a95dfd42b2ddf06c1e8f4720caf466fda89e25b6",
+    "3bc36b2e95259e8e7073c51d64c2595ea8840a24ae29a475be79e8da645bee7d"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+    "hash": "1903640585036c71abe16ffb5428f5e72ffbe88900023e31a1b2dc1fa3141785",
+    "at": "2026-12-09T15:00:47+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "Prometheus's config carries a remote_write to OpenObserve's /api/default/prometheus/api/v1/write on orangepi4a with a write_relabel_configs keep rule on __name__ written in Prometheus's own case, and basic_auth whose password comes from Vault at default/prometheus/openobserve (a password_file rendered by a template, never a literal); the infrastructure root writes a non-empty placeholder there with disable_read and ignore_changes like alloy_openobserve; the applications root mints an ingestion token named prometheus with scripts/openobserve_mint_ingest_token.sh into that path on every apply",
+      "fails_when": "the remote_write, its URL, its keep rule or its basic_auth is missing, the password is a literal or read from another path, the placeholder is empty or read back into state, or the applications root does not mint a prometheus token into default/prometheus/openobserve",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q -k remote_write",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "deployments/applications/openobserve/dashboards holds cluster-overview.json, nomad.json and seaweedfs.json as OpenObserve v8 dashboards with PromQL panels, one per Grafana metrics panel they replace unless the dashboard's description names the panel and why it was left out; every metric name in a PromQL query is lowercase; and the lowercased keep list in prometheus.hcl equals the set of lowercased metric names the OpenObserve dashboards query",
+      "fails_when": "a file is missing or does not parse, a Grafana metrics panel has neither a twin nor a named reason, a PromQL query names a metric with a capital letter, or a metric is in the keep list but no dashboard or in a dashboard but not the keep list",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dashboards.py -q -k 'cluster or nomad or seaweedfs or lowercase or keep'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "repo hooks, the CLI suite and the knowledge bundle pass",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "no Grafana panel or template variable queries a Nomad metric name Nomad does not emit: nomad_client_allocs_{running,pending,failed,terminal}, any nomad_client_allocs_* name with a _value suffix, nomad_nomad_eval_waiting or nomad_raft_leader_lastContact; per-node allocation counts use nomad_client_allocations_* without an exported_job selector; per-job running counts (Cluster Overview's Service health, the Nomad dashboard) count distinct alloc_id per exported_job over nomad_client_allocs_memory_rss; the exported_job and task_group variables read label_values over nomad_client_allocs_memory_rss; the eval queue uses nomad_nomad_broker_total_waiting",
+      "fails_when": "any Grafana panel or variable still names a non-emitted metric, a nomad_client_allocations_* selector filters on exported_job, or a per-job running count or variable reads another source",
+      "command": "uv run --directory cli pytest tests/test_grafana_openobserve_links.py -q -k nomad",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "after the apply, up and node_* series are queryable through OpenObserve's PromQL as root, no metric outside the keep list arrives, the prometheus token gets 401 on that query, Prometheus reports no failed remote_write samples once the token is minted, every panel of the three dashboards draws data with the same shape as its Grafana twin except the event-only restart and OOM panels, the fixed Grafana Nomad panels draw data, and a day later OpenObserve's memory on orangepi4a is recorded in .okf/components/openobserve.md and is under 900 MiB or the limit was raised",
+      "fails_when": "the series are missing, an unlisted metric arrives, the token can query, remote_write keeps failing, a panel other than restart or OOM is empty or errors, a fixed Grafana Nomad panel is empty, or the memory figure is missing or over 900 MiB with the limit unchanged",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [
+    {
+      "edge": "plan-cap",
+      "reason": "Round 3's only open finding (p6, Nomad per-node gauges lack a job label) is answered by a live spike (spike:openobserve-metrics-dashboards/5) and a plan revision; one more round confirms it.",
+      "by": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+      "at": "2026-12-09T14:59:49+00:00"
+    }
+  ],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "3bc36b2e95259e8e7073c51d64c2595ea8840a24ae29a475be79e8da645bee7d",
+    "started_at": "2026-12-09T15:36:11+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "7a3bc6aad9f806827a47d44624eae92e7df1f068",
+    "plan_hash": "e5942970c4a4f98c70240095a9d25ebf284271cfc9e49978068e9906ca7039a7",
+    "eval_hash": "1903640585036c71abe16ffb5428f5e72ffbe88900023e31a1b2dc1fa3141785",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "e5942970c4a4f98c70240095a9d25ebf284271cfc9e49978068e9906ca7039a7",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-09T13:27:55+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-09T14:58:40+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-09T15:00:45+00:00",
+      "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-09T15:01:16+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-09T15:24:16+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-09T15:31:22+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-09T15:36:07+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T15:41:05+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T15:41:05+00:00"
+}

@@ -1,0 +1,106 @@
+[PASS] asset sha256 matches SHA256SUMS vault-plugin-secrets-github-linux-arm64 b61bb44efe2c01d04d0225d72a6548183d3c1d43f8a2f492a6679cf8938f519a
+linux assets in SHA256SUMS: ['vault-plugin-secrets-github-linux-386', 'vault-plugin-secrets-github-linux-amd64', 'vault-plugin-secrets-github-linux-arm', 'vault-plugin-secrets-github-linux-arm64']
+[PASS] unseal
+[PASS] plugin register by sha256 Success! Registered plugin: github
+[PASS] plugin listed in catalog "version": "v0.22.1+builtin", "version": "v0.22.1+builtin", "version": "v2.0.3+builtin.vault", "version": "v0.25.0+builtin", "version": "v2.0.3+builtin.vault", "version": "v0.24.0+builtin", "version": "v0.24.0+builtin", "name": "github", "version": "v2.4.0", "sha256": "b61bb44efe2c01d04d0225d72a6548183d3c1d43f8a2f492a6679cf8938f519a" "version": "v0.13.1+builtin", "version": "v0.26.2+builtin", "version": "v2.0.3+builtin.vault", "version": "v0.17.1+builtin", "version": "v2.0.3+builtin.vault", "version": "v0.18.0+builtin", "version": "v2.0.3+builtin.vault", "version": "v2.0.3+builtin.vault", "version": "v2.0.3+builtin.vault", "version": "v0.14.1+builtin", "version": "v2.0.3+builtin.vault", "version": "v2.0.3+builtin.vault",
+[PASS] wrong sha256 is refused at mount register rc=0; enable rc=2: Error enabling: Error making API request.
+
+URL: POST http://127.0.0.1:18299/v1/sys/mounts/bad
+Code: 400. Errors:
+
+* invalid backend version: 2 errors occurred:
+	* checksums did not match
+	* checksums did not match
+[PASS] secrets enable -plugin-name=github plugin Success! Enabled the github secrets engine at: github/
+[PASS] write github/config with throwaway key Success! Data written to: github/config
+[PASS] read github/config {
+  "request_id": "c566079b-c780-a2b5-ca07-e1b005ade9ac",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "app_id": 123456,
+    "base_url": "https://api.github.com",
+    "exclude_repository_metadata": false,
+    "prv_key": "\u003cconfigured\u003e"
+  },
+  "warnings": null,
+  "mount_type": "github"
+}
+[PASS] write permissionset with 5 permissions + repositories + org_name Success! Data written to: github/permissionset/hermes
+[PASS] read permissionset {
+  "request_id": "7af8284d-524d-02a9-5623-1fa356fb4476",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "installation_id": 0,
+    "org_name": "example-user",
+    "permissions": {
+      "actions": "read",
+      "contents": "write",
+      "issues": "write",
+      "metadata": "read",
+      "pull_requests": "write"
+    },
+    "repositories": [
+      "example-repo"
+    ],
+    "repository_ids": null,
+    "skip_inaccessible_repositories": false
+  },
+  "warnings": null,
+  "mount_type": "github"
+}
+mint attempt (expected to fail, no real App): rc=2
+Error reading github/token/hermes: Error making API request.
+
+URL: GET http://127.0.0.1:18299/v1/github/token/hermes
+Code: 500. Errors:
+
+* 1 error occurred:
+	* unable to get installations: 401 Unauthorized: {"message":"A JSON web token could not be decoded","documentation_url":"https://docs.github.com/rest","status":"401"}
+mint attempt by installation_id (expected to fail): rc=2
+Error reading github/token: Error making API request.
+
+URL: GET http://127.0.0.1:18299/v1/github/token?installation_id=1
+Code: 500. Errors:
+
+* 1 error occurred:
+	* unable to create access token: 401 Unauthorized: {"message":"A JSON web token could not be decoded","documentation_url":"https://docs.github.com/rest","status":"401"}
+[PASS] unseal after restart
+[PASS] github/ mount survives restart "b61bb44efe2c01d04d0225d72a6548183d3c1d43f8a2f492a6679cf8938f519a"
+[PASS] config readable after restart (plugin process relaunched) {
+  "request_id": "1a30b926-8643-b7f4-eaee-a93e62cea622",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "app_id": 123456,
+    "base_url": "https://api.github.com",
+    "exclude_repository_metadata": false,
+    "prv_key": "\u003cconfigured\u003e"
+  },
+  "warnings": null,
+  "mount_type": "github"
+}
+[PASS] permissionset survives restart
+---- server.log (plugin lines) ----
+2026-12-14T12:37:08.432+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:37:08.432+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-hdse7uoj/plugins
+2026-12-14T12:37:08.461+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:37:08.462+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-hdse7uoj/plugins
+2026-12-14T12:37:08.600+0100 [WARN]  core: Error determining plugin version:
+  error=
+  | 1 error occurred:
+2026-12-14T12:37:08.725+0100 [ERROR] secrets.system.system_3cddcf5f: error occurred during enable mount: path=bad/
+  error=
+  | invalid backend version: 2 errors occurred:
+2026-12-14T12:37:08.778+0100 [INFO]  secrets.github.github_7e6c039f.github.vault-plugin-secrets-github: plugin backend successfully initialised: timestamp="2026-12-14T12:37:08.778+0100"
+2026-12-14T12:37:09.438+0100 [INFO]  secrets.github.github_7e6c039f.github: plugin process exited: plugin=/tmp/ghplugin-hdse7uoj/plugins/vault-plugin-secrets-github id=321727
+2026-12-14T12:37:09.801+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:37:09.801+0100 [INFO]  core: upgrading plugin information: plugins=[]
+2026-12-14T12:37:09.801+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-hdse7uoj/plugins
+2026-12-14T12:37:09.833+0100 [INFO]  secrets.github.github_7e6c039f.github.vault-plugin-secrets-github: plugin backend successfully initialised: timestamp="2026-12-14T12:37:09.833+0100"
+2026-12-14T12:37:09.906+0100 [INFO]  secrets.github.github_7e6c039f.github: plugin process exited: plugin=/tmp/ghplugin-hdse7uoj/plugins/vault-plugin-secrets-github id=321935
+FAILURES: []

@@ -1,0 +1,2 @@
+2026-12-02 08:30:15,007 INFO uvicorn: Config providers initialized: env
+2026-12-02 08:30:50,779 INFO uvicorn: Config providers initialized: env

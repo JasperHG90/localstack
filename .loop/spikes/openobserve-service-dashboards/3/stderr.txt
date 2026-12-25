@@ -1,0 +1,4 @@
+command failed: docker network create spkd-net
+
+Error response from daemon: network with name spkd-net already exists
+

@@ -1,0 +1,114 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T18:37:02.483Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T18:37:02.483Z	[34mINFO[0m	running all migrations
+2026-12-09T18:37:02.568Z	[34mINFO[0m	migration done
+openobserve build_type: enterprise
+[ok] mint org ingestion token: 200 {"data":{"name":"alloy","token":"o2oi_bcdjpovjeiebgjmUZqFwLlj4BDdGUxjp","descrip
+token prefix: o2oi_
+
+=== bifrost run grpc: plugin entry
+{
+  "enabled": true,
+  "name": "otel",
+  "config": {
+    "service_name": "bifrost-grpc",
+    "collector_url": "127.0.0.1:4319",
+    "trace_type": "genai_extension",
+    "protocol": "grpc",
+    "insecure": true
+  }
+}
+[ok] grpc: chat call through bifrost 200: 200 {"id":"chatcmpl-spike0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796841443,"model":"gpt-4o
+bifrost grpc log lines mentioning otel/export: 3
+    {"level":"info","time":"2026-12-09T18:37:18Z","message":"[configstore] starting migration normalize_otel_trace_type"}
+    {"level":"info","time":"2026-12-09T18:37:18Z","message":"[configstore] finished migration normalize_otel_trace_type"}
+    {"level":"info","time":"2026-12-09T18:37:23Z","message":"plugin status: otel - active"}
+
+=== bifrost run http: plugin entry
+{
+  "enabled": true,
+  "name": "otel",
+  "config": {
+    "service_name": "bifrost-http",
+    "collector_url": "http://127.0.0.1:4320/v1/traces",
+    "trace_type": "genai_extension",
+    "protocol": "http",
+    "insecure": true
+  }
+}
+[ok] http: chat call through bifrost 200: 200 {"id":"chatcmpl-spike0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796841456,"model":"gpt-4o
+bifrost http log lines mentioning otel/export: 3
+    {"level":"info","time":"2026-12-09T18:37:30Z","message":"[configstore] starting migration normalize_otel_trace_type"}
+    {"level":"info","time":"2026-12-09T18:37:30Z","message":"[configstore] finished migration normalize_otel_trace_type"}
+    {"level":"info","time":"2026-12-09T18:37:35Z","message":"plugin status: otel - active"}
+
+upstream log: GET /v1/models | GET /v1/models | POST /v1/chat/completions gpt-4o-mini | GET /v1/models | GET /v1/models | POST /v1/chat/completions gpt-4o-mini | 127.0.0.1 - - [09/Dec/2026 18:37:23] "GET /v1/models HTTP/1.1" 200 - | 127.0.0.1 - - [09/Dec/2026 18:37:23] "GET /v1/models HTTP/1.1" 200 - | 127.0.0.1 - - [09/Dec/2026 18:37:23] "POST /v1/chat/completions HTTP/1.1" 200 - | 127.0.0.1 - - [09/Dec/2026 18:37:35] "GET /v1/models HTTP/1.1" 200 - | 127.0.0.1 - - [09/Dec/2026 18:37:35] "GET /v1/models HTTP/1.1" 200 - | 127.0.0.1 - - [09/Dec/2026 18:37:36] "POST /v1/chat/completions HTTP/1.1" 200 -
+alloy warn/error lines: 0
+
+=== bifrost-grpc
+[ok] bifrost-grpc: spans in traces stream 'default': 200 spans=26 
+  span 'plugin.telemetry.posthook' kind=1 gen_ai: {}
+  span 'plugin.prompts.posthook' kind=1 gen_ai: {}
+  span 'plugin.logging.posthook' kind=1 gen_ai: {}
+  span 'plugin.governance.posthook' kind=1 gen_ai: {}
+  span 'plugin.routing.posthook' kind=1 gen_ai: {}
+  span 'plugin.otel.posthook' kind=1 gen_ai: {}
+  span 'plugin.compat.posthook' kind=1 gen_ai: {}
+  span 'plugin.model-catalog-resolver.posthook' kind=1 gen_ai: {}
+  span 'chat gpt-4o-mini' kind=3 gen_ai: {"gen_ai_agent_version": "v2.7.0", "gen_ai_input_messages": "[{\"role\":\"user\",\"content\":\"What is a spike? (invented)\"}]", "gen_ai_operation_name": "chat", "gen_ai_output_messages": "[{\"role\":\"assistant\",\"content\":\"A spike is a short experimen", "gen_ai_provider_name": "openai", "gen_ai_request_message_count": "1", "gen_ai_request_model": "gpt-4o-mini", "gen_ai_response_created": "1796841443", "gen_ai_response_finish_reason": "stop", "gen_ai_response_finish_reasons": "[\"stop\"]", "gen_ai_response_id": "chatcmpl-spike0001", "gen_ai_response_model": "gpt-4o-mini", "gen_ai_response_object": "chat.completion", "gen_ai_usage_cost": "5.85e-06", "gen_ai_usage_input_tokens": "11", "gen_ai_usage_output_tokens": "7", "gen_ai_usage_total_tokens": "18"}
+  span 'plugin.model-catalog-resolver.prehook' kind=1 gen_ai: {}
+  span 'plugin.compat.prehook' kind=1 gen_ai: {}
+  span 'plugin.otel.prehook' kind=1 gen_ai: {}
+  span 'plugin.routing.prehook' kind=1 gen_ai: {}
+  span 'plugin.governance.prehook' kind=1 gen_ai: {}
+  span 'plugin.logging.prehook' kind=1 gen_ai: {}
+  span 'plugin.prompts.prehook' kind=1 gen_ai: {}
+  span 'plugin.telemetry.prehook' kind=1 gen_ai: {}
+  span 'plugin.model-catalog-resolver.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.compat.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.otel.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.routing.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.governance.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.logging.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.prompts.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.telemetry.prerequesthook' kind=1 gen_ai: {}
+  span '/v1/chat/completions' kind=2 gen_ai: {"gen_ai_agent_version": "v2.7.0", "gen_ai_input_messages": "What is a spike? (invented)", "gen_ai_operation_name": "chat", "gen_ai_output_messages": "A spike is a short experiment.", "gen_ai_provider_name": "openai", "gen_ai_request_model": "gpt-4o-mini", "gen_ai_response_finish_reasons": "[\"stop\"]", "gen_ai_response_model": "gpt-4o-mini", "gen_ai_usage_cost": "5.55e-06", "gen_ai_usage_cost_input": "1.35e-06", "gen_ai_usage_cost_output": "4.2e-06", "gen_ai_usage_input_tokens": "9", "gen_ai_usage_output_tokens": "7", "gen_ai_usage_total_tokens": "16"}
+  other columns: ['_o2_ingest_ts', '_timestamp', 'bifrost_cost_input', 'bifrost_cost_input_text', 'bifrost_cost_output', 'bifrost_cost_output_text', 'bifrost_fallback_index', 'bifrost_overhead_duration_ms', 'bifrost_provider_name', 'bifrost_request_id', 'bifrost_retries', 'bifrost_selected_key_id', 'bifrost_selected_key_name', 'bifrost_upstream_duration_ms', 'bifrost_worker_handoff_ms', 'duration', 'end_time', 'events', 'flags', 'http_method', 'http_request_method', 'http_response_status_code', 'http_route', 'http_status_code', 'http_url', 'http_user_agent', 'links', 'operation_name', 'reference_parent_span_id', 'reference_parent_trace_id', 'reference_ref_type', 'request_type', 'service_instance_id', 'service_name', 'service_service_version', 'service_telemetry_sdk_language', 'service_telemetry_sdk_name', 'span_id', 'span_kind', 'span_status', 'start_time', 'status_code', 'status_message', 'trace_id', 'url_path', 'url_scheme', 'user_agent_original']
+[ok] bifrost-grpc: a span has gen_ai_operation_name and gen_ai_response_model: [('chat', 'gpt-4o-mini', 11, 7, 18, 'openai'), ('chat', 'gpt-4o-mini', 9, 7, 16, 'openai')]
+[ok] bifrost-grpc: LLM Insights token-trend query returns the model: 200 [{'ts': '2026-12-09T18:37:00', 'model': 'gpt-4o-mini', 'tokens': 34}]
+
+=== bifrost-http
+[ok] bifrost-http: spans in traces stream 'default': 200 spans=26 
+  span 'plugin.telemetry.posthook' kind=1 gen_ai: {}
+  span 'plugin.prompts.posthook' kind=1 gen_ai: {}
+  span 'plugin.logging.posthook' kind=1 gen_ai: {}
+  span 'plugin.governance.posthook' kind=1 gen_ai: {}
+  span 'plugin.routing.posthook' kind=1 gen_ai: {}
+  span 'plugin.otel.posthook' kind=1 gen_ai: {}
+  span 'plugin.compat.posthook' kind=1 gen_ai: {}
+  span 'plugin.model-catalog-resolver.posthook' kind=1 gen_ai: {}
+  span 'chat gpt-4o-mini' kind=3 gen_ai: {"gen_ai_agent_version": "v2.7.0", "gen_ai_input_messages": "[{\"role\":\"user\",\"content\":\"What is a spike? (invented)\"}]", "gen_ai_operation_name": "chat", "gen_ai_output_messages": "[{\"role\":\"assistant\",\"content\":\"A spike is a short experimen", "gen_ai_provider_name": "openai", "gen_ai_request_message_count": "1", "gen_ai_request_model": "gpt-4o-mini", "gen_ai_response_created": "1796841456", "gen_ai_response_finish_reason": "stop", "gen_ai_response_finish_reasons": "[\"stop\"]", "gen_ai_response_id": "chatcmpl-spike0001", "gen_ai_response_model": "gpt-4o-mini", "gen_ai_response_object": "chat.completion", "gen_ai_usage_cost": "5.85e-06", "gen_ai_usage_input_tokens": "11", "gen_ai_usage_output_tokens": "7", "gen_ai_usage_total_tokens": "18"}
+  span 'plugin.model-catalog-resolver.prehook' kind=1 gen_ai: {}
+  span 'plugin.compat.prehook' kind=1 gen_ai: {}
+  span 'plugin.otel.prehook' kind=1 gen_ai: {}
+  span 'plugin.routing.prehook' kind=1 gen_ai: {}
+  span 'plugin.governance.prehook' kind=1 gen_ai: {}
+  span 'plugin.logging.prehook' kind=1 gen_ai: {}
+  span 'plugin.prompts.prehook' kind=1 gen_ai: {}
+  span 'plugin.telemetry.prehook' kind=1 gen_ai: {}
+  span 'plugin.model-catalog-resolver.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.compat.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.otel.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.routing.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.governance.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.logging.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.prompts.prerequesthook' kind=1 gen_ai: {}
+  span 'plugin.telemetry.prerequesthook' kind=1 gen_ai: {}
+  span '/v1/chat/completions' kind=2 gen_ai: {"gen_ai_agent_version": "v2.7.0", "gen_ai_input_messages": "What is a spike? (invented)", "gen_ai_operation_name": "chat", "gen_ai_output_messages": "A spike is a short experiment.", "gen_ai_provider_name": "openai", "gen_ai_request_model": "gpt-4o-mini", "gen_ai_response_finish_reasons": "[\"stop\"]", "gen_ai_response_model": "gpt-4o-mini", "gen_ai_usage_cost": "5.55e-06", "gen_ai_usage_cost_input": "1.35e-06", "gen_ai_usage_cost_output": "4.2e-06", "gen_ai_usage_input_tokens": "9", "gen_ai_usage_output_tokens": "7", "gen_ai_usage_total_tokens": "16"}
+  other columns: ['_o2_ingest_ts', '_timestamp', 'bifrost_cost_input', 'bifrost_cost_input_text', 'bifrost_cost_output', 'bifrost_cost_output_text', 'bifrost_fallback_index', 'bifrost_overhead_duration_ms', 'bifrost_provider_name', 'bifrost_request_id', 'bifrost_retries', 'bifrost_selected_key_id', 'bifrost_selected_key_name', 'bifrost_upstream_duration_ms', 'bifrost_worker_handoff_ms', 'duration', 'end_time', 'events', 'flags', 'http_method', 'http_request_method', 'http_response_status_code', 'http_route', 'http_status_code', 'http_url', 'http_user_agent', 'links', 'operation_name', 'reference_parent_span_id', 'reference_parent_trace_id', 'reference_ref_type', 'request_type', 'service_instance_id', 'service_name', 'service_service_version', 'service_telemetry_sdk_language', 'service_telemetry_sdk_name', 'span_id', 'span_kind', 'span_status', 'start_time', 'status_code', 'status_message', 'trace_id', 'url_path', 'url_scheme', 'user_agent_original']
+[ok] bifrost-http: a span has gen_ai_operation_name and gen_ai_response_model: [('chat', 'gpt-4o-mini', 11, 7, 18, 'openai'), ('chat', 'gpt-4o-mini', 9, 7, 16, 'openai')]
+[ok] bifrost-http: LLM Insights token-trend query returns the model: 200 [{'ts': '2026-12-09T18:37:00', 'model': 'gpt-4o-mini', 'tokens': 34}]
+[ok] gen_ai/data_health 200: 200 {"checked_at":1796841477812697,"checks":[{"id":"missing_agent_identity","status":"warning","affected":4,"total":4},{"id":"missing_session_id","status":"warning","affected":4,"total":4},{"id":"unpriced_models","status":"pass","affected":0,"total":4,"models":[],"model_count":0,"unpriced_tokens":0,
+sessions API: 200 {"took":3,"total":0,"from":0,"size":10,"hits":[],"trace_id":"01a25c1916ba7e328fa91b9d972049c9","has_more":false}
+
+10/10 checks passed

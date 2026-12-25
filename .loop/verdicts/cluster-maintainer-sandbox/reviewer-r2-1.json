@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "README and ADR 0070 now say that the limits do not cover Unix sockets, that any other one in the container is a second way out, and that none may be there.",
+      "anchor": "applications/cluster-maintainer/README.md:40",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f8b23f025b4defce6e7b48d32b0f3358d41d7c3c0bdadecab483006a609a6ea0",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-25T20:16:22+00:00",
+  "checklist": null
+}

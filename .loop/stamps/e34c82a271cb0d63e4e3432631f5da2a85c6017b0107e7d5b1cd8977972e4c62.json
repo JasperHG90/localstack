@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "e34c82a271cb0d63e4e3432631f5da2a85c6017b0107e7d5b1cd8977972e4c62",
+  "slug": "move-mlflow-to-applications",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "just --justfile applications/mlflow/justfile --list >/dev/null && test -f applications/mlflow/Dockerfile.mlflow && test -f applications/mlflow/oidc-internal-gateway-token.patch && test ! -e deployments/applications/services/mlflow/Dockerfile.mlflow && uv run --directory cli pytest -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 916,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "test -f applications/mlflow/README.md && just --justfile applications/mlflow/justfile show | grep -qE 'ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "scripts/tf_validate.sh",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T21:15:06+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}

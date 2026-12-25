@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-sandbox",
+  "plan_hash": "d30593d0d7af83b68a87e54616d2abc58aa0e4d4d75a9f9681af36c9189d6350",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Nothing limits what either program can read, start or connect to if its model or a library is turned against it."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A program that is turned against the operator reaches only the files and hosts it needs, wherever the build runs."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each built image refuses files, new processes and direct connections, whatever its program tries",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/cluster-maintainer/internal/sandbox/sandbox.go",
+        "new:applications/cluster-maintainer/Dockerfile",
+        "new:applications/cluster-maintainer/internal/diagnostician/graph_grafeo.go"
+      ],
+      "checked_by": "tests run inside the built images that try each forbidden action, a direct dial and a name lookup among them",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The proxy passes each program only to the hosts on its own list",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/cluster-maintainer/cmd/proxy/main.go",
+        "new:applications/cluster-maintainer/internal/api/api.go"
+      ],
+      "checked_by": "a test from inside each image that reaches a listed host and is refused another",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "A program exits with a clear error when the kernel cannot apply its limits",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/cluster-maintainer/internal/sandbox/sandbox.go"
+      ],
+      "checked_by": "a test that starts a program where Landlock is missing, and one where it is older than ABI 4",
+      "seen_by": "operator"
+    }
+  ]
+}

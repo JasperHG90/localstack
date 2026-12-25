@@ -1,0 +1,28 @@
+{"at": "2026-10-20T09:17:15+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
+{"at": "2026-11-15T19:54:14+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T19:54:15+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T19:55:58+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T19:55:59+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T21:37:44+00:00", "kind": "spike-note", "n": 5, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T21:38:01+00:00", "kind": "spike-note", "n": 6, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-15T21:38:25+00:00", "binds": "ca8f3ca6e8d2e3ac431799a95c33fbbd35958daa0712d82e5cfd26e642d310f2", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-11-15T21:40:42+00:00", "dispatched_at": "2026-11-15T21:38:25+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-11-15T21:40:10+00:00"}}
+{"at": "2026-11-15T21:41:08+00:00", "binds": "770ec098b85c00ed04ef83f627fb598f49bfe7ecc517e3c057e6cc8c0686be9d", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-11-15T21:41:37+00:00", "kind": "round-abandoned", "n": 2, "round_kind": "plan", "schema_version": "1.0"}
+{"at": "2026-11-15T21:41:37+00:00", "binds": "c97686107c52bfaa9c6c69e665959d154893a2ae62784283a5494fa401de9b3b", "kind": "round-start", "n": 3, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-11-15T21:43:18+00:00", "dispatched_at": "2026-11-15T21:41:37+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-11-15T21:43:00+00:00"}}
+{"at": "2026-11-15T21:43:20+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-11-15T21:58:40+00:00", "grant": "g4", "hash": "a5384c356b07c5f257da29767084416d4ce4fa8a71aeab7ce33c6aa2b3953886", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus-5-5", "step": "eval-sign"}
+{"at": "2026-11-15T21:58:42+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-11-15T22:19:15+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-11-15T22:19:24+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-11-15T22:19:25+00:00", "binds": "81dfe0a13ad615f7e75d8d759a1d57bec030a6a04ce92eb608a29eb9df79dd03", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "b0383821be1f13a08d6a8e467e6b9a259fbf9c29"}
+{"at": "2026-11-15T22:23:42+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-11-15T22:23:42+00:00", "dispatched_at": "2026-11-15T22:19:25+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-15T22:23:16+00:00"}}
+{"at": "2026-11-15T22:25:33+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-11-15T22:25:35+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-11-15T22:25:41+00:00", "binds": "31ce114426bf027bc41b5b2ec63555b480b7b2006ad09316f8ee50d025db811c", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "38a68c0a2fc9949d0b2ec5d46394fdffd147a426"}
+{"at": "2026-11-15T22:28:16+00:00", "dispatched_at": "2026-11-15T22:25:41+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-15T22:27:59+00:00"}}
+{"at": "2026-11-15T22:28:32+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "0a054db9e4934ff2722e2a88590e7947f36d9bc1"}
+{"at": "2026-11-15T22:30:19+00:00", "branch": "loop/ci-tailscale-access", "kind": "land", "schema_version": "1.0", "sha": "a4efe1a4a25620a949097d27ccb0313f53a96916"}
+{"at": "2026-12-02T10:12:25+00:00", "by": "reconcile", "kind": "state-write", "schema_version": "1.0", "stage": "done"}

@@ -1,0 +1,76 @@
+mlflow up after 6s
+seeded admin alice
+== installing kmctl agent deps in a client container
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: python -m pip install --upgrade pip
+== setup (alice, interactive bearer)
+{"create kmctl-audit": [200, {"experiment_id": "1"}]}
+{"create other": [200, {"experiment_id": "2"}]}
+{"alice current": [200, {"username": "alice@mlflow.lab", "is_admin": true}]}
+{"create service account": [201, {"message": "User kmctl-ci (ID: 2) successfully created"}]}
+{"service accounts": [200, [{"username": "kmctl-ci", "display_name": "kmctl audit CI", "is_admin": false, "is_service_account": true, "active": true, "managed_by": "manual", "service_account_source": "internal"}]]}
+{"issue token": [201, {"id": 1, "name": "knowledge-audit", "token_prefix": "1684982b", "created_at": "2026-12-01T21:25:14.482258+00:00", "created_by": "alice@mlflow.lab", "expires_at": "2027-11-30T00:00:00+00:00", "last_used_at": null, "active": true}]}
+== before the grant (default permission)
+Failed to export spans batch code: 403, reason: Forbidden
+{"pre-grant": ["FAILURE"]}
+{"grant EDIT POST": [200, {"message": "Experiment permission has been created."}]}
+== kmctl start_tracing + a PydanticAI run, env exactly as the workflow sets it
+{"start_tracing": "TracerProvider"}
+{"agent output": "ok"}
+{"own": ["SUCCESS"]}
+Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}
+Failed to export spans batch code: 403, reason: Forbidden
+{"no-experiment-header": ["FAILURE"]}
+{"wrong-token": ["FAILURE"]}
+Failed to export spans batch code: 401, reason: Unauthorized
+{"no-auth": ["FAILURE"]}
+Failed to export spans batch code: 401, reason: Unauthorized
+{"raw-space": ["SUCCESS"]}
+== probes with the token on the REST API
+{"probes": {"get own experiment": 200, "get other experiment": 403, "create experiment": 200, "mint own token": 403, "mint via PATCH access-token": 403, "list users (admin api)": 403, "grant itself on other": 403, "search sees": [200, ["kmctl-audit", "sneaky"]]}}
+== traces as alice sees them
+{"traces in exp": [3, ["|invoke_agent kmctl-spike", "|probe-own", "|probe-raw-space"]]}
+{"first trace spans": ["probe-raw-space"]}
+{"traces in other": [0, []]}
+{"revoke all": [200, {"revoked": 1}]}
+Failed to export spans batch code: 401, reason: Unauthorized
+{"after-revoke": ["FAILURE"]}
+PASS GATE admin issued a token for internal service account kmctl-ci
+PASS GATE default permission refuses the export before any grant  [Failed to export spans batch code: 403, reason: Forbidden
+{"pre-grant": ["FAILURE"]}]
+PASS GATE grant EDIT on kmctl-audit  [200]
+PASS GATE export to kmctl-audit succeeds  [{"own": ["SUCCESS"]}]
+PASS GATE kmctl start_tracing run landed traces in kmctl-audit  [3]
+PASS GATE export to an experiment without a grant refused  [['Failed to export spans batch code: 403, reason: Forbidden\n{"other": ["FAILURE"]}', 0]]
+PASS GATE export without x-mlflow-experiment-id refused
+PASS GATE wrong token and no auth refused
+PASS GATE token cannot read the other experiment  [403]
+PASS GATE token cannot mint a token (either route)
+PASS GATE token cannot use the admin API or grant itself
+PASS GATE revoking the tokens stops exports  [Failed to export spans batch code: 401, reason: Unauthorized
+{"after-revoke": ["FAILURE"]}]
+INFO create experiment with token: 200  search sees: [200, ['kmctl-audit', 'sneaky']]  raw-space header: {"raw-space": ["SUCCESS"]}
+RESULT: all gates passed
+== server log: auth decisions on /v1/traces and tokens
+2026-12-01 21:24:57,626 INFO uvicorn: user_tokens: carried 0 existing secret(s) over as 'default' tokens
+2026-12-01 21:24:57,717 INFO uvicorn: Included MLflow OTel router (/v1/traces)
+2026/12/01 21:25:00 INFO:     Included MLflow OTel router (/v1/traces)
+{"timestamp": "2026-12-01T21:25:14.487281+00:00", "event": "user.token_create", "actor": "alice@mlflow.lab", "resource_type": "user", "resource_id": "kmctl-ci", "detail": {"token_id": 1, "token_prefix": "1684982b", "name": "knowledge-audit", "expiration": "2027-11-30T00:00:00+00:00"}, "status": "success"}
+2026/12/01 21:25:14 INFO:     127.0.0.1:45670 - "POST /api/2.0/mlflow/users/kmctl-ci/tokens HTTP/1.1" 201 Created
+2026/12/01 21:25:15 INFO:     172.19.0.4:53122 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/01 21:25:24 INFO:     172.19.0.4:53134 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/01 21:25:25 INFO:     172.19.0.4:44434 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/01 21:25:26 INFO:     172.19.0.4:44446 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/01 21:25:27 INFO:     172.19.0.4:51886 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/01 21:25:28 INFO:     Authentication failed for /v1/traces: Invalid basic auth credentials
+2026/12/01 21:25:28 INFO:     172.19.0.4:51902 - "POST /v1/traces HTTP/1.1" 401 Unauthorized
+2026/12/01 21:25:29 INFO:     Authentication failed for /v1/traces: No session authentication
+2026/12/01 21:25:29 INFO:     172.19.0.4:51904 - "POST /v1/traces HTTP/1.1" 401 Unauthorized
+2026/12/01 21:25:30 INFO:     172.19.0.4:51916 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/01 21:25:33 INFO:     127.0.0.1:57732 - "POST /api/2.0/mlflow/users/current/tokens HTTP/1.1" 403 Forbidden
+2026/12/01 21:25:33 INFO:     127.0.0.1:57738 - "PATCH /api/2.0/mlflow/users/access-token HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-12-01T21:25:34.341448+00:00", "event": "user.tokens_revoked", "actor": "alice@mlflow.lab", "resource_type": "user", "resource_id": "kmctl-ci", "detail": {"tokens": 1, "reason": "admin_revoke_all"}, "status": "success"}
+2026/12/01 21:25:34 INFO:     127.0.0.1:57796 - "DELETE /api/2.0/mlflow/users/kmctl-ci/tokens HTTP/1.1" 200 OK
+2026/12/01 21:25:34 INFO:     Authentication failed for /v1/traces: Invalid basic auth credentials
+2026/12/01 21:25:34 INFO:     172.19.0.4:51926 - "POST /v1/traces HTTP/1.1" 401 Unauthorized

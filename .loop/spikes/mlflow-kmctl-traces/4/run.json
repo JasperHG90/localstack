@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-kmctl-traces",
+  "n": 4,
+  "command": "bash /tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/spike4.sh; echo '== SEED=1'; SEED=1 bash /tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/spike4.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/spike4.sh",
+      "copy": "files/spike4.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/agent.py",
+      "copy": "files/agent.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "6d0a94a1f31bc6d5fc879e830893c1922f036fae",
+  "fingerprint": "3fcc4b28c97bce7b66cbba9c6af2b009a10c3e8c7235a72138a89a5388382983",
+  "started_at": "2026-12-02T08:29:52+00:00",
+  "finished_at": "2026-12-02T08:30:56+00:00",
+  "duration_seconds": 64.136,
+  "timeout_seconds": 1800.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}

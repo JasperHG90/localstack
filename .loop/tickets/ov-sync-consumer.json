@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 3,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "d8f1501f35b6f0711e1fb7691e052f00c7896835cf49417b12a442f7f2aa0b4b",
+    "tree": "623ef302baa55f535a6c37e27d27b49c033db292",
+    "decisions": [
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261115T215219+0000-327b0a44",
+        "paths": [
+          "applications/ov-sync-consumer/main.go"
+        ]
+      },
+      {
+        "finding": "reviewer:f5",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/ov-sync-consumer.md"
+        ]
+      }
+    ],
+    "at": "2026-11-15T21:52:19+00:00"
+  },
+  "ask": "j-20261115T194508+0000-42841ebf",
+  "split": "j-20261115T204522+0000-7906a419",
+  "split_plan_hash": "e03ad75009ea46413db08625c5c6f387bf636b110401e6254ab136bc90fc3391",
+  "split_hold": false,
+  "commit_sha": "ea93822c4ed8a47343cbb18ea9c78e7fa5d9f245",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/ov-sync-consumer",
+  "branch": "loop/ov-sync-consumer",
+  "stamps": [
+    "337b1b3c7b3885e4bc2f276f9345e4f6e4fef7661b9ffbb22ded2090e2347a60",
+    "2e0d600131be44e094e77f80e7dc4a12e97ef6fa9d480af228f202c14ce929f6",
+    "e0a3ae9ed9938e84b596d6cdb2b6248e9b90ad72a9af46f67caec1770f3b365e",
+    "d8f1501f35b6f0711e1fb7691e052f00c7896835cf49417b12a442f7f2aa0b4b"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus-5-5",
+    "hash": "74e0c8374422d2fc40df59abe91825f6bdf9b44281ad78ea4eb8577f516dc9a3",
+    "at": "2026-11-15T20:49:09+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the receiver starts, serves the webhook endpoint and stays up when NATS is unreachable",
+      "fails_when": "the receiver exits, or does not answer on its port, while NATS cannot be reached",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestReceiverStartsWithoutNATS",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "a publish failure makes the receiver answer the webhook with a non-2xx status at once and keep running",
+      "fails_when": "the answer is 2xx, takes longer than the webhook's 10 s timeout, or the receiver exits",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestReceiverPublishFailureReturnsNon2xx",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the receiver refuses a request with a missing or wrong bearer token and publishes nothing for it",
+      "fails_when": "such a request gets 2xx or reaches JetStream",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestReceiverRejectsBadToken",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the receiver publishes each accepted event to the stream with a Msg-Id derived from the event, so a redelivered webhook dedupes",
+      "fails_when": "an event is published without a Msg-Id, or the same event gets two different ids",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestReceiverPublishesWithMsgID",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "the consumer acts on the object's current state, not the event type: an existing object is written to OpenViking with content/write and wait true, a missing one is deleted",
+      "fails_when": "a delete event for an object that exists again causes a delete, a create event for a gone object causes a write, or batch-write is used",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestConsumerAppliesCurrentState",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "the consumer maps <owner>/<repo>/<path> to viking://user/jasper/resources/projects/<repo>/<path>, ignores _state/ keys and skips unmapped prefixes",
+      "fails_when": "a URI is wrong, a _state/ key reaches OpenViking, or an unmapped prefix is written",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestConsumerMapsPrefixes",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "the consumer acks a message only after OpenViking accepts, retries with backoff, and moves it to the dead-letter subject after N failed tries",
+      "fails_when": "a message is acked before success, is retried without bound, or is dropped without reaching the dead-letter subject",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestConsumerRetriesThenDeadLetters",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "under a burst of 200 events the consumer never has more OpenViking requests in flight than its pool size",
+      "fails_when": "the observed in-flight count exceeds the configured pool size",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestConsumerPoolBound",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "the consumer deletes an emptied OpenViking folder with recursive=true only when ls with hidden files shows nothing but .abstract.md and .overview.md, and judges removal by ls",
+      "fails_when": "a recursive delete runs on a folder holding any other entry, or removal is judged by fs/stat",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestConsumerFolderDeleteGuard",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "the catch-up pass writes a bucket file missing from OpenViking and deletes an OpenViking file whose object is gone",
+      "fails_when": "either difference survives a catch-up pass",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestCatchUpRepairs",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "the repo gates pass, including the new go vet and go test hooks and Terraform fmt and validate",
+      "fails_when": "just pre_commit exits non-zero",
+      "command": "just pre_commit",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "after apply, mc cp of a .md file to ov-sync/JasperHG90/localstack/docs/ is readable at viking://user/jasper/resources/projects/localstack/docs/ within 60 s and mc rm removes it within 60 s, also when OpenViking is stopped during the copy and started five minutes later",
+      "fails_when": "either takes 60 s or more, or the file is lost or left behind across the OpenViking outage",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r13",
+      "behavior": "in seaweedfs.hcl the receiver is a prestart sidecar that owns the static ports and the seaweedfs service and check, SeaweedFS joins it with network_mode task:receiver, the restart block allows at least three attempts, the receiver's token template is change_mode noop with a memory limit with headroom; after apply, nomad alloc restart of the seaweedfs task alone leaves the alloc running and S3 answering",
+      "fails_when": "any of these is missing in the jobspec, or the live restart fails the alloc",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r14",
+      "behavior": "the decision record (naming the rejected gocdk_pub_sub path and the rejected listener on radxa), the components page, placement and the NATS reference describe what was built",
+      "fails_when": "a page is missing or disagrees with the jobs and stream as built",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 3,
+    "binds": "d8f1501f35b6f0711e1fb7691e052f00c7896835cf49417b12a442f7f2aa0b4b",
+    "started_at": "2026-11-15T21:52:25+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "623ef302baa55f535a6c37e27d27b49c033db292",
+    "plan_hash": "e03ad75009ea46413db08625c5c6f387bf636b110401e6254ab136bc90fc3391",
+    "eval_hash": "74e0c8374422d2fc40df59abe91825f6bdf9b44281ad78ea4eb8577f516dc9a3",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "e03ad75009ea46413db08625c5c6f387bf636b110401e6254ab136bc90fc3391",
+  "intent": {
+    "epic": "ci-lab-access",
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-15T19:49:52+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-11-15T20:47:31+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-11-15T20:56:37+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-15T21:26:53+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-11-15T21:34:03+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-11-15T21:42:48+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-11-15T21:48:19+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-11-15T21:52:19+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-15T21:56:06+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:12:25+00:00"
+}

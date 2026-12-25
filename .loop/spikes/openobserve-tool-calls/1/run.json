@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-tool-calls",
+  "n": 1,
+  "command": "python3 /tmp/claude-1000/s/982613833943/scratchpad/spike/spike_count_source.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/spike_count_source.py",
+      "copy": "files/spike_count_source.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike/o2q.sh",
+      "copy": "files/o2q.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "808f742d372a9c17477e654b9c8f195992ebf349",
+  "fingerprint": "0282d66e21835b082d278db0a608443dab8fb119dcae51c3417e60ee09fa4c31",
+  "started_at": "2026-12-12T10:58:53+00:00",
+  "finished_at": "2026-12-12T10:59:00+00:00",
+  "duration_seconds": 7.371,
+  "timeout_seconds": 600.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

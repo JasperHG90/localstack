@@ -1,0 +1,37 @@
+image: public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0
+POST template (200, '{"code":200,"message":"Template saved","id":"3NFTysw8fM4WCAoDicoUnDWdEtg","name":"tg_plain"}')
+[ok] second POST of same template name is refused: (400, '{"code":400,"message":"Template with the same name already exists"}')
+[ok] template name unique after second POST: 1
+[ok] GET template by name returns the body sent: {"name":"tg_plain","body":"{\"chat_id\": \"-1001\", \"text\": \"[{alert_status}] {alert_name}\\n{rows}\"}","isDefault":true,"isPrebuilt":false,"type":"http","title":"","kind":"custom"}
+[ok] PUT template same body: (200, '{"code":200,"message":"Template updated"}')
+POST destination (200, '{"code":200,"message":"Destination saved","id":"3NFTysRrdvRBKbY7sNOaL9ntDk1","name":"telegram"}')
+[ok] second POST of same destination name is refused: (400, '{"code":400,"message":"Destination with the same name already exists"}')
+[ok] destination name unique after second POST: 1
+[note] GET destination as root: {"name":"telegram","url":"http://spk-r4-tg:8081/bot123456:INVENTED-not-a-token/sendMessage","method":"post","skip_tls_verify":false,"headers":{"Content-Type":"application/json"},"template":"tg_plain","emails":[],"type":"http","metadata":{}}
+[ok] GET destination by name (root) returns url and template sent: http://spk-r4-tg:8081/bot123456:INVENTED-not-a-token/sendMessage
+[ok] PUT destination same body: (200, '{"code":200,"message":"Destination updated"}')
+POST alert alert_a (200, '{"code":200,"message":"Alert saved","id":"3NFTytVTIjwJmaP40mmCclyZfIy","name":"alert_a"}')
+POST alert alert_b (200, '{"code":200,"message":"Alert saved","id":"3NFTymyd2tllJ1EL6OOTnL46Mjm","name":"alert_b"}')
+POST alert alert_c (200, '{"code":200,"message":"Alert saved","id":"3NFTyqucoTkyc7MyLuGEEwU867X","name":"alert_c"}')
+[note] second POST of alert_a: (200, '{"code":200,"message":"Alert saved","id":"3NFTymFtoKBLYHajSdfzRoOLo9J","name":"alert_a"}')
+[note] alert_a ids after second POST: ['3NFTytVTIjwJmaP40mmCclyZfIy', '3NFTymFtoKBLYHajSdfzRoOLo9J']
+[note] DELETE duplicate: (200, '{"code":200,"message":"Alert deleted"}')
+[ok] alert_a found once by name in list: ['3NFTytVTIjwJmaP40mmCclyZfIy']
+[ok] alert_b found once by name in list: ['3NFTymyd2tllJ1EL6OOTnL46Mjm']
+[ok] alert_c found once by name in list: ['3NFTyqucoTkyc7MyLuGEEwU867X']
+[ok] GET alert_a by id round-trips every field sent (a diff finds no change): {}
+[ok] GET alert_b by id round-trips every field sent (a diff finds no change): {}
+[ok] GET alert_c by id round-trips every field sent (a diff finds no change): {}
+[ok] each alert fired once: {'alert_a': 1, 'alert_b': 1, 'alert_c': 1}
+[ok] PUT alert_a same body: (200, '{"code":200,"message":"Alert Updated"}')
+[ok] PUT alert_c same body: (200, '{"code":200,"message":"Alert Updated"}')
+[note] alert_a last_triggered_at before/after: (1796842082514587, 1796842112513779)
+[note] alert_b last_triggered_at before/after: (1796842082514587, 1796842082514587)
+[note] alert_c last_triggered_at before/after: (1796842082514587, 1796842202514617)
+[note] notifications in the 150 s after the PUTs, per alert: {'alert_a': 1, 'alert_b': 0, 'alert_c': 0}
+[note] notification times (s after PUT): [('alert_a', 7)]
+[ok] control alert_b silent for 150 s (silence window holds without a PUT): {'alert_a': 1, 'alert_b': 0, 'alert_c': 0}
+[note] same-body PUT re-notifies alert_a (silence reset): True
+[note] same-body PUT re-notifies alert_c (suppress_repeats): False
+total notifications: 4
+RESULT all ok

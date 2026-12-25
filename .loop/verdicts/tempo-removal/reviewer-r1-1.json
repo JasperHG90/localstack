@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Counts that Tempo's removal changed were left stale: 'all seventeen host volumes' (deployment-layers.md:95 and host-volumes.md:29) is now sixteen (16 nomad_dynamic_host_volume in infrastructure/services.tf, was 17); 'All five host volumes' in observability-pipeline.md:74 is now four; ADR 0052 says ubuntu frees 'three ports' where Tempo held four (3200, 9096, 4317, 4318).",
+      "anchor": ".okf/architecture/deployment-layers.md:95",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Several pages now describe Grafana as if its Tempo parts were already gone, but grafana.hcl still provisions the Tempo datasource and alert-rules.yaml still has Tempo's three rules until grafana-loki-removal lands: ubuntu.md says 'Grafana's two datasources' (there are three), openobserve.md says the 32 OpenObserve alerts are 'one per Grafana rule' (Grafana has 35), and observability-pipeline.md and docs/reference/monitoring.md say OpenObserve 'sends the same alerts' with the 'except Tempo's three' clause removed.",
+      "anchor": ".okf/nodes/ubuntu.md:83",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": ".okf/summary.md grows from 499 to 503 words, past the 500-word limit; kmctl check warns about it.",
+      "anchor": ".okf/summary.md:86",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "54a4947f3e34dc6452bc6f3fb500d000ebad58ee953fc5751d503d574d23b57b",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:37:33+00:00",
+  "checklist": null
+}

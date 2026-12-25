@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "slug": "aim-to-apm",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 3,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "f4836b6b0b24cf8b6ad5166e65f1cdcca2aae9188218ac006820325d9437880f",
+    "tree": "0474c66578aa3fedb712c7c4d69b2d55cbf0ab7a",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261028T104008+0000-cd34c24a",
+        "paths": [
+          "cli/tests/test_agent_tooling.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261028T104009+0000-14829ee8",
+        "paths": [
+          ".gitignore"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "README.md"
+        ]
+      }
+    ],
+    "at": "2026-10-28T10:40:09+00:00"
+  },
+  "ask": "j-20261020T204019+0000-525087dc",
+  "split": "j-20261028T091804+0000-0efea9a2",
+  "split_plan_hash": "4892234606e761c01f78c35f579f43164875884a3478918adc6510edfa5eda80",
+  "split_hold": false,
+  "commit_sha": "2afa040f2394cf6d74dd2c3c4ffed7cfe0eb47b2",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/aim-to-apm",
+  "branch": "loop/aim-to-apm",
+  "stamps": [
+    "24957d464fa66aa3e7b6edcbd5748d6c4266a68815272da7f0a01d40794f73a1",
+    "5644de5fc33e662e53238f80e82da8274e3ad930965a7702de91558264ff464d",
+    "f4836b6b0b24cf8b6ad5166e65f1cdcca2aae9188218ac006820325d9437880f",
+    "ce8df0cb6a71bbf7c45b6216f7512f2ac310a86596e7734d4d1a99174d173d04"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "07dd9d7c89791d37a0775d82e79afc6c82b65687a9e78f02c83073ad28961c28",
+    "at": "2026-10-28T10:25:20+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "aim is gone: aim.toml and aim.lock.toml are deleted, AGENTS.md has no aim: marker or aim header, and CLAUDE.md is still a symlink to AGENTS.md.",
+      "fails_when": "either aim file exists, AGENTS.md contains 'aim:' or names agent-integrations-manager, or CLAUDE.md is not a symlink resolving to AGENTS.md",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py -q -k aim_is_gone",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "apm.yml declares the 12 skills (the 10 from jasperhg90/skills, adhd and bencium-impact-designer), the 6 jasperhg90/skills rules and the 2 subagents, each pinned to a commit or tag.",
+      "fails_when": "any of the 12 skills, 6 rules or 2 subagents is missing from apm.yml, or a dependency has no ref",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py -q -k apm_declares_the_tooling",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The drawio and excalidraw MCP servers are dropped from apm.yml and .mcp.json.",
+      "fails_when": "apm.yml or .mcp.json names drawio or excalidraw",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py -q -k mcp_servers_are_dropped",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "slop-scan-for-docs is committed under .claude/rules, byte-identical to aim's pin, and .gitignore lets it through.",
+      "fails_when": "the file's sha256 is not ccce6d06e1707ea75cc0c25a3a06f163b4faa778b4d9b6d9833681cabd74c486, or git check-ignore reports it ignored",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py -q -k slop_scan_is_vendored",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "OpenCode gets the 7 rules in .opencode/rules, each byte-identical to its .claude/rules copy, and no adversarial-reviewer or feature-planner in .opencode/agents; both install recipes do this by naming the 7 rules, not by a glob.",
+      "fails_when": "a rule is missing from .opencode/rules or differs from .claude/rules, a rule outside the 7 is copied, either subagent file is in .opencode/agents, or kmctl-install and kmctl-install-frozen do not both copy and remove",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py -q -k opencode",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "The pre-commit exclude covers every path APM or kmctl plugin patch writes: .agents/, .opencode/, opencode.json, .mcp.json and apm.lock.yaml, besides .claude/ and .loop/.",
+      "fails_when": "the top-level exclude regex of .pre-commit-config.yaml does not match a file under each of those paths",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py -q -k installer_owns_its_files",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "README.md documents the manual caveman install (claude plugin marketplace add juliusbrussee/caveman, then claude plugin install caveman@caveman) and names the justfile's real recipes kmctl-install, kmctl-init and kmctl-check.",
+      "fails_when": "README.md lacks either caveman command, or names just install, just init or just check as recipes",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py -q -k readme",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "just check-install passes on a clean checkout of the change.",
+      "fails_when": "on a fresh git repo holding every tracked and unignored file of the worktree, committed, just check-install exits nonzero or leaves git status non-empty",
+      "command": "tmp=$(mktemp -d) && git ls-files -co --exclude-standard -z | tar --null -cf - -T - | tar -xf - -C \"$tmp\" && cd \"$tmp\" && git init -q && git add -A && git -c user.email=eval@local -c user.name=eval commit -qm eval && just check-install",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "Each installed skill file is byte-identical to aim's copy from the step 1 snapshot, and the diff of rules and subagents against that snapshot is recorded for the operator.",
+      "fails_when": "diff -r between the snapshot and .claude/skills is not empty for the 12 skills, or no rule and subagent diff is reported",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r10",
+      "behavior": "A decision record says the guidelines stay in AGENTS.md, not in a rule, and names moving them into a rule as the rejected option.",
+      "fails_when": "no new .okf/decisions record covers it, or it does not name the rejected option",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 3,
+    "binds": "ce8df0cb6a71bbf7c45b6216f7512f2ac310a86596e7734d4d1a99174d173d04",
+    "started_at": "2026-10-28T10:44:03+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "bbaaf492031f92605368c0b01629c67dd1b3224b",
+    "plan_hash": "4892234606e761c01f78c35f579f43164875884a3478918adc6510edfa5eda80",
+    "eval_hash": "07dd9d7c89791d37a0775d82e79afc6c82b65687a9e78f02c83073ad28961c28",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "4892234606e761c01f78c35f579f43164875884a3478918adc6510edfa5eda80",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-10-20T20:41:40+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-10-28T10:19:50+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-10-28T10:25:39+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-10-28T10:34:51+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-10-28T10:38:14+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-10-28T10:40:09+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-10-28T10:47:26+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.2.2.dev1+gd84319696",
+  "at": "2026-10-28T10:47:27+00:00"
+}

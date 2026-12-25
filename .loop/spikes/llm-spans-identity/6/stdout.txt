@@ -1,0 +1,72 @@
+=== pass 1: spike-3 transform
+transform: 
+otelcol.processor.transform "openobserve" {
+  error_mode = "ignore"
+
+  trace_statements {
+    context = "span"
+    statements = [
+      `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil`,
+      `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and not IsMatch(attributes["bifrost.error.type"], "^policy_")`,
+    ]
+  }
+
+  output {
+    traces = [otelcol.exporter.otlphttp.openobserve.input]
+  }
+}
+
+otel plugin entry: {"enabled": true, "name": "otel", "config": {"service_name": "bifrost", "collector_url": "127.0.0.1:4319", "trace_type": "genai_extension", "protocol": "grpc", "insecure": true, "plugin_span_filter": {"mode": "include", "plugins": []}, "disable_root_span_content": true, "apply_trace_dimensions_to_child_spans": true}}
+PUT agent mapping: 200 {"agent_name_fields":["bifrost.virtual_key.name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+create virtual key vk-coder: 200 ok
+anthropic messages ollama/inkling-2-small stream=False headers=['x-bf-dim-spike.call', 'x-bf-dim-traceloop.association.properties.session_id', 'x-claude-code-session-id']: 200 len=387 tail ',"text":"A spike is a short experiment."}],"model":"inkling-2-small","stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7}}'
+anthropic messages ollama/inkling-2-small stream=False headers=['x-bf-dim-spike.call', 'x-bf-dim-traceloop.association.properties.session_id', 'x-claude-code-session-id']: 200 len=387 tail ',"text":"A spike is a short experiment."}],"model":"inkling-2-small","stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7}}'
+anthropic messages ollama/inkling-2-small stream=False headers=['x-bf-dim-spike.call', 'x-claude-code-session-id']: 200 len=387 tail ',"text":"A spike is a short experiment."}],"model":"inkling-2-small","stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7}}'
+ wrapA transformed:
+  span '/anthropic/v1/messages' kind=2 status=OK {'gen_ai_conversation_id': 'cc-1', 'session_id': 'cc-1', 'traceloop_association_properties_session_id': 'w-1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_conversation_id': 'w-1', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18', 'traceloop_association_properties_session_id': 'w-1'}
+ cconly transformed:
+  span '/anthropic/v1/messages' kind=2 status=OK {'gen_ai_conversation_id': 'cc-2', 'session_id': 'cc-2'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+sessions filter=None: 200 {"took":21,"total":3,"from":0,"size":25,"hits":[{"session_id":"cc-2","start_time":1796906055731494059,"end_time":1796906055773243117,"duration":41749058,"trace_count":1,"gen_ai_unpriced_tokens":0,"error_count":0,"first_user_message":null},{"session_id":"cc-1","start_time":1796906055723760593,"end_time":1796906055730860389,"duration":7099796,"trace_count":2,"gen_ai_unpriced_tokens":0,"error_count":0,"first_user_message":null},{"session_id":"w-1","start_time":1796906055726883822,"end_time":1796906055730755221,"duration":3871399,"trace_count":2,"gen_ai_usage_input_tokens":22,"gen_ai_usage_output_tokens":14,"gen_ai_usage_total_tokens":36,"gen_ai_unpriced_tokens":36,"gen_ai_unpriced_models":["ink
+pass 1 Sessions rows: {'cc-2': (1, None), 'cc-1': (2, None), 'w-1': (2, 36)}
+pass 1 ghost cc-1 row present: True
+
+=== pass 2: fixed transform
+transform: 
+otelcol.processor.transform "openobserve" {
+  error_mode = "ignore"
+
+  trace_statements {
+    context = "span"
+    statements = [
+      `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil and attributes["traceloop.association.properties.session_id"] == nil`,
+      `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and not IsMatch(attributes["bifrost.error.type"], "^policy_")`,
+    ]
+  }
+
+  output {
+    traces = [otelcol.exporter.otlphttp.openobserve.input]
+  }
+}
+
+otel plugin entry: {"enabled": true, "name": "otel", "config": {"service_name": "bifrost", "collector_url": "127.0.0.1:4319", "trace_type": "genai_extension", "protocol": "grpc", "insecure": true, "plugin_span_filter": {"mode": "include", "plugins": []}, "disable_root_span_content": true, "apply_trace_dimensions_to_child_spans": true}}
+PUT agent mapping: 200 {"agent_name_fields":["bifrost.virtual_key.name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+create virtual key vk-coder: 200 ok
+anthropic messages ollama/inkling-2-small stream=False headers=['x-bf-dim-spike.call', 'x-bf-dim-traceloop.association.properties.session_id', 'x-claude-code-session-id']: 200 len=387 tail ',"text":"A spike is a short experiment."}],"model":"inkling-2-small","stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7}}'
+anthropic messages ollama/inkling-2-small stream=False headers=['x-bf-dim-spike.call', 'x-bf-dim-traceloop.association.properties.session_id', 'x-claude-code-session-id']: 200 len=387 tail ',"text":"A spike is a short experiment."}],"model":"inkling-2-small","stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7}}'
+anthropic messages ollama/inkling-2-small stream=False headers=['x-bf-dim-spike.call', 'x-claude-code-session-id']: 200 len=387 tail ',"text":"A spike is a short experiment."}],"model":"inkling-2-small","stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7}}'
+ wrapA transformed:
+  span '/anthropic/v1/messages' kind=2 status=OK {'session_id': 'cc-1', 'traceloop_association_properties_session_id': 'w-1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_conversation_id': 'w-1', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18', 'traceloop_association_properties_session_id': 'w-1'}
+ cconly transformed:
+  span '/anthropic/v1/messages' kind=2 status=OK {'gen_ai_conversation_id': 'cc-2', 'session_id': 'cc-2'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+sessions filter=None: 200 {"took":15,"total":2,"from":0,"size":25,"hits":[{"session_id":"cc-2","start_time":1796906102298447882,"end_time":1796906102340240571,"duration":41792689,"trace_count":1,"gen_ai_unpriced_tokens":0,"error_count":0,"first_user_message":null},{"session_id":"w-1","start_time":1796906102294280043,"end_time":1796906102297914668,"duration":3634625,"trace_count":2,"gen_ai_usage_input_tokens":22,"gen_ai_usage_output_tokens":14,"gen_ai_usage_total_tokens":36,"gen_ai_unpriced_tokens":36,"gen_ai_unpriced_models":["inkling-2-small"],"error_count":0,"first_user_message":"What is a spike? (invented)"}],"trace_id":"01a25ff3907e7243bed3afd737112cc9","has_more":false}
+pass 2 Sessions rows (trace_count, total tokens): {'cc-2': (1, None), 'w-1': (2, 36)}
+[ok] fixed: w-1 row with 2 traces and tokens: {'session_id': 'w-1', 'start_time': 1796906102294280043, 'end_time': 1796906102297914668, 'duration': 3634625, 'trace_count': 2, 'gen_ai_usage_input_tokens': 22, 'gen_ai_usage_output_tokens': 14, 'gen_ai_usage_total_tokens': 36, 'gen_ai_unpriced_tokens': 36, 'gen_ai_unpriced_models': ['inkling-2-small'], 'error_count': 0, 'first_user_message': 'What is a spike? (invented)'}
+[ok] fixed: no ghost cc-1 row: None
+[ok] fixed: unwrapped Claude Code call still groups under cc-2: {'session_id': 'cc-2', 'start_time': 1796906102298447882, 'end_time': 1796906102340240571, 'duration': 41792689, 'trace_count': 1, 'gen_ai_unpriced_tokens': 0, 'error_count': 0, 'first_user_message': None}
+[ok] fixed: exactly the rows w-1 and cc-2: ['cc-2', 'w-1']
+
+4/4 checks passed

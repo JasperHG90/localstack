@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Memory stop line checked host free memory instead of the job's 1024 MB limit.",
+      "anchor": ".loop/plans/openobserve-metrics-dashboards/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "10 GB/day stop line would likely trip with no fallback.",
+      "anchor": ".loop/plans/openobserve-metrics-dashboards/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The keep list cannot be 'equal to the metric names the dashboard files use': the files must write names lowercased, but Prometheus's write_relabel keep regex matches __name__ case-sensitively before OpenObserve lowercases it. A keep list copied from the dashboard files drops all nine SeaweedFS_* names and both node_memory_Mem* names; a keep list in Prometheus's case fails the equality test. The plan must say how the two are compared (case-insensitive test, or a (?i) keep regex).",
+      "anchor": ".loop/plans/openobserve-metrics-dashboards/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "O1 is a behaviour with needs: none, but its own test holds the keep list equal to the metric names in the dashboard files, and those files are O2's. Shipped alone, O1 has only openviking-traces.json (SQL, no PromQL) to compare against, so the test either fails or yields an empty keep list. O2 already needs O1. The facts must change: either O1's keep list is the 27 names from the Grafana dashboards and the equality test moves to O2, or the two outcomes are one.",
+      "anchor": ".loop/plans/openobserve-metrics-dashboards/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "open",
+      "claim": "Live Prometheus has no series for most nomad_client_allocs_* names, nomad_raft_leader_lastContact and nomad_nomad_eval_waiting, so most of the Nomad dashboard and Cluster Overview's allocs panel can never draw data. O2's after-apply check ('every panel drawing data for the last 24 hours') and the headline outcome cannot be met, and the plan does not say whether those panels are kept empty, dropped with a reason, or whether the missing Nomad scrape is in scope.",
+      "anchor": ".loop/plans/openobserve-metrics-dashboards/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "6c53d9cecb35f2fbf08c3f988ebb20049da0b85a173dbe5233aef1ae1a887e1c"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T14:55:45+00:00",
+  "checklist": null
+}

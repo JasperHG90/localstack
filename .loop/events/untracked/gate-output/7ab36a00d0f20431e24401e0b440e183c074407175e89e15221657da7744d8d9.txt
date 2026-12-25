@@ -1,0 +1,50 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Failed
+- hook id: terraform-validate
+- exit code: 1
+
+  ==> terraform validate deployments/infrastructure
+
+  Error: Failed to query available provider packages
+
+  Could not retrieve the list of available versions for provider
+  hashicorp/google: could not query provider registry for
+  registry.terraform.io/hashicorp/google: the request failed after 2 attempts,
+  please try again later: Get
+  "https://registry.terraform.io/v1/providers/hashicorp/google/versions":
+  context deadline exceeded
+
+  To see which modules are currently depending on hashicorp/google and what
+  versions are specified, run the following command:
+      terraform providers
+
+  Error: Failed to query available provider packages
+
+  Could not retrieve the list of available versions for provider
+  hashicorp/nomad: could not query provider registry for
+  registry.terraform.io/hashicorp/nomad: the request failed after 2 attempts,
+  please try again later: Get
+  "https://registry.terraform.io/v1/providers/hashicorp/nomad/versions":
+  net/http: request canceled while waiting for connection (Client.Timeout
+  exceeded while awaiting headers)
+
+  To see which modules are currently depending on hashicorp/nomad and what
+  versions are specified, run the following command:
+      terraform providers
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1

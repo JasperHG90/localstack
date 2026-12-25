@@ -1,0 +1,138 @@
+== ov up
+######## A (p1): each type added twice, each to a fresh D/name
+[doc.pdf] try 1: 604 B, add HTTP 200 in 1.7s 
+  D/doc.pdf holds 3 file(s): ['.abstract.md', '.overview.md', 'doc.md']
+[doc.pdf] try 2: 604 B, add HTTP 200 in 1.6s 
+  D/doc.pdf holds 3 file(s): ['.abstract.md', '.overview.md', 'doc.md']
+[page.html] try 1: 103 B, add HTTP 200 in 1.6s 
+  D/page.html holds 3 file(s): ['.abstract.md', '.overview.md', 'page.md']
+[page.html] try 2: 103 B, add HTTP 200 in 0.8s 
+  D/page.html holds 3 file(s): ['.abstract.md', '.overview.md', 'page.md']
+[data.csv] try 1: 25 B, add HTTP 200 in 0.8s 
+  D/data.csv holds 3 file(s): ['.abstract.md', '.overview.md', 'data.md']
+[data.csv] try 2: 25 B, add HTTP 200 in 0.8s 
+  D/data.csv holds 3 file(s): ['.abstract.md', '.overview.md', 'data.md']
+[flow.drawio] try 1: 296 B, add HTTP 200 in 0.8s 
+  D/flow.drawio holds 3 file(s): ['.abstract.md', '.overview.md', 'flow.drawio.md']
+[flow.drawio] try 2: 296 B, add HTTP 200 in 0.8s 
+  D/flow.drawio holds 3 file(s): ['.abstract.md', '.overview.md', 'flow.drawio.md']
+[shot.png] try 1: 20205 B, add HTTP 200 in 0.8s 
+  D/shot.png holds 3 file(s): ['.abstract.md', '.overview.md', 'shot.png']
+[shot.png] try 2: 20205 B, add HTTP 200 in 0.8s 
+  D/shot.png holds 3 file(s): ['.abstract.md', '.overview.md', 'shot.png']
+[photo.jpg] try 1: 48967 B, add HTTP 200 in 0.8s 
+  D/photo.jpg holds 3 file(s): ['.abstract.md', '.overview.md', 'photo.jpg']
+[photo.jpg] try 2: 48967 B, add HTTP 200 in 0.8s 
+  D/photo.jpg holds 3 file(s): ['.abstract.md', '.overview.md', 'photo.jpg']
+[photo.jpeg] try 1: 48964 B, add HTTP 200 in 1.6s 
+  D/photo.jpeg holds 3 file(s): ['.abstract.md', '.overview.md', 'photo.jpeg']
+[photo.jpeg] try 2: 48964 B, add HTTP 200 in 0.8s 
+  D/photo.jpeg holds 3 file(s): ['.abstract.md', '.overview.md', 'photo.jpeg']
+[anim.gif] try 1: 11909 B, add HTTP 200 in 1.6s 
+  D/anim.gif holds 3 file(s): ['.abstract.md', '.overview.md', 'anim.gif']
+[anim.gif] try 2: 11909 B, add HTTP 200 in 1.6s 
+  D/anim.gif holds 3 file(s): ['.abstract.md', '.overview.md', 'anim.gif']
+[pic.webp] try 1: 14374 B, add HTTP 200 in 1.6s 
+  D/pic.webp holds 3 file(s): ['.abstract.md', '.overview.md', 'pic.webp']
+[pic.webp] try 2: 14374 B, add HTTP 200 in 1.6s 
+  D/pic.webp holds 3 file(s): ['.abstract.md', '.overview.md', 'pic.webp']
+[sketch.excalidraw.png] try 1: 17472 B, add HTTP 200 in 1.6s 
+  D/sketch.excalidraw.png holds 3 file(s): ['.abstract.md', '.overview.md', 'sketch.excalidraw.png']
+[sketch.excalidraw.png] try 2: 17472 B, add HTTP 200 in 1.6s 
+  D/sketch.excalidraw.png holds 3 file(s): ['.abstract.md', '.overview.md', 'sketch.excalidraw.png']
+[icon.svg] try 1: 182 B, add HTTP 200 in 1.6s 
+  D/icon.svg holds 3 file(s): ['.abstract.md', '.overview.md', 'icon.png']
+[icon.svg] try 2: 182 B, add HTTP 200 in 0.8s 
+  D/icon.svg holds 3 file(s): ['.abstract.md', '.overview.md', 'icon.png']
+[run.sh] try 1: 59 B, add HTTP 200 in 0.8s 
+  D/run.sh holds 3 file(s): ['.abstract.md', '.overview.md', 'run.md']
+[run.sh] try 2: 59 B, add HTTP 200 in 0.8s 
+  D/run.sh holds 3 file(s): ['.abstract.md', '.overview.md', 'run.md']
+[.gitignore] try 1: 26 B, add HTTP 200 in 0.8s 
+  D/.gitignore holds 3 file(s): ['.abstract.md', '.overview.md', 'gitignore.md']
+[.gitignore] try 2: 26 B, add HTTP 200 in 0.8s 
+  D/.gitignore holds 3 file(s): ['.abstract.md', '.overview.md', 'gitignore.md']
+[LICENSE] try 1: 100 B, add HTTP 200 in 0.8s 
+  D/LICENSE holds 3 file(s): ['.abstract.md', '.overview.md', 'LICENSE.md']
+[LICENSE] try 2: 100 B, add HTTP 200 in 0.8s 
+  D/LICENSE holds 3 file(s): ['.abstract.md', '.overview.md', 'LICENSE.md']
+[Makefile] try 1: 19 B, add HTTP 200 in 0.8s 
+  D/Makefile holds 3 file(s): ['.abstract.md', '.overview.md', 'Makefile.md']
+[Makefile] try 2: 19 B, add HTTP 200 in 1.6s 
+  D/Makefile holds 3 file(s): ['.abstract.md', '.overview.md', 'Makefile.md']
+[.DS_Store] try 1: 6148 B, add HTTP 500 in 0.4s PROCESSING_ERROR: Failed to write to vector database: PostgreSQL text fields cannot contain NUL (0x00) bytes (uri=viking://user/jasper/resources/spike/types/try1/.DS_Store/DS_Store_1.md)
+  D/.DS_Store holds 6 file(s): ['.abstract.md', '.overview.md', 'DS_Store_1.md', 'DS_Store_2.md', 'DS_Store_3.md', 'DS_Store_4.md']
+[.DS_Store] try 2: 6148 B, add HTTP 500 in 0.8s PROCESSING_ERROR: Failed to write to vector database: PostgreSQL text fields cannot contain NUL (0x00) bytes (uri=viking://user/jasper/resources/spike/types/try2/.DS_Store/DS_Store_1.md)
+  D/.DS_Store holds 6 file(s): ['.abstract.md', '.overview.md', 'DS_Store_1.md', 'DS_Store_2.md', 'DS_Store_3.md', 'DS_Store_4.md']
+[report.docx] try 1: 921 B, add HTTP 200 in 0.8s 
+  D/report.docx holds 3 file(s): ['.abstract.md', '.overview.md', 'report.md']
+[report.docx] try 2: 921 B, add HTTP 200 in 0.8s 
+  D/report.docx holds 3 file(s): ['.abstract.md', '.overview.md', 'report.md']
+[sheet.xlsx] try 1: 1568 B, add HTTP 200 in 0.8s 
+  D/sheet.xlsx holds 3 file(s): ['.abstract.md', '.overview.md', 'sheet.md']
+[sheet.xlsx] try 2: 1568 B, add HTTP 200 in 0.8s 
+  D/sheet.xlsx holds 3 file(s): ['.abstract.md', '.overview.md', 'sheet.md']
+[deck.pptx] try 1: 1695 B, add HTTP 200 in 0.8s 
+  D/deck.pptx holds 3 file(s): ['.abstract.md', '.overview.md', 'deck.md']
+[deck.pptx] try 2: 1695 B, add HTTP 200 in 0.8s 
+  D/deck.pptx holds 3 file(s): ['.abstract.md', '.overview.md', 'deck.md']
+[bundle.zip] try 1: 286 B, add HTTP 200 in 1.7s 
+  D/bundle.zip holds 10 file(s): ['.abstract.md', '.overview.md', 'notes/', 'notes/.abstract.md', 'notes/.overview.md', 'notes/data/', 'notes/data/.abstract.md', 'notes/data/.overview.md', 'notes/data/data.md', 'notes/readme/', 'notes/readme/.abstract.md', 'notes/readme/.overview.md', 'notes/readme/readme.md']
+[bundle.zip] try 2: 286 B, add HTTP 200 in 0.8s 
+  D/bundle.zip holds 10 file(s): ['.abstract.md', '.overview.md', 'notes/', 'notes/.abstract.md', 'notes/.overview.md', 'notes/data/', 'notes/data/.abstract.md', 'notes/data/.overview.md', 'notes/data/data.md', 'notes/readme/', 'notes/readme/.abstract.md', 'notes/readme/.overview.md', 'notes/readme/readme.md']
+[blank.csv] try 1: 9 B, add HTTP 400 in 0.0s INVALID_ARGUMENT: 'blank.csv' is empty or contains only whitespace, so there is nothing to extract or index. Add a resource with content, or use content/write if an empty file is what you want.
+  D/blank.csv holds 0 file(s): []
+[blank.csv] try 2: 9 B, add HTTP 400 in 0.0s INVALID_ARGUMENT: 'blank.csv' is empty or contains only whitespace, so there is nothing to extract or index. Add a resource with content, or use content/write if an empty file is what you want.
+  D/blank.csv holds 0 file(s): []
+[blob.bin] try 1: 4096 B, add HTTP 200 in 0.8s 
+  D/blob.bin holds 5 file(s): ['.abstract.md', '.overview.md', 'blob_1.md', 'blob_2.md', 'blob_3.md']
+[blob.bin] try 2: 4096 B, add HTTP 200 in 0.8s 
+  D/blob.bin holds 5 file(s): ['.abstract.md', '.overview.md', 'blob_1.md', 'blob_2.md', 'blob_3.md']
+
+######## A table: name | status | files under D/name (try 1) | same on retry | error
+| doc.pdf | 200 | 3 (doc.md) | yes |  |
+| page.html | 200 | 3 (page.md) | yes |  |
+| data.csv | 200 | 3 (data.md) | yes |  |
+| flow.drawio | 200 | 3 (flow.drawio.md) | yes |  |
+| shot.png | 200 | 3 (shot.png) | yes |  |
+| photo.jpg | 200 | 3 (photo.jpg) | yes |  |
+| photo.jpeg | 200 | 3 (photo.jpeg) | yes |  |
+| anim.gif | 200 | 3 (anim.gif) | yes |  |
+| pic.webp | 200 | 3 (pic.webp) | yes |  |
+| sketch.excalidraw.png | 200 | 3 (sketch.excalidraw.png) | yes |  |
+| icon.svg | 200 | 3 (icon.png) | yes |  |
+| run.sh | 200 | 3 (run.md) | yes |  |
+| .gitignore | 200 | 3 (gitignore.md) | yes |  |
+| LICENSE | 200 | 3 (LICENSE.md) | yes |  |
+| Makefile | 200 | 3 (Makefile.md) | yes |  |
+| .DS_Store | 500 | 6 (DS_Store_1.md, DS_Store_2.md, DS_Store_3.md, DS_Store_4.md) | yes | PROCESSING_ERROR: Failed to write to vector database: PostgreSQL text fields cannot contain NUL (0x00) bytes (uri=viking://user/jasper/resources/spike/types/try1/.DS_Store/DS_Store_1.md) |
+| report.docx | 200 | 3 (report.md) | yes |  |
+| sheet.xlsx | 200 | 3 (sheet.md) | yes |  |
+| deck.pptx | 200 | 3 (deck.md) | yes |  |
+| bundle.zip | 200 | 10 (notes/data/data.md, notes/readme/readme.md) | yes |  |
+| blank.csv | 400 | 0 (no payload) | yes | INVALID_ARGUMENT: 'blank.csv' is empty or contains only whitespace, so there is nothing to extract or index. Add a resource with content, or use content/write if an empty file is what you want. |
+| blob.bin | 200 | 5 (blob_1.md, blob_2.md, blob_3.md) | yes |  |
+
+######## B (p4): add outlasts its own `timeout`
+[B1] chat calls slowed to 10s, add timeout=5: HTTP 200 after 21.7s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"page.html","meta":{},"root_uri":"viking://user/jasper/resources/spike/types/slow1/page.html","temp_uri":"viking://temp/jasper/11302115_14dbdf/page","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":3,"requeue_count":0,"error_count":0,"errors":[]}},"context_count":3,"telemetry":{"id":"tm_14316c81d88d43ebab773fb2d03c8cf6","summary":{"operation":"add_resource_job","status":"ok","duration_ms":20702.154,"tokens":{"total":7,"llm":{"input":2,"output":2,"total":4},"emb
+  D/page.html 0s after the response holds 3 file(s): ['.abstract.md', '.overview.md', 'page.md']
+[B2] chat calls slowed to 70s, add timeout=120: HTTP 200 after 151.0s
+  body: {"status":"ok","result":{"status":"success","errors":[],"source_path":"shot.png","meta":{"content_type":"image","format":"png","is_large_image":false},"root_uri":"viking://user/jasper/resources/spike/types/slow2/shot.png","temp_uri":"viking://temp/jasper/11302115_d65b22/shot_png","queue_status":{"Semantic":{"processed":1,"requeue_count":0,"error_count":0,"errors":[]},"Embedding":{"processed":3,"requeue_count":0,"error_count":0,"errors":[]}},"context_count":3,"telemetry":{"id":"tm_25fdff1fbe814800b5024c5ca87c6d45","summary":{"operation":"add_resource_job","status":"ok","duration_ms":150081.344,
+  D/shot.png 0s after the response holds 3 file(s): ['.abstract.md', '.overview.md', 'shot.png']
+  fake counts before B: {"embeddings embark/embedding": 270, "chat ollama/inkling-2-small": 149, "chat-with-image ollama/inkling-2-small": 14} 
+  after B: {"embeddings embark/embedding": 280, "chat ollama/inkling-2-small": 156, "chat-with-image ollama/inkling-2-small": 15}
+
+######## summary {"answered": 24, "expected": 24}
+== ov log lines about errors, parsers, images
+2026-11-30T21:14:36.926Z INFO openviking.server.auth.health_check pid=1 request_id=- trace_id=0304eb54e75f459493afe45b125268ff message="Authentication health check completed mode=oidc status=pass passed=3 warnings=0" total=3 failed=0 span_id="0304eb54e75f4594"
+2026-11-30T21:14:40.771Z INFO uvicorn.error pid=1 request_id=- trace_id=0304eb54e75f459493afe45b125268ff message="Started server process [1]" span_id="0304eb54e75f4594"
+2026-11-30T21:14:40.771Z INFO uvicorn.error pid=1 request_id=- trace_id=0304eb54e75f459493afe45b125268ff message="Waiting for application startup." span_id="0304eb54e75f4594"
+2026-11-30T21:14:42.559Z INFO uvicorn.error pid=1 request_id=- trace_id=0304eb54e75f459493afe45b125268ff message="Application startup complete." span_id="0304eb54e75f4594"
+2026-11-30T21:14:42.559Z INFO uvicorn.error pid=1 request_id=- trace_id=0304eb54e75f459493afe45b125268ff message="Uvicorn running on http://0.0.0.0:1933 (Press CTRL+C to quit)" span_id="0304eb54e75f4594"
+2026-11-30T21:14:52.276Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=1ddb0ed07ad94dd386be045033f66958 message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="1ddb0ed07ad94dd3"
+2026-11-30T21:14:53.906Z INFO openviking.parse.parsers.pdf pid=1 request_id=- trace_id=343290c757844a2b8d52bb9d63013fac message="PDF bookmark extraction failed; using alternate headings error_type=PDFNoOutlines degraded=true" span_id="343290c757844a2b"
+2026-11-30T21:15:27.026Z ERROR openviking.storage.collection_schemas pid=1 request_id=- trace_id=- message="Embedding work failed context=task_id=9f25b9a7-ccc3-4076-b4ad-d0d2e3fa3c26 telemetry_id=tm_21e171e80ff14795aef0461e736232f6 message_id=2abaa414-e44d-4e4f-9f6a-9948c544a164 uri=viking://user/jasper/hash/c7f73c6a error_code=EMBEDDING_WORK_FAILED"
+2026-11-30T21:15:27.450Z ERROR openviking.storage.collection_schemas pid=1 request_id=- trace_id=- message="Embedding work failed context=task_id=3297da71-77dd-4be5-95e7-cb15d8a2c501 telemetry_id=tm_d2bdf75123424d6fa63d7512f6f48257 message_id=94831066-b104-4782-9ece-6acca42501c0 uri=viking://user/jasper/hash/eb60f7a8 error_code=EMBEDDING_WORK_FAILED"
+== fake counts
+{"embeddings embark/embedding": 280, "chat ollama/inkling-2-small": 156, "chat-with-image ollama/inkling-2-small": 15}

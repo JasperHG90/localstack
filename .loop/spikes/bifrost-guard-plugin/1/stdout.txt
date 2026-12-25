@@ -1,0 +1,45 @@
+== every rule masks its invented value, and no other rule is needed
+  private_key  provider got 'before <masked> after'
+  vault        provider got 'before <masked> after'
+  github       provider got 'before <masked> after'
+  aws          provider got 'before <masked> after'
+  google       provider got 'before <masked> after'
+  llm          provider got 'before <masked> after'
+  slack        provider got 'before <masked> after'
+  tailscale    provider got 'before <masked> after'
+  telegram     provider got 'before <masked> after'
+  jwt          provider got 'before <masked> after'
+  iban_nl      provider got 'before <masked> after'
+  bsn_labeled  provider got 'before <masked> after'
+== mask, per API and place in the request
+  /v1/chat/completions stream=False: 200, provider path /v1/chat/completions, secrets left at none, private key left False, tool arguments still JSON
+  /v1/chat/completions stream=True: 200, provider path /v1/chat/completions, secrets left at none, private key left False, tool arguments still JSON
+  /v1/messages stream=False: 200, provider path /v1/messages, secrets left at ['THK'], private key left False, tool arguments an object
+  /v1/responses stream=False: 200, provider path /v1/responses, secrets left at none, private key left False, tool arguments still JSON
+  /v1/embeddings: 200, secret reached the provider True
+== does the trace hold the raw prompt?
+  provider got the secret False, span has TRACEME True, span has the secret True, span has <masked> False, gateway.masked says yes True
+    ['agentgateway_guardrail_checks_total{phase="Request",action="Mask"} 17']
+== default scope, without toolInput
+  secret left in tool arguments True
+== reject, 403 against 400, with the lab's retry and eviction
+  403: answer 403 in 0.0s, provider calls 0, then 20 clean calls: {200: 20}, per key {'key-1': 20}
+    ['agentgateway_guardrail_checks_total{phase="Request",action="Allow"} 20', 'agentgateway_guardrail_checks_total{phase="Request",action="Reject"} 1']
+  400: answer 400 in 0.0s, provider calls 0, then 20 clean calls: {200: 20}, per key {'key-1': 9, 'key-2': 11}
+    ['agentgateway_guardrail_checks_total{phase="Request",action="Allow"} 20', 'agentgateway_guardrail_checks_total{phase="Request",action="Reject"} 1']
+== audit, one guard per rule: what shows which rule hit
+  200, provider got it unmasked True
+  log: guards="[{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"audit\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"},{\"phase\":\"request\",\"guard\":\"regex\",\"action\":\"allow\"}]"
+    ['agentgateway_guardrail_checks_total{phase="Request",action="Allow"} 11', 'agentgateway_guardrail_checks_total{phase="Request",action="Audit"} 1']
+== built-in card rule on microsecond timestamps
+  94 of 1000 replaced
+== added time and memory, this machine
+  none                 100000 bytes: median 46 ms
+  none                3000000 bytes: median 58 ms
+   memory 153.8MiB / 15.66GiB
+  12 rules, mask       100000 bytes: median 44 ms
+  12 rules, mask      3000000 bytes: median 69 ms
+   memory 149.8MiB / 15.66GiB
+  12 guards, audit     100000 bytes: median 46 ms
+  12 guards, audit    3000000 bytes: median 61 ms
+   memory 157.4MiB / 15.66GiB

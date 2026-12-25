@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-log-dashboards",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 3,
+  "review_rounds": 1,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "ccc57f0a4415a8ac8be7ddab5cb6e319fca27e8908f6dd4b4b0019b97a01ea85",
+    "tree": "74882b7bfc2151523e6881eb4beafd2cf304ae16",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261210T125454+0000-ae429356",
+        "paths": [
+          "deployments/applications/openobserve/dashboards/logs.json",
+          "deployments/applications/openobserve/dashboards/services.json"
+        ]
+      }
+    ],
+    "at": "2026-12-10T12:54:54+00:00"
+  },
+  "ask": null,
+  "split": "j-20261210T101459+0000-5d595efe",
+  "split_plan_hash": "8045213826ee8de4ec63627ab65d812b95708362d6ed2d4635457d96aaa45039",
+  "split_hold": false,
+  "commit_sha": "eea391a875e1403dd48f43cd97974c60473d1b38",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/openobserve-log-dashboards",
+  "branch": "loop/openobserve-log-dashboards",
+  "stamps": [
+    "e65fa5d6d7526b3a5cca1b8b21d4de381804fae1460d1ac90100e9bfcfbcad2c",
+    "ccc57f0a4415a8ac8be7ddab5cb6e319fca27e8908f6dd4b4b0019b97a01ea85"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+    "hash": "c9838e13e7671b5b2c9e25ae8f306e59007868c991f0da1647e147255a775003",
+    "at": "2026-12-10T10:16:30+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: for each of the 12 Grafana dashboard files, every panel whose datasource type is loki has a same-titled OpenObserve panel with queryType sql and stream_type logs on stream nomad or journal; the quoted-title escape is allowed only for \"Live tail\" and \"Error tail\" in logs.json",
+      "fails_when": "a Grafana log panel has no same-titled SQL logs panel on nomad or journal, or another panel uses the escape",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dashboards.py -q -k log_panel",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: no OpenObserve dashboard description holds \"logs are not in OpenObserve\" or \"come with loop ticket openobserve-log-dashboards\", and each of the 12 files sets defaultDatetimeDuration to relative 1h",
+      "fails_when": "an old sentence remains, or a file's default range is missing, absolute, or other than 1h",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dashboards.py -q -k 'old_sentence or default_range'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "O1: no OpenObserve log query holds LogQL, filters on job, or uses re_match( with \\b; the PromQL-only check still covers the non-log panels; logs.json is a v8 dashboard with no template variables",
+      "fails_when": "any such query appears, a metric panel is not PromQL, or logs.json is not v8 or has variables",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dashboards.py -q -k 'log_query or promql or logs_json'",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "O2: gates pass and the knowledge page and monitoring reference say log panels are in OpenObserve",
+      "fails_when": "just pre_commit, the cli tests or kmctl check fails, or .okf/components/openobserve.md or docs/reference/monitoring.md still says logs are not in OpenObserve",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check && ! grep -qi 'logs are not in OpenObserve' .okf/components/openobserve.md docs/reference/monitoring.md",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "after the apply, every kept log panel shows lines or counts for the last hour, each dashboard opens on the last hour, and OpenObserve shows no OOM kill or restart for a day",
+      "fails_when": "a kept log panel is empty or errors with logs flowing, a dashboard opens on another range, or OpenObserve restarts",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 1,
+    "binds": "e65fa5d6d7526b3a5cca1b8b21d4de381804fae1460d1ac90100e9bfcfbcad2c",
+    "started_at": "2026-12-10T12:44:31+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "efc0e596112bc6758517d6dad3261c78bce387db",
+    "plan_hash": "001f694689b4099a542da6e72b7ba0f5175189ec5f9a1ab2f0fcd8417485fd20",
+    "eval_hash": "c9838e13e7671b5b2c9e25ae8f306e59007868c991f0da1647e147255a775003",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "fail"
+  },
+  "plan_hash": "8045213826ee8de4ec63627ab65d812b95708362d6ed2d4635457d96aaa45039",
+  "intent": {
+    "epic": "grafana-to-openobserve",
+    "depends_on": [
+      "openobserve-logs",
+      "openobserve-service-dashboards"
+    ],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-10T05:40:01+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-10T10:16:09+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-10T12:33:51+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-10T12:44:25+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-10T12:50:19+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "done",
+      "at": "2026-12-10T12:55:05+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T12:55:05+00:00"
+}

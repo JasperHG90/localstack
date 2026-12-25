@@ -1,0 +1,51 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 48%]
+...................................................................... [ 56%]
+........................................................................ [ 64%]
+........................................................................ [ 72%]
+.............F............F............................................. [ 80%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_runs_mlflow_3_with_the_oidc_auth_app ___________________
+
+jobspec = '### MLflow 3, for LLM traces, behind Vault sign-in through mlflow-oidc-auth.\n###\n### The UI, the REST API and /v1/t...     ### services/embark.hcl.\n      resources {\n        cpu    = 500\n        memory = 768\n      }\n    }\n  }\n}\n'
+
+    def test_runs_mlflow_3_with_the_oidc_auth_app(jobspec: str) -> None:
+>       assert re.search(r'image\s*=\s*"ghcr\.io/mlflow/mlflow:v3\.\d+\.\d+"', jobspec), (
+            "mlflow.hcl does not pin an exact MLflow 3 image (ghcr.io/mlflow/mlflow:v3.x.y)"
+        )
+E       AssertionError: mlflow.hcl does not pin an exact MLflow 3 image (ghcr.io/mlflow/mlflow:v3.x.y)
+E       assert None
+E        +  where None = <function search at 0xffff8c4ed940>('image\\s*=\\s*"ghcr\\.io/mlflow/mlflow:v3\\.\\d+\\.\\d+"', '### MLflow 3, for LLM traces, behind Vault sign-in through mlflow-oidc-auth.\n###\n### The UI, the REST API and /v1/t...     ### services/embark.hcl.\n      resources {\n        cpu    = 500\n        memory = 768\n      }\n    }\n  }\n}\n')
+E        +    where <function search at 0xffff8c4ed940> = re.search
+
+tests/test_mlflow_tracing.py:121: AssertionError
+____________________ test_artifacts_go_to_the_mlflow_bucket ____________________
+
+jobspec = '### MLflow 3, for LLM traces, behind Vault sign-in through mlflow-oidc-auth.\n###\n### The UI, the REST API and /v1/t...     ### services/embark.hcl.\n      resources {\n        cpu    = 500\n        memory = 768\n      }\n    }\n  }\n}\n'
+
+    def test_artifacts_go_to_the_mlflow_bucket(jobspec: str) -> None:
+        command = _command(jobspec)
+>       assert "--artifacts-destination s3://mlflow/" in command
+E       assert '--artifacts-destination s3://mlflow/' in '\n          "server", "--app-name", "oidc-auth",\n          "--host", "0.0.0.0", "--port", "5050", "--workers", "1",\...wed-hosts", "mlflow.lab.orangecluster.nl",\n          "--cors-allowed-origins", "https://mlflow.lab.orangecluster.nl",'
+
+tests/test_mlflow_tracing.py:213: AssertionError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_mlflow_tracing.py::test_runs_mlflow_3_with_the_oidc_auth_app
+FAILED tests/test_mlflow_tracing.py::test_artifacts_go_to_the_mlflow_bucket
+2 failed, 892 passed, 21 deselected, 15 warnings, 2 subtests passed in 71.41s (0:01:11)

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The manifesto named OpenViking's key as the only SeaweedFS static-key exception, but backup-s3 and restore-s3 also use static keys.",
+      "anchor": ".okf/manifesto.md:104",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "65821a0d6691ba32bd55a12e57600177e87d3894c75c9f39dc537462804a3179",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-13T19:40:41+00:00",
+  "checklist": null
+}

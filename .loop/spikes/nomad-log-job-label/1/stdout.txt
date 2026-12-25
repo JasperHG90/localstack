@@ -1,0 +1,30 @@
+--- A (labels job only), after graceful stop: echoed {'a': 5, 'b': 0, 'c': 0}
+positions:
+  ? path: /logs/app.log
+    labels: '{job="nomad"}'
+  : "85"
+--- B (nomad_job added, restart): echoed so far {'a': 10, 'b': 2, 'c': 0}
+positions:
+  ? path: /logs/app.log
+    labels: '{job="nomad"}'
+  : "85"
+  ? path: /logs/app.log
+    labels: '{job="nomad", nomad_job="invented-job"}'
+  : "17"
+--- C1 gate off: 'stopped tailing file' log lines so far: 2
+positions:
+  ? path: /logs/app.log
+    labels: '{job="nomad"}'
+  : "85"
+--- C2 gate back on, same labels: echoed so far {'a': 15, 'b': 4, 'c': 1}
+positions:
+  ? path: /logs/app.log
+    labels: '{job="nomad"}'
+  : "85"
+  ? path: /logs/app.log
+    labels: '{job="nomad", nomad_job="invented-job"}'
+  : "17"
+A sent a-lines: 5 (want 5)
+B re-sent a-lines after the label change: 5 (0 = resume, 5 = replay)
+C re-sent a+b lines after drop and return: 7 (0 = resume, 7 = replay)
+RESULT: REPLAY (risk holds)

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-evals-from-git",
+  "n": 4,
+  "command": "uv run python /tmp/claude-1000/s/490938932223/scratchpad/spike-r1/r1.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/490938932223/scratchpad/spike-r1/r1.py",
+      "copy": "files/r1.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "e36fcacaf81a092e5579853d42fc280720ef7f1f",
+  "fingerprint": "c5e19849fc79fe7c82b14765d8f3e332afc74d5207876288dc618e26bfc21f6b",
+  "started_at": "2026-12-14T13:17:18+00:00",
+  "finished_at": "2026-12-14T13:17:20+00:00",
+  "duration_seconds": 1.745,
+  "timeout_seconds": 180.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

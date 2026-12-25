@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": ".okf/components/bifrost.md:107 said bifrost_virtual_key.openobserve names only deepseek-v4.1-flash on ollama.",
+      "anchor": ".okf/components/bifrost.md:107",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "54889166baeca2eb8238c3f8762453a20c0659612c1a1e499bb163ffd270a894",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T15:44:31+00:00",
+  "checklist": null
+}

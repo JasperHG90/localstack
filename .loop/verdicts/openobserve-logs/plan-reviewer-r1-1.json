@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The delivery design sends one OTLP request per log line, and no spike measured that load. `otelcol.receiver.loki` hands each Loki entry on as its own plog, and the plan wires it straight into `otelcol.exporter.otlphttp` with no `otelcol.processor.batch`. The trace path in alloy.hcl has one. Spike 1's config also has none, but it sent only a few dozen lines. Spike 2, which settles R2, posted about 26 lines per batch straight to `_json` (1,778 batches in 901 s), not through Alloy. So R2 is settled for batched ingest, while the plan builds about 53 single-record requests/s across the cluster, each authenticated through OpenFGA on orangepi4a. The exporter's sending queue counts requests, so per-line requests also shrink how long an OpenObserve outage the queue rides out before it drops lines. That puts the 1% daily count check at risk. Fix: add a batch processor per stream, then re-check R2 against the shape the plan actually builds. Otherwise spike Alloy->OpenObserve at 53 lines/s with the planned config and report OpenObserve RSS/CPU and request rate.",
+      "anchor": ".loop/plans/openobserve-logs/README.md (Intent 2, Intent 5, R2)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The R3 residual rests on a false premise, and its acceptance is not the operator's. alloy.hcl has no timestamp stage on `loki.source.file \"nomad_alloc\"`, so alloc-file lines are stamped when Alloy reads them. A node that loses its positions therefore replays all its alloc files with fresh timestamps, and OpenObserve accepts every line rather than refusing those older than 5 hours, as the plan says. Only journald entries carry their original time. The residual is then a single-node burst of unknown size, all accepted into OpenObserve's 1024 MB (spike 3 reached 920 MiB with 2.4M lines). That is not the small, partly dropped replay the plan describes. 'Accepted by this plan' is an agent's sentence. Only the operator can accept a risk, and no operator acceptance is cited. Fix: restate the residual with the read-time timestamps. Then get an operator acceptance, or bound or measure a one-node alloc replay (spike question: how many bytes/lines of alloc logs does the largest node hold today, and does OpenObserve stay under its limit when Alloy replays them?).",
+      "anchor": ".loop/plans/openobserve-logs/README.md (R3 residual, Intent 6 last sentences)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "01bd0f889e52b3e6564d266096af2f334fe4b146382e5960cc5a9584f9e448f8"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T19:22:09+00:00",
+  "checklist": null
+}

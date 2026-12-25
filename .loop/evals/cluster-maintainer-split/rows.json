@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "the diagnostician starts from its own settings and refuses to start when a GitHub token file is also configured",
+      "fails_when": "the diagnostician needs a GitHub setting to start, or starts with GITHUB_TOKEN_FILE set",
+      "command": "just maintainer_go_test 'TestDiagnosticianStartsWithItsOwnSettings|TestDiagnosticianRefusesAGitHubToken'"
+    },
+    {
+      "id": "r2",
+      "behavior": "the maintainer starts from its own settings and refuses to start when an OpenObserve login, a Nomad token or the memory folder is also configured",
+      "fails_when": "the maintainer needs one of those settings to start, or starts with OPENOBSERVE_LOGIN_FILE, NOMAD_TOKEN_FILE or MEMORY_DIR set",
+      "command": "just maintainer_go_test 'TestMaintainerStartsWithItsOwnSettings|TestMaintainerRefusesClusterSettings'"
+    },
+    {
+      "id": "r3",
+      "behavior": "the maintainer offers the model exactly eight tools: list_updates, release_notes, list_work, repo_search, repo_read, open_update_pr, open_change_pr and file_issue",
+      "fails_when": "ask_hermes, notify_operator or any other tool is offered, or one of the eight is missing",
+      "command": "just maintainer_go_test 'TestMaintainerToolNames'"
+    },
+    {
+      "id": "r4",
+      "behavior": "the diagnostician and maintainer programs do not import each other's packages, and the maintainer holds no code that calls Hermes",
+      "fails_when": "go list shows either program depending on the other's package, or the maintainer's code, prompt or settings can send a message to Hermes",
+      "command": "just maintainer_go_test 'TestProgramsDoNotShareAgentPackages|TestMaintainerHasNoHermesSetting'"
+    },
+    {
+      "id": "r5",
+      "behavior": "Hermes reaches the diagnostician and is refused by the maintainer, even when the maintainer's callers file lists it",
+      "fails_when": "a hermes token listed in both callers files gets anything but 401 or 403 from the maintainer, or is refused by the diagnostician",
+      "command": "just maintainer_go_test 'TestHermesMayOnlyAskForADiagnosis'"
+    },
+    {
+      "id": "r6",
+      "behavior": "the tests of pull request 23 that still apply are carried over, including the two Grafeo memory tests, which a just recipe runs",
+      "fails_when": "a test from the pull request is dropped or weakened for a reason other than the removal of Hermes or the split, or no recipe runs the Grafeo tests",
+      "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "the maintainer refuses to propose an edit to any file under applications/cluster-maintainer/",
+      "fails_when": "open_change_pr accepts such a path, or sends anything to GitHub for it",
+      "command": "just maintainer_go_test 'TestMaintainerCannotEditItsOwnCode'"
+    },
+    {
+      "id": "r7",
+      "behavior": "the repository's gates pass, with a pre-commit hook that runs gofmt, go vet and the Go tests of the new module",
+      "fails_when": "the hook is missing or fails, or pre-commit, the CLI tests or kmctl check fails",
+      "command": "prek run cluster-maintainer-go --all-files && just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    }
+  ]
+}

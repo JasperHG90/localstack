@@ -1,0 +1,4 @@
+command failed: docker exec bfp-pg postgres --version
+
+Error response from daemon: container c84adaa373a9a218855b9be535a3b9c92d06c961df2cbf936f5fa603d9dfc090 is not running
+

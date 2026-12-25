@@ -1,0 +1,28 @@
+{"at": "2026-11-19T05:59:15+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
+{"at": "2026-11-19T06:07:18+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-19T06:07:19+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-11-19T06:08:25+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-12T19:34:02+00:00", "kind": "spike-note", "n": 4, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-12T19:34:34+00:00", "binds": "bee515dad97b52eff1f9c9ab79178a79276566df395865b18d2df6cb0b379e2d", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-12T19:39:06+00:00", "dispatched_at": "2026-12-12T19:34:34+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-12T19:38:17+00:00"}}
+{"at": "2026-12-12T19:39:48+00:00", "binds": "e31c0adbbc10a785d4e263480738dd9c51a2602c6fc87d977a173f2255101ad2", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-12T19:40:42+00:00", "dispatched_at": "2026-12-12T19:39:48+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-12T19:40:32+00:00"}}
+{"at": "2026-12-12T19:40:44+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-12-12T19:41:07+00:00", "grant": "g22", "hash": "1646b3c7f7b144b4ecb4c4da89161d2118f39f713c2c6993e02507f01ce008b0", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/postgres-dynamic-credentials-driver", "step": "eval-sign"}
+{"at": "2026-12-12T19:41:13+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-12T19:56:28+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-12T19:56:46+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-12T19:56:50+00:00", "binds": "377048050f2fae3e0aaad40e613807859c2264ebb72d35ae473def000500f999", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "b7b05b39fd2b9ef919b5415f7a48d31aee5e3e5f"}
+{"at": "2026-12-12T20:03:59+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-12T20:03:59+00:00", "dispatched_at": "2026-12-12T19:56:50+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-12T20:03:44+00:00"}}
+{"at": "2026-12-12T20:08:00+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-12T20:08:13+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-12T20:08:19+00:00", "binds": "7be41e990fc23b298e946e3d6f055890036022a4aed1ab046c38a42070de6db9", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "61404a6aeeb9629642fd17389891fd7394f7049f"}
+{"at": "2026-12-12T20:12:33+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-12T20:12:33+00:00", "dispatched_at": "2026-12-12T20:08:19+00:00", "kind": "round-close", "n": 2, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-12T20:12:17+00:00"}}
+{"at": "2026-12-12T20:15:14+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-12T20:15:22+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-12T20:15:26+00:00", "binds": "2f56eb174d9c50541038284340424ce54c22ab7ed2f6ce43726cb9c8b4eec2e2", "kind": "round-start", "n": 3, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "0c940ab87bb135905d1db01e0c44bf3844ac5e9b"}
+{"at": "2026-12-12T20:19:10+00:00", "dispatched_at": "2026-12-12T20:15:26+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-12T20:18:58+00:00"}}
+{"at": "2026-12-12T20:19:30+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "9c4673ff4f4c0f72bc8fa4ad41aec9015a39f7a8"}
+{"at": "2026-12-12T20:22:26+00:00", "branch": "loop/postgres-dynamic-credentials", "kind": "land", "schema_version": "1.1", "sha": "c5f60cc36c00991a51f7c932e734807b0907fa2c"}

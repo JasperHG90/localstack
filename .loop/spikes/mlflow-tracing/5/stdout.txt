@@ -1,0 +1,13 @@
+== allocated by running/pending allocs, per node (namespace read-job) ==
+firebat           allocs=4   memAllocMB=6528  cpuAllocMHz=3100
+jetson-orin-nano  allocs=3   memAllocMB=6080  cpuAllocMHz=4600
+orangepi4a        allocs=4   memAllocMB=1312  cpuAllocMHz=1700
+radxa-dragon-q6a  allocs=13  memAllocMB=6592  cpuAllocMHz=14650
+ubuntu            allocs=9   memAllocMB=3136  cpuAllocMHz=3200
+== node totals (node read) ==
+jetson-orin-nano ready/eligible mem free=1027MB (tot 7619 res 512 alloc 6080) cpu free=5268MHz (tot 10368 res 500 alloc 4600) fit768=yes fit512=yes
+ubuntu ready/eligible mem free=136MB (tot 3784 res 512 alloc 3136) cpu free=3500MHz (tot 7200 res 500 alloc 3200) fit768=no fit512=no
+orangepi4a ready/eligible mem free=2024MB (tot 3848 res 512 alloc 1312) cpu free=9128MHz (tot 11328 res 500 alloc 1700) fit768=yes fit512=yes
+radxa-dragon-q6a ready/eligible mem free=470MB (tot 7574 res 512 alloc 6592) cpu free=2589MHz (tot 17739 res 500 alloc 14650) fit768=no fit512=no
+firebat ready/eligible mem free=9243MB (tot 15771 res 0 alloc 6528) cpu free=100MHz (tot 3200 res 0 alloc 3100) fit768=no fit512=no
+RESULT: a node fits 768 MB / 500 MHz

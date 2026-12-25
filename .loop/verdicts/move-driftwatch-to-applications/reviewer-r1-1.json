@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "build_rerank_goldset.py --out help says 'default: beside this script' but the default now points at deployments/applications/services/driftwatch/rerank-goldset.jsonl",
+      "anchor": "applications/driftwatch/build_rerank_goldset.py:78",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "79e6bfb1b7c03a2fbd42b654ec59d0edc9d11909774067054841fafeccba06e6",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T21:16:17+00:00",
+  "checklist": null
+}

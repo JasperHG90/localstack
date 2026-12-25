@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The component page says every change that reaches OpenViking logs one of the three new lines with its uri, and that counting them counts what the consumer sent. An upload that errors but that OpenViking stored anyway (the 500-with-files case and the add that outlasts the 10-minute client timeout) goes through ovUpload with an error, so it logs no 'OpenViking file uploaded' line. It logs only the older INFO 'add failed but OpenViking stored the file' with key and err, and no uri field. Counting the three lines undercounts those uploads.",
+      "anchor": ".okf/components/ov-sync-consumer.md:197",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "6943c54ce623ae34835249de8df5f2c6e14e6ee9b1673752b1b1bde44324f46d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T13:45:00+00:00",
+  "checklist": {}
+}

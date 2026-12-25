@@ -1,0 +1,22 @@
+{"at": "2026-12-11T12:44:45+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-12T09:50:27+00:00", "by": "human:jasperginn@gmail.com", "epic": null, "id": "g21", "kind": "grant", "schema_version": "1.0", "steps": ["eval-sign", "plan-keep-whole", "ticket-promote", "ticket-drop", "ticket-done-outside", "ticket-override", "state-resume", "drive-install", "drive-uninstall", "judgements-label"], "tickets": ["alloy-persistent-journal", "openobserve-proxy-removal"], "until": "2026-12-13T09:50:27+00:00"}
+{"at": "2026-12-12T09:50:34+00:00", "by": "promote", "from": "stub", "grant": "g21", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/main", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-12-12T09:53:42+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-12T09:53:55+00:00", "binds": "669d7b2b6add304cb623ecf20a2882b5f1f7ff5d399b9bfdeb61d23d43d872b9", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-12T09:55:26+00:00", "dispatched_at": "2026-12-12T09:53:55+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-12T09:55:15+00:00"}}
+{"at": "2026-12-12T09:55:52+00:00", "binds": "dd3f139e0daa2a3cd899c84709b6dc8f9a0f0e69de0140670884055e8c477277", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-12T09:56:39+00:00", "dispatched_at": "2026-12-12T09:55:52+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-12T09:56:29+00:00"}}
+{"at": "2026-12-12T09:56:44+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-12-12T09:56:48+00:00", "grant": "g21", "hash": "ae0f5f69114a693d96be24ce0cda1a22fdb6cbeff98db23170de993babcf7c7a", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus", "step": "eval-sign"}
+{"at": "2026-12-12T09:56:54+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-12T10:08:21+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-12T10:08:29+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-12T10:08:32+00:00", "binds": "b86eaaf247d7e3719f01c895336360ce7172f36fea6a1a2e2a6fb39a3764bba3", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "c707f21d2ee202b7860dc5a2a8b566007959b7e5"}
+{"at": "2026-12-12T10:14:50+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-12T10:14:50+00:00", "dispatched_at": "2026-12-12T10:08:32+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-12T10:14:35+00:00"}}
+{"at": "2026-12-12T10:20:04+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-12T10:20:11+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-12T10:20:17+00:00", "binds": "5426cebd1229284e3eb45d5da7458efd3227723986109518f4f92c66f943e12d", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "ea395acaf66fc59f124b547d81713d5ef43647e8"}
+{"at": "2026-12-12T10:25:28+00:00", "dispatched_at": "2026-12-12T10:20:17+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-12T10:25:23+00:00"}}
+{"at": "2026-12-12T10:25:45+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "7d96aedf67e55b7bd9f28dd4660a97f912ddaa4f"}
+{"at": "2026-12-12T10:28:50+00:00", "branch": "loop/openobserve-proxy-removal", "kind": "land", "schema_version": "1.1", "sha": "ff8f6aff53190234f1786f1952d1cdefbcf9ceb2"}

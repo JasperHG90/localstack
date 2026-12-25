@@ -1,0 +1,30 @@
+validate good: 0  
+validate bogus: 1 Error: /tmp/c.alloy:14:3: unrecognized attribute name "max_agee"
+
+13 | loki.source.journal "node" {
+14 |   max_agee   = "1h"
+   |   ^^^^^^^^^^^^^^^^^
+15 |   path       = "/jr"
+Error: validation failed
+2026/12/09 19:18:18 collector server run finished with error: validation failed
+[PASS] (1) max_age and tail_from_end accepted; bogus attr rejected 
+counts of 5: {'OLD': 0, 'APPEND': 5, 'NEWALLOC': 0, 'ROTNEW': 0, 'ROTRENAME': 5, 'LATER': 5}
+--- alloy log lines (tail/journal related) ---
+ts=2026-12-09T19:18:19.039067884Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=8d9d34b6d70e279a2589b9b22ae20bb0 node_id=loki.source.journal.node duration=123.834µs
+ts=2026-12-09T19:18:19.039815136Z level=info msg="start tailing file" component_path=/ component_id=loki.source.file.alloc component=tailer path=/alloc/a1/alloc/logs/web.stdout.0
+ts=2026-12-09T19:18:29.040058097Z level=info msg="start tailing file" component_path=/ component_id=loki.source.file.alloc component=tailer path=/alloc/a2/alloc/logs/api.stdout.0
+ts=2026-12-09T19:18:29.040119598Z level=info msg="start tailing file" component_path=/ component_id=loki.source.file.alloc component=tailer path=/alloc/a1/alloc/logs/web.stdout.old
+ts=2026-12-09T19:18:29.040118473Z level=info msg="start tailing file" component_path=/ component_id=loki.source.file.alloc component=tailer path=/alloc/a1/alloc/logs/web.stdout.1
+--- positions ---
+positions:
+  ? path: /alloc/a1/alloc/logs/web.stdout.0
+    labels: '{}'
+  : "39"
+positions: {}
+
+[PASS] (2) old lines in a file present at start not sent 0
+[PASS] sanity: lines appended after start arrive 5
+[PASS] sanity: lines written after discovery arrive 5
+[FAIL] (3a) new alloc file: first lines kept 0
+[FAIL] (3b) new index file (.stdout.1): first lines kept 0
+[PASS] (3c) renamed-away .0 then fresh .0: first lines kept 5

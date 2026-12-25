@@ -1,0 +1,49 @@
+mlflow up after 7s
+
+== someone else (tf entity, terraform@mlflow.lab) owns experiment 'other'
+other=1
+== first CI run: no kmctl-ci user and no kmctl-audit yet
+kmctl-audit=2
+{"agent": "ok"}
+{"own": ["SUCCESS"]}
+Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}
+== next run: fresh login, same entity, finds the experiment by name
+kmctl-audit=2
+{"next-run": ["SUCCESS"]}
+== another Vault entity mints the same role (same claims, different sub)
+{"intruder": ["FAILURE"]}
+Failed to export spans batch code: 401, reason: Unauthorized
+== probes with the CI token
+current={"display_name":"kmctl-ci@mlflow.lab","groups":[{"id":1,"group_name":"vault-workload:developer"}],"id":2,"is_admin":false,"is_service_account":false,"username":"kmctl-ci@mlflow.lab"}
+get other=403 grant self on other=403 mint=403 admin=403 grant on own exp=200 dev reads kmctl-audit=403 intruder current=401
+== traces, read from the backend store directly
+traces={"exp": 3, "other": 0}
+PASS GATE first run creates kmctl-audit with the CI token  [2]
+PASS GATE next run finds the same experiment by name  [2]
+PASS GATE signed in as kmctl-ci@mlflow.lab, non-admin, groups namespaced  [{'display_name': 'kmctl-ci@mlflow.lab', 'groups': [{'id': 1, 'group_name': 'vault-workload:developer'}], 'id': 2, 'is_admin': False, 'is_service_account': False, 'username': 'kmctl-ci@mlflow.lab'}]
+PASS GATE first-run export succeeds  [{"own": ["SUCCESS"]}]
+PASS GATE kmctl start_tracing run landed in kmctl-audit  [{'exp': 3, 'other': 0}]
+PASS GATE next run export succeeds  [{"next-run": ["SUCCESS"]}]
+PASS GATE export to someone else's experiment refused  [Failed to export spans batch code: 403, reason: Forbidden
+{"other": ["FAILURE"]}]
+PASS GATE same claims from another Vault entity refused (subject pinned, two providers)  [['{"intruder": ["FAILURE"]}\nFailed to export spans batch code: 401, reason: Unauthorized', '401']]
+PASS GATE CI token cannot read or grant itself on other, mint tokens or use the admin API  [['403', '403', '403', '403']]
+PASS GATE another vault-workload developer cannot read kmctl-audit  [403]
+INFO CI token grants READ on its own experiment to another user: 200
+RESULT: all gates passed
+== server log
+2026-12-02 08:31:11,759 INFO uvicorn: Included MLflow OTel router (/v1/traces)
+2026/12/02 08:31:15 INFO:     Included MLflow OTel router (/v1/traces)
+2026/12/02 08:31:15 ERROR:    Provider 'vault' has no client secret; refusing to register it. Set its client secret (OIDC_CLIENT_SECRET_<PROVIDER_ID>), or declare it a public client ("public_client": true on its registry entry), which PKCE then authenticates instead.
+2026/12/02 08:31:26 INFO:     Provisioned bearer user terraform@mlflow.lab (admin=False, groups=1) on first authentication
+2026/12/02 08:31:27 INFO:     Provisioned bearer user kmctl-ci@mlflow.lab (admin=False, groups=1) on first authentication
+2026/12/02 08:31:36 INFO:     172.18.0.4:51028 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/02 08:31:36 INFO:     172.18.0.4:51032 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/02 08:31:37 INFO:     172.18.0.4:59218 - "POST /v1/traces HTTP/1.1" 403 Forbidden
+2026/12/02 08:31:38 INFO:     172.18.0.4:59246 - "POST /v1/traces HTTP/1.1" 200 OK
+2026/12/02 08:31:39 WARNING:  Refusing a bearer token from provider 'vault-workload': username 'kmctl-ci@mlflow.lab' already belongs to another identity; provider 'vault-workload' cannot claim it
+{"timestamp": "2026-12-02T08:31:39.663252+00:00", "event": "auth.identity_refused", "actor": "kmctl-ci@mlflow.lab", "resource_type": "user", "resource_id": "kmctl-ci@mlflow.lab", "detail": {"provider": "vault-workload", "reason": "username 'kmctl-ci@mlflow.lab' already belongs to another identity; provider 'vault-workload' cannot claim it", "method": "bearer"}, "status": "denied"}
+2026/12/02 08:31:39 INFO:     Authentication failed for /v1/traces: This account cannot be used here
+2026/12/02 08:31:39 INFO:     172.18.0.4:59258 - "POST /v1/traces HTTP/1.1" 401 Unauthorized
+2026/12/02 08:31:42 INFO:     Provisioned bearer user dev@mlflow.lab (admin=False, groups=1) on first authentication

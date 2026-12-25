@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-tracing",
+  "n": 1,
+  "command": "uv run --no-project -q --with mlflow-oidc-auth==11.5.0 python -I /home/vscode/.claude/jobs/56d7fb2b/tmp/spike-r1/check_r1.py",
+  "scripts": [
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-r1/check_r1.py",
+      "copy": "files/check_r1.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "1a37e375c568eeb7184e8d86d802f31dfcdbb8c2",
+  "fingerprint": "7ddb8c3530975f032a83d99747abfb8c0fef54d7c967388885d2a467bb421d29",
+  "started_at": "2026-11-29T19:49:16+00:00",
+  "finished_at": "2026-11-29T19:49:50+00:00",
+  "duration_seconds": 33.57,
+  "timeout_seconds": 300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}

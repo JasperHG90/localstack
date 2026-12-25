@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "slug": "bifrost-update-2-6",
+  "plan_hash": "cc59eb95342a69a5efb4b77626a60eb2887cfc5ab47101fadf9c1e5c66734a1d",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Bifrost ran 2.3.1, four minor releases behind upstream 2.7.0."
+    },
+    {
+      "id": "P2",
+      "text": "The pin test and the component page named 2.3.1, so a moved pin fails the gate and leaves the docs wrong."
+    },
+    {
+      "id": "P3",
+      "text": "The 2.3.1 to 2.6.0 and 2.6.0 to 2.7.0 store migrations include one-way steps, and the operator chose no dump, so the component page must say there is no way back to 2.3.1, or to 2.6.0 without a dump."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Run the current upstream Bifrost with every caller's traffic still working."
+    },
+    {
+      "id": "G2",
+      "text": "Leave an honest record of what cannot be undone."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Job bifrost runs on v2.7.0 and every caller still works",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O3"
+      ],
+      "needs_index": [
+        2
+      ],
+      "touches": [
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "`scripts/bifrost_smoke.py` against the new gateway, a bare-string rerank through the OpenViking key, a Gemini chat call, and a second `terraform plan` with no `bifrost_virtual_key` change",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The component page says the move has no restore point to 2.3.1 or, without a dump, to 2.6.0",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        ".okf/components/bifrost.md"
+      ],
+      "checked_by": "reading the page",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The pin test and the component page name 2.7.0",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "cli/tests/test_bifrost_version.py",
+        ".okf/components/bifrost.md"
+      ],
+      "checked_by": "`uv run --directory cli pytest`",
+      "seen_by": "calling code"
+    }
+  ]
+}

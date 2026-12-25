@@ -1,0 +1,121 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Failed
+- hook id: ruff
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  E501 Line too long (103 > 100)
+    --> cli/tests/test_openviking_db_tracing.py:24:101
+     |
+  22 | def _run_steps() -> list[str]:
+  23 |     """Each RUN instruction, continuation lines joined, comments dropped."""
+  24 |     lines = [line for line in DOCKERFILE.read_text().splitlines() if not line.lstrip().startswith("#")]
+     |                                                                                                     ^^^
+  25 |     joined = re.sub(r"\\\n", " ", "\n".join(lines))
+  26 |     return [" ".join(i.split()) for i in joined.splitlines() if i.strip().startswith("RUN ")]
+     |
+
+  E501 Line too long (106 > 100)
+    --> cli/tests/test_openviking_db_tracing.py:46:101
+     |
+  44 | def test_dockerfile_installs_into_the_venv_with_no_deps_and_no_target() -> None:
+  45 |     step = _instrumentation_step()
+  46 |     assert step.startswith("RUN /usr/local/bin/python3.13 -m pip --python /app/.venv/bin/python install ")
+     |                                                                                                     ^^^^^^
+  47 |     assert "--no-deps" in step.split()
+  48 |     assert "--target" not in step, "--target skips or deletes the opentelemetry namespace package"
+     |
+
+  E501 Line too long (104 > 100)
+    --> cli/tests/test_openviking_db_tracing.py:58:101
+     |
+  57 | def test_openviking_image_names_the_instrumented_tag() -> None:
+  58 |     pins = re.findall(r'^\s*openviking_image\s*=\s*"([^"]+)"', (APPS / "services.tf").read_text(), re.M)
+     |                                                                                                     ^^^^
+  59 |     assert pins == ["ghcr.io/jasperhg90/openviking:v0.5.6-3"]
+     |
+
+  Found 3 errors.
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+Ruff (format)............................................................Failed
+- hook id: ruff-format
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  unformatted: File would be reformatted
+    --> cli/tests/test_openviking_db_tracing.py:24:14
+     |
+  23 |     """Each RUN instruction, continuation lines joined, comments dropped."""
+     -     lines = [line for line in DOCKERFILE.read_text().splitlines() if not line.lstrip().startswith("#")]
+  24 +     lines = [
+  25 +         line for line in DOCKERFILE.read_text().splitlines() if not line.lstrip().startswith("#")
+  26 +     ]
+  27 |     joined = re.sub(r"\\\n", " ", "\n".join(lines))
+  --------------------------------------------------------------------------------
+  47 |     step = _instrumentation_step()
+     -     assert step.startswith("RUN /usr/local/bin/python3.13 -m pip --python /app/.venv/bin/python install ")
+  48 +     assert step.startswith(
+  49 +         "RUN /usr/local/bin/python3.13 -m pip --python /app/.venv/bin/python install "
+  50 +     )
+  51 |     assert "--no-deps" in step.split()
+  --------------------------------------------------------------------------------
+  61 | def test_openviking_image_names_the_instrumented_tag() -> None:
+     -     pins = re.findall(r'^\s*openviking_image\s*=\s*"([^"]+)"', (APPS / "services.tf").read_text(), re.M)
+  62 +     pins = re.findall(
+  63 +         r'^\s*openviking_image\s*=\s*"([^"]+)"', (APPS / "services.tf").read_text(), re.M
+  64 +     )
+  65 |     assert pins == ["ghcr.io/jasperhg90/openviking:v0.5.6-3"]
+     |
+
+  1 file would be reformatted, 15 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1

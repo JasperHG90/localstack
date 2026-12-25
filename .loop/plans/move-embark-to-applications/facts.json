@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "slug": "move-embark-to-applications",
+  "plan_hash": "82cd5f928837337b01371a37ecdd551e852230356ad883d1301c92c46aa04339",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "embark's application code lives under deployments/applications/services/ instead of applications/embark/, without a README and justfile of its own."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Each app's code, build and docs live in one folder under applications/, apart from what Terraform deploys."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "embark's code builds and tests from applications/embark/ and no reference points at the old path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/embark/Dockerfile.embark",
+        "deployments/applications/services/embark/justfile",
+        "deployments/applications/services/embark/README.md",
+        "applications/embark/",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "`just --justfile applications/embark/justfile` prints its tag from `deployments/applications/services.tf`, and every `COPY` source exists under `applications/embark/`",
+      "seen_by": "operator"
+    }
+  ]
+}

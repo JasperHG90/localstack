@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-kmctl-traces",
+  "n": 3,
+  "command": "/tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/spike3.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/spike3.sh",
+      "copy": "files/spike3.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "9cf2960bc74665ccc61136bfaaa3b0e9c568622d",
+  "fingerprint": "3fcc4b28c97bce7b66cbba9c6af2b009a10c3e8c7235a72138a89a5388382983",
+  "started_at": "2026-12-01T21:43:33+00:00",
+  "finished_at": "2026-12-01T21:44:05+00:00",
+  "duration_seconds": 31.327,
+  "timeout_seconds": 300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}

@@ -1,0 +1,63 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T13:33:46.723Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T13:33:46.723Z	[34mINFO[0m	running all migrations
+2026-12-09T13:33:46.793Z	[34mINFO[0m	migration done
+[ok] ingest 240 spans: 200 {}
+rows in stream: [{'n': 240}]
+--- raw dashboards API
+   POST response keys: ['hash', 'updatedAt', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'version'] dashboardId: 7536422888925036544 hash: 9843138567913863464
+[ok] POST creates (200): 200 {"v1":null,"v2":null,"v3":null,"v4":null,"v5":null,"v6":null,"v7":null,"v8":{"version":8,"dashboardId":"7536422888925036544","title":"probe","description":"","role":"","owner":"root@example.com","crea
+[ok] POST ignores the dashboardId we chose: 7536422888925036544
+[ok] second POST with the same title makes a duplicate: 200 7536422889025699840
+[ok] list ?title= is a substring filter: ['probe', 'probe']
+[ok] GET one dashboard 200 with hash: 200 {"v1":null,"v2":null,"v3":null,"v4":null,"v5":null,"v6":null,"v7":null,"v8":{"version":8,"dashboardId":"7536422888925036544","title":"probe","description":"","r
+[ok] PUT without hash refused: 500 {"code":500,"message":"Request to update existing dashboard with missing or invalid hash value. BUG"}
+[ok] PUT with stale hash 409: 409 {"code":409,"message":"Conflict: Failed to save due to concurrent changes. Please refresh the page after backing up your work to avoid losing changes."}
+[ok] PUT with current hash 200, same id, new hash: 200 id=7536422888925036544 hash=5636843076620229509
+[ok] PUT to an id that was never minted 404: 404 {"code":404,"message":"Dashboard not found"}
+[ok] DELETE 7536422888925036544 200: 200 {"code":200,"message":"Dashboard deleted"}
+[ok] DELETE 7536422889025699840 200: 200 {"code":200,"message":"Dashboard deleted"}
+[ok] folder POST mints its own folderId: 200 {"folderId":"7536422889239609344","name":"probe-folder","description":"","icon":null}
+[ok] folder name is unique (400 on repeat): 400 {"code":400,"message":"Folder with this name already exists in this organization"}
+--- push the file twice
+[ok] first push exit 0: creating dashboard folder 'OpenViking'
+creating dashboard 'OpenViking retrieval' in 'OpenViking'
+[ok] first push: one dashboard in folder: [('7536422889591930880', '10047140928992597368')]
+[ok] second push exit 0 (replaced, not created): replacing dashboard 'OpenViking retrieval' (7536422889591930880) in 'OpenViking'
+[ok] second push: still one dashboard, same id: [('7536422889591930880', '516793604839181670')]
+   hash after identical PUT changed: True
+[ok] only one OpenViking folder: {"list":[{"folderId":"7536422889415770112","name":"OpenViking","description":"OpenViking","icon":null},{"folderId":"default","name":"default","description":"default","icon":null}]}
+[ok] third push still exit 0: replacing dashboard 'OpenViking retrieval' (7536422889591930880) in 'OpenViking'
+   GET top-level keys: ['hash', 'updatedAt', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'version'] version: 8
+[ok] GET returns v8 with all five panels: 200 panels=5
+[ok] stored panels keep the file's SQL and layout: 
+   stored panel 1 fields: {"stream": "default", "stream_type": "traces", "x": [{"label": "Time", "alias": "x_axis_1", "column": "x_axis_1", "color": null, "isDerived": false}], "y": [{"label": "spans", "alias": "y_axis_1", "column": "y_axis_1", "color": null, "isDerived": false}], "z": [], "breakdown": [{"label": "outcome", "alias": "breakdown_1", "column": "breakdown_1", "color": null, "isDerived": false}], "filter": {"filterType": "group", "logicalOperator": "AND", "conditions": []}}
+   top-level keys of the file that the server dropped: []
+--- every panel's SQL through _search?type=traces
+[ok] panel 'Keyword pass outcome' returns rows: 200 rows=60 cols=['breakdown_1', 'x_axis_1', 'y_axis_1'] first={'x_axis_1': '2026-12-09T11:33:00', 'breakdown_1': 'ran', 'y_axis_1': 1}
+[ok] panel 'Diversity pass outcome' returns rows: 200 rows=60 cols=['breakdown_1', 'x_axis_1', 'y_axis_1'] first={'x_axis_1': '2026-12-09T11:33:00', 'breakdown_1': 'ran', 'y_axis_1': 1}
+[ok] panel 'Postgres p95 duration by operation (ms)' returns rows: 200 rows=120 cols=['breakdown_1', 'x_axis_1', 'y_axis_1'] first={'x_axis_1': '2026-12-09T11:33:00', 'breakdown_1': 'ov_postgres.select', 'y_axis_1': 94.0}
+[ok] panel 'Keyword hits per pass (avg)' returns rows: 200 rows=60 cols=['x_axis_1', 'y_axis_1'] first={'x_axis_1': '2026-12-09T11:33:00', 'y_axis_1': 26.0}
+[ok] panel 'Rows per pgvector search (avg)' returns rows: 200 rows=60 cols=['x_axis_1', 'y_axis_1'] first={'x_axis_1': '2026-12-09T11:33:00', 'y_axis_1': 37.0}
+--- roles and the ingest token
+[ok] create built-in viewer user: 200 {"code":200,"message":"User saved successfully"}
+[ok] create built-in editor user: 200 {"code":200,"message":"User saved successfully"}
+[ok] viewer lists dashboards in the folder: 200 {"dashboards":[{"v1":null,"v2":null,"v3":null,"v4":null,"v5":null,"v6":null,"v7":null,"v8":{"version":8,"dashboardId":"7536422889591930880","title":"OpenViking 
+[ok] viewer GETs the dashboard: 200 {"v1":null,"v2":null,"v3":null,"v4":null,"v5":null,"v6":null,"v7":null,"v8":{"version":8,"dashboardId":"7536422889591930880","title":"OpenViking retrieval","des
+[ok] viewer runs a panel query: 200 [{'x_axis_1': '2026-12-09T11:33:00', 'breakdown_1': 'ran', 'y_axis_1': 1}, {'x_axis_1': '2026-12-09T11:35:00', 'breakdown_1': 'ran', 'y_axis_1': 1}, {'x_axis_1'
+[ok] viewer PUT refused: 403 Unauthorized Access
+[ok] viewer POST refused: 403 Unauthorized Access
+[ok] viewer DELETE refused: 403 Unauthorized Access
+   editor list dashboards: 200
+   editor POST dashboard: 200 {"v1":null,"v2":null,"v3":null,"v4":null,"v5":null,"v6":null,"v7":null,"v8":{"version":8,"dashboardId":"7536422903928061
+[ok] create ingestion token (value not printed): 200
+[ok] o2oi_ token GET /api/default/dashboards 401: 401 Unauthorized Access
+[ok] o2oi_ token GET /api/default/dashboards/7536422889591930880 401: 401 Unauthorized Access
+[ok] o2oi_ token POST /api/default/dashboards 401: 401 Unauthorized Access
+[ok] o2oi_ token PUT /api/default/dashboards/7536422889591930880 401: 401 Unauthorized Access
+[ok] o2oi_ token DELETE /api/default/dashboards/7536422889591930880 401: 401 Unauthorized Access
+[ok] o2oi_ token GET /api/v2/default/folders/dashboards 401: 401 Unauthorized Access
+[ok] o2oi_ token can still ingest: 200 {}
+[ok] still one OpenViking dashboard at the end: 1
+image: public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0
+RESULT: 44/44 checks passed

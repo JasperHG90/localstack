@@ -1,0 +1,25 @@
+Vault v2.0.3 (7193f9a48ff6093ca61b3b627a8671e770428ba6), built 2026-06-17T12:39:45Z
+
+[github] tune default_lease_ttl=2764800 max_lease_ttl=2764800
+
+[gh30m] tune default_lease_ttl=2764800 max_lease_ttl=1800
+
+[gh20s] tune default_lease_ttl=2764800 max_lease_ttl=20
+
+[ghdef10m] tune default_lease_ttl=600 max_lease_ttl=2764800
+[github] read: lease_duration=3600 renewable=False lease_id=yes warnings=None
+[gh30m] read: lease_duration=1800 renewable=False lease_id=yes warnings=['TTL of "59m59.818475966s" exceeded the effective max_ttl of "30m"; TTL value is capped accordingly']
+[gh20s] read: lease_duration=20 renewable=False lease_id=yes warnings=['TTL of "59m59.794472193s" exceeded the effective max_ttl of "20s"; TTL value is capped accordingly']
+[ghdef10m] read: lease_duration=3600 renewable=False lease_id=yes warnings=None
+[github] lease renew: rc=2 * lease is not renewable
+[github] lease renew -increment=7200: rc=2 * lease is not renewable
+[gh20s] upstream revoke of its token after lease end: yes, at +20.0s
+other tokens revoked upstream so far: []
+
+consul-template v0.42.0 non-renewable rule: next fetch at lease*U(0.85,0.95)
+[github] lease 3600s: file refreshed at 51.0-57.0 min; token left in file just before refresh >= 3.0 min (<= 9.0 min)
+[gh30m] lease 1800s: file refreshed at 25.5-28.5 min; token left in file just before refresh >= 1.5 min (<= 4.5 min)
+[gh20s] lease 20s: file refreshed at 0.3-0.3 min; token left in file just before refresh >= 0.0 min (<= 0.1 min)
+[ghdef10m] lease 3600s: file refreshed at 51.0-57.0 min; token left in file just before refresh >= 3.0 min (<= 9.0 min)
+server.log: 2026-12-14T13:26:42.253+0100 [ERROR] secrets.system.system_b7bc460c: lease renewal failed: lease_id=github/token/hermes/4rFd0WYNtYQNNM1ORdDzbLrk error="lease is not renewable"
+server.log: 2026-12-14T13:26:42.274+0100 [ERROR] secrets.system.system_b7bc460c: lease renewal failed: lease_id=github/token/hermes/4rFd0WYNtYQNNM1ORdDzbLrk error="lease is not renewable"

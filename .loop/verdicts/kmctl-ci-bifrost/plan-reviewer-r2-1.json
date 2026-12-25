@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Bifrost's catalog may not list gemma4:31b or inkling-2-small. Now R1, settled by spike:kmctl-ci-bifrost/1, which shows all three models listed in /v1/models and a 200 chat to each.",
+      "anchor": ".loop/spikes/kmctl-ci-bifrost/1/stdout.txt",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The kmctl `lab` Environment and its branch policy were in no outcome. The Intent now fixes it as created with no deployment branch policy during building, and O2's checked-by requires docs/reference/github-actions.md to state that and show the kmctl caller snippet with the ollama/ prefix.",
+      "anchor": ".loop/plans/kmctl-ci-bifrost/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "7893b3b03831b989c80dab3160785346df2e598143927f16fa69b8fdabf77cda"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-29T10:29:02+00:00",
+  "checklist": null
+}

@@ -1,0 +1,1 @@
+{"ask":"OpenViking loops on its own semantic queue: 20 inputs produced 1650 semantic jobs and ~6000 model calls; overview writes appear to requeue parent folders and lock conflicts requeue jobs that already paid for their model calls. Find the triggers in v0.5.6 and stop the loop (config or patch our derived image)"}

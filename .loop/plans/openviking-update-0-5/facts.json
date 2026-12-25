@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "slug": "openviking-update-0-5",
+  "plan_hash": "583680f2457d1c7fd7cd03ad0c4c2183e29fac4394e608ae1476c06594423dbe",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "OpenViking runs v0.4.17.1, behind upstream v0.5.6, on extension pins that break on 0.5.x."
+    },
+    {
+      "id": "P2",
+      "text": "`openviking.hcl` sets `OV_RETRIEVAL_RERANK_MAX_CALLS` and `OV_RETRIEVAL_RERANK_FINAL`, which ov-ext 0.8.0 refuses at startup."
+    },
+    {
+      "id": "P3",
+      "text": "The Hermes `viking_write` tool tells the model `mode=create` refuses an existing file, which stopped being true in 0.5.1."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Run current upstream OpenViking with hybrid retrieval, MMR and reflection still working."
+    },
+    {
+      "id": "G2",
+      "text": "Keep agent-facing tool descriptions true to OpenViking's behavior."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Job openviking runs on v0.5.6 with ov-postgres v0.7.0 and ov-ext v0.8.0",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/services/openviking/Dockerfile.openviking",
+        "new:cli/tests/test_openviking_version.py"
+      ],
+      "checked_by": "`just verify` beside the Dockerfile, a healthy deployment, `/health` version, a reranked `find` and `search`, and a Hermes `viking_search`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "openviking.hcl sets only the ov-ext settings 0.8.0 reads",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/openviking.hcl",
+        "scripts/check_openviking_config.py",
+        "new:cli/tests/test_check_openviking_config.py"
+      ],
+      "checked_by": "`scripts/check_openviking_config.py` failing on a removed `OV_RETRIEVAL_RERANK_*` key, and its test",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O3",
+      "change": "viking_write describes create as overwriting",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/openviking_tools/__init__.py"
+      ],
+      "checked_by": "`cli/tests/test_hermes_openviking_tools.py`",
+      "seen_by": "calling code"
+    }
+  ]
+}

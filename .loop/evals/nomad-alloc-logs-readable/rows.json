@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: nomad_acl_policy.deploy in deployments/infrastructure/machine_roles.tf grants read-logs in the default namespace, keeps submit-job, read-job, dispatch-job and the host-volume-* capabilities, and still grants none of read-fs, alloc-exec, alloc-node-exec, alloc-lifecycle, list-jobs, and no node, agent or operator block",
+      "fails_when": "read-logs is missing from the deploy policy's default namespace capabilities, a capability it already had is gone, or any of read-fs, alloc-exec, alloc-node-exec, alloc-lifecycle, list-jobs, or a node, agent or operator block appears in it",
+      "command": "uv run --directory cli pytest tests/test_nomad_deploy_policy.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "O2: .okf/components/terraform-roots.md names read-logs among what the deploy policy allows, .okf/components/gcs-backups.md and docs/reference/gcs-backups.md no longer say the deploy or operator token cannot read alloc logs, the comment above nomad_acl_policy.deploy no longer lists read-logs or dispatch-job as withheld, and kmctl check passes",
+      "fails_when": "terraform-roots.md's deploy policy bullet does not name read-logs, either gcs-backups page still says the token cannot read alloc logs, the comment still lists read-logs or dispatch-job as withheld, or kmctl check fails",
+      "command": "uv run --directory cli pytest tests/test_nomad_deploy_policy.py -q -k docs && kmctl check"
+    },
+    {
+      "id": "r3",
+      "behavior": "Live, after the apply: a targeted terraform plan in deployments/infrastructure changes only nomad_acl_policy.deploy (besides the known replace-every-apply firewall and terraform_data noise), and with the brokered deploy token from localstack env, nomad alloc logs -tail -n 1 exits 0 for the ov-sync-consumer, openviking and bifrost allocs on radxa-dragon-q6a and the alloy task on each other node; only exit codes and counts are recorded",
+      "fails_when": "the plan changes another Nomad ACL or job resource, or any of those alloc log reads exits nonzero",
+      "judgment": true
+    }
+  ]
+}

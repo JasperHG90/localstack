@@ -1,0 +1,19 @@
+{"at": "2026-10-19T17:52:42+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-10-20T09:35:39+00:00", "by": "promote", "from": "stub", "grant": "g1", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/agent", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-10-20T09:36:01+00:00", "binds": "97a6407221d96ea49352d1d8a5829a6d4a817c15d1f6bb9bd40e6945031b42f8", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-10-20T09:36:16+00:00", "grant": "g1", "hash": "22c5e4f2bd90e3adfff7123e66dd67fc9581bba45ab041951ae786d15dd78e06", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/planner", "step": "eval-sign"}
+{"at": "2026-10-20T09:37:40+00:00", "dispatched_at": "2026-10-20T09:36:01+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-10-20T09:37:24+00:00"}}
+{"at": "2026-10-20T09:37:41+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-10-20T09:37:44+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-10-20T09:39:12+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-10-20T09:42:02+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-10-20T09:42:03+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-10-20T09:42:04+00:00", "binds": "f032c681eb3af42e51f330eb2ec6384cb7ed97fcb7a68e5bf820d50823bbcdf7", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "c388b5a8c5e2d31903da7db90c94d343a4a41768"}
+{"at": "2026-10-20T09:44:54+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-10-20T09:44:54+00:00", "dispatched_at": "2026-10-20T09:42:04+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-10-20T09:44:25+00:00"}}
+{"at": "2026-10-20T09:45:16+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-10-20T09:45:24+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-10-20T09:45:28+00:00", "binds": "f032c681eb3af42e51f330eb2ec6384cb7ed97fcb7a68e5bf820d50823bbcdf7", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "c388b5a8c5e2d31903da7db90c94d343a4a41768"}
+{"at": "2026-10-20T09:47:45+00:00", "dispatched_at": "2026-10-20T09:45:28+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-10-20T09:47:32+00:00"}}
+{"at": "2026-10-20T09:47:53+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "08a30d7a7dfb736cefff0c0535da1474e31a15a9"}
+{"at": "2026-10-20T09:49:24+00:00", "branch": "loop/minio-volume-destroy", "kind": "land", "schema_version": "1.0", "sha": "9d3414803e67f2905429804891e88d866237bad8"}

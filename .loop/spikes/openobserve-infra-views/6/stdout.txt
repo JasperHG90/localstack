@@ -1,0 +1,26 @@
+index digest sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f platforms ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+[ok] index digest is the pinned one: sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+[ok] index lists linux/amd64 and linux/arm64: ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+mint ingestion token: 200 o2oi_...
+collector user: 10001:10001 pid 1291043
+process uid line: ['Uid:\t10001\t10001\t10001\t10001']
+rss samples (s, VmRSS kB, VmHWM kB): [(0, 1268, 1268), (30, 202016, 202016), (60, 202728, 202728), (90, 128560, 202580), (120, 52552, 202580), (150, 63780, 202580), (180, 58188, 202580), (210, 53392, 202580), (240, 55224, 202580), (270, 56532, 202580), (300, 51168, 202580), (330, 52712, 202580), (360, 50184, 202580), (390, 56204, 202580), (420, 57204, 202580), (450, 50748, 202580), (480, 49412, 202580), (511, 57024, 202580), (541, 54428, 202580), (571, 48936, 202580), (601, 49236, 202580)]
+[ok] collector ran >= 10 min: 601
+RSS steady (after 2 min) min/median/max MiB: 47.8 / 52.1 / 62.3; peak VmHWM MiB: 197.8
+host truth: {"mem": 16808411136, "nets": ["br-301d1f7dd759", "br-9eb96aacbad1", "br-b3aabed997fe", "docker0", "eth0", "ip6tnl0", "lo", "sit0", "tunl0", "veth09a41fe", "veth2f629ec", "veth6eb3c4e", "veth7aad1b2", "vetha8041c5", "vethc7f430c"], "fs": {"/": 174333489152, "/var/lib/docker": 174333489152}}
+metrics streams: 6 ['system_cpu_load_average_15m', 'system_cpu_time', 'system_filesystem_usage', 'system_memory_usage', 'system_memory_utilization', 'system_network_io']
+[ok] exactly the six expected metrics streams: ['system_cpu_load_average_15m', 'system_cpu_time', 'system_filesystem_usage', 'system_memory_usage', 'system_memory_utilization', 'system_network_io']
+all streams of any type: [('_o2_alert_calibration_digests', 'logs'), ('system_cpu_load_average_15m', 'metrics'), ('system_cpu_time', 'metrics'), ('system_filesystem_usage', 'metrics'), ('system_memory_usage', 'metrics'), ('system_memory_utilization', 'metrics'), ('system_network_io', 'metrics'), ('triggers', 'logs')]
+[FAIL] memory total (usage/utilization for state=used) within 1% of host MemTotal: None vs 16808411136
+memory states: [('used', '8936157184'), ('cached', '5950484480'), ('free', '3479064576'), ('slab_reclaimable', '3361640448'), ('slab_unreclaimable', '405409792'), ('buffered', '98304')]
+filesystem mountpoints: 13 ['/', '/etc/hostname', '/etc/hosts', '/etc/resolv.conf', '/home/vscode/.cache/prek', '/home/vscode/.cache/uv', '/home/vscode/.claude', '/home/vscode/.config/gcloud', '/home/vscode/.ovx', '/home/vscode/workspace', '/home/vscode/workspace/cli/.venv', '/var/lib/docker', '/vscode']
+[ok] filesystem size of / and /var/lib/docker within 1% of host df: {'/': (174333489152.0, 174333489152), '/var/lib/docker': (174333489152.0, 174333489152)}
+[ok] network interfaces (veth*/br-* aside) == host: ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0'] vs ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0']
+Hosts list query: [({'host_name': 'invented-node-02', 'os_type': 'linux'}, [1796844416, '1'])]
+[ok] Hosts list returns the host with os_type=linux: [{'metric': {'host_name': 'invented-node-02', 'os_type': 'linux'}, 'value': [1796844416, '1']}]
+load stream columns: ['__hash__', '__name__', '_timestamp', 'flag', 'host_name', 'instrumentation_library_name', 'instrumentation_library_version', 'os_type', 'start_time', 'value']
+collector warn/error lines:
+  0
+[ok] no scraper or exporter errors in collector log: 0
+
+8/9 checks ok

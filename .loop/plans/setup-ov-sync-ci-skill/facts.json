@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "setup-ov-sync-ci-skill",
+  "plan_hash": "8cadda906444ca5117465ba414b26e18a5c44fa9f08fc42b0d750b6e2cebcff5",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "After onboard-repo, the operator adds each repository's openviking-sync workflow by hand, with no check that the lab side exists or that the first run worked."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "An agent adds a repository's openviking-sync workflow as a pull request and confirms its first run."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The setup-ov-sync-ci skill is tracked and tested",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:.claude/skills/setup-ov-sync-ci/SKILL.md",
+        ".gitignore",
+        "new:cli/tests/test_setup_ov_sync_ci_skill.py"
+      ],
+      "checked_by": "`uv run --directory cli pytest tests/test_setup_ov_sync_ci_skill.py -q`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "onboard-repo and the sync how-to point to it",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".claude/skills/onboard-repo/SKILL.md",
+        "docs/how-to/sync-repository-folders-to-the-ov-sync-bucket.md"
+      ],
+      "checked_by": "reviewer reads both links",
+      "seen_by": "operator"
+    }
+  ]
+}

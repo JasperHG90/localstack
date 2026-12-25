@@ -1,0 +1,37 @@
+{"at": "2026-12-08T12:49:04+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-13T05:54:13+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-13T05:56:11+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-13T05:56:37+00:00", "by": "promote", "from": "stub", "grant": "g22", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver", "step": "ticket-promote", "to": "planning"}
+{"at": "2026-12-13T05:56:58+00:00", "binds": "4864d9e329b22a6a1712babf3758a889d68cdfb89b848eb74d43a58562484564", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-13T05:59:44+00:00", "dispatched_at": "2026-12-13T05:56:58+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-13T05:59:18+00:00"}}
+{"at": "2026-12-13T06:00:28+00:00", "binds": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-13T06:01:32+00:00", "dispatched_at": "2026-12-13T06:00:28+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-13T06:01:20+00:00"}}
+{"at": "2026-12-13T06:01:38+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-12-13T06:01:43+00:00", "grant": "g22", "hash": "c45172f7d5fdbbd8858761fb3adc361a39e43fecac61d2ec933831d9894688a2", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver", "step": "eval-sign"}
+{"at": "2026-12-13T06:01:47+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-13T06:17:16+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-13T06:17:26+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-13T06:17:29+00:00", "binds": "d89efd8add115364069fa549480701866cb010073b983759fa8b2e2fd707a347", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "f441712cb10c762a23b635ed032eb6396b4c9318"}
+{"at": "2026-12-13T06:22:06+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-13T06:22:06+00:00", "dispatched_at": "2026-12-13T06:17:29+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-13T06:21:41+00:00"}}
+{"at": "2026-12-13T06:22:31+00:00", "diff": {"added": [], "changed": {"r4": ["behavior"]}, "removed": []}, "grant": "g22", "hash": "e2bd7e99b2f19ebeac818a7a745f2a954d3ec847a49df0b8223a9bf720b2b782", "kind": "signoff", "reason": "Row r4 named ollama/glm-5.1, which upstream retired on 2026-09-25 (410 in the live run); the workflow now uses ollama/deepseek-v4.1-flash, the model kmctl-ci uses (spike:kmctl-ci-bifrost/1). Reviewer finding f1.", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver", "step": "eval-sign"}
+{"at": "2026-12-13T06:25:00+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-13T06:27:30+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-13T06:27:45+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-13T06:27:49+00:00", "binds": "09fd649c7e96e2cee0f7376ad4ce4a36d0aa6dd67951eacec6148093bc8e926f", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "c94fec3fdb3b5f74102dd71b9cf241288d9e3c95"}
+{"at": "2026-12-13T06:31:21+00:00", "by": "review close", "from": "verifying", "kind": "transition", "schema_version": "1.0", "to": "fixing"}
+{"at": "2026-12-13T06:31:21+00:00", "dispatched_at": "2026-12-13T06:27:49+00:00", "kind": "round-close", "n": 2, "outcome": "fail", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-13T06:31:08+00:00"}}
+{"at": "2026-12-13T06:33:49+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "fixing"}
+{"at": "2026-12-13T06:33:56+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-13T06:34:00+00:00", "binds": "74f5acbf79655dec2e2c393fd0eb1cba77e76c54bdd0c6a26ec372e7fa66b543", "kind": "round-start", "n": 3, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "0adf5b2895ff706d4461bb21d32e084f07fe5b52"}
+{"at": "2026-12-13T06:37:00+00:00", "dispatched_at": "2026-12-13T06:34:00+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-13T06:36:51+00:00"}}
+{"at": "2026-12-13T06:41:32+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "verifying"}
+{"at": "2026-12-13T06:41:36+00:00", "code": "review-cap", "from": "verifying", "kind": "block", "message": "the review round cap (3) is reached", "notified": false, "schema_version": "1.0"}
+{"at": "2026-12-13T06:42:04+00:00", "by": "delegated:jasperginn@gmail.com/ci-ingest-driver", "edge": "blocked->ready", "grant": "g22", "kind": "override", "reason": "The post-commit live check (r7, a workflow_dispatch run the reviewer required before ticket_done) found a pre-existing bug: the workflow's prompt step writes the dispatch prompt without a trailing newline, so the GITHUB_OUTPUT heredoc delimiter is never found and every dispatch run fails (history shows no successful dispatch). The one-line fix and its test need one more review round; no finding is waived.", "schema_version": "1.0", "step": "ticket-override"}
+{"at": "2026-12-13T06:42:04+00:00", "kind": "unblock", "schema_version": "1.0"}
+{"at": "2026-12-13T06:42:12+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-13T06:42:17+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-13T06:42:20+00:00", "binds": "7aa05ec89e0bed97d1ee1d697be63dba306c16e4fa13967200b93626f06d370c", "kind": "round-start", "n": 4, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "e8c5a7332177c9e365ab5b03d4bf72e1d0434565"}
+{"at": "2026-12-13T06:45:32+00:00", "dispatched_at": "2026-12-13T06:42:20+00:00", "kind": "round-close", "n": 4, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-13T06:45:21+00:00"}}
+{"at": "2026-12-13T06:48:26+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "ffcc064cce987a0dab344f27751d37efa3950855"}
+{"at": "2026-12-13T06:51:11+00:00", "branch": "loop/openobserve-ci-ingest", "kind": "land", "schema_version": "1.1", "sha": "eb627a62cb215286a2777d24add6505ee1a7b55e"}

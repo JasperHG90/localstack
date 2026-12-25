@@ -1,0 +1,72 @@
+docker 29.9.1-1 arm64 kernel 7.2.12-orbstack-00394-gbecdd6130068
+
+go version go1.27.5 linux/arm64
+riscv64 build ok
+
+== landlock=none seccomp=none listener=mptcp
+KERNEL mptcp_socket=EPROTONOSUPPORT
+PROTO listener=6 accepted=6 (6=TCP 262=MPTCP)
+OLDTHREADS 8 forbidden_read=ok exec=ok inet=ok inet6=ok unix=ok
+NET https_allowed=ok https_unlisted=proxy403 https_wrongport=proxy403 tcp=ok udp=ok dns=ok
+SOCK families=1,2,10,16 inet_highbits=EPERM pair_unix=ok pair_inet=ENOTSUP io_uring=EPERM
+REUSE listen_connect=REACHED listen_tfo=REACHED accept_connect=REACHED accept_tfo=REACHED
+READY
+GET http://svc:8080/ 200 inbound-hello
+GET http://svc:8080/fetch 200 fetch=ok
+
+== landlock=none seccomp=noinet listener=tcp
+KERNEL mptcp_socket=EPROTONOSUPPORT
+PROTO listener=6 accepted=6 (6=TCP 262=MPTCP)
+OLDTHREADS 8 forbidden_read=ok exec=EPERM inet=EPERM inet6=EPERM unix=ok
+NET https_allowed=ok https_unlisted=proxy403 https_wrongport=proxy403 tcp=EPERM udp=EPERM dns=EPERM
+SOCK families=1 inet_highbits=EPERM pair_unix=ok pair_inet=EPERM io_uring=ENOSYS
+REUSE listen_connect=REACHED listen_tfo=REACHED accept_connect=REACHED accept_tfo=REACHED
+READY
+GET http://svc:8080/ 200 inbound-hello
+GET http://svc:8080/fetch 200 fetch=ok
+
+== landlock=on seccomp=noinet listener=mptcp
+KERNEL mptcp_socket=EPROTONOSUPPORT
+PROTO listener=6 accepted=6 (6=TCP 262=MPTCP)
+OLDTHREADS 8 forbidden_read=EACCES exec=EPERM inet=EPERM inet6=EPERM unix=ok
+NET https_allowed=ok https_unlisted=proxy403 https_wrongport=proxy403 tcp=EPERM udp=EPERM dns=EPERM
+SOCK families=1 inet_highbits=EPERM pair_unix=ok pair_inet=EPERM io_uring=ENOSYS
+REUSE listen_connect=EACCES listen_tfo=EACCES accept_connect=EACCES accept_tfo=EACCES
+READY
+GET http://svc:8080/ 200 inbound-hello
+GET http://svc:8080/fetch 200 fetch=ok
+
+== landlock=on seccomp=noinet listener=tcp
+KERNEL mptcp_socket=EPROTONOSUPPORT
+PROTO listener=6 accepted=6 (6=TCP 262=MPTCP)
+OLDTHREADS 8 forbidden_read=EACCES exec=EPERM inet=EPERM inet6=EPERM unix=ok
+NET https_allowed=ok https_unlisted=proxy403 https_wrongport=proxy403 tcp=EPERM udp=EPERM dns=EPERM
+SOCK families=1 inet_highbits=EPERM pair_unix=ok pair_inet=EPERM io_uring=ENOSYS
+REUSE listen_connect=EACCES listen_tfo=EACCES accept_connect=EACCES accept_tfo=EACCES
+READY
+GET http://svc:8080/ 200 inbound-hello
+GET http://svc:8080/fetch 200 fetch=ok
+
+== landlock=on seccomp=noinet+tfo listener=mptcp
+KERNEL mptcp_socket=EPROTONOSUPPORT
+PROTO listener=6 accepted=6 (6=TCP 262=MPTCP)
+OLDTHREADS 8 forbidden_read=EACCES exec=EPERM inet=EPERM inet6=EPERM unix=ok
+NET https_allowed=ok https_unlisted=proxy403 https_wrongport=proxy403 tcp=EPERM udp=EPERM dns=EPERM
+SOCK families=1 inet_highbits=EPERM pair_unix=ok pair_inet=EPERM io_uring=ENOSYS
+REUSE listen_connect=EACCES listen_tfo=EPERM accept_connect=EACCES accept_tfo=EPERM
+READY
+GET http://svc:8080/ 200 inbound-hello
+GET http://svc:8080/fetch 200 fetch=ok
+
+== landlock=on seccomp=noinet+tfo listener=tcp
+KERNEL mptcp_socket=EPROTONOSUPPORT
+PROTO listener=6 accepted=6 (6=TCP 262=MPTCP)
+OLDTHREADS 8 forbidden_read=EACCES exec=EPERM inet=EPERM inet6=EPERM unix=ok
+NET https_allowed=ok https_unlisted=proxy403 https_wrongport=proxy403 tcp=EPERM udp=EPERM dns=EPERM
+SOCK families=1 inet_highbits=EPERM pair_unix=ok pair_inet=EPERM io_uring=ENOSYS
+REUSE listen_connect=EACCES listen_tfo=EPERM accept_connect=EACCES accept_tfo=EPERM
+READY
+GET http://svc:8080/ 200 inbound-hello
+GET http://svc:8080/fetch 200 fetch=ok
+
+PROBLEMS none

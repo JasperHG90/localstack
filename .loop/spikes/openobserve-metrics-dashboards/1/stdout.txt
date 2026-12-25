@@ -1,0 +1,102 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T13:38:23.970Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T13:38:23.970Z	[34mINFO[0m	running all migrations
+2026-12-09T13:38:24.048Z	[34mINFO[0m	migration done
+openobserve mem idle: 438.9MiB / 15.65GiB
+[ok] root mints ingestion token 'prometheus': 200 {"data":{"name":"prometheus","token":"o2
+[ok] token reads back as o2oi_...: o2oi_
+prometheus: prometheus, version 3.2.1 (branch: HEAD, revision: 804c49d58f3f3784c77c9c8ec17c9062092cae27)
+targets up: {(('__name__', 'up'), ('instance', 'spkm-node:9100'), ('job', 'node'), ('node', 'spikenode')): 1.0, (('__name__', 'up'), ('instance', '127.0.0.1:9090'), ('job', 'prometheus')): 1.0}
+queue after 150s: {'samples_sent': 5157.0, 'samples_failed': 0.0, 'samples_retried': 0.0, 'samples_dropped': 0, 'pending': 1081.0, 'bytes_sent': 102338.0, 'highest_ts_in': 1796823640.0, 'highest_ts_sent': 1796823610.0, 'shards': 1.0, 'prom_rss_bytes': 59518976.0}
+[ok] remote_write sent samples, none failed: {'samples_sent': 5157.0, 'samples_failed': 0.0, 'samples_retried': 0.0, 'samples_dropped': 0, 'pending': 1081.0, 'bytes_sent': 102338.0, 'highest_ts_in': 1796823640.0, 'highest_ts_sent': 1796823610.0, 'shards': 1.0, 'prom_rss_bytes': 59518976.0}
+metric streams: 595, e.g. ['go_gc_cycles_automatic_gc_cycles_total', 'go_gc_cycles_forced_gc_cycles_total', 'go_gc_cycles_total_gc_cycles_total', 'go_gc_duration_seconds', 'go_gc_duration_seconds_count', 'go_gc_duration_seconds_sum', 'go_gc_gogc_percent', 'go_gc_gomemlimit_bytes']
+[ok] metric streams appear (node_* and prometheus_*): 595
+[ok] root PromQL instant query returns data: 200 {"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"spkm-node:9100","job":"node","node":"spikenode"},"value":[1796823667,"1"]}]},"trace_id":"01a25b09526a
+[ok] token: PromQL query 401: 401 Unauthorized Access
+[ok] token: PromQL query_range 401: 401 Unauthorized Access
+[ok] token: series 401: 401 Unauthorized Access
+[ok] token: label values 401: 401 Unauthorized Access
+[ok] token: SQL _search on metrics 401: 401 Unauthorized Access
+[ok] token: list streams 401: 401 Unauthorized Access
+--- outage: stop openobserve for 120s
+queue while down: {'samples_sent': 50686.0, 'samples_failed': 0.0, 'samples_retried': 42048.0, 'samples_dropped': 0, 'pending': 6337.0, 'bytes_sent': 136896.0, 'highest_ts_in': 1796823760.0, 'highest_ts_sent': 1796823640.0, 'shards': 1.0, 'prom_rss_bytes': 49180672.0} peak pending 6337.0
+[ok] prometheus ready and running while openobserve down: 200 true restarts=0
+[ok] prometheus holds the backlog (send lag grows, nothing dropped): lag=120.0s
+prometheus log lines on remote write errors: 2
+queue after restart: {'samples_sent': 69958.0, 'samples_failed': 0.0, 'samples_retried': 54312.0, 'samples_dropped': 0, 'pending': 1081.0, 'bytes_sent': 312615.0, 'highest_ts_in': 1796823820.0, 'highest_ts_sent': 1796823790.0, 'shards': 1.0, 'prom_rss_bytes': 46858240.0}
+[ok] queue drains after openobserve returns: caught up in 30s
+up{job=node} points across outage window (123s down, step 30s): 7 [-60, -30, 0, 30, 60, 90, 120]
+[ok] samples scraped during the outage were backfilled: 3
+--- ingesting 275s more
+--- R2 queries (root, query_range over the ingest window, step 30s)
+ok-empty  [seaweedfs] -sum by (bucket) (rate(SeaweedFS_s3_bucket_traffic_sent_bytes_total[5m]))  -> series=0 points=0
+ok-data   [cluster-overview] 100 * count(count by (job) (up == 1)) / count(count by (job) (up))  -> series=1 points=19
+ok-data   [cluster-overview] 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle",job="node"}[1m])) * 100)  -> series=1 points=18
+ok-empty  [cluster-overview] avg(100 * (1 - (node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"})))  -> series=0 points=0
+[FAIL] query has data (metrics exist locally): avg(100 * (1 - (node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"}))): series=0 points=0
+ok-data   [cluster-overview] avg(100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle",job="node"}[5m])) * 100))  -> series=1 points=18
+ok-data   [cluster-overview] count(up{job="node"} == 1)  -> series=1 points=19
+ok-empty  [seaweedfs] histogram_quantile(0.95, sum by (le, type) (rate(SeaweedFS_s3_request_seconds_bucket[5m])))  -> series=0 points=0
+ok-empty  [cluster-overview] max by (exported_job) (nomad_client_allocs_running{exported_job=~"vault|registry|hermes|loki|grafana|alloy|tempo|redis"})  -> series=0 points=0
+ok-data   [seaweedfs] max(SeaweedFS_volumeServer_disk_error_status) or vector(0)  -> series=1 points=21
+ok-empty  [nomad] max(nomad_raft_leader_lastContact)  -> series=0 points=0
+ok-data   [cluster-overview] min(100 * node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|fuse.*",job="node"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|fuse.*",job="node"})  -> series=1 points=19
+ok-empty  [cluster-overview] node_memory_MemTotal_bytes{job="node"} - node_memory_MemAvailable_bytes{job="node"}  -> series=0 points=0
+[FAIL] query has data (metrics exist locally): node_memory_MemTotal_bytes{job="node"} - node_memory_MemAvailable_bytes{job="node"}: series=0 points=0
+ok-empty  [seaweedfs] sum by (bucket) (SeaweedFS_s3_bucket_object_count)  -> series=0 points=0
+ok-empty  [seaweedfs] sum by (bucket) (SeaweedFS_s3_bucket_size_bytes)  -> series=0 points=0
+ok-empty  [seaweedfs] sum by (bucket) (rate(SeaweedFS_s3_bucket_traffic_received_bytes_total[5m]))  -> series=0 points=0
+ok-empty  [seaweedfs] sum by (code) (rate(SeaweedFS_s3_request_total{code!~"2.."}[5m]))  -> series=0 points=0
+ok-empty  [nomad] sum by (node_class) (nomad_client_allocs_running{node_class=~".*"})  -> series=0 points=0
+ok-empty  [seaweedfs] sum by (type) (rate(SeaweedFS_s3_request_total[5m]))  -> series=0 points=0
+ok-empty  [seaweedfs] sum(SeaweedFS_s3_bucket_object_count)  -> series=0 points=0
+ok-empty  [seaweedfs] sum(SeaweedFS_s3_bucket_size_bytes)  -> series=0 points=0
+ok-empty  [seaweedfs] sum(SeaweedFS_s3_in_flight_requests)  -> series=0 points=0
+ok-empty  [seaweedfs] sum(SeaweedFS_volumeServer_volumes)  -> series=0 points=0
+ok-empty  [nomad] sum(nomad_client_allocs_failed{exported_job=~".*"})  -> series=0 points=0
+ok-empty  [nomad] sum(nomad_client_allocs_pending{exported_job=~".*"})  -> series=0 points=0
+ok-empty  [nomad] sum(nomad_client_allocs_running{exported_job=~".*"})  -> series=0 points=0
+ok-empty  [nomad] sum(nomad_client_allocs_terminal{exported_job=~".*"})  -> series=0 points=0
+ok-empty  [nomad] sum(nomad_nomad_blocked_evals_total_blocked)  -> series=0 points=0
+ok-empty  [nomad] sum(nomad_nomad_eval_waiting)  -> series=0 points=0
+ok-empty  [nomad] topk(15, sum by (exported_job, task) (increase(nomad_client_allocs_oom_killed{exported_job=~".*"}[1h])))  -> series=0 points=0
+ok-empty  [nomad] topk(15, sum by (exported_job, task) (increase(nomad_client_allocs_restart{exported_job=~".*"}[6h])))  -> series=0 points=0
+ok-empty  [nomad] topk(20, nomad_client_allocs_cpu_total_percent_value{exported_job=~".*",task_group=~".*"})  -> series=0 points=0
+ok-empty  [nomad] topk(20, nomad_client_allocs_memory_cache_value{exported_job=~".*",task_group=~".*"})  -> series=0 points=0
+ok-empty  [nomad] topk(20, nomad_client_allocs_memory_rss_value{exported_job=~".*",task_group=~".*"})  -> series=0 points=0
+ok-empty  [nomad] up{job="nomad"}  -> series=0 points=0
+ok-empty  [seaweedfs] up{job="seaweedfs"}  -> series=0 points=0
+ok-data   [cluster-overview] up{job=~"nomad|consul|haproxy|postgres|seaweedfs|prometheus|nats"}  -> series=1 points=19
+--- diagnostics for vector-vector binary ops
+diag ok-empty  node_memory_MemTotal_bytes{job="node"} -> series=0 points=0
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[]},"trace_id":"01a25b10310a7bd0a87bd7320c4990ed"}
+diag ok-empty  node_memory_MemAvailable_bytes{job="node"} -> series=0 points=0
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[]},"trace_id":"01a25b10310d7872a703b21e435f8749"}
+diag ok-empty  node_memory_MemTotal_bytes{job="node"} - 0 -> series=0 points=0
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[]},"trace_id":"01a25b1031117623816b37905ef72c42"}
+diag ok-empty  node_memory_MemTotal_bytes{job="node"} - on(instance, job) node_memory_MemAvailable_bytes{job="node"} -> series=0 points=0
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[]},"trace_id":"01a25b10311470628ff250f1c729a9b5"}
+diag ok-empty  node_memory_MemTotal_bytes{job="node"} - ignoring(__name__) node_memory_MemAvailable_bytes{job="node"} -> series=0 points=0
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[]},"trace_id":"01a25b10311672d2b25086a4c8b46d84"}
+diag ok-empty  sum(node_memory_MemTotal_bytes{job="node"}) - sum(node_memory_MemAvailable_bytes{job="node"}) -> series=0 points=0
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[]},"trace_id":"01a25b10311977c0985e330dcbe24ebf"}
+diag ok-data   node_filesystem_avail_bytes{job="node"} / node_filesystem_size_bytes{job="node"} -> series=3 points=57
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[{"metric":{"device":"/dev/vdb1","fstype":"btrfs","instance":"spkm-node:9100","job":"node","mountpoint":"/etc/resolv.conf","node":"spikenode"},"value":[1796824117,"0.22682497546538313"]},{"metric":{"device":"/dev/vdb1","fstype":"btrfs","inst
+diag ok-data   prometheus_tsdb_head_series / prometheus_tsdb_head_chunks -> series=1 points=19
+     instant: 200 {"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"127.0.0.1:9090","job":"prometheus"},"value":[1796824117,"1"]}]},"trace_id":"01a25b1031417311910353993515d2d5"}
+label values exported_job (match nomad_client_allocs_running): 200 {"status":"success","data":[]}
+[ok] label values API answers for exported_job: 200
+label values job (match up): 200 {"status":"success","data":["node","prometheus"]}
+[ok] label values API answers for job: 200
+[ok] series API answers: 200 {"status":"success","data":[{"node":"spikenode","__name__":"up","instance":"spkm-node:9100","job":"node"}]}
+--- load
+queue final: {'samples_sent': 85726.0, 'samples_failed': 0.0, 'samples_retried': 54312.0, 'samples_dropped': 0, 'pending': 1081.0, 'bytes_sent': 628920.0, 'highest_ts_in': 1796824090.0, 'highest_ts_sent': 1796824060.0, 'shards': 1.0, 'prom_rss_bytes': 44277760.0}
+prometheus head series: {(('__name__', 'prometheus_tsdb_head_series'), ('instance', '127.0.0.1:9090'), ('job', 'prometheus')): 1752.0}
+samples appended/s (5m): {(('instance', '127.0.0.1:9090'), ('job', 'prometheus'), ('type', 'float')): 58.400000000000006, (('instance', '127.0.0.1:9090'), ('job', 'prometheus'), ('type', 'histogram')): 0.0}
+series per job: {(('job', 'node'),): 1081.0, (('job', 'prometheus'),): 671.0}
+samples scraped per job per scrape: {(('job', 'node'),): 1076.0, (('job', 'prometheus'),): 666.0}
+openobserve metric stream stats (sizes in MB): {'doc_num': 29184, 'storage_size': 5.525735855102539, 'compressed_size': 4.446372032165527, 'streams': 595}
+org summary: 200 {"streams":{"num_streams":597,"total_records":29186,"total_storage_size":5.526759147644043,"total_compressed_size":4.457585334777832,"total_index_size":0.01826190948486328,"total_mindex_size":0.0},"pipelines":{"num_realtime":0,"num_scheduled":0,"trigger_status":{"healthy":0,"failed":0,"warning":0}},"alerts":{"num_realtime":0,"num_scheduled":0,"trigger_status":{"healthy":0,"failed":0,"warning":0}},"total_functions":0,"total_dashboards":0}
+openobserve mem after ingest+queries: 587.4MiB / 15.65GiB
+prometheus mem: 76.92MiB / 15.65GiB
+R1: 15/15 R2: 37/39

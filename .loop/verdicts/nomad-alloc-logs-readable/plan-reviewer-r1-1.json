@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "O2 touches only .okf/components/terraform-roots.md, but two other pages state as fact that the deploy token cannot read alloc logs and would become false after O1: .okf/components/gcs-backups.md:146 ('The operator token cannot read alloc logs, so the exit code says what failed') and docs/reference/gcs-backups.md:150 ('Exit codes, because the `deploy` token cannot read alloc logs'). O2's touches, its checked-by and eval row r2 leave them out, so the ticket would ship with knowledge that contradicts the change.",
+      "anchor": ".okf/components/gcs-backups.md:146",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "1dd7b5ad6dd235e03bc17092a88840b32035879be6a363c049482a048c49be08"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T19:25:01+00:00",
+  "checklist": null
+}

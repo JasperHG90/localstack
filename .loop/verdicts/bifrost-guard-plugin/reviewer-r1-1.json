@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The list of what still reaches the provider leaves out gaps seen on the real image: /v1/completions, Gemini's own generateContent path, an AWS secret key whose label is followed by more than four spaces and signs (aligned config) or is written with spaces, and a BSN or IBAN grouped in other ways. The AWS table row reads as if any = or : after the label is enough.",
+      "anchor": "docs/reference/llm-gateway.md:124",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The plan asks for the AQ. prefix to be checked against the shape of the cluster's own Gemini key while building. Nothing in the change or the handover says this was done, and the component page still calls the pattern a guess.",
+      "anchor": ".okf/components/agentgateway.md:116",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "3409e7549b635828cce5c47fbea97a60ade611c869b4e8d48d7b88860a60ee2e",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-17T19:32:21+00:00",
+  "checklist": null
+}

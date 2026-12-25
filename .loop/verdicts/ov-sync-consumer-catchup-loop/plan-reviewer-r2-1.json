@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Untested upload types plus no memory bring the loop back. Spike 4 measured 22 types, and the plan adds a refusal record for 4xx and a blank skip.",
+      "anchor": ".loop/spikes/ov-sync-consumer-catchup-loop/4/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Folder names decided which folders were upload folders. The plan now says a folder's name never decides anything, and r3 tests dotted and extensionless folders.",
+      "anchor": ".loop/plans/ov-sync-consumer-catchup-loop/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The re-check under the key lock covers only the ordering where the event takes the lock first. When catch-up takes the lock first and uploads a new key, the event for that key then takes the lock, reads the object and uploads the same version again, because the event path has no way to know that version was already sent. This happens at every restart, when catch-up's first pass runs while the backlog drains. O3 says \"cannot both send it\", and r4's race test as written (event already in flight) misses this ordering. The plan needs a per-version record the event path checks, for example the delivered ETag per key in the same KV bucket.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:47",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r4"
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "The timeout change ignored AckWait and the server's timeout of 120. Spike 4 shows OpenViking ignores the add's timeout. The plan raises the client timeout to 10 minutes, sends in-progress acks, and lists D/name after an error. nats.go v1.55's jetstream.Msg has InProgress.",
+      "anchor": "applications/ov-sync-consumer/main.go:104",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r4"
+    },
+    {
+      "id": "p5",
+      "disposition": "resolved",
+      "claim": "The event-path delete of D/name was not planned. O4 now deletes it recursively, counts a file-less ghost as gone, and r5 tests it.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer.go:283",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r5"
+    },
+    {
+      "id": "p6",
+      "disposition": "resolved",
+      "claim": "P1 and O1 folded three causes together. They are now split into P1-P4 and O1-O4, and the facts match the prose.",
+      "anchor": ".loop/plans/ov-sync-consumer-catchup-loop/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p7",
+      "disposition": "open",
+      "claim": "\"Files under D/name after an add error mean OpenViking accepted it\" holds only for a key's first version. For an update, D/name already holds the previous version's files, so any add error (a 500 or a client timeout where the add actually failed) is acked as success and the new version is silently dropped. Catch-up compares presence only, so it never repairs this. The plan has to tell the versions apart, for example with a delivered-ETag record (the same fix as p3), or by deleting D/name before a re-add so that files after an error can only be new.",
+      "anchor": ".loop/plans/ov-sync-consumer-catchup-loop/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r4"
+    },
+    {
+      "id": "p8",
+      "disposition": "open",
+      "claim": "The refusal record keeps only 4xx, so a type that always gets a 5xx and stores nothing is still retried 20 times on the event path, then once every catch-up pass forever. Spike 4 found no such type, but it used one made-up sample per type, and its own limits note that the NUL failure depends on a file's bytes. R2's \"none can loop\" covers 4xx only. Say what ends a version that keeps failing: for example, record it when the event dead-letters, or after N failed catch-up passes.",
+      "anchor": ".loop/plans/ov-sync-consumer-catchup-loop/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    },
+    {
+      "id": "p9",
+      "disposition": "open",
+      "claim": "Routing every non-text object to upload sends PDFs, zips and office files through a path that holds each object in memory twice (io.ReadAll, then a bytes.Buffer multipart form). That path runs in up to 4 workers plus catch-up, in a task with memory = 128 and GOMEMLIMIT 100MiB. Today only images under 0.5 MB take it. A PDF of a few tens of MB OOM-kills the consumer. On restart the event redelivers and catch-up runs again, so every crash re-sends the file: the loop comes back as a crash loop. Spike/check question: what are the largest non-text objects under both synced prefixes of the live ov-sync bucket? The plan then needs a size cap (skip or record as refused), a streamed upload, or a higher memory limit, and the jobspec in touches if it changes.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/openviking.go:161",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "6294aacf2b25d9946e288e9f39d9bd8d0d49679edbc2415df241b22a31bcab2d"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T21:22:24+00:00",
+  "checklist": null
+}

@@ -1,0 +1,39 @@
+openobserve build_type: enterprise
+otel plugin entry: {"enabled": true, "name": "otel", "config": {"service_name": "bifrost", "collector_url": "127.0.0.1:4319", "trace_type": "genai_extension", "protocol": "grpc", "insecure": true, "plugin_span_filter": {"mode": "include", "plugins": []}, "disable_root_span_content": true}}
+create virtual key agent-alpha: 200 {"message":"Virtual key created successfully","virtual_key":{"agent_grants":[],"allow_all_providers":false,"calendar_ali
+GET mapping before any PUT: 200 {"agent_name_fields":[],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+create virtual key agent-zero: 200 {"message":"Virtual key created successfully","virtual_key":{"agent_grants":[],"allow_all_providers":false,"calendar_ali
+[ok] chat call 200 with []: 200 {"id":"chatcmpl-spike0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."
+  [agent-zero] span 'chat gpt-4o-mini' kind=3 {'bifrost_virtual_key_id': '08b68eaf-92e1-4383-9203-5ede85', 'bifrost_virtual_key_name': 'agent-zero', 'gen_ai_agent_version': 'v2.7.0'}
+  [agent-zero] span '/v1/chat/completions' kind=2 {'gen_ai_agent_version': 'v2.7.0', 'http_user_agent': 'Python-urllib/3.12', 'user_agent_original': 'Python-urllib/3.12'}
+agents API: 200 {"agents":[],"total":0}
+agents before PUT: []
+PUT mapping ['bifrost.virtual_key.name']: 200 {"agent_name_fields":["bifrost.virtual_key.name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+GET mapping after: 200 {"agent_name_fields":["bifrost.virtual_key.name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+[ok] PUT ['bifrost.virtual_key.name'] accepted and GET returns it: 200 stored=['bifrost.virtual_key.name']
+agents API: 200 {"agents":[],"total":0}
+agents right after dotted PUT (old spans only): []
+[ok] chat call 200 with []: 200 {"id":"chatcmpl-spike0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."
+  [agent-alpha] span 'chat gpt-4o-mini' kind=3 {'bifrost_virtual_key_id': '754c8e6e-b5cc-4c88-b45d-a0916e', 'bifrost_virtual_key_name': 'agent-alpha', 'gen_ai_agent_name': 'agent-alpha', 'gen_ai_agent_version': 'v2.7.0'}
+  [agent-alpha] span '/v1/chat/completions' kind=2 {'gen_ai_agent_version': 'v2.7.0', 'http_user_agent': 'Python-urllib/3.12', 'user_agent_original': 'Python-urllib/3.12'}
+agents API: 200 {"agents":[],"total":0}
+agents API: 200 {"agents":[{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":1}
+agents API: 200 {"agents":[{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":1}
+dotted form lists agent-alpha: True after 10s more; agent-zero (pre-PUT) listed: False
+PUT mapping ['bifrost_virtual_key_name']: 200 {"agent_name_fields":["bifrost_virtual_key_name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+GET mapping after: 200 {"agent_name_fields":["bifrost_virtual_key_name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+[ok] PUT ['bifrost_virtual_key_name'] accepted and GET returns it: 200 stored=['bifrost_virtual_key_name']
+create virtual key agent-beta: 200 {"message":"Virtual key created successfully","virtual_key":{"agent_grants":[],"allow_all_providers":false,"calendar_ali
+[ok] chat call 200 with []: 200 {"id":"chatcmpl-spike0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."
+  [agent-beta] span 'chat gpt-4o-mini' kind=3 {'bifrost_virtual_key_id': '7c95bc3f-0f14-4fca-b6c4-29ae37', 'bifrost_virtual_key_name': 'agent-beta', 'gen_ai_agent_name': 'agent-beta', 'gen_ai_agent_version': 'v2.7.0'}
+  [agent-beta] span '/v1/chat/completions' kind=2 {'gen_ai_agent_version': 'v2.7.0', 'http_user_agent': 'Python-urllib/3.12', 'user_agent_original': 'Python-urllib/3.12'}
+agents API: 200 {"agents":[{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":1}
+agents API: 200 {"agents":[{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":1}
+agents API: 200 {"agents":[{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":1}
+agents API: 200 {"agents":[{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":1}
+agents API: 200 {"agents":[{"name":"agent-beta","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885343417948,"last_seen":1796885343417948},{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":2}
+agents API: 200 {"agents":[{"name":"agent-beta","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885343417948,"last_seen":1796885343417948},{"name":"agent-alpha","id":null,"source_stream":"default","source_stream_type":"traces","env":null,"version":"v2.7.0","first_seen":1796885309927407,"last_seen":1796885309927407}],"total":2}
+column form lists agent-beta: True after 40s more; agent-zero listed: False
+[ok] Agents API lists the virtual key name (dotted or column form): {'dotted': True, 'column': True, 'agents': ['agent-beta', 'agent-alpha']}
+
+6/6 checks passed

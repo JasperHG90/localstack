@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-log-dashboards",
+  "plan_hash": "001f694689b4099a542da6e72b7ba0f5175189ec5f9a1ab2f0fcd8417485fd20",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The Grafana dashboards' 30 log panels are LogQL over Loki, which `grafana-loki-removal` retires, and their OpenObserve twins leave them out"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator reads each service's logs and log error rates in OpenObserve dashboards kept in git"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Every Grafana log panel has a same-titled OpenObserve SQL panel or a quoted reason, and the Logs dashboard exists",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/applications/openobserve/dashboards/logs.json",
+        "deployments/applications/openobserve/dashboards",
+        "cli/tests/test_openobserve_dashboards.py"
+      ],
+      "checked_by": "`uv run --directory cli pytest cli/tests/test_openobserve_dashboards.py` (for each of the 12 Grafana files, every panel whose datasource type is `loki` has a same-titled OpenObserve panel with `queryType: \"sql\"` and `stream_type: \"logs\"` on stream `nomad` or `journal`, the quoted-title escape allowed only for \"Live tail\" and \"Error tail\" in `logs.json`; no description holds \"logs are not in OpenObserve\" or \"come with loop ticket openobserve-log-dashboards\"; each of the 12 files sets `defaultDatetimeDuration` to relative `1h`; no OpenObserve query holds LogQL, filters on `job`, or uses `re_match(` with `\\b`; the PromQL-only check covers the non-log panels; `logs.json` is v8 with no template variables); after the apply, every kept log panel showing lines or counts for the last hour",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The knowledge bundle and the monitoring reference say log panels are in OpenObserve",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/openobserve.md",
+        "docs/reference/monitoring.md"
+      ],
+      "checked_by": "`kmctl check` and `just pre_commit`",
+      "seen_by": "operator"
+    }
+  ]
+}

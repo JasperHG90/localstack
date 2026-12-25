@@ -1,0 +1,75 @@
+ingest: 200 {}
+rows in stream: [{'n': 480}]
+schema: {
+ "_o2_ingest_ts": "Int64",
+ "_timestamp": "Int64",
+ "duration": "Int64",
+ "end_time": "UInt64",
+ "events": "Utf8",
+ "flags": "Int64",
+ "links": "Utf8",
+ "operation_name": "Utf8",
+ "ov_postgres_rows": "Utf8",
+ "ov_retrieval_keyword_hits": "Utf8",
+ "ov_retrieval_outcome": "Utf8",
+ "reference_parent_span_id": "Utf8",
+ "reference_parent_trace_id": "Utf8",
+ "reference_ref_type": "Utf8",
+ "service_name": "Utf8",
+ "span_id": "Utf8",
+ "span_kind": "Utf8",
+ "span_status": "Utf8",
+ "start_time": "UInt64",
+ "status_code": "Int64",
+ "status_message": "Utf8",
+ "trace_id": "Utf8"
+}
+sample row: [
+ {
+  "_o2_ingest_ts": 1796734369267899,
+  "_timestamp": 1796734310253466,
+  "duration": 11000,
+  "end_time": 1796734310264466000,
+  "events": "[]",
+  "flags": 1,
+  "links": "[]",
+  "operation_name": "ov_retrieval.fuse_keywords",
+  "ov_retrieval_keyword_hits": "27",
+  "ov_retrieval_outcome": "skipped_disabled",
+  "reference_parent_span_id": "5005680f24c778a5",
+  "reference_parent_trace_id": "9b4e164b5716dc2e343ada2a76e5ae78",
+  "reference_ref_type": "ChildOf",
+  "service_name": "openviking",
+  "span_id": "1b2ededb8fc85fc0",
+  "span_kind": "1",
+  "span_status": "UNSET",
+  "start_time": 1796734310253466000,
+  "status_code": 0,
+  "status_message": "",
+  "trace_id": "9b4e164b5716dc2e343ada2a76e5ae78"
+ }
+]
+NOTE: int attributes arrive as Utf8 so avg() needs CAST(... AS DOUBLE); bare avg() is refused:
+bare avg -> 400 {"code":20008,"message":"Search SQL execute error","error_detail":"Error during planning: Internal error: Function 'avg' failed to match any signature, errors: 
+
+== Keyword pass outcome: MATCH
+SQL: SELECT histogram(_timestamp, '10 minute') AS t, ov_retrieval_outcome AS outcome, count(*) AS n FROM "default" WHERE operation_name = 'ov_retrieval.fuse_keywords' GROUP BY t, outcome ORDER BY t
+buckets/series: 36
+
+== Diversity pass outcome: MATCH
+SQL: SELECT histogram(_timestamp, '10 minute') AS t, ov_retrieval_outcome AS outcome, count(*) AS n FROM "default" WHERE operation_name = 'ov_retrieval.diversify' GROUP BY t, outcome ORDER BY t
+buckets/series: 25
+
+== pgvector p95 by operation: MATCH
+SQL: SELECT histogram(_timestamp, '10 minute') AS t, operation_name AS op, approx_percentile_cont(duration, 0.95) AS p95 FROM "default" WHERE operation_name LIKE 'ov_postgres.%' GROUP BY t, op ORDER BY t
+series: 26; sample got/exact: [((1796727000000000, 'ov_postgres.search_by_vector'), 179000.0, 179000), ((1796727000000000, 'ov_postgres.upsert'), 36000.0, 36000), ((1796727600000000, 'ov_postgres.search_by_vector'), 164000.0, 164000), ((1796727600000000, 'ov_postgres.upsert'), 39000.0, 39000)]
+
+== Keyword hits avg: MATCH
+SQL: SELECT histogram(_timestamp, '10 minute') AS t, avg(CAST(ov_retrieval_keyword_hits AS DOUBLE)) AS a FROM "default" WHERE operation_name = 'ov_retrieval.fuse_keywords' GROUP BY t ORDER BY t
+buckets/series: 13
+
+== Rows per pgvector search avg: MATCH
+SQL: SELECT histogram(_timestamp, '10 minute') AS t, avg(CAST(ov_postgres_rows AS DOUBLE)) AS a FROM "default" WHERE operation_name = 'ov_postgres.search_by_vector' GROUP BY t ORDER BY t
+buckets/series: 13
+
+RESULT: all five panels answered

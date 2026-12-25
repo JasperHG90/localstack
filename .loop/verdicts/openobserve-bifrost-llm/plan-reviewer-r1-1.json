@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "O1's facts do not match what O1 changes. Its checked_by expects `terraform plan` to show 'only the adds and the two job updates', but O1 touches no jobspec: the openobserve.hcl update and the new openobserve-agent job (an add, not an update) both belong to O2. Its checked_by also relies on a test in `cli/tests/test_openobserve.py` that its touches leave out. If plan.split cuts O1 into its own ticket, that ticket's check asks for job updates it cannot make, and its touches miss a test file it has to edit.",
+      "anchor": ".loop/plans/openobserve-bifrost-llm/README.md:O1",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "6c849b7301676ff933ad448a31cc9bcc1143651a1bd926272f7a1c8db92f9659"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T09:27:53+00:00",
+  "checklist": null
+}

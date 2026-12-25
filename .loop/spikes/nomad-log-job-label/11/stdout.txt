@@ -1,0 +1,9 @@
+M1 (in the file before Alloy started) labels: {alloc_id=\"11111111-aaaa-4bbb-8ccc-000000000001\", filename=\"/nomad/alloc/11111111-aaaa-4bbb-8ccc-000000000001/alloc/logs/web.stdout.0\", host=\"node-x\", job=\"nomad\"}
+U1 labels: {alloc_id=\"22222222-aaaa-4bbb-8ccc-000000000002\", filename=\"/nomad/alloc/22222222-aaaa-4bbb-8ccc-000000000002/alloc/logs/web.stdout.0\", host=\"node-x\", job=\"nomad\"}
+M2 (appended 10 s after start) labels: {alloc_id=\"11111111-aaaa-4bbb-8ccc-000000000001\", filename=\"/nomad/alloc/11111111-aaaa-4bbb-8ccc-000000000001/alloc/logs/web.stdout.0\", host=\"node-x\", job=\"nomad\", nomad_job=\"invented-job\"}
+U labelled after the rename within: 4.4s
+startup race: line read before the first discovery.file load labelled: False
+PASS: matched line carries nomad_job (loki leg)
+PASS: unmatched line passes without nomad_job
+PASS: matched line carries nomad_job (OTLP attribute)
+PASS: rewritten file picked up within 20 s

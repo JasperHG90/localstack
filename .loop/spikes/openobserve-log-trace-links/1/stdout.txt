@@ -1,0 +1,52 @@
+loki.source.file "nomad_alloc" {
+  targets    = discovery.relabel.nomad_alloc.output
+  forward_to = [loki.write.default.receiver, loki.process.nomad_trace_id.receiver, otelcol.receiver.loki.nomadraw.receiver]
+}
+
+
+loki.write "default" {
+  endpoint {
+    url = "http://spktl2-fakeloki:3100/loki/api/v1/push"
+  }
+}
+
+loki.process "nomad_trace_id" {
+  forward_to = [otelcol.receiver.loki.nomad.receiver]
+
+  stage.json {
+    expressions = { trace_id = "" }
+  }
+
+  stage.labels {
+    values = { trace_id = "" }
+  }
+}
+
+local.file "openobserve_token" {
+  filename  = "/secrets/openobserve_token"
+  is_secret = true
+}
+
+
+rows: nomad 5/5, nomadraw 5/5
+
+nomad columns: ['_timestamp', 'alloc_id', 'body', 'dropped_attributes_count', 'filename', 'host', 'job', 'log_file_name', 'log_file_path', 'loki_attribute_labels', 'stream', 'task', 'trace_id']
+  json_trace: body unchanged True, trace_id='7caf61c279e2c45054d6636a738d449c', other columns ['trace_id']
+  plain: body unchanged True, trace_id=None, other columns []
+  json_no_trace: body unchanged True, trace_id=None, other columns []
+  json_empty_trace: body unchanged True, trace_id='', other columns ['trace_id']
+  json_nested_trace: body unchanged True, trace_id=None, other columns []
+  json_trace loki_attribute_labels: stream,job,host,filename,alloc_id,task,trace_id
+
+nomadraw columns: ['_timestamp', 'alloc_id', 'body', 'dropped_attributes_count', 'filename', 'host', 'job', 'log_file_name', 'log_file_path', 'loki_attribute_labels', 'stream', 'task']
+  json_trace: body unchanged True, trace_id=None, other columns []
+  plain: body unchanged True, trace_id=None, other columns []
+  json_no_trace: body unchanged True, trace_id=None, other columns []
+  json_empty_trace: body unchanged True, trace_id=None, other columns []
+  json_nested_trace: body unchanged True, trace_id=None, other columns []
+
+fake Loki got 5 entries; label sets: ['{alloc_id="0badf00d-0000-4000-8000-000000000001", filename="/nomad/alloc/0badf00d-0000-4000-8000-000000000001/alloc/logs/web.stdout.0", host="node1", job="nomad", stream="stdout", task="web"}']
+  structured metadata seen: []
+  loki.write got every line unchanged and no trace_id label: True
+
+RESULT: trace_id lifted only where it should be

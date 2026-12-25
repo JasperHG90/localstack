@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "dns-fallback",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "e25e4356ccfff95fe5fd5241460d594581f41b877410d37321da6af40cc83d2d",
+    "tree": "65b2e7727c147a02ee41bd7f0e0c290beb1b1510",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/bootstrap.md"
+        ]
+      }
+    ],
+    "at": "2026-11-23T22:26:30+00:00"
+  },
+  "ask": "j-20261123T220718+0000-f0cd61a6",
+  "split": "j-20261123T221438+0000-0ebd7937",
+  "split_plan_hash": "a3f06509b0077c0176d17ae135e0e25c434b7381e120de33996c24b92349d5d6",
+  "split_hold": false,
+  "commit_sha": "4ae98ed7579e214310366763cb87ceaf8642d70c",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/dns-fallback",
+  "branch": "loop/dns-fallback",
+  "stamps": [
+    "1ebbb6bced480f204f9bfd65f03cb9743c5a92b1de3025a7be87c3f02a44b214",
+    "b462c4ab4b88e0c0c59463b4326f2ae4702455e54ca573981bfef30659d3678d",
+    "e25e4356ccfff95fe5fd5241460d594581f41b877410d37321da6af40cc83d2d"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/orchestrator",
+    "hash": "c9a7a1fb64d6399cb873ec8585cf82f9eb487a0552e6288bcb5cbd29ff4dc45c",
+    "at": "2026-11-23T22:15:52+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the network playbook still parses with the new play in it",
+      "fails_when": "ansible-playbook --syntax-check on bootstrap/playbooks/configure_network.yml exits nonzero",
+      "command": "cd bootstrap && ansible-playbook --syntax-check playbooks/configure_network.yml",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the new play targets only radxa and orange_pi_4a and writes a NetworkManager conf.d file whose [global-dns] has options timeout:1,attempts:2 and searches home, and whose [global-dns-domain-*] servers are 192.168.2.254, 1.1.1.1, 9.9.9.9 in that order",
+      "fails_when": "the test finds the play targeting any other host, a different server list or order, different options, or no searches=home",
+      "command": "uv run --directory cli pytest tests/test_bootstrap_dns_fallback.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the knowledge bundle passes its checks with the node pages and the decision record updated",
+      "fails_when": "kmctl check exits nonzero",
+      "command": "kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "after the operator runs the playbook, /etc/resolv.conf on radxa and orange_pi_4a lists 192.168.2.254, 1.1.1.1 and 9.9.9.9 with options timeout:1 attempts:2 and search home, getent hosts firebat still resolves on both, and after a Bifrost restart its container's /etc/resolv.conf shows the same",
+      "fails_when": "either node's resolv.conf lacks a fallback server, the options or search home, a short name such as firebat stops resolving, or Bifrost's container still lists only the router",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "e25e4356ccfff95fe5fd5241460d594581f41b877410d37321da6af40cc83d2d",
+    "started_at": "2026-11-23T22:26:35+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "65b2e7727c147a02ee41bd7f0e0c290beb1b1510",
+    "plan_hash": "a3f06509b0077c0176d17ae135e0e25c434b7381e120de33996c24b92349d5d6",
+    "eval_hash": "c9a7a1fb64d6399cb873ec8585cf82f9eb487a0552e6288bcb5cbd29ff4dc45c",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "a3f06509b0077c0176d17ae135e0e25c434b7381e120de33996c24b92349d5d6",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-23T22:08:14+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-11-23T22:15:47+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-11-23T22:16:03+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-23T22:21:14+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-11-23T22:24:56+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-11-23T22:26:30+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-23T22:28:53+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-23T22:28:53+00:00"
+}

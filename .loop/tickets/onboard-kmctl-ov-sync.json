@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-kmctl-ov-sync",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 1,
+  "review_rounds": 1,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261205T081452+0000-2b110761",
+  "split": "j-20261205T081612+0000-014fa0ce",
+  "split_plan_hash": "8d1a3667fae8e996261a099f6ff8ff36d2cc97c0e985837b3278d4f318d80b81",
+  "split_hold": false,
+  "commit_sha": "f1cf39f8f8b27b8cb7585b1e6ed68e515a7f2279",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/onboard-kmctl-ov-sync",
+  "branch": "loop/onboard-kmctl-ov-sync",
+  "stamps": [
+    "4fc9ae4cda414659e671d3eb079b7e4a5f52d78049e5747e5741d5c297a7212f"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "cb56318ca29027ce44f08f34ba9e9537bf3731ded12ad6318ad31e91451d6390",
+    "at": "2026-12-05T08:21:52+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "vault_ci_callers holds kmctl-openviking-sync for JasperHG90/kmctl, refs/heads/main, environment lab, workflow openviking-sync.yaml, ov_sync true, and the ov-sync prefixes map JasperHG90/kmctl/ to viking://user/jasper/resources/projects/kmctl/",
+      "fails_when": "test_default_callers or test_ov_sync_prefix_map fails, or either list lacks the kmctl entry",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "both roots were applied from saved plans that held only the resources onboard-repo allows, and vault read auth/jwt-github/role/kmctl-openviking-sync shows bound claims for JasperHG90/kmctl, refs/heads/main, lab and the openviking-sync.yaml workflow_ref",
+      "fails_when": "the role is missing or binds other claims, a plan held an unlisted change, or the apps root was not applied",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "no other caller, prefix or test entry changes",
+      "fails_when": "the diff touches any vault_ci_callers entry, prefix or expected test entry other than the new kmctl ones",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 1,
+    "binds": "4fc9ae4cda414659e671d3eb079b7e4a5f52d78049e5747e5741d5c297a7212f",
+    "started_at": "2026-12-05T08:27:44+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "23880c79f5f305c42cb8bda75243d39a42f8a61e",
+    "plan_hash": "8d1a3667fae8e996261a099f6ff8ff36d2cc97c0e985837b3278d4f318d80b81",
+    "eval_hash": "cb56318ca29027ce44f08f34ba9e9537bf3731ded12ad6318ad31e91451d6390",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "8d1a3667fae8e996261a099f6ff8ff36d2cc97c0e985837b3278d4f318d80b81",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-05T08:15:39+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-05T08:18:26+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-05T08:22:14+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-05T08:27:42+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T08:31:27+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-05T08:31:27+00:00"
+}

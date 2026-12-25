@@ -1,0 +1,10 @@
+host machine: aarch64
+manifest platforms:
+  linux/amd64 sha256:0f242757448644e360d213b469b79d5c61369b1339e74174334d4f4ba565ee15
+  linux/arm64 sha256:610b55d8fcb2050fcd6b815d8d421b04aa1c8592ce857c45fd4fd7de4b31952e
+image: arm64 public.ecr.aws/zinclabs/openobserve-enterprise@sha256:fd5a9d28b7533697d2cc1c99f3c72713064e7776c5cb716c62bb79ab3a02ffcc
+healthz: 200
+config: {"build_type":"enterprise","commit_hash":"511456cd4a3169fc131b18ff3d8f59206df0ec5a","telemetry_enabled":true,"sso_enabled":false,"native_login_enabled":true,"custom_logo_text":"","custom_logo_img":null,"custom_logo_dark_img":null,"custom_hide_self_logo":false,"editor_suggest_mode":"automatic"}
+log: 2026-12-08T21:32:50.450324191+00:00 INFO openobserve: Starting OpenObserve v1.2.0
+panics: 0
+RESULT: arm64 enterprise image runs

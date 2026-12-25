@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-eleven-repos-vault",
+  "plan_hash": "007758b0f3dcff644423b271c957ed4debbe7a3daf6231c1d80ca42730742ffe",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Eleven repositories have no Vault role, and seven of them no ov-sync prefix, so their workflows cannot log in to Vault or sync docs."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Each of the eleven repositories' openviking-sync workflow can log in to Vault, and the seven with docs can sync them into OpenViking."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The callers and prefixes are in Terraform and the tests",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/variables.tf",
+        "deployments/applications/services.tf",
+        "cli/tests/test_lab_auth_action.py"
+      ],
+      "checked_by": "`uv run --directory cli pytest tests/test_lab_auth_action.py -q`",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O2",
+      "change": "Both roots are applied and the roles exist in Vault",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/variables.tf",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "`vault read auth/jwt-github/role/<key>` for each key, and `vault read identity/oidc/role/ci-<key>` for the seven ov_sync keys",
+      "seen_by": "operator"
+    }
+  ]
+}

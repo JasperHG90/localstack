@@ -1,0 +1,3 @@
+ollama/deepseek-v4.1-flash listed=yes chat=200 
+ollama/gemma4:31b listed=yes chat=200 
+ollama/inkling-2-small listed=yes chat=200 

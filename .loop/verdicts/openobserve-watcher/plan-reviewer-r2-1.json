@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The state host volume was placed in the applications root, against the documented boundary, and touches left out the infrastructure files.",
+      "anchor": ".loop/plans/openobserve-watcher/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "8819823f9e655ea6b998a795b762034d5624cef7d216c45dc49af8bf88ac366f"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T05:41:42+00:00",
+  "checklist": null
+}

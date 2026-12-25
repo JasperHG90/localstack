@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Round 1-2 finding on restarting the oauth2-proxy allocs for container labels; the replanned source does not depend on container creation time, so the restart is no longer needed.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The nomad-allocs sidecar shares fate with Alloy and the plan does not list it. A prestart sidecar must be running before Alloy starts, so a sidecar that cannot start (image pull failure, a script crash) keeps Alloy from starting. Once any task in the group exhausts its restart policy (the alloy job sets none, so the default of 2 attempts in 30m with mode fail applies), Nomad fails the alloc and kills Alloy, and a system job's failed alloc is not rescheduled. The poller's 16 MB hard limit is set at its measured peak: spike 9 stdout shows maxrss_kb 16284 on jetson against a 16384 KiB limit. Three OOM kills in 30 minutes would stop all log shipping on that node until the next job change. Fix: make the sidecar `lifecycle { hook = \"poststart\", sidecar = true }` so Alloy never waits for it, give it a task-level `restart { mode = \"delay\" }` so it can never fail the alloc, and give it a memory limit with margin above the measured peak (or measure its anonymous RSS and show the margin). Add both to O2's checked-by.",
+      "anchor": ".loop/plans/nomad-log-job-label/README.md:44",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "R4 and the Memory paragraph say Alloy's anonymous use peaks at 84 MB. Spike 12 read RssAnon once per node from /proc/PID/status, so 84 MB is a snapshot, not a peak. oom_kill=0 only covers the current container, which a template change restarted the same day. On jetson, anonymous plus file-backed RSS is already 129 MB inside the 128 MB cgroup. At 112 MB, the 28 MB margin must also hold the hot pages of the Alloy binary and any growth in the loki.write and otelcol queues while Loki or OpenObserve is down. If Alloy OOM-loops on jetson or radxa, that node's logs stop, which is the failure the plan sets out to avoid. Fix: either run a spike that reads each node's Alloy cgroup memory.peak and memory.events (high/max), or VmHWM, after at least a day and a backend outage, and show that the peak fits under 112 MB with margin; or set GOMEMLIMIT on Alloy below 112 MB (for example 90MiB) so the Go runtime holds its heap under the cap, and add that to O2's checked-by.",
+      "anchor": ".loop/plans/nomad-log-job-label/README.md:110",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "The plan funds the sidecar's memory out of Alloy's so the group's total stays the same, because a system job that asks for more fails to place on full nodes. It says nothing about CPU. The new task adds a CPU reservation (spike 9 used cpu = 50) on top of Alloy's 200, and spike 12 read only the memory column of each node's Allocated Resources. If orangepi4a or ubuntu has no CPU left, the updated alloy alloc fails to place there and that node stops shipping logs. Fix: fund the sidecar's CPU from Alloy's 200 too (for example Alloy 180, nomad-allocs 20), so the group's CPU total stays unchanged, and put both numbers in O2's checked-by. Or show CPU headroom on every node.",
+      "anchor": ".loop/plans/nomad-log-job-label/README.md:104",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "open",
+      "claim": "The plan renders the script 'like the Grafana dashboards'. grafana.hcl writes `data = <<-EOF` followed by an indented `${logs_dashboard}` line. After templatefile substitutes the file, only the first line of the script carries the 8-space indent and the rest sit at column 0, so `<<-` strips nothing and the first line keeps its indent. JSON does not care about that. Python raises IndentationError on line 1. O2's checked-by tests only that the template uses `<<<<` delimiters and renders the file, so this passes the tests and crashes the sidecar on every node at apply. Combined with p2, it stops Alloy everywhere. Fix: put the interpolation at column 0 (or apply the matching indent() in services.tf). Add a test to test_alloy.py that renders the jobspec the way services.tf does, takes the template's data as Nomad's HCL heredoc would yield it, and checks that it equals the script byte for byte (or that compile() accepts it).",
+      "anchor": ".loop/plans/nomad-log-job-label/README.md:51",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p6",
+      "disposition": "open",
+      "claim": "O5 is marked kind: support with needs: none, but it ships alone. It changes only the Ansible templates, nothing in O1-O4 waits on it, it fixes a separate cause (P5) in a separate subsystem, and the prose says 'This plan no longer reads it'. plan.split reads a support outcome as part of a behaviour, so it will fold repo hygiene for an Ansible change into the logging ticket. Fix: mark O5 kind: behaviour (seen by: operator, through `podman ps --filter label=com.hashicorp.nomad.job_name=JOB`), or move it to its own ticket.",
+      "anchor": ".loop/plans/nomad-log-job-label/README.md:208",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "5e610f1318562dddd738af3466b8af6d43a03fb80737a3a32faa9138b729fa18"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T10:36:20+00:00",
+  "checklist": null
+}

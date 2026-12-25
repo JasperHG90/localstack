@@ -1,0 +1,18 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T19:07:45.028Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T19:07:45.028Z	[34mINFO[0m	running all migrations
+2026-12-09T19:07:45.089Z	[34mINFO[0m	migration done
+idle: {'stats_mib': 357.0, 'VmHWM': 419.43359375, 'VmRSS': 373.5546875, 'running': 'true', 'oomkilled': 'false'}
+burst: 2400000 lines, 850 MB JSON in 7s (344846 lines/s); {'sent': 2400000, 'ok': 999814, 'failed': 1400186, 'retries': 5, 'batches': 600, 'bytes': 849602495}
+HTTP codes per request: {'200': 600, '503': 5}
+errors (count): {
+ "200 Too old data, only last 5 hours data can be ingested. Data discarded. You can adjust ingestion max time by setting the environment variable ZO_INGEST_ALLOWED_UP": 355,
+ "503 {\"code\":503,\"message\":\"Error# MemoryTableOverflowError\"}": 5
+}
+age of oldest line in each sender's first accepted batch (h): [5.0, 5.0, 5.0, 5.0, 5.0]
+search count: 200 {"took":44,"took_detail":{"total":44,"cache_took":5,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":27},"hits":[{"c":999814,"oldest":1796825280224198}],"total":1,"from":0,"size":10,"cached_ratio":0,"scan_size":325,"idx_scan_size":16,"scan_records":999814,"trace_id":"01a25c352b2a7f71b
+=> stored 999814 lines, oldest 5.01 h old
+memory over 12 samples: docker stats max 648 MiB, VmRSS max 703 MiB, VmHWM (peak RSS) 920 MiB; after 30s quiet: {'stats_mib': 631.8, 'VmHWM': 919.8125, 'VmRSS': 710.08984375, 'running': 'true', 'oomkilled': 'false'}
+timeline (t, stats, rss): [(2.0, 386, 399), (11.3, 514, 586), (20.5, 486, 561), (29.9, 626, 703)]
+running true oomkilled false restarts 0 healthz 200
+R3 OOM part does not hold: no OOM

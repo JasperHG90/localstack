@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "llm-spans-identity",
+  "n": 6,
+  "command": "uv run python /tmp/claude-1000/spike-llmspans2/p2.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-llmspans2/p2.py",
+      "copy": "files/p2.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-llmspans2/harness.py",
+      "copy": "files/harness.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-llmspans2/stub_upstream.py",
+      "copy": "files/stub_upstream.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "1dd5a0c848c78f688abaa7817a21d8e22c85b419",
+  "fingerprint": "7d2c667b16a0a987e804ea70c4bb276c72a0b8069a1bb263b675d96bbaccb7a8",
+  "started_at": "2026-12-10T12:33:54+00:00",
+  "finished_at": "2026-12-10T12:35:27+00:00",
+  "duration_seconds": 93.798,
+  "timeout_seconds": 420.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

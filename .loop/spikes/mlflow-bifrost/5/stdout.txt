@@ -1,0 +1,243 @@
+=== variant A (ollama only, as bifrost.hcl) ===
+{
+    "rules": [
+        [
+            "mlflow-detect-issues",
+            9,
+            "virtual_key_name == \"mlflow\" && model == \"gpt-5-mini\""
+        ],
+        [
+            "not-router-passthrough",
+            10,
+            "virtual_key_name != \"router\""
+        ]
+    ],
+    "cases": {
+        "mlflow gpt-5-mini": {
+            "status": 200,
+            "content": "served-by:deepseek-v4.1-flash",
+            "routing_info": {
+                "provider": "ollama",
+                "model": "deepseek-v4.1-flash",
+                "key": "ollama-personal",
+                "requested_model": "gpt-5-mini"
+            },
+            "upstream": [
+                {
+                    "method": "POST",
+                    "path": "/v1/chat/completions",
+                    "key": "ollama",
+                    "model": "deepseek-v4.1-flash"
+                }
+            ],
+            "body": null
+        },
+        "mlflow openai/gpt-5-mini": {
+            "status": 200,
+            "content": "served-by:deepseek-v4.1-flash",
+            "routing_info": {
+                "provider": "ollama",
+                "model": "deepseek-v4.1-flash",
+                "key": "ollama-personal",
+                "requested_provider": "openai",
+                "requested_model": "gpt-5-mini"
+            },
+            "upstream": [
+                {
+                    "method": "POST",
+                    "path": "/v1/chat/completions",
+                    "key": "ollama",
+                    "model": "deepseek-v4.1-flash"
+                }
+            ],
+            "body": null
+        },
+        "mlflow ollama/deepseek-v4.1-flash": {
+            "status": 200,
+            "content": "served-by:deepseek-v4.1-flash",
+            "routing_info": {
+                "provider": "ollama",
+                "model": "deepseek-v4.1-flash",
+                "key": "ollama-personal",
+                "requested_provider": "ollama",
+                "requested_model": "deepseek-v4.1-flash"
+            },
+            "upstream": [
+                {
+                    "method": "POST",
+                    "path": "/v1/chat/completions",
+                    "key": "ollama",
+                    "model": "deepseek-v4.1-flash"
+                }
+            ],
+            "body": null
+        },
+        "mlflow openai/gpt-4o-mini": {
+            "status": 400,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"is_bifrost_error\":false,\"error\":{\"error\":\"failed to get config for provider openai: not found\",\"message\":\"failed to get config for provider openai: not found\"},\"extra_fields\":{\"routing_info\":{},\"provider\":\"openai\",\"original_model_requested\":\"gpt-4o-mini\",\"resolved_model_used\":\"gpt-4o-mini\",\"request_type\":\"chat_completion\"}}\n"
+        },
+        "mlflow gpt-4o-mini": {
+            "status": 400,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"is_bifrost_error\":false,\"error\":{\"message\":\"could not auto resolve a provider for the request, please specify a provider explicitly\"},\"extra_fields\":{\"routing_info\":{},\"original_model_requested\":\"gpt-4o-mini\",\"resolved_model_used\":\"gpt-4o-mini\",\"request_type\":\"chat_completion\"}}\n"
+        },
+        "mlflow gemini/gemini-2.5-flash": {
+            "status": 403,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"type\":\"provider_blocked\",\"is_bifrost_error\":false,\"status_code\":403,\"error\":{\"message\":\"Provider 'gemini' is not allowed for virtual key 'mlflow'\"},\"extra_fields\":{\"routing_info\":{},\"provider\":\"gemini\",\"original_model_requested\":\"gemini-2.5-flash\",\"resolved_model_used\":\"gemini-2.5-flash\",\"request_type\":\"chat_completion\",\"error_type\":\"policy_provider_blocked\"}}\n"
+        },
+        "other gpt-5-mini": {
+            "status": 400,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"is_bifrost_error\":false,\"error\":{\"message\":\"could not auto resolve a provider for the request, please specify a provider explicitly\"},\"extra_fields\":{\"routing_info\":{},\"original_model_requested\":\"gpt-5-mini\",\"resolved_model_used\":\"gpt-5-mini\",\"request_type\":\"chat_completion\"}}\n"
+        }
+    }
+}
+--- bifrost log lines mentioning routing/governance/error:
+{"level":"info","time":"2026-11-30T12:13:28Z","message":"log cleanup routine started"}
+{"level":"info","time":"2026-11-30T12:13:28Z","message":"governance store initialized successfully"}
+{"level":"info","time":"2026-11-30T12:13:28Z","message":"[startup-timing] NewLocalGovernanceStore took 711.214µs"}
+{"level":"info","time":"2026-11-30T12:13:28Z","message":"[startup-timing] governance_startup_reset lock acquisition took 108.584µs (acquired=true)"}
+{"level":"warn","time":"2026-11-30T12:13:28Z","message":"git binary not found — Claude Code / Codex marketplace routes disabled"}
+{"level":"info","time":"2026-11-30T12:13:28Z","message":"plugin status: governance - active"}
+{"level":"info","time":"2026-11-30T12:13:28Z","message":"plugin status: routing - active"}
+{"level":"warn","time":"2026-11-30T12:13:28Z","message":"[Bifrost MCP] the Bifrost MCP spec is unavailable: the Bifrost MCP needs bifrost_url set: its tool calls address Bifrost through that URL"}
+{"level":"info","http.method":"GET","http.target":"/api/governance/routing-rules","http.status_code":200,"http.request_duration_ms":57,"http.remote_addr":"172.18.0.2:38960","http.user_agent":"Python-urllib/3.12","time":"2026-11-30T12:13:31Z","message":"request completed"}
+{"level":"info","http.method":"POST","http.target":"/api/governance/virtual-keys","http.status_code":200,"http.request_duration_ms":59,"http.remote_addr":"172.18.0.2:38974","http.user_agent":"Python-urllib/3.12","time":"2026-11-30T12:13:31Z","message":"request completed"}
+{"level":"info","http.method":"POST","http.target":"/api/governance/virtual-keys","http.status_code":200,"http.request_duration_ms":57,"http.remote_addr":"172.18.0.2:38984","http.user_agent":"Python-urllib/3.12","time":"2026-11-30T12:13:31Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":400,"http.request_duration_ms":0,"http.remote_addr":"172.18.0.2:39014","http.user_agent":"Python-urllib/3.12","trace_id":"5dde013f40b242dcb85a42e92c2cdb37","request_id":"088ef1cc-6fc4-4560-a307-fa0a710e9a0c","time":"2026-11-30T12:13:31Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":400,"http.request_duration_ms":3,"http.remote_addr":"172.18.0.2:39026","http.user_agent":"Python-urllib/3.12","trace_id":"4968089b57044042a501e4990d44d58a","request_id":"3400df4d-8c98-4469-be0d-ad5ba6aa9830","time":"2026-11-30T12:13:31Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":403,"http.request_duration_ms":0,"http.remote_addr":"172.18.0.2:39030","http.user_agent":"Python-urllib/3.12","trace_id":"da1d9b2e11504690b1d1f62b2db4cdea","request_id":"90b08dbd-c91a-4345-9d35-0e1cf3651052","time":"2026-11-30T12:13:31Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":400,"http.request_duration_ms":0,"http.remote_addr":"172.18.0.2:39040","http.user_agent":"Python-urllib/3.12","trace_id":"f6d008861daf443db74da70843be5a30","request_id":"56ef0105-abd2-4d39-a1ea-1791717fed25","time":"2026-11-30T12:13:31Z","message":"request completed"}
+=== variant B (plus openai provider) ===
+{
+    "rules": [
+        [
+            "mlflow-detect-issues",
+            9,
+            "virtual_key_name == \"mlflow\" && model == \"gpt-5-mini\""
+        ],
+        [
+            "not-router-passthrough",
+            10,
+            "virtual_key_name != \"router\""
+        ]
+    ],
+    "cases": {
+        "mlflow gpt-5-mini": {
+            "status": 200,
+            "content": "served-by:deepseek-v4.1-flash",
+            "routing_info": {
+                "provider": "ollama",
+                "model": "deepseek-v4.1-flash",
+                "key": "ollama-personal",
+                "requested_model": "gpt-5-mini"
+            },
+            "upstream": [
+                {
+                    "method": "POST",
+                    "path": "/v1/chat/completions",
+                    "key": "ollama",
+                    "model": "deepseek-v4.1-flash"
+                }
+            ],
+            "body": null
+        },
+        "mlflow openai/gpt-5-mini": {
+            "status": 200,
+            "content": "served-by:deepseek-v4.1-flash",
+            "routing_info": {
+                "provider": "ollama",
+                "model": "deepseek-v4.1-flash",
+                "key": "ollama-personal",
+                "requested_provider": "openai",
+                "requested_model": "gpt-5-mini"
+            },
+            "upstream": [
+                {
+                    "method": "POST",
+                    "path": "/v1/chat/completions",
+                    "key": "ollama",
+                    "model": "deepseek-v4.1-flash"
+                }
+            ],
+            "body": null
+        },
+        "mlflow ollama/deepseek-v4.1-flash": {
+            "status": 200,
+            "content": "served-by:deepseek-v4.1-flash",
+            "routing_info": {
+                "provider": "ollama",
+                "model": "deepseek-v4.1-flash",
+                "key": "ollama-personal",
+                "requested_provider": "ollama",
+                "requested_model": "deepseek-v4.1-flash"
+            },
+            "upstream": [
+                {
+                    "method": "POST",
+                    "path": "/v1/chat/completions",
+                    "key": "ollama",
+                    "model": "deepseek-v4.1-flash"
+                }
+            ],
+            "body": null
+        },
+        "mlflow openai/gpt-4o-mini": {
+            "status": 403,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"type\":\"provider_blocked\",\"is_bifrost_error\":false,\"status_code\":403,\"error\":{\"message\":\"Provider 'openai' is not allowed for virtual key 'mlflow'\"},\"extra_fields\":{\"routing_info\":{},\"provider\":\"openai\",\"original_model_requested\":\"gpt-4o-mini\",\"resolved_model_used\":\"gpt-4o-mini\",\"request_type\":\"chat_completion\",\"error_type\":\"policy_provider_blocked\"}}\n"
+        },
+        "mlflow gpt-4o-mini": {
+            "status": 400,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"is_bifrost_error\":false,\"error\":{\"message\":\"could not auto resolve a provider for the request, please specify a provider explicitly\"},\"extra_fields\":{\"routing_info\":{},\"original_model_requested\":\"gpt-4o-mini\",\"resolved_model_used\":\"gpt-4o-mini\",\"request_type\":\"chat_completion\"}}\n"
+        },
+        "mlflow gemini/gemini-2.5-flash": {
+            "status": 403,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"type\":\"provider_blocked\",\"is_bifrost_error\":false,\"status_code\":403,\"error\":{\"message\":\"Provider 'gemini' is not allowed for virtual key 'mlflow'\"},\"extra_fields\":{\"routing_info\":{},\"provider\":\"gemini\",\"original_model_requested\":\"gemini-2.5-flash\",\"resolved_model_used\":\"gemini-2.5-flash\",\"request_type\":\"chat_completion\",\"error_type\":\"policy_provider_blocked\"}}\n"
+        },
+        "other gpt-5-mini": {
+            "status": 400,
+            "content": null,
+            "routing_info": {},
+            "upstream": [],
+            "body": "{\"is_bifrost_error\":false,\"error\":{\"message\":\"could not auto resolve a provider for the request, please specify a provider explicitly\"},\"extra_fields\":{\"routing_info\":{},\"original_model_requested\":\"gpt-5-mini\",\"resolved_model_used\":\"gpt-5-mini\",\"request_type\":\"chat_completion\"}}\n"
+        }
+    }
+}
+--- bifrost log lines mentioning routing/governance/error:
+{"level":"info","time":"2026-11-30T12:13:46Z","message":"log cleanup routine started"}
+{"level":"info","time":"2026-11-30T12:13:46Z","message":"governance store initialized successfully"}
+{"level":"info","time":"2026-11-30T12:13:46Z","message":"[startup-timing] NewLocalGovernanceStore took 1.142177ms"}
+{"level":"info","time":"2026-11-30T12:13:46Z","message":"[startup-timing] governance_startup_reset lock acquisition took 121.751µs (acquired=true)"}
+{"level":"warn","time":"2026-11-30T12:13:46Z","message":"git binary not found — Claude Code / Codex marketplace routes disabled"}
+{"level":"info","time":"2026-11-30T12:13:46Z","message":"plugin status: governance - active"}
+{"level":"info","time":"2026-11-30T12:13:46Z","message":"plugin status: routing - active"}
+{"level":"warn","time":"2026-11-30T12:13:46Z","message":"[Bifrost MCP] the Bifrost MCP spec is unavailable: the Bifrost MCP needs bifrost_url set: its tool calls address Bifrost through that URL"}
+{"level":"info","http.method":"GET","http.target":"/api/governance/routing-rules","http.status_code":200,"http.request_duration_ms":66,"http.remote_addr":"172.18.0.2:40626","http.user_agent":"Python-urllib/3.12","time":"2026-11-30T12:13:49Z","message":"request completed"}
+{"level":"info","http.method":"POST","http.target":"/api/governance/virtual-keys","http.status_code":200,"http.request_duration_ms":71,"http.remote_addr":"172.18.0.2:40628","http.user_agent":"Python-urllib/3.12","time":"2026-11-30T12:13:49Z","message":"request completed"}
+{"level":"info","http.method":"POST","http.target":"/api/governance/virtual-keys","http.status_code":200,"http.request_duration_ms":70,"http.remote_addr":"172.18.0.2:40644","http.user_agent":"Python-urllib/3.12","time":"2026-11-30T12:13:49Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":403,"http.request_duration_ms":0,"http.remote_addr":"172.18.0.2:40680","http.user_agent":"Python-urllib/3.12","trace_id":"9e791373e891422886ab1b1009590852","request_id":"edc18a21-284f-481c-9d59-cb4249d09f8e","time":"2026-11-30T12:13:49Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":400,"http.request_duration_ms":0,"http.remote_addr":"172.18.0.2:40682","http.user_agent":"Python-urllib/3.12","trace_id":"6c99492fd54a48e98c5945795b4c9dbc","request_id":"df265715-ecf7-444e-9927-f8515b20ecd1","time":"2026-11-30T12:13:49Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":403,"http.request_duration_ms":0,"http.remote_addr":"172.18.0.2:40696","http.user_agent":"Python-urllib/3.12","trace_id":"527608b1a77744d7a972d0156d4685c3","request_id":"1e9098ba-1c61-4262-943f-c7f7926aed0c","time":"2026-11-30T12:13:49Z","message":"request completed"}
+{"level":"warn","http.method":"POST","http.target":"/v1/chat/completions","http.status_code":400,"http.request_duration_ms":0,"http.remote_addr":"172.18.0.2:40706","http.user_agent":"Python-urllib/3.12","trace_id":"79276add76b040aabba67dc94a5be2d1","request_id":"df096a90-7e2d-41b2-b159-b28dd41e077d","time":"2026-11-30T12:13:49Z","message":"request completed"}
+A {'bare gpt-5-mini routed': True, 'openai/gpt-5-mini routed': True, 'openai/gpt-4o-mini refused': True, 'gemini refused 403': True, 'judge ollama/deepseek ok': True}
+B {'bare gpt-5-mini routed': True, 'openai/gpt-5-mini routed': True, 'openai/gpt-4o-mini refused': True, 'gemini refused 403': True, 'judge ollama/deepseek ok': True}
+RISK DOES NOT HOLD (config A, as bifrost.hcl)

@@ -1,0 +1,39 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 48%]
+........................F............................................. [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 72%]
+........................................................................ [ 80%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+_________________________ test_index_lists_every_page __________________________
+
+    def test_index_lists_every_page() -> None:
+        pages = {p.resolve() for p in DOCS.rglob("*.md") if p != INDEX}
+        pages |= {p.resolve() for p in (DOCS / "reference" / "architecture").glob("*.png")}
+        assert pages, "found no pages under docs/, so this test would pass vacuously"
+>       assert sorted(str(p.relative_to(DOCS)) for p in pages - linked_paths()) == []
+E       AssertionError: assert ['how-to/find...ow-traces.md'] == []
+E         
+E         Left contains one more item: 'how-to/find-issues-in-mlflow-traces.md'
+E         Use -v to get more diff
+
+tests/test_docs_index.py:32: AssertionError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_docs_index.py::test_index_lists_every_page - AssertionError...
+1 failed, 896 passed, 21 deselected, 15 warnings, 2 subtests passed in 71.01s (0:01:11)

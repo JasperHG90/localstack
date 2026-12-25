@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The dash itself still sends the reader to Grafana, and the plan never mentions it. The dash frontend's footnote says 'Per-service history and latency live in Grafana.' That text is built into the ghcr.io/jasperhg90/dash-frontend image, which dash.hcl pins through dash_frontend_version. P2, G2 and the operator's 'The dash is outdated' all ask for a dash that matches the cluster, but O3 changes only tiles.json, and the final check `grep -ril grafana deployments scripts cli/src` skips applications/. After apply, the live dash will still name Grafana. The plan must either take on a dash-frontend release and a version bump (CI image build, then pin the new tag in the applications root), or say plainly that the footnote is out of scope and register a follow-up.",
+      "anchor": "applications/dash/frontend/index.html:466",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The outcomes' touches do not match what the prose and the repo say will change, and plan.split reads touches. (a) O2 leaves out tests that read Grafana's files or the old token path and will fail. cli/tests/test_observability_s3_clients.py reads grafana/alert-rules.yaml, grafana/seaweedfs.json and grafana.hcl, and its SeaweedFS and ScrapeJobMissing pins need a new home on the OpenObserve side. cli/tests/test_openobserve_watcher.py pins the ephemeral block name `grafana_telegram` and `default/grafana/telegram`. O2 also leaves out deployments/infrastructure/vars/prod.tfvars.example, which still sets the two infrastructure variables being removed. (b) The token path also appears in the tiles.json alerting tile's auth text, in docs/reference/monitoring.md, and in .okf/components/openobserve.md and observability-pipeline.md. No outcome ties those to the token move. (c) O1 touches deployments/applications/openobserve/dashboards/services.json and alerts/cluster-health.json, but the prose describes no change to either file, and cluster-health.json does not mention Grafana at all. (d) O4's prose covers every docs/ and .okf/ page that describes Grafana as running, but its touches name 7 files. About 25 docs pages and 20 .okf pages name Grafana, for example sign-in-to-grafana-without-vault.md, edge-routes.md, add-a-vault-oidc-client.md, check-the-edge-certificate.md, check-lab-dns.md, host-volumes.md, edge-proxy.md, host-firewall.md and vault-oidc-provider.md.",
+      "anchor": ".loop/plans/grafana-loki-removal/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "2a9bc8ec19006cd20a6ce7209ca8ab0c0c9206d0bff3ad5d1568289bdd044bcc"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T10:31:52+00:00",
+  "checklist": null
+}

@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-carry-over-cleanup",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 1,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": null,
+  "split": "j-20261130T075441+0000-cbbb3b23",
+  "split_plan_hash": "648d11b47f1411e52feb134c6cc341c3eb422de8c588195ff13810699e509acc",
+  "split_hold": false,
+  "commit_sha": "51a0010064d35164c31ededfdb98a00bc0a2196a",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/ov-carry-over-cleanup",
+  "branch": "loop/ov-carry-over-cleanup",
+  "stamps": [
+    "72b5ba9f08d92e07d1d0c746d79dbbc85ebdd45c90932a8c2a10604f0599f4db"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "f1027ee3a3fd4f08abc5d834a3bd11884f27d1242cf81ba23104503cc2cb2667",
+    "at": "2026-11-30T07:54:49+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "no tracked file outside the kept history (everything under .loop/, .okf/decisions/ including its index, .okf/handoffs/, past lines of .okf/log.md, and the guard test itself) mentions ov-carry-over or ov_carry_over in any case, except a line whose only mention is a link to ADR 0022's file (decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md); the job, script, test and fixture files are gone; and the scan really reads the files it allows",
+      "fails_when": "a tracked file outside the kept history contains 'carry-over', 'carry_over' or 'carry over' (case-insensitive) other than inside a link to ADR 0022's file, or services/ov-carry-over.hcl, scripts/ov_carry_over.py, cli/tests/test_ov_carry_over.py or cli/tests/fixtures/fake_rclone.py still exists, or the test never opens a kept file",
+      "command": "uv run --directory cli pytest tests/test_no_ov_carry_over.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the applications root formats and validates with the job, the SeaweedFS user, its key, its policy and the Vault write removed",
+      "fails_when": "terraform fmt -check or scripts/tf_validate.sh fails",
+      "command": "scripts/tf_validate.sh",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the whole CLI suite passes without the carry-over test",
+      "fails_when": "any test in cli/tests fails",
+      "command": "uv run --directory cli pytest -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the knowledge bundle and docs indexes stay consistent and the summary still matches",
+      "fails_when": "kmctl check reports an error",
+      "command": "kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "after applying the applications root, the cluster holds nothing of ov-carry-over and no data moved: the plan before apply destroys only nomad_job.ov_carry_over, the SeaweedFS user, its access key and policy, and the Vault KV write, beside the always-run firewall rules; afterwards nomad finds no ov-carry-over job, Vault has no default/ov-carry-over/seaweedfs, and the openviking and openviking-v2 buckets keep their object counts",
+      "fails_when": "the plan lists any other destroy or change, or any of those objects still exists, or either bucket's object count changes",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "plan review r1: links to ADR 0022 may stay on live pages",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-11-30T07:54:49+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 1,
+    "binds": "72b5ba9f08d92e07d1d0c746d79dbbc85ebdd45c90932a8c2a10604f0599f4db",
+    "started_at": "2026-11-30T08:07:25+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "e011532a8cda88bac782acc144b2dfce91725d57",
+    "plan_hash": "648d11b47f1411e52feb134c6cc341c3eb422de8c588195ff13810699e509acc",
+    "eval_hash": "f1027ee3a3fd4f08abc5d834a3bd11884f27d1242cf81ba23104503cc2cb2667",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "648d11b47f1411e52feb134c6cc341c3eb422de8c588195ff13810699e509acc",
+  "intent": {
+    "epic": "ov-reset",
+    "depends_on": [
+      "ov-carry-over"
+    ],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-30T07:51:47+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-11-30T07:55:53+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-11-30T07:59:09+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-30T08:07:24+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-30T08:12:25+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T08:12:25+00:00"
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The Outcomes' touches do not match where the prose and checks put the tests. O1 is checked by a test in `new:cli/tests/test_alloy.py`, but that file is listed only in O4's touches, and O4 needs O1, so a split that ships O1 first creates the file O4 then claims as new. O2 (a test of the terraform_data: create only when absent, `vault kv patch`, no output, token off the command line) and O3 (a test that the `openobserve` firewall entry admits 5080 from all five nodes) each name a test but list no test file in touches. plan.split reads touches, so it would place these tests wrongly or lose them.",
+      "anchor": ".loop/plans/openobserve-alloy-traces/README.md:## Outcomes",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The mint's trigger, `nomad_job.openobserve.modify_index`, makes the provisioner run right after OpenObserve is re-registered. `nomad_job.openobserve` has no `detach = false`, and its single alloc on static port 5080 is stopped and replaced on the same node. So the SSH curl to 127.0.0.1:5080 runs while the old alloc is stopping or the new one is starting. The plan names no wait for /healthz (compare `null_resource.bifrost_ready`) and no retry, so the next apply that edits the OpenObserve job can fail. This ticket's own build does not edit that job, so the build would not catch it. The same trigger never fires after a wipe of the `openobserve_data` host volume, which holds the SQLite token store. After a wipe the KV keeps a dead token, Alloy gets 401 and drops every batch with no error anyone sees, and the plan gives no way to recover (for example `terraform apply -replace` on the terraform_data, written into the plan and the docs, or a trigger that reruns every apply, which is safe because reruns are idempotent).",
+      "anchor": ".loop/plans/openobserve-alloy-traces/README.md:## Intent item 3",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "fed627a94a5e9bd726c65019a2e8b71d5a1d89278bb8b572fc37cb151414b073"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T21:13:45+00:00",
+  "checklist": null
+}

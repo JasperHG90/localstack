@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-split",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "ab0f60d009a86a648f912847b8b6a85efe14cc37e6ea75938059d268b4722a3d",
+    "tree": "b4feabe6cd1c84bb6af44e3d2d5fbf28daa4f843",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "applications/cluster-maintainer/justfile"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "applications/cluster-maintainer/programs_test.go",
+          "applications/llm-guard/trace_test.go"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261225T130318+0000-65883fbf",
+        "paths": [
+          "scripts/go_named_tests.sh"
+        ]
+      }
+    ],
+    "at": "2026-12-25T13:03:18+00:00"
+  },
+  "ask": "j-20261225T094201+0000-edeb6b53",
+  "split": "j-20261225T111119+0000-447f8eaa",
+  "split_plan_hash": "deea1e5bc05a25dd9fd9010d95e07d425098c70a47f8f99cbcc03c017a60d7bf",
+  "split_hold": false,
+  "commit_sha": "f3339bbd4df5cf26349bc97d83a066e61bc0d4d5",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/cluster-maintainer-split",
+  "branch": "loop/cluster-maintainer-split",
+  "stamps": [
+    "5839ce55f9231c7e9601f1b948966f048df516d9d8aafcd405881edccb649381",
+    "5e38c2869a491768ea97a5da8ffc2311b319cfb4370b5b431994e6232517d060",
+    "ab0f60d009a86a648f912847b8b6a85efe14cc37e6ea75938059d268b4722a3d"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "47d05c30d6f62b5e1eb27eb22dbf6f009a7b0a055e589c2e09f50003db0c0212",
+    "at": "2026-12-25T12:20:48+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the diagnostician starts from its own settings and refuses to start when a GitHub token file is also configured",
+      "fails_when": "the diagnostician needs a GitHub setting to start, or starts with GITHUB_TOKEN_FILE set",
+      "command": "just maintainer_go_test 'TestDiagnosticianStartsWithItsOwnSettings|TestDiagnosticianRefusesAGitHubToken'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the maintainer starts from its own settings and refuses to start when an OpenObserve login, a Nomad token or the memory folder is also configured",
+      "fails_when": "the maintainer needs one of those settings to start, or starts with OPENOBSERVE_LOGIN_FILE, NOMAD_TOKEN_FILE or MEMORY_DIR set",
+      "command": "just maintainer_go_test 'TestMaintainerStartsWithItsOwnSettings|TestMaintainerRefusesClusterSettings'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the maintainer offers the model exactly eight tools: list_updates, release_notes, list_work, repo_search, repo_read, open_update_pr, open_change_pr and file_issue",
+      "fails_when": "ask_hermes, notify_operator or any other tool is offered, or one of the eight is missing",
+      "command": "just maintainer_go_test 'TestMaintainerToolNames'",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the diagnostician and maintainer programs do not import each other's packages, and the maintainer holds no code that calls Hermes",
+      "fails_when": "go list shows either program depending on the other's package, or the maintainer's code, prompt or settings can send a message to Hermes",
+      "command": "just maintainer_go_test 'TestProgramsDoNotShareAgentPackages|TestMaintainerHasNoHermesSetting'",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "Hermes reaches the diagnostician and is refused by the maintainer, even when the maintainer's callers file lists it",
+      "fails_when": "a hermes token listed in both callers files gets anything but 401 or 403 from the maintainer, or is refused by the diagnostician",
+      "command": "just maintainer_go_test 'TestHermesMayOnlyAskForADiagnosis'",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "the tests of pull request 23 that still apply are carried over, including the two Grafeo memory tests, which a just recipe runs",
+      "fails_when": "a test from the pull request is dropped or weakened for a reason other than the removal of Hermes or the split, or no recipe runs the Grafeo tests",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "the maintainer refuses to propose an edit to any file under applications/cluster-maintainer/",
+      "fails_when": "open_change_pr accepts such a path, or sends anything to GitHub for it",
+      "command": "just maintainer_go_test 'TestMaintainerCannotEditItsOwnCode'",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "the repository's gates pass, with a pre-commit hook that runs gofmt, go vet and the Go tests of the new module",
+      "fails_when": "the hook is missing or fails, or pre-commit, the CLI tests or kmctl check fails",
+      "command": "prek run cluster-maintainer-go --all-files && just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "ab0f60d009a86a648f912847b8b6a85efe14cc37e6ea75938059d268b4722a3d",
+    "started_at": "2026-12-25T13:03:23+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "b4feabe6cd1c84bb6af44e3d2d5fbf28daa4f843",
+    "plan_hash": "deea1e5bc05a25dd9fd9010d95e07d425098c70a47f8f99cbcc03c017a60d7bf",
+    "eval_hash": "47d05c30d6f62b5e1eb27eb22dbf6f009a7b0a055e589c2e09f50003db0c0212",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "deea1e5bc05a25dd9fd9010d95e07d425098c70a47f8f99cbcc03c017a60d7bf",
+  "intent": {
+    "epic": "cluster-maintainer",
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-25T11:03:54+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-25T12:20:53+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-25T12:21:05+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-25T12:34:14+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-25T12:50:11+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-25T13:03:18+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T13:12:48+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-25T13:12:48+00:00"
+}

@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-removal",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 3,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "8dd455cfcec51fc56d27917bcb849976a45e42d6a742f33dbc9dd9312b8ab698",
+    "tree": "150da677e25a0ec05d86679ab16fde014ef2127d",
+    "decisions": [
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/mlflow.md"
+        ]
+      }
+    ],
+    "at": "2026-12-08T15:53:14+00:00"
+  },
+  "ask": null,
+  "split": "j-20261208T150340+0000-2218fa85",
+  "split_plan_hash": "5d5070ceecdb6034cc3e0974e30a3bf0255fff4bbc5aad021fb3f45814325e01",
+  "split_hold": false,
+  "commit_sha": "565fa270deaef9d266f7b27aea008018c29bacc7",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/mlflow-removal",
+  "branch": "loop/mlflow-removal",
+  "stamps": [
+    "3b3d11247d85c20429a232bc39110ff35a48c97fdfe6de5cbf687ec6d1d1a829",
+    "3db52b1ba82f77c4a7ebd9b46f43a64d1bf16c6729621092c003d35116da5f67",
+    "0ae1d99fdd7f081bfefb823911877ff3e733a79f6543c5621d80159d2feaf603",
+    "d46066bd49d73da90d0bb3b530c1a8e1b39317d16925f98d09439c614dd53157",
+    "8dd455cfcec51fc56d27917bcb849976a45e42d6a742f33dbc9dd9312b8ab698"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/coordinator",
+    "hash": "93f0b54115bcba95127a8f9beb8fe8bbf84cdc798d119953812c8af3253b0f7e",
+    "at": "2026-12-08T15:25:49+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "no file under deployments/, cli/, scripts/, applications/ or docs/ names mlflow, apart from the history comments in the two oauth2-proxy jobspecs, and applications/mlflow/ and scripts/mlflow_gateway_endpoint.sh are gone",
+      "fails_when": "a case-insensitive git grep for mlflow over tracked files under those folders, excluding oauth2-proxy.hcl and oauth2-proxy-registry-ui.hcl, finds a match, or either path still exists",
+      "command": "! git grep -niI mlflow -- deployments cli scripts applications docs ':!deployments/infrastructure/services/oauth2-proxy.hcl' ':!deployments/infrastructure/services/oauth2-proxy-registry-ui.hcl' && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "the kmctl-knowledge-audit entry stays in vault_ci_callers with its repository, any_ref, environment and workflow, and no mlflow_user",
+      "fails_when": "the entry is gone, any of those four fields changed, or it still carries mlflow_user",
+      "command": "python3 -c \"import re,sys;t=open('deployments/infrastructure/variables.tf').read();m=re.search(r'kmctl-knowledge-audit = \\{(.*?)\\n    \\}',t,re.S);b=m.group(1) if m else sys.exit(1);need=['\\\"JasperHG90/kmctl\\\"','any_ref     = true','\\\"lab\\\"','\\\"knowledge-audit.yml\\\"'];sys.exit(0 if all(n in b for n in need) and 'mlflow' not in b.lower() else 1)\"",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the mlflow bucket is gone from the bucket list, the durable buckets, backup-s3 and restore-s3, and the backup coverage tests agree",
+      "fails_when": "any of those still names mlflow, or the bucket and backup tests fail",
+      "command": "uv run --directory cli pytest tests/test_seaweedfs_buckets.py tests/test_backup_coverage.py tests/test_restore_s3.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the C4 diagrams and the knowledge bundle match the cluster without MLflow, and a draft decision record supersedes ADR 0037, 0038 and 0040",
+      "fails_when": "the C4 test fails, kmctl check fails, or no draft record supersedes those three ADRs",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "repo hooks, the CLI suite and the dash tile tests pass",
+      "fails_when": "just pre_commit, the CLI suite or the dash backend tile tests fail",
+      "command": "just pre_commit && uv run --directory cli pytest -q && uv run --directory applications/dash/backend pytest tests/test_tiles.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "after applying the infrastructure root and then the applications root, terraform plan in both roots shows no changes and names no mlflow resource, the mlflow and mlflow_auth databases and the mlflow bucket no longer exist, no default/mlflow/ KV path remains, mlflow.lab.orangecluster.nl no longer routes to a backend, and orangepi4a shows MLflow's 1536 MB unallocated again",
+      "fails_when": "either plan shows changes or an mlflow resource, a database, the bucket or a KV path remains, the hostname still reaches MLflow, or orangepi4a's unallocated memory did not rise by about 1536 MB",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/coordinator",
+      "reason": "Plan review round 1: r1 excludes the two oauth2-proxy jobspecs whose history comments stay (editing them re-registers the jobs); new r6 keeps the kmctl-knowledge-audit Vault caller without mlflow_user so kmctl's audit still reaches Bifrost and runs untraced, not failed.",
+      "diff": {
+        "added": [
+          "r6"
+        ],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2026-12-08T15:03:44+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/coordinator",
+      "reason": "r1 used plain grep, which read the gitignored cli/.venv whose paths contain the worktree name mlflow-removal; it now uses git grep over tracked files with the same exclusions, so it checks what the commit holds.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2026-12-08T15:25:49+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 3,
+    "binds": "8dd455cfcec51fc56d27917bcb849976a45e42d6a742f33dbc9dd9312b8ab698",
+    "started_at": "2026-12-08T15:53:18+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "150da677e25a0ec05d86679ab16fde014ef2127d",
+    "plan_hash": "5d5070ceecdb6034cc3e0974e30a3bf0255fff4bbc5aad021fb3f45814325e01",
+    "eval_hash": "93f0b54115bcba95127a8f9beb8fe8bbf84cdc798d119953812c8af3253b0f7e",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "5d5070ceecdb6034cc3e0974e30a3bf0255fff4bbc5aad021fb3f45814325e01",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-08T14:59:29+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-08T15:04:54+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-08T15:05:03+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-08T15:29:33+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-08T15:36:21+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-08T15:44:03+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-08T15:49:43+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-08T15:53:14+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T15:58:00+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T15:58:00+00:00"
+}

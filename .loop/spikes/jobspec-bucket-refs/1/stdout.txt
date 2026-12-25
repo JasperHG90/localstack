@@ -1,0 +1,1 @@
+openobserve -> registry -> ov-sync -> loki -> openviking-v2 -> 

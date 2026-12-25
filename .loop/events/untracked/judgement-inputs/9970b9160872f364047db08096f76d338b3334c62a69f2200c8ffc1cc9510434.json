@@ -1,0 +1,1 @@
+{"ask":"Quote the replacement in scripts/openobserve_push_dashboards.sh line 123 (${body//\"$placeholder\"/\"$BIFROST_UNMONITORED_KEYS\"}) so an & in the value is inserted literally on bash 5.2; add a test."}

@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-logs",
+  "n": 7,
+  "command": "uv run python /tmp/claude-1000/spike-logs-cap/cap_test.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-logs-cap/cap_test.py",
+      "copy": "files/cap_test.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-logs-cap/alloyleg.py",
+      "copy": "files/alloyleg.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-logs-cap/loadgen.py",
+      "copy": "files/loadgen.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-logs-cap/common.py",
+      "copy": "files/common.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "0bcdca753832b5b90ca9b8a41f0b6f102322c0ba",
+  "fingerprint": "a33f8af538097dedce8dbade837cd8ad32e3bac6f40cd261dbce158759f67e60",
+  "started_at": "2026-12-09T20:53:53+00:00",
+  "finished_at": "2026-12-09T21:27:13+00:00",
+  "duration_seconds": 1999.551,
+  "timeout_seconds": 3300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": true,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

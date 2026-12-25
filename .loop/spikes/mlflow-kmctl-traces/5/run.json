@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-kmctl-traces",
+  "n": 5,
+  "command": "bash /tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/spike5.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/spike5.sh",
+      "copy": "files/spike5.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/-home-vscode-workspace-deployments-infrastructure/e73056cf-131e-4312-9c43-bfedf0340ec1/scratchpad/spike-kt/agent.py",
+      "copy": "files/agent.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "e0cd42bb1498f1df0b6775a0b5ca898f98ffb933",
+  "fingerprint": "3fcc4b28c97bce7b66cbba9c6af2b009a10c3e8c7235a72138a89a5388382983",
+  "started_at": "2026-12-02T08:31:07+00:00",
+  "finished_at": "2026-12-02T08:31:46+00:00",
+  "duration_seconds": 39.432,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}

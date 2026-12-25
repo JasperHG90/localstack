@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "O2's page list and its check miss two pages that describe the proxy as current without naming it: .okf/components/terraform-roots.md (\"the three oauth2-proxy instances\" among the infrastructure jobs, and the cross-root note that \"the upstreams of the three oauth2-proxy jobs\" are loopback for dash, registry-ui and OpenObserve) and docs/reference/vault-human-auth.md:31 (secrets.tf writes the oauth2-proxy client secret \"and its registry-ui and openobserve copies\"). O2's check greps for `oauth2-proxy-openobserve` or 4183, so it would pass with both pages still wrong. terraform-roots.md also needs the new cross-root coupling: the infrastructure root's haproxy.hcl now names the port of an applications-root job (OpenObserve's 5080) directly.",
+      "anchor": ".loop/plans/openobserve-proxy-removal/README.md:O2",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "669d7b2b6add304cb623ecf20a2882b5f1f7ff5d399b9bfdeb61d23d43d872b9"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T09:55:15+00:00",
+  "checklist": null
+}

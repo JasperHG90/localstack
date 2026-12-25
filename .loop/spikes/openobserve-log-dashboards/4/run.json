@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-log-dashboards",
+  "n": 4,
+  "command": "uv run python /tmp/claude-1000/spike-logdash-mem/r4_steady.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-logdash-mem/r4_steady.py",
+      "copy": "files/r4_steady.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "0c20bb460e1ee81e74a3f618d039489def882c6f",
+  "fingerprint": "6ae3026d309e026fc5f2b4d44eec07f786040c9ff7947aedfb5b4686755d24dc",
+  "started_at": "2026-12-10T07:09:50+00:00",
+  "finished_at": "2026-12-10T07:16:26+00:00",
+  "duration_seconds": 396.307,
+  "timeout_seconds": 3500.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

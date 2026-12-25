@@ -1,0 +1,37 @@
+mint ingestion token: 200
+host truth (read after the Alloy containers started): {"hostname": "22b97ba4b0d0", "mem": 16808411136, "nets": ["br-52c727bf68ba", "br-8672de433c26", "br-911d967117e4", "br-aec46886261d", "br-c1a966d2daa3", "docker0", "eth0", "ip6tnl0", "lo", "sit0", "tunl0", "veth01732ac", "veth131426a", "veth21c839b", "veth23ebaa9", "veth303321a", "veth399a461", "veth3bcf6eb", "veth4558940", "veth5a55d15", "veth5aa22a7", "veth67c47c7", "veth6e065f3", "veth8830827", "veth91152ad", "veth9582009", "vetha3254c4", "vethad6be07", "vethc227381", "vethc7685d4", "vethce86fe4", "vethdf2aeca", "vethf7f6480"], "fs": {"/": 172656603136, "/var/lib/docker": 172656603136}}
+
+== variant A (net=host, bind /) ==
+  mem 16808411136.0 nodename 22b97ba4b0d0 nets ['br-52c727bf68ba', 'br-8672de433c26', 'br-911d967117e4', 'br-aec46886261d', 'br-c1a966d2daa3', 'docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0', 'veth01732ac', 'veth131426a', 'veth21c839b', 'veth23ebaa9', 'veth303321a', 'veth399a461', 'veth3bcf6eb', 'veth4558940', 'veth5a55d15', 'veth5aa22a7', 'veth67c47c7', 'veth6e065f3', 'veth8830827', 'veth91152ad', 'veth9582009', 'vetha3254c4', 'vethad6be07', 'vethc227381', 'vethc7685d4', 'vethce86fe4', 'vethdf2aeca', 'vethf7f6480']
+  fs mountpoints: 13 {'/': 172656603136.0, '/var/lib/docker': 172656603136.0} virtiofs workspace: 126562507685888.0
+[ok] A (net=host, bind /) MemTotal == host: 16808411136.0 vs 16808411136
+[ok] A (net=host, bind /) interfaces (veth*/br-* aside) == host: 33 vs 33 devices; ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0']
+[ok] A (net=host, bind /) fs sizes within 1% of host df: 
+[ok] A (net=host, bind /) uname nodename == host hostname: 22b97ba4b0d0
+
+== variant B (net=host, pid=host, bind /) ==
+  mem 16808411136.0 nodename 22b97ba4b0d0 nets ['br-52c727bf68ba', 'br-8672de433c26', 'br-911d967117e4', 'br-aec46886261d', 'br-c1a966d2daa3', 'docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0', 'veth01732ac', 'veth131426a', 'veth21c839b', 'veth23ebaa9', 'veth303321a', 'veth399a461', 'veth3bcf6eb', 'veth4558940', 'veth5a55d15', 'veth5aa22a7', 'veth67c47c7', 'veth6e065f3', 'veth8830827', 'veth91152ad', 'veth9582009', 'vetha3254c4', 'vethad6be07', 'vethc227381', 'vethc7685d4', 'vethce86fe4', 'vethdf2aeca', 'vethf7f6480']
+  fs mountpoints: 13 {'/': 172656603136.0, '/var/lib/docker': 172656603136.0} virtiofs workspace: 126562507685888.0
+[ok] B (net=host, pid=host, bind /) MemTotal == host: 16808411136.0 vs 16808411136
+[ok] B (net=host, pid=host, bind /) interfaces (veth*/br-* aside) == host: 33 vs 33 devices; ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0']
+[ok] B (net=host, pid=host, bind /) fs sizes within 1% of host df: 
+[ok] B (net=host, pid=host, bind /) uname nodename == host hostname: 22b97ba4b0d0
+
+== variant C control (bridge, no bind) ==
+  mem 16808411136.0 nodename 7ecd0535b1fd nets ['eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0']
+  fs mountpoints: 4 {'/': 172656603136.0, '/var/lib/docker': None} virtiofs workspace: None
+  control matches host? mem=True nets=False fs=False name=False
+
+== OpenObserve ==
+metrics streams: 200 275 ['node_arp_entries', 'node_boot_time_seconds', 'node_btrfs_allocation_ratio', 'node_btrfs_device_size_bytes', 'node_btrfs_global_rsv_size_bytes', 'node_btrfs_info', 'node_btrfs_reserved_bytes', 'node_btrfs_size_bytes']
+[ok] streams created: 275
+MemTotal stream name in OpenObserve: node_memory_memtotal_bytes
+streams with upper case letters: 0
+MemTotal row: 200 {'host_name': 'invented-node-01', 'service_instance_id': '22b97ba4b0d0', 'service_name': 'integrations/unix', 'value': 16808411136.0}
+columns: ['__hash__', '__name__', '_timestamp', 'flag', 'host_name', 'http_scheme', 'instrumentation_library_name', 'instrumentation_library_version', 'net_host_name', 'net_host_port', 'server_address', 'server_port', 'service_instance_id', 'service_name', 'start_time', 'url_scheme', 'value']
+[ok] OpenObserve MemTotal == host: 16808411136.0
+[ok] OpenObserve host_name from env: invented-node-01
+alloy A errors: []
+alloy A stderr errors: ['ts=2026-12-09T18:40:47.728844024Z level=error msg="Failed to open directory, disabling udev device properties" component_path=/ component_id=prometheus.exporter.unix.host collector=diskstats path=/run']
+
+11/11 checks ok

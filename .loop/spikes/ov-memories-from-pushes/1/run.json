@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-memories-from-pushes",
+  "n": 1,
+  "command": "uv run python /tmp/claude-1000/s/325877320613/scratchpad/spike-r1/r1.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/325877320613/scratchpad/spike-r1/r1.py",
+      "copy": "files/r1.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "56bdb3ee8cd357a5757c61966ee744ea7605318a",
+  "fingerprint": "ea2719b8ec5edc4779d224f023aabe521f8d4601804a6b9c27a4684ae495c9e8",
+  "started_at": "2026-12-14T11:42:41+00:00",
+  "finished_at": "2026-12-14T11:43:18+00:00",
+  "duration_seconds": 36.761,
+  "timeout_seconds": 540.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

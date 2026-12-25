@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "README Getting started put localstack login before the first infrastructure apply",
+      "anchor": "README.md:80",
+      "category": "docs",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "docstrings and okf lines still treated an injected root token as the default",
+      "anchor": "cli/src/localstack_cli/shims.py:14",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "test_justfile_env header regex skipped recipes with defaulted parameters",
+      "anchor": "cli/tests/test_justfile_env.py:19",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "data diagram caption said arrows follow data flow while four arrows pointed caller to callee",
+      "anchor": ".okf/architecture/cluster-c4.md:158",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "resolved",
+      "claim": "semicolon splices in new captions and radxa page, README mypy scope too wide",
+      "anchor": ".okf/architecture/cluster-c4.md:64",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "5fe696e6eae318a8b64b55c032d8ae9d3d30f29dc9c32d9b50a909614288f653",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-28T10:02:34+00:00",
+  "checklist": null
+}

@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "slug": "devcontainer-ovsync",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 3,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "6bf5a48ca19e32e13c671f42be578687c65d46269c37baa1aa27a293d14c8a88",
+    "tree": "52ff94c59ecb020a2be70ca59a2a00d7d7efb133",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/sync-a-folder-to-openviking-from-the-devcontainer.md"
+        ]
+      }
+    ],
+    "at": "2026-10-28T10:28:53+00:00"
+  },
+  "ask": "j-20261028T091532+0000-5e888b6c",
+  "split": "j-20261028T092606+0000-f9d911e9",
+  "split_plan_hash": "e3209d36b8c433fc229b167ea022a6b1a09c35c7e3aaa3f6c7773cf190a3f7f7",
+  "split_hold": false,
+  "commit_sha": "91bef6006989bba49990cfe9248e6bde837e1671",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/devcontainer-ovsync",
+  "branch": "loop/devcontainer-ovsync",
+  "stamps": [
+    "1f7eff10b73acbf5d0a4d5e82d692c46c47ebfc87539f335db9bdd49ffb611f7",
+    "2b28115609be50aa478b3f6caa4233d8bcd40b0a159d05f167fd54f475c022cd",
+    "6bf5a48ca19e32e13c671f42be578687c65d46269c37baa1aa27a293d14c8a88"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "13c7c172d1446b886edd34a86bf4b1a1d5f299b13642f98a62fb7096594f0b4d",
+    "at": "2026-10-28T10:18:36+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "The devcontainer image installs ovsync from openviking_extensions pinned to the ov-sync-v0.3.0 tag.",
+      "fails_when": "the Dockerfile has no uv tool install of ov-sync, or installs it from a branch, another tag or no ref",
+      "command": "uv run --directory cli pytest tests/test_devcontainer_volumes.py -q -k ovsync_is_installed_at_the_pinned_tag",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "devcontainer.json bind-mounts the host's ~/.openviking directory read-only at /home/vscode/.openviking.",
+      "fails_when": "no mount has source ${localEnv:HOME}/.openviking, target /home/vscode/.openviking, type bind and readonly, or the mount names the ovcli.conf file instead of the directory",
+      "command": "uv run --directory cli pytest tests/test_devcontainer_volumes.py -q -k openviking_credentials_are_read_only",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The ~/.ovx bind mount stays writable, so ovx -L can store a token from inside the container.",
+      "fails_when": "the ~/.ovx mount is gone or carries readonly",
+      "command": "uv run --directory cli pytest tests/test_devcontainer_volumes.py -q -k ovx_stays_writable",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "A how-to in docs/how-to tells the reader to create ~/.openviking on the host with ovx --bind localstack and ov language en before building the container, to refresh the token on the host, and to log in inside the container only with ovx -L --no-bind; it passes the how-to skeleton test.",
+      "fails_when": "no docs/how-to page names all of ov language en, --bind localstack and ovx -L --no-bind, or uv run --directory cli pytest tests/test_how_to_skeleton.py fails",
+      "command": "grep -l 'ov language en' docs/how-to/*.md | xargs grep -l -- '--bind localstack' | xargs grep -l -- 'ovx -L --no-bind' | grep -q . && uv run --directory cli pytest tests/test_how_to_skeleton.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "After a rebuild on the operator's host, ovsync --help runs, touch ~/.openviking/x fails with a read-only error, and ovsync reaches the lab OpenViking with the host's credentials.",
+      "fails_when": "any of the three fails in the rebuilt container; judged after the operator rebuilds, since the build cannot rebuild its own container",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "6bf5a48ca19e32e13c671f42be578687c65d46269c37baa1aa27a293d14c8a88",
+    "started_at": "2026-10-28T10:28:57+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "52ff94c59ecb020a2be70ca59a2a00d7d7efb133",
+    "plan_hash": "e3209d36b8c433fc229b167ea022a6b1a09c35c7e3aaa3f6c7773cf190a3f7f7",
+    "eval_hash": "13c7c172d1446b886edd34a86bf4b1a1d5f299b13642f98a62fb7096594f0b4d",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "e3209d36b8c433fc229b167ea022a6b1a09c35c7e3aaa3f6c7773cf190a3f7f7",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-10-28T09:17:30+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-10-28T09:26:50+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-10-28T10:18:58+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-10-28T10:24:29+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-10-28T10:27:24+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-10-28T10:28:53+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-10-28T10:32:22+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.2.2.dev1+gd84319696",
+  "at": "2026-10-28T10:32:23+00:00"
+}

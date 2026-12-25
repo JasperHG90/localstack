@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The MCP wrapper in config.yaml writes $$(cat /alloc/data/github-token). Neither Terraform's templatefile nor Nomad's HCL2 parse treats $$( as an escape (only $${ is one), so hermes gets the literal $$(cat ...). sh expands $$ to its PID, which makes GITHUB_PERSONAL_ACCESS_TOKEN something like '1234(cat /alloc/data/github-token)', and every GitHub MCP call fails with 401.",
+      "anchor": "deployments/applications/services/hermes/config.yaml:124",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "test_jobspec_reads_token_file runs .replace(\"$$(\", \"$(\") on config.yaml before it asserts, so it models an escape that Terraform and Nomad do not apply, and it passes on the broken wrapper in f1. Row r4's fails_when ('the MCP config does not read the file') goes undetected.",
+      "anchor": "cli/tests/test_hermes_github_tokens.py:303",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "run() assigns the new expiry from mint() before write_atomic(). If the write fails (disk full, permissions), expiry already holds the new token's life, so the loop sleeps for up to 40 minutes while the file keeps the old token or stays missing, and the log says 'mint failed' for a failed write.",
+      "anchor": "deployments/applications/services/hermes/github_token_refresher.py:66",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The hermes job always asks for Vault role hermes-github, but Terraform creates that role only once github_app_installation_id is set. If the applications root is applied before then, the refresher cannot log in and the whole hermes alloc fails. terraform-roots.md and hermes.md do not say that applications must wait for the second infrastructure apply.",
+      "anchor": ".okf/components/terraform-roots.md:169",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "814227e0e88a9a01194db4aa84c59cc14e9f07849ba7061c65664de59f6835db",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T15:31:38+00:00",
+  "checklist": null
+}

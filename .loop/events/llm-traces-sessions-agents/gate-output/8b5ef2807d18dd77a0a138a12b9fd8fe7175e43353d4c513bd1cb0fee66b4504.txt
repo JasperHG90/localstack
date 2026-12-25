@@ -1,0 +1,67 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Failed
+- hook id: kmctl-check
+- description: Check docs/ and .okf/ indexes, docs front matter and links; with --fix, rewrite the generated docs folder indexes first
+- files were modified by this hook
+
+  fixed .okf/components/index.md
+  all checks passed
+  Next: git add .okf/components/index.md, then kmctl check
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Failed
+- hook id: ruff-format
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  17 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  unformatted: File would be reformatted
+    --> cli/tests/test_hermes_bifrost_session.py:75:41
+     |
+  74 | @pytest.mark.parametrize("context", [{}, {"session_id": None}, {"session_id": ""}])
+     - def test_no_header_without_a_session_id(
+     -     profile: _ProviderProfile, context: dict[str, Any]
+     - ) -> None:
+  75 + def test_no_header_without_a_session_id(profile: _ProviderProfile, context: dict[str, Any]) -> None:
+  76 |     assert profile.build_api_kwargs_extras(reasoning_config=None, **context) == ({}, {})
+     |
+
+  1 file would be reformatted, 15 files already formatted
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  16 files already formatted
+Mypy (strict, cli/)......................................................Failed
+- hook id: mypy
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  cli/tests/test_openobserve_agent_mapping.py:29: error: Need type annotation for "FRESH"  [var-annotated]
+  cli/tests/test_hermes_bifrost_session.py:32: error: Returning Any from function declared to return "str"  [no-any-return]
+  Found 2 errors in 2 files (checked 163 source files)
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 39 with exit code 1

@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-log-dashboards",
+  "n": 1,
+  "command": "uv run python /tmp/claude-1000/spike-logviews/r1_columns.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-logviews/r1_columns.py",
+      "copy": "files/r1_columns.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-logviews/seed.py",
+      "copy": "files/seed.py"
+    },
+    {
+      "source": "/tmp/claude-1000/spike-logviews/logviews.py",
+      "copy": "files/logviews.py"
+    },
+    {
+      "source": "/home/vscode/workspace/.loop/spikes/openobserve-logs/7/files/common.py",
+      "copy": "files/common.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "a07043daeeb725d1cd19f31e2d0e2913d47c8102",
+  "fingerprint": "9f23669f222c0bdb8331e5398e88a566ea0e49954bcc7cda13b365d987722335",
+  "started_at": "2026-12-10T05:46:33+00:00",
+  "finished_at": "2026-12-10T05:46:44+00:00",
+  "duration_seconds": 11.401,
+  "timeout_seconds": 500.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

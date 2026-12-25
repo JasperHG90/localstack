@@ -1,0 +1,1 @@
+{"ask":"GitHub rejected the App manifest from scripts/github_app_create.py: 'Invalid GitHub App configuration ... Error \"url\" wasn't supplied.' Fix the manifest (hook_attributes without a url) so the operator can create the App."}

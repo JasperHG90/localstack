@@ -1,0 +1,26 @@
+== (a) env={} container=1.637GiB / 2.441GiB
+  pid=1    rss= 146MB pss= 136MB  /usr/local/bin/python3.11 /usr/local/bin/mlflow server --host 0.0.0.0 --port 5050 --workers 1 --backend-store-
+  pid=20   rss= 152MB pss= 141MB  /usr/local/bin/python3.11 -m uvicorn --log-config /usr/local/lib/python3.11/site-packages/mlflow/server/uvicor
+  pid=21   rss= 142MB pss= 131MB  /usr/local/bin/python3.11 -m mlflow.server.jobs._job_runner 
+  pid=46   rss= 167MB pss= 156MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 10 -q 
+  pid=48   rss= 175MB pss= 163MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 5 -q 
+  pid=50   rss= 173MB pss= 161MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 2 -q 
+  pid=52   rss= 168MB pss= 156MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 5 -q 
+  pid=54   rss= 171MB pss= 159MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 10 -q 
+  pid=56   rss= 167MB pss= 155MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 5 -q 
+  pid=59   rss= 175MB pss= 163MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._periodic_tasks_consumer.huey_instance 
+  pid=60   rss= 170MB pss= 159MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 10 -q 
+  python procs=11 job-runner procs=9 total pss=1680MB job-runner pss=1403MB (83%) total rss=1806MB
+== (b) env={'MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS': '1', 'MLFLOW_SERVER_JOB_ENABLE_PERIODIC_TASKS': 'false'} container=1.433GiB / 2.441GiB
+  pid=1    rss= 135MB pss= 130MB  /usr/local/bin/python3.11 /usr/local/bin/mlflow server --host 0.0.0.0 --port 5050 --workers 1 --backend-store-
+  pid=20   rss= 118MB pss= 112MB  /usr/local/bin/python3.11 -m uvicorn --log-config /usr/local/lib/python3.11/site-packages/mlflow/server/uvicor
+  pid=21   rss= 104MB pss=  98MB  /usr/local/bin/python3.11 -m mlflow.server.jobs._job_runner 
+  pid=46   rss= 167MB pss= 161MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 5 -q 
+  pid=48   rss= 168MB pss= 162MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 5 -q 
+  pid=50   rss= 167MB pss= 161MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 5 -q 
+  pid=52   rss= 164MB pss= 158MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 2 -q 
+  pid=55   rss= 168MB pss= 162MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 1 -q 
+  pid=57   rss= 164MB pss= 158MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 1 -q 
+  pid=58   rss= 167MB pss= 161MB  /usr/local/bin/python3.11 -m huey.bin.huey_consumer mlflow.server.jobs._huey_consumer.huey_instance -w 1 -q 
+  python procs=10 job-runner procs=8 total pss=1463MB job-runner pss=1221MB (83%) total rss=1522MB
+job runner majority in (a): True; (b) under 1536 MB: True

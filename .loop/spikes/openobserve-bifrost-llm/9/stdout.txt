@@ -1,0 +1,49 @@
+--- phase startup at 09:38:53Z
+agent env: ['LITELLM_LOCAL_MODEL_COST_MAP', 'O2_AI_API_KEY', 'O2_AI_GATEWAY_ENABLED', 'O2_AI_GATEWAY_URL', 'O2_AI_MODEL', 'O2_DOCS_URL', 'O2_INTERNAL_API_SECRET', 'O2_OPENCODE_BASH_SANDBOX', 'O2_OPENCODE_GUARD_BANNER_TIMEOUT', 'O2_REQUIRE_INTERNAL_SECRET', 'O2_TITLE_GENERATION_ENABLED', 'O2_TOOL_API_URL', 'OPENCODE_DISABLE_AUTOCOMPACT', 'OPENCODE_DISABLE_LSP_DOWNLOAD', 'OPENCODE_DISABLE_MODELS_FETCH'] cap: 990 MiB
+[ok] OpenObserve /healthz 200: 
+[ok] o2-ai agent started: INFO - 2026-12-11 09:40:06,851 - Application startup complete.
+INFO - 2026-12-11 09:40:06,856 - Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+[ok] no license key: {'key': None, 'license': None, 'expired': False}
+[ok] config reports ai_enabled true and ai_assistant enabled: {'ai_enabled': True, 'ai_assistant': 'enabled', 'incidents': 'enabled', 'license_server_url': 'https://license.openobserve.ai/web'}
+--- phase question at 09:41:17Z
+[ok] assistant question answered with the fake gateway's reply: {'status': 200, 'answer': 'FAKEGW-ANSWER: the stream looks healthy.', 'types': ['complete', 'message_delta', 'status', 'tool_call', 'tool_result', 'usage'], 'tool_results': [('fetch_openobserve_docs', True, None), ('SearchSQL', False, 'error')]}
+[ok] agent called the gateway for the question: [{'path': '/v1/chat/completions', 'x-ai-eg-model': 'ollama/deepseek-v4.1-flash', 'auth_scheme': 'Bearer', 'model': 'ollama/deepseek-v4.1-flash', 'roles': ['system', 'user']}, {'path': '/v1/chat/completions', 'x-ai-eg-model': 'ollama/deepseek-v4.1-flash', 'auth_scheme': 'Bearer', 'model': 'ollama/deepseek-v4.1-flash', 'roles': ['system', 'user', 'assistant', 'tool', 'tool']}]
+--- phase autoinvestigate at 09:41:23Z
+[ok] external alert accepted, opening an incident: 202 {"accepted":1,"rejected":0,"errors":[]}
+[ok] incident started an sre-rca run that reached the agent and the gateway: {'rca': {'state': 'failed', 'outcome': None}, 'detail': 'The analysis returned no report', 'gateway_calls': 2}
+[ok] agent refuses sre-rca without the secret or with a wrong one: ['401', '401']
+--- phase end at 09:41:55Z
+[ok] R1: agent ran under default seccomp and the cap with no OOM kill: {'peak_anon_mib': 894, 'cap_mib': 990, 'oom_kill': 0, 'OOMKilled': False, 'running': True, 'samples': 172}
+agent log tail:
+INFO - 2026-12-11 09:41:17,783 - Created opencode session ses_d9b8586aeffe4a46yEjpSBvng0 (o2=7dead3d5-a3d6-41fc-818a-4451c1d27c50 agent=o2-ai org=default) — UI: http://127.0.0.1:4096/L2RhdGEvb3BlbmNvZGUtd29ya3NwYWNlcy9kZWZhdWx0/session/ses_d9b8586aeffe4a46yEjpSBvng0
+INFO - 2026-12-11 09:41:17,868 - Registered MCP server 'o2'
+INFO - 2026-12-11 09:41:18,578 - Event loop exited for session 7dead3d5-a3d6-41fc-818a-4451c1d27c50: cancelled=False
+INFO - 2026-12-11 09:41:18,578 - [token-usage] session=7dead3d5-a3d6-41fc-818a-4451c1d27c50 prompt=20 completion=16 cached=0 cache_write=0 total=36 llm_calls=2
+INFO - 2026-12-11 09:41:18,578 - Generator finally block for session 7dead3d5-a3d6-41fc-818a-4451c1d27c50: runner_done=True cancelled=False
+INFO - 2026-12-11 09:41:23,674 - Agent request: agent=sre-rca | org_id=default | trace_id=065c53b7d4f84b14a76404ecb316442e | session_id=a6aa680b-c274-4644-a91a-cfc384a6ebf2 | user_agent=none...
+INFO - 2026-12-11 09:41:23,674 - query_stream: org_id=None eval_template_id=None
+INFO - 2026-12-11 09:41:23,698 - Autonomous RCA mode for 'sre-rca' (streaming): subject_id=3NK3ld5IPHQtMWZSD6PqCFW7sbG
+INFO - 2026-12-11 09:41:23,702 - Created opencode session ses_d9b856f8bffeJVBma4gdXiyR8h (o2=a6aa680b-c274-4644-a91a-cfc384a6ebf2 agent=sre-rca org=default) — UI: http://127.0.0.1:4096/L2RhdGEvb3BlbmNvZGUtd29ya3NwYWNlcy9kZWZhdWx0/session/ses_d9b856f8bffeJVBma4gdXiyR8h
+INFO - 2026-12-11 09:41:23,811 - Event loop exited for session a6aa680b-c274-4644-a91a-cfc384a6ebf2: cancelled=False
+INFO - 2026-12-11 09:41:23,811 - [token-usage] session=a6aa680b-c274-4644-a91a-cfc384a6ebf2 prompt=20 completion=16 cached=0 cache_write=0 total=36 llm_calls=2
+INFO - 2026-12-11 09:41:23,821 - Generator finally block for session a6aa680b-c274-4644-a91a-cfc384a6ebf2: runner_done=True cancelled=False
+[opencode] [o2-bash-post] loaded: bash runs only inside the sandbox (/proc: proc)
+[opencode] [o2-mcp-output] loaded: large MCP results spill to this org's workspace
+[opencode] [o2-call-ref] loaded: tool results end with a citation ref
+agent log lines naming npm, install, plugin or registry:
+INFO - 2026-12-11 09:38:55,273 - Using the installed opencode at /usr/local/bin/opencode (auto-upgrade off; set O2_OPENCODE_AUTO_UPGRADE=true to upgrade on start)
+phases: {'startup': '09:38:53', 'question': '09:41:17', 'autoinvestigate': '09:41:23', 'end': '09:41:55'}
+
+== o2-ai agent netns ==
+ DNS names queried (not on the spike network): {"registry.npmjs.org": ["startup"]}
+ TLS SNI seen: {"registry.npmjs.org": ["startup"]}
+ connections off the spike network: {"104.16.2.34:443 (registry.npmjs.org)": ["startup"], "104.16.4.34:443 (registry.npmjs.org)": ["startup"], "104.16.0.34:443 (registry.npmjs.org)": ["startup"], "104.16.5.34:443 (registry.npmjs.org)": ["startup"]}
+ connections on the spike network: ['bfllm-agent:8000', 'bfllm-gw:8080', 'bfllm-o2:5080']
+ loopback ports connected: [4096, 8000] | IPv6 packets: 11
+
+live Nomad unallocated memory MB: {'radxa-dragon-q6a': 406.0, 'orangepi4a': 40.0, 'ubuntu': 8.0, 'firebat': 9115.0, 'jetson-orin-nano': 1027.0}
+live Nomad unallocated cpu MHz: {'radxa-dragon-q6a': 2689.0, 'orangepi4a': 8128.0, 'ubuntu': 3400.0, 'firebat': 0.0, 'jetson-orin-nano': 5268.0}
+[ok] R1: jetson-orin-nano has room for memory=990 and cpu=1000: {'memory': 1027.0, 'cpu': 5268.0}
+[ok] R4: agent reached only the gateway, OpenObserve, loopback and registry.npmjs.org: {'dns': {'registry.npmjs.org': ['startup']}, 'conns': {'104.16.2.34:443 (registry.npmjs.org)': ['startup'], '104.16.4.34:443 (registry.npmjs.org)': ['startup'], '104.16.0.34:443 (registry.npmjs.org)': ['startup'], '104.16.5.34:443 (registry.npmjs.org)': ['startup']}}
+
+12/12 checks passed

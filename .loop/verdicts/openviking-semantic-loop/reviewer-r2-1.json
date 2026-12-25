@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "the Dockerfile test matched from the first RUN, so three broken Dockerfiles passed",
+      "anchor": "cli/tests/test_openviking_keep_paid_results.py:39",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b594202e25b9ad6444490aa7f5fdf905dfb3e51a0cfb1530e47fdb56e4598f9b",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T12:05:02+00:00",
+  "checklist": {}
+}

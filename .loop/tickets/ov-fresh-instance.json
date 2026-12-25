@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-fresh-instance",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 3,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "0de0170b21f268053ac5eb920202d9788987bdf5b13dab3ac64140f1d1ca3844",
+    "tree": "1bda9e3f11bbc820bc014ae20d44a3e1fddbc063",
+    "decisions": [
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/run-a-backup-job-on-demand.md"
+        ]
+      }
+    ],
+    "at": "2026-10-20T15:19:46+00:00"
+  },
+  "ask": null,
+  "split": "j-20261020T142901+0000-64ba0140",
+  "split_plan_hash": "cafe335053faae41cc9e8da7b5ad7059dd338690416daefb4b62079d3412967b",
+  "split_hold": false,
+  "commit_sha": "c3b77de0886411e40a46845fb934b502da998ae6",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/ov-fresh-instance",
+  "branch": "loop/ov-fresh-instance",
+  "stamps": [
+    "7fb9f8d910bf3b8990ac3b5eae12fd89f9912cccc259ddff757e250abc7bc6f5",
+    "f9eba92b86f50f39c3971faa2ef369c99aaab4ae79640f6615fe3573f6a5570a",
+    "6bcf7c8c12c642cb8250c87ba39fe4134a2ab5a8a2465f395e4ff287ec72936f",
+    "4f285989f274a67fd82857c97ee8f763b32f21fa7b1b34d0ef24059669103f71",
+    "69c908fc472692ef29ccde9bd6c72b31e319a174560850422d25026a30cc410f",
+    "0de0170b21f268053ac5eb920202d9788987bdf5b13dab3ac64140f1d1ca3844"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+    "hash": "ed61f34ee2004cb3b61ef7a6d5eefcc3ecea3e9cf879d76b7a44cb90adeb0e67",
+    "at": "2026-10-20T14:38:29+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "OpenViking's config points at bucket openviking-v2, Postgres schema openviking_v2 (adapter and reflection deltas) and host volume openviking_data_v2.",
+      "fails_when": "any of the bucket, the ov-postgres schema, OV_REFLECT_DELTAS_SCHEMA or the workspace volume still names the old store.",
+      "command": "uv run --directory cli pytest tests/test_ov_fresh_instance.py::test_openviking_uses_the_v2_store -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The openviking storage user's policy grants only openviking-v2; no policy grants it the old openviking bucket, while the backup user reads both.",
+      "fails_when": "the openviking user keeps any action on bucket openviking, lacks openviking-v2, or the backup user cannot read both buckets.",
+      "command": "uv run --directory cli pytest tests/test_ov_fresh_instance.py::test_old_bucket_is_read_only_for_openviking -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "openviking-v2 is a durable bucket: backup-s3 syncs it to its own GCS prefix minio/openviking-v2/ and restore-s3 accepts it, without touching the old bucket's prefix.",
+      "fails_when": "openviking-v2 is missing from the durable sets, backup-s3 has no sync line for it, or any sync line writes openviking-v2 into another bucket's GCS prefix.",
+      "command": "uv run --directory cli pytest tests/test_seaweedfs_buckets.py tests/test_backup_coverage.py tests/test_restore_s3.py tests/test_ov_fresh_instance.py::test_v2_bucket_has_its_own_backup_prefix -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "Veerle no longer has an OpenViking identity: var.vault_openviking_consumers holds no veerle entry.",
+      "fails_when": "a veerle entry remains in vault_openviking_consumers.",
+      "command": "uv run --directory cli pytest tests/test_ov_fresh_instance.py::test_only_jasper_consumes_openviking -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The cutover steps (stop job, baseline, apply infrastructure, create schema openviking_v2, apply applications, restart Hermes) are written down beside the image.",
+      "fails_when": "deployments/applications/services/openviking/README.md lacks the CREATE SCHEMA step or puts the baseline before stopping the job.",
+      "command": "uv run --directory cli pytest tests/test_ov_fresh_instance.py::test_cutover_steps_are_documented -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "Live after cutover: OpenViking on openviking-v2/openviking_v2 answers /ready 200; the bucket holds only backend_meta.json, the preset default tree and lab/ content, with no _system/ accounts or users files; a lab/jasper search returns zero results; the operator's CLI token and Hermes's token both resolve to lab/jasper and Hermes's viking_search answers.",
+      "fails_when": "the recorded post-cutover evidence shows any of these failing.",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "Live: the old openviking bucket's listing and checksums and the old schema's dump hash and tuple counters match the baseline taken after the job stopped.",
+      "fails_when": "any recorded post-cutover comparison differs from the baseline.",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "Live: the next backup-s3 run copies both buckets to their own GCS prefixes and exits 0.",
+      "fails_when": "the run fails, or minio/openviking-v2/ is missing or minio/openviking/ lost objects.",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 3,
+    "binds": "0de0170b21f268053ac5eb920202d9788987bdf5b13dab3ac64140f1d1ca3844",
+    "started_at": "2026-10-20T15:19:52+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "1bda9e3f11bbc820bc014ae20d44a3e1fddbc063",
+    "plan_hash": "cafe335053faae41cc9e8da7b5ad7059dd338690416daefb4b62079d3412967b",
+    "eval_hash": "ed61f34ee2004cb3b61ef7a6d5eefcc3ecea3e9cf879d76b7a44cb90adeb0e67",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "cafe335053faae41cc9e8da7b5ad7059dd338690416daefb4b62079d3412967b",
+  "intent": {
+    "epic": "ov-reset",
+    "depends_on": [],
+    "priority": 2
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-10-20T13:54:01+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-10-20T14:38:14+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-10-20T14:38:37+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-10-20T15:03:34+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-10-20T15:08:43+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-10-20T15:16:12+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-10-20T15:18:30+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-10-20T15:19:46+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-10-20T16:10:27+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:12:24+00:00"
+}

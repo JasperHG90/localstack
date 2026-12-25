@@ -1,0 +1,74 @@
+patching file mlflow_oidc_auth/middleware/auth_middleware.py
+patched image built
+mlflow up after 10s
+seeded admin alice
+== pre-apply (terraform@mlflow.lab not provisioned)
+INFO internal user row before apply  [{'exists': False, 'err': 'MlflowException'}]
+PASS GATE pre: alice creates endpoint `pre`
+INFO pre: right token naming the missing user, direct  [401]
+INFO pre: judge on `pre`  [{'invoke': 200, 'job': 'SUCCEEDED', 'upstream_calls': 0, 'gateway_status': [401], 'scorer_error': True, 'result': '{"tr-e902c1af5cc80e10d3cb3acd3fe1a3ef": {"assessments": [{"assessment_id": "a-7a696a5cbbda44f6b0200ad0dbe28399", "assessment_name": "judge_pre", "create_time": "2026-11-30T14:15:27.393Z", "feedback": {"error": {"error_code": "SCORER_ERROR",'}]
+PASS GATE pre: judge gateway call refused, upstream untouched
+INFO pre: Detect Issues on `pre`  [{'invoke': 200, 'job': 'FAILED', 'run': 'FAILED', 'upstream_calls': 0, 'gateway_status': [401], 'error': '"MlflowException(\'Scorer \\\\\'_issue_discovery_judge\\\\\' failed verification on trace tr-e902c1af5cc80e10d3cb3acd3fe1a3ef: Failed to invoke judge model: {\\"detail\\":\\"Authentication required\\"}\')"'}]
+PASS GATE pre: Detect Issues refused, upstream untouched
+== apply (terraform bearer)
+PASS GATE apply: terraform bearer creates secret/model-def/endpoint bifrost
+PASS GATE apply: terraform@mlflow.lab provisioned, non-admin  [{'exists': True, 'is_admin': False}]
+PASS GATE apply: internal user's effective permission on bifrost can_use  [{'permission': 'MANAGE', 'can_use': True, 'kind': 'user'}]
+INFO internal user's effective permission on `pre` (alice's)  [{'permission': 'NO_PERMISSIONS', 'can_use': False, 'kind': 'fallback'}]
+== jobs on bifrost
+INFO judge on bifrost  [{'invoke': 200, 'job': 'SUCCEEDED', 'upstream_calls': 1, 'gateway_status': [200], 'scorer_error': False, 'result': '{"tr-e902c1af5cc80e10d3cb3acd3fe1a3ef": {"assessments": [{"assessment_id": "a-e2dc04e8663e4ab281c59767a8a9e335", "assessment_name": "judge_bifrost", "create_time": "2026-11-30T14:15:55.492Z", "feedback": {"value": true}, "last_update_time":'}]
+PASS GATE judge: job SUCCEEDED, gateway 200, upstream reached, no SCORER_ERROR
+INFO Detect Issues on bifrost  [{'invoke': 200, 'job': 'SUCCEEDED', 'run': 'FINISHED', 'upstream_calls': 2, 'gateway_status': [200, 200], 'error': None}]
+PASS GATE detect: job SUCCEEDED, run FINISHED, gateway 200, upstream reached
+INFO models the upstream saw  [['ollama/deepseek-v4.1-flash']]
+== control: judge on `pre` (alice's endpoint, internal user has no grant)
+INFO judge on `pre` after apply  [{'invoke': 200, 'job': 'SUCCEEDED', 'upstream_calls': 0, 'gateway_status': [403], 'scorer_error': True, 'result': '{"tr-e902c1af5cc80e10d3cb3acd3fe1a3ef": {"assessments": [{"assessment_id": "a-52929cf14f2b455894bfc971132fba49", "assessment_name": "judge_pre", "create_time": "2026-11-30T14:16:20.908Z", "feedback": {"error": {"error_code": "SCORER_ERROR",'}]
+INFO USE matters for the internal user  [yes, refused]
+== endpoint lists
+INFO alice (admin) /ajax-api/3.0/mlflow/gateway/endpoints/list  [HTTP 200 ['bifrost', 'pre']]
+PASS GATE alice's ajax endpoints/list (UI dropdown) shows bifrost  [['bifrost', 'pre']]
+INFO alice (admin) /api/3.0/mlflow/gateway/endpoints/list  [HTTP 200 ['bifrost', 'pre']]
+INFO bob (developer) /ajax-api/3.0/mlflow/gateway/endpoints/list  [HTTP 200 []]
+INFO bob (developer) /api/3.0/mlflow/gateway/endpoints/list  [HTTP 200 []]
+INFO bob effective permission on bifrost  [{'permission': 'NO_PERMISSIONS', 'can_use': False, 'kind': 'fallback'}]
+INFO bob direct gateway call model=bifrost  [403]
+INFO outside probes  [{'no credential': 401, 'forged X-Forwarded-For/X-Real-IP 127.0.0.1': 401, 'Basic iu:wrong': 401, 'X-MLflow-Authorization iu:wrong': 401, 'Basic iu:token[:-1]': 401, 'right token on a non-gateway path': 401, 'right token, unknown user': 401}]
+PASS GATE all seven outside probes 401
+PASS GATE right token as terraform@mlflow.lab on gateway 200  [200]
+PASS GATE internal token never reaches the upstream
+RESULT: all gates passed
+== upstream requests
+{"path": "/v1/chat/completions", "auth": "Bearer sk-bifrost", "model": "ollama/deepseek-v4.1-flash"}
+{"path": "/v1/chat/completions", "auth": "Bearer sk-bifrost", "model": "ollama/deepseek-v4.1-flash"}
+{"path": "/v1/chat/completions", "auth": "Bearer sk-bifrost", "model": "ollama/deepseek-v4.1-flash"}
+{"path": "/v1/chat/completions", "auth": "Bearer sk-bifrost", "model": "ollama/deepseek-v4.1-flash"}
+== server log: provisioning, gateway calls, auth failures
+2026/11/30 14:15:17 INFO:     Authentication denied for terraform@mlflow.lab on /gateway/mlflow/v1/chat/completions (unknown_user)
+2026/11/30 14:15:17 INFO:     127.0.0.1:33128 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:15:27 INFO:     Authentication denied for terraform@mlflow.lab on /gateway/mlflow/v1/chat/completions (unknown_user)
+2026/11/30 14:15:27 INFO:     127.0.0.1:40962 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:15:43 INFO:     Authentication denied for terraform@mlflow.lab on /gateway/mlflow/v1/chat/completions (unknown_user)
+2026/11/30 14:15:43 INFO:     127.0.0.1:57166 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+    raise ChatCompletionError(
+mlflow.genai.judges.adapters.utils.ChatCompletionError: {"detail":"Authentication required"}
+2026/11/30 14:15:45 INFO:     Provisioned bearer user terraform@mlflow.lab (admin=False, groups=1) on first authentication
+2026/11/30 14:15:55 INFO:     127.0.0.1:35464 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 14:16:06 INFO:     127.0.0.1:41998 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 14:16:07 INFO:     127.0.0.1:42548 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 14:16:20 INFO:     127.0.0.1:38526 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 403 Forbidden
+2026/11/30 14:16:24 INFO:     Provisioned bearer user bob@mlflow.lab (admin=False, groups=1) on first authentication
+2026/11/30 14:16:24 INFO:     127.0.0.1:38616 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 403 Forbidden
+2026/11/30 14:16:24 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:16:24 INFO:     127.0.0.1:38632 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:16:24 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:16:24 INFO:     127.0.0.1:0 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:16:24 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:16:24 INFO:     127.0.0.1:38644 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:16:24 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 14:16:24 INFO:     127.0.0.1:38652 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:16:24 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: Invalid basic auth credentials
+2026/11/30 14:16:24 INFO:     127.0.0.1:38666 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:16:24 INFO:     Authentication failed for /api/2.0/mlflow/experiments/search: Invalid basic auth credentials
+2026/11/30 14:16:24 INFO:     Authentication denied for nobody on /gateway/mlflow/v1/chat/completions (unknown_user)
+2026/11/30 14:16:24 INFO:     127.0.0.1:38680 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+2026/11/30 14:16:24 INFO:     127.0.0.1:38692 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK

@@ -1,0 +1,53 @@
+== ov up
+######## doc.pdf
+  [v1 create] 604 B, add HTTP 200; host start 2026-11-30T22:17:13.810+00:00 end 2026-11-30T22:17:14.699+00:00 (0.9s)
+     doc.md                       modTime '2026-11-30T22:17:14.000Z'     start->modTime +0.19s
+  [v2 changed bytes] 607 B, add HTTP 200; host start 2026-11-30T22:17:15.001+00:00 end 2026-11-30T22:17:15.815+00:00 (0.8s)
+     doc.md                       modTime '2026-11-30T22:17:15.000Z'     start->modTime -0.00s
+  [v3 identical to v2] 607 B, add HTTP 200; host start 2026-11-30T22:17:16.001+00:00 end 2026-11-30T22:17:16.431+00:00 (0.4s)
+     doc.md                       modTime '2026-11-30T22:17:15.000Z'     start->modTime -1.00s  <-- before start second
+  raw entry: {"uri": "viking://user/jasper/resources/spike/mtime/doc_pdf/doc.pdf/doc.md", "size": 45, "isDir": false, "modTime": "2026-11-30T22:17:14.000Z", "access": "manage", "abstract": ""}
+######## small.png
+  [v1 create] 20257 B, add HTTP 200; host start 2026-11-30T22:17:16.433+00:00 end 2026-11-30T22:17:18.068+00:00 (1.6s)
+     small.png                    modTime '2026-11-30T22:17:16.000Z'     start->modTime -0.43s
+  [v2 changed bytes] 19643 B, add HTTP 200; host start 2026-11-30T22:17:18.079+00:00 end 2026-11-30T22:17:19.734+00:00 (1.7s)
+     small.png                    modTime '2026-11-30T22:17:18.000Z'     start->modTime -0.08s
+  [v3 identical to v2] 19643 B, add HTTP 200; host start 2026-11-30T22:17:19.739+00:00 end 2026-11-30T22:17:20.171+00:00 (0.4s)
+     small.png                    modTime '2026-11-30T22:17:18.000Z'     start->modTime -1.74s  <-- before start second
+  raw entry: {"uri": "viking://user/jasper/resources/spike/mtime/small_png/small.png/small.png", "size": 20257, "isDir": false, "modTime": "2026-11-30T22:17:16.000Z", "access": "manage", "abstract": ""}
+######## big.png
+  [v1 create] 21558 B, add HTTP 200; host start 2026-11-30T22:17:20.175+00:00 end 2026-11-30T22:17:21.804+00:00 (1.6s)
+     big_grid.jpg                 modTime '2026-11-30T22:17:20.000Z'     start->modTime -0.18s
+     big_preview.jpg              modTime '2026-11-30T22:17:20.000Z'     start->modTime -0.18s
+     tiles/big_1_3_1_1.png        modTime '2026-11-30T22:17:20.000Z'     start->modTime -0.18s
+     tiles/big_1_3_1_2.png        modTime '2026-11-30T22:17:20.000Z'     start->modTime -0.18s
+     tiles/big_1_3_1_3.png        modTime '2026-11-30T22:17:20.000Z'     start->modTime -0.18s
+  [v2 changed bytes] 21178 B, add HTTP 200; host start 2026-11-30T22:17:21.818+00:00 end 2026-11-30T22:17:23.443+00:00 (1.6s)
+     big_grid.jpg                 modTime '2026-11-30T22:17:22.000Z'     start->modTime +0.18s
+     big_preview.jpg              modTime '2026-11-30T22:17:22.000Z'     start->modTime +0.18s
+     tiles/big_1_3_1_1.png        modTime '2026-11-30T22:17:22.000Z'     start->modTime +0.18s
+     tiles/big_1_3_1_2.png        modTime '2026-11-30T22:17:22.000Z'     start->modTime +0.18s
+     tiles/big_1_3_1_3.png        modTime '2026-11-30T22:17:22.000Z'     start->modTime +0.18s
+  [v3 identical to v2] 21178 B, add HTTP 200; host start 2026-11-30T22:17:23.450+00:00 end 2026-11-30T22:17:24.258+00:00 (0.8s)
+     big_grid.jpg                 modTime '2026-11-30T22:17:22.000Z'     start->modTime -1.45s  <-- before start second
+     big_preview.jpg              modTime '2026-11-30T22:17:22.000Z'     start->modTime -1.45s  <-- before start second
+     tiles/big_1_3_1_1.png        modTime '2026-11-30T22:17:22.000Z'     start->modTime -1.45s  <-- before start second
+     tiles/big_1_3_1_2.png        modTime '2026-11-30T22:17:22.000Z'     start->modTime -1.45s  <-- before start second
+     tiles/big_1_3_1_3.png        modTime '2026-11-30T22:17:22.000Z'     start->modTime -1.45s  <-- before start second
+  raw entry: {"uri": "viking://user/jasper/resources/spike/mtime/big_png/big.png/big_grid.jpg", "size": 75556, "isDir": false, "modTime": "2026-11-30T22:17:20.000Z", "access": "manage", "abstract": ""}
+######## data.csv
+  [v1 create] 25 B, add HTTP 200; host start 2026-11-30T22:17:24.265+00:00 end 2026-11-30T22:17:25.082+00:00 (0.8s)
+     data.md                      modTime '2026-11-30T22:17:24.000Z'     start->modTime -0.27s
+  [v2 changed bytes] 33 B, add HTTP 200; host start 2026-11-30T22:17:25.089+00:00 end 2026-11-30T22:17:25.975+00:00 (0.9s)
+     data.md                      modTime '2026-11-30T22:17:25.000Z'     start->modTime -0.09s
+  [v3 identical to v2] 33 B, add HTTP 200; host start 2026-11-30T22:17:26.008+00:00 end 2026-11-30T22:17:26.220+00:00 (0.2s)
+     data.md                      modTime '2026-11-30T22:17:25.000Z'     start->modTime -1.01s  <-- before start second
+  raw entry: {"uri": "viking://user/jasper/resources/spike/mtime/data_csv/data.csv/data.md", "size": 57, "isDir": false, "modTime": "2026-11-30T22:17:24.000Z", "access": "manage", "abstract": ""}
+
+######## table: type | files | (a) set on create | (b) moves on changed replace | every file moved (v1/v2) | identical replace moves | v1 newest - start | v2 newest - start | v1 newest stable on re-list
+| doc.pdf | 1/1/1 | yes | yes | True/True | no | +0.19s | -0.00s | True |
+| small.png | 1/1/1 | yes | yes | True/True | no | -0.43s | -0.08s | True |
+| big.png | 5/5/5 | yes | yes | True/True | no | -0.18s | +0.18s | True |
+| data.csv | 1/1/1 | yes | yes | True/True | no | -0.27s | -0.09s | True |
+modTime suffixes seen after the seconds: ['.000Z']
+######## summary {"ok": true}

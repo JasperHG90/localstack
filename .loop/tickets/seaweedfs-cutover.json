@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "slug": "seaweedfs-cutover",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 3,
+  "review_rounds": 1,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261019T173118+0000-f2537ae7",
+  "split": "j-20261019T205901+0000-63cee868",
+  "split_plan_hash": "fced9ec5b116e9fd8431024656571a9f2acdcd62236748ed2b73c54edfad721b",
+  "split_hold": false,
+  "commit_sha": "3c2a7be6ab62f1ecbf46412ed8cf305391b5750a",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/seaweedfs-cutover",
+  "branch": "loop/seaweedfs-cutover",
+  "stamps": [
+    "92314f7a232a53e9953f806b9bff59441217b852592b557a7a61d5f934fe1131"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/planner",
+    "hash": "8939bab47d465b3c4472dda0d5ac1af555ca4b03cbdcbff76504348e2e706b20",
+    "at": "2026-10-20T08:01:50+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "The backup job syncs the four durable buckets from a seaweedfs remote (provider SeaweedFS) to the same gcs minio/<bucket>/ prefixes with the marker flags, using the key at default/backup-minio/seaweedfs.",
+      "fails_when": "a durable bucket is missing, the source is still MinIO, the GCS prefix changes, a marker flag is dropped, or the key is read from another path",
+      "command": "uv run --directory cli pytest tests/test_backup_coverage.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The s3 Consul tag is on the seaweedfs service and not on minio, the CLI's s3 route resolves to seaweedfs, haproxy's s3.lab route points at SeaweedFS's S3 port while minio.lab stays on MinIO, the dash tile and devcontainer mc alias point at SeaweedFS, and no jobspec outside minio.hcl and prometheus.hcl hardcodes 192.168.2.29:9000.",
+      "fails_when": "any of those still points at MinIO, or a hardcoded MinIO endpoint remains outside those two files",
+      "command": "uv run --directory cli pytest tests/test_s3_cutover.py tests/test_seaweedfs_jobspec.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Before the apply, a one-way rclone check from each durable bucket's GCS prefix to SeaweedFS is recorded, with --missing-on-dst and --differ lists, and each listed object is named with the app that rewrote or deleted it and a SeaweedFS modtime after that bucket's restore.",
+      "fails_when": "a bucket's check is missing, or any listed object is unexplained",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r4",
+      "behavior": "The backup job's next run exits 0 against SeaweedFS and rclone check seaweedfs:<b> against its GCS prefix then exits 0 for each durable bucket, s3.lab serves SeaweedFS, MinIO's object counts stay fixed across two readings at least 10 minutes apart after the last applications-root run (operator, 2026-10-20: remove MinIO once the data is synced, without the long wait), the docs under docs/ point readers at SeaweedFS, and .devcontainer/.env.example names the mc alias's key.",
+      "fails_when": "any of those fails, or the evidence is not recorded in the review",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/planner",
+      "reason": "operator asked to remove MinIO once the data is synced, without the long wait: r4 checks MinIO object counts stay fixed over 10 minutes instead of an hour of zero request rate",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r4": [
+            "behavior"
+          ]
+        }
+      },
+      "at": "2026-10-20T08:01:50+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 1,
+    "binds": "92314f7a232a53e9953f806b9bff59441217b852592b557a7a61d5f934fe1131",
+    "started_at": "2026-10-20T08:25:29+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "f76b0c6e643fb4d3754cd56add02a14701f11270",
+    "plan_hash": "fced9ec5b116e9fd8431024656571a9f2acdcd62236748ed2b73c54edfad721b",
+    "eval_hash": "8939bab47d465b3c4472dda0d5ac1af555ca4b03cbdcbff76504348e2e706b20",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "fced9ec5b116e9fd8431024656571a9f2acdcd62236748ed2b73c54edfad721b",
+  "intent": {
+    "epic": "seaweedfs-migration",
+    "depends_on": [
+      "seaweedfs-cutover-observability",
+      "seaweedfs-cutover-openviking",
+      "seaweedfs-cutover-registry"
+    ],
+    "priority": 8
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-10-19T17:50:33+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-10-19T21:02:18+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-10-20T08:06:25+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-10-20T08:25:28+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-10-20T08:31:24+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:12:25+00:00"
+}

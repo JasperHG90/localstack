@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "No Terraform root or jobspec defines Tempo: no nomad_job.tempo, no tempo.hcl, no tempo_data host volume, no tempo bucket, IAM role, Vault credential or firewall entry.",
+      "fails_when": "any of nomad_job \"tempo\", deployments/applications/services/tempo.hcl, the tempo_data volume, a tempo key in the storage, seaweedfs_iam, seaweedfs_credentials or firewall maps still exists",
+      "command": "uv run --directory cli pytest tests/test_tempo_removed.py -q -k 'job or volume or bucket or role or credential or firewall'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "Alloy sends traces only to OpenObserve: no otelcol.exporter.otlp \"tempo\" block, and otelcol.processor.batch \"default\" outputs only to otelcol.processor.transform.openobserve.",
+      "fails_when": "alloy.hcl still holds a tempo exporter, or the batch processor's traces list is anything other than the OpenObserve transform alone",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k batch_processor",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Prometheus no longer scrapes Tempo.",
+      "fails_when": "prometheus.hcl still has a tempo job_name or targets 192.168.2.47:3200",
+      "command": "uv run --directory cli pytest tests/test_tempo_removed.py -q -k prometheus",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "Outside history (decision records, .okf/log.md, .loop/, spike and ticket names, links to decision records, the frozen Grafana parity record in cli/tests/fixtures/grafana_parity.json and the test that reads it) and words that merely contain the letters (tempfile, Temporal, contemporary), no tracked file under deployments, scripts, cli, docs, .okf, applications or README.md names Tempo.",
+      "fails_when": "a tracked file outside that list still mentions Tempo as a word",
+      "command": "uv run --directory cli pytest tests/test_tempo_removed.py -q -k mentions",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The observability C4 diagram no longer shows Tempo, and every diagram still matches the Nomad jobs.",
+      "fails_when": "test_cluster_c4 fails because a diagram shows a job that no longer exists or misses one",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "A draft kmctl decision record says OpenObserve replaces Tempo and that the soak was skipped at the operator's request, and .okf/summary.md no longer names Tempo as running.",
+      "fails_when": "no draft record covers the choice, it is not listed in .okf/decisions/index.md, or kmctl check fails",
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "After both roots are applied from main via saved plans, the tempo job is dead or absent, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.",
+      "fails_when": "nomad job status tempo shows the job running or pending, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply",
+      "judgment": true
+    }
+  ]
+}

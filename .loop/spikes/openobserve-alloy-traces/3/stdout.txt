@@ -1,0 +1,61 @@
+GET /config 200 build_type= opensource version= None
+root ingest default stream: (200, '{}')
+create ingest user 200 {"code":200,"message":"User saved successfully"}
+
+GET passcode as ingest user (password) 200 {"data":{"passcode":"o2oi_EgPb62458GSio6SthdFieLnyu0J95WjM","user":"ingest@example.com"}}
+GET passcode as root: user= root@example.com same value as ingest user's passcode: True
+org tokens after passcode read: [('default', True, True)]
+
+== passcode (ingest@example.com) ==
+  POST v1/traces               200 '{}'
+  POST _search?type=traces     401 'Unauthorized Access'
+  GET users                    401 'Unauthorized Access'
+  POST users                   401 'Unauthorized Access'
+  DELETE stream                401 'Unauthorized Access'
+  GET passcode                 401 'Unauthorized Access'
+  POST /auth/login             401 '{"status":false,"message":"Invalid credentials"}'
+  PUT passcode with passcode itself 401 Unauthorized Access
+  passcode with root email instead of owner: 200
+
+PUT passcode (rotate) as ingest user 200 {"data":{"passcode":"o2oi_fCqzLORe7JDZf485fU8sz0SdBXUvsei5","user":"ingest@example.com"}}
+  after rotate: old passcode -> 401, new passcode -> 200, changed=True
+
+root changes ingest user's password 200 {"code":200,"message":"User updated successfully"}
+  passcode after password change -> ingest 200, passcode unchanged=True
+  root's passcode after ingest user rotated equals new one: True
+
+POST ingestion-tokens as root 200 {"data":{"name":"alloy","token":"o2oi_5z13DI3csX5KRHeigTLqS4DRWJ3vqgfl","description":"","is_default":false,"enabled":true,"created_by":"root@example.com","created_at":1796764050080030}}
+  token fields: ['created_at', 'created_by', 'description', 'enabled', 'is_default', 'name', 'token'] prefix: o2oi_
+  GET ingestion-tokens (list) 200 token value shown in list: True
+  duplicate create 400 {"code":400,"message":"Token with name 'alloy' already exists in this org"}
+
+== org token (alloy) ==
+  POST v1/traces               200 '{}'
+  POST _search?type=traces     401 'Unauthorized Access'
+  GET users                    401 'Unauthorized Access'
+  POST users                   401 'Unauthorized Access'
+  DELETE stream                401 'Unauthorized Access'
+  GET passcode                 401 'Unauthorized Access'
+  POST /auth/login             401 '{"status":false,"message":"Invalid credentials"}'
+  token with another username: 200
+  disable 200 -> ingest 401; enable 200 -> ingest 200
+  DELETE token route: 405
+  admin (non-root) user can create token: 200
+  token on another org path /api/other/v1/traces: 401
+
+delete ingest user 200: default passcode -> 200, token alloy2 it created -> 200
+
+POST service_accounts 200 {"code":200,"message":"User saved successfully","token":"ySGRdgxQMKIqCnKt","user":"sa@example.com"}
+
+== service account (sa@example.com) ==
+  POST v1/traces               200 '{}'
+  POST _search?type=traces     200 '{"took":18,"took_detail":{"total":18,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":14},'
+  GET users                    200 '{"data":[{"email":"root@example.com","first_name":"root","last_name":"","role":"root","is_external":false,"created_at":1'
+  POST users                   403 '{"code":403,"message":"Not Allowed"}'
+  DELETE stream                200 '{"code":200,"message":"stream deleted"}'
+  GET passcode                 403 '{"code":403,"message":"Admin or Root role required to read the organization ingestion token"}'
+  POST /auth/login             401 '{"status":false,"message":"Invalid credentials"}'
+
+SUMMARY
+  passcode ingest-only: True {'POST v1/traces': 200, 'POST _search?type=traces': 401, 'GET users': 401, 'POST users': 401, 'DELETE stream': 401, 'GET passcode': 401, 'POST /auth/login': 401, 'PUT passcode': 401}
+  org token ingest-only: True {'POST v1/traces': 200, 'POST _search?type=traces': 401, 'GET users': 401, 'POST users': 401, 'DELETE stream': 401, 'GET passcode': 401, 'POST /auth/login': 401}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The V2 bucket seeds from what OpenViking holds.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The raw file name is pinned and r3 tests it.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Matching pending entries are carried with failure count and retry time, and seed already sends a present key whose version is pending and due, so a failed update over an older copy is retried.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "Touches now name stream.go, main.go, docs/reference/nats.md and the component page, which with decision 0039 (kept as written) are every place that names the bucket.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "open",
+      "claim": "The pending carry-over brings back exactly the entries the plan says are wrong. The old consumer's upload checked storedSince at the raw URI, so a renamed PDF whose add returned 500 but stored files was recorded pending with the current ETag. Those entries match the ETag and are copied into V2. seed then sees a pending, due entry and calls repair, then Apply, which uploads again. The PDF is parsed again, against the plan's 'content still there is recorded delivered without a send' and r8's 'a renamed PDF is re-parsed'. The carry-over needs a guard, for example honour a carried pending entry only when OpenViking's copy at the predicted location is not newer than the object (copySince), and otherwise record it delivered. r6b must seed this case, a renamed upload that landed with a matching pending entry, and fail if it is sent.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:115",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r6b"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "833a0937dc84395d815f63f862af7aff227b81bb8e3b2087aa77e86ff83edf2c"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-12-01T21:41:41+00:00",
+  "checklist": null
+}

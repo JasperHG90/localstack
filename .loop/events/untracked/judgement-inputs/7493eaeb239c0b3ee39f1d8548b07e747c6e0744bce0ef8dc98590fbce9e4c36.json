@@ -1,0 +1,1 @@
+{"ask":"Nomad returns 500 Permission denied when reading alloc logs (consumer, OpenViking, Bifrost); fix it so nomad alloc logs works"}

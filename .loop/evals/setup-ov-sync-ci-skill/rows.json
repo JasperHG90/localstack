@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "the setup-ov-sync-ci skill is tracked by git, named setup-ov-sync-ci with a description, every repo path it cites exists, and its one caller workflow template has no pull_request or pull_request_target trigger, id-token write, environment lab, cancel-in-progress false, and only declared inputs for lab-auth and openviking-sync",
+      "fails_when": "the test file fails, or .gitignore ignores the skill",
+      "command": "uv run --directory cli pytest tests/test_setup_ov_sync_ci_skill.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the skill checks the lab side (caller with ov_sync on origin/main, prefix, Vault role, lab Environment) before touching the target repo, lands the workflow only as a pull request, pins this repo's origin/main SHA, and after the merge starts and watches the first run",
+      "fails_when": "the skill pushes to the target repo's main, skips a lab-side check, pins a branch or tag, or never confirms the first run",
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "onboard-repo's last step and the sync how-to link to the new skill, and the how-to still meets the how-to skeleton",
+      "fails_when": "either link is missing or broken, or test_how_to_skeleton fails",
+      "judgment": true
+    }
+  ]
+}

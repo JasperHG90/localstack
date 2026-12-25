@@ -1,0 +1,26 @@
+index digest sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f platforms ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+[ok] index digest is the pinned one: sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+[ok] index lists linux/amd64 and linux/arm64: ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+:00.271194402+00:00 INFO sea_orm_migration::migrator: Migration 'm20250125_153005_delete_metas_destinations' has been applied
+2026-12-09T19:14:00.271244233+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250213_000001_add_dashboard_updated_at'
+2026-12-09T19:14:00.271597755+00:00 INFO sea_orm_migration::migrator: Migration 'm20250213_000001_add_dashboard_updated_at' has been applied
+2026-12-09T19:14:00.271644211+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250217_115548_ratelimit_table'
+2026-12-09T19:14:00.271880489+00:00 INFO sea_orm_migration::migrator: Migration 'm20250217_115548_ratelimit_table' has been applied
+2026-12-09T19:14:00.271926278+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250320_000001_remove_alert_name_unique_constraint'
+2026-12-09T19:14:00.272061812+00:00 INFO sea_orm_migration::migrator: Migration 'm20250320_000001_remove_alert_name_unique_constraint' has been applied
+2026-12-09T19:14:00.281824772+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250422_000001_add_alert_align_time'
+2026-12-09T19:14:00.282267373+00:00 INFO sea_orm_migration::migrator: Migration 'm20250422_000001_add_alert_align_time' has been applied
+2026-12-09T19:14:00.282332994+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250520_000001_add_trial_end_col'
+2026-12-09T19:14:00.282337744+00:00 INFO sea_orm_migration::migrator: Migration 'm20250520_000001_add_trial_end_col' has been applied
+2026-12-09T19:14:00.290183810+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250611_000001_create_reports_table'
+2026-12-09T19:14:00.316487896+00:00 INFO sea_orm_migration::migrator: Migration 'm20250611_000001_create_reports_table' has been applied
+2026-12-09T19:14:00.316608681+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250611_000002_populate_reports_table'
+2026-12-09T19:14:00.316783796+00:00 INFO sea_orm_migration::migrator: Migration 'm20250611_000002_populate_reports_table' has been applied
+2026-12-09T19:14:00.316815795+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250611_000003_populate_reports_scheduled_jobs'
+2026-12-09T19:14:00.316880749+00:00 INFO sea_orm_migration::migrator: Migration 'm20250611_000003_populate_reports_scheduled_jobs' has been applied
+2026-12-09T19:14:00.316915622+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250612_000001_create_re_pattern_table'
+2026-12-09T19:14:00.330120267+00:00 INFO sea_orm_migration::migrator: Migration 'm20250612_000001_create_re_pattern_table' has been applied
+2026-12-09T19:14:00.340443987+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250612_000002_create_re_pattern_stream_map_table'
+2026-12-09T19:14:00.350484723+00:00 INFO sea_orm_migration::migrator: Migration 'm20250612_000002_create_re_pattern_stream_map_table' has been applied
+2026-12-09T19:14:00.364913675+00:00 INFO sea_orm_migration::migrator: Applying migration 'm20250716_000001_create_enrichment_table'
+

@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Coverage depended on container creation time.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The sidecar shared Alloy's fate and had no memory margin. Now poststart with restart mode delay (spike 16), 20 MB against a 14.0 MiB peak at 5x load (spike 14), and the pull-failure case handled by pre-pulling the digest on all five nodes and checking all five allocs after the apply.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Alloy's limit rested on a snapshot. Spike 14 adds a 7-day OOM history and Go runtime figures, and GOMEMLIMIT=92MiB bounds the runtime under the 108 MB limit.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "CPU was not funded. The poller's 20 MHz now comes out of Alloy's 200.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "resolved",
+      "claim": "An indented heredoc interpolation would break the Python script. Now column 0 in a plain heredoc, and O2 tests the rendered data equals the script byte for byte.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p6",
+      "disposition": "resolved",
+      "claim": "O5 was marked support. Now behaviour, and kept whole under the operator's grant with a recorded reason.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "48db4867fab2d8a3d09a52f2f0d9046e55f32201f0a13bb52dbcfeb61b2e939d"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T10:51:32+00:00",
+  "checklist": null
+}

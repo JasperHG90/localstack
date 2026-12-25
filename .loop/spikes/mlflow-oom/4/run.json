@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-oom",
+  "n": 4,
+  "command": "uv run python /tmp/claude-1000/s/348648203568/scratchpad/spike-r2/measure2.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/348648203568/scratchpad/spike-r2/measure2.py",
+      "copy": "files/measure2.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "e522a1201b6d326033560cbb78ff86d1c2cbd7ed",
+  "fingerprint": "2a1ed42e20331b32193cb7afe47480fd99ea645cacd027581e6ff8c508198c46",
+  "started_at": "2026-12-03T11:46:08+00:00",
+  "finished_at": "2026-12-03T11:48:44+00:00",
+  "duration_seconds": 156.32,
+  "timeout_seconds": 300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "moved_from": null
+}

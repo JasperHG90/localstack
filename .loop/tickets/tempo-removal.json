@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0",
+  "slug": "tempo-removal",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "7e6b635eaa5c353ee1ddbb677064c3ce7abaeab13738b7ec32c35f2717e5b08c",
+    "tree": "f31a13ddbe4bf4561f90a0e7dafc205b5c5dc758",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/**/*.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261211T115128+0000-5358d71b",
+        "paths": [
+          ".okf/**/*.md",
+          ".okf/architecture/cluster-c4",
+          "README.md",
+          "applications/**",
+          "bootstrap/**",
+          "cli/**",
+          "deployments/**",
+          "deployments/applications/README.md",
+          "docs/**"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/**/*.md"
+        ]
+      }
+    ],
+    "at": "2026-12-11T11:51:28+00:00"
+  },
+  "ask": null,
+  "split": "j-20261211T111025+0000-046c82ee",
+  "split_plan_hash": "48569bdf72cefad482170d9945196a5788d666763857db8dcaa0328d6cd85e0c",
+  "split_hold": false,
+  "commit_sha": "52f0514bdfe6c177c93fa39928e8cbcc5515ac9f",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/tempo-removal",
+  "branch": "loop/tempo-removal",
+  "stamps": [
+    "a8aa2f6ce9404154a2eba1d9e969d9744da1102b897e55a23fe307a12258b698",
+    "54a4947f3e34dc6452bc6f3fb500d000ebad58ee953fc5751d503d574d23b57b",
+    "7e6b635eaa5c353ee1ddbb677064c3ce7abaeab13738b7ec32c35f2717e5b08c"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
+    "hash": "4142224b6b0f042f58d0d24540d4d528593493dfa7068bef3320659756fb8e56",
+    "at": "2026-12-11T11:45:02+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "No Terraform root or jobspec defines Tempo: no nomad_job.tempo, no tempo.hcl, no tempo_data host volume, no tempo bucket, IAM role, Vault credential or firewall entry.",
+      "fails_when": "any of nomad_job \"tempo\", deployments/applications/services/tempo.hcl, the tempo_data volume, a tempo key in the storage, seaweedfs_iam, seaweedfs_credentials or firewall maps still exists",
+      "command": "uv run --directory cli pytest tests/test_tempo_removed.py -q -k 'job or volume or bucket or role or credential or firewall'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "Alloy sends traces only to OpenObserve: no otelcol.exporter.otlp \"tempo\" block, and otelcol.processor.batch \"default\" outputs only to otelcol.processor.transform.openobserve.",
+      "fails_when": "alloy.hcl still holds a tempo exporter, or the batch processor's traces list is anything other than the OpenObserve transform alone",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k batch_processor",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Prometheus no longer scrapes Tempo.",
+      "fails_when": "prometheus.hcl still has a tempo job_name or targets 192.168.2.47:3200",
+      "command": "uv run --directory cli pytest tests/test_tempo_removed.py -q -k prometheus",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "Outside history (decision records, .okf/log.md, .loop/, spike and ticket names, links to decision records, the frozen Grafana parity record in cli/tests/fixtures/grafana_parity.json and the test that reads it) and words that merely contain the letters (tempfile, Temporal, contemporary), no tracked file under deployments, scripts, cli, docs, .okf, applications or README.md names Tempo.",
+      "fails_when": "a tracked file outside that list still mentions Tempo as a word",
+      "command": "uv run --directory cli pytest tests/test_tempo_removed.py -q -k mentions",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The observability C4 diagram no longer shows Tempo, and every diagram still matches the Nomad jobs.",
+      "fails_when": "test_cluster_c4 fails because a diagram shows a job that no longer exists or misses one",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "A draft kmctl decision record says OpenObserve replaces Tempo and that the soak was skipped at the operator's request, and .okf/summary.md no longer names Tempo as running.",
+      "fails_when": "no draft record covers the choice, it is not listed in .okf/decisions/index.md, or kmctl check fails",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "After both roots are applied from main via saved plans, the tempo job is dead or absent, OpenObserve receives new embark and openviking spans, and Alloy logs no exporter errors.",
+      "fails_when": "nomad job status tempo shows the job running or pending, no embark or openviking span arrives in OpenObserve after the apply, or Alloy logs an otelcol exporter error after the apply",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
+      "reason": "r7: a destroyed nomad_job stays dead until Nomad GC, so the check is dead or absent; apply from main via saved plans (plan round 1 findings).",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r7": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-11T11:11:00+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/tempo-removal-driver",
+      "reason": "r4: Grafana's files are gone (grafana-loki-removal landed), so the exemption names the frozen Grafana parity record and links to decision records instead.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r4": [
+            "behavior"
+          ]
+        }
+      },
+      "at": "2026-12-11T11:45:02+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "7e6b635eaa5c353ee1ddbb677064c3ce7abaeab13738b7ec32c35f2717e5b08c",
+    "started_at": "2026-12-11T11:51:34+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "f31a13ddbe4bf4561f90a0e7dafc205b5c5dc758",
+    "plan_hash": "5e0f0252b422b28d4afc54a451367baf430aba03512d6cd2a8e97c6e65725c9c",
+    "eval_hash": "4142224b6b0f042f58d0d24540d4d528593493dfa7068bef3320659756fb8e56",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "48569bdf72cefad482170d9945196a5788d666763857db8dcaa0328d6cd85e0c",
+  "intent": {
+    "epic": null,
+    "depends_on": [
+      "tempo-to-openobserve"
+    ],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-11T11:03:08+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-11T11:11:53+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-11T11:12:01+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T11:31:56+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T11:37:54+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-11T11:51:28+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:56:13+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:56:13+00:00"
+}

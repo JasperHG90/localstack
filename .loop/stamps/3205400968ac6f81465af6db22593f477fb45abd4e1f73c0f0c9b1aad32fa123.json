@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "3205400968ac6f81465af6db22593f477fb45abd4e1f73c0f0c9b1aad32fa123",
+  "slug": "move-embark-to-applications",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "just --justfile applications/embark/justfile --list >/dev/null && test -f applications/embark/Dockerfile.embark && test -f deployments/applications/services/embark/config.toml && test -f deployments/applications/services/embark/models.json && test -f deployments/applications/services/embark/pull.sh && test ! -e deployments/applications/services/embark/Dockerfile.embark",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "test -f applications/embark/README.md && out=$(just --justfile applications/embark/justfile show) && echo \"$out\" | grep -qE 'jetson image : ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "scripts/tf_validate.sh",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T21:31:40+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}

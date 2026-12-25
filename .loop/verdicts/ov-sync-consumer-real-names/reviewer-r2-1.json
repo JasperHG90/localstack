@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "private names in this ticket's spike, verdict and finding artifacts and their history",
+      "anchor": ".loop/spikes/ov-sync-consumer-real-names/",
+      "category": "contract",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "TestResponseLocationRecorded did not require deletes at the recorded location",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "component page understated the characters sanitize_segment keeps",
+      "anchor": ".okf/components/ov-sync-consumer.md:130",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "a loop event committed on local main after the scrub writes the employer name again, in plain text, in the commit that records the fmt realignment",
+      "anchor": ".loop/events/untracked/judgement-inputs/ba15d05dea79cbfa411c2d31f0f43b2c111b34a0e91d7f09ae2d6533042ecbd6.json:1",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "the scrub renamed live identifiers, not only text; the bifrost jobspec now reads a hand-seeded Vault path that does not exist on the cluster, and the Grafana key-up alert and panel now exclude key names that are not the live ones",
+      "anchor": "deployments/applications/services.tf:889",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "0c9390ea4655e0f54c7627b37077965049ec7b3685e39a8b737710a0829cc2ee",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T10:32:14+00:00",
+  "checklist": {}
+}

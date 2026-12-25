@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The kmctl caller snippet in docs/reference/github-actions.md cannot run as written. agent.py's run subcommand requires --base (argparse required=True), so the shown command exits 2. The job also has no checkout or setup-uv step, so neither action/agent.py nor uv exists. It drops --no-config, --head, --out and needs: previous, which kmctl's real audit job uses. The page presents it as how kmctl's audit calls Bifrost.",
+      "anchor": "docs/reference/github-actions.md:124",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "kmctl has no lab GitHub Environment yet (gh api repos/JasperHG90/kmctl/environments/lab returns 404). The plan says the operator's account creates it, with no deployment branch policy, during building. Without it the audit job cannot request the environment:lab subject, and r3 cannot pass once kmctl's workflow changes.",
+      "anchor": null,
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The 'What the calling job must set' permissions row still says the action requests the OIDC token twice, for Tailscale and for Vault. A tailnet-only caller makes no vault.io request, and the identity step's subject-only token was already a third request (ADR 0031).",
+      "anchor": "docs/reference/github-actions.md:73",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "ac6d3d7790dbabe8ba8ca5e1e28b76f82f4170adafe0d6c8ab83538f2d520c32",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-29T10:38:14+00:00",
+  "checklist": null
+}

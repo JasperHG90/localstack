@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "README Getting started now tells a reader to run `localstack login --vault-addr https://vault.lab.orangecluster.nl` before provisioning infrastructure, but on a fresh cluster neither the userpass backend (deployments/infrastructure/identity.tf vault_auth_backend.userpass) nor the HAProxy edge (nomad_job.haproxy in deployments/infrastructure/services.tf) exists until step 3, so step 2 cannot succeed; with .env.example no longer carrying tokens, the README gives no working path for the first infrastructure apply (the bootstrap root token)",
+      "anchor": "README.md:80",
+      "category": "docs",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Claims this change made false are left in place: docstrings in cli/src/localstack_cli/shims.py:14-16, commands/_common.py:51-54 and auth/vault_token_file.py:7-10 still say the devcontainer injects VAULT_TOKEN (root) into every shell; .okf/components/localstack-cli.md:98-100 says env.py's docstring claims the recipes bridge CONSUL_TOKEN, but this change rewrote that docstring; .okf/components/deployer-credentials.md:158-161 lists removing the tokens from .env.example as work still left",
+      "anchor": "cli/src/localstack_cli/shims.py:14",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "test_justfile_env's RECIPE_HEADER `^([A-Za-z_][\\w-]*)[^=:]*:(?!=)` cannot match a header whose parameters have defaults, so `apply refresh=\"true\" target=\"\":` in deployments/applications/justfile is never parsed; turning apply back into a plain recipe would still pass r1",
+      "anchor": "cli/tests/test_justfile_env.py:19",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "cluster-c4.md's data diagram caption says arrows point in the direction data moves, but ov_sync_consumer->seaweedfs (Reads changed objects from), backup_s3->seaweedfs (Reads durable buckets from), restore_s3->gcs (Downloads from) and ov_dash->openviking (Reads from) point against the data flow; the diagram mixes two arrow conventions",
+      "anchor": ".okf/architecture/cluster-c4.md:170",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "Small prose issues in new text: semicolon splices in the cluster-c4.md captions (Blue boxes...; grey boxes, Redis is drawn here...; embark, ...OpenViking; those arrows) and in .okf/nodes/radxa-dragon-q6a.md (...until it is back; the OV_SYNC stream); README says strict mypy covers .github/actions/ but the hook passes only .github/actions/openviking-sync",
+      "anchor": ".okf/architecture/cluster-c4.md:64",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "fbdea80ad0b2a34bd9e10044b6433ecc922598d39be15aec64a08b623506af90",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-28T09:55:22+00:00",
+  "checklist": null
+}

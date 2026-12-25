@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-metrics-dashboards",
+  "n": 5,
+  "command": "python3 -I /tmp/claude-1000/r6/nomad_labels.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/r6/nomad_labels.py",
+      "copy": "files/nomad_labels.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "adfbcd07d371027ea70b809ffe8b2c92f5f2928f",
+  "fingerprint": "68a78e465fbe938997ec970449ab30c36246a11c9b91a115516d4cfed1287f56",
+  "started_at": "2026-12-09T14:59:21+00:00",
+  "finished_at": "2026-12-09T14:59:22+00:00",
+  "duration_seconds": 0.8,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The README file table omitted the OpenTelemetry psycopg and dbapi packages the image now installs.",
+      "anchor": "applications/openviking/README.md:9",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "34d9837cb7f278e0d91a775b9fab5fc9536cfec5762d53a2be47ebeb88d0a3a6",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T14:27:08+00:00",
+  "checklist": null
+}

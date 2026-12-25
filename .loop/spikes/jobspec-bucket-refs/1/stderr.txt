@@ -1,0 +1,15 @@
+
+Error: Unexpected response code: 403 (Permission denied: token with AccessorID '4c042bbf-0d8d-24b4-5a17-98e1e36819a1' lacks permission 'key:read' on "terraform/applications")
+
+
+Error: Unexpected response code: 403 (Permission denied: token with AccessorID '4c042bbf-0d8d-24b4-5a17-98e1e36819a1' lacks permission 'key:read' on "terraform/applications")
+
+
+Error: Unexpected response code: 403 (Permission denied: token with AccessorID '4c042bbf-0d8d-24b4-5a17-98e1e36819a1' lacks permission 'key:read' on "terraform/applications")
+
+
+Error: Unexpected response code: 403 (Permission denied: token with AccessorID '4c042bbf-0d8d-24b4-5a17-98e1e36819a1' lacks permission 'key:read' on "terraform/applications")
+
+
+Error: Unexpected response code: 403 (Permission denied: token with AccessorID '4c042bbf-0d8d-24b4-5a17-98e1e36819a1' lacks permission 'key:read' on "terraform/applications")
+

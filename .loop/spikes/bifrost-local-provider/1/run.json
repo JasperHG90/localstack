@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "slug": "bifrost-local-provider",
+  "n": 1,
+  "command": "B=/tmp/claude-1000/s/982613833943/scratchpad/src/bifrost; cd $B && git describe --tags && grep -n 'ModelProvider(strings.ToLower(providerName))' transports/bifrost-http/lib/config.go && sed -n 101,118p core/schemas/utils.go && grep -n 'Name .*uniqueIndex' framework/configstore/tables/provider.go",
+  "scripts": [],
+  "where": "worktree",
+  "head": "74053ef668dbec4a68713d97470251732c425595",
+  "fingerprint": "7804cbe341ef9bed0bdb833a3e7fbe0fd2e2da702160a9e9e138305886eba434",
+  "started_at": "2026-12-11T18:15:25+00:00",
+  "finished_at": "2026-12-11T18:15:25+00:00",
+  "duration_seconds": 0.005,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

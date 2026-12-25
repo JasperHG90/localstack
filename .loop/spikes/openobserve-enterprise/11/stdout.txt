@@ -1,0 +1,181 @@
+g migration 'm20260911_000001_add_splunk_token_to_org_ingestion_tokens'
+00 INFO sea_orm_migration::migrator: Migration 'm20260911_000001_add_splunk_token_to_org_ingestion_tokens' has been applied
+00 INFO db::org_ingestion_tokens: Org ingestion tokens cached: 2
+00 INFO db::org_ingestion_tokens: Start watching org_ingestion_tokens
+00 INFO openobserve_jobs::job: [fleet_token_reconcile] pausable job started
+00 INFO openobserve_api_management::request::status: entering exchange_code: qmch37iacc54rjcq5xvhkyc3d
+00 INFO o2_dex::service::auth: Fetching JWKS for url https://dex.test/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 21593s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User does not exist in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=qmch37iacc54rjcq5xvhkyc3d&state=v6Rk4lJJ0UwtvfAFOoupIO9yHZ7DSKtD HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.027
+00 INFO openobserve_api_management::request::status: entering exchange_code: oz37jpxswnqvos5hiagfduzd6
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=oz37jpxswnqvos5hiagfduzd6&state=ocXdNl2r7BkK89CLXVLsH2CD4FtNbQSH HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.021
+GET /api/default/streams with session cookie: 200
+dex rss after sign-in 2: VmRSS:	   35040 kB | docker stats 11.34MiB / 15.65GiB
+force rotation: UPDATE 1
+dex rotation log: ['time=2026-12-09T05:43:58.736Z level=INFO msg="config refresh tokens rotation" enabled=true', 'time=2026-12-09T05:43:58.746Z level=INFO msg="keys expired, rotating"', 'time=2026-12-09T05:43:58.838Z level=INFO msg="keys rotated" next_rotation=2026-12-09T11:43:58.835Z', 'time=2026-12-09T05:44:06.990Z level=INFO msg="config refresh tokens rotation" enabled=true', 'time=2026-12-09T05:44:09.628Z level=INFO msg="config refresh tokens rotation" enabled=true', 'time=2026-12-09T05:44:09.639Z level=INFO msg="keys expired, rotating"', 'time=2026-12-09T05:44:09.734Z level=INFO msg="keys rotated" next_rotation=2026-12-09T11:44:09.729Z']
+jwks kids after forced rotation: ['22798e1f08bdddd4feac08f3883aceefedf00d3d', 'e256f6cc0e6e716049c33657959eb228073328fe'] | keys row: 2026-12-09 11:44:09.72964+00|cf134a136677368b0d92d0c1bad2cf66|1012
+--- sign-in 3 (after rotation, O2 not restarted)
+GET https://o2.test/config/dex_login: 200 https://dex.test/dex/auth?response_type=code&client_id=openobserve&redirect_uri=https://o2.test/config/redirect&state=oI
+  GET https://dex.test/dex/auth -> 302 '-> /dex/auth/vault?client_id=openobserve&redirect_uri=https%3A%2F%2Fo2.test%2Fconfig%2Fredirect&respons'
+  GET https://dex.test/dex/auth/vault -> 302 '-> http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize?access_type=offline&client_id=XilPPY'
+vault authorize with user token: 200
+  GET https://dex.test/dex/callback -> 303 '-> https://o2.test/config/redirect?code=riij36pneqv6slm2oot4wvt2f&state=oIRxn9v8egIBvY0Zyw9r0C8hQQXX54u'
+GET https://o2.test/config/redirect: 401 Location:  body: "No matching JWK found for the given kid"
+cookies: ['o2_login_state']
+o2 log lines:
+has been applied
+00 INFO sea_orm_migration::migrator: Applying migration 'm20260707_000004_create_synthetics_probe_tokens'
+00 INFO sea_orm_migration::migrator: Migration 'm20260707_000004_create_synthetics_probe_tokens' has been applied
+00 INFO sea_orm_migration::migrator: Applying migration 'm20260724_000001_add_name_is_default_to_synthetics_probe_tokens'
+00 INFO sea_orm_migration::migrator: Migration 'm20260724_000001_add_name_is_default_to_synthetics_probe_tokens' has been applied
+00 INFO sea_orm_migration::migrator: Applying migration 'm20260724_000002_add_token_id_to_synthetics_agents'
+00 INFO sea_orm_migration::migrator: Migration 'm20260724_000002_add_token_id_to_synthetics_agents' has been applied
+00 INFO sea_orm_migration::migrator: Applying migration 'm20260911_000001_add_splunk_token_to_org_ingestion_tokens'
+00 INFO sea_orm_migration::migrator: Migration 'm20260911_000001_add_splunk_token_to_org_ingestion_tokens' has been applied
+00 INFO db::org_ingestion_tokens: Org ingestion tokens cached: 2
+00 INFO db::org_ingestion_tokens: Start watching org_ingestion_tokens
+00 INFO openobserve_jobs::job: [fleet_token_reconcile] pausable job started
+00 INFO openobserve_api_management::request::status: entering exchange_code: qmch37iacc54rjcq5xvhkyc3d
+00 INFO o2_dex::service::auth: Fetching JWKS for url https://dex.test/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 21593s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User does not exist in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=qmch37iacc54rjcq5xvhkyc3d&state=v6Rk4lJJ0UwtvfAFOoupIO9yHZ7DSKtD HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.027
+00 INFO openobserve_api_management::request::status: entering exchange_code: oz37jpxswnqvos5hiagfduzd6
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=oz37jpxswnqvos5hiagfduzd6&state=ocXdNl2r7BkK89CLXVLsH2CD4FtNbQSH HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.021
+00 INFO openobserve_api_management::request::status: entering exchange_code: riij36pneqv6slm2oot4wvt2f
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=riij36pneqv6slm2oot4wvt2f&state=oIRxn9v8egIBvY0Zyw9r0C8hQQXX54uR HTTP/1.1" 401 - "-" "-" "Python-urllib/3.12" 0.019
+dex /keys Cache-Control: max-age=120, must-revalidate
+--- sign-in 4 (O2 fresh, Dex keys due in ~75s)
+GET https://o2.test/config/dex_login: 200 https://dex.test/dex/auth?response_type=code&client_id=openobserve&redirect_uri=https://o2.test/config/redirect&state=Jd
+  GET https://dex.test/dex/auth -> 302 '-> /dex/auth/vault?client_id=openobserve&redirect_uri=https%3A%2F%2Fo2.test%2Fconfig%2Fredirect&respons'
+  GET https://dex.test/dex/auth/vault -> 302 '-> http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize?access_type=offline&client_id=XilPPY'
+vault authorize with user token: 200
+  GET https://dex.test/dex/callback -> 303 '-> https://o2.test/config/redirect?code=sgd4ot37cp7acefzeeafgxgo5&state=JdwKWzWNoW7XRiOC183VYvqv62sAtNJ'
+GET https://o2.test/config/redirect: 302 Location: https://o2.test/web/cb#id_token=eyJhbGciOiJIUzI1NiIsInR5cCI6 body: 
+cookies: ['auth_tokens']
+o2 log lines:
+on_tokens: Start watching org_ingestion_tokens
+00 INFO openobserve_jobs::job: [fleet_token_reconcile] pausable job started
+00 INFO openobserve_api_management::request::status: entering exchange_code: qmch37iacc54rjcq5xvhkyc3d
+00 INFO o2_dex::service::auth: Fetching JWKS for url https://dex.test/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 21593s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User does not exist in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=qmch37iacc54rjcq5xvhkyc3d&state=v6Rk4lJJ0UwtvfAFOoupIO9yHZ7DSKtD HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.027
+00 INFO openobserve_api_management::request::status: entering exchange_code: oz37jpxswnqvos5hiagfduzd6
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=oz37jpxswnqvos5hiagfduzd6&state=ocXdNl2r7BkK89CLXVLsH2CD4FtNbQSH HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.021
+00 INFO openobserve_api_management::request::status: entering exchange_code: riij36pneqv6slm2oot4wvt2f
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=riij36pneqv6slm2oot4wvt2f&state=oIRxn9v8egIBvY0Zyw9r0C8hQQXX54uR HTTP/1.1" 401 - "-" "-" "Python-urllib/3.12" 0.019
+00 INFO db::org_ingestion_tokens: Org ingestion tokens cached: 2
+00 INFO db::org_ingestion_tokens: Start watching org_ingestion_tokens
+00 INFO openobserve_jobs::job: [fleet_token_reconcile] pausable job started
+00 INFO openobserve_api_management::request::status: entering exchange_code: sgd4ot37cp7acefzeeafgxgo5
+00 INFO o2_dex::service::auth: Fetching JWKS for url https://dex.test/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 120s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=sgd4ot37cp7acefzeeafgxgo5&state=JdwKWzWNoW7XRiOC183VYvqv62sAtNJp HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.025
+GET /api/default/streams with session cookie: 200
+jwks kids after natural rotation: ['22798e1f08bdddd4feac08f3883aceefedf00d3d', 'ae412ebbb98e3625f22a3300dab8835949f1156f', 'e256f6cc0e6e716049c33657959eb228073328fe'] | was ['22798e1f08bdddd4feac08f3883aceefedf00d3d', 'e256f6cc0e6e716049c33657959eb228073328fe']
+dex rotation log: ['time=2026-12-09T05:43:58.736Z level=INFO msg="config refresh tokens rotation" enabled=true', 'time=2026-12-09T05:43:58.746Z level=INFO msg="keys expired, rotating"', '6-12-09T05:43:58.838Z level=INFO msg="keys rotated" next_rotation=2026-12-09T11:43:58.835Z', 'time=2026-12-09T05:44:06.990Z level=INFO msg="config refresh tokens rotation" enabled=true', 'time=2026-12-09T05:44:09.628Z level=INFO msg="config refresh tokens rotation" enabled=true', 'time=2026-12-09T05:44:09.639Z level=INFO msg="keys expired, rotating"', '6-12-09T05:44:09.734Z level=INFO msg="keys rotated" next_rotation=2026-12-09T11:44:09.729Z', 'time=2026-12-09T05:44:11.108Z level=INFO msg="config refresh tokens rotation" enabled=true', 'time=2026-12-09T05:45:41.128Z level=INFO msg="keys expired, rotating"', '6-12-09T05:45:41.186Z level=INFO msg="keys rotated" next_rotation=2026-12-09T11:45:41.185Z']
+--- sign-in 5 (after natural rotation, O2 not restarted)
+GET https://o2.test/config/dex_login: 200 https://dex.test/dex/auth?response_type=code&client_id=openobserve&redirect_uri=https://o2.test/config/redirect&state=0R
+  GET https://dex.test/dex/auth -> 302 '-> /dex/auth/vault?client_id=openobserve&redirect_uri=https%3A%2F%2Fo2.test%2Fconfig%2Fredirect&respons'
+  GET https://dex.test/dex/auth/vault -> 302 '-> http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize?access_type=offline&client_id=XilPPY'
+vault authorize with user token: 200
+  GET https://dex.test/dex/callback -> 303 '-> https://o2.test/config/redirect?code=nxordp4u2jemqjugjq4phonxk&state=0R86zQAJog4cty0BzB970zKW7VoPASM'
+GET https://o2.test/config/redirect: 401 Location:  body: "No matching JWK found for the given kid"
+cookies: ['o2_login_state']
+o2 log lines:
+
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 21593s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User does not exist in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=qmch37iacc54rjcq5xvhkyc3d&state=v6Rk4lJJ0UwtvfAFOoupIO9yHZ7DSKtD HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.027
+00 INFO openobserve_api_management::request::status: entering exchange_code: oz37jpxswnqvos5hiagfduzd6
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=oz37jpxswnqvos5hiagfduzd6&state=ocXdNl2r7BkK89CLXVLsH2CD4FtNbQSH HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.021
+00 INFO openobserve_api_management::request::status: entering exchange_code: riij36pneqv6slm2oot4wvt2f
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=riij36pneqv6slm2oot4wvt2f&state=oIRxn9v8egIBvY0Zyw9r0C8hQQXX54uR HTTP/1.1" 401 - "-" "-" "Python-urllib/3.12" 0.019
+00 INFO db::org_ingestion_tokens: Org ingestion tokens cached: 2
+00 INFO db::org_ingestion_tokens: Start watching org_ingestion_tokens
+00 INFO openobserve_jobs::job: [fleet_token_reconcile] pausable job started
+00 INFO openobserve_api_management::request::status: entering exchange_code: sgd4ot37cp7acefzeeafgxgo5
+00 INFO o2_dex::service::auth: Fetching JWKS for url https://dex.test/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 120s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=sgd4ot37cp7acefzeeafgxgo5&state=JdwKWzWNoW7XRiOC183VYvqv62sAtNJp HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.025
+00 INFO openobserve_api_management::request::status: entering exchange_code: nxordp4u2jemqjugjq4phonxk
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=nxordp4u2jemqjugjq4phonxk&state=0R86zQAJog4cty0BzB970zKW7VoPASMN HTTP/1.1" 401 - "-" "-" "Python-urllib/3.12" 0.024
+--- sign-in 6 (130s later, O2 not restarted)
+GET https://o2.test/config/dex_login: 200 https://dex.test/dex/auth?response_type=code&client_id=openobserve&redirect_uri=https://o2.test/config/redirect&state=MS
+  GET https://dex.test/dex/auth -> 302 '-> /dex/auth/vault?client_id=openobserve&redirect_uri=https%3A%2F%2Fo2.test%2Fconfig%2Fredirect&respons'
+  GET https://dex.test/dex/auth/vault -> 302 '-> http://vault:8200/ui/vault/identity/oidc/provider/lab/authorize?access_type=offline&client_id=XilPPY'
+vault authorize with user token: 200
+  GET https://dex.test/dex/callback -> 303 '-> https://o2.test/config/redirect?code=uqcyw2qxzl5vdbldu2uz6gmni&state=MSfEYogjl2XUKV8gpFZXKCVYjfQhPPs'
+GET https://o2.test/config/redirect: 302 Location: https://o2.test/web/cb#id_token=eyJhbGciOiJIUzI1NiIsInR5cCI6 body: 
+cookies: ['auth_tokens']
+o2 log lines:
+role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=oz37jpxswnqvos5hiagfduzd6&state=ocXdNl2r7BkK89CLXVLsH2CD4FtNbQSH HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.021
+00 INFO openobserve_api_management::request::status: entering exchange_code: riij36pneqv6slm2oot4wvt2f
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=riij36pneqv6slm2oot4wvt2f&state=oIRxn9v8egIBvY0Zyw9r0C8hQQXX54uR HTTP/1.1" 401 - "-" "-" "Python-urllib/3.12" 0.019
+00 INFO db::org_ingestion_tokens: Org ingestion tokens cached: 2
+00 INFO db::org_ingestion_tokens: Start watching org_ingestion_tokens
+00 INFO openobserve_jobs::job: [fleet_token_reconcile] pausable job started
+00 INFO openobserve_api_management::request::status: entering exchange_code: sgd4ot37cp7acefzeeafgxgo5
+00 INFO o2_dex::service::auth: Fetching JWKS for url https://dex.test/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 120s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=sgd4ot37cp7acefzeeafgxgo5&state=JdwKWzWNoW7XRiOC183VYvqv62sAtNJp HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.025
+00 INFO openobserve_api_management::request::status: entering exchange_code: nxordp4u2jemqjugjq4phonxk
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=nxordp4u2jemqjugjq4phonxk&state=0R86zQAJog4cty0BzB970zKW7VoPASMN HTTP/1.1" 401 - "-" "-" "Python-urllib/3.12" 0.024
+00 INFO openobserve_api_management::request::status: entering exchange_code: uqcyw2qxzl5vdbldu2uz6gmni
+00 INFO o2_dex::service::auth: Fetching JWKS for url https://dex.test/dex/keys
+00 INFO o2_dex::service::auth: Fetched JWKS from dex with 21467s 
+00 INFO openobserve_api_common::auth::jwt: Config check: map_group_to_role=true, custom_roles.len()=1, source_orgs.len()=0
+00 INFO openobserve_api_common::auth::jwt: Calling map_group_to_custom_role
+00 INFO openobserve_api_common::auth::jwt: group_to_custom_role: User exists in the database
+00 INFO openobserve_api_management::request::status: Redirecting user after processing token
+00 INFO config::axum::middlewares::access_log: 172.18.0.5 "GET /config/redirect?code=uqcyw2qxzl5vdbldu2uz6gmni&state=MSfEYogjl2XUKV8gpFZXKCVYjfQhPPsb HTTP/1.1" 302 - "-" "-" "Python-urllib/3.12" 0.045
+GET /api/default/streams with session cookie: 200
+dex rss at end: VmRSS:	   24684 kB | docker stats 32.11MiB / 15.65GiB
+RESULTS: {"signin_1": true, "keys_kept": true, "signin_2_after_restart": true, "rotated": true, "signin_3_after_rotation": false, "signin_4_before_natural_rotation": true, "natural_rotated": true, "signin_5_after_natural_rotation": false, "signin_6_after_o2_cache_expiry": true}
+RESULT: PASS

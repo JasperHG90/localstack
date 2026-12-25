@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "justfile comment names applications/hermes/justfile, which does not exist yet (hermes ticket still building); rebuild_hermes is still current",
+      "anchor": "applications/embark/justfile:11",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "README prose lines 5, 58, 92 (and Dockerfile.embark:20) now exceed 80 chars after path expansion",
+      "anchor": "applications/embark/README.md:5",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "947654465ae5178f2041aceebf90c04dfb1a52f7c085e14b9088670ed1740d5d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T21:29:00+00:00",
+  "checklist": null
+}

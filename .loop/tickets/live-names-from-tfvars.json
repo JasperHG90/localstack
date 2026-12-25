@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "slug": "live-names-from-tfvars",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 1,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "102f1f25fbb331bddcbdb45919992ce48e5280dff21e6b3c8ebf2672ff9dce39",
+    "tree": "52a42b8faa7ce5d618df50dae119de4a414ae7d5",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/bifrost.md",
+          ".okf/components/terraform-roots.md"
+        ]
+      }
+    ],
+    "at": "2026-12-02T10:54:04+00:00"
+  },
+  "ask": "j-20261202T103108+0000-cb7aba69",
+  "split": "j-20261202T103218+0000-fa47106c",
+  "split_plan_hash": "24dc9eb361a9f1bf8bda23740f97d74d389fd7ec74f3a427d25ace5b01abf204",
+  "split_hold": false,
+  "commit_sha": "7febb10df3d86f0a893eebfbc0bfed1ec662e61a",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/live-names-from-tfvars",
+  "branch": "loop/live-names-from-tfvars",
+  "stamps": [
+    "6957fcfb342a2bf0fd1340da7b46a3338559348c591d7a4adcf724c8dcc2831f",
+    "102f1f25fbb331bddcbdb45919992ce48e5280dff21e6b3c8ebf2672ff9dce39"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "086dc02f27c399883901b013782f31008264ad0c7b51996ad3701746c5f08abc",
+    "at": "2026-12-02T10:37:50+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "both roots format and validate, and the repo hooks and CLI suite pass",
+      "fails_when": "just pre_commit or the CLI suite fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the Bifrost config and services.tf match their pre-scrub text exactly (the operator keeps the provider key's name public); no tracked file names the two client keys the Grafana rule skips, the Grafana files hold the placeholder, and the rendered files match their pre-scrub text",
+      "fails_when": "bifrost.hcl or the applications services.tf differs from its pre-scrub text, a tracked file outside .loop/ names a client key, or a rendered Grafana file differs from its pre-scrub text",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "terraform plan in the applications and infrastructure roots, with the operator's prod.tfvars, shows no change to nomad_job.bifrost or the Grafana job; only the always-run firewall replacements and changes from other landed tickets appear",
+      "fails_when": "either plan updates nomad_job.bifrost or the Grafana job",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "operator keeps the provider key name public; only the client key names move to tfvars",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r2": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-02T10:37:50+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "102f1f25fbb331bddcbdb45919992ce48e5280dff21e6b3c8ebf2672ff9dce39",
+    "started_at": "2026-12-02T10:54:12+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "52a42b8faa7ce5d618df50dae119de4a414ae7d5",
+    "plan_hash": "d394b6f22084e7583c59051555d9db9a2e59286a2b62ddc2d475c97a4c9cac96",
+    "eval_hash": "086dc02f27c399883901b013782f31008264ad0c7b51996ad3701746c5f08abc",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "24dc9eb361a9f1bf8bda23740f97d74d389fd7ec74f3a427d25ace5b01abf204",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-02T10:32:04+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-02T10:36:07+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-02T10:36:10+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-02T10:43:09+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-02T10:50:00+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-02T10:54:04+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-02T11:01:41+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T11:01:41+00:00"
+}

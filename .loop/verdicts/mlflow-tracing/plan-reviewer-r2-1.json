@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O1 is now a support outcome holding only the databases, credential, SECRET_KEY, bucket and backup, and O2 starts the job with --app-name oidc-auth together with the OIDC client, groups and HAProxy route, so no outcome ships an open MLflow.",
+      "anchor": ".loop/plans/mlflow-tracing/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The plugin store is now a second Postgres database mlflow_auth owned by the mlflow role, and SECRET_KEY is a random_password in Vault KV. Eval r1 fails a SQLite or unset OIDC_USERS_DB_URI and an unset SECRET_KEY.",
+      "anchor": ".loop/plans/mlflow-tracing/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "spike:mlflow-tracing/5 reads node totals with a dash_read token and shows orangepi4a with 2024 MB and 9128 MHz unreserved. Oversubscription is off on this cluster, so those Nomad figures are the caps that apply. The operator chose orangepi4a.",
+      "anchor": ".loop/spikes/mlflow-tracing/5/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "P1 (no tracing backend runs, so traces have nowhere to go and the operator cannot read them) is listed as fixed by O1 and O3, which are support outcomes that cannot fix it. O1 only creates databases, a credential, a key and a bucket, with nothing running, and O3 is docs. O2 is the only outcome that runs MLflow and the only one whose check proves P1 is fixed (a signed-in operator sees an SDK trace), but its fixes lists only P2. plan.split reads these facts, so it would see P1 as fixed by outcomes that ship no backend and O2 as fixing only the auth bypass. Fix: O2 fixes P1 and P2. O1 and O3 should claim no fix, or keep P1 only as support, if lint requires a fixes on support outcomes. The same holds for goal G1, which O2's check delivers but which only O1 and O3 name.",
+      "anchor": ".loop/plans/mlflow-tracing/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "e450aa381690197dcfe033e14328d400c4a8e818a63ada396184e13037685615"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T06:45:06+00:00",
+  "checklist": null
+}

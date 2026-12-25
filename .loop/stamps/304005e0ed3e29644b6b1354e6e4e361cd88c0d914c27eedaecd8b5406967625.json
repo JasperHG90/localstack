@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "304005e0ed3e29644b6b1354e6e4e361cd88c0d914c27eedaecd8b5406967625",
+  "slug": "move-dash-to-applications",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 1,
+      "passed": false,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory applications/dash/backend pytest -q && just --justfile applications/dash/justfile --list | grep -q rebuild && test -f deployments/applications/services/dash/tiles.json && test ! -e deployments/applications/services/dash/backend",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 76,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "test -f applications/dash/README.md && just --justfile applications/dash/justfile show | grep -qE 'ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "scripts/tf_validate.sh",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": false,
+  "at": "2026-12-05T20:51:56+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}

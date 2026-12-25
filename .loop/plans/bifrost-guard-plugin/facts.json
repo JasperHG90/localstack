@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "slug": "bifrost-guard-plugin",
+  "plan_hash": "44c81d137d030f11ac29360f528b8b4fef901fde50a069744b7b3b972983bf66",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A secret or Dutch bank or citizen number in a prompt goes to the model provider as it is."
+    },
+    {
+      "id": "P2",
+      "text": "Nothing shows the operator that a prompt held one."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "No text that one of the twelve patterns matches reaches a provider in the system prompt, messages, tool output or tool arguments of a chat, messages or responses call, outside the known gaps."
+    },
+    {
+      "id": "G2",
+      "text": "The operator can find the calls the guard changed."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A chat call reaches the provider with each listed secret replaced and the other words unchanged",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "cli/tests/test_agentgateway.py",
+        "docs/reference/llm-gateway.md",
+        ".okf/components/agentgateway.md"
+      ],
+      "checked_by": "a test that runs the rendered patterns over invented values, each also after an escaped newline and tab in JSON text, and over near misses such as timestamps, commit hashes, `$VAULT_TOKEN` and `task-or-` names, a test that masked JSON arguments still parse, and the script of `spike:bifrost-guard-plugin/7` run with the rendered guard on the real image",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O2",
+      "change": "The trace of a masked call says so",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/applications/services/agentgateway/gateway.yaml"
+      ],
+      "checked_by": "one masked and one clean call after the deploy, looked up in OpenObserve",
+      "seen_by": "operator"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"ask":"Now continue with the tickets: Tempo replacement; Metrics should be ingested; Build one or two dashboards from grafana in openobserve. (Answers: keep Prometheus and add remote_write to OpenObserve; rebuild Cluster Overview, OpenViking traces, Nomad, SeaweedFS as OpenObserve dashboards from JSON in git pushed on apply; trace panels move to OpenObserve, drop Infinity.)"}

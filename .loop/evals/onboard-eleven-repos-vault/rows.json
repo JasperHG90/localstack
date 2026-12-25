@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "vault_ci_callers holds <repo>-openviking-sync for each of the eleven repos (JasperHG90/<repo>, refs/heads/main, environment lab, workflow openviking-sync.yaml), with ov_sync true only for openviking_extensions, pytest-linemap, arreios, shakedown, embark, convert and data-platform-serious-game, and the ov-sync prefixes map JasperHG90/<repo>/ to viking://user/jasper/resources/projects/<repo>/ for those seven",
+      "fails_when": "test_default_callers or test_ov_sync_prefix_map fails, or either list lacks one of the new entries",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "both roots were applied from saved plans that held only the resources onboard-repo allows, and vault read auth/jwt-github/role/<key> shows bound claims for each repo, refs/heads/main, lab and the openviking-sync.yaml workflow_ref for all eleven keys",
+      "fails_when": "a role is missing or binds other claims, a plan held an unlisted change, or the apps root was not applied",
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "no other caller, prefix or test entry changes",
+      "fails_when": "the diff touches any vault_ci_callers entry, prefix or expected test entry other than the new ones",
+      "judgment": true
+    }
+  ]
+}

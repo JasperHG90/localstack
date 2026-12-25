@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Role key built from the repo name verbatim; wrong for capitalised repos.",
+      "anchor": ".claude/skills/setup-ov-sync-ci/SKILL.md:20",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "Run lookup straight after dispatch could return nothing or an older run.",
+      "anchor": ".claude/skills/setup-ov-sync-ci/SKILL.md:168",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "Step 1 noted the caller ref but step 4 always dispatched on main.",
+      "anchor": ".claude/skills/setup-ov-sync-ci/SKILL.md:42",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "bb04c191eb559395cb82d0fbb8825a130fd2c3bb7b9c0a42706e714b9383b542",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-06T16:37:09+00:00",
+  "checklist": null
+}

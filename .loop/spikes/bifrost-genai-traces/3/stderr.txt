@@ -1,0 +1,6 @@
+command failed: docker run -d --name bfp-bifrost --network container:bfp-ns --log-opt max-size=300k --log-opt max-file=1 --tmpfs /app/data:rw,mode=1777 -e BFCFG={"$schema": "https://www.getbifrost.ai/schema", "client": {"drop_excess_requests": false, "enable_logging": true, "enforce_auth_on_inference": false}, "providers": {"openai": {"keys": [{"name": "fake", "value": "sk-invented-0000", "models": ["*"], "weight": 1.0}], "network_config": {"base_url": "http://127.0.0.1:9000", "allow_private_network": true, "default_request_timeout_in_seconds": 10}}}, "config_store": {"enabled": true, "type": "postgres", "config": {"host": "bfp-pg", "port": "5432", "user": "bifrost", "password": "invented-pw", "db_name": "bifrost", "ssl_mode": "disable"}}, "logs_store": {"enabled": true, "type": "sqlite", "config": {"path": "/app/data/logs.db"}}} --entrypoint sh docker.io/maximhq/bifrost:v2.7.0 -c printf "%s" "$BFCFG" > /app/data/config.json && exec /app/docker-entrypoint.sh /app/main
+
+docker: Error response from daemon: failed to rename: rename /var/lib/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/new-2927864962 /var/lib/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/9352: no space left on device
+
+Run 'docker run --help' for more information
+

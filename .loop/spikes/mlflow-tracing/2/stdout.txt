@@ -1,0 +1,11 @@
+versions: mlflow                             3.18.0 / mlflow-oidc-auth                   11.5.0
+You are not authenticated. Please see https://www.mlflow.org/docs/latest/auth/index.html#authenticating-to-mlflow on how to authenticate.
+authed otlp body: {"detail":"Invalid OpenTelemetry format - no spans found"}
+unauth GET /health        200
+unauth GET /version       401
+unauth GET /              401
+unauth GET experiments    401
+unauth POST /v1/traces    401
+admin  GET experiments    200
+admin  POST /v1/traces    400
+wrong-pw POST /v1/traces  401

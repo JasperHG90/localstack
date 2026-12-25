@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0",
+  "slug": "grafana-loki-removal",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "8a74f3797417a441c78c254d1ee1387ade441abc939fcf03238525df9da0ba03",
+    "tree": "de2447eb95a52493686f08b7f6216a1c2528d0bf",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "applications/driftwatch/README.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/explanation/retrieval-quality-canary.md"
+        ]
+      }
+    ],
+    "at": "2026-12-11T11:20:47+00:00"
+  },
+  "ask": null,
+  "split": "j-20261211T103300+0000-a6eb0a84",
+  "split_plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
+  "split_hold": false,
+  "commit_sha": "701cef5a9967c27421958c410251ddbabd94a1a5",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/grafana-loki-removal",
+  "branch": "loop/grafana-loki-removal",
+  "stamps": [
+    "5fbac3b6d699d56aff40e6a89ea18e1afe0d2d0ed77b0b19f0c32d5a6418f713",
+    "dc4f87a440386954113b41b30e2ded78685ec16a08017559d47bc18a9009954d",
+    "a18212c2b0cd283797d932cbd652c1b435e440f712720744e80908ce041cce5c",
+    "8a74f3797417a441c78c254d1ee1387ade441abc939fcf03238525df9da0ba03"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/grafana-removal-driver",
+    "hash": "d580c9d4ef64060f2670df9dc91c3c88966064b40afdd0f20745d27ed7696d9b",
+    "at": "2026-12-11T10:34:59+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "No Terraform file, jobspec, edge config or test reads anything Grafana-only: no grafana nomad_job, host volume, Vault secret, OIDC client, firewall entry, haproxy ACL or backend, no services/grafana.hcl or services/grafana/ folder, and no infrastructure variable only Grafana read.",
+      "fails_when": "any of those Grafana pieces is still defined or present in either Terraform root",
+      "command": "uv run --directory cli pytest tests/test_grafana_removed.py -k infrastructure -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "Both readers of OrangeClusterAlertBot's token in the applications root (the alert push and the watcher's write-only copy) read default/alerting/telegram, and nothing in deployments names default/grafana/telegram.",
+      "fails_when": "a reader still uses default/grafana/telegram, or either reader does not use default/alerting/telegram",
+      "command": "uv run --directory cli pytest tests/test_grafana_removed.py tests/test_openobserve_watcher.py tests/test_openobserve_alerts.py -k token -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The dash names no Grafana: tiles.json has no grafana tile, link or text, the alerting tile watches the openobserve job and links to OpenObserve, the frontend footnote names OpenObserve, and dash_frontend_version moved past 0.3.0 so the new image ships.",
+      "fails_when": "tiles.json or the frontend index.html mentions Grafana, the alerting tile does not watch openobserve, or dash_frontend_version is still 0.3.0",
+      "command": "uv run --directory cli pytest tests/test_grafana_removed.py -k dash -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "The OpenObserve parity tests still check the 13 dashboards and 32 alerts against what Grafana provisioned, from a frozen copy instead of the deleted Grafana folder.",
+      "fails_when": "a parity test reads the Grafana folder, or an OpenObserve dashboard or alert lacks its frozen Grafana twin",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py tests/test_openobserve_dashboards.py tests/test_observability_s3_clients.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "A draft decision record says Grafana is removed without the soak, OpenObserve is the only dashboard and alert UI and Loki waits for loki-removal; docs/ and .okf/ pages no longer describe Grafana as running or name the old token path, and the Grafana sign-in how-tos are gone.",
+      "fails_when": "the record is missing, or a docs/ or current-state .okf/ page still tells a reader to use Grafana or default/grafana/telegram",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r6",
+      "behavior": "Applied live from checked plans: the grafana job is gone, grafana.lab.orangecluster.nl reaches no Grafana backend, the token sits at default/alerting/telegram and a test message sent with it reached the alert chat, the old path is deleted, the port-3000 ufw rules are gone, and the live dash shows no Grafana tile.",
+      "fails_when": "any of those live checks fails or was not run, with its output recorded in the review evidence",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "8a74f3797417a441c78c254d1ee1387ade441abc939fcf03238525df9da0ba03",
+    "started_at": "2026-12-11T11:20:59+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "de2447eb95a52493686f08b7f6216a1c2528d0bf",
+    "plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
+    "eval_hash": "d580c9d4ef64060f2670df9dc91c3c88966064b40afdd0f20745d27ed7696d9b",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "c79340326213accb3405420991fe1c31af27b134a2e908e94567fc77a71f9045",
+  "intent": {
+    "epic": "grafana-to-openobserve",
+    "depends_on": [
+      "openobserve-logs",
+      "openobserve-service-dashboards",
+      "openobserve-alerts"
+    ],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-11T10:23:54+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-11T10:34:26+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-11T10:35:09+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T11:05:50+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-11T11:13:18+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-11T11:20:47+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:26:17+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:26:17+00:00"
+}

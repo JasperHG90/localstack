@@ -1,0 +1,43 @@
+config: {"build_type":"enterprise","commit_hash":"511456cd4a3169fc131b18ff3d8f59206df0ec5a","telemetry_enabled":true,"sso_enabled":true,"native_login_enabled":true,"custom_logo_text":"","custom_logo_img":null,"custom_logo_dark_img":null,"custom_hide_self_logo":false,"editor_suggest_mode":"automatic"}
+[ok] build is enterprise, sso_enabled true: {'build_type': 'enterprise', 'sso_enabled': True, 'native_login_enabled': True, 'telemetry_enabled': True}
+[ok] license API reports no key: {"key":null,"license":null,"installation_id":"7536181238927720448","expired":false,"ingestion_used":0.0,"ingestion_exceeded":0,"waivers":[],"decision":{"search_allowed":true,"blocks":[],"exceeded_days":0,"allowed_days":3,"limit_today_gb":50.0,"used_today_gb":0.0,"waiver_ids_applied":[]},"base":{"sea
+[ok] SSO login redirect issued (no 403): 200 "http://dex.invalid:5556/dex/auth?response_type=code&client_id=o2&redirect_uri=http://127.0.0.1:5192/config/redirect&state=rl7t5V1Qp96AZfDUN1Y4gYTcuwtlXypX&scope=openid profile email groups offline_access"
+[ok] root ingests a span: 200 {}
+built-in roles: [{"label":"Admin","value":"admin"},{"label":"Editor","value":"editor"},{"label":"Viewer","value":"viewer"},{"label":"User","value":"user"}]
+[ok] custom roles API answers: 200 []
+[ok] create custom role: 200 {"code":200,"message":"Role created successfully"}
+[ok] grant read on traces stream: 200 {"code":200,"message":"Role updated successfully"}
+[ok] create user bound to custom role: 200 {"code":200,"message":"User saved successfully"}
+[ok] create built-in viewer user: 200 {"code":200,"message":"User saved successfully"}
+[ok] role lists its user: ["graf@example.com"]
+[ok] graf: search traces: 200 hits=1
+[ok] graf: DELETE stream refused: 403 Unauthorized Access
+[ok] graf: POST users refused: 403 Unauthorized Access
+[ok] graf: edit role refused: 403 Unauthorized Access
+[info] graf: ingest OTLP span -> 200
+[ok] view: search traces: 200 hits=2
+[ok] view: DELETE stream refused: 403 Unauthorized Access
+[ok] view: POST users refused: 403 Unauthorized Access
+[ok] view: edit role refused: 403 Unauthorized Access
+[info] view: ingest OTLP span -> 200
+log 'panicked': 0
+log 'Features not included': 0
+log 'O2::ENT': 4
+    WARN o2_enterprise::enterprise::license: [O2::ENT] error getting usage reporting response from db : DbError# key /license/usage does not exist
+    INFO o2_enterprise::enterprise::license::limits: [O2::ENT] received cluster lock for checking usage, checking usage
+    INFO o2_enterprise::enterprise::license::limits: [O2::ENT] doing local license limit checks
+    INFO o2_enterprise::enterprise::license::limits: [O2::ENT] usage check successfully finished
+log 'telemetry': 2
+    INFO openobserve_jobs::job: [telemetry] pausable job started
+    INFO common::meta::telemetry: sending a track event OpenObserve - Starting server
+log 'track event': 1
+    INFO common::meta::telemetry: sending a track event OpenObserve - Starting server
+log 'Fetching': 6
+    INFO o2_enterprise::enterprise::common::gen_ai_mappings_config: Fetching Gen-AI agent mappings from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/gen_ai_agent_mappings.json
+    INFO openobserve_builtins::github::client: Fetching fresh data from URL: https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json
+    INFO o2_enterprise::enterprise::common::semantic_config: Fetching default semantic groups from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/default_semantic_groups.json
+    INFO o2_enterprise::enterprise::common::semantic_config: Fetching UI field config from: https://raw.githubusercontent.com/openobserve/sdr_patterns/main/ui_key_display_fields.json
+log 'syncing built-in': 1
+    INFO openobserve_builtins::model_pricing: [model_pricing_sync] syncing built-in pricing from https://raw.githubusercontent.com/openobserve/sdr_patterns/refs/heads/main/llm_pricing.json (force=false)
+[ok] no panic in logs: 
+RESULT: 20/19 checks passed

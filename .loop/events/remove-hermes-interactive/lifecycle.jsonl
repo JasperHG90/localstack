@@ -1,0 +1,11 @@
+{"at": "2026-11-16T12:04:36+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
+{"at": "2026-11-16T12:05:54+00:00", "grant": "g5", "hash": "2ea5134d4c7cbc46a7ac15c5bc56b08e593c1baec28b9e846d1db574386463e4", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
+{"at": "2026-11-16T12:06:06+00:00", "binds": "65359ccc3dc3c6ebec687f59e8597783229e0e661592159687a41ca53063c074", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-11-16T12:06:55+00:00", "dispatched_at": "2026-11-16T12:06:06+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-11-16T12:06:39+00:00"}}
+{"at": "2026-11-16T12:06:57+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"at": "2026-11-16T12:07:15+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-11-16T13:41:06+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-11-16T13:41:08+00:00", "binds": "008578253da082b7fc3db3cf781b54b7fedc907736bf9b6f5b0c9ea861cddaa2", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "73ccd1a7f510d60cd41581c6bdca85cb5d2baede"}
+{"at": "2026-11-16T13:45:53+00:00", "dispatched_at": "2026-11-16T13:41:08+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-11-16T13:45:37+00:00"}}
+{"at": "2026-11-16T13:46:10+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "9910bfd8008848d5612f735816be1744021043ab"}
+{"at": "2026-11-16T13:48:13+00:00", "branch": "loop/remove-hermes-interactive", "kind": "land", "schema_version": "1.0", "sha": "bb9ed690e7fb392da295ee1bd46c28407d24768a"}

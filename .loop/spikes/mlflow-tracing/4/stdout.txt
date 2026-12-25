@@ -1,0 +1,8 @@
+== allocated by running/pending allocs, per node (namespace read-job) ==
+firebat           allocs=4   memAllocMB=6528  cpuAllocMHz=3100
+jetson-orin-nano  allocs=3   memAllocMB=6080  cpuAllocMHz=4600
+orangepi4a        allocs=4   memAllocMB=1312  cpuAllocMHz=1700
+radxa-dragon-q6a  allocs=13  memAllocMB=6592  cpuAllocMHz=14650
+ubuntu            allocs=9   memAllocMB=3136  cpuAllocMHz=3200
+== node totals (node read) ==
+GET /v1/nodes -> HTTP 403: session token lacks node read; totals unknown

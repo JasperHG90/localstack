@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The manual ufw rule removal was not documented.",
+      "anchor": ".okf/components/mlflow.md:50",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The Vault KV purge of the five MLflow paths was not documented.",
+      "anchor": ".okf/components/mlflow.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "A paragraph was not wrapped to 80 columns.",
+      "anchor": ".okf/components/mlflow.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "In mlflow.md the paragraph about the pg_dumpall dumps ran on into the ufw bullet.",
+      "anchor": ".okf/components/mlflow.md:53",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "8dd455cfcec51fc56d27917bcb849976a45e42d6a742f33dbc9dd9312b8ab698",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T15:57:19+00:00",
+  "checklist": null
+}

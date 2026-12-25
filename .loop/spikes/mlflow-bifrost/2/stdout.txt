@@ -1,0 +1,99 @@
+alice entity: dfb02fce-34b2-396d-8ede-bee7524c9ecb
+terraform exit: 0 (token bytes: 730)
+token in state: 2
+mlflow up after 6s
+seeded admin alice
+PASS  GATE 0 terraform output a JWT  [730 chars]
+      search experiments as terraform: HTTP 200 {"next_page_token": ""}
+PASS  GATE 0 bearer from vault-workload accepted, user provisioned on first use
+PASS  GATE 0 no credential is refused  [HTTP 401]
+      secrets/create: HTTP 200 {"secret": {"secret_id": "s-6d9706f325d94c88a2245655107940f7", "secret_name": "bifrost", "masked_values": {"api_key": "sk-...f-v1"}, "created_at": 1796039080557, "last_updated_at": 1796039080557, "provider": "openai", "auth_config": {"api_base": "http://192.168.2.50:8080/v1"}}}
+PASS  GATE 1 secrets/create
+PASS  GATE 1 secret value not echoed
+      model-definitions/create: HTTP 200 {"model_definition": {"model_definition_id": "d-2efd444ad43b4ae18b98316c53303e21", "name": "bifrost-deepseek", "secret_id": "s-6d9706f325d94c88a2245655107940f7", "secret_name": "bifrost", "provider": "openai", "model_name": "ollama/deepseek-v4.1-flash", "created_at": 1796039080617, "last_updated_at": 1796039080617}}
+PASS  GATE 1 model-definitions/create
+      endpoints/create: HTTP 200 {"endpoint": {"endpoint_id": "e-45dd24a06845489a9cf5c4d451f8de8e", "name": "bifrost", "created_at": 1796039080634, "last_updated_at": 1796039080634, "model_mappings": [{"mapping_id": "m-20b5bddbf51f4dc39920d1d31ffab28c", "endpoint_id": "e-45dd24a06845489a9cf5c4d451f8de8e", "model_definition_id": "d-2efd444ad43b4ae18b98316c53303e21", "model_definition": {"model_definition_id": "d-2efd444ad43b4ae18b
+PASS  GATE 1 endpoints/create
+      duplicate secret: HTTP 400 {"error_code": "RESOURCE_ALREADY_EXISTS", "message": "Secret with name 'bifrost' already exists", "sqlstate": "KAM00", "error_class": "RESOURCE_ALREADY_EXISTS"}
+PASS  GATE 2 duplicate secret refused, not a second copy  [HTTP 400 RESOURCE_ALREADY_EXISTS]
+      duplicate model def: HTTP 400 {"error_code": "RESOURCE_ALREADY_EXISTS", "message": "Model definition with name 'bifrost-deepseek' already exists", "sqlstate": "KAM00", "error_class": "RESOURCE_ALREADY_EXISTS"}
+PASS  GATE 2 duplicate model def refused, not a second copy  [HTTP 400 RESOURCE_ALREADY_EXISTS]
+      duplicate endpoint: HTTP 400 {"error_code": "BAD_REQUEST", "message": "(sqlite3.IntegrityError) UNIQUE constraint failed: endpoints.workspace, endpoints.name\n[SQL: INSERT INTO endpoints (endpoint_id, name, created_by, created_at, last_updated_by, last_updated_at, routing_strategy, fallback_config_json, experiment_id, usage_tracking, workspace) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('e-cdfedb17e2eb4801b27b96
+PASS  GATE 2 duplicate endpoint refused, not a second copy  [HTTP 400 BAD_REQUEST]
+PASS  GATE 2 one secret named bifrost after the duplicate  [['bifrost']]
+PASS  GATE 2 one model def after the duplicate
+      endpoints/get?name=bifrost: HTTP 200 {"endpoint": {"endpoint_id": "e-45dd24a06845489a9cf5c4d451f8de8e", "name": "bifrost", "created_at": 1796039080634, "last_updated_at": 1796039080634, "model_mappings": [{"mapping_id": "m-20b5bddbf51f4dc39920d1d31ffab28c", "endpoint_id": "e-45dd24a06845489a9cf5c4d451f8de8e", "model_definition_id": "d-2efd444ad43b4ae18b98316c53303e21", "model_definition": {"model_definition_id": "d-2efd444ad43b4ae18b
+PASS  GATE 3 endpoint get by name
+      endpoints/get?name=nope: HTTP 403 {"message": "Permission denied"}
+INFO  get by name of a missing endpoint (plugin fails closed, so absent reads as denied)  [HTTP 403]
+PASS  GATE 3 list shows the creator its endpoint by name, so absence is readable  [['bifrost']]
+      secrets/get: HTTP 200 {"secret": {"secret_id": "s-6d9706f325d94c88a2245655107940f7", "secret_name": "bifrost", "masked_values": {"api_key": "sk-...f-v1"}, "created_at": 1796039080557, "last_updated_at": 1796039080557, "provider": "openai", "auth_config": {"api_base": "http://192.168.2.50:8080/v1"}}}
+PASS  GATE 3 secret get by id, value masked
+PASS  GATE 3 model definition get by id
+INFO  secrets/get missing id  [HTTP 403 None]
+      secrets/update: HTTP 200 {"secret": {"secret_id": "s-6d9706f325d94c88a2245655107940f7", "secret_name": "bifrost", "masked_values": {"api_key": "sk-...f-v2"}, "created_at": 1796039080557, "last_updated_at": 1796039080866, "provider": "openai", "auth_config": {"api_base": "http://192.168.2.50:8080/v1"}}}
+PASS  GATE 4 secrets/update (rotate key)
+PASS  GATE 4 model-definitions/update  [{"model_definition": {"model_definition_id": "d-2efd444ad43b4ae18b98316c53303e21", "name": "bifrost-deepseek", "secret_id": "s-6d9706f325d94c88a2245655107940f7", "secret_name": "bifrost", "provider": ]
+PASS  GATE 4 endpoints/update  [{"endpoint": {"endpoint_id": "e-45dd24a06845489a9cf5c4d451f8de8e", "name": "bifrost", "created_at": 1796039080634, "last_updated_at": 1796039080914, "model_mappings": [{"mapping_id": "m-3123a5d4030946]
+INFO  api_base http://192.168.2.50:8080/v1 under default env  [refused: Invalid Gateway secret api_base scheme: 'http'. Allowed schemes are: 'https'.]
+      endpoints/list as admin alice: HTTP 200 {"names": ["bifrost"]}
+PASS  GATE 5 admin lists the endpoint (what the Detect Issues dialog reads)
+INFO  endpoints/list as non-admin bob  [HTTP 200 []]
+INFO  ajax-api endpoints/list as alice  [HTTP 200 ['bifrost']]
+      secrets/create local: HTTP 200 {"secret": {"secret_id": "s-3df0f3573b7748a1ba3b3b9dbb3fe270", "secret_name": "local", "masked_values": {"api_key": "sk-...ocal"}, "created_at": 1796039082689, "last_updated_at": 1796039082689, "provider": "openai", "auth_config": {"api_base": "http://127.0.0.1:9999/v1"}}}
+      endpoints/create local: HTTP 200 {"endpoint": {"endpoint_id": "e-2bab82f152794213a82ea33a08f60d92", "name": "local", "created_at": 1796039082757, "last_updated_at": 1796039082757, "model_mappings": [{"mapping_id": "m-22c558484d39472f87a105c7e3e0557c", "endpoint_id": "e-2bab82f152794213a82ea33a08f60d92", "model_definition_id": "d-3a79041224fd45b9a584b783e8e42e7e", "model_definition": {"model_definition_id": "d-3a79041224fd45b9a584
+      deletes endpoint/md/secret: HTTP (200, 200, 200) [{}, {}, {}]
+PASS  GATE 6 delete endpoint, model def, secret
+PASS  GATE 6 endpoint gone from list after delete
+INFO  get by name after delete  [HTTP 403]
+PASS  GATE 6 same names recreate after delete  [HTTP 200 {"endpoint": {"endpoint_id": "e-f8c8aa3e7ae44922a94d0128a531aedf", "name": "bifrost", "created_at": 1796039082870, "last_updated_at": 1796039082870, "model_mappings": [{"mapping_id": "m-b885941dba5044]
+      gateway/mlflow/v1/chat/completions model=local as alice: HTTP 200 {"id": "x", "object": "chat.completion", "created": 0, "model": "ollama/deepseek-v4.1-flash", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"result\": true, \"rationale\": \"ok\", \"issues\": []}", "tool_calls": null, "refusal": null}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}, "provider": "openai"}
+PASS  GATE 7 bearer call through endpoint `local` reaches the upstream
+INFO  same call with no credential (what a job worker sends)  [HTTP 401 {"detail": "Authentication required"}]
+      issues/invoke endpoint_name=local as alice: HTTP 200 {"job_id": "f8fec00a-ab4a-4043-a150-f3316fe2d46a", "run_id": "c086251dd5e345288ba6417119a5989c"}
+INFO  Detect Issues via gateway endpoint (job worker)  [upstream calls 0, run status FINISHED]
+
+RESULT: all GATE checks passed
+== upstream requests
+{"path": "/v1/chat/completions", "auth": "Bearer sk-local", "model": "ollama/deepseek-v4.1-flash"}
+== server log, gateway/auth lines
+2026/11/30 11:44:40 INFO:     127.0.0.1:47070 - "POST /api/3.0/mlflow/gateway/model-definitions/create HTTP/1.1" 400 Bad Request
+2026/11/30 11:44:40 INFO:     127.0.0.1:47082 - "POST /api/3.0/mlflow/gateway/endpoints/create HTTP/1.1" 400 Bad Request
+2026/11/30 11:44:40 INFO:     127.0.0.1:47086 - "GET /api/3.0/mlflow/gateway/secrets/list HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47088 - "GET /api/3.0/mlflow/gateway/model-definitions/list HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47096 - "GET /api/3.0/mlflow/gateway/endpoints/get?name=bifrost HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47102 - "GET /api/3.0/mlflow/gateway/endpoints/get?name=nope HTTP/1.1" 403 Forbidden
+2026/11/30 11:44:40 INFO:     127.0.0.1:47110 - "GET /api/3.0/mlflow/gateway/endpoints/list HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47114 - "GET /api/3.0/mlflow/gateway/secrets/get?secret_id=s-6d9706f325d94c88a2245655107940f7 HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47118 - "GET /api/3.0/mlflow/gateway/model-definitions/get?model_definition_id=d-2efd444ad43b4ae18b98316c53303e21 HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47120 - "GET /api/3.0/mlflow/gateway/secrets/get?secret_id=s-missing HTTP/1.1" 403 Forbidden
+2026/11/30 11:44:40 INFO:     127.0.0.1:47128 - "POST /api/3.0/mlflow/gateway/secrets/update HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47136 - "POST /api/3.0/mlflow/gateway/model-definitions/update HTTP/1.1" 200 OK
+2026/11/30 11:44:40 INFO:     127.0.0.1:47152 - "POST /api/3.0/mlflow/gateway/endpoints/update HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47158 - "GET /api/3.0/mlflow/gateway/endpoints/list HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     Provisioned bearer user bob@mlflow.lab (admin=False, groups=1) on first authentication
+2026/11/30 11:44:42 INFO:     127.0.0.1:47168 - "GET /api/3.0/mlflow/gateway/endpoints/list HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47178 - "GET /ajax-api/3.0/mlflow/gateway/endpoints/list HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47188 - "POST /api/3.0/mlflow/gateway/secrets/create HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47198 - "POST /api/3.0/mlflow/gateway/model-definitions/create HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47200 - "POST /api/3.0/mlflow/gateway/endpoints/create HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47202 - "DELETE /api/3.0/mlflow/gateway/endpoints/delete HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47218 - "DELETE /api/3.0/mlflow/gateway/model-definitions/delete HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47232 - "DELETE /api/3.0/mlflow/gateway/secrets/delete HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47238 - "GET /api/3.0/mlflow/gateway/endpoints/list HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47252 - "GET /api/3.0/mlflow/gateway/endpoints/get?name=bifrost HTTP/1.1" 403 Forbidden
+2026/11/30 11:44:42 INFO:     127.0.0.1:47262 - "POST /api/3.0/mlflow/gateway/secrets/create HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47264 - "POST /api/3.0/mlflow/gateway/model-definitions/create HTTP/1.1" 200 OK
+2026/11/30 11:44:42 INFO:     127.0.0.1:47266 - "POST /api/3.0/mlflow/gateway/endpoints/create HTTP/1.1" 200 OK
+2026/11/30 11:44:43 INFO:     127.0.0.1:47276 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 200 OK
+2026/11/30 11:44:43 INFO:     Authentication failed for /gateway/mlflow/v1/chat/completions: No session authentication
+2026/11/30 11:44:43 INFO:     127.0.0.1:47280 - "POST /gateway/mlflow/v1/chat/completions HTTP/1.1" 401 Unauthorized
+Traceback (most recent call last):
+AttributeError: partially initialized module 'mlflow.genai.discovery.job' has no attribute 'run_scheduled_issue_detection_job' (most likely due to a circular import)
+Traceback (most recent call last):
+Traceback (most recent call last):
+AttributeError: partially initialized module 'mlflow.genai.discovery.job' has no attribute 'invoke_issue_detection_job' (most likely due to a circular import)
+Traceback (most recent call last):
+2026/11/30 11:44:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+2026/11/30 11:44:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+2026/11/30 11:44:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.

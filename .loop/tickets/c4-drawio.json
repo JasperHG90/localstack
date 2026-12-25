@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "slug": "c4-drawio",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 1,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261129T074718+0000-c7535907",
+  "split": "j-20261129T075033+0000-5c27dcf5",
+  "split_plan_hash": "5522897208127d7cbdcfbb1e3455478faa6d59e79e3fb96afa893c15dac7d3a6",
+  "split_hold": false,
+  "commit_sha": "919203cf3003793bd620c9277f99564faef58844",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/c4-drawio",
+  "branch": "loop/c4-drawio",
+  "stamps": [
+    "ae3056ac673377c5eb77095bc65f06130db595ea37a4644a20992a52ef975d1d",
+    "bdfddf58f4aeefd8e4851e8a3d7e1fd3040b9baffdaeda6f07f3be897e422555",
+    "bbe80e6aa4550b46351321a5372c9d781b889c480182d96f2c15effb34bde70c",
+    "1af66d5064f526d735e22394a9a809d6d7aeb1df50477dd6b8a44e3a1ca20c6f"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+    "hash": "4a32d85810a5bd36e6f900f81d9f5e82be75abd2754149b6068cef17e5ecdf38",
+    "at": "2026-11-29T08:03:52+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "cluster-c4.md has no Mermaid block and embeds five .drawio.png images from .okf/architecture/cluster-c4/, each of which exists and carries an embedded draw.io diagram",
+      "fails_when": "the page still holds a mermaid block, embeds fewer than five images, links an image that does not exist, or an image has no embedded mxGraphModel",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k page",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "every edge in every embedded diagram has a source cell, a target cell and a non-empty label, and no cell sets labelWidth",
+      "fails_when": "an edge lacks a source or target, an edge's label is empty, or any cell style contains labelWidth",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k edges",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "every nomad_job resource in both Terraform roots is the id of a vertex on one of the four container diagrams, and no vertex id names memex",
+      "fails_when": "a nomad_job resource name is not a vertex id on edge, data, ai or observability, or a vertex id contains memex",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k containers",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "each of the five .drawio.png files embeds exactly the diagram in the .drawio source beside it, so the drawio-export hook has nothing to export",
+      "fails_when": "a .drawio source has no .drawio.png beside it, or the XML a PNG embeds differs from its source",
+      "command": "python3 scripts/export_drawio.py --check .okf/architecture/cluster-c4/*.drawio",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "the drawio-export hook exports a missing or stale PNG and fails so it gets staged, leaves a current PNG alone without needing draw.io, reports with --check without writing, and fails on a PNG with no source",
+      "fails_when": "any of those cases behaves otherwise in cli/tests/test_export_drawio.py",
+      "command": "uv run --directory cli pytest tests/test_export_drawio.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the rendered diagrams show no relationship label on a box or on another label, and no line running through a box",
+      "fails_when": "a reviewer looking at each .drawio.png finds a label overlapping a box or another label, or a line crossing a box",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude-opus/5.5",
+      "reason": "operator asked to follow initech-internal/knowledge-management: commit .drawio sources and add the drawio-export hook; r5 checks each PNG matches its source, r6 covers the hook",
+      "diff": {
+        "added": [
+          "r5",
+          "r6"
+        ],
+        "removed": [],
+        "changed": {}
+      },
+      "at": "2026-11-29T08:03:52+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 1,
+    "binds": "1af66d5064f526d735e22394a9a809d6d7aeb1df50477dd6b8a44e3a1ca20c6f",
+    "started_at": "2026-11-29T08:09:15+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "53524106527823ba52cd00b4862c43ac9cac9bdb",
+    "plan_hash": "322156fd2efaee6d4145b5b99b7151731a0ebc2f671306b3e810189c3aa17a2d",
+    "eval_hash": "4a32d85810a5bd36e6f900f81d9f5e82be75abd2754149b6068cef17e5ecdf38",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "5522897208127d7cbdcfbb1e3455478faa6d59e79e3fb96afa893c15dac7d3a6",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-29T07:47:27+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-11-29T07:51:09+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-11-29T07:51:13+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-29T08:09:14+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-29T08:13:41+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-29T08:13:41+00:00"
+}

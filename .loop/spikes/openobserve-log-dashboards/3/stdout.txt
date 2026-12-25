@@ -1,0 +1,173 @@
+env: {"ZO_LOCAL_MODE": "true", "ZO_LOCAL_MODE_STORAGE": "disk", "ZO_DATA_DIR": "/data/", "ZO_COMPACT_DATA_RETENTION_DAYS": "30", "ZO_DISK_CACHE_MAX_SIZE": "4096", "ZO_TELEMETRY": "false", "ZO_INGEST_ALLOWED_UPTO": "25"}
+  startup log: 2026-12-10T06:19:53.415988837+00:00 INFO openobserve: System info: CPU cores 11, MEM total 1.00 GB, Disk total 160.09 GB, free 28.46 GB
+  startup log: 2026-12-10T06:19:53.416039505+00:00 INFO openobserve: Caches info: Disk max size 4.00 GB, MEM max size 256.00 MB, Datafusion pool size: 384.00 MB
+  startup log: 2026-12-10T06:19:54.027151343+00:00 INFO infra::cache::file_data::disk: Loading disk cache start
+  startup log: 2026-12-10T06:19:54.027299220+00:00 INFO infra::cache::file_data::disk: [disk_cache_gc] pausable job started
+  startup log: 2026-12-10T06:19:54.027307595+00:00 INFO infra::cache::file_data::memory: [memory_cache_gc] pausable job started
+  startup log: 2026-12-10T06:19:54.027590641+00:00 INFO infra::cache::file_data::disk: Loading disk cache done, total files: 0
+  startup log: 2026-12-10T06:19:56.807313853+00:00 INFO db::user: Users Cached
+  startup log: 2026-12-10T06:19:56.809485177+00:00 INFO db::organization: Organizations Cached
+  startup log: 2026-12-10T06:19:56.809625679+00:00 INFO db::org_users: Organizations users Cached
+  startup log: 2026-12-10T06:19:56.809756472+00:00 INFO db::org_ingestion_tokens: Org ingestion tokens cached: 2
+  startup log: 2026-12-10T06:19:56.809899266+00:00 INFO db::organization: Organization settings Cached
+  startup log: 2026-12-10T06:19:56.813368985+00:00 INFO db::ofga: /ofga/model Cached 
+  startup log: 2026-12-10T06:19:56.829453599+00:00 INFO o2_enterprise::enterprise::domain_management::db: Domain management configuration cached
+  startup log: 2026-12-10T06:19:56.840200092+00:00 INFO db::short_url: [SHORT_URLS] Cached with len: 0
+  startup log: 2026-12-10T06:19:56.846551228+00:00 INFO openobserve_core::prompts::cache: [prompts] start watching resolve-cache invalidations
+  startup log: 2026-12-10T06:19:56.846560145+00:00 INFO infra::coordinator::synthetics: Start watching synthetics cache events
+  startup log: 2026-12-10T06:19:56.846584478+00:00 INFO infra::coordinator::oncall: Start watching on-call configuration cache events
+  startup log: 2026-12-10T06:19:56.848158710+00:00 INFO openobserve_core::workflows::http_trigger::cache: [WORKFLOW_HOOK] start watching trigger cache keys
+  startup log: 2026-12-10T06:19:56.848583842+00:00 INFO db::schema: Cache schema got 0 items
+  startup log: 2026-12-10T06:19:56.848589217+00:00 INFO db::schema: Stream schemas Cached 0 schemas
+  startup log: 2026-12-10T06:19:56.848590217+00:00 INFO db::schema: Stream schemas Cached 0 streams
+  startup log: 2026-12-10T06:19:56.848609259+00:00 INFO o2_enterprise::enterprise::service_streams::cache: [ServiceStreams] Started watching for cache updates
+  startup log: 2026-12-10T06:19:56.848727885+00:00 INFO db::functions: Functions Cached
+  startup log: 2026-12-10T06:19:56.850452869+00:00 INFO db::metrics: Prometheus cluster leaders Cached
+  startup log: 2026-12-10T06:19:56.850524620+00:00 INFO db::system_settings: System settings cached
+  startup log: 2026-12-10T06:19:56.897972159+00:00 INFO db::model_pricing: [model_pricing] cache loaded for 1 orgs
+  startup log: 2026-12-10T06:19:56.908533775+00:00 INFO db::alerts::templates: 12 Templates Cached
+  startup log: 2026-12-10T06:19:56.908669735+00:00 INFO db::alerts::destinations: 0 destinations Cached
+  startup log: 2026-12-10T06:19:56.908771903+00:00 INFO db::alerts::realtime_triggers: Alert realtime triggers Cached
+  startup log: 2026-12-10T06:19:56.908805154+00:00 INFO db::alerts::alert: Alerts Cached
+  startup log: 2026-12-10T06:19:56.908966031+00:00 INFO o2_enterprise::enterprise::service_streams::cache: Initializing service discovery cache
+  startup log: 2026-12-10T06:19:56.909232868+00:00 INFO o2_enterprise::enterprise::service_streams::cache: Service discovery cache initialized with 0 services across 2 organizations
+  startup log: 2026-12-10T06:19:56.909375454+00:00 INFO db::session: User Sessions Cached: 0 sessions loaded
+  startup log: 2026-12-10T06:19:56.909993338+00:00 INFO infra::queue: queue backend=memory max_size_bytes=67108864 durability=none scope=process
+  startup log: 2026-12-10T06:19:56.915984302+00:00 INFO openobserve_jobs::job::stats: [cache_stream_stats] pausable job started
+  startup log: 2026-12-10T06:19:56.917878205+00:00 INFO enrichment_data::enrichment_table::cache: EnrichmentTables Cached
+  startup log: 2026-12-10T06:19:56.917977957+00:00 INFO openobserve_core::pipeline::db: [Pipeline] Cached id->org mapping for 0 pipelines
+  startup log: 2026-12-10T06:19:56.918012082+00:00 INFO openobserve_core::pipeline::db: [Pipeline] Cached realtime pipelines: 0, scheduled pipelines: 0
+  startup log: 2026-12-10T06:19:56.918153043+00:00 INFO db::dashboards: [Dashboard] Cached id->org mapping for 0 dashboards
+  startup log: 2026-12-10T06:19:56.972171679+00:00 INFO db::keys::cache: retrieving and caching cipher keys in memory
+  startup log: 2026-12-10T06:19:56.973713369+00:00 INFO promql_service::search::cache: Loading disk metrics cache start
+  startup log: 2026-12-10T06:19:56.973716952+00:00 INFO promql_service::search::cache: Loading disk metrics cache done, total items: 0, dropped malformed items: 0
+  startup log: 2026-12-10T06:19:56.974257252+00:00 INFO db::keys::cache: successfully cached cipher keys in memory
+  startup log: 2026-12-10T06:19:57.043226861+00:00 ERROR search_service::cache: Error parsing sql: ErrorCode# {"code":20002,"message":"Search stream not found: triggers","inner":"triggers"}
+  startup log: 2026-12-10T06:19:57.043580116+00:00 ERROR search_service::cache: Error parsing sql: ErrorCode# {"code":20002,"message":"Search stream not found: triggers","inner":"triggers"}
+  startup log: 2026-12-10T06:19:57.050097047+00:00 INFO search_service::cache: [trace_id 7536676058431488001] Qeury deltas are: [QueryDelta { delta_start_time: 1796797195095024, delta_end_time: 1796883595095024 }]
+  startup log: 2026-12-10T06:19:57.050097047+00:00 INFO search_service::cache: [trace_id 7536676058431488000] Qeury deltas are: [QueryDelta { delta_start_time: 1796797195095024, delta_end_time: 1796883595095024 }]
+  startup log: 2026-12-10T06:19:57.050106547+00:00 INFO search_service::cache: [trace_id 7536676058431488001] Query original start time: 1796797195095024, end time: 1796883595095024
+  startup log: 2026-12-10T06:19:57.050110922+00:00 INFO search_service::cache: [trace_id 7536676058431488000] Query original start time: 1796797195095024, end time: 1796883595095024
+idle: anon max 285 MiB (start 183), memory.current max 651, VmRSS max 410, VmHWM 410, oom_kill 0, samples 15
+  ingest 0/1380: 3333 lines, 0s, anon 285 MiB, paused 0s
+  ingest 200/1380: 669933 lines, 20s, anon 462 MiB, paused 0s
+  ingest 400/1380: 1336533 lines, 36s, anon 573 MiB, paused 0s
+  ingest 600/1380: 2003133 lines, 51s, anon 493 MiB, paused 0s
+  ingest 800/1380: 2669733 lines, 66s, anon 549 MiB, paused 0s
+  ingest 1000/1380: 3336333 lines, 81s, anon 488 MiB, paused 0s
+  ingest 1200/1380: 4002933 lines, 96s, anon 482 MiB, paused 0s
+ingest done: nomad 2760000, journal 1839540 accepted (failed {'nomad': 0, 'journal': 0}), 1893 MB JSON, 113s (40748 lines/s), throttled 0s
+ingest phase memory: anon max 598 MiB (start 285), memory.current max 993, VmRSS max 695, VmHWM 695, oom_kill 0, samples 548; {'running': 'true', 'oomkilled': 'false', 'restarts': 0}
+settled after 1384s: wal 320 MiB; anon max 672 MiB (start 364), memory.current max 946, VmRSS max 737, VmHWM 740, oom_kill 0, samples 22; {'running': 'true', 'oomkilled': 'false', 'restarts': 0}
+
+== round A cold 24h: 13 queries at once over 24 h, wall 2.6s
+  None   2.56s hits None scan None | S Log rate per service (1m) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.55s hits None scan None | S Error rate per service (5m) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.55s hits None scan None | S hermes logs | ConnectionRefusedError(111, 'Connection refused')
+  None   2.55s hits None scan None | S hermes error rate (5m) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.55s hits None scan None | S redis logs | ConnectionRefusedError(111, 'Connection refused')
+  None   2.55s hits None scan None | S redis error rate (5m) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.55s hits None scan None | S registry logs | ConnectionRefusedError(111, 'Connection refused')
+  None   2.55s hits None scan None | S registry error rate (5m) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.54s hits None scan None | S vault logs | ConnectionRefusedError(111, 'Connection refused')
+  None   2.54s hits None scan None | S vault error rate (5m) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.54s hits None scan None | C Errors in logs (1h) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.54s hits None scan None | C Log volume by task (per minute) | ConnectionRefusedError(111, 'Connection refused')
+  None   2.54s hits None scan None | C Recent error logs (all tasks) | ConnectionRefusedError(111, 'Connection refused')
+  DataFusion peak memory per query (log): max 11 MB, sum 34 MB over 3 plans; memory_size ['32212254', '40265318', '402653184']
+  memory: anon max 994 MiB (start 659), memory.current max 1024, VmRSS max 1049, VmHWM 1046, oom_kill 1, samples 22; restarts +1; running true; OOMKilled false
+  round A cold 24h: FAIL
+
+== round B warm 24h: 13 queries at once over 24 h, wall 591.6s
+  200 590.71s hits 10000 scan 2657244 | S Log rate per service (1m) | 
+  200 591.32s hits 2140 scan 2657244 | S Error rate per service (5m) | 
+  200 589.01s hits 100 scan 2657244 | S hermes logs | 
+  200 591.32s hits 1 scan 2657244 | S hermes error rate (5m) | 
+  200 589.00s hits 100 scan 2657244 | S redis logs | 
+  200 591.32s hits 1 scan 2657244 | S redis error rate (5m) | 
+  200 588.99s hits 100 scan 2657244 | S registry logs | 
+  200 591.31s hits 1 scan 2657244 | S registry error rate (5m) | 
+  200 589.01s hits 100 scan 2657556 | S vault logs | 
+  200 589.00s hits 1 scan 312 | S vault error rate (5m) | 
+  200 591.55s hits 1 scan 2657244 | C Errors in logs (1h) | 
+  200 590.29s hits 10000 scan 2657244 | C Log volume by task (per minute) | 
+  200 589.10s hits 100 scan 2657244 | C Recent error logs (all tasks) | 
+  DataFusion peak memory per query (log): max 12 MB, sum 280 MB over 67 plans; memory_size ['32212254', '402653184']
+  memory: anon max 907 MiB (start 745), memory.current max 1024, VmRSS max 1024, VmHWM 1028, oom_kill 0, samples 2885; restarts +0; running true; OOMKilled false
+  round B warm 24h: FAIL
+
+== round D 6h: 13 queries at once over 6 h, wall 0.7s
+  200   0.69s hits 2774 scan 2657244 | S Log rate per service (1m) | 
+  200   0.21s hits 468 scan 2657244 | S Error rate per service (5m) | 
+  200   0.07s hits 100 scan 2657244 | S hermes logs | 
+  200   0.35s hits 1 scan 798521 | S hermes error rate (5m) | 
+  200   0.09s hits 100 scan 2657244 | S redis logs | 
+  200   0.44s hits 1 scan 798521 | S redis error rate (5m) | 
+  200   0.65s hits 100 scan 2657244 | S registry logs | 
+  200   0.35s hits 1 scan 798521 | S registry error rate (5m) | 
+  200   0.35s hits 100 scan 1330741 | S vault logs | 
+  200   0.35s hits 1 scan 532220 | S vault error rate (5m) | 
+  200   0.44s hits 1 scan 798521 | C Errors in logs (1h) | 
+  200   0.40s hits 10000 scan 798521 | C Log volume by task (per minute) | 
+  200   0.10s hits 100 scan 2657244 | C Recent error logs (all tasks) | 
+  DataFusion peak memory per query (log): max 3 MB, sum 11 MB over 44 plans; memory_size ['161061273', '32212254', '40265318', '402653184', '80530636']
+  memory: anon max 843 MiB (start 737), memory.current max 1024, VmRSS max 888, VmHWM 890, oom_kill 0, samples 18; restarts +0; running true; OOMKilled false
+  round D 6h: PASS
+
+== round E 1h: 13 queries at once over 1 h, wall 0.3s
+  200   0.29s hits 374 scan 198701 | S Log rate per service (1m) | 
+  200   0.20s hits 85 scan 2657244 | S Error rate per service (5m) | 
+  200   0.15s hits 100 scan 2657244 | S hermes logs | 
+  200   0.18s hits 1 scan 198701 | S hermes error rate (5m) | 
+  200   0.20s hits 100 scan 2657244 | S redis logs | 
+  200   0.18s hits 1 scan 198701 | S redis error rate (5m) | 
+  200   0.11s hits 100 scan 2657244 | S registry logs | 
+  200   0.18s hits 1 scan 198701 | S registry error rate (5m) | 
+  200   0.15s hits 100 scan 331141 | S vault logs | 
+  200   0.21s hits 1 scan 132440 | S vault error rate (5m) | 
+  200   0.22s hits 1 scan 198701 | C Errors in logs (1h) | 
+  200   0.29s hits 1486 scan 198701 | C Log volume by task (per minute) | 
+  200   0.27s hits 100 scan 2657244 | C Recent error logs (all tasks) | 
+  DataFusion peak memory per query (log): max 3 MB, sum 10 MB over 42 plans; memory_size ['161061273', '32212254', '40265318', '402653184', '80530636']
+  memory: anon max 788 MiB (start 720), memory.current max 1024, VmRSS max 872, VmHWM 872, oom_kill 0, samples 16; restarts +0; running true; OOMKilled false
+  round E 1h: PASS
+
+== round C two tabs 24h (informational): 26 queries at once over 24 h, wall 20.9s
+  None  20.90s hits None scan None | S Log rate per service (1m) | ConnectionResetError(104, 'Connection reset by peer')
+  200   1.57s hits 2157 scan 2657244 | S Error rate per service (5m) | 
+  200   1.35s hits 100 scan 2657244 | S hermes logs | 
+  None  20.90s hits None scan None | S hermes error rate (5m) | BrokenPipeError(32, 'Broken pipe')
+  200   3.53s hits 100 scan 2657244 | S redis logs | 
+  None  20.90s hits None scan None | S redis error rate (5m) | ConnectionResetError(104, 'Connection reset by peer')
+  200   0.13s hits 100 scan 2657244 | S registry logs | 
+  None  20.90s hits None scan None | S registry error rate (5m) | ConnectionResetError(104, 'Connection reset by peer')
+  200   3.79s hits 100 scan 4664220 | S vault logs | 
+  200  10.66s hits 1 scan 1865412 | S vault error rate (5m) | 
+  None  20.89s hits None scan None | C Errors in logs (1h) | ConnectionResetError(104, 'Connection reset by peer')
+  None  20.89s hits None scan None | C Log volume by task (per minute) | ConnectionResetError(104, 'Connection reset by peer')
+  200   0.53s hits 100 scan 2657244 | C Recent error logs (all tasks) | 
+  (all 26: max 20.90s, non-200 13)
+  DataFusion peak memory per query (log): max 3 MB, sum 15 MB over 63 plans; memory_size ['32212254', '40265318', '402653184']
+  memory: anon max 994 MiB (start 785), memory.current max 1024, VmRSS max 995, VmHWM 995, oom_kill 0, samples 113; restarts +1; running true; OOMKilled false
+  round C two tabs 24h (informational): FAIL
+count nomad over 25 h: {'n': 2777171} (589.1s)
+count journal over 25 h: {'n': 1879740} (0.0s)
+whole run: anon max 994 MiB (start 183), memory.current max 1024, VmRSS max 1049, VmHWM 1046, oom_kill 1, samples 8850; final {'running': 'true', 'oomkilled': 'false', 'restarts': 2}
+
+RESULT: FAIL (A False, B False)
+openobserve log tail:
+0 INFO openobserve_api_grpc::handler::grpc::flight: Cleared session for trace_id: 01a25ec5b7ae7422b2a93d70f3f31c1b-fbukNOB
+2026-12-10T07:05:45.654044141+00:00 INFO openobserve_api_grpc::handler::grpc::flight::stream: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b-fbukNOB] flight->search: drop FlightEncoderStream, is_super: false
+2026-12-10T07:05:45.654114642+00:00 INFO search::datafusion::distributed_plan::decoder_stream: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] flight->search: response node: http://172.17.0.2:5081, name: 6922bfd0e60c, is_super: false, is_querier: true, files: 620, scan_size: 654 mb, num_rows: 1, batches: 1, bytes: 313.00 B, avg_batch_time: 0 ms, took: 2 ms
+2026-12-10T07:05:45.654125850+00:00 INFO search_service::cluster::flight: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] flight->search: datafusion collect done
+2026-12-10T07:05:45.654145725+00:00 INFO search::datafusion::peak_memory_pool: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] DataFusion peak memory usage: 0 bytes (0.00 MB)
+2026-12-10T07:05:45.654171517+00:00 INFO search_service::cluster::flight: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] flight->search: search finished, total: 4 ms, breakdown: get_file_list=0ms, get_nodes=0ms, queue_wait=0ms
+2026-12-10T07:05:45.654184059+00:00 INFO search_service::cluster::http: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] search->result: total: 1, scan_size: 654 mb, took: 4 ms
+2026-12-10T07:05:45.654195809+00:00 INFO search_service: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] in leader task finish
+2026-12-10T07:05:45.654219392+00:00 INFO search_service::cache: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] search for cache is done, took: 4 ms
+2026-12-10T07:05:45.654281226+00:00 INFO search_service::cache: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] should_cache_results: false, is_http2_streaming: false, hits: 1
+2026-12-10T07:05:45.654380893+00:00 INFO search::datafusion::exec: [trace_id: ] work_group: None, target_partitions: 2, memory_size: 402653184
+2026-12-10T07:05:45.654613102+00:00 INFO search::datafusion::peak_memory_pool: [trace_id ] DataFusion peak memory usage: 0 bytes (0.00 MB)
+2026-12-10T07:05:45.654621686+00:00 INFO search_service::cache: [trace_id 01a25ec5b7ae7422b2a93d70f3f31c1b] SDR patterns application: context: search_fn, took: 0 ms, processed: 1 hits
+2026-12-10T07:05:45.654803936+00:00 INFO config::axum::middlewares::access_log: 172.17.0.1 "POST /api/default/_search?type=logs&search_type=dashboards HTTP/1.1" 200 - "147" "-" "-" 0.009
+

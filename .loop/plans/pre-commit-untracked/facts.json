@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "pre-commit-untracked",
+  "plan_hash": "868c23c7a239561451081ffbc1736afea1081bc923e8f6a6294fc6a5360f6d8e",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "`just pre_commit` skips files that are not yet in git's index, so the stamp passes on code the commit hook then refuses."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The gate checks the same files the commit will contain, staged or not."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "just pre_commit runs hooks on untracked, non-ignored files and skips ignored and deleted ones",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "justfile",
+        "new:scripts/pre_commit.sh",
+        "new:cli/tests/test_pre_commit_files.py"
+      ],
+      "checked_by": "a new `new:cli/tests/test_pre_commit_files.py` that runs the script in a temporary git repo with a stub prek and checks which files it receives",
+      "seen_by": "operator"
+    }
+  ]
+}

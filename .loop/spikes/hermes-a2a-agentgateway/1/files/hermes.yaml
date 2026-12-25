@@ -1,0 +1,3 @@
+model: {default: fake, provider: custom, base_url: "http://127.0.0.1:9999/v1", api_key: fake}
+platform_toolsets: {a2a: ["todo", "no_mcp"]}
+gateway: {platforms: {a2a: {enabled: true, extra: {port: 9900}}}}

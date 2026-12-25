@@ -1,0 +1,1 @@
+Vault v2.0.3 (7193f9a48ff6093ca61b3b627a8671e770428ba6), built 2026-06-17T12:39:45Z | refresher python 3.12.15

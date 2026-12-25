@@ -1,0 +1,260 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-memories-from-pushes",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 3,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "fcbb3e4cb71377096260f8a5c5c14cf7f17282105a5433d689bf6f1e952b1432",
+    "tree": "f188e13b13f97c6a3089a54d72aa7fe98f3e1429",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0063-openviking-memories-come-from-repo-pushes-not-agent-sessions.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261214T132654+0000-b4d55e8f",
+        "paths": [
+          "applications/ov-sync-consumer/internal/consumer/push.go"
+        ]
+      }
+    ],
+    "at": "2026-12-14T13:26:54+00:00"
+  },
+  "ask": "j-20261214T113733+0000-b5be3f07",
+  "split": "j-20261214T124256+0000-5d8fbbe8",
+  "split_plan_hash": "decbd230697d6afe73576fab4320420d19b392e3d674dc342692513cb3da12bf",
+  "split_hold": false,
+  "commit_sha": "972d5c9b4c2e6704d6cd4c93b089a006999f9e7b",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/ov-memories-from-pushes",
+  "branch": "loop/ov-memories-from-pushes",
+  "stamps": [
+    "5a4694cf172e0ed6d92bbd5baf410eeb8de3920b0296502d6fd07c75ce38df2a",
+    "f19f28eb6cb79c33c562e9aafe3fe04065c233d256befde5ebae7d228729df71",
+    "fcbb3e4cb71377096260f8a5c5c14cf7f17282105a5433d689bf6f1e952b1432"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/main",
+    "hash": "52a4634556a2f5f803e5fe60db930965ffea90cc60329d01299bb76a883ee527",
+    "at": "2026-12-14T13:11:58+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "with its manifest input on, sync.py writes <owner>/<repo>/_state/pushes/<sha>.json after its uploads and deletes, holding repo, sha, commit subject, and the added, changed and deleted .okf/**/*.md files, each changed file with a unified diff of the old bucket object against the new file",
+      "fails_when": "no manifest is written, it is written before an upload or delete, a field is missing, a file outside .okf/ or a non-Markdown file (.drawio, .png, a script) is listed, or a changed file's diff is not the difflib unified diff of the old object against the new text",
+      "command": "uv run --directory cli pytest tests/test_openviking_sync_action.py::test_push_manifest_lists_okf_changes_with_diffs -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "sync.py writes no push manifest when the input is off, when no .okf/ file changed, or for a change that touches only generated index.md files, and never lists an index.md",
+      "fails_when": "a manifest is written in any of those cases, or an index.md appears in one",
+      "command": "uv run --directory cli pytest tests/test_openviking_sync_action.py::test_push_manifest_skipped -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the consumer turns one push manifest into sessions of at most 70 KB of message text (a single larger message alone), each with memory_policy self enabled, peer disabled, memory_types [\"entities\"] and working memory disabled, one message per file (the diff for a changed file, the whole text for an added one, a deleted-file message for a delete) each citing the file's viking:// URI, a first message with the neutral framing and the one link-keeping line, then a commit",
+      "fails_when": "the fake OpenViking sees a session over 70 KB holding more than one file message, a file message split across sessions, a different memory_policy, a file without its own message, a message without its URI, any other instruction text, or a session without a commit",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestPushSessionShape",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "a redelivered manifest event, or a restart after a chunk's session was created but before its commit, opens no second session for that chunk attempt, and a chunk whose extraction task fails is sent again as a new attempt with a new session id",
+      "fails_when": "the fake OpenViking sees two session creates for one chunk attempt, or a chunk whose task failed is never sent again",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestPushSessionOnce",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "catch-up sends a push manifest whose event was lost, and a failed send retries with the record's pending backoff",
+      "fails_when": "a manifest with no settled record entry is never sent by catch-up, or a failed send is not retried",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestPushCatchUpAndRetry",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "file events keep being delivered while a push session is slow or failing",
+      "fails_when": "a file event waits for a push send to finish, or the push path takes more than one OpenViking request slot",
+      "command": "just -f applications/ov-sync-consumer/justfile test-one TestPushDoesNotBlockFiles",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "the existing ov-sync-consumer and openviking-sync tests still pass",
+      "fails_when": "any Go test in the consumer or any test in test_openviking_sync_action.py fails",
+      "command": "just -f applications/ov-sync-consumer/justfile test && uv run --directory cli pytest tests/test_openviking_sync_action.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "after a live push to main that changes an .okf/ Markdown file, OpenViking holds one committed session per chunk of that push's manifest (one for a small push) whose extraction task completed, entity memories linked to the changed file's URI appear in jasper's memory tree, and the file sync's log lines for that push are not delayed",
+      "fails_when": "a chunk has no completed session or more than one completed session, no memory cites the changed file's URI, or the file sync logs arrive later than the push session's",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r9",
+      "behavior": "a draft decision record partly reverses ADR 0020 (memories come from repo pushes, agent sessions stay uncaptured, churn of reworded entity cards accepted), ADR 0020 gets a dated Corrections line, and the consumer page, data diagram and summary describe the push path",
+      "fails_when": "the record is missing or not a draft, ADR 0020's body is rewritten, or a page still says nothing writes memories automatically",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r10",
+      "behavior": "the knowledge bundle's indexes and links stay valid after the record and page edits",
+      "fails_when": "kmctl check reports an error",
+      "command": "kmctl check",
+      "judgment": false
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/main",
+      "reason": "Plan review round 1: manifest takes .okf Markdown only; pushes split into sessions of at most 70 KB; failed extraction task retried as a new attempt.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when"
+          ],
+          "r3": [
+            "behavior",
+            "fails_when"
+          ],
+          "r4": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-14T12:41:17+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/main",
+      "reason": "Plan review round 2: r8 checks one completed session per chunk, not per push, since big pushes split into 70 KB chunks.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r8": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-14T12:43:02+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/main",
+      "reason": "r7 ran bare `go`, which is not on PATH; it now runs the consumer justfile's test recipe, which uses prek's pinned Go, as the other rows do.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r7": [
+            "command"
+          ]
+        }
+      },
+      "at": "2026-12-14T13:11:58+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "fcbb3e4cb71377096260f8a5c5c14cf7f17282105a5433d689bf6f1e952b1432",
+    "started_at": "2026-12-14T13:26:57+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "f188e13b13f97c6a3089a54d72aa7fe98f3e1429",
+    "plan_hash": "decbd230697d6afe73576fab4320420d19b392e3d674dc342692513cb3da12bf",
+    "eval_hash": "52a4634556a2f5f803e5fe60db930965ffea90cc60329d01299bb76a883ee527",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "decbd230697d6afe73576fab4320420d19b392e3d674dc342692513cb3da12bf",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-14T11:39:11+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-14T12:43:41+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-14T12:45:53+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-14T13:16:52+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-14T13:23:13+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-14T13:26:54+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T13:31:19+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T13:31:19+00:00"
+}

@@ -1,0 +1,60 @@
+=== phase 1: open-source image
+openobserve/openobserve:v1.2.0 env: {'ZO_ROOT_USER_EMAIL': 'root@example.com', 'ZO_ROOT_USER_PASSWORD': '<redacted>', 'ZO_DATA_DIR': '/data/', 'ZO_LOCAL_MODE': 'true', 'ZO_TELEMETRY': 'false'}
+config: {'build_type': 'opensource'}
+[ok] oss: create second admin: 200 {"code":200,"message":"User saved successfully"}
+[ok] oss: create ingestion token alloy: 200 {"data":{"name":"alloy","token":"o2oi_fz...
+[ok] oss: root ingests span 1: 200 {}
+[ok] oss: alloy token ingests span 2: 200 {}
+[ok] oss: root finds both spans: 200 ['5b8efff798038103d269b633813fc60c', '6c9f0aa8a9149214e37ac744924ad71d']
+oss users: (200, {'adm@example.com': 'admin', 'root@example.com': 'root'})
+oss tokens: [('default', True), ('alloy', True)]
+oss logs tail: 2026-12-09T05:33:09.240139222+00:00 INFO ingester::writer: [INGESTER:MEM] flush all writers done
+2026-12-09T05:33:09.250801801+00:00 INFO openobserve: backend job stopped
+2026-12-09T05:33:09.250814717+00:00 INFO openobserve: server stopped
+
+=== phase 2: Enterprise image on the same volume, OpenFGA for the first time
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T05:33:15.482Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T05:33:15.482Z	[34mINFO[0m	running all migrations
+2026-12-09T05:33:15.536Z	[34mINFO[0m	migration done
+public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0 env: {'ZO_ROOT_USER_EMAIL': 'root@example.com', 'ZO_ROOT_USER_PASSWORD': '<redacted>', 'ZO_DATA_DIR': '/data/', 'ZO_LOCAL_MODE': 'true', 'ZO_TELEMETRY': 'false', 'O2_OPENFGA_ENABLED': 'true', 'O2_OPENFGA_BASE_URL': 'http://spk2fga-fga:8080'}
+[ok] ent: build_type enterprise: enterprise
+openfga after first Enterprise start: [{'id': '01M9CMNEPV40FKE8EX01C7M3T9', 'name': 'openobserve', 'models': 1, 'latest_model': '01M9CMNEQHTSP55X1A5QF1ZYSA', 'tuples': 241}]
+[ok] ent: users kept, root is root, adm is admin: {'adm@example.com': 'admin', 'root@example.com': 'root'}
+[ok] ent: root finds both OSS spans: 200 ['5b8efff798038103d269b633813fc60c', '6c9f0aa8a9149214e37ac744924ad71d'] {"took":8,"took_detail":{"total":8,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":6},"hi
+[ok] ent: second admin finds both spans: 200 ['5b8efff798038103d269b633813fc60c', '6c9f0aa8a9149214e37ac744924ad71d'] {"took":6,"took_detail":{"total":6,"cache_took":0,"file_list_took":0,"wait_in_queue":0,"idx_took":0,"search_took":3},"hi
+[ok] ent: root can create a user: 200 {"code":200,"message":"User saved successfully"}
+[ok] ent: root can list custom roles: 200 []
+[ok] ent: root can create a custom role: 200 {"code":200,"message":"Role created successfully"}
+[ok] ent: adm can create a user: 200 {"code":200,"message":"User saved successfully"}
+[ok] ent: adm can list custom roles: 200 ["rroot"]
+[ok] ent: adm can create a custom role: 200 {"code":200,"message":"Role created successfully"}
+[ok] ent: alloy token still ingests 200: 200 {}
+[ok] ent: alloy token still 401 on search: 401 Unauthorized Access
+[ok] ent: alloy token still 401 on users: 401 Unauthorized Access
+ent tokens: 200 [('default', True, False), ('alloy', True, True)]
+[ok] ent: root native /auth/login: 200 {"status":true,"message":""}
+ent users after: {'new-adm@example.com': 'viewer', 'new-root@example.com': 'viewer', 'adm@example.com': 'admin', 'root@example.com': 'root'}
+openfga at end: [{'id': '01M9CMNEPV40FKE8EX01C7M3T9', 'name': 'openobserve', 'models': 1, 'latest_model': '01M9CMNEQHTSP55X1A5QF1ZYSA', 'tuples': 247}]
+log 'panicked' in spk2fga-o2: 0
+log 'OFGA' in spk2fga-o2: 6
+    2026-12-09T05:33:19.448380231+00:00 WARN openobserve_core::ofga: [OFGA] Error getting OFGA model from local: DbError# key /ofga/model does not exist
+    2026-12-09T05:33:19.459591364+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] writing model version: 0.0.63 to store_id: 01M9CMNEPV40FKE8EX01C7M3T9, schema_version: 1.1
+    2026-12-09T05:33:19.460009426+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] model has 79 type_definitions
+    2026-12-09T05:33:19.491946747+00:00 INFO o2_openfga::model: [OFGA:write_auth_models] success, authorization_model_id: 01M9CMNEQHTSP55X1A5QF1ZYSA
+    2026-12-09T05:33:19.493820734+00:00 INFO openobserve_core::ofga: [OFGA:Local] Migrating native objects
+    2026-12-09T05:33:19.566080321+00:00 INFO openobserve_core::ofga: [OFGA:Local] Data migrated to openfga
+log 'ERROR' in spk2fga-o2: 8
+    2026-12-09T05:33:19.708016878+00:00 INFO openobserve_jobs::job::pipeline_error_cleanup: [PIPELINE_ERROR_CLEANUP] Job initialized on ingester node
+    2026-12-09T05:33:19.708714967+00:00 ERROR infra::client::grpc: gRPC node: http://172.18.0.4:5081, connect err: tonic::transport::Error(Transport, ConnectError(ConnectError("tcp connect error", 172.18.0.4:5081, Os { code: 111, kind: Connecti
+    2026-12-09T05:33:19.708751257+00:00 ERROR infra::client::grpc: [trace_id 3NDvLtRp2Bd7sxAg9mnsjnBiWkN] search->grpc: node: http://172.18.0.4:5081, connect err: Status { code: Internal, message: "connect to gRPC node error", source: None }
+    2026-12-09T05:33:19.719344505+00:00 ERROR search_service::cache: Error parsing sql: ErrorCode# {"code":20002,"message":"Search stream not found: triggers","inner":"triggers"}
+    2026-12-09T05:33:19.719344047+00:00 ERROR search_service::cache: Error parsing sql: ErrorCode# {"code":20002,"message":"Search stream not found: triggers","inner":"triggers"}
+    2026-12-09T05:33:19.719675655+00:00 ERROR search_service::grpc_search: [trace_id: 7536301937914806273] search->grpc: node: http://172.18.0.4:5081, search err: Status { code: Internal, message: "search failed: ErrorCode# {\"code\":20002,\"me
+    2026-12-09T05:33:19.719717945+00:00 ERROR openobserve_core::alerts::scheduler::calibration: [alert_calibration] pass failed for config 3NDvLtfTgOM0Mj223DTrVHNVXYR org=_meta: the alert_calibration scheduler lag read failed: ErrorCode# {"code
+    2026-12-09T05:33:19.719762192+00:00 ERROR search_service::grpc_search: [trace_id: 7536301937914806272] search->grpc: node: http://172.18.0.4:5081, search err: Status { code: Internal, message: "search failed: ErrorCode# {\"code\":20002,\"me
+log 'migrat' in spk2fga-o2: 2
+    2026-12-09T05:33:17.184118234+00:00 INFO openobserve::migration: DB_SCHEMA_VERSION match, skipping db upgrade
+    2026-12-09T05:33:19.566080321+00:00 INFO openobserve_core::ofga: [OFGA:Local] Data migrated to openfga
+images: openobserve/openobserve:v1.2.0 then public.ecr.aws/zinclabs/openobserve-enterprise:v1.2.0 openfga/openfga:v1.23.0 PostgreSQL 16 from alpine:3.20 apk postgresql16
+RESULT: 19/19 checks passed

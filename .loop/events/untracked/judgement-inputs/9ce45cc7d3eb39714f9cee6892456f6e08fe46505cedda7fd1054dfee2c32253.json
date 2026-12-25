@@ -1,0 +1,1 @@
+{"ask":"Set up what is needed for the kmctl repository's CI to use the Bifrost gateway over Tailscale instead of Ollama directly: a CI virtual key on Bifrost scoped to ollama models (deepseek v4.1, inkling and gemma 4 for now). Operator chose: the key goes in a GitHub secret, not Vault."}

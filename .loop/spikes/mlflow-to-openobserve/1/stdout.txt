@@ -1,0 +1,71 @@
+{
+  "rss_idle": "341.9MiB / 15.65GiB",
+  "build_type": "opensource",
+  "ai_routes": {
+    "llm-insights": "null",
+    "sessions": "null",
+    "agent-graph": "\"agentGraph\"",
+    "agent-behavior": "\"agentBehavior\"",
+    "discovery": "\"discovery\"",
+    "queues": "\"queues\"",
+    "datasets": "\"datasets\"",
+    "playground": "\"playground\"",
+    "experiments": "\"experiments\"",
+    "remote-tasks": "\"remoteTasks\"",
+    "evaluations": "\"evaluations\""
+  },
+  "ai_routes_open": [
+    "llm-insights",
+    "sessions"
+  ],
+  "ai_routes_gated": [
+    "agent-behavior",
+    "agent-graph",
+    "datasets",
+    "discovery",
+    "evaluations",
+    "evaluations",
+    "evaluations",
+    "evaluations",
+    "experiments",
+    "playground",
+    "queues",
+    "remote-tasks"
+  ],
+  "ingest": [
+    200,
+    "{}"
+  ],
+  "rss_after_ingest": "343.2MiB / 15.65GiB",
+  "search": [
+    200,
+    3
+  ],
+  "gen_ai_columns": [
+    "gen_ai_conversation_id",
+    "gen_ai_input_messages",
+    "gen_ai_operation_name",
+    "gen_ai_output_messages_message",
+    "gen_ai_provider_name",
+    "gen_ai_request_model",
+    "gen_ai_response_model",
+    "gen_ai_system",
+    "gen_ai_usage_cost",
+    "gen_ai_usage_cost_input",
+    "gen_ai_usage_cost_output",
+    "gen_ai_usage_input_tokens",
+    "gen_ai_usage_output_tokens",
+    "gen_ai_usage_total_tokens"
+  ],
+  "data_health": [
+    200,
+    "{\"checked_at\":1796734438446662,\"checks\":[{\"id\":\"missing_agent_identity\",\"status\":\"warning\",\"affected\":3,\"total\":3},{\"id\":\"unpriced_models\",\"status\":\"pass\",\"affected\":0,\"total\":3,\"models\":[],\"model_count\":0,\"unpriced_tokens\":0,\"models_truncated\":false},{\"id\":\"zero_duration_spans\",\"status\":\"pass\",\"affected\":0,\"total\":3},{\"id\":\"missing_session_id\",\"status\":\"pass\",\"affected\":0,\"total\":3}]}"
+  ],
+  "sessions": [
+    200,
+    "{\"took\":17,\"total\":1,\"from\":0,\"size\":10,\"hits\":[{\"session_id\":\"spike-session-0001\",\"start_time\":1796734414024777191,\"end_time\":1796734416274777191,\"duration\":2250000000,\"trace_count\":3,\"gen_ai_usage_input_tokens\":39,\"gen_ai_usage_output_tokens\":93,\"gen_ai_usage_total_tokens\":132,\"gen_ai_usage_cost\":0.00006165000000000001,\"gen_ai_unpriced_tokens\":0,\"error_count\":0,\"first_user_message\":\"What is a spike?\"}],\"trace_id\":\"01a255b7cc3a7573a1dd6e023563a1ce\",\"has_more\":false}"
+  ],
+  "rss_after_queries": "474.9MiB / 15.65GiB",
+  "log_tail": " bytes: 6.00 KB, avg_batch_time: 1 ms, took: 4 ms\n2026-12-08T12:53:58.475136229+00:00 INFO search_service::cluster::flight: [trace_id 01a255b7cc3a7573a1dd6e023563a1ce] flight->search: datafusion collect done\n2026-12-08T12:53:58.475172941+00:00 INFO search::datafusion::peak_memory_pool: [trace_id 01a255b7cc3a7573a1dd6e023563a1ce] DataFusion peak memory usage: 0 bytes (0.00 MB)\n2026-12-08T12:53:58.475207071+00:00 INFO search_service::cluster::flight: [trace_id 01a255b7cc3a7573a1dd6e023563a1ce] flight->search: search finished, total: 9 ms, breakdown: get_file_list=0ms, get_nodes=0ms, queue_wait=0ms\n2026-12-08T12:53:58.475251243+00:00 INFO search_service::cluster::http: [trace_id 01a255b7cc3a7573a1dd6e023563a1ce] search->result: total: 1, scan_size: 0 mb, took: 10 ms\n2026-12-08T12:53:58.475267828+00:00 INFO search_service: [trace_id 01a255b7cc3a7573a1dd6e023563a1ce] in leader task finish\n2026-12-08T12:53:58.475294998+00:00 INFO search_service::cache: [trace_id 01a255b7cc3a7573a1dd6e023563a1ce] search for cache is done, took: 11 ms\n2026-12-08T12:53:58.475530776+00:00 INFO search_service::cache: [trace_id 01a255b7cc3a7573a1dd6e023563a1ce] should_cache_results: false, is_http2_streaming: false, hits: 1\n2026-12-08T12:53:58.476071883+00:00 INFO config::axum::middlewares::access_log: 172.17.0.1 \"GET /api/default/default/traces/session?from=0&size=10&start_time=1796730838116414&end_time=1796734438116414&sort_by=end_time&sort_order=desc HTTP/1.1\" 200 - \"-\" \"-\" \"Python-urllib/3.12\" 0.017\n"
+}
+RESULT: LLM view open in OSS build

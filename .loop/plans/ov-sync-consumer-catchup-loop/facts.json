@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-catchup-loop",
+  "plan_hash": "051da06df286d29b635b0e06b1c7d84cca179671264c176e28cc8aaecf33b127",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Catch-up deletes the files OpenViking makes from an upload (tiles, previews, converted Markdown), because it treats them as files with no bucket key."
+    },
+    {
+      "id": "P2",
+      "text": "Catch-up retries files it can never deliver (types content/write refuses, blank files) and skips PDFs, every pass, because it routes only images to upload and remembers nothing."
+    },
+    {
+      "id": "P3",
+      "text": "The same version of a file can be sent to OpenViking more than once: catch-up and the event path race on a new key, and a slow upload is retried after the client times out or JetStream redelivers it."
+    },
+    {
+      "id": "P4",
+      "text": "Deleting an uploaded key from the bucket fails on the event path (OpenViking refuses a non-recursive delete of D/name with 412), retries 20 times and dead-letters."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every file reaches OpenViking once per version, in the form OpenViking makes of it, and a catch-up pass over an unchanged bucket costs nothing."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Catch-up owns an upload's folder, not its contents, and judges presence by files at any depth",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/catchup.go",
+        "applications/ov-sync-consumer/internal/consumer/mapping.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        "applications/ov-sync-consumer/internal/consumer/fakes_test.go",
+        ".pre-commit-config.yaml",
+        "justfile",
+        "new:scripts/go_named_tests.sh"
+      ],
+      "checked_by": "Go tests: a steady-state test that runs catch-up three times over text, a tiled image, a converted PDF, a zip tree, a dotted folder and a folder with no extension, and requires zero changing calls after the first pass; a ghost-folder test",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Every non-text object is uploaded, blank ones are skipped, and a refused version is never sent again",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/mapping.go",
+        "applications/ov-sync-consumer/internal/consumer/openviking.go",
+        "applications/ov-sync-consumer/internal/stream/stream.go",
+        "applications/ov-sync-consumer/main.go",
+        "deployments/applications/services/ov-sync-consumer.hcl",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go"
+      ],
+      "checked_by": "Go tests for routing by type, blank skip, junk (OS files, caches, compiled Python) filtered and an existing copy removed once, a refused or dead-lettered version skipped on later passes and retried once on a new ETag, the first-pass seeding of the record, and an upload streamed without reading the object into memory",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "One send per version, even across a slow add, a 500 that stored files, and a catch-up racing the event path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/catchup.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/openviking.go",
+        "applications/ov-sync-consumer/main.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go",
+        "applications/ov-sync-consumer/internal/consumer/fakes_test.go"
+      ],
+      "checked_by": "Go tests: a client timeout during an add the fake completes, a 500 that stores files, catch-up and an event racing for the same new key in both orders, and a failed update over existing files each lead to exactly one add per version, with the update retried",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "Removing an uploaded key deletes its folder once on the event path",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P4",
+      "fixes_index": 3,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/ov-sync-consumer/internal/consumer/consumer.go",
+        "applications/ov-sync-consumer/internal/consumer/consumer_test.go"
+      ],
+      "checked_by": "a Go test that a NoSuchKey event for an uploaded key deletes D/name recursively once, including a tiled image's folder, and acks",
+      "seen_by": "operator"
+    }
+  ]
+}

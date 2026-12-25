@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-kmctl-ov-sync",
+  "plan_hash": "8d1a3667fae8e996261a099f6ff8ff36d2cc97c0e985837b3278d4f318d80b81",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "kmctl's openviking-sync workflow has no Vault role or ov-sync prefix, so its Vault login fails."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "kmctl's docs and knowledge reach OpenViking on each push to main."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The caller and prefix are in Terraform and the tests",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/variables.tf",
+        "deployments/applications/services.tf",
+        "cli/tests/test_lab_auth_action.py"
+      ],
+      "checked_by": "`uv run --directory cli pytest tests/test_lab_auth_action.py -q`",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O2",
+      "change": "Both roots are applied and the role exists in Vault",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/infrastructure/variables.tf",
+        "deployments/applications/services.tf"
+      ],
+      "checked_by": "`vault read auth/jwt-github/role/kmctl-openviking-sync` and `vault read identity/oidc/role/ci-kmctl-openviking-sync`",
+      "seen_by": "operator"
+    }
+  ]
+}

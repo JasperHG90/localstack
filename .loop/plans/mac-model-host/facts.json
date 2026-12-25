@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "mac-model-host",
+  "plan_hash": "68139c15301a3feae985b401ff6566d0912b297b13a8ff3c9b685720f5c7ddbe",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Every chat model the lab uses runs at a cloud provider, so private data leaves the house and each call costs quota."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Bifrost routes chosen calls to a model served on the MacBook on the LAN."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A Bifrost call to the Mac's model returns a locally generated reply",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/bifrost.hcl",
+        "deployments/applications/services.tf",
+        ".okf/nodes/placement.md"
+      ],
+      "checked_by": "one chat call through Bifrost and one refused call without the server key",
+      "seen_by": "calling code"
+    }
+  ]
+}

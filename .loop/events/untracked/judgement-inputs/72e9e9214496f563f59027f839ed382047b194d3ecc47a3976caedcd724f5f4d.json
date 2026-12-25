@@ -1,0 +1,1 @@
+{"ask":"Fix flaky ov-sync-consumer test TestReceiverStartsWithoutNATS: freePort picks a port in the ephemeral range, so the receiver's reconnect dials can self-connect and hold it, and the NATS test server then cannot bind"}

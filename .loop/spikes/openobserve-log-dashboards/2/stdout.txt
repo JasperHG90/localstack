@@ -1,0 +1,71 @@
+seeded: nomad 240/240, journal 120/120
+
+expected error lines: nomad 112/240, journal 45/120
+[FAIL] (a) nomad: SELECT count(*) AS n FROM "nomad" WHERE re_match(body, '(?i)\b(error|exception|traceback|panic|fatal)\b')
+      got 0, expected 112
+[FAIL] (a) journal: SELECT count(*) AS n FROM "journal" WHERE re_match(body, '(?i)\b(error|exception|traceback|panic|fatal)\b')
+      got 0, expected 45
+      matched message kinds: []
+[ok] (a) nomad: SELECT count(*) AS n FROM "nomad" WHERE regexp_like(body, '(?i)\b(error|exception|traceback|panic|fatal)\b')
+      got 112, expected 112
+[ok] (a) journal: SELECT count(*) AS n FROM "journal" WHERE regexp_like(body, '(?i)\b(error|exception|traceback|panic|fatal)\b')
+      got 45, expected 45
+      matched message kinds: ['ERROR upstream timed out', 'Exception in thread main', 'Fatal Error occurred', 'Traceback (most recent call last):', 'error=nil ok', 'fatal: not a git repository', 'panic: runtime error: index out of range']
+[ok] (a) nomad: SELECT count(*) AS n FROM "nomad" WHERE body ~* '\b(error|exception|traceback|panic|fatal)\b'
+      got 112, expected 112
+[ok] (a) journal: SELECT count(*) AS n FROM "journal" WHERE body ~* '\b(error|exception|traceback|panic|fatal)\b'
+      got 45, expected 45
+      matched message kinds: ['ERROR upstream timed out', 'Exception in thread main', 'Fatal Error occurred', 'Traceback (most recent call last):', 'error=nil ok', 'fatal: not a git repository', 'panic: runtime error: index out of range']
+[ok] (a) errors per task: SELECT task AS b, count(*) AS n FROM "nomad" WHERE regexp_like(body, '(?i)\b(error|exception|traceback|panic|fatal)\b') GROUP BY b ORDER BY n DESC
+      [{'b': 'api', 'n': 28}, {'b': 'web', 'n': 28}, {'b': 'bifrost-proxy', 'n': 28}, {'b': 'bifrost-worker', 'n': 28}]
+[ok] (b) SELECT histogram(_timestamp, '1 minute') AS x_axis_1, task AS breakdown_1, count(*) AS y_axis_1 FROM "nomad" GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1
+      4 rows, 1 buckets (['2026-12-10T05:49:00']...), sums {'bifrost-worker': 60, 'bifrost-proxy': 60, 'api': 60, 'web': 60} vs {'web': 60, 'bifrost-proxy': 60, 'bifrost-worker': 60, 'api': 60}
+[ok] (b) SELECT histogram(_timestamp, '1 minute') AS x_axis_1, host AS breakdown_1, count(*) AS y_axis_1 FROM "nomad" GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1
+      2 rows, 1 buckets (['2026-12-10T05:49:00']...), sums {'node2': 120, 'node1': 120} vs {'node1': 120, 'node2': 120}
+[ok] (b) SELECT histogram(_timestamp, '1 minute') AS x_axis_1, host AS breakdown_1, count(*) AS y_axis_1 FROM "journal" GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1
+      40 rows, 20 buckets (['2026-12-10T05:29:00', '2026-12-10T05:30:00']...), sums {'node2': 60, 'node1': 60} vs {'node1': 60, 'node2': 60}
+[ok] (b) SELECT histogram(_timestamp) AS x_axis_1, task AS breakdown_1, count(*) AS y_axis_1 FROM "nomad" GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1
+      4 rows, 1 buckets (['2026-12-10T05:49:00']...), sums {'bifrost-worker': 60, 'bifrost-proxy': 60, 'api': 60, 'web': 60} vs {'web': 60, 'bifrost-proxy': 60, 'bifrost-worker': 60, 'api': 60}
+[ok] (b) SELECT histogram(_timestamp) AS x_axis_1, host AS breakdown_1, count(*) AS y_axis_1 FROM "nomad" GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1
+      2 rows, 1 buckets (['2026-12-10T05:49:00']...), sums {'node2': 120, 'node1': 120} vs {'node1': 120, 'node2': 120}
+[ok] (b) SELECT histogram(_timestamp) AS x_axis_1, host AS breakdown_1, count(*) AS y_axis_1 FROM "journal" GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1
+      40 rows, 20 buckets (['2026-12-10T05:29:00', '2026-12-10T05:30:00']...), sums {'node2': 60, 'node1': 60} vs {'node1': 60, 'node2': 60}
+[ok] (c) SELECT unit, host, count(*) AS n FROM "journal" GROUP BY unit, host ORDER BY n DESC LIMIT 20
+      10 rows: [{'host': 'node2', 'n': 12}, {'unit': 'docker.service', 'host': 'node2', 'n': 12}, {'unit': 'consul.service', 'host': 'node2', 'n': 12}, {'unit': 'consul.service', 'host': 'node1', 'n': 12}]
+[ok] (c) LIMIT caps rows: SELECT body, count(*) AS n FROM "nomad" GROUP BY body ORDER BY n DESC LIMIT 20
+      20 rows
+[ok] (d) SELECT _timestamp, host, task, body FROM "nomad" WHERE task LIKE 'bifrost%' ORDER BY _timestamp DESC LIMIT 100
+      100 rows, tasks Counter({'bifrost-proxy': 51, 'bifrost-worker': 49})
+[ok] (d) same with size=100 (dashboard default)
+      100 rows
+[ok] (e) UNION ALL: SELECT _timestamp, host, task AS source, body FROM "nomad" WHERE task LIKE 'api%' UNION ALL SELECT _timestamp, host, unit AS source, body FROM "journal" WHERE unit LIKE 'vault%' ORDER BY _timestamp DESC LIMIT 1000
+      84 rows (expected 84), sorted True, sources {'api': 60, 'vault.service': 24}, first [{'_timestamp': 1796881782480011, 'host': 'node2', 'source': 'api', 'body': 'Traceback (most recent call last): #node2-api-29'}]
+[ok] (e) UNION ALL in subquery: SELECT * FROM (SELECT _timestamp, host, task AS source, body FROM "nomad" WHERE task LIKE 'api%' UNION ALL SELECT _timestamp, host, unit AS source, body FROM "journal" WHERE unit LIKE 'vault%') ORDER BY _timestamp DESC LIMIT 1000
+      84 rows (expected 84), sorted True, sources {'api': 60, 'vault.service': 24}, first [{'_timestamp': 1796881782480011, 'host': 'node2', 'source': 'api', 'body': 'Traceback (most recent call last): #node2-api-29'}]
+[ok] (e) UNION ALL with literal stream column: SELECT _timestamp, 'nomad' AS src, host, task AS source, body FROM "nomad" WHERE task LIKE 'api%' UNION ALL SELECT _timestamp, 'journal' AS src, host, unit AS source, body FROM "journal" WHERE unit LIKE 'vault%' ORDER BY _timestamp DESC LIMIT 1000
+      84 rows (expected 84), sorted True, sources {'api': 60, 'vault.service': 24}, first [{'_timestamp': 1796881782480011, 'src': 'nomad', 'host': 'node2', 'source': 'api', 'body': 'Traceback (most recent call last): #node2-api-29'}]
+[FAIL] (f) SELECT count(*) AS n FROM "journal" WHERE _timestamp >= now() - interval '5 minutes'
+      got HTTP 400: {"code": 20008, "message": "Search SQL execute error", "error_detail": "type_coercion\ncaused by\nError during planning: Cannot infer common argument type for comparison operation Int64 >= Timestamp(ns)", "trace_id": "01a25e80234072b0a95d27307cbd704c"}, expected 26..26 (3h query range holds 120)
+[ok] (f) SELECT count(*) AS n FROM "journal" WHERE to_timestamp_micros(_timestamp) >= now() - interval '5 minutes'
+      got 26, expected 26..26 (3h query range holds 120)
+[ok] (f) SELECT count(*) AS n FROM "journal" WHERE _timestamp >= (CAST(to_unixtime(now()) AS BIGINT) - 300) * 1000000
+      got 26, expected 26..26 (3h query range holds 120)
+
+--- v8 dashboard with stream_type logs panels
+POST 200 {"v1":null,"v2":null,"v3":null,"v4":null,"v5":null,"v6":null,"v7":null,"v8":{"version":8,"dashboardId":"7536668461234126848","title":"Spike logs","description":"spike","role":"","owner":"root@example.
+GET 200: version 8, 3 panels, SQL identical True, stream_type {'logs'}
+  panel Panel_by_task: HTTP 200, rows 4
+  panel Panel_errors: HTTP 200, rows 1
+  panel Panel_bifrost: HTTP 200, rows 100
+
+shapes:
+  (a) working forms 5, failing forms 2
+      failing: nomad: SELECT count(*) AS n FROM "nomad" WHERE re_match(body, '(?i)\b(error|exception|traceback|panic|fatal)\b')
+      failing: journal: SELECT count(*) AS n FROM "journal" WHERE re_match(body, '(?i)\b(error|exception|traceback|panic|fatal)\b')
+  (b) working forms 6, failing forms 0
+  (c) working forms 2, failing forms 0
+  (d) working forms 2, failing forms 0
+  (e) working forms 3, failing forms 0
+  (f) working forms 2, failing forms 1
+      failing: SELECT count(*) AS n FROM "journal" WHERE _timestamp >= now() - interval '5 minutes'
+dashboard saved and queries ran: True

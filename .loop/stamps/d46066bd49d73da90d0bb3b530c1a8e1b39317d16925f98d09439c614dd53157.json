@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "d46066bd49d73da90d0bb3b530c1a8e1b39317d16925f98d09439c614dd53157",
+  "slug": "mlflow-removal",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "! git grep -niI mlflow -- deployments cli scripts applications docs ':!deployments/infrastructure/services/oauth2-proxy.hcl' ':!deployments/infrastructure/services/oauth2-proxy-registry-ui.hcl' && test ! -e applications/mlflow && test ! -e scripts/mlflow_gateway_endpoint.sh",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r6",
+      "kind": "eval-row",
+      "command": "python3 -c \"import re,sys;t=open('deployments/infrastructure/variables.tf').read();m=re.search(r'kmctl-knowledge-audit = \\{(.*?)\\n    \\}',t,re.S);b=m.group(1) if m else sys.exit(1);need=['\\\"JasperHG90/kmctl\\\"','any_ref     = true','\\\"lab\\\"','\\\"knowledge-audit.yml\\\"'];sys.exit(0 if all(n in b for n in need) and 'mlflow' not in b.lower() else 1)\"",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_seaweedfs_buckets.py tests/test_backup_coverage.py tests/test_restore_s3.py -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 29,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q && kmctl check",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 4,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r4",
+      "kind": "eval-row",
+      "command": "just pre_commit && uv run --directory cli pytest -q && uv run --directory applications/dash/backend pytest tests/test_tiles.py -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 28,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-08T15:49:07+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}

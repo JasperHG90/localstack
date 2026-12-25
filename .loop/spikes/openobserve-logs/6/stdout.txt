@@ -1,0 +1,51 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T20:13:51.341Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T20:13:51.341Z	[34mINFO[0m	running all migrations
+2026-12-09T20:13:51.458Z	[34mINFO[0m	migration done
+idle: {'stats_mib': 308.6, 'VmHWM': 400.94140625, 'VmRSS': 365.4765625, 'running': 'true', 'oomkilled': 'false'} cpu% 0.39
+  spkr2a-alloy0 log lines matching ['level=error']: 0
+  spkr2a-alloy1 log lines matching ['level=error']: 0
+  spkr2a-alloy2 log lines matching ['level=error']: 0
+  spkr2a-alloy3 log lines matching ['level=error']: 0
+  spkr2a-alloy4 log lines matching ['level=error']: 0
+sample: {'stats_mib': 325.7, 'VmHWM': 400.94140625, 'VmRSS': 368.86328125, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.25, 't': 0, 'phase': 'normal', 'batches': 0, 'sent': 0, 'queue': 0.0, 'alloy_mib_max': 200.2}
+sample: {'stats_mib': 287.1, 'VmHWM': 400.94140625, 'VmRSS': 304.6640625, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.15, 't': 83, 'phase': 'normal', 'batches': 170.0, 'sent': 4462.0, 'queue': 0.0, 'alloy_mib_max': 92.22}
+sample: {'stats_mib': 310.4, 'VmHWM': 400.94140625, 'VmRSS': 291.5234375, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.28, 't': 167, 'phase': 'normal', 'batches': 340.0, 'sent': 8979.0, 'queue': 0.0, 'alloy_mib_max': 96.3}
+sample: {'stats_mib': 361.6, 'VmHWM': 400.94140625, 'VmRSS': 308.75390625, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.26, 't': 252, 'phase': 'normal', 'batches': 510.0, 'sent': 13457.0, 'queue': 0.0, 'alloy_mib_max': 80.23}
+sample: {'stats_mib': 320.3, 'VmHWM': 400.94140625, 'VmRSS': 315.47265625, 'running': 'true', 'oomkilled': 'false', 'cpu': 5.15, 't': 336, 'phase': 'normal', 'batches': 680.0, 'sent': 17974.0, 'queue': 0.0, 'alloy_mib_max': 85.43}
+sample: {'stats_mib': 402.3, 'VmHWM': 400.94140625, 'VmRSS': 323.14453125, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.93, 't': 420, 'phase': 'normal', 'batches': 840.0, 'sent': 22216.0, 'queue': 0.0, 'alloy_mib_max': 119.3}
+t=480s stopping OpenObserve
+sample: {'cpu': None, 't': 501, 'phase': 'outage', 'batches': 1000.0, 'sent': 25405.0, 'queue': 40.0, 'alloy_mib_max': 124.6}
+sample: {'cpu': None, 't': 561, 'phase': 'outage', 'batches': 1120.0, 'sent': 25405.0, 'queue': 160.0, 'alloy_mib_max': 100.2}
+sample: {'cpu': None, 't': 621, 'phase': 'outage', 'batches': 1240.0, 'sent': 25405.0, 'queue': 280.0, 'alloy_mib_max': 87.88}
+sample: {'cpu': None, 't': 681, 'phase': 'outage', 'batches': 1360.0, 'sent': 25405.0, 'queue': 400.0, 'alloy_mib_max': 97.65}
+sample: {'cpu': None, 't': 742, 'phase': 'outage', 'batches': 1480.0, 'sent': 25405.0, 'queue': 520.0, 'alloy_mib_max': 95.45}
+sample: {'cpu': None, 't': 802, 'phase': 'outage', 'batches': 1600.0, 'sent': 25405.0, 'queue': 640.0, 'alloy_mib_max': 90.18}
+sample: {'cpu': None, 't': 862, 'phase': 'outage', 'batches': 1720.0, 'sent': 25405.0, 'queue': 760.0, 'alloy_mib_max': 78.76}
+sample: {'cpu': None, 't': 922, 'phase': 'outage', 'batches': 1840.0, 'sent': 25405.0, 'queue': 880.0, 'alloy_mib_max': 71.59}
+sample: {'cpu': None, 't': 982, 'phase': 'outage', 'batches': 1960.0, 'sent': 25405.0, 'queue': 1000.0, 'alloy_mib_max': 76.95}
+sample: {'cpu': None, 't': 1043, 'phase': 'outage', 'batches': 2080.0, 'sent': 25405.0, 'queue': 1120.0, 'alloy_mib_max': 82.68}
+t=1081s starting OpenObserve
+t=1086s OpenObserve healthy
+sample: {'stats_mib': 343.6, 'VmHWM': 481.80078125, 'VmRSS': 463.625, 'running': 'true', 'oomkilled': 'false', 'cpu': 1.21, 't': 1107, 'phase': 'after', 'batches': 2215.0, 'sent': 58412.0, 'queue': 14.0, 'alloy_mib_max': 85.7}
+sample: {'stats_mib': 513.5, 'VmHWM': 481.80078125, 'VmRSS': 409.93359375, 'running': 'true', 'oomkilled': 'false', 'cpu': 2.28, 't': 1191, 'phase': 'after', 'batches': 2385.0, 'sent': 63315.0, 'queue': 0.0, 'alloy_mib_max': 85.78}
+sample: {'stats_mib': 460.2, 'VmHWM': 481.80078125, 'VmRSS': 375.47265625, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.21, 't': 1276, 'phase': 'after', 'batches': 2545.0, 'sent': 67543.0, 'queue': 0.0, 'alloy_mib_max': 126.3}
+sample: {'stats_mib': 442.5, 'VmHWM': 481.80078125, 'VmRSS': 362.01171875, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.41, 't': 1360, 'phase': 'after', 'batches': 2715.0, 'sent': 72058.0, 'queue': 0.0, 'alloy_mib_max': 104.2}
+sample: {'stats_mib': 426.2, 'VmHWM': 481.80078125, 'VmRSS': 371.1875, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.23, 't': 1444, 'phase': 'after', 'batches': 2885.0, 'sent': 76561.0, 'queue': 0.0, 'alloy_mib_max': 93.56}
+sample: {'stats_mib': 396.6, 'VmHWM': 481.80078125, 'VmRSS': 363.2578125, 'running': 'true', 'oomkilled': 'false', 'cpu': 0.26, 't': 1529, 'phase': 'after', 'batches': 3055.0, 'sent': 81071.0, 'queue': 0.0, 'alloy_mib_max': 91.06}
+written over 1571s: {'nomad': 49606, 'journal': 33056}, by phase {'normal': 25405, 'outage': 31832, 'after': 25425}, 52.6 lines/s
+drain: {'nomad': (49606, 49606), 'journal': (33056, 33056)} queue 0.0 mem {'stats_mib': 635.3, 'VmHWM': 498.45703125, 'VmRSS': 498.45703125, 'running': 'true', 'oomkilled': 'false', 'cpu': 2.29, 't': 1575, 'phase': 'drain'}
+found in OpenObserve (count, distinct): {'nomad': (49606, 49606), 'journal': (33056, 33056)} written: {'nomad': 49606, 'journal': 33056}
+alloy counters: [{'queue': 0.0, 'sent': 16532.0, 'batches': 624.0}, {'queue': 0.0, 'sent': 16533.0, 'batches': 622.0}, {'queue': 0.0, 'sent': 16533.0, 'batches': 624.0}, {'queue': 0.0, 'sent': 16532.0, 'batches': 623.0}, {'queue': 0.0, 'sent': 16532.0, 'batches': 622.0}]
+  spkr2a-alloy0 log lines matching ['level=error', 'level=warn']: 0
+  spkr2a-alloy1 log lines matching ['level=error', 'level=warn']: 0
+  spkr2a-alloy2 log lines matching ['level=error', 'level=warn']: 0
+  spkr2a-alloy3 log lines matching ['level=error', 'level=warn']: 0
+  spkr2a-alloy4 log lines matching ['level=error', 'level=warn']: 0
+normal phase: 2.02 OTLP requests/s across 5 Alloys, 53.6 lines/s sent, 26.5 lines per request
+normal docker stats MiB (min, median, max): (280.5, 341.2, 403.1) VmRSS: (288.20703125, 318.30859375, 371.72265625) VmHWM: (400.94140625, 400.94140625, 400.94140625) cpu%: (0.0, 0.32, 5.15)
+after docker stats MiB (min, median, max): (343.6, 426.2, 517.8) VmRSS: (357.3984375, 368.8515625, 481.28125) VmHWM: (481.28125, 481.80078125, 481.80078125) cpu%: (0.1, 0.47, 12.56)
+drain docker stats MiB (min, median, max): (635.3, 635.3, 635.3) VmRSS: (498.45703125, 498.45703125, 498.45703125) VmHWM: (498.45703125, 498.45703125, 498.45703125) cpu%: (2.29, 2.29, 2.29)
+Alloy max MiB per container over the run: 202.3 ; max queued batches: 1200.0
+peak OpenObserve memory 635 MiB, oomkilled false, lost {'nomad': 0, 'journal': 0}, duplicates {'nomad': 0, 'journal': 0}
+R2 does not hold: under 800 MiB, no line lost

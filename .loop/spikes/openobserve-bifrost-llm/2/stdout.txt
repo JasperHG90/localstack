@@ -1,0 +1,228 @@
+virtual key made (value hidden), hash sha256:766f295b77c8
+
+===== O2_AI_MODEL=ollama/deepseek-v4.1-flash =====
+--- agent response (first 1500 chars):
+status 200
+data: {"type": "status", "message": "processing"}
+
+data: {"type": "message", "content": "ok"}
+
+data: {"type": "complete", "history": [{"role": "user", "content": "Reply with the word ok."}, {"role": "assistant", "content": "ok"}], "compacted": false, "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2, "cached_tokens": 0, "llm_calls": 1}, "trace_id": "00000000000000000000000000000000"}
+
+
+
+--- requests the agent sent to the gateway URL, and Bifrost's answer:
+{
+ "method": "POST",
+ "path": "/v1/chat/completions",
+ "headers": {
+  "host": "o2s-fake:9000",
+  "accept-encoding": "gzip, deflate",
+  "connection": "keep-alive",
+  "accept": "application/json",
+  "content-type": "application/json",
+  "user-agent": "AsyncOpenAI/Python 2.24.0",
+  "x-stainless-lang": "python",
+  "x-stainless-package-version": "2.24.0",
+  "x-stainless-os": "Linux",
+  "x-stainless-arch": "arm64",
+  "x-stainless-runtime": "CPython",
+  "x-stainless-runtime-version": "3.13.13",
+  "authorization": "Bearer sha256:766f295b77c8",
+  "x-stainless-async": "async:asyncio",
+  "x-ai-eg-model": "ollama/deepseek-v4.1-flash",
+  "x-stainless-raw-response": "true",
+  "x-stainless-retry-count": "0",
+  "x-stainless-read-timeout": "240.0",
+  "content-length": "28779"
+ },
+ "body": {
+  "keys": [
+   "max_completion_tokens",
+   "messages",
+   "model",
+   "tools"
+  ],
+  "model": "ollama/deepseek-v4.1-flash",
+  "stream": null,
+  "n_messages": 2,
+  "n_tools": 8,
+  "tool_names_sample": [
+   "convert_time_to_microseconds",
+   "calculate_time_range",
+   "format_timestamp_for_display",
+   "create_navigation",
+   "list_skills",
+   "load_skill",
+   "load_skill_resource",
+   "run_skill_script"
+  ]
+ },
+ "bifrost_status": 200,
+ "routing_info": {
+  "provider": "ollama",
+  "model": "deepseek-v4.1-flash",
+  "key": "ollama-personal",
+  "requested_provider": "ollama",
+  "requested_model": "deepseek-v4.1-flash"
+ }
+}
+--- upstream (fake ollama) requests so far:
+{"method": "GET", "path": "/v1/models"}
+{"method": "GET", "path": "/v1/models"}
+{"method": "POST", "path": "/v1/chat/completions", "keys": ["max_tokens", "messages", "model", "tools"], "model": "deepseek-v4.1-flash", "stream": null, "n_messages": 2, "n_tools": 8, "tool_names_sample": ["convert_time_to_microseconds", "calculate_time_range", "format_timestamp_for_display", "create_navigation", "list_skills", "load_skill", "load_skill_resource", "run_skill_script"]}
+--- agent log lines mentioning title/litellm/error/anthropic:
+    INFO - 2026-12-11 07:57:37,228 -   OpenObserve: http://o2s-fake:5080 (per-org MCP path resolved per request)
+    INFO - 2026-12-11 07:57:37,228 -   Custom MCP Servers (config): none
+    INFO - 2026-12-11 07:57:37,229 - OpenObserve base URL: http://o2s-fake:5080 (MCP path /api/{org_id}/mcp built per request from request.org_id)
+    INFO - 2026-12-11 07:57:37,344 - Added session ID to MCP headers: 65942bcd-05d6-4b3f-a...
+    INFO - 2026-12-11 07:57:37,344 - Created user-specific MCP toolset for: http://o2s-fake:5080/api/default/mcp
+    INFO - 2026-12-11 07:57:37,344 - Agent 'o2-ai': using all available MCP tools
+    INFO - 2026-12-11 07:57:37,347 - Envoy AI Gateway enabled: http://o2s-fake:9000 (model: ollama/deepseek-v4.1-flash)
+    INFO - 2026-12-11 07:57:37,348 - Created o2-ai agent with LLM client: LiteLlm
+    [92m07:57:37 - LiteLLM:INFO[0m: utils.py:4007 - 
+    LiteLLM completion() model= ollama/deepseek-v4.1-flash; provider = anthropic
+    LiteLLM completion() model= ollama/deepseek-v4.1-flash; provider = anthropic
+    [1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+    LiteLLM.Info: If you need to debug this error, use `litellm._turn_on_debug()'.
+    WARNING - 2026-12-11 07:57:37,400 - Title generation failed: litellm.InternalServerError: AnthropicException - Cannot connect to host api.anthropic.com:443 ssl:<ssl.SSLContext object at 0xffff924ad130> [Temporary failure in name resolution]. Handle with `litellm.InternalServerError`.
+    WARNING - 2026-12-11 07:57:37,400 - Error on session runner task: unhandled errors in a TaskGroup (1 sub-exception)
+    WARNING - 2026-12-11 07:57:37,400 - [mcp-debug] sub-exception: ConnectError('All connection attempts failed')
+    WARNING - 2026-12-11 07:57:37,400 - Failed to get tools from toolset ErrorHandlingToolset: Failed to create MCP session: Failed to create MCP session: unhandled errors in a TaskGroup (1 sub-exception)
+    [92m07:57:37 - LiteLLM:INFO[0m: utils.py:4007 - 
+    LiteLLM completion() model= ollama/deepseek-v4.1-flash; provider = openai
+    LiteLLM completion() model= ollama/deepseek-v4.1-flash; provider = openai
+    WARNING - 2026-12-11 07:57:37,645 - Error on session runner task: unhandled errors in a TaskGroup (1 sub-exception)
+    WARNING - 2026-12-11 07:57:37,645 - [mcp-debug] sub-exception: ConnectError('All connection attempts failed')
+    WARNING - 2026-12-11 07:57:37,645 - Failed to get tools from toolset ErrorHandlingToolset: Failed to create MCP session: Failed to create MCP session: unhandled errors in a TaskGroup (1 sub-exception)
+    [92m07:57:35 - LiteLLM:WARNING[0m: get_model_cost_map.py:271 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno -3] Temporary failure in name resolution. Falling back to local backup.
+
+===== O2_AI_MODEL=deepseek-v4.1-flash =====
+--- agent response (first 1500 chars):
+status 200
+data: {"type": "status", "message": "processing"}
+
+data: {"type": "message", "content": "ok"}
+
+data: {"type": "complete", "history": [{"role": "user", "content": "Reply with the word ok."}, {"role": "assistant", "content": "ok"}], "compacted": false, "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2, "cached_tokens": 0, "llm_calls": 1}, "trace_id": "00000000000000000000000000000000"}
+
+
+
+--- requests the agent sent to the gateway URL, and Bifrost's answer:
+{
+ "method": "POST",
+ "path": "/v1/chat/completions",
+ "headers": {
+  "host": "o2s-fake:9000",
+  "accept-encoding": "gzip, deflate",
+  "connection": "keep-alive",
+  "accept": "application/json",
+  "content-type": "application/json",
+  "user-agent": "AsyncOpenAI/Python 2.24.0",
+  "x-stainless-lang": "python",
+  "x-stainless-package-version": "2.24.0",
+  "x-stainless-os": "Linux",
+  "x-stainless-arch": "arm64",
+  "x-stainless-runtime": "CPython",
+  "x-stainless-runtime-version": "3.13.13",
+  "authorization": "Bearer sha256:766f295b77c8",
+  "x-stainless-async": "async:asyncio",
+  "x-ai-eg-model": "deepseek-v4.1-flash",
+  "x-stainless-raw-response": "true",
+  "x-stainless-retry-count": "0",
+  "x-stainless-read-timeout": "240.0",
+  "content-length": "28772"
+ },
+ "body": {
+  "keys": [
+   "max_completion_tokens",
+   "messages",
+   "model",
+   "tools"
+  ],
+  "model": "deepseek-v4.1-flash",
+  "stream": null,
+  "n_messages": 2,
+  "n_tools": 8,
+  "tool_names_sample": [
+   "convert_time_to_microseconds",
+   "calculate_time_range",
+   "format_timestamp_for_display",
+   "create_navigation",
+   "list_skills",
+   "load_skill",
+   "load_skill_resource",
+   "run_skill_script"
+  ]
+ },
+ "bifrost_status": 200,
+ "routing_info": {
+  "provider": "ollama",
+  "model": "deepseek-v4.1-flash",
+  "key": "ollama-personal",
+  "requested_model": "deepseek-v4.1-flash"
+ }
+}
+--- upstream (fake ollama) requests so far:
+{"method": "GET", "path": "/v1/models"}
+{"method": "GET", "path": "/v1/models"}
+{"method": "POST", "path": "/v1/chat/completions", "keys": ["max_tokens", "messages", "model", "tools"], "model": "deepseek-v4.1-flash", "stream": null, "n_messages": 2, "n_tools": 8, "tool_names_sample": ["convert_time_to_microseconds", "calculate_time_range", "format_timestamp_for_display", "create_navigation", "list_skills", "load_skill", "load_skill_resource", "run_skill_script"]}
+{"method": "POST", "path": "/v1/chat/completions", "keys": ["max_tokens", "messages", "model", "tools"], "model": "deepseek-v4.1-flash", "stream": null, "n_messages": 2, "n_tools": 8, "tool_names_sample": ["convert_time_to_microseconds", "calculate_time_range", "format_timestamp_for_display", "create_navigation", "list_skills", "load_skill", "load_skill_resource", "run_skill_script"]}
+--- agent log lines mentioning title/litellm/error/anthropic:
+    INFO - 2026-12-11 07:57:44,317 -   OpenObserve: http://o2s-fake:5080 (per-org MCP path resolved per request)
+    INFO - 2026-12-11 07:57:44,317 -   Custom MCP Servers (config): none
+    INFO - 2026-12-11 07:57:44,317 - OpenObserve base URL: http://o2s-fake:5080 (MCP path /api/{org_id}/mcp built per request from request.org_id)
+    INFO - 2026-12-11 07:57:45,246 - Added session ID to MCP headers: 1d36c472-b104-4785-a...
+    INFO - 2026-12-11 07:57:45,246 - Created user-specific MCP toolset for: http://o2s-fake:5080/api/default/mcp
+    INFO - 2026-12-11 07:57:45,246 - Agent 'o2-ai': using all available MCP tools
+    INFO - 2026-12-11 07:57:45,249 - Envoy AI Gateway enabled: http://o2s-fake:9000 (model: deepseek-v4.1-flash)
+    INFO - 2026-12-11 07:57:45,249 - Created o2-ai agent with LLM client: LiteLlm
+    [92m07:57:45 - LiteLLM:INFO[0m: utils.py:4007 - 
+    LiteLLM completion() model= deepseek-v4.1-flash; provider = anthropic
+    LiteLLM completion() model= deepseek-v4.1-flash; provider = anthropic
+    [1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+    [1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+    LiteLLM.Info: If you need to debug this error, use `litellm._turn_on_debug()'.
+    WARNING - 2026-12-11 07:57:45,298 - Title generation failed: litellm.InternalServerError: AnthropicException - Cannot connect to host api.anthropic.com:443 ssl:<ssl.SSLContext object at 0xffff80efd130> [Temporary failure in name resolution]. Handle with `litellm.InternalServerError`.
+    WARNING - 2026-12-11 07:57:45,299 - Error on session runner task: unhandled errors in a TaskGroup (1 sub-exception)
+    WARNING - 2026-12-11 07:57:45,299 - [mcp-debug] sub-exception: ConnectError('All connection attempts failed')
+    WARNING - 2026-12-11 07:57:45,299 - Failed to get tools from toolset ErrorHandlingToolset: Failed to create MCP session: Failed to create MCP session: unhandled errors in a TaskGroup (1 sub-exception)
+    [92m07:57:45 - LiteLLM:INFO[0m: utils.py:4007 - 
+    LiteLLM completion() model= deepseek-v4.1-flash; provider = openai
+    LiteLLM completion() model= deepseek-v4.1-flash; provider = openai
+    WARNING - 2026-12-11 07:57:45,500 - Error on session runner task: unhandled errors in a TaskGroup (1 sub-exception)
+    WARNING - 2026-12-11 07:57:45,501 - [mcp-debug] sub-exception: ConnectError('All connection attempts failed')
+    WARNING - 2026-12-11 07:57:45,501 - Failed to get tools from toolset ErrorHandlingToolset: Failed to create MCP session: Failed to create MCP session: unhandled errors in a TaskGroup (1 sub-exception)
+    [92m07:57:42 - LiteLLM:WARNING[0m: get_model_cost_map.py:271 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno -3] Temporary failure in name resolution. Falling back to local backup.
+
+===== VERDICT =====
+{
+ "ollama/deepseek-v4.1-flash": {
+  "posted": 1,
+  "path_and_bearer_ok": true,
+  "x-ai-eg-model": [
+   "ollama/deepseek-v4.1-flash"
+  ],
+  "body_models": [
+   "ollama/deepseek-v4.1-flash"
+  ],
+  "bifrost_status": [
+   200
+  ]
+ },
+ "deepseek-v4.1-flash": {
+  "posted": 1,
+  "path_and_bearer_ok": true,
+  "x-ai-eg-model": [
+   "deepseek-v4.1-flash"
+  ],
+  "body_models": [
+   "deepseek-v4.1-flash"
+  ],
+  "bifrost_status": [
+   200
+  ]
+ }
+}
+upstream POST models: ['deepseek-v4.1-flash', 'deepseek-v4.1-flash']
+RISK DOES NOT HOLD with O2_AI_MODEL=ollama/deepseek-v4.1-flash

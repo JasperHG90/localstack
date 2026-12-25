@@ -1,0 +1,349 @@
+### 1. Who enqueues Semantic work
+openviking/service/fs_service.py:935:        msg = SemanticMsg(
+openviking/service/fs_service.py:987:        msg = SemanticMsg(
+openviking/service/fs_service.py:1038:        msg = SemanticMsg(
+openviking/service/reindex_executor.py:1204:        msg = SemanticMsg(
+openviking/service/reindex_executor.py:1361:                msg=SemanticMsg(
+openviking/storage/content_write.py:1505:        msg = SemanticMsg(
+openviking/storage/queuefs/semantic_processor.py:471:        parent_msg = SemanticMsg(
+openviking/utils/skill_processor.py:872:        msg = SemanticMsg(
+openviking/utils/summarizer.py:184:            msg = SemanticMsg(
+openviking/utils/summarizer.py:339:                msg = SemanticMsg(
+
+== parent refresh: one non-recursive msg for the parent only
+   400	    async def _enqueue_parent_refresh(
+   401	        self, msg: SemanticMsg, uri: str, *, l0_body_changed: bool
+   402	    ) -> None:
+   403	        if msg.generation_trigger == "content_copy":
+   404	            return
+   405	        if msg.context_type not in {"resource", "skill"}:
+   406	            return
+   407	        if not msg.propagate_to_parent:
+   408	            return
+   409	        parent = VikingURI(uri).parent
+
+== gate: plan_abstract_overview_refresh, lock_timeout 1.0
+   427	        parent_ctx = self._ctx_from_semantic_msg(msg)
+   428	        semantic_config = get_openviking_config().semantic
+   429	        try:
+   430	            decision = await plan_abstract_overview_refresh(
+   431	                viking_fs=get_viking_fs(),
+   432	                dir_uri=parent_uri,
+   433	                changed_entries=1,
+   434	                ctx=parent_ctx,
+   435	                l0_body_changed=l0_body_changed,
+   436	                # This helper handles automatic upward propagation only. Manual
+   437	                # refresh/ingest bypasses the threshold for its requested root,
+   438	                # not for every ancestor reached afterwards.
+   439	                force_refresh=False,
+   440	                overview_sample_limit=getattr(semantic_config, "overview_sample_limit", 32),
+   441	                refresh_ratio=getattr(semantic_config, "freshness_refresh_ratio", 0.10),
+   442	                lock_timeout_secs=1.0,
+   443	            )
+
+== enqueue of the parent msg
+   464	    async def _enqueue_directory_refresh(
+   465	        self, msg: SemanticMsg, parent_uri: str, *, changes: Dict[str, List[str]]
+   466	    ) -> None:
+   467	        from openviking.storage.queuefs import get_queue_manager
+   468	
+   469	        queue_manager = get_queue_manager()
+   470	        semantic_queue = queue_manager.get_queue(queue_manager.SEMANTIC, allow_create=True)
+   471	        parent_msg = SemanticMsg(
+   472	            uri=parent_uri,
+   473	            context_type=msg.context_type,
+   474	            recursive=False,
+   475	            account_id=msg.account_id,
+   476	            user_id=msg.user_id,
+   477	            group_ids=msg.group_ids,
+   478	            peer_id=msg.peer_id,
+   479	            role=msg.role,
+   480	            skip_vectorization=msg.skip_vectorization,
+   481	            changes=changes,
+   482	            generation_trigger="parent_refresh",
+   483	            dashboard_source_type=(
+
+== called after every non-stale directory job
+   848	                            elif not executor.stale and msg.aggregate_directory:
+   849	                                write_result = getattr(
+   850	                                    executor,
+   851	                                    "root_write_result",
+   852	                                    AbstractOverviewWriteResult(
+   853	                                        wrote=True, abstract_body_changed=True
+   854	                                    ),
+   855	                                )
+   856	                                await self._enqueue_parent_refresh(
+   857	                                    msg,
+   858	                                    target_uri or msg.uri,
+   859	                                    l0_body_changed=write_result.abstract_body_changed,
+   860	                                )
+
+== stop set: climbs to viking://user/<id>
+   421	        if (
+   422	            not parent_uri
+   423	            or parent_uri in {"viking://", "viking:", "viking://user", "viking://agent"}
+   424	            or parent_uri == uri.rstrip("/")
+   425	        ):
+   426	            return
+
+== freshness: missing baseline or <=overview_sample_limit entries => refresh now
+    46	
+    47	    if not l0_body_changed or current_change_count <= 0:
+    48	        return FreshnessDecision(FreshnessAction.NOOP, pending_before, total_entries)
+    49	
+    50	    pending_after = pending_before + current_change_count
+    51	    if not has_freshness_baseline:
+    52	        return FreshnessDecision(FreshnessAction.REFRESH_NOW, pending_after, total_entries)
+    53	    if force_refresh or total_entries <= overview_sample_limit:
+    54	        return FreshnessDecision(FreshnessAction.REFRESH_NOW, pending_after, total_entries)
+    55	
+    56	    change_ratio = pending_after / max(total_entries, 1)
+    57	    action = (
+    58	        FreshnessAction.REFRESH_NOW
+    59	        if change_ratio >= refresh_ratio
+    60	        else FreshnessAction.MARK_PENDING
+    61	    )
+
+== l0_body_changed = sha256 of regenerated abstract != old (any LLM wording change)
+   627	            merged_metadata["freshness"] = next_freshness
+   628	
+   629	        overview_body_changed = existing_overview is None or semantic_body_digest(
+   630	            existing_overview.body
+   631	        ) != semantic_body_digest(overview)
+   632	        abstract_body_changed = existing_abstract is None or semantic_body_digest(
+
+== SemanticMsg defaults: aggregate_directory/propagate_to_parent True
+    76	    generation_trigger: str = "semantic_refresh"
+    77	    aggregate_directory: bool = True
+    78	    use_hierarchical_aggregation: bool = False
+    79	    propagate_to_parent: bool = True
+
+== post-write hooks (does writing .overview.md/.abstract.md enqueue anything?)
+openviking/ttl/wiring.py:68:    viking_fs.set_post_write_hook(adapter.on_post_write)
+
+### 2. Requeues
+
+== lock error => whole message re-enqueued
+   882	            # A move-based sync may already have consumed part of its source.
+   883	            if isinstance(e, LockAcquisitionError) and not syncing_source:
+   884	                execute_status = "requeued"
+   885	                logger.info(
+   886	                    "Lock error processing semantic message, re-enqueueing without tripping API circuit breaker: %s",
+   887	                    type(e).__name__,
+   888	                )
+   889	                if msg is not None and work is not None:
+   890	                    result = await self._requeue_semantic_msg_after_error(
+   891	                        msg,
+   892	                        e,
+   893	                        work=work,
+   894	                    )
+   895	                    if result.error is not None:
+   896	                        execute_status = "error"
+   897	                    return result
+   898	                return ProcessResult.failed(str(e))
+
+== circuit breaker open => re-enqueue
+   615	            # Circuit breaker: if API is known-broken, re-enqueue and wait
+   616	            try:
+   617	                breaker.check()
+   618	            except CircuitBreakerOpen as _log_error:
+   619	                logger.info(
+   620	                    "Circuit breaker is open, re-enqueueing semantic message: %s error_type=%s",
+   621	                    safe_uri_for_log(str(msg.uri)),
+   622	                    type(_log_error).__name__,
+   623	                )
+   624	                await work.reenqueue()
+   625	                self._merge_request_stats(msg.telemetry_id, requeue_count=1)
+   626	                return ProcessResult.requeued()
+
+== sidecar write takes exact locks itself when the job holds none
+   576	    lock_paths = [
+   577	        viking_fs._uri_to_path(overview_uri, ctx=ctx),
+   578	        viking_fs._uri_to_path(abstract_uri, ctx=ctx),
+   579	    ]
+   580	    sidecar_lease = lock
+   581	    owns_lease = sidecar_lease is None
+   582	    if sidecar_lease is None:
+414:        timeout_secs: float = 0.0,
+
+== dispatch reads pending snapshot under lock (raises LockAcquisitionError)
+   690	            pending_snapshot = 0
+   691	            if self._aggregate_directory:
+   692	                try:
+   693	                    pending_snapshot = await read_abstract_overview_pending_snapshot(
+   694	                        viking_fs=self._viking_fs,
+   695	                        dir_uri=dir_uri,
+   696	                        ctx=self._ctx,
+   697	                        lock=self._lock,
+   698	                        existing_raw=(
+   699	                            {
+   700	                                level: raw
+   701	                                for level in (0, 1)
+   702	                                if (raw := self._source_raw_contents.get((dir_uri, level)))
+   703	                                is not None
+   704	                            }
+   705	                            if self._source_raw_contents is not None
+   706	                            else None
+   707	                        ),
+   708	                        **({"overview_body_out": self._overview_bodies} if aggregation else {}),
+   709	                    )
+   710	                except LockAcquisitionError as _log_error:
+   711	                    if self._generation_trigger != "content_write":
+   712	                        raise
+   713	                    # Content writes run one directory; retain their file work.
+   714	                    self._aggregate_directory = False
+   715	                    logger.info(
+   716	                        "Skipping busy parent semantic refresh: %s error_type=%s",
+   717	                        safe_uri_for_log(str(dir_uri)),
+   718	                        type(_log_error).__name__,
+
+== overview VLM call precedes the write
+  1687	                if overview is None:
+  1688	                    async with self._llm_sem:
+  1689	                        overview = await self._processor._generate_overview(
+  1690	                            dir_uri,
+  1691	                            file_summaries,
+  1692	                            children_abstracts,
+  1693	                            total_files=len(node.file_paths),
+  1694	                            total_children=len(node.children_dirs),
+  1695	                            ctx=self._ctx,
+  1696	                        )
+  1697	                overview, abstract = self._processor._normalize_overview_generation(overview)
+  1698	
+  1699	            if self._closed:
+  1700	                return
+  1701	
+  1702	            # Persist sidecars before publishing their directory vectors.
+  1703	            if should_write:
+  1704	                assert overview is not None and abstract is not None
+  1705	                try:
+  1706	                    write_result = await self._write_directory_semantics(
+  1707	                        dir_uri,
+  1708	                        overview,
+  1709	                        abstract,
+  1710	                        total_entries=total_entries,
+  1711	                        sampled_entries=sampled_entries,
+  1712	                        consume_pending=node.pending_snapshot,
+  1713	                        missing_summary_entries=node.missing_summary_entries,
+  1714	                    )
+
+== write failure swallowed in executor (logged at debug), VLM work lost
+  1728	        except AbstractOverviewFormatError:
+  1729	            raise
+  1730	        except Exception as e:
+  1731	            logger.debug(
+  1732	                "Failed to generate overview for %s: %s",
+  1733	                safe_uri_for_log(str(dir_uri)),
+  1734	                type(e).__name__,
+  1735	            )
+  1736	            if aggregation := self._parent_aggregation_stats.get(dir_uri):
+  1737	                aggregation.status = "failed"
+  1738	            self._record_skill_failure(dir_uri, e)
+  1739	        else:
+
+== SemanticLockScope: parent_refresh carries no handoff => lock None
+    36	        if lock_handoff and caller_lock is not None:
+    37	            raise ValueError("semantic lock must come from either message or caller, not both")
+    38	        if caller_lock is not None:
+    39	            viking_fs = get_viking_fs()
+    40	            return cls(await viking_fs._async_agfs.pathlock_as_borrowed(caller_lock), _owned=False)
+    41	        if lock_handoff:
+    42	            viking_fs = get_viking_fs()
+    43	
+    44	            async def requests():
+    45	                path = fallback_path_factory()
+    46	                # File semantic plans can legitimately carry an Exact lease.
+    47	                # Preserve its kind rather than escalating it to a Tree lease.
+    48	                kind = next(
+    49	                    (
+    50	                        item.get("kind")
+    51	                        for item in lock_handoff.get("covered_paths") or []
+    52	                        if isinstance(item, dict) and item.get("path") == path
+    53	                    ),
+    54	                    "tree",
+    55	                )
+    56	                if not lock_handoff.get("covered_paths"):
+    57	                    logger.info(
+    58	                        "Recovering historic semantic handoff with conservative Tree coverage path=%s",
+    59	                        safe_path_for_log(str(path)),
+    60	                    )
+    61	                return [{"path": path, "kind": kind}]
+    62	
+    63	            lease = await adopt_or_reacquire(
+    64	                viking_fs._async_agfs,
+    65	                lock_handoff,
+    66	                ctx=ctx,
+    67	                fallback_requests=requests if fallback_path_factory else None,
+    68	            )
+    69	            return cls(lease, _owned=True)
+    70	        return cls(None)
+
+== VLM retries per logical call (vlm.max_retries default 3)
+   171	    max_retries: int = Field(default=3, description="Maximum retry attempts")
+
+### 2b. What the observer's Semantic Total counts
+
+== Total = pending + processing + processed
+    45	        for queue_name, status in statuses.items():
+    46	            total = status.pending + status.in_progress + status.processed
+
+== processed/requeued are in-memory counters since process start; a requeue counts as processed and adds a new pending
+   119	    def _record_result(self, result: ProcessResult, data: Dict[str, Any]) -> None:
+   120	        if result.outcome is ProcessOutcome.FAILED:
+   121	            self._record_error(result.error, data)
+   122	            return
+   123	        with self._lock:
+   124	            # Keep the existing processed count: settled non-error deliveries,
+   125	            # including cancellations and successful re-enqueues.
+   126	            self._processed += 1
+   127	            if result.outcome in (ProcessOutcome.REQUEUED, ProcessOutcome.RETRY):
+   128	                self._requeue_count += 1
+
+### 3. Config keys
+
+== SemanticConfig (ov.conf 'semantic')
+   688	class SemanticConfig:
+   689	    """
+   690	    Configuration for semantic processing (overview/abstract generation).
+   691	
+   692	    Controls prompt budget limits and output size constraints for the
+   693	    SemanticProcessor pipeline.
+   694	    """
+   695	
+   696	    max_file_content_chars: int = 30000
+   697	    """Maximum characters of file content sent to LLM for summary generation."""
+   698	
+   699	    max_skeleton_chars: int = 12000
+   700	    """Maximum characters of code skeleton used for embedding (~3000 tokens)."""
+   701	
+   702	    max_overview_prompt_chars: int = 60000
+   703	    """Maximum characters allowed in the overview generation prompt.
+   704	    If exceeded, file summaries are batched and merged."""
+   705	
+   706	    overview_batch_size: int = 50
+   707	    """Maximum number of file summaries per batch when splitting oversized prompts."""
+   708	
+   709	    overview_sample_limit: int = 32
+   710	    """Maximum direct-child sample per directory summary and freshness small-directory threshold."""
+   711	
+   712	    freshness_refresh_ratio: float = 0.10
+   713	    """Pending direct-child change ratio that refreshes a wide directory."""
+   714	
+   715	    abstract_max_chars: int = 256
+   716	    """Maximum characters for generated abstracts."""
+   717	
+   718	    overview_max_chars: int = 4000
+   719	    """Maximum characters for generated overviews."""
+   720	
+   721	    memory_chunk_chars: int = 2000
+   722	    """Legacy setting retained for configuration compatibility; memory vectors are not chunked."""
+   723	
+   724	    memory_chunk_overlap: int = 200
+   725	    """Legacy setting retained for configuration compatibility; unused by memory vectorization."""
+
+### Checks
+OK   write_file post-write hook is wired only to TTL: no write->semantic self-trigger
+OK   the processor's only producer enqueues one non-recursive parent per finished job (no branching, no downward fan-out)
+INFO SemanticConfig keys: max_file_content_chars max_skeleton_chars max_overview_prompt_chars overview_batch_size overview_sample_limit freshness_refresh_ratio abstract_max_chars overview_max_chars memory_chunk_chars memory_chunk_overlap 
+NONE no ov.conf key disables parent propagation or changes semantic lock timeouts
+INFO parent-refresh lock timeout is hard-coded 1.0 s

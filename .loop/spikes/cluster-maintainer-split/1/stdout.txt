@@ -1,0 +1,106 @@
+== go version: PASS (exit 0)
+go version go1.27.4 linux/arm64
+
+== gofmt -l: PASS (exit 0)
+
+== CGO_ENABLED default: PASS (exit 0)
+1
+
+== go vet, cgo default: PASS (exit 0)
+
+== go test, cgo default: PASS (exit 0)
+WARNING: sonic/ast only supports (go1.17~1.26 and amd64 CPU) or (go1.20~1.26 and arm64 CPU), but your environment is not suitable and will fallback to encoding/json
+=== RUN   TestToolsReportWhatIsWrong
+--- PASS: TestToolsReportWhatIsWrong (0.00s)
+=== RUN   TestLogQueriesStayInTheirStreams
+--- PASS: TestLogQueriesStayInTheirStreams (0.00s)
+=== RUN   TestNomadIsOnlyThereWhenConfigured
+--- PASS: TestNomadIsOnlyThereWhenConfigured (0.00s)
+=== RUN   TestTokenIsReadAgainAndStaysOffRedirects
+--- PASS: TestTokenIsReadAgainAndStaysOffRedirects (0.00s)
+=== RUN   TestQuestionToAnswerOverA2A
+2026/12/25 11:06:32 INFO task id=01a2ace1-8e0e-749c-b933-a9abb119cc36 caller=hermes seconds=0.002979989 error=<nil>
+--- PASS: TestQuestionToAnswerOverA2A (0.00s)
+=== RUN   TestCallersAreKeptApart
+2026/12/25 11:06:32 INFO task id=01a2ace1-8e13-7337-aa18-d5f5041c6797 caller=hermes seconds=0.001496558 error=<nil>
+2026/12/25 11:06:32 INFO task id=01a2ace1-8e15-7977-ba94-dcde0130a803 caller=hermes seconds=0.000453922 error=<nil>
+2026/12/25 11:06:32 INFO task id=01a2ace1-8e16-7400-9378-930a2b0e33da caller=operator seconds=0.000301462 error=<nil>
+--- PASS: TestCallersAreKeptApart (0.01s)
+=== RUN   TestAFailedRunSaysSoWithoutTheCause
+2026/12/25 11:06:32 INFO task id=01a2ace1-8e17-77d3-a02e-e76c0ab42561 caller=hermes seconds=0.000548214 error="the model gave no answer"
+--- PASS: TestAFailedRunSaysSoWithoutTheCause (0.00s)
+=== RUN   TestEmbedderKeepsTheOrder
+--- PASS: TestEmbedderKeepsTheOrder (0.00s)
+=== RUN   TestEveryPinIsFoundInThisRepository
+--- PASS: TestEveryPinIsFoundInThisRepository (0.00s)
+=== RUN   TestCompareVersions
+--- PASS: TestCompareVersions (0.00s)
+=== RUN   TestAnUpdateBecomesADraftPullRequest
+--- PASS: TestAnUpdateBecomesADraftPullRequest (0.00s)
+=== RUN   TestAChangeStaysSmallAndInBounds
+--- PASS: TestAChangeStaysSmallAndInBounds (0.00s)
+=== RUN   TestIssuesAreNotRepeatedAndStrangersAreNotQuoted
+--- PASS: TestIssuesAreNotRepeatedAndStrangersAreNotQuoted (0.00s)
+=== RUN   TestHermesIsAskedButNeverInALoop
+--- PASS: TestHermesIsAskedButNeverInALoop (0.01s)
+=== RUN   TestLive
+    maintainer_test.go:227: set LIVE=1 to read from GitHub
+--- SKIP: TestLive (0.00s)
+=== RUN   TestRealOpenObserve
+    openobserve_test.go:20: OPENOBSERVE_TEST_URL is not set
+--- SKIP: TestRealOpenObserve (0.00s)
+PASS
+ok  	cluster-agent	0.042s
+
+== CGO_ENABLED 0: PASS (exit 0)
+0
+
+== go vet, cgo 0: PASS (exit 0)
+
+== go test, cgo 0: PASS (exit 0)
+WARNING: sonic/ast only supports (go1.17~1.26 and amd64 CPU) or (go1.20~1.26 and arm64 CPU), but your environment is not suitable and will fallback to encoding/json
+=== RUN   TestToolsReportWhatIsWrong
+--- PASS: TestToolsReportWhatIsWrong (0.00s)
+=== RUN   TestLogQueriesStayInTheirStreams
+--- PASS: TestLogQueriesStayInTheirStreams (0.00s)
+=== RUN   TestNomadIsOnlyThereWhenConfigured
+--- PASS: TestNomadIsOnlyThereWhenConfigured (0.00s)
+=== RUN   TestTokenIsReadAgainAndStaysOffRedirects
+--- PASS: TestTokenIsReadAgainAndStaysOffRedirects (0.00s)
+=== RUN   TestQuestionToAnswerOverA2A
+2026/12/25 11:06:33 INFO task id=01a2ace1-90e4-7c74-b5c7-98caa2e28100 caller=hermes seconds=0.001405806 error=<nil>
+--- PASS: TestQuestionToAnswerOverA2A (0.00s)
+=== RUN   TestCallersAreKeptApart
+2026/12/25 11:06:33 INFO task id=01a2ace1-90e7-782a-8d56-57bbdc2028ee caller=hermes seconds=0.002612736 error=<nil>
+2026/12/25 11:06:33 INFO task id=01a2ace1-90ea-7890-b33b-66228405aa22 caller=hermes seconds=0.000682383 error=<nil>
+2026/12/25 11:06:33 INFO task id=01a2ace1-90ee-7662-a52b-cc4190e8b64b caller=operator seconds=0.000396421 error=<nil>
+--- PASS: TestCallersAreKeptApart (0.01s)
+=== RUN   TestAFailedRunSaysSoWithoutTheCause
+2026/12/25 11:06:33 INFO task id=01a2ace1-90ef-7e93-a771-da57b5f83aea caller=hermes seconds=0.00215169 error="the model gave no answer"
+--- PASS: TestAFailedRunSaysSoWithoutTheCause (0.00s)
+=== RUN   TestEmbedderKeepsTheOrder
+--- PASS: TestEmbedderKeepsTheOrder (0.00s)
+=== RUN   TestEveryPinIsFoundInThisRepository
+--- PASS: TestEveryPinIsFoundInThisRepository (0.00s)
+=== RUN   TestCompareVersions
+--- PASS: TestCompareVersions (0.00s)
+=== RUN   TestAnUpdateBecomesADraftPullRequest
+--- PASS: TestAnUpdateBecomesADraftPullRequest (0.01s)
+=== RUN   TestAChangeStaysSmallAndInBounds
+--- PASS: TestAChangeStaysSmallAndInBounds (0.00s)
+=== RUN   TestIssuesAreNotRepeatedAndStrangersAreNotQuoted
+--- PASS: TestIssuesAreNotRepeatedAndStrangersAreNotQuoted (0.00s)
+=== RUN   TestHermesIsAskedButNeverInALoop
+--- PASS: TestHermesIsAskedButNeverInALoop (0.00s)
+=== RUN   TestLive
+    maintainer_test.go:227: set LIVE=1 to read from GitHub
+--- SKIP: TestLive (0.00s)
+=== RUN   TestRealOpenObserve
+    openobserve_test.go:20: OPENOBSERVE_TEST_URL is not set
+--- SKIP: TestRealOpenObserve (0.00s)
+PASS
+ok  	cluster-agent	0.040s
+
+files left out by the build tag: [graph_grafeo.go memory_test.go]
+
+FAILED: none

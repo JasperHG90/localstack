@@ -1,0 +1,5 @@
+{"at": "2026-12-11T18:02:18+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-r2/check_loki_key.py", "exit": 1, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-12-11T18:02:36+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-r2/check_loki_key.py", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
+{"at": "2026-12-11T18:04:17+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-r1/check_loki_readers.py", "exit": 1, "kind": "spike", "n": 3, "schema_version": "1.0"}
+{"at": "2026-12-11T18:05:36+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-r1/check_loki_readers.py", "exit": 1, "kind": "spike", "n": 4, "schema_version": "1.0"}
+{"at": "2026-12-11T18:07:00+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-r1/check_loki_readers_v2.py", "exit": 0, "kind": "spike", "n": 5, "schema_version": "1.0"}

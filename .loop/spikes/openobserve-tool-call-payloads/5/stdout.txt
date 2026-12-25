@@ -1,0 +1,65 @@
+big span history bytes: 1016068
+loaded: [{'n': 551, 'with_results': 278}] | peak MB after load: 557
+memory before queries MB: 593
+minute 0: took 54 ms, rows 0, peak MB 593
+minute 1: took 28 ms, rows 0, peak MB 593
+minute 2: took 28 ms, rows 0, peak MB 593
+minute 3: took 44 ms, rows 3, peak MB 593
+minute 4: took 42 ms, rows 2, peak MB 593
+minute 5: took 40 ms, rows 3, peak MB 593
+minute 6: took 91 ms, rows 3, peak MB 593
+minute 7: took 87 ms, rows 4, peak MB 593
+minute 8: took 90 ms, rows 5, peak MB 593
+minute 9: took 98 ms, rows 11, peak MB 593
+minute 10: took 93 ms, rows 10, peak MB 593
+minute 11: took 100 ms, rows 15, peak MB 593
+minute 12: took 105 ms, rows 18, peak MB 593
+minute 13: took 113 ms, rows 19, peak MB 706
+minute 14: took 111 ms, rows 18, peak MB 706
+minute 15: took 114 ms, rows 18, peak MB 706
+minute 16: took 130 ms, rows 18, peak MB 706
+minute 17: took 118 ms, rows 17, peak MB 706
+minute 18: took 113 ms, rows 16, peak MB 706
+minute 19: took 96 ms, rows 7, peak MB 706
+minute 20: took 105 ms, rows 16, peak MB 706
+minute 21: took 92 ms, rows 16, peak MB 706
+minute 22: took 110 ms, rows 15, peak MB 706
+minute 23: took 97 ms, rows 16, peak MB 706
+minute 24: took 114 ms, rows 15, peak MB 706
+minute 25: took 72 ms, rows 8, peak MB 706
+minute 26: took 51 ms, rows 3, peak MB 706
+minute 27: took 27 ms, rows 0, peak MB 706
+minute 28: took 26 ms, rows 0, peak MB 706
+minute 29: took 31 ms, rows 0, peak MB 706
+minute 30: took 47 ms, rows 2, peak MB 706
+minute 31: took 26 ms, rows 0, peak MB 706
+minute 32: took 26 ms, rows 0, peak MB 706
+minute 33: took 26 ms, rows 0, peak MB 706
+minute 34: took 26 ms, rows 0, peak MB 706
+minute 35: took 26 ms, rows 0, peak MB 706
+minute 36: took 26 ms, rows 0, peak MB 706
+minute 37: took 26 ms, rows 0, peak MB 706
+minute 38: took 26 ms, rows 0, peak MB 706
+minute 39: took 27 ms, rows 0, peak MB 706
+minute 40: took 26 ms, rows 0, peak MB 706
+minute 41: took 26 ms, rows 0, peak MB 706
+minute 42: took 26 ms, rows 0, peak MB 706
+minute 43: took 27 ms, rows 0, peak MB 706
+minute 44: took 26 ms, rows 0, peak MB 706
+minute 45: took 26 ms, rows 0, peak MB 706
+minute 46: took 27 ms, rows 0, peak MB 706
+minute 47: took 28 ms, rows 0, peak MB 706
+minute 48: took 27 ms, rows 0, peak MB 706
+minute 49: took 26 ms, rows 0, peak MB 706
+minute 50: took 26 ms, rows 0, peak MB 706
+minute 51: took 25 ms, rows 0, peak MB 706
+minute 52: took 26 ms, rows 0, peak MB 706
+minute 53: took 26 ms, rows 0, peak MB 706
+minute 54: took 26 ms, rows 0, peak MB 706
+minute 55: took 26 ms, rows 0, peak MB 706
+minute 56: took 26 ms, rows 0, peak MB 706
+minute 57: took 26 ms, rows 0, peak MB 706
+minute 58: took 26 ms, rows 0, peak MB 706
+minute 59: took 26 ms, rows 0, peak MB 706
+slowest window ms: 130 | total rows: 278 | peak MB: 706 of 1536 | state: false 0 true
+1 MB span alone: took 46 ms, rows [('inv_a', 'inv result a'), ('inv_b', 'inv result b')]

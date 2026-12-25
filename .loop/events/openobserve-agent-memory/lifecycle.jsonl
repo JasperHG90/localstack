@@ -1,0 +1,2 @@
+{"at": "2026-12-11T10:42:13+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-12T18:42:59+00:00", "kind": "drop", "reason": "Operator chose drop on 2026-12-12: the OpenObserve AI agent is off, so agent memory has no use.", "schema_version": "1.0"}

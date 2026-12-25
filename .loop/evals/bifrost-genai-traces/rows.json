@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "Bifrost's rendered config.json has a top-level plugins entry named otel with enabled true, protocol grpc, collector_url 127.0.0.1:4319 (Alloy's loopback OTLP gRPC receiver), service_name bifrost and trace_type genai_extension, and Bifrost still runs on the host network",
+      "fails_when": "the otel entry is missing, disabled, names another endpoint or protocol, or the job leaves the host network",
+      "command": "uv run --directory cli pytest tests/test_bifrost_otel.py -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "repo hooks, the CLI suite and the knowledge bundle pass, and .okf/components/openobserve.md says the plugin is turned off with enabled false, not by deleting the entry",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails, or the page does not say how to turn the plugin off",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r3",
+      "behavior": "after the apply, Bifrost on radxa logs the otel plugin as active, one call made with scripts/bifrost_smoke.py appears in OpenObserve's LLM Insights with its model and token counts, and the builder records whether each call is counted once or twice and which plugin settings were tried",
+      "fails_when": "the plugin is not active after the apply, the smoke call is missing from LLM Insights, or the double-count result is not recorded",
+      "judgment": true
+    }
+  ]
+}

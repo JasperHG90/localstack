@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/982613833943/scratchpad/sqlspike/cutover.py", line 53, in <module>
+    print("pipelines named tool_calls:", len(lst), "source_type:", lst[0]["source"]["source_type"], "enabled:", lst[0]["enabled"])
+                                                                   ~~~^^^
+IndexError: list index out of range

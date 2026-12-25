@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The tile had fe only, against the dash.md contract that a service with a UI and an API gets both. The revised plan adds a connect block (REST and OTLP /v1/traces at https://mlflow.lab.orangecluster.nl, plugin access token as basic auth with email username or a vault-workload identity token as bearer, placeholder example), and eval r1 and r3 check it.",
+      "anchor": "## Intent",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "55057c4bd1d6ed8a6d1d4e46c3113d9c53d49caf88ccc3ffe02a68c6f0172fd6"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T19:48:44+00:00",
+  "checklist": null
+}

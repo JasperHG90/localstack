@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-tool-calls",
+  "plan_hash": "f78e9c682d5e5c53308f3921aec3935ec4abcd075be7857746db732776e448ec",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "OpenObserve's Session view and Tool Hotspots count only `execute_tool` spans, and nothing in the cluster sends one, so every session shows 0 tool calls although Bifrost's chat spans hold the tool calls the model asked for."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The Session view shows how many tools the model asked for in each Hermes and Claude Code session, with the tool names in Tool Hotspots."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each tool call in a Bifrost chat span gains an execute_tool row in OpenObserve, pushed from git on every apply",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/applications/openobserve/gen_ai/tool_call.vrl",
+        "new:deployments/applications/openobserve/gen_ai/tool_calls_pipeline.json",
+        "scripts/openobserve_push_genai_settings.sh",
+        "deployments/applications/services.tf",
+        "new:cli/tests/test_openobserve_tool_calls.py"
+      ],
+      "checked_by": "pytest of the files and of the push script against a fake OpenObserve, a local run of the pushed pipeline on the production image, and a live query after the apply",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The docs and knowledge say what the tool count means and how to check it",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "docs/reference/monitoring.md",
+        ".okf/components/openobserve.md"
+      ],
+      "checked_by": "kmctl check and the doc reviewer",
+      "seen_by": "operator"
+    }
+  ]
+}

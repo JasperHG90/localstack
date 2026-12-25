@@ -1,0 +1,59 @@
+{
+ "run": "787210",
+ "add_early": "ok",
+ "stat_late_before": "http_error",
+ "late": {
+  "sid": "spike-r2-late-787210",
+  "status": "completed",
+  "error": null,
+  "secs": 33,
+  "memory_files": {
+   "viking://user/jasper/memories/entities/software/spike_r2_late_heron.md": {
+    "cites_uri_in_text": true,
+    "resource_refs_has_uri": true
+   }
+  }
+ },
+ "early": {
+  "sid": "spike-r2-early-787210",
+  "status": "completed",
+  "error": null,
+  "secs": 34,
+  "memory_files": {
+   "viking://user/jasper/memories/entities/software/spike_r2_early_ibis.md": {
+    "cites_uri_in_text": true,
+    "resource_refs_has_uri": true
+   }
+  }
+ }
+}
+{
+ "delete": "late",
+ "status": "http_error",
+ "memory_cleanup": {},
+ "memory_commit_status": null,
+ "uri_still_in_memory_after_delete": {
+  "viking://user/jasper/memories/entities/software/spike_r2_late_heron.md": false
+ }
+}
+{
+ "delete": "early",
+ "status": "http_error",
+ "memory_cleanup": {},
+ "memory_commit_status": null,
+ "uri_still_in_memory_after_delete": {
+  "viking://user/jasper/memories/entities/software/spike_r2_early_ibis.md": true
+ }
+}
+{
+ "verdict": {
+  "late": {
+   "linked_at_commit": true,
+   "found_by_delete": false
+  },
+  "early": {
+   "linked_at_commit": true,
+   "found_by_delete": false
+  }
+ }
+}

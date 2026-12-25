@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Step 5 blamed a wrong Environment for `Vault refused role <key>`, but a job outside the `lab` Environment fails at the Tailscale join with a 403",
+      "anchor": "docs/how-to/request-lab-access-for-a-workflow-in-another-repository.md:93",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "28e10fa5e87a83ee5e4210730e6a90b00d2fc57571e1d38e653bc824ab9a52de",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-05T08:44:45+00:00",
+  "checklist": null
+}

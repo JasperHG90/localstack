@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The alert query's load on production OpenObserve was unmeasured and its frequency unset. The plan now lists R2, settled by spike:backup-missed-alert/2 (each 26 h query 0.05 to 0.45 s, anon up by at most 31 MiB, peak 769 MiB against the 1380 MiB bar, no OOM), and sets a 60-minute frequency with a 1440-minute silence.",
+      "anchor": ".loop/plans/backup-missed-alert/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "125f0c42f56a37f29cb35fe67258e84dcb7e2e44bf16c031471b6ab1e2c3ddb5"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T13:01:26+00:00",
+  "checklist": null
+}

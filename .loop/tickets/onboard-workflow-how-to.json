@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-workflow-how-to",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 1,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "28e10fa5e87a83ee5e4210730e6a90b00d2fc57571e1d38e653bc824ab9a52de",
+    "tree": "642b0500c878c123cbe1a0431e91226041cc0146",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/request-lab-access-for-a-workflow-in-another-repository.md"
+        ]
+      }
+    ],
+    "at": "2026-12-05T08:41:47+00:00"
+  },
+  "ask": "j-20261205T081452+0000-2b110761",
+  "split": "j-20261205T081627+0000-dc29de2b",
+  "split_plan_hash": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
+  "split_hold": false,
+  "commit_sha": "a254df6ca57568a6cc6842e1afafe5455baa20c8",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/onboard-workflow-how-to",
+  "branch": "loop/onboard-workflow-how-to",
+  "stamps": [
+    "f8e0fc5dfb4604f9255ceaed0f5ac2c2117d79c362314aaf6f4037c13bb99d37",
+    "95289c80bfb9c6ccf502d235555cd6a5590a578d763a461a214f3bef85ed0baf",
+    "28e10fa5e87a83ee5e4210730e6a90b00d2fc57571e1d38e653bc824ab9a52de"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "2383b30dcf98490f344624841c99b5f6b69c4533c81129081f2ef9306be0323a",
+    "at": "2026-12-05T08:21:57+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the new how-to has the how-to skeleton: How to title, four H2 sections in order, numbered steps",
+      "fails_when": "test_how_to_skeleton fails",
+      "command": "uv run --directory cli pytest tests/test_how_to_skeleton.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "kmctl check passes with the new page in the how-to index",
+      "fails_when": "kmctl check exits nonzero",
+      "command": "just kmctl-check",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the page is written for an agent in another repository: what to send the operator (repo, workflow file, sync docs, folders), the role key it gets back, the caller workflow pinned to a localstack SHA, and the first-run errors; every path, input, action name and error string it names exists in this repository",
+      "fails_when": "the page tells the reader to edit this repository's Terraform, or names a path, input or error string that does not exist",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r4",
+      "behavior": "the authenticate and ov-sync how-tos link to the new page",
+      "fails_when": "either page lacks a link to the new page",
+      "command": "grep -q request-lab-access-for-a-workflow-in-another-repository docs/how-to/authenticate-a-github-workflow-to-the-lab.md && grep -q request-lab-access-for-a-workflow-in-another-repository docs/how-to/sync-repository-folders-to-the-ov-sync-bucket.md",
+      "judgment": false
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "28e10fa5e87a83ee5e4210730e6a90b00d2fc57571e1d38e653bc824ab9a52de",
+    "started_at": "2026-12-05T08:41:52+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "642b0500c878c123cbe1a0431e91226041cc0146",
+    "plan_hash": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
+    "eval_hash": "2383b30dcf98490f344624841c99b5f6b69c4533c81129081f2ef9306be0323a",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "530dad5486bf81801a789217a309362c49c45968fcb728a30aec529a35a03728",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-05T08:16:26+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-05T08:17:55+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-05T08:27:59+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-05T08:36:25+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-05T08:39:37+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-05T08:41:47+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-05T08:45:12+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-05T08:45:12+00:00"
+}

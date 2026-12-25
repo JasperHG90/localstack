@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "every recipe in deployments/infrastructure/justfile and deployments/applications/justfile that runs localstack env is a shebang recipe, so its terraform lines see the exported tokens",
+      "fails_when": "a recipe body contains localstack env and its first body line is not a #! line",
+      "command": "uv run --directory cli pytest tests/test_justfile_env.py -q -k recipe"
+    },
+    {
+      "id": "r2",
+      "behavior": ".devcontainer/.env.example sets none of VAULT_TOKEN, NOMAD_TOKEN or CONSUL_HTTP_TOKEN",
+      "fails_when": "an uncommented line in the example assigns any of the three variables",
+      "command": "uv run --directory cli pytest tests/test_env_example.py -q"
+    },
+    {
+      "id": "r3",
+      "behavior": "while nomad_job.memex is commented out, haproxy.hcl has no memex acl, use_backend or backend, alert-rules.yaml has no rule on task memex, the Grafana services and cluster-overview dashboards have no memex panel or regex, and no firewall rule admits 192.168.2.46 to hermes port 8642",
+      "fails_when": "nomad_job.memex is absent and haproxy.hcl, alert-rules.yaml, services.json or cluster-overview.json names memex outside a comment, or local.firewall_rules admits .46 to 8642",
+      "command": "uv run --directory cli pytest tests/test_memex_staged.py -q"
+    },
+    {
+      "id": "r4",
+      "behavior": "the two finished one-shot how-to pages are gone, roll-out-vault-login-mfa.md stays, and no tracked file outside decision records, handoffs, the bundle log and .loop links to the deleted ones",
+      "fails_when": "carry-the-kept-trees-over-to-the-new-openviking.md or connect-claude-code-to-openviking.md exists, roll-out-vault-login-mfa.md is missing, or git grep finds either deleted filename outside those exclusions",
+      "command": "test -f docs/how-to/roll-out-vault-login-mfa.md && for f in carry-the-kept-trees-over-to-the-new-openviking connect-claude-code-to-openviking; do test ! -e docs/how-to/$f.md || exit 1; ! git grep -q \"$f\" -- ':!.loop/**' ':!.okf/decisions/**' ':!.okf/handoffs/**' ':!.okf/log.md' || exit 1; done"
+    },
+    {
+      "id": "r5",
+      "behavior": "a how-to for installing the localstack CLI exists, every how-to passes the skeleton check, and the knowledge bundle and doc indexes are consistent",
+      "fails_when": "the install page is missing, a how-to fails test_how_to_skeleton, or kmctl check fails",
+      "command": "test -f docs/how-to/install-the-localstack-cli.md && uv run --directory cli pytest tests/test_how_to_skeleton.py -q && kmctl check"
+    },
+    {
+      "id": "r6",
+      "behavior": "the stale architecture PNGs are gone and .okf/architecture/cluster-c4.md holds C4 System Context and Container diagrams in Mermaid, each with a title and only Mermaid C4 element macros",
+      "fails_when": "docs/reference/architecture/ still exists, the page lacks a C4Context or C4Container block, a block has no title line, or a block uses a macro outside Mermaid's C4 set",
+      "command": "test ! -e docs/reference/architecture && grep -q C4Context .okf/architecture/cluster-c4.md && grep -q C4Container .okf/architecture/cluster-c4.md && uv run --directory cli pytest tests/test_cluster_c4.py -q"
+    },
+    {
+      "id": "r7",
+      "behavior": "every Nomad job resource in both Terraform roots appears as a container in one of the C4 Container diagrams in cluster-c4.md (split by subsystem to stay readable), and no diagram shows memex as running",
+      "fails_when": "a nomad_job resource name has no matching container in any C4Container block, or a C4Container block has a memex container",
+      "command": "uv run --directory cli pytest tests/test_cluster_c4.py -q -k containers"
+    },
+    {
+      "id": "r8",
+      "behavior": "README.md and docs/ pages no longer make the claims the 2026-11-28 audits found the code contradicts: memex as running, Hermes as the gateway, a pytest pre-commit hook, the CONSUL_TOKEN bridge, missing ov-sync workloads and roles, and drifted counts",
+      "fails_when": "a reviewer re-checking the audit findings finds a claim still contradicted by the code",
+      "judgment": true
+    },
+    {
+      "id": "r9",
+      "behavior": "every Mermaid block in cluster-c4.md is valid Mermaid C4 syntax",
+      "fails_when": "a reviewer reading each block against the c4-diagrams skill's mermaid-c4 syntax reference finds wrong macro argument order, an unquoted comma in a label, or an undefined alias in a Rel; mermaid-cli cannot be fetched in this environment, so the operator's GitHub render is the final check",
+      "judgment": true
+    }
+  ]
+}

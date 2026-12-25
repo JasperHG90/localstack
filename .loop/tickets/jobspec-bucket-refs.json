@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "slug": "jobspec-bucket-refs",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 1,
+  "review_rounds": 1,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261211T110756+0000-48cba455",
+  "split": "j-20261211T111055+0000-42ebf078",
+  "split_plan_hash": "d864f8a741ab6f70612c146f7b4bacc928f212f5ef04b5eb6f8b559b1c891ded",
+  "split_hold": false,
+  "commit_sha": "fd2d7af280b7d6162b2b4f8d9451728de9f6153f",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/jobspec-bucket-refs",
+  "branch": "loop/jobspec-bucket-refs",
+  "stamps": [
+    "f97cde0bfd7633e95d796658c6c4c6b2bc3d42cb8b45af8a0ba2046317d8381c",
+    "5c77494372b5d53d2626e77ea619ed977166d20dbb4d8649ac40b9ab18207dc7"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/jobspec-bucket-refs-builder",
+    "hash": "07e56b709503918b636f01f58e6ef5722b3b29b5b926e917d006bc71fe3c3b74",
+    "at": "2026-12-11T11:12:37+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "No file under deployments/applications/services/ sets a bucket key (bucket, bucketnames, S3_BUCKET, ZO_S3_BUCKET_NAME and the like) to a literal name from local.buckets in deployments/applications/storage.tf.",
+      "fails_when": "any such file sets a bucket key to a literal bucket name, or the test parses no bucket names from local.buckets or finds no bucket keys under services/ (a vacuous check)",
+      "command": "uv run --directory cli pytest tests/test_jobspec_bucket_refs.py -q -k 'not detects'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The bucket check flags a literal bucket name it is fed, in HCL assignment, YAML and JSON forms, and skips comment lines.",
+      "fails_when": "the checker misses a literal bucket name in any of the three forms, or flags a commented line or a ${...} reference",
+      "command": "uv run --directory cli pytest tests/test_jobspec_bucket_refs.py -q -k detects",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Each templatefile call (and the ov.conf.json substitution) in deployments/applications/services.tf passes aws_s3_bucket.seaweedfs[\"<name>\"].bucket for the job's bucket, and a blanket depends_on on aws_s3_bucket.seaweedfs remains only where no reference covers it; depends_on entries on IAM policies stay.",
+      "fails_when": "a touched job takes its bucket name from anything but the bucket resource, or a depends_on on an IAM policy was dropped",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r4",
+      "behavior": "A saved terraform plan of deployments/applications, after rebasing on main, shows no change to any nomad_job resource; every resource it does list is accounted for as one that re-runs on every apply.",
+      "fails_when": "the plan lists an update or replace of any nomad_job, or lists a resource the builder does not account for",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 1,
+    "binds": "5c77494372b5d53d2626e77ea619ed977166d20dbb4d8649ac40b9ab18207dc7",
+    "started_at": "2026-12-11T11:23:01+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "ab387acaff365d2d696fb9764b0afd5dd80dc77e",
+    "plan_hash": "d864f8a741ab6f70612c146f7b4bacc928f212f5ef04b5eb6f8b559b1c891ded",
+    "eval_hash": "07e56b709503918b636f01f58e6ef5722b3b29b5b926e917d006bc71fe3c3b74",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "d864f8a741ab6f70612c146f7b4bacc928f212f5ef04b5eb6f8b559b1c891ded",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-11T11:09:16+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-11T11:12:43+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-11T11:12:49+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-11T11:22:58+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T11:27:59+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T11:27:59+00:00"
+}

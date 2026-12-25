@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "a dead letter ended a version for good",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer.go:181",
+      "category": "contract",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "catch-up never recorded its own failed sends",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:88",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "ADR 0039 consequences were out of date",
+      "anchor": ".okf/decisions/0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once.md",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "no test covers catch-up resending a present key whose version is pending and due; disabling that branch in seed leaves the whole suite green, so r5b does not catch a failed update being given up after the event path alone",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:116",
+      "category": "test-mismatch",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "e6b7ab51a9245cd0905122b1c458d8bcf5895e2ec66a7535eb1cb99f0c7f1fd2",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-12-01T08:48:40+00:00",
+  "checklist": {}
+}

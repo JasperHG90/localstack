@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "the lowercased keep list in prometheus.hcl, with its [__name__, job] and [__name__, exported_job] keep shapes parsed, equals the set of lowercased metric names the OpenObserve dashboards and the alert files in deployments/applications/openobserve/alerts query",
+      "fails_when": "a metric is in the keep list but no dashboard or alert query, or in a dashboard or alert query but not the keep list, or a scoped keep entry is not parsed",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dashboards.py::test_keep_list_equals_the_metrics_dashboards_and_alerts_query -q"
+    },
+    {
+      "id": "r2",
+      "behavior": "against a fake OpenObserve API, scripts/openobserve_push_alerts.sh creates the Telegram destination and template by name when missing, leaves them alone when they match, and PUTs them when they differ; the root password and bot token reach it only on stdin and never appear on a command line or in output",
+      "fails_when": "the script POSTs an existing destination or template, PUTs a matching one, does not update a differing one, or the token or root password appears in any argv or in stdout or stderr",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -q -k 'destination or template or secret'"
+    },
+    {
+      "id": "r3",
+      "behavior": "telegram.json defines one http destination that POSTs JSON to https://api.telegram.org/bot<token>/sendMessage, with the token filled in at push time, and one template whose text is \"[OpenObserve] [{alert_status}] {alert_name}\\n{alert_description}\" with chat_id from the new chat id variable, no parse_mode and no {rows}",
+      "fails_when": "the destination is not an http POST of JSON to the Telegram sendMessage URL, a token is written in the file, the template text differs, or it carries parse_mode or {rows}",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py::test_telegram_destination_and_template -q"
+    },
+    {
+      "id": "r4",
+      "behavior": "a terraform_data in deployments/applications/services.tf runs scripts/openobserve_push_alerts.sh on every apply (triggers_replace = timestamp()) after nomad_job.openobserve, and deployments/applications/variables.tf declares the Telegram chat id variable",
+      "fails_when": "the terraform_data is missing, is triggered by anything but timestamp(), does not depend on nomad_job.openobserve, runs another script, or the chat id variable is missing",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -q -k terraform"
+    },
+    {
+      "id": "r5",
+      "behavior": "every rule in alert-rules.yaml except TempoMemoryHigh, TempoOOMKilled and TempoTracesDropped has exactly one alert in cluster-health.json or retrieval-quality.json with the same name, 32 in all, each with pending_period_sec equal to its for, silence 30 for critical and 240 for warning, frequency 1 for cluster-health and 5 for retrieval-quality, promql_multi_alert and notify_on_recovery true, stream_name up, and no template override",
+      "fails_when": "a non-Tempo rule has no alert or two, a Tempo rule has one, the count is not 32, or any alert's pending_period_sec, silence, frequency, promql_multi_alert, notify_on_recovery, stream_name or template differs from that",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -q -k 'every_rule or settings'"
+    },
+    {
+      "id": "r6",
+      "behavior": "each alert's description is one plain line holding its rule's severity, component, summary and description, contains no double quote, <, & or line break, and names only labels its query returns; its PromQL uses lowercase metric names, no bool comparison and no __name__ regex; and its promql_condition matches every value its filtered query returns",
+      "fails_when": "a description lacks the severity, component, summary or description text, holds a forbidden character or a line break, or names a label its query does not return; a query has a capital in a metric name, a bool comparison or a __name__ regex; or a condition would miss a value its query returns (such as 0 from up == 0)",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -q -k 'description or promql or condition'"
+    },
+    {
+      "id": "r7",
+      "behavior": "OpenObserveTraceIngestFailing, rewritten without bool arithmetic, fires when retrievals happen with no trace ingest and when ingest reports errors, and stays quiet when neither holds",
+      "fails_when": "evaluating the rule's query on the three fed cases fires on the neither case or stays empty on either failure case",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py::test_trace_ingest_failing_fires_on_its_two_failure_cases_only -q"
+    },
+    {
+      "id": "r8",
+      "behavior": "against a fake OpenObserve API, the push finds each alert by exact name among the alert_name_substring results, POSTs only when none matches, fails when two match exactly, compares the stored alert from GET by id with the file and PUTs only when they differ, and two pushes in a row leave one copy of each alert",
+      "fails_when": "the push picks a substring match that is not exact, POSTs an alert that exists, picks one of two exact matches instead of failing, PUTs an unchanged alert, or a second push duplicates or rewrites any alert",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -q -k 'push_alert'"
+    },
+    {
+      "id": "r9",
+      "behavior": "PrometheusDown is an absence rule over up{job=\"prometheus\"}; ScrapeJobMissing and HAProxyDown are gated on up{job=\"prometheus\"} being present; every absence rule looks back at least 5 minutes",
+      "fails_when": "PrometheusDown reads up{job=\"prometheus\"} == 0 or any non-absence form, ScrapeJobMissing or HAProxyDown would fire while up{job=\"prometheus\"} is absent, or an absence rule's lookback is under 5 minutes",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py -q -k absence"
+    },
+    {
+      "id": "r10",
+      "behavior": "repo hooks, the CLI suite and the knowledge bundle pass, with a draft decision record that supersedes ADR 0047's keep-list rule and records alerts as files in git pushed on every apply, and openobserve.md, observability-pipeline.md and docs/reference/monitoring.md saying alerts come from OpenObserve",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails, the draft record is missing, or a named page still says alerts come only from Grafana",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check"
+    },
+    {
+      "id": "r11",
+      "behavior": "before the apply, orangepi4a reaches api.telegram.org, and a live Prometheus count of the series the whole new keep rule selects is at or under 3,000 and recorded in the verdict, with any rule left in Grafana for budget named there",
+      "fails_when": "orangepi4a cannot reach api.telegram.org, the count is missing from the verdict or over 3,000, or a rule dropped for budget is not named",
+      "judgment": true
+    },
+    {
+      "id": "r12",
+      "behavior": "after the applies, each added metric is queryable in OpenObserve's PromQL as root, a test alert reaches the Telegram chat with the [OpenObserve] prefix, OpenObserve lists 32 alerts, a second apply updates none, stopping node-exporter on one node for 6 minutes sends an [OpenObserve] NodeDown message beside Grafana's, stopping Prometheus for its pending duration sends one PrometheusDown and no ScrapeJobMissing or HAProxyDown, and the first alert whose description uses {value} or a label renders it filled in",
+      "fails_when": "an added metric is missing, no test message arrives or lacks the prefix, the alert count is not 32, the second apply changes an alert, no NodeDown message arrives, the Prometheus stop sends no PrometheusDown or any ScrapeJobMissing or HAProxyDown, or a message shows a literal {value} or {label}",
+      "judgment": true
+    }
+  ]
+}

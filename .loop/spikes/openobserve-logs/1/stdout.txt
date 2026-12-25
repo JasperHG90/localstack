@@ -1,0 +1,130 @@
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T18:43:55.173Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T18:43:55.173Z	[34mINFO[0m	running all migrations
+2026-12-09T18:43:55.253Z	[34mINFO[0m	migration done
+[ok] root mints ingestion token alloy: 200
+[ok] token is o2oi_: o2oi_
+  spl-otel log lines matching ['level=error', 'Error']: 0
+  spl-lokiw log lines matching ['level=error', 'Error']: 0
+== otel: delivery
+  otel: found in streams {'journal': 3, 'nomad': 3}
+  otel: sample record in journal: {"_timestamp": 1796841865475416, "body": "fake-unit[123]: invented journal line m=97053b-otel-ok-j2 \"quoted\"", "dropped_attributes_count": 0, "filename": "/var/log/fakejournal/fake.log", "host": "node-a", "job": "journald", "level": "info", "log_file_name": "fake.log", "log_file_path": "/var/log/fakejournal/fake.log", "loki_attribute_labels": "unit,nodename,level,job,host,filename", "nodename": "node-a", "unit": "fake-unit.service"}
+  otel: sample record in nomad: {"_timestamp": 1796841865475594, "alloc_id": "3f2a9c1e-0000-4b7d-9e11-5a6b7c8d9e0f", "body": "{\"level\": \"info\", \"msg\": \"invented web line, with spaces\", \"m\": \"97053b-otel-ok-n2\"}", "dropped_attributes_count": 0, "filename": "/nomad/alloc/3f2a9c1e-0000-4b7d-9e11-5a6b7c8d9e0f/alloc/logs/web.stdout.0", "host": "node-a", "job": "nomad", "log_file_name": "web.stdout.0", "log_file_path": "/nomad/alloc/3f2a9c1e-0000-4b7d-9e11-5a6b7c8d9e0f/alloc/logs/web.stdout.0", "loki_attribute_labels": "alloc_id,filename,task,stream,job,host", "stream": "stdout", "task": "web"}
+[ok] otel: 3 nomad lines in stream nomad: 3
+[ok] otel: 3 journal lines in stream journal: 3
+[ok] otel: nomad columns host/task/alloc_id/stream: ['_timestamp', 'alloc_id', 'body', 'dropped_attributes_count', 'filename', 'host', 'job', 'log_file_name', 'log_file_path', 'loki_attribute_labels', 'stream', 'task']
+[ok] otel: journal columns host/unit/nodename/level: ['_timestamp', 'body', 'dropped_attributes_count', 'filename', 'host', 'job', 'level', 'log_file_name', 'log_file_path', 'loki_attribute_labels', 'nodename', 'unit']
+[ok] otel: bodies intact: 
+[FAIL] otel: sink leg got the 6 lines: 0
+  spl-sink log lines matching ['loki.echo', 'level=error', 'level=warn']: 1
+    ts=2026-12-09T18:44:05.279764365Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=892aba88c089a363b5cbc717faf58874 node_id=loki.echo.out duration=10.958µs
+  spl-otel log lines matching ['loki.write', 'level=error', 'level=warn']: 1
+    ts=2026-12-09T18:44:05.467391851Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=307b4ec3ea0fec1dd21c93f98dcb99cd node_id=loki.write.sink duration=219.625µs
+== lokiw: delivery
+  lokiw: found in streams {'default': 6}
+  lokiw: sample record in default: {"_timestamp": 1796841875751544, "alloc_id": "3f2a9c1e-0000-4b7d-9e11-5a6b7c8d9e0f", "filename": "/nomad/alloc/3f2a9c1e-0000-4b7d-9e11-5a6b7c8d9e0f/alloc/logs/web.stdout.0", "host": "node-a", "job": "nomad", "message": "{\"level\": \"info\", \"msg\": \"invented web line, with spaces\", \"m\": \"97053b-lokiw-ok-n2\"}", "stream": "stdout", "task": "web"}
+[FAIL] lokiw: 3 nomad lines in stream nomad: 0
+[FAIL] lokiw: 3 journal lines in stream journal: 0
+[FAIL] lokiw: nomad columns host/task/alloc_id/stream: none
+[FAIL] lokiw: journal columns host/unit/nodename/level: none
+[FAIL] lokiw: bodies intact: 
+[ok] lokiw: sink leg got the 6 lines: 6
+  spl-sink log lines matching ['loki.echo', 'level=error', 'level=warn']: 13
+    ts=2026-12-09T18:44:36.852714529Z level=info msg="received log entry" component_path=/ component_id=loki.echo.out entry="fake-unit[123]: invented journal line m=97053b-lokiw-ok-j2 \"quoted\"" entry_timestamp=2026-12-09T18:44:36.852Z labels="{filename=\"/var/log/fakejournal/fake.log\", host=\"node-a\
+    ts=2026-12-09T18:44:36.852725446Z level=info msg="received log entry" component_path=/ component_id=loki.echo.out entry="{\"level\": \"info\", \"msg\": \"invented web line, with spaces\", \"m\": \"97053b-lokiw-ok-n0\"}" entry_timestamp=2026-12-09T18:44:36.852Z labels="{alloc_id=\"3f2a9c1e-0000-4b7d-
+    ts=2026-12-09T18:44:36.852739279Z level=info msg="received log entry" component_path=/ component_id=loki.echo.out entry="{\"level\": \"info\", \"msg\": \"invented web line, with spaces\", \"m\": \"97053b-lokiw-ok-n1\"}" entry_timestamp=2026-12-09T18:44:36.852Z labels="{alloc_id=\"3f2a9c1e-0000-4b7d-
+    ts=2026-12-09T18:44:36.852753154Z level=info msg="received log entry" component_path=/ component_id=loki.echo.out entry="{\"level\": \"info\", \"msg\": \"invented web line, with spaces\", \"m\": \"97053b-lokiw-ok-n2\"}" entry_timestamp=2026-12-09T18:44:36.852Z labels="{alloc_id=\"3f2a9c1e-0000-4b7d-
+  spl-lokiw log lines matching ['loki.write', 'level=error', 'level=warn']: 3
+    ts=2026-12-09T18:44:05.739328025Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=84264b496c5c030bea7b082fc6ad8c9a node_id=loki.write.sink duration=140.041µs
+    ts=2026-12-09T18:44:05.739603817Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=84264b496c5c030bea7b082fc6ad8c9a node_id=loki.write.o2_journal duration=73.792µs
+    ts=2026-12-09T18:44:05.739739525Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=84264b496c5c030bea7b082fc6ad8c9a node_id=loki.write.o2_nomad duration=54.958µs
+streams now: ['_o2_alert_calibration_digests', 'default', 'journal', 'nomad']
+== otel: 401 fan-out
+  spl-otel log lines matching ['401', 'Unauthorized', 'status code']: 7
+    ts=2026-12-09T18:44:49.405239877Z level=error msg="Exporting failed. Dropping data." component_path=/ component_id=otelcol.exporter.otlphttp.journal error="not retryable error: Permanent error: rpc error: code = Unauthenticated desc = error exporting items, request to http://spl-o2:5080/api/default/
+    ts=2026-12-09T18:44:49.405346668Z level=error msg="Exporting failed. Dropping data." component_path=/ component_id=otelcol.exporter.otlphttp.nomad error="not retryable error: Permanent error: rpc error: code = Unauthenticated desc = error exporting items, request to http://spl-o2:5080/api/default/v1
+    ts=2026-12-09T18:44:49.405393627Z level=error msg="Exporting failed. Dropping data." component_path=/ component_id=otelcol.exporter.otlphttp.journal error="not retryable error: Permanent error: rpc error: code = Unauthenticated desc = error exporting items, request to http://spl-o2:5080/api/default/
+    ts=2026-12-09T18:44:49.40546321Z level=error msg="Exporting failed. Dropping data." component_path=/ component_id=otelcol.exporter.otlphttp.journal error="not retryable error: Permanent error: rpc error: code = Unauthenticated desc = error exporting items, request to http://spl-o2:5080/api/default/v
+    ts=2026-12-09T18:44:49.406086126Z level=error msg="Exporting failed. Dropping data." component_path=/ component_id=otelcol.exporter.otlphttp.nomad error="not retryable error: Permanent error: rpc error: code = Unauthenticated desc = error exporting items, request to http://spl-o2:5080/api/default/v1
+    ts=2026-12-09T18:44:49.406178418Z level=error msg="Exporting failed. Dropping data." component_path=/ component_id=otelcol.exporter.otlphttp.nomad error="not retryable error: Permanent error: rpc error: code = Unauthenticated desc = error exporting items, request to http://spl-o2:5080/api/default/v1
+[ok] otel: wrong token -> sink still gets 6, OpenObserve 0: sink=6 o2=0
+== lokiw: 401 fan-out
+  spl-lokiw log lines matching ['401', 'Unauthorized', 'status code']: 2
+    ts=2026-12-09T18:45:26.858029362Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.o2_nomad component=endpoint host=spl-o2:5080 status=401 tenant="" error="server returned HTTP status 401 Unauthorized (401): Unauthorized Access"
+    ts=2026-12-09T18:45:26.858034112Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.o2_journal component=endpoint host=spl-o2:5080 status=401 tenant="" error="server returned HTTP status 401 Unauthorized (401): Unauthorized Access"
+[ok] lokiw: wrong token -> sink still gets 6, OpenObserve 0: sink=6 o2=0
+== stopped OpenObserve fan-out
+[ok] otel: OpenObserve stopped 70 s -> sink got 40 of 40: 40
+  spl-otel log lines matching ['connection refused', 'no such host', 'error', 'level=warn']: 114
+    ts=2026-12-09T18:47:03.528027196Z level=info msg="Exporting failed. Will retry the request after interval." component_path=/ component_id=otelcol.exporter.otlphttp.journal error="failed to make an HTTP request: Post \"http://spl-o2:5080/api/default/v1/logs\": dial tcp: lookup spl-o2 on 127.0.0.11:53
+    ts=2026-12-09T18:47:04.69553824Z level=info msg="Exporting failed. Will retry the request after interval." component_path=/ component_id=otelcol.exporter.otlphttp.journal error="failed to make an HTTP request: Post \"http://spl-o2:5080/api/default/v1/logs\": dial tcp: lookup spl-o2 on 127.0.0.11:53:
+    ts=2026-12-09T18:47:05.283484966Z level=info msg="Exporting failed. Will retry the request after interval." component_path=/ component_id=otelcol.exporter.otlphttp.journal error="failed to make an HTTP request: Post \"http://spl-o2:5080/api/default/v1/logs\": dial tcp: lookup spl-o2 on 127.0.0.11:53
+    ts=2026-12-09T18:47:06.754236409Z level=info msg="Exporting failed. Will retry the request after interval." component_path=/ component_id=otelcol.exporter.otlphttp.journal error="failed to make an HTTP request: Post \"http://spl-o2:5080/api/default/v1/logs\": dial tcp: lookup spl-o2 on 127.0.0.11:53
+[ok] lokiw: OpenObserve stopped 70 s -> sink got 40 of 40: 40
+  spl-lokiw log lines matching ['connection refused', 'no such host', 'error', 'level=warn']: 8
+    ts=2026-12-09T18:46:20.788451829Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.o2_nomad component=endpoint host=spl-o2:5080 status=-1 tenant="" error="Post \"http://spl-o2:5080/api/default/loki/api/v1/push\": dial tcp: lookup sp
+    ts=2026-12-09T18:46:20.788766622Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.o2_journal component=endpoint host=spl-o2:5080 status=-1 tenant="" error="Post \"http://spl-o2:5080/api/default/loki/api/v1/push\": dial tcp: lookup 
+    ts=2026-12-09T18:46:20.789411916Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.o2_nomad component=endpoint host=spl-o2:5080 status=-1 tenant="" error="Post \"http://spl-o2:5080/api/default/loki/api/v1/push\": context canceled"
+    ts=2026-12-09T18:46:20.789410083Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.o2_journal component=endpoint host=spl-o2:5080 status=-1 tenant="" error="Post \"http://spl-o2:5080/api/default/loki/api/v1/push\": context canceled"
+  otel: after restart OpenObserve holds 40 of 40 down-phase lines
+  lokiw: after restart OpenObserve holds 32 of 40 down-phase lines
+SUMMARY {"otel": {"deliver": true, "fanout_401": true, "fanout_down": true}, "lokiw": {"deliver": false, "fanout_401": true, "fanout_down": true}}
+---- otel config ----
+
+otelcol.receiver.loki "nomad" {
+  output {
+    logs = [otelcol.exporter.otlphttp.nomad.input]
+  }
+}
+
+otelcol.receiver.loki "journal" {
+  output {
+    logs = [otelcol.exporter.otlphttp.journal.input]
+  }
+}
+
+otelcol.auth.basic "openobserve" {
+  username = "alloy"
+  password = local.file.openobserve_token.content
+}
+
+otelcol.exporter.otlphttp "nomad" {
+  client {
+    endpoint = "http://spl-o2:5080/api/default"
+    auth     = otelcol.auth.basic.openobserve.handler
+    headers  = { "stream-name" = "nomad" }
+  }
+}
+
+otelcol.exporter.otlphttp "journal" {
+  client {
+    endpoint = "http://spl-o2:5080/api/default"
+    auth     = otelcol.auth.basic.openobserve.handler
+    headers  = { "stream-name" = "journal" }
+  }
+}
+
+---- lokiw config ----
+
+loki.write "o2_nomad" {
+  endpoint {
+    url     = "http://spl-o2:5080/api/default/loki/api/v1/push"
+    headers = { "stream-name" = "nomad" }
+    basic_auth {
+      username = "alloy"
+      password = local.file.openobserve_token.content
+    }
+  }
+}
+
+loki.write "o2_journal" {
+  endpoint {
+    url     = "http://spl-o2:5080/api/default/loki/api/v1/push"
+    headers = { "stream-name" = "journal" }
+    basic_auth {
+      username = "alloy"
+      password = local.file.openobserve_token.content
+    }
+  }
+}
+

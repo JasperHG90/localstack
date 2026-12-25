@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Step 5 says `Vault refused role <key>` can mean the GitHub Environment differs from what was sent. A job without `environment: lab`, or with an Environment of another name, carries an OIDC subject that neither Tailscale federated identity matches (both require `:environment:lab`), so the run fails at the Tailscale join with a 403 and never reaches the Vault login (ADR 0031: a job without `environment: lab` got a 403). The page sends the reader to look for the wrong error, and its list of failures leaves out the Tailscale-step one.",
+      "anchor": "docs/how-to/request-lab-access-for-a-workflow-in-another-repository.md:120",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "95289c80bfb9c6ccf502d235555cd6a5590a578d763a461a214f3bef85ed0baf",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-05T08:39:23+00:00",
+  "checklist": null
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "applications/openviking/README.md's file table still describes the derived image as upstream OpenViking plus ov-postgres, ov-retrieval and psycopg, so it now omits the psycopg/dbapi OpenTelemetry instrumentation this change adds to Dockerfile.openviking.",
+      "anchor": "applications/openviking/README.md:9",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "8c811db39dff5dc686d39b3dbf64608b03389393d6f2172f6dc44647c8b04482",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T14:17:08+00:00",
+  "checklist": null
+}

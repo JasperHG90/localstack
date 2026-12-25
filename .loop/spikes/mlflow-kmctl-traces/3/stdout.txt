@@ -1,0 +1,26 @@
+
+== the three refs kmctl's triggers give
+PASS GATE kmctl-knowledge-audit: allow  [JasperHG90/kmctl refs/pull/42/merge lab knowledge-audit.yml]
+PASS GATE kmctl-knowledge-audit: allow  [JasperHG90/kmctl refs/heads/main lab knowledge-audit.yml]
+PASS GATE kmctl-knowledge-audit: allow  [JasperHG90/kmctl refs/heads/feat/new-audit lab knowledge-audit.yml]
+== must be refused
+PASS GATE kmctl-knowledge-audit: deny  [JasperHG90/kmctl-fork refs/heads/main lab knowledge-audit.yml]
+PASS GATE kmctl-knowledge-audit: deny  [JasperHG90/kmctlx refs/heads/main lab knowledge-audit.yml]
+PASS GATE kmctl-knowledge-audit: deny  [someone/kmctl refs/heads/main lab knowledge-audit.yml]
+PASS GATE kmctl-knowledge-audit: deny  [JasperHG90/kmctl refs/heads/main lab other.yml]
+PASS GATE kmctl-knowledge-audit: deny  [JasperHG90/kmctl refs/heads/main lab knowledge-audit.yaml]
+PASS GATE kmctl-knowledge-audit: deny  [JasperHG90/kmctl refs/heads/main lab sub/knowledge-audit.yml]
+PASS GATE kmctl-knowledge-audit: deny  [JasperHG90/kmctl refs/heads/main production knowledge-audit.yml]
+PASS GATE kmctl-knowledge-audit: deny  [JasperHG90/kmctl refs/heads/main lab-other knowledge-audit.yml]
+== workflow_ref lookalikes: a token whose workflow_ref is crafted, other claims honest
+PASS GATE workflow_ref deny  [evil/repo/.github/workflows/x.yml@refs/heads/main/JasperHG90/kmctl/.github/workflows/knowledge-audit.yml@refs/heads/main]
+PASS GATE workflow_ref deny  [JasperHG90/kmctl/.github/workflows/knowledge-audit.yml]
+PASS GATE workflow_ref deny  [JasperHG90/kmctl/.github/workflows/knowledge-audit.yml@main]
+== control (today's string role) refuses the non-main refs
+PASS GATE control: deny  [JasperHG90/kmctl refs/pull/42/merge lab knowledge-audit.yml]
+PASS GATE control: deny  [JasperHG90/kmctl refs/heads/feat/new-audit lab knowledge-audit.yml]
+PASS GATE control: allow  [JasperHG90/kmctl refs/heads/main lab knowledge-audit.yml]
+== the entity a glob login maps to (alias = repository, the same on every ref)
+INFO entity on refs/pull/1/merge: 0479120f-f172-c9c6-fe2d-136b5e0657ce
+INFO entity on refs/heads/main: 0479120f-f172-c9c6-fe2d-136b5e0657ce
+RESULT: all gates passed

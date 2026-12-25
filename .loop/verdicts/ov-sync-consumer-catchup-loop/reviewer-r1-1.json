@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "reject",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "A dead-lettered event records its version as failed, and both paths then skip that version until its bytes change. Twenty tries span about eight minutes, so any OpenViking outage, restart or held folder lock longer than that loses every version sent in that window. Catch-up existed to repair exactly those lost events, and a replay from ovsync.dead now does nothing. That breaks G1 and the operator's rule, which forbids resending what OpenViking accepted, not retrying what it never accepted. The plan's own record contract and row r2 ask for this behaviour, so the contract has to change before the code can.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer.go:181",
+      "category": "contract",
+      "blocking": true,
+      "invalidates_plan": true,
+      "repeats": null,
+      "eval_row": "r2"
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Catch-up never records the outcome of its own sends. A missing key with no event behind it, whose add fails with a 5xx or a timeout and stores nothing, is sent again on every pass, 96 adds a day per key and with no end. This is plan finding p8 left open, and ADR 0039 only states it as a consequence. It contradicts the plan's line that failing versions end, and it is the bounded-but-endless resend the operator ruled out. The fix needs the same bounded-retry policy that f1 needs.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:88",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "ADR 0039 Consequences says no spike measured a file's modTime, only folders'. Spike 5 since measured it: whole-second RFC3339 UTC, set on add, moved forward by a changed replace. The ADR also misses spike 5's finding that an identical-bytes re-add leaves modTime where it was. The f1 consequence names only '20 folder lock 409s' when any outage over about eight minutes does the same.",
+      "anchor": ".okf/decisions/0039-ov-sync-uploads-every-non-text-file-into-a-folder-it-owns-and-sends-each-version-once.md:77",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b76652375f46975fb69044d21109eae94f65e2c08bb328ab819d1b392f449f6d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-30T22:30:11+00:00",
+  "checklist": {}
+}

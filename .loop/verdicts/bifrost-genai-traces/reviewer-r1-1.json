@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The openobserve.md paragraph on plugin_span_filter and disable_root_span_content rests on a local measurement recorded in no spike. It says Bifrost puts gen_ai.operation.name and usage on the generation span only, but spike:bifrost-genai-traces/1 reads as saying both spans carry those fields, with the root at 9/7/16 tokens. A reader cannot check which is right. Cite a recorded spike, or say that spike 1 saw the fields after OpenObserve ingested the spans.",
+      "anchor": ".okf/components/openobserve.md:87",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f1dfad3ce1bf41bfcf719429e4bd18258ed988dbf29db6f5831ea098539c4a18",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T20:20:04+00:00",
+  "checklist": {}
+}

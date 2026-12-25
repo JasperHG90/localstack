@@ -1,0 +1,26 @@
+511456cd4a3169fc131b18ff3d8f59206df0ec5a
+== the only auth field the provider save path reads:
+52:fn has_api_key(auth_config: &serde_json::Value) -> bool {
+53-    auth_config
+54-        .get("api_key")
+55-        .and_then(|value| value.as_str())
+56-        .map(str::trim)
+57-        .is_some_and(|value| !value.is_empty())
+58-}
+== auth_config is stored encrypted, plaintext JSON at the service layer:
+18://! All functions operate with **plaintext** `auth_config` at the service
+55:    /// At rest, this is encrypted with the org's DEK before being stored.
+68:fn encrypt_data(dek: &[u8], plaintext: &str) -> Result<String, errors::Error> {
+69:    config::utils::encryption::Algorithm::Aes256Siv
+70:        .encrypt(dek, plaintext)
+75:    config::utils::encryption::Algorithm::Aes256Siv
+== owners of llm_secrets (secret_ref) - providers are not one:
+43:pub enum SecretOwnerKind {
+44-    Task,
+45-    Scorer,
+46-    PromptWebhook,
+47-    WorkflowTrigger,
+48-}
+49-
+== any vault setting in OpenObserve's config:
+none

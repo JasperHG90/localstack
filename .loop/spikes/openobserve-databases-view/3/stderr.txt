@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/spike-combined/combined_1536.py", line 168, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/claude-1000/spike-combined/combined_1536.py", line 141, in main
+    r = [x for x in reads if x["ep"] == ep]
+                             ~^^^^^^
+TypeError: list indices must be integers or slices, not str

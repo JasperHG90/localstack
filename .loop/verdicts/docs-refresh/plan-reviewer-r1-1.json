@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "O3 deletes three how-to pages as \"finished one-shot work\", but other files still depend on two of them, and neither O3's touches nor eval r4 covers those files. (a) cli/tests/test_how_to_skeleton.py:122-131 (test_claude_code_page_removes_the_memory_plugin) reads connect-claude-code-to-openviking.md directly, so deleting the page fails the pytest gate. The test has to go too, and it is not in any touches. (b) roll-out-vault-login-mfa.md is cited as the place that holds the order of steps by deployments/infrastructure/identity.tf:116, deployments/infrastructure/oidc.tf:735, deployments/applications/services.tf:580, the root justfile:133 and .okf/components/ov-dash.md:122. r4 greps only '*.md', so the four .tf and justfile references would stay dangling and the gate would still pass. (c) The MFA page may not be finished work. oidc.tf:733-737 says the ov-dash ID-token TTL is \"EXPECTED, not measured\" and that \"rollout step 4\" of that page is the check still to run. docs/how-to/turn-off-vault-login-mfa.md also relies on the rollout page as the targeted-apply procedure for turning MFA back on. Deleting it removes the only written re-enable path and the pending check. The plan needs to list these sites (or say where the order of steps and the step-4 check move to, for example the ov-dash component or the vault-login-mfa proposal), and r4 needs to cover non-markdown files. Otherwise the operator should confirm the MFA page really is finished.",
+      "anchor": ".loop/plans/docs-refresh/README.md (O3); cli/tests/test_how_to_skeleton.py:124; deployments/infrastructure/oidc.tf:735",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r4"
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The outcome facts plan.split reads disagree with the prose on dependencies and touches. (a) O7's title says \"the docs stop assuming an injected root token\", but its touches hold only .devcontainer/.env.example. The doc edits are in O1 and O2, which list no needs on O7, so a split could ship docs that describe a no-token example before the example changes, or the reverse. (b) The prose says the hand deletion of the .46 ufw rule is written in the docs, and O2 documents memex as staged with its edge route gone. Both describe O6's result, yet O2 has needs: none and O6's touches have no doc page. (c) O5 and O7 both name new:cli/tests/test_justfile_env.py in checked by. Split into separate tickets, each would create the same new file. Either give O7 its own test file or make one outcome need the other. Fix: add the needs (O2 needs O6; O1 and O2 need O7, or move the doc edits into O7's touches), and settle who owns the shared test file.",
+      "anchor": ".loop/plans/docs-refresh/README.md (Outcomes O2, O5, O6, O7)",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "G3 says \"no config points at a job that does not run\", but O6 removes only the HAProxy route, one alert rule and the .46 firewall line. deployments/infrastructure/services/grafana/services.json still has a \"Memex\" panel row (memex logs, error rate, memory RSS, lines 91-122) and puts memex in the job regexes at lines 25-28, 67 and 81. The re-run audit (the plan's own success test) will find a Grafana dashboard that still shows memex as a service. Either add services.json to O6, which also re-registers Grafana in the same apply, or narrow G3 and O6 to the route and the alert and say the dashboard stays staged on purpose, as the OIDC client, memex_data volume and app-memex groups do.",
+      "anchor": "deployments/infrastructure/services/grafana/services.json:91",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "1754cbf16ccb6735d22af626e0b1f1b69e87d811f45ce0f3b7676bec0c450217"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-28T09:37:35+00:00",
+  "checklist": null
+}

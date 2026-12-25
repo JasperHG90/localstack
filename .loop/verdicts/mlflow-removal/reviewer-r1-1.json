@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Removing the mlflow entry from local.firewall_rules destroys null_resource.firewall[\"mlflow\"], which has no destroy provisioner, so the ufw rule 'allow from 192.168.2.30 to any port 5050 proto tcp' stays on orangepi4a. .okf/components/mlflow.md says nothing of MLflow is left on the cluster once both roots are applied, and neither it nor ADR 0043 names the manual ufw delete, as the hermes entry's comment does for its removed rule.",
+      "anchor": ".okf/components/mlflow.md:39",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "vault_kv_secret_v2 destroys only soft-delete the latest version (delete_all_versions defaults to false, and the infra mlflow_oidc_client set it false), so the five default/mlflow/ paths (db, config, bifrost, seaweedfs, oidc) stay listed in KV metadata after both applies. r5 fails when a default/mlflow/ KV path remains. ADR 0036 recorded the `vault kv metadata delete` step for memex; ADR 0043 and mlflow.md instead say the applies destroy every KV path under default/mlflow/.",
+      "anchor": ".okf/decisions/0043-retire-mlflow-openobserve-becomes-the-trace-store.md:68",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "A prose line in mlflow.md runs to about 130 characters (the 'Its \"Get an MLflow token\" step...' sentence), against the 80-column wrap the rest of the page keeps.",
+      "anchor": ".okf/components/mlflow.md:48",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "3db52b1ba82f77c4a7ebd9b46f43a64d1bf16c6729621092c003d35116da5f67",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T15:35:41+00:00",
+  "checklist": null
+}

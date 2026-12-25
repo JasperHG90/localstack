@@ -1,0 +1,1 @@
+{"ask":"just pre_commit runs prek --all-files, which reads git's index, so new untracked files skip every hook and only fail later at commit; make it cover untracked non-ignored files too"}

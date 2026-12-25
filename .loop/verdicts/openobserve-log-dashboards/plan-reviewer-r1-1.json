@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "Unlisted risk: the panels run regexp_like, histogram and GROUP BY queries over 24 h of logs (about 4.6M lines, 1 GB per day per the openobserve-logs plan) on an OpenObserve job capped at memory = 1024 that already peaked at 999 MiB VmHWM in a replay (openobserve-logs R4). A dashboard opens all its panels at once (Services has 10 log panels next to its metric panels). Both spikes used 360 lines, so nothing shows these queries fit in memory or finish in time at real volume. If they do not, opening a dashboard OOM-kills OpenObserve and stops trace, metric and log ingest, and the outcome (every kept panel shows the last 24 hours) fails.",
+      "anchor": ".loop/plans/openobserve-log-dashboards/README.md:Could invalidate this plan",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "O1's check passes on the current tree for most panels. It accepts a Grafana log panel whose title is quoted in the OpenObserve description, and today the descriptions of bifrost, embark, ingress, nats, node-detail, openviking, postgres, retrieval-quality, cluster-overview and nomad already quote every log panel title ('Log panels (\"bifrost logs\") come with loop ticket openobserve-log-dashboards.' and the 'logs are not in OpenObserve' sentences). A build that adds no panel to those files passes. The prose keeps only Live tail and Error tail as left out, so the check has to limit the quoted-reason path to those two, or refuse those leftover sentences.",
+      "anchor": "cli/tests/test_openobserve_dashboards.py:660",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "f84113aa2c8d5fa9e4b7229a9e1097c3f3c483a31722e48e43302380a4ad991e"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T06:12:12+00:00",
+  "checklist": null
+}

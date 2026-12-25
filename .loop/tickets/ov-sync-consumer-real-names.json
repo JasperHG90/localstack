@@ -1,0 +1,307 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-real-names",
+  "stage": "done",
+  "attempts": 2,
+  "plan_rounds": 4,
+  "review_rounds": 4,
+  "extra_plan_rounds": 1,
+  "extra_review_rounds": 1,
+  "blocker": null,
+  "fix": {
+    "round": 3,
+    "fingerprint": "7e4d54b18cfea0d38707239098a32549be029badf7fe4a8ec6bdf0095681ff8a",
+    "tree": "9b34179adfcb58085aab977e8fe40a862f71a194",
+    "decisions": [
+      {
+        "finding": "reviewer:f6",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/ov-sync-consumer.md"
+        ]
+      }
+    ],
+    "at": "2026-12-02T11:27:21+00:00"
+  },
+  "ask": "j-20261201T211949+0000-43aef591",
+  "split": "j-20261201T213401+0000-5950845b",
+  "split_plan_hash": "dccbbbae59005d2836b93e15fc70a2de55ce979e48baa3316bde677574a24b23",
+  "split_hold": false,
+  "commit_sha": "1690fa458b0ec4985d4bfb826b2872dc9bdcba91",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/ov-sync-consumer-real-names",
+  "branch": "loop/ov-sync-consumer-real-names",
+  "stamps": [
+    "081310da2eae8f972547a42f13effcaa7375f95a80e0cbc61b553f7cc9750357",
+    "a00000a14578f8bc3127efbe3f0dcc617da0c1584e7d22717df30c4d4af12c48",
+    "0c9390ea4655e0f54c7627b37077965049ec7b3685e39a8b737710a0829cc2ee",
+    "3f8c35b1a7943fd1f9a942dafb4b54bdbcebed65d3d7e19f6e145febd706e823",
+    "dc5ba740a11e90def069e515a04acc9ae47e48ee27bf16559ad53d64786d9051",
+    "7e4d54b18cfea0d38707239098a32549be029badf7fe4a8ec6bdf0095681ff8a"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "2d95d7b42e44c5737d08a95dca2ab2f2ad0994cf280d0be45cc8e8a238aed865",
+    "at": "2026-12-01T21:42:05+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the Go port of OpenViking's storage name rule gives the same URI as OpenViking's own normalize_storage_target_uri for every name in a golden table generated from the Python function, covering all 1361 real keys, characters where Python and Go differ (code-point length, Unicode whitespace such as U+00A0 and U+3000, word characters), folder segments with spaces, 50-character cuts, device names and names without whitespace",
+      "fails_when": "any golden name maps to a different URI, or the table was not generated from OpenViking's function",
+      "command": "just go_test 'TestStorageNameMatchesOpenViking'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "a replay of all real bucket key names through the consumer against a fake OpenViking that applies the same rule delivers every non-junk, non-blank key on the first pass and makes zero writes, uploads and deletes on the second and third pass",
+      "fails_when": "the first pass misses a key, or the second or third pass makes any changing OpenViking call",
+      "command": "just go_test 'TestReplayRealKeys'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "catch-up never deletes a file or folder that is the recorded location of a key still in the bucket, including a renamed upload folder; an upload whose add returns 500 but stored files under the renamed folder is recorded delivered; the response's location is recorded; the upload's file name and source_name are the raw key's base name with its extension",
+      "fails_when": "a renamed folder of a delivered key is deleted, a 500 that stored files under the renamed folder counts as a failure, or the recorded location differs from the response's, or the upload sends a cut name without the extension",
+      "command": "just go_test 'TestRenamedUploadKept|TestRenamedServerErrorAccepted|TestResponseLocationRecorded|TestUploadKeepsRawName'",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "two keys mapping to one stored URI are not both sent: the second is recorded as a collision and logged, and neither replaces the other",
+      "fails_when": "both keys are sent, or the earlier key's content is replaced",
+      "command": "just go_test 'TestCollidingKeysRefused'",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "any folder with no files, text or upload, counts as gone: emptying a text folder that stays listed does not fail the pass and is not deleted again",
+      "fails_when": "the pass fails on a ghost text folder, or a ghost is deleted on a later pass",
+      "command": "just go_test 'TestTextFolderGhost'",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "paths under .claude/ or .terraform/ and files ending .jsonl or .log are never sent and existing copies in OpenViking are deleted once",
+      "fails_when": "any such path reaches OpenViking or an existing copy survives a pass",
+      "command": "just go_test 'TestOSJunkFiltered'",
+      "judgment": false
+    },
+    {
+      "id": "r6b",
+      "behavior": "migration from the production state: with the old record bucket holding stale delivered entries and pending entries, and the fake OpenViking holding renamed content for some keys, deleted content for others, a present-but-stale copy whose update failed, ghosts and junk copies, the first start copies only the old pending entries whose ETag matches the current object into the new bucket, the first pass records present renamed content as delivered without sending it, sends deleted content once, retries the stale key when its carried retry time is due, records as delivered without a send a renamed upload that landed (copy newer than the object) despite its matching pending entry, removes junk once, and the second pass makes zero changing calls",
+      "fails_when": "present renamed content is sent again, deleted content is not restored, the stale key's update is never delivered, a landed renamed upload with a matching pending entry is sent again, anything other than matching pending entries is taken from the old bucket, junk survives, or the second pass makes a changing call",
+      "command": "just go_test 'TestMigrationFromProductionState'",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "repo hooks, the full Go suite, the CLI suite and the knowledge bundle pass",
+      "fails_when": "just pre_commit, the CLI suite or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "after redeploy, two catch-up passes on an unchanged bucket leave OpenViking's ContentWrite and AddResource counts flat, the renamed PDFs stay delivered, and Bifrost shows no repeated description",
+      "fails_when": "the counts rise across two passes, a renamed PDF is deleted or re-parsed, or an image or document is described twice",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "plan review r1: migration via a new record bucket, raw upload file name, Unicode golden cases",
+      "diff": {
+        "added": [
+          "r6b"
+        ],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior"
+          ],
+          "r3": [
+            "behavior",
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2026-12-01T21:38:12+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "plan review r2: carry matching pending entries from the old record once; stale-key case in r6b",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r6b": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-01T21:40:34+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "plan review r3: carried pending entries honoured only when the copy is not newer than the object",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r6b": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-01T21:42:05+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [
+    {
+      "edge": "plan-cap",
+      "reason": "round 3's only open finding p5 is fixed in the plan and r6b; the implementation review re-checks it",
+      "by": "delegated:jasperginn@gmail.com/claude",
+      "at": "2026-12-01T21:42:19+00:00"
+    },
+    {
+      "edge": "blocked->ready",
+      "reason": "only f6 remains: a one-word link label, already fixed; one narrow round to confirm",
+      "by": "delegated:jasperginn@gmail.com/claude",
+      "at": "2026-12-02T11:27:39+00:00"
+    }
+  ],
+  "round": {
+    "kind": "review",
+    "n": 4,
+    "binds": "7e4d54b18cfea0d38707239098a32549be029badf7fe4a8ec6bdf0095681ff8a",
+    "started_at": "2026-12-02T11:31:47+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "9b34179adfcb58085aab977e8fe40a862f71a194",
+    "plan_hash": "dccbbbae59005d2836b93e15fc70a2de55ce979e48baa3316bde677574a24b23",
+    "eval_hash": "2d95d7b42e44c5737d08a95dca2ab2f2ad0994cf280d0be45cc8e8a238aed865",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "dccbbbae59005d2836b93e15fc70a2de55ce979e48baa3316bde677574a24b23",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-01T21:20:06+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-01T21:42:01+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-01T21:43:18+00:00",
+      "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-01T21:43:20+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-02T08:18:05+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-02T08:30:07+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-02T10:25:18+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-02T11:04:41+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-02T11:17:30+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-02T11:23:13+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "blocked",
+      "at": "2026-12-02T11:27:21+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-02T11:27:39+00:00",
+      "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-02T11:27:45+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-02T11:31:45+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-02T11:39:46+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.5.2.dev2+g72ca47a90",
+  "at": "2026-12-02T11:39:46+00:00"
+}

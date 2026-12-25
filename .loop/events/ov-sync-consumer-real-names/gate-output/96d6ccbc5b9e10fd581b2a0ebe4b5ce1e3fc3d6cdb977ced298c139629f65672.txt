@@ -1,0 +1,45 @@
+bash scripts/pre_commit.sh
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+...................................................................... [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 78%]
+........................................................................ [ 86%]
+........................................................................ [ 94%]
+................................................                         [100%]
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+910 passed, 21 deselected, 15 warnings, 2 subtests passed in 77.84s (0:01:17)
+error  decision  .okf/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md  number 0040 is also the number of 0040-the-key-already-holding-a-renamed-path-keeps-it.md; if this branch added this record, move it to the next free number with kmctl's mv tool (old decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token, new decisions/0041-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token); kmctl check --base origin/main says which record the branch added
+error  decision  .okf/decisions/0040-the-key-already-holding-a-renamed-path-keeps-it.md  number 0040 is also the number of 0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md; if this branch added this record, move it to the next free number with kmctl's mv tool (old decisions/0040-the-key-already-holding-a-renamed-path-keeps-it, new decisions/0041-the-key-already-holding-a-renamed-path-keeps-it); kmctl check --base origin/main says which record the branch added
+warning  decision-length  .okf/decisions/0040-the-key-already-holding-a-renamed-path-keeps-it.md  body has 389 words, over the 200-word cap for a new decision record; cut it to the shape: Context in three sentences, one 'We chose X over Y because Z' sentence and an optional 'Also rejected' line, three Consequences; move detail to a prototype or the pull request
+warning  decision-length  .okf/decisions/0040-the-key-already-holding-a-renamed-path-keeps-it.md:4  description has 33 words, over the 25-word cap for a new decision record; cut it to one short sentence that states the decision
+2 failed, 2 warnings

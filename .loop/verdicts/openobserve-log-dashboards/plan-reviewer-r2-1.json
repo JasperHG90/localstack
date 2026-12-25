@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Real-volume memory of 24 h log panels in a 1024 MiB OpenObserve was unmeasured.",
+      "anchor": ".loop/plans/openobserve-log-dashboards/README.md:138",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The twin-or-quoted-reason check passed on the current tree because descriptions already quote the log panel titles.",
+      "anchor": ".loop/plans/openobserve-log-dashboards/README.md:120",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "R3 is declared settled by the 1-hour default, but spike 5 shows anon memory climbing about 55 MiB per 1 h open (468, 528, 583) with no plateau, and spike 4 shows it does not fall back between opens. From a ~300 MiB idle that reaches 1024 MiB in roughly a dozen ordinary opens. Production also carries metric and trace ingest the spikes left out, so its idle is higher. An OOM kill stops all ingest. The residual is neither measured to a bound, nor accepted by the operator, nor removed by raising the job's memory in this ticket.",
+      "anchor": ".loop/plans/openobserve-log-dashboards/README.md:138",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "2b0486cfd5f6f2bae245a5ebaac2fc249b1fee7d9adf98f14b228d1a1e0eff2a"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-10T07:42:29+00:00",
+  "checklist": null
+}

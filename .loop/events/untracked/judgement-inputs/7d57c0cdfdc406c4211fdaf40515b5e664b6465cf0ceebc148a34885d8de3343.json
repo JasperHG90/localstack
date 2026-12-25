@@ -1,0 +1,1 @@
+{"ask":"Make the tempo switch (keep the 7-day gate), and migrate everything from Grafana off to OpenObserve: dashboards with the most important metrics for all services, alerts to Telegram, logs from Loki; then retire Grafana and Loki. Bifrost traces to OpenObserve. Fill OpenObserve's Hosts and Databases pages via Alloy (hostmetrics, postgres)."}

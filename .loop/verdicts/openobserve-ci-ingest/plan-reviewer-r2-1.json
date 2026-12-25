@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O3 was checked only by a local script, and the workflow sent a bare glm-5.1 that Bifrost's /anthropic route would not route to Ollama.",
+      "anchor": ".loop/plans/openobserve-ci-ingest/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-13T06:01:19+00:00",
+  "checklist": null
+}

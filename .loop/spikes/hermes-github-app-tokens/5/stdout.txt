@@ -1,0 +1,11 @@
+PASS git credential helper re-reads the file per call: ['ghs_fakeAAAA', 'ghs_fakeBBBB']
+PASS gh wrapper exports GH_TOKEN from the file per call: ['ghs_fakeCCCC', 'ghs_fakeDDDD']
+PASS hermes stdio MCP has max_lifetime_seconds / idle_timeout_seconds recycle: tools/mcp_tool_health.py:42, tools/mcp_tool_server_run.py:277
+PASS (info) stdio respawn builds the child env from the config rendered once at discovery (so ${VAR} stays stale): tools/mcp_tool_transport.py:129, tools/mcp_tool_discovery.py:163
+PASS hermes accepts an sh -c wrapper that reads the token file at spawn: no issues
+PASS each spawn of the wrapper hands node the current file value: ['ghs_fakeEEEE', 'ghs_fakeFFFF']
+PASS (info) server-github reads the token from its own process.env on each request: dist/common/utils.js:28
+FAIL (info) server-github has a host override (GITHUB_API_URL / GITHUB_HOST): api.github.com hardcoded 36 times
+FAIL (info) GH_TOKEN reaches terminal children (not in _ALWAYS_STRIP_KEYS): tools/environments/local_env_policy.py:639
+PASS (info) gateway reloads HERMES_HOME/.env every turn, overriding process env: gateway/run.py:1568, hermes_cli/env_loader.py:798
+RESULT: per-call path exists for MCP and git/gh

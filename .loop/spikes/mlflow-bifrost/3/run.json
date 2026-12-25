@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-bifrost",
+  "n": 3,
+  "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-mb2/spike.sh",
+  "scripts": [
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-mb2/spike.sh",
+      "copy": "files/spike.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "e0989a4946ece4f0d3af1c11832835ba9db9cb5b",
+  "fingerprint": "35c0f207143d4798c540e1b7fd1ce491e7698588e41c7b47f6f06721868820d1",
+  "started_at": "2026-11-30T11:46:15+00:00",
+  "finished_at": "2026-11-30T11:47:38+00:00",
+  "duration_seconds": 83.215,
+  "timeout_seconds": 500.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}

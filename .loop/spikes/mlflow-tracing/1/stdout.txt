@@ -1,0 +1,25 @@
+lab discovery: {"issuer": "https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab", "scopes_supported": ["email", "groups", "openviking", "openid"], "response_types_supported": ["code"], "grant_types_supported": ["authorization_code"], "code_challenge_methods_supported": ["plain", "S256"], "userinfo_endpoint": "https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab/userinfo"}
+identity discovery: {"issuer": "https://vault.lab.orangecluster.nl/v1/identity/oidc", "jwks_uri": "https://vault.lab.orangecluster.nl/v1/identity/oidc/.well-known/keys", "response_types_supported": ["id_token"], "subject_types_supported": ["public"], "id_token_signing_alg_values_supported": ["RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "EdDSA"]}
+PASS  A1 lab issuer is the provider path  [https://vault.lab.orangecluster.nl/v1/identity/oidc/provider/lab]
+PASS  A2 lab supports openid+email+groups scopes
+PASS  A3 lab does code flow with S256 PKCE
+PASS  A4 lab signs RS256
+NOTE  lab advertises profile: False  offline_access: False
+PASS  A5 identity issuer is the bare /v1/identity/oidc  [https://vault.lab.orangecluster.nl/v1/identity/oidc]
+PASS  B1 registry keeps both providers, no errors  [['vault', 'vault-workload'] errors=[]]
+PASS  B2 only the lab provider is offered for browser login
+PASS  C plugin fetches JWKS for vault via discovery  [12 keys]
+PASS  C plugin fetches JWKS for vault-workload via discovery  [9 keys]
+PASS  D1 identity token (iss /v1/identity/oidc) accepted by vault-workload  [vault-workload]
+PASS  D2 lab id_token accepted as bearer by vault  [vault]
+PASS  D3 identity token with wrong aud refused
+PASS  D4 identity iss signed with lab key refused
+PASS  D5 unknown issuer refused
+PASS  E1 Vault id_token (email+groups) needs no UserInfo call
+PASS  E2 groups are taken from the id_token only (UserInfo groups ignored by default)
+PASS  E3 Vault group 'developer' passes the sign-in gate
+PASS  E4 no groups claim fails the sign-in gate
+PASS  E5 session auth never verifies a token as a JWT (opaque Vault access_token is fine)
+PASS  F1 Basic auth password is a plugin-issued access token
+
+RESULT: all checks passed

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "79e6bfb1b7c03a2fbd42b654ec59d0edc9d11909774067054841fafeccba06e6",
+  "slug": "move-driftwatch-to-applications",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory applications/driftwatch pytest -q && just --justfile applications/driftwatch/justfile --list >/dev/null && test -f deployments/applications/services/driftwatch/goldset.jsonl && test -f deployments/applications/services/driftwatch/rerank-goldset.jsonl && test ! -e deployments/applications/services/driftwatch/src",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 66,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "test -f applications/driftwatch/README.md && just --justfile applications/driftwatch/justfile show | grep -qE 'ghcr.io/jasperhg90/[^ ]+:[^ ]+'",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "scripts/tf_validate.sh",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-05T21:13:53+00:00",
+  "commit": null,
+  "by": "process:loopctl/3.1.1"
+}

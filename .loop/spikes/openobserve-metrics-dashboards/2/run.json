@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-metrics-dashboards",
+  "n": 2,
+  "command": "uv run python /tmp/claude-1000/s/894204347013/scratchpad/spike-metrics/spike_case.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/894204347013/scratchpad/spike-metrics/spike_case.py",
+      "copy": "files/spike_case.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/894204347013/scratchpad/spike-metrics/common.py",
+      "copy": "files/common.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "822884386a0f06a246dc321e955690aea863ae4b",
+  "fingerprint": "2c27ba92743317c537430c26158cc4d2d37cc124caad376141f0412b2557f93c",
+  "started_at": "2026-12-09T13:49:22+00:00",
+  "finished_at": "2026-12-09T13:51:41+00:00",
+  "duration_seconds": 139.146,
+  "timeout_seconds": 600.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

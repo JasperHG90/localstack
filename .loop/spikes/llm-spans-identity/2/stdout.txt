@@ -1,0 +1,110 @@
+transform: 
+otelcol.processor.transform "openobserve" {
+  error_mode = "ignore"
+
+  trace_statements {
+    context = "span"
+    statements = [
+      `set(attributes["gen_ai.conversation.id"], attributes["session.id"]) where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER and attributes["session.id"] != nil and attributes["gen_ai.conversation.id"] == nil`,
+      `delete_matching_keys(attributes, "^(gen_ai\\.(operation|provider|request|response|usage|input|output|system|agent|prompt|completion|tool)|llm\\.|input|output)") where resource.attributes["service.name"] == "bifrost" and kind == SPAN_KIND_SERVER`,
+    ]
+  }
+
+  output {
+    traces = [otelcol.exporter.otlphttp.openobserve.input]
+  }
+}
+
+otel plugin entry: {"enabled": true, "name": "otel", "config": {"service_name": "bifrost", "collector_url": "127.0.0.1:4319", "trace_type": "genai_extension", "protocol": "grpc", "insecure": true, "plugin_span_filter": {"mode": "include", "plugins": []}, "disable_root_span_content": true, "apply_trace_dimensions_to_child_spans": true}}
+PUT agent mapping: 200 {"agent_name_fields":["bifrost.virtual_key.name"],"agent_id_fields":[],"env_fields":[],"version_fields":[]}
+create virtual key vk-coder: 200 ok
+create virtual key vk-indexer: 200 ok
+create virtual key vk-narrow: 200 ok
+chat ollama/inkling-2-small headers=['x-bf-dim-spike.call']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899456,"model":"inkling
+chat ollama/inkling-2-small headers=['x-bf-dim-spike.call', 'x-claude-code-session-id']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899456,"model":"inkling
+chat ollama/inkling-2-small headers=['x-bf-dim-spike.call', 'x-claude-code-session-id']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899456,"model":"inkling
+chat ollama/inkling-2-small headers=['x-bf-dim-spike.call', 'x-bf-session-id']: 200 {"id":"chatcmpl-stub0001","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"A spike is a short experiment."}}],"created":1796899456,"model":"inkling
+embed embark/embedding: 200 {"data":[{"index":0,"object":"embedding","embedding":[0.1,0.2,0.3]}],"model":"embedding","object":"list","usage":{"prompt_tokens":5,"total_tokens":5},"extra_fields":{"request_type":"embedding","routin
+chat ollama/fail-model headers=['x-bf-dim-spike.call']: 500 {"is_bifrost_error":false,"status_code":500,"error":{"type":"server_error","message":"stub upstream failure"},"extra_fields":{"routing_info":{"provider":"ollama","model":"fail-model","key":"ollama-stu
+chat ollama/inkling-2-small headers=['x-bf-dim-spike.call']: 403 {"type":"model_blocked","is_bifrost_error":false,"status_code":403,"error":{"message":"Model 'inkling-2-small' is not allowed for virtual key 'vk-narrow'"},"extra_fields":{"routing_info":{},"provider"
+chat ollama/inkling-2-small headers=['x-bf-dim-spike.call']: 401 {"type":"access_not_found","is_bifrost_error":false,"status_code":401,"error":{"message":"access not found. The provided credential does not exist or has been revoked."},"extra_fields":{"routing_info"
+
+== plain: LLM spans raw=2 transformed=1
+ raw:
+  span '/v1/chat/completions' kind=2 status=OK {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+ transformed:
+  span '/v1/chat/completions' kind=2 status=OK {}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+
+== cc1: LLM spans raw=2 transformed=1
+ raw:
+  span '/v1/chat/completions' kind=2 status=OK {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_conversation_id': 'sess-cc1', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0', 'session_id': 'sess-cc1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+ transformed:
+  span '/v1/chat/completions' kind=2 status=OK {'gen_ai_conversation_id': 'sess-cc1', 'session_id': 'sess-cc1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+
+== cc2: LLM spans raw=2 transformed=1
+ raw:
+  span '/v1/chat/completions' kind=2 status=OK {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_conversation_id': 'sess-cc1', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0', 'session_id': 'sess-cc1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+ transformed:
+  span '/v1/chat/completions' kind=2 status=OK {'gen_ai_conversation_id': 'sess-cc1', 'session_id': 'sess-cc1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+
+== bf1: LLM spans raw=2 transformed=1
+ raw:
+  span '/v1/chat/completions' kind=2 status=OK {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_conversation_id': 'sess-bf1', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0', 'session_id': 'sess-bf1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+ transformed:
+  span '/v1/chat/completions' kind=2 status=OK {'gen_ai_conversation_id': 'sess-bf1', 'session_id': 'sess-bf1'}
+  span 'chat inkling-2-small' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_output_messages': '[{"role":"assistant","content":"A spike ', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_response_created': '1796899456', 'gen_ai_response_finish_reason': 'stop', 'gen_ai_response_finish_reasons': '["stop"]', 'gen_ai_response_id': 'chatcmpl-stub0001', 'gen_ai_response_model': 'inkling-2-small', 'gen_ai_response_object': 'chat.completion', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '11', 'gen_ai_usage_output_tokens': '7', 'gen_ai_usage_total_tokens': '18'}
+
+== embed: LLM spans raw=2 transformed=1
+ raw:
+  span '/v1/embeddings' kind=2 status=OK {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'embark', 'gen_ai_request_model': 'embedding', 'gen_ai_response_model': 'embedding', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0'}
+  span 'embeddings embedding' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-indexer', 'gen_ai_agent_name': 'vk-indexer', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_text': 'an invented sentence', 'gen_ai_operation_name': 'embeddings', 'gen_ai_provider_name': 'embark', 'gen_ai_request_model': 'embedding', 'gen_ai_response_model': 'embedding', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '5', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '5'}
+ transformed:
+  span '/v1/embeddings' kind=2 status=OK {}
+  span 'embeddings embedding' kind=3 status=OK {'bifrost_virtual_key_name': 'vk-indexer', 'gen_ai_agent_name': 'vk-indexer', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_input_text': 'an invented sentence', 'gen_ai_operation_name': 'embeddings', 'gen_ai_provider_name': 'embark', 'gen_ai_request_model': 'embedding', 'gen_ai_response_model': 'embedding', 'gen_ai_usage_cost_status': 'unpriced', 'gen_ai_usage_input_tokens': '5', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '5'}
+
+== fail500: LLM spans raw=2 transformed=1
+ raw:
+  span '/v1/chat/completions' kind=2 status=ERROR {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_error': 'stub upstream failure', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_model': 'fail-model', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0'}
+  span 'chat fail-model' kind=3 status=ERROR {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_error': 'stub upstream failure', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'fail-model', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0'}
+ transformed:
+  span '/v1/chat/completions' kind=2 status=ERROR {'gen_ai_error': 'stub upstream failure'}
+  span 'chat fail-model' kind=3 status=ERROR {'bifrost_virtual_key_name': 'vk-coder', 'gen_ai_agent_name': 'vk-coder', 'gen_ai_agent_version': 'v2.7.0', 'gen_ai_error': 'stub upstream failure', 'gen_ai_input_messages': '[{"role":"user","content":"What is a spi', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_message_count': '1', 'gen_ai_request_model': 'fail-model', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0'}
+
+== refused403: LLM spans raw=1 transformed=0
+ raw:
+  span '/v1/chat/completions' kind=2 status=ERROR {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_error': "Model 'inkling-2-small' is not allowed f", 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0'}
+ transformed:
+  span '/v1/chat/completions' kind=2 status=ERROR {'gen_ai_error': "Model 'inkling-2-small' is not allowed f"}
+
+== unknown401: LLM spans raw=1 transformed=0
+ raw:
+  span '/v1/chat/completions' kind=2 status=ERROR {'gen_ai_agent_version': 'v2.7.0', 'gen_ai_error': 'access not found. The provided credentia', 'gen_ai_operation_name': 'chat', 'gen_ai_provider_name': 'ollama', 'gen_ai_request_model': 'inkling-2-small', 'gen_ai_usage_cost': '-0.0', 'gen_ai_usage_input_tokens': '0', 'gen_ai_usage_output_tokens': '0', 'gen_ai_usage_total_tokens': '0'}
+ transformed:
+  span '/v1/chat/completions' kind=2 status=ERROR {'gen_ai_error': 'access not found. The provided credentia'}
+
+LLM span counts (raw, transformed): {'plain': (2, 1), 'cc1': (2, 1), 'cc2': (2, 1), 'bf1': (2, 1), 'embed': (2, 1), 'fail500': (2, 1), 'refused403': (1, 0), 'unknown401': (1, 0)}
+[ok] plain chat: raw 2 LLM spans, transformed 1: (2, 1)
+[ok] cc1: exactly one LLM span after transform: (2, 1)
+[ok] cc2: exactly one LLM span after transform: (2, 1)
+[ok] bf1: exactly one LLM span after transform: (2, 1)
+[ok] embed: exactly one LLM span after transform: (2, 1)
+[ok] fail500: exactly one LLM span after transform: (2, 1)
+[FAIL] refused403: transform loses no LLM span (transformed >= raw): (1, 0)
+[FAIL] unknown401: transform loses no LLM span (transformed >= raw): (1, 0)
+[ok] cc1 root carries gen_ai_conversation_id=sess-cc1 after transform: sess-cc1
+[ok] bf1 root carries gen_ai_conversation_id=sess-bf1 after transform: sess-bf1
+sessions filter=None: 200 {"took":19,"total":2,"from":0,"size":25,"hits":[{"session_id":"sess-bf1","start_time":1796899456012916230,"end_time":1796899456013559523,"duration":643293,"trace_count":1,"gen_ai_unpriced_tokens":0,"error_count":0,"first_user_message":null},{"session_id":"sess-cc1","start_time":1796899456009652972,"end_time":1796899456012437187,"duration":2784215,"trace_count":2,"gen_ai_unpriced_tokens":0,"error_count":0,"first_user_message":null}],"trace_id":"01a25f8e262c77f2aa0501fbd16d0e52","has_more":false}
+[ok] Sessions lists sess-cc1 with 2 traces: {'session_id': 'sess-cc1', 'start_time': 1796899456009652972, 'end_time': 1796899456012437187, 'duration': 2784215, 'trace_count': 2, 'gen_ai_unpriced_tokens': 0, 'error_count': 0, 'first_user_message': None}
+[ok] Sessions lists sess-bf1: {'session_id': 'sess-bf1', 'start_time': 1796899456012916230, 'end_time': 1796899456013559523, 'duration': 643293, 'trace_count': 1, 'gen_ai_unpriced_tokens': 0, 'error_count': 0, 'first_user_message': None}
+sessions filter="gen_ai_agent_name = 'vk-coder'": 200 {"took":111,"total":0,"from":0,"size":25,"hits":[],"trace_id":"01a25f8e264179d1b5ef161c6eb84f0b","has_more":false}
+Sessions filtered by vk-coder (agent on chat span, session on root): []
+[ok] embedding LLM span carries the virtual key and agent: {'operation_name': 'embeddings embedding', 'span_kind': '3', 'bifrost_virtual_key_name': 'vk-indexer', 'gen_ai_agent_name': 'vk-indexer'}
+
+11/13 checks passed

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "slug": "tf-validate-offline",
+  "plan_hash": "60e6d61ba102349abc3c9c72204ebd7d89562fce6b2ed3f89cfa286c101a8482",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A registry outage turns the pre_commit gate red on a correct tree, because every fresh checkout downloads its providers from the registry"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "tf_validate.sh validates both roots with no network once the providers are cached, still installing only the versions and hashes a root's lock file pins"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A fresh root inits from the shared plugin cache, and falls back to one networked init that fills it",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "scripts/tf_validate.sh",
+        "cli/tests/test_tf_validate.py",
+        ".okf/components/terraform-roots.md"
+      ],
+      "checked_by": "stub tests of the call order, cleanup and staged fill, and a real-terraform test with the network cut that shows the lock's pinned version installed and a hash mismatch refused",
+      "seen_by": "operator"
+    }
+  ]
+}

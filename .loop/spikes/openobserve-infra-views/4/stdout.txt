@@ -1,0 +1,29 @@
+index digest sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f platforms ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+[ok] index digest is the pinned one: sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+[ok] index lists linux/amd64 and linux/arm64: ['linux/386', 'linux/amd64', 'linux/arm64', 'linux/arm/v7', 'linux/ppc64le', 'linux/riscv64', 'linux/s390x']
+mint ingestion token: 200 o2oi_...
+collector user: 10001:10001 pid 1241786
+process uid line: ['Uid:\t10001\t10001\t10001\t10001']
+rss samples (s, VmRSS kB, VmHWM kB): [(1, 203396, 203396), (31, 144656, 205792), (61, 152036, 205792), (91, 67792, 205792), (121, 60824, 205792), (151, 65056, 205792), (181, 61088, 205792), (211, 53380, 205792), (241, 60520, 205792), (271, 56536, 205792), (301, 49508, 205792), (331, 52140, 205792), (361, 56828, 205792), (391, 58080, 205792), (421, 58368, 205792), (451, 50552, 205792), (481, 56604, 205792), (511, 58388, 205792), (541, 54256, 205792), (571, 50868, 205792), (601, 58120, 205792)]
+[ok] collector ran >= 10 min: 601
+RSS steady (after 2 min) min/median/max MiB: 48.3 / 55.5 / 63.5; peak VmHWM MiB: 201.0
+host truth: {"mem": 16808411136, "nets": ["br-301d1f7dd759", "br-b3aabed997fe", "br-c031f526ceb2", "br-fe82653e24d0", "docker0", "eth0", "ip6tnl0", "lo", "sit0", "tunl0", "veth0a62641", "veth0bd5e2b", "veth17e90f4", "veth223ca6d", "veth3a14d4d", "veth6305898", "veth781c747", "veth7d212fd", "veth960e703", "vethd4268d9"], "fs": {"/": 174785839104, "/var/lib/docker": 174785839104}}
+metrics streams: 5 ['system_cpu_load_average_15m', 'system_cpu_time', 'system_memory_usage', 'system_memory_utilization', 'system_network_io']
+[FAIL] exactly the six expected metrics streams: ['system_cpu_load_average_15m', 'system_cpu_time', 'system_memory_usage', 'system_memory_utilization', 'system_network_io']
+all streams of any type: [('_o2_alert_calibration_digests', 'logs'), ('system_cpu_load_average_15m', 'metrics'), ('system_cpu_time', 'metrics'), ('system_memory_usage', 'metrics'), ('system_memory_utilization', 'metrics'), ('system_network_io', 'metrics'), ('triggers', 'logs')]
+[FAIL] memory usage (used+free+buffered+cached) within 1% of host MemTotal: 18402578432.0 vs 16808411136
+memory states: [('used', '9360338944'), ('cached', '6083223552'), ('slab_reclaimable', '3365425152'), ('free', '2958913536'), ('slab_unreclaimable', '416157696'), ('buffered', '102400')]
+filesystem mountpoints: 0 []
+[FAIL] filesystem size of / and /var/lib/docker within 1% of host df: {'/': (None, 174785839104), '/var/lib/docker': (None, 174785839104)}
+[ok] network interfaces (veth*/br-* aside) == host: ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0'] vs ['docker0', 'eth0', 'ip6tnl0', 'lo', 'sit0', 'tunl0']
+Hosts list query: [({'host_name': 'invented-node-02', 'os_type': 'linux'}, [1796843470, '1'])]
+[ok] Hosts list returns the host with os_type=linux: [{'metric': {'host_name': 'invented-node-02', 'os_type': 'linux'}, 'value': [1796843470, '1']}]
+load stream columns: ['__hash__', '__name__', '_timestamp', 'flag', 'host_name', 'instrumentation_library_name', 'instrumentation_library_version', 'os_type', 'start_time', 'value']
+collector warn/error lines:
+  3
+  2026-12-09T19:00:39.362Z	warn	builders/builders.go:40	"otlphttp" alias is deprecated; use "otlp_http" instead	{"resource": {"service.instance.id": "cc62eaeb-1009-4e2d-a4c6-09fb721927dd", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "otlphttp/openobserve",
+  2026-12-09T19:00:39.362Z	warn	builders/builders.go:40	"hostmetrics" alias is deprecated; use "host_metrics" instead	{"resource": {"service.instance.id": "cc62eaeb-1009-4e2d-a4c6-09fb721927dd", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "hostmetrics", "o
+  2026-12-09T19:00:39.362Z	warn	builders/builders.go:40	"basicauth" alias is deprecated; use "basic_auth" instead	{"resource": {"service.instance.id": "cc62eaeb-1009-4e2d-a4c6-09fb721927dd", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "basicauth/openobserv
+[FAIL] no scraper or exporter errors in collector log: 3
+
+5/9 checks ok

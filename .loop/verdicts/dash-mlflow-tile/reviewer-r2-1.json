@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "connect.auth claimed any Nomad job could send a vault-workload identity token as bearer; now names GitHub workflows onboarded with mlflow_user, matching oidc.tf ci-mlflow-<key>.",
+      "anchor": "deployments/applications/services/dash/tiles.json:329",
+      "category": "docs",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7ba8b2187dc66d912d9167269bec98b0d860b6e4aa84b748f30907b39b4e0391",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T20:11:49+00:00",
+  "checklist": null
+}

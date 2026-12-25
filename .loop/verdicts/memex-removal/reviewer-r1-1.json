@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "docs/explanation/vault-oidc-tokens.md now introduces its four rules with 'A service that verifies them itself, as hermes-dashboard does, has to follow four rules', but hermes-dashboard breaks rule 3 on purpose (oidc.tf: access_token_ttl is short because the plugin discards the access token) and rule 4 does not apply to it (its redirect is https, not loopback). The rewrite presents it as following rules it does not follow, and the rules lost where they came from.",
+      "anchor": "docs/explanation/vault-oidc-tokens.md:11",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "9ad7b139df1c52b64bc706a00d6cbca3cc2eed14bfd4be7a7e1f2715a0e5c2bd",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-11-29T19:09:48+00:00",
+  "checklist": null
+}

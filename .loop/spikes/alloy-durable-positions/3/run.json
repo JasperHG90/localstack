@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "alloy-durable-positions",
+  "n": 3,
+  "command": "python3 -I /tmp/claude-1000/spike-adp3/r3.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/spike-adp3/r3.py",
+      "copy": "files/r3.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "06df07c171f24fd955255aca76467bcd06a4ffc3",
+  "fingerprint": "9f23669f222c0bdb8331e5398e88a566ea0e49954bcc7cda13b365d987722335",
+  "started_at": "2026-12-10T05:41:30+00:00",
+  "finished_at": "2026-12-10T05:41:45+00:00",
+  "duration_seconds": 15.274,
+  "timeout_seconds": 1800.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

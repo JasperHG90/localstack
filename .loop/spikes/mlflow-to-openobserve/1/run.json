@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-to-openobserve",
+  "n": 1,
+  "command": "uv run python -I /tmp/claude-1000/s/257606435861/scratchpad/spike-llmview/check_llm_view.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-llmview/check_llm_view.py",
+      "copy": "files/check_llm_view.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "c701f89c8017585b66183e6d54ba0e7521d2b51d",
+  "fingerprint": "76b2cb1a1fa501fa6d7edb0301a2796c8a28be5bf9770e52d4de9de1c37b0c34",
+  "started_at": "2026-12-08T12:53:22+00:00",
+  "finished_at": "2026-12-08T12:54:00+00:00",
+  "duration_seconds": 38.028,
+  "timeout_seconds": 240.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

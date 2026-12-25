@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "slug": "searxng-mcp",
+  "plan_hash": "12bd38d619a07932b6c1537a1553bce1a284d11acc58ebbab3cf242a93242d75",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Agents on the cluster have no self-hosted web search, so they either cannot search or depend on a third-party search API."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes and Claude Code search the web through a SearXNG tool that Bifrost grants per virtual key."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A granted key searches the web through Bifrost's /mcp",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services.tf",
+        "deployments/applications/services/bifrost.hcl"
+      ],
+      "checked_by": "an MCP client running one search with a granted and an ungranted key",
+      "seen_by": "calling code"
+    }
+  ]
+}

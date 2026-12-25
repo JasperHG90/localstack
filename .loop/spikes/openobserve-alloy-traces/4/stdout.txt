@@ -1,0 +1,20 @@
+== endpoint shapes (OpenObserve up, root login) ==
+  posted svc-base-f4042a trace b502d8cc90345748540d19f55c3d26d6 to base: HTTP 200 {"partialSuccess":{}}
+  base: in OpenObserve default stream=True hits=[{'_timestamp': 1796764059520587, 'trace_id': 'b502d8cc90345748540d19f55c3d26d6', 'service_name': 'svc-base-f4042a', 'operation_name': 'spike-svc-base-f4042a'}]
+  base: in sink leg=True
+  posted svc-full-f4042a trace 2023affb70d21192cf9082db19a9680f to full: HTTP 200 {"partialSuccess":{}}
+  full: in OpenObserve default stream=True hits=[{'_timestamp': 1796764062607847, 'trace_id': '2023affb70d21192cf9082db19a9680f', 'service_name': 'svc-full-f4042a', 'operation_name': 'spike-svc-full-f4042a'}]
+  full: in sink leg=True
+== 401: wrong password ==
+  posted svc-badpw-f4042a trace 2a9c4a78e9982675eaafb83d17ea12d2 to badpw: HTTP 200 {"partialSuccess":{}}
+  badpw: in sink leg=True, in OpenObserve=False
+  badpw alloy log tail: ['ts=2026-12-08T21:07:45.842330371Z level=error msg="Exporting failed. Dropping data." component_path=/ component_id=otelcol.exporter.otlphttp.openobserve error="not retryable error: Permanent error: rpc error: code = Unauthenticated desc = error exporting items, request to http://openobserve:5080/api/default/v1/traces responded with HTTP Status Code 401" dropped_items=1']
+  posted svc-badpw2-f4042a trace bed130977f5495cb8ca42b561f45cd7b to badpw: HTTP 200 {"partialSuccess":{}}
+  badpw second batch: in sink leg=True
+== OpenObserve stopped ==
+  posted svc-down0-f4042a trace 39f358830431dfdfb720bad6eb50be74 to base: HTTP 200 {"partialSuccess":{}}
+  posted svc-down1-f4042a trace b03a9dd3f8f86a56c6a8f1b2d42508fe to full: HTTP 200 {"partialSuccess":{}}
+  posted svc-down2-f4042a trace 3cca61dd1a197d8e08f6283891cb5f1f to base: HTTP 200 {"partialSuccess":{}}
+  sink leg delivered while OO down: [True, True, True]
+  base alloy log tail: ['ts=2026-12-08T21:08:07.262740249Z level=info msg="Exporting failed. Will retry the request after interval." component_path=/ component_id=otelcol.exporter.otlphttp.openobserve error="failed to make an HTTP request: Post \\"http://openobserve:5080/api/default/v1/traces\\": dial tcp: lookup openobserve on 127.0.0.11:53: no such host" interval=6.777766252s', 'ts=2026-12-08T21:08:11.096451294Z level=info msg="Exporting failed. Will retry the request after interval." component_path=/ component_id=otelcol.exporter.otlphttp.openobserve error="failed to make an HTTP request: Post \\"http://openobserve:5080/api/default/v1/traces\\": dial tcp: lookup openobserve on 127.0.0.11:53: no such host" interval=7.1689345s', 'ts=2026-12-08T21:08:14.074996189Z level=info msg="Exporting failed. Will retry the request after interval." component_path=/ component_id=otelcol.exporter.otlphttp.openobserve error="failed to make an HTTP request: Post \\"http://openobserve:5080/api/default/v1/traces\\": dial tcp: lookup openobserve on 127.0.0.11:53: no such host" interval=9.780870059s']
+== summary: shapes that land in OO: ['base', 'full']; sink keeps delivering on 401=True, on OO down=True; ok=True

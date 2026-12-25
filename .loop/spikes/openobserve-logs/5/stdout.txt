@@ -1,0 +1,21 @@
+cluster measurement (exit 0):
+files 36
+allocs 9
+lines_bytes 631408 200458936
+max_file 10485181
+loki_24h_bytes_desc 450882464 243928056 85111079 36452316 128969
+this_node_rank [1]
+
+postgres: postgres (PostgreSQL) 16.14
+openfga migrate exit 0 2026-12-09T20:11:50.778Z	[34mINFO[0m	db info	{"current version": 0}
+2026-12-09T20:11:50.778Z	[34mINFO[0m	running all migrations
+2026-12-09T20:11:50.849Z	[34mINFO[0m	migration done
+idle: {'stats_mib': 451.5, 'VmHWM': 416.2890625, 'VmRSS': 416.2890625, 'running': 'true', 'oomkilled': 'false'}
+wrote 631408 invented lines, 203548949 bytes, into 36+ files
+sample: {'stats_mib': 452.6, 'VmHWM': 417.22265625, 'VmRSS': 417.22265625, 'running': 'true', 'oomkilled': 'false', 't': 1, 'sent': None, 'batches': None, 'send_failed': None, 'enqueue_failed': None, 'queue': None, 'alloy_mib': 427.8, 'found': 264000}
+sample: {'stats_mib': 515.9, 'VmHWM': 998.90625, 'VmRSS': 568.45703125, 'running': 'true', 'oomkilled': 'false', 't': 50, 'sent': 631408.0, 'batches': 316.0, 'send_failed': None, 'enqueue_failed': None, 'queue': 0.0, 'alloy_mib': 1091.584, 'found': 631408}
+found 631408 of 631408 after 53s
+  spkr4a-alloy log lines matching ['level=error', 'level=warn']: 0
+Alloy sent 631408 lines in 26s (24285 lines/s), 316 batches, send_failed None, enqueue_failed None
+OpenObserve peak: VmHWM 999 MiB, docker stats 871 MiB, VmRSS max 848 MiB; Alloy max 1092 MiB; final {'stats_mib': 634.9, 'VmHWM': 998.90625, 'VmRSS': 658.95703125, 'running': 'true', 'oomkilled': 'false'}
+R4 holds: replay peak at or over 900 MiB or OOM

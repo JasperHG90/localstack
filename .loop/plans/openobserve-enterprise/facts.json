@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-enterprise",
+  "plan_hash": "0b0e081038eb51205ed4aedaae20d7605b48de5e1cdcc7177896c6a97ab62ff1",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The open-source build's only role is admin, so Grafana's planned user and every other user can delete streams and manage users and roles"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Grafana and other non-admin users get a role that can search traces but cannot delete streams or manage users and roles"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "OpenObserve runs the Enterprise image, pinned by tag and digest, with telemetry on and a draft decision record accepting its EULA",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/openobserve.hcl",
+        "cli/tests/test_openobserve.py",
+        ".okf/decisions/"
+      ],
+      "checked_by": "`cli/tests/test_openobserve.py` pinning the ECR image with its digest and `ZO_TELEMETRY = \"true\"`; after apply `/config` reports `build_type: enterprise`, the root user still logs in and Alloy's ingestion token still ingests; `kmctl check` passes with the draft record",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "OpenFGA on a Postgres datastore enforces OpenObserve's roles, so a viewer can search but not delete streams or manage users and roles",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:deployments/applications/services/openfga.hcl",
+        "deployments/applications/database.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/openobserve.hcl",
+        "new:cli/tests/test_openfga.py"
+      ],
+      "checked_by": "a test that OpenFGA binds only to 127.0.0.1, uses the postgres datastore and migrates in a prestart task; live, a `viewer` user gets 200 on `_search?type=traces` and 403 on DELETE stream, POST users and PUT role, and still does after restarting OpenFGA and OpenObserve",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O3",
+      "change": "The knowledge bundle, the C4 diagram and the user docs describe OpenObserve on Enterprise with OpenFGA",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        ".okf/components/openobserve.md",
+        ".okf/nodes/orangepi4a.md",
+        ".okf/nodes/placement.md",
+        ".okf/architecture/cluster-c4.md",
+        ".okf/architecture/cluster-c4/observability.drawio",
+        "docs/how-to/send-traces-to-openobserve.md"
+      ],
+      "checked_by": "`kmctl check` passing, and no page still describing the open-source build as current",
+      "seen_by": "operator"
+    }
+  ]
+}

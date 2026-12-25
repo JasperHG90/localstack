@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "ov-sync-consumer-catchup-loop",
+  "n": 5,
+  "command": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-cl5/spike.sh",
+  "scripts": [
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-cl5/spike.sh",
+      "copy": "files/spike.sh"
+    },
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-cl5/drive.py",
+      "copy": "files/drive.py"
+    },
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-cl5/fake.py",
+      "copy": "files/fake.py"
+    },
+    {
+      "source": "/home/vscode/.claude/jobs/56d7fb2b/tmp/spike-cl5/mkconf.py",
+      "copy": "files/mkconf.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "33c849b5bedb83b4cbfe2dfdd8ca67713c0bd559",
+  "fingerprint": "7a4362767da5a998021501933db92bc7d1f2703da2a221cdf1d67d7045779844",
+  "started_at": "2026-11-30T22:16:53+00:00",
+  "finished_at": "2026-11-30T22:17:29+00:00",
+  "duration_seconds": 35.421,
+  "timeout_seconds": 900.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/2.4.0",
+  "moved_from": null
+}

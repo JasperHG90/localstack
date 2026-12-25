@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "nomad-log-job-label",
+  "n": 6,
+  "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-nomad-log-job-label-r1r3/r1_alloy_discovery.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-nomad-log-job-label-r1r3/r1_alloy_discovery.py",
+      "copy": "files/r1_alloy_discovery.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "208bff7c1b4be2b2541bda8f80254d640339b533",
+  "fingerprint": "a979aa8a4466e9ec1401e6ca52d767009de90f3da937c935599e9d3a505ea412",
+  "started_at": "2026-12-11T07:59:02+00:00",
+  "finished_at": "2026-12-11T07:59:15+00:00",
+  "duration_seconds": 13.134,
+  "timeout_seconds": 300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

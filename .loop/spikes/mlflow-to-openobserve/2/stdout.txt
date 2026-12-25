@@ -1,0 +1,7 @@
+nomad unallocated now: 488 MB, 8128 MHz
+after MLflow leaves (+1536 MB, +1000 MHz): 2024 MB, 9128 MHz
+OpenObserve asks 1024 MB, 500 MHz -> left 1000 MB, 8628 MHz
+OS MemAvailable: 1775 MiB of 3848 MiB total (MLflow's real RSS returns to this when it leaves)
+OS headroom vs OpenObserve peak RSS 475 MiB: 1300 MiB left even before MLflow's RSS is freed
+disk free on / (host volume fs): 911 GB
+RESULT: fits

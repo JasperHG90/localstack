@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-ci-ingest",
+  "stage": "done",
+  "attempts": 2,
+  "plan_rounds": 2,
+  "review_rounds": 4,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 1,
+  "blocker": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "74f5acbf79655dec2e2c393fd0eb1cba77e76c54bdd0c6a26ec372e7fa66b543",
+    "tree": "0adf5b2895ff706d4461bb21d32e084f07fe5b52",
+    "decisions": [
+      {
+        "finding": "reviewer:f5",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md"
+        ]
+      }
+    ],
+    "at": "2026-12-13T06:33:56+00:00"
+  },
+  "ask": null,
+  "split": "j-20261213T060023+0000-225830bc",
+  "split_plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
+  "split_hold": false,
+  "commit_sha": "ffcc064cce987a0dab344f27751d37efa3950855",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/openobserve-ci-ingest",
+  "branch": "loop/openobserve-ci-ingest",
+  "stamps": [
+    "d89efd8add115364069fa549480701866cb010073b983759fa8b2e2fd707a347",
+    "e6ebd613554fb93a1c1dfc0f247d20a6c2afc6a587501215520051a788f9d254",
+    "09fd649c7e96e2cee0f7376ad4ce4a36d0aa6dd67951eacec6148093bc8e926f",
+    "74f5acbf79655dec2e2c393fd0eb1cba77e76c54bdd0c6a26ec372e7fa66b543",
+    "7aa05ec89e0bed97d1ee1d697be63dba306c16e4fa13967200b93626f06d370c"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver",
+    "hash": "e2bd7e99b2f19ebeac818a7a745f2a954d3ec847a49df0b8223a9bf720b2b782",
+    "at": "2026-12-13T06:22:31+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: each vault_ci_callers entry with bifrost_agent = true gets a jwt-github role whose token_policies add ci-bifrost-<caller>, a policy that grants read on exactly <secret_mount>/data/default/ci/<caller>/bifrost and nothing else; an entry without the flag gets no such policy; localstack-claude is an any_ref, bifrost_agent caller for JasperHG90/localstack's claude-ollama.yaml in Environment lab",
+      "fails_when": "a bifrost_agent caller's role lacks its own policy, a policy grants a path other than its caller's own, a caller without the flag carries a bifrost policy, or the localstack-claude entry is missing or differs",
+      "command": "uv run --directory cli pytest tests/test_ci_bifrost_agents.py tests/test_lab_auth_action.py -q -k 'vault or caller'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: the applications root's ci_bifrost_agents names exactly the infrastructure root's bifrost_agent callers; for each, bifrost_virtual_key.ci_agent is named after the caller and allows only named ollama models (never \"*\", alphabetical), and vault_kv_secret_v2.ci_bifrost_key writes its value as API_KEY to default/ci/<caller>/bifrost",
+      "fails_when": "the two roots name different callers, a key name differs from its caller, a key allows \"*\" or an unsorted list, or the KV path or field differs",
+      "command": "uv run --directory cli pytest tests/test_ci_bifrost_agents.py -q -k applications",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "O2: the bifrost-agent action's step, run against a fake Vault, reads the caller's key with VAULT_TOKEN, masks it, and writes to GITHUB_ENV ANTHROPIC_BASE_URL (Bifrost's /anthropic), ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, BIFROST_API_KEY, ANTHROPIC_DEFAULT_HAIKU_MODEL and ANTHROPIC_SMALL_FAST_MODEL (its model input), BIFROST_SESSION_ID (default github-<run_id>-<run_attempt>) and ANTHROPIC_CUSTOM_HEADERS with the x-bf-dim-traceloop.association.properties.session_id line, keeping other header lines already set and replacing an older session line",
+      "fails_when": "any of those variables is missing or wrong, the key is not masked or appears in stdout, an existing custom header line is lost, two session lines remain, or the step exits 0 without VAULT_TOKEN or when Vault refuses",
+      "command": "uv run --directory cli pytest tests/test_bifrost_agent_action.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "O3: .github/workflows/claude-ollama.yaml has no pull_request or pull_request_target trigger, runs its job in Environment lab with id-token: write and a timeout, calls lab-auth with vault-role localstack-claude and then bifrost-agent before anthropics/claude-code-action, passes no anthropic_api_key input, sets classify_inline_comments false and CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, names its models with the ollama/ prefix (default and --model ollama/deepseek-v4.1-flash), and names no OLLAMA_API_KEY secret or ollama.com base URL",
+      "fails_when": "any of those conditions does not hold",
+      "command": "uv run --directory cli pytest tests/test_ci_workflow.py tests/test_lab_auth_action.py -q -k 'claude or guarded'",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "O4: docs/how-to/trace-an-ai-agent-in-a-github-workflow.md follows the how-to skeleton, the docs indexes match their folders, and the knowledge bundle checks clean",
+      "fails_when": "the skeleton or docs index tests fail, or kmctl check reports an error",
+      "command": "uv run --directory cli pytest tests/test_how_to_skeleton.py tests/test_docs_index.py -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "Targeted terraform plans on both roots, read before applying, list only the resources this ticket adds or changes (the localstack-claude jwt-github role and its ci-bifrost policy; the ci_agent virtual key and its KV secret), and apply cleanly",
+      "fails_when": "a plan lists a resource outside this ticket, or an apply errors",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "Live: claude-ollama.yaml, started with workflow_dispatch on the pushed ticket branch (or, only if pushing is refused, a script setting the same env running claude -p), succeeds through Bifrost; OpenObserve then holds chat spans with gen_ai_agent_name localstack-claude and gen_ai_conversation_id equal to github-<run_id>-<run_attempt>, reported as counts only",
+      "fails_when": "the run fails, or the count of such spans is 0, or span content is printed",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/ci-ingest-driver",
+      "reason": "Row r4 named ollama/glm-5.1, which upstream retired on 2026-09-25 (410 in the live run); the workflow now uses ollama/deepseek-v4.1-flash, the model kmctl-ci uses (spike:kmctl-ci-bifrost/1). Reviewer finding f1.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r4": [
+            "behavior"
+          ]
+        }
+      },
+      "at": "2026-12-13T06:22:31+00:00"
+    }
+  ],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [
+    {
+      "edge": "blocked->ready",
+      "reason": "The post-commit live check (r7, a workflow_dispatch run the reviewer required before ticket_done) found a pre-existing bug: the workflow's prompt step writes the dispatch prompt without a trailing newline, so the GITHUB_OUTPUT heredoc delimiter is never found and every dispatch run fails (history shows no successful dispatch). The one-line fix and its test need one more review round; no finding is waived.",
+      "by": "delegated:jasperginn@gmail.com/ci-ingest-driver",
+      "at": "2026-12-13T06:42:04+00:00"
+    }
+  ],
+  "round": {
+    "kind": "review",
+    "n": 4,
+    "binds": "7aa05ec89e0bed97d1ee1d697be63dba306c16e4fa13967200b93626f06d370c",
+    "started_at": "2026-12-13T06:42:20+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "e8c5a7332177c9e365ab5b03d4bf72e1d0434565",
+    "plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
+    "eval_hash": "e2bd7e99b2f19ebeac818a7a745f2a954d3ec847a49df0b8223a9bf720b2b782",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "fd669d53f4d352c00817007241d42376926e6add082eff27b18d68468a685b66",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-13T05:56:37+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-13T06:01:38+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-13T06:01:47+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-13T06:17:26+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-13T06:22:06+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-13T06:27:45+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-13T06:31:21+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-13T06:33:56+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-12-13T06:41:36+00:00",
+      "by": "review start"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-13T06:42:04+00:00",
+      "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-13T06:42:12+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-13T06:42:17+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-13T06:48:26+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-13T06:48:26+00:00"
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The Alerts section of .okf/components/openobserve.md still opens with 'Cluster alerts are OpenObserve PromQL alerts' and its traps list still says 'critical alerts repeat after 30 minutes'. Both are now false for the two critical SQL alerts in backups.json, which have a 1440-minute silence. The new paragraph sits between the two sentences without correcting either one.",
+      "anchor": ".okf/components/openobserve.md:907",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "5e6bed2490f3dc571d6f898f2592f8da1c4b3f5eeda7f8e88129d74035ec4f0f",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-14T13:20:16+00:00",
+  "checklist": null
+}

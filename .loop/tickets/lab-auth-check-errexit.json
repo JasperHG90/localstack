@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "slug": "lab-auth-check-errexit",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 1,
+  "review_rounds": 1,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261116T064140+0000-42bfc875",
+  "split": "j-20261116T064212+0000-89b08d07",
+  "split_plan_hash": "8e7edd2d8cd17f55a787007754b5a87930d5aca3a4d39a948e85b80dde6c7fe5",
+  "split_hold": false,
+  "commit_sha": "df5217bb1698f39e02217697d68976fbb2889fbb",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/lab-auth-check-errexit",
+  "branch": "loop/lab-auth-check-errexit",
+  "stamps": [
+    "fe4a50d1200936c67a2bb532b46504263ab351a4772853306c14ea7658ade989",
+    "c03493bd96bf312ef2eceb64a9e70c184e63eeb1ae15341f40cbab35d3fbc104"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus-5-5",
+    "hash": "9d69d8a6a9a1f0dd3f3b7630f6c716573baf89036f5d7bb2003363ce721e7f82",
+    "at": "2026-11-16T06:42:13+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the lab-auth-check check step, run as GitHub runs shell: bash (bash --noprofile --norc -e -o pipefail), reaches OVERALL=PASS when every closed-port probe times out and every edge answers",
+      "fails_when": "the step's script exits before printing OVERALL, or prints fewer than five 'timed out' rows, under bash -e -o pipefail with stub curl, timeout and tailscale",
+      "command": "uv run --directory cli pytest tests/test_lab_auth_action.py::test_check_step_survives_errexit -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the repo gates pass",
+      "fails_when": "just pre_commit exits non-zero",
+      "command": "just pre_commit",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "a workflow_dispatch run of lab-auth-check on main prints PASS for the token, the three edges and the five closed ports, and a dispatch from a throwaway branch is refused at the Vault login",
+      "fails_when": "either run's log does not show it",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 1,
+    "binds": "c03493bd96bf312ef2eceb64a9e70c184e63eeb1ae15341f40cbab35d3fbc104",
+    "started_at": "2026-11-16T06:48:36+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "59bb44a83769e314c4ba965c1983caeee50a8c19",
+    "plan_hash": "8e7edd2d8cd17f55a787007754b5a87930d5aca3a4d39a948e85b80dde6c7fe5",
+    "eval_hash": "9d69d8a6a9a1f0dd3f3b7630f6c716573baf89036f5d7bb2003363ce721e7f82",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "8e7edd2d8cd17f55a787007754b5a87930d5aca3a4d39a948e85b80dde6c7fe5",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-16T06:41:51+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-11-16T06:44:16+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-11-16T06:44:18+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-16T06:48:35+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-16T06:51:25+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.2.2.dev1+gd84319696",
+  "at": "2026-11-16T06:51:25+00:00"
+}

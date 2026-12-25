@@ -1,0 +1,103 @@
+[PASS] asset sha256 matches SHA256SUMS vault-plugin-secrets-github-linux-arm64 b61bb44efe2c01d04d0225d72a6548183d3c1d43f8a2f492a6679cf8938f519a
+linux assets in SHA256SUMS: ['vault-plugin-secrets-github-linux-386', 'vault-plugin-secrets-github-linux-amd64', 'vault-plugin-secrets-github-linux-arm', 'vault-plugin-secrets-github-linux-arm64']
+[PASS] unseal
+[PASS] plugin register by sha256 Success! Registered plugin: github
+plugin info: Error reading plugin named github: Error making API request.
+
+URL: GET http://127.0.0.1:18299/v1/sys/plugins/catalog/secret/github
+Code: 404. Errors:
+[PASS] secrets enable -plugin-name=github plugin Success! Enabled the github secrets engine at: github/
+[FAIL] write github/config with throwaway key Error writing data to github/config: Error making API request.
+
+URL: PUT http://127.0.0.1:18299/v1/github/config
+Code: 400. Errors:
+
+* 1 error occurred:
+	* key is not a PEM formatted RSA private key
+[PASS] read github/config {
+  "request_id": "950a1c6f-fbbd-44d8-09de-0a57e2782bb8",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "app_id": 0,
+    "base_url": "https://api.github.com",
+    "exclude_repository_metadata": false,
+    "prv_key": ""
+  },
+  "warnings": null,
+  "mount_type": "github"
+}
+[PASS] write permissionset with 5 permissions + repositories + org_name Success! Data written to: github/permissionset/hermes
+[PASS] read permissionset {
+  "request_id": "6183b1df-546a-89df-d830-98a09d9a20ca",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "installation_id": 0,
+    "org_name": "example-user",
+    "permissions": {
+      "actions": "read",
+      "contents": "write",
+      "issues": "write",
+      "metadata": "read",
+      "pull_requests": "write"
+    },
+    "repositories": [
+      "example-repo"
+    ],
+    "repository_ids": null,
+    "skip_inaccessible_repositories": false
+  },
+  "warnings": null,
+  "mount_type": "github"
+}
+mint attempt (expected to fail, no real App): rc=2
+Error reading github/token/hermes: Error making API request.
+
+URL: GET http://127.0.0.1:18299/v1/github/token/hermes
+Code: 500. Errors:
+
+* 1 error occurred:
+	* failed to create an authenticated GitHub client: could not parse private key: invalid key: Key must be a PEM encoded PKCS1 or PKCS8 key
+mint attempt by installation_id (expected to fail): rc=2
+Error reading github/token: Error making API request.
+
+URL: GET http://127.0.0.1:18299/v1/github/token?installation_id=1
+Code: 500. Errors:
+
+* 1 error occurred:
+	* failed to create an authenticated GitHub client: could not parse private key: invalid key: Key must be a PEM encoded PKCS1 or PKCS8 key
+[PASS] unseal after restart
+[PASS] github/ mount survives restart
+[PASS] config readable after restart (plugin process relaunched) {
+  "request_id": "548a0fe8-768c-85cb-ffa5-f3a4435d4db5",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "app_id": 0,
+    "base_url": "https://api.github.com",
+    "exclude_repository_metadata": false,
+    "prv_key": ""
+  },
+  "warnings": null,
+  "mount_type": "github"
+}
+[PASS] permissionset survives restart
+---- server.log (plugin lines) ----
+   Environment Variables: AI_AGENT, ANSIBLE_GALAXY_CACHE_DIR, AWS_ACCESS_KEY_ID, AWS_ENDPOINT_URL_S3, AWS_SECRET_ACCESS_KEY, BROWSER, BUNDLED_DEBUGPY_PATH, CLAUDECODE, CLAUDE_CODE_CHILD_NOTES_DIR, CLAUDE_CODE_DISABLE_AUTO_MEMORY, CLAUDE_CODE_ENTRYPOINT, CLAUDE_CODE_LAUNCHED_BY_SESSION_IDS, CLAUDE_CODE_MESSAGING_SOCKET, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_SSE_PORT, CLAUDE_CONFIG_DIR, CLAUDE_PLUGIN_DATA, CLAUDE_PLUGIN_ROOT, CLAUDE_PROJECT_DIR, COLORTERM, CONSUL_HTTP_ADDR, COPILOT_DEBUG_NONCE, COREPACK_ENABLE_AUTO_PIN, DEBIAN_FRONTEND, DOCKER_BUILDKIT, GITHUB_PAT, GITHUB_USER, GITHUB_WRITE_PAT, GIT_ASKPASS, GIT_PYTHON_REFRESH, HOME, HOSTNAME, LANG, LESSCLOSE, LESSOPEN, LS_COLORS, MEMEX_API_KEY, MEMEX_SERVER_URL, NOMAD_ADDR, NoDefaultCurrentDirectoryInExePath, PATH, PGDATABASE, PGHOST, PGPASSWORD, PGPORT, PGUSER, PIPX_HOME, PREK_HOME, PROMPT_DIRTRIM, PS1, PWD, PYDEVD_DISABLE_FILE_VALIDATION, PYTHONSTARTUP, REMOTE_CONTAINERS, REMOTE_CONTAINERS_IPC, REMOTE_CONTAINERS_SOCKETS, RUFF_CACHE_DIR, SHELL, SHLVL, SSH_AUTH_SOCK, TAILSCALE_AUTH_KEY, TERM, TERM_PROGRAM, TERM_PROGRAM_VERSION, TYPESAFE_API_KEY, TZ, USER, UV, UV_CACHE_DIR, UV_LINK_MODE, UV_PYTHON_PREFERENCE, UV_RUN_RECURSION_DEPTH, VAULT_ADDR, VIRTUAL_ENV, VIRTUAL_ENV_PROMPT, VSCODE_DEBUGPY_ADAPTER_ENDPOINTS, VSCODE_GIT_ASKPASS_EXTRA_ARGS, VSCODE_GIT_ASKPASS_MAIN, VSCODE_GIT_ASKPASS_NODE, VSCODE_GIT_IPC_HANDLE, VSCODE_IPC_HOOK_CLI, VSCODE_PYTHON_AUTOACTIVATE_GUARD, _
+2026-12-14T12:36:34.257+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:36:34.257+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-gulsn_db/plugins
+2026-12-14T12:36:34.289+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:36:34.289+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-gulsn_db/plugins
+2026-12-14T12:36:34.520+0100 [INFO]  secrets.github.github_6daec1d4.github.vault-plugin-secrets-github: plugin backend successfully initialised: timestamp="2026-12-14T12:36:34.520+0100"
+2026-12-14T12:36:34.767+0100 [INFO]  secrets.github.github_6daec1d4.github: plugin process exited: plugin=/tmp/ghplugin-gulsn_db/plugins/vault-plugin-secrets-github id=318864
+   Environment Variables: AI_AGENT, ANSIBLE_GALAXY_CACHE_DIR, AWS_ACCESS_KEY_ID, AWS_ENDPOINT_URL_S3, AWS_SECRET_ACCESS_KEY, BROWSER, BUNDLED_DEBUGPY_PATH, CLAUDECODE, CLAUDE_CODE_CHILD_NOTES_DIR, CLAUDE_CODE_DISABLE_AUTO_MEMORY, CLAUDE_CODE_ENTRYPOINT, CLAUDE_CODE_LAUNCHED_BY_SESSION_IDS, CLAUDE_CODE_MESSAGING_SOCKET, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_SSE_PORT, CLAUDE_CONFIG_DIR, CLAUDE_PLUGIN_DATA, CLAUDE_PLUGIN_ROOT, CLAUDE_PROJECT_DIR, COLORTERM, CONSUL_HTTP_ADDR, COPILOT_DEBUG_NONCE, COREPACK_ENABLE_AUTO_PIN, DEBIAN_FRONTEND, DOCKER_BUILDKIT, GITHUB_PAT, GITHUB_USER, GITHUB_WRITE_PAT, GIT_ASKPASS, GIT_PYTHON_REFRESH, HOME, HOSTNAME, LANG, LESSCLOSE, LESSOPEN, LS_COLORS, MEMEX_API_KEY, MEMEX_SERVER_URL, NOMAD_ADDR, NoDefaultCurrentDirectoryInExePath, PATH, PGDATABASE, PGHOST, PGPASSWORD, PGPORT, PGUSER, PIPX_HOME, PREK_HOME, PROMPT_DIRTRIM, PS1, PWD, PYDEVD_DISABLE_FILE_VALIDATION, PYTHONSTARTUP, REMOTE_CONTAINERS, REMOTE_CONTAINERS_IPC, REMOTE_CONTAINERS_SOCKETS, RUFF_CACHE_DIR, SHELL, SHLVL, SSH_AUTH_SOCK, TAILSCALE_AUTH_KEY, TERM, TERM_PROGRAM, TERM_PROGRAM_VERSION, TYPESAFE_API_KEY, TZ, USER, UV, UV_CACHE_DIR, UV_LINK_MODE, UV_PYTHON_PREFERENCE, UV_RUN_RECURSION_DEPTH, VAULT_ADDR, VIRTUAL_ENV, VIRTUAL_ENV_PROMPT, VSCODE_DEBUGPY_ADAPTER_ENDPOINTS, VSCODE_GIT_ASKPASS_EXTRA_ARGS, VSCODE_GIT_ASKPASS_MAIN, VSCODE_GIT_ASKPASS_NODE, VSCODE_GIT_IPC_HANDLE, VSCODE_IPC_HOOK_CLI, VSCODE_PYTHON_AUTOACTIVATE_GUARD, _
+2026-12-14T12:36:34.850+0100 [INFO]  core: successfully setup plugin runtime catalog
+2026-12-14T12:36:34.850+0100 [INFO]  core: upgrading plugin information: plugins=[]
+2026-12-14T12:36:34.850+0100 [INFO]  core: successfully setup plugin catalog: plugin-directory=/tmp/ghplugin-gulsn_db/plugins
+2026-12-14T12:36:34.888+0100 [INFO]  secrets.github.github_6daec1d4.github.vault-plugin-secrets-github: plugin backend successfully initialised: timestamp="2026-12-14T12:36:34.887+0100"
+2026-12-14T12:36:34.954+0100 [INFO]  secrets.github.github_6daec1d4.github: plugin process exited: plugin=/tmp/ghplugin-gulsn_db/plugins/vault-plugin-secrets-github id=319004
+FAILURES: ['write github/config with throwaway key']

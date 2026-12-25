@@ -1,0 +1,37 @@
+backup written to /home/radxa/nomad.hcl.spike-bak-20261211, sha 80cd8511b40855d3
+podman version 4.9.3 | driver binary 2025-12-10
+baseline: 18 containers, redis 0bdb41b7e6bf, consumer consumer-7de15183-a320-dc5b-f887-eae04df9eecc 9acaf40db97f
+  cda82eda8caf alloy-3a0cb4de-20c0-3f92-a37f-5fe39a23a2ca started 1796911217
+  0ffae0fc0a6a backend-18494434-96ed-4801-6bda-050d43a80093 started 1796975070
+  a43663f1cc93 backend-5c084264-18a5-89c7-01fe-d8663446705d started 1796057371
+  054394ae4226 bifrost-c74cbf6d-34cc-597f-3496-ceb29e836357 started 1796909736
+  9acaf40db97f consumer-7de15183-a320-dc5b-f887-eae04df9eecc started 1796561025
+  cf5573f53a11 driftwatch-38ff43ff-faa3-c1ab-18b3-d46c3ba3fc16 started 1796057374
+  9d5c7047bf29 frontend-18494434-96ed-4801-6bda-050d43a80093 started 1796827816
+  ca276ea58653 frontend-5c084264-18a5-89c7-01fe-d8663446705d started 1796057372
+  4c148b93b4c1 hermes-4bcf6cae-cf25-b892-b8d4-dc514def8d89 started 1796909922
+  e9c1ee3ecc84 nats-5627d504-90a5-4525-8efe-e312e8ac9e10 started 1796057405
+  c86f66a58585 nats-exporter-5627d504-90a5-4525-8efe-e312e8ac9e10 started 1796057405
+  00365583dde2 node-exporter-72a1cc93-5e2d-837d-a348-bc3bb669b52b started 1796057371
+  4e79cf6f8e98 oauth2-proxy-452018db-f421-6063-3636-82043eebb8a4 started 1796057456
+  650697891d54 oauth2-proxy-e11387fc-0744-cf74-633f-21f83bc1aa0c started 1796057457
+  74fc02240016 openviking-4cb6b4a6-e22a-4627-8b88-5dc7af0300f1 started 1796916023
+  991a60a876a5 otel-hostmetrics-ec510768-7464-4369-8c19-2f82ff2bf2ce started 1796851089
+  f653b4459339 ov-auth-proxy-4bcf6cae-cf25-b892-b8d4-dc514def8d89 started 1796909798
+  0bdb41b7e6bf redis-3208109b-d43e-8372-89e2-e181d3dd3820 started 1796057374
+added line to plugin config: extra_labels = ["job_name", "task_group_name", "task_name", "namespace", "node_name"]
+config validate: ['Configuration is valid!', 'rc=0']
+[labels on] nomad restarted, agent health 200 after 13s
+[labels on] systemctl: active, health 200
+[labels on] before 18, after 18; gone []; new id ['backend-18494434-96ed-4801-6bda-050d43a80093']; added []
+[labels on] running containers carrying Nomad labels: 1 of 18
+  backend-18494434-96ed-4801-6bda-050d43a80093: {'com.hashicorp.nomad.alloc_id': '18494434-96ed-4801-6bda-050d43a80093', 'com.hashicorp.nomad.job_name': 'dash', 'com.hashicorp.nomad.namespace': 'default', 'com.hashicorp.nomad.node_name': 'radxa-dragon-q6a', 'com.hashicorp.nomad.task_group_name': 'dash', 'com.hashicorp.nomad.task_name': 'backend'}
+[recreate] podman stop 9acaf40db97f (consumer-7de15183-a320-dc5b-f887-eae04df9eecc)
+[recreate] new container 00c78483395b after 28s, labels: {'com.hashicorp.nomad.alloc_id': '7de15183-a320-dc5b-f887-eae04df9eecc', 'com.hashicorp.nomad.job_name': 'ov-sync-consumer', 'com.hashicorp.nomad.namespace': 'default', 'com.hashicorp.nomad.node_name': 'radxa-dragon-q6a', 'com.hashicorp.nomad.task_group_name': 'ov-sync-consumer', 'com.hashicorp.nomad.task_name': 'consumer'}
+[restore] config sha 80cd8511b40855d3, matches original: True
+[restored] nomad restarted, agent health 200 after 12s
+[restored] systemctl: active, health 200
+[restore] 18 containers running, baseline names missing: []
+[restore] redis id now 0bdb41b7e6bf (baseline 0bdb41b7e6bf)
+[restore] consumer 00c78483395b labels: {'com.hashicorp.nomad.alloc_id': '7de15183-a320-dc5b-f887-eae04df9eecc', 'com.hashicorp.nomad.job_name': 'ov-sync-consumer', 'com.hashicorp.nomad.namespace': 'default', 'com.hashicorp.nomad.node_name': 'radxa-dragon-q6a', 'com.hashicorp.nomad.task_group_name': 'ov-sync-consumer', 'com.hashicorp.nomad.task_name': 'consumer'}
+RESULT survived=False running_gained_labels=False recreated_has_job_name=True

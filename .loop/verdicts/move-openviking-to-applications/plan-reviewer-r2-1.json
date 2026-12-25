@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Resolved. test_openviking_version, test_openviking_keep_paid_results and the README path in test_ov_fresh_instance are in prose and `touches`; ov.conf.json paths stay; r1 runs `uv run --directory cli pytest -q`.",
+      "anchor": "cli/tests/test_openviking_version.py:15",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r1"
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Resolved. eval r2 now runs the `show` recipe and greps a non-empty `ghcr.io/jasperhg90/...:tag`. The backtick tag lookups run under `bash -uc` without pipefail, so a broken relative path yields an empty tag rather than an error; the grep for a non-empty tag after the colon is the check that catches that. The base image is `ghcr.io/volcengine`, so only the derived jasperhg90 tag matches.",
+      "anchor": "## Outcomes",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "1e47d9dd1a96a666bb15ea28003fbef76ebd93f7fbb7759885bf2fe2ce3d352f"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-05T20:45:13+00:00",
+  "checklist": null
+}

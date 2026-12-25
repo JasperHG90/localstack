@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O1 touched accepted ADR 0047 without saying what changes, and the sibling openobserve-alerts plans its own superseding record for the same rule.",
+      "anchor": ".loop/plans/openobserve-service-dashboards/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "a39c43a7b8be11a8e7bf5b249d8b23b050627fbb6fc2e183126a2292f3089754"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-09T20:18:26+00:00",
+  "checklist": null
+}

@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "slug": "mlflow-to-openobserve",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "612d71a09d8af86ff0873ec8e4fcee27b26ce32b2af5ca9cf896f0d67f194dff",
+    "tree": "4b3fc0ab289f98596b67a1bb00cedbdaa5960bd8",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/send-traces-to-openobserve.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/reference/vault-human-auth.md"
+        ]
+      }
+    ],
+    "at": "2026-12-08T19:03:20+00:00"
+  },
+  "ask": "j-20261208T114924+0000-a63aced9",
+  "split": "j-20261208T150608+0000-09042841",
+  "split_plan_hash": "164d666c4c4c5f417677b35f5f771adff912bb939c9f137db79f18c43ba7be4f",
+  "split_hold": false,
+  "commit_sha": "7290717286c00c4812da25e82a61ade4bcbeeb46",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/mlflow-to-openobserve",
+  "branch": "loop/mlflow-to-openobserve",
+  "stamps": [
+    "689a2b769b3c397c1a174e8b54e9992be34e97afef315b05a7537e1a2ff9fc68",
+    "612d71a09d8af86ff0873ec8e4fcee27b26ce32b2af5ca9cf896f0d67f194dff"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/coordinator",
+    "hash": "1cbfe64441f5f42a1b576626991677634d049aad5d26a2dd4880502b5ad8cf71",
+    "at": "2026-12-08T15:02:49+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the openobserve jobspec runs openobserve/openobserve:v1.2.0 on orangepi4a in local mode with S3 storage, sets ZO_COMPACT_DATA_RETENTION_DAYS, mounts a host volume for ZO_DATA_DIR, reads its SeaweedFS credentials only through AWS_WEB_IDENTITY_TOKEN_FILE, AWS_ROLE_ARN and an https AWS_ENDPOINT_URL_STS, and its SeaweedFS role trusts only its own job",
+      "fails_when": "the image tag differs, the node constraint is not orangepi4a, retention is unset, ZO_S3_ACCESS_KEY or ZO_S3_SECRET_KEY is set to anything, the STS endpoint is not https, the host volume and its node constraint disagree, or the role in local.seaweedfs_iam trusts another job",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "OpenObserve's UI host routes through its own oauth2-proxy with Vault sign-in, and the guard script and HAProxy tests cover it",
+      "fails_when": "HAProxy sends the UI host straight to OpenObserve, the guard script does not cover the new oauth2-proxy jobspec, or the HAProxy tests fail",
+      "command": "python3 scripts/check_oauth2_proxy_guard.py && uv run --directory cli pytest tests/api/test_haproxy.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the root password is a random_password written to Vault KV and rendered from Vault into the job, never a literal",
+      "fails_when": "ZO_ROOT_USER_PASSWORD appears as a literal in any jobspec or .tf file, or is not read from Vault in the template",
+      "command": "uv run --directory cli pytest tests/test_openobserve.py -q -k password",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the knowledge bundle, C4 diagrams and the new how-to describe OpenObserve, and repo hooks, the CLI suite and the dash tile tests pass",
+      "fails_when": "kmctl check, the C4 test, the how-to skeleton test, just pre_commit, the CLI suite or the dash tile tests fail",
+      "command": "just pre_commit && uv run --directory cli pytest -q && uv run --directory applications/dash/backend pytest tests/test_tiles.py -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "after both applies: an unauthenticated browser request to the OpenObserve host redirects to Vault sign-in; after sign-in and OpenObserve's login, an OTLP span with gen_ai attributes posted to OpenObserve shows in its UI and LLM Insights; OpenObserve's data objects appear in its SeaweedFS bucket; the alloc's memory stays below its reservation for 24 hours; and the build records reservation and measured memory beside MLflow's 1536 MB",
+      "fails_when": "the host serves OpenObserve without Vault sign-in, the span is missing, the bucket stays empty, the alloc OOMs or sits at its cap, or the memory figures are not recorded",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "612d71a09d8af86ff0873ec8e4fcee27b26ce32b2af5ca9cf896f0d67f194dff",
+    "started_at": "2026-12-08T19:03:25+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "4b3fc0ab289f98596b67a1bb00cedbdaa5960bd8",
+    "plan_hash": "164d666c4c4c5f417677b35f5f771adff912bb939c9f137db79f18c43ba7be4f",
+    "eval_hash": "1cbfe64441f5f42a1b576626991677634d049aad5d26a2dd4880502b5ad8cf71",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "164d666c4c4c5f417677b35f5f771adff912bb939c9f137db79f18c43ba7be4f",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-08T11:49:43+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-08T15:07:01+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-08T16:02:54+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-08T18:50:18+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-08T18:59:15+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-08T19:03:20+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T19:07:58+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T19:07:59+00:00"
+}

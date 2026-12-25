@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "edge-proxy.md described OpenObserve as behind an oauth2-proxy gate.",
+      "anchor": ".okf/components/edge-proxy.md:37",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "orangepi4a.md description and the nodes index named OpenObserve's oauth2-proxy.",
+      "anchor": ".okf/nodes/orangepi4a.md:4",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "dex.md still listed the browser sign-in as owed by the operator.",
+      "anchor": ".okf/components/dex.md:104",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "5426cebd1229284e3eb45d5da7458efd3227723986109518f4f92c66f943e12d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T10:25:23+00:00",
+  "checklist": null
+}

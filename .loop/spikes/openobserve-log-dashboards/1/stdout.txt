@@ -1,0 +1,24 @@
+rows: nomad 240/240, journal 120/120
+
+nomad columns (12): ['_timestamp', 'alloc_id', 'body', 'dropped_attributes_count', 'filename', 'host', 'job', 'log_file_name', 'log_file_path', 'loki_attribute_labels', 'stream', 'task']
+  planned columns missing: none
+  host: empty in 0 rows; top values [('node2', 120), ('node1', 120)]
+  task: empty in 0 rows; top values [('api', 60), ('web', 60), ('bifrost-proxy', 60), ('bifrost-worker', 60)]
+  alloc_id: empty in 0 rows; top values [('9f767c45-0000-4000-8000-bde54164d839', 30), ('5bc8fbbc-0000-4000-8000-b0c1cb91ce37', 30), ('076ce2ef-0000-4000-8000-7733d7210dff', 30), ('2827688d-0000-4000-8000-5f2d1cfb10f6', 30), ('c6a53877-0000-4000-8000-3fc1f17fd374', 30), ('a6233255-0000-4000-8000-e6a10d464138', 30), ('f1446bea-0000-4000-8000-bd69d76d4330', 30), ('a6eb8c9e-0000-4000-8000-87b0ec1d7da0', 30)]
+  stream: empty in 0 rows; top values [('stderr', 120), ('stdout', 120)]
+  body: empty in 0 rows; top values (bodies)
+  newest row: {'_timestamp': 1796881600741325, 'alloc_id': '076ce2ef-0000-4000-8000-7733d7210dff', 'body': 'GET /healthz 200 3ms #node2-web-29', 'dropped_attributes_count': 0, 'filename': '/nomad/alloc/076ce2ef-0000-4000-8000-7733d7210dff/alloc/logs/web.stdout.0', 'host': 'node2', 'job': 'nomad', 'log_file_name': 'web.stdout.0', 'log_file_path': '/nomad/alloc/076ce2ef-0000-4000-8000-7733d7210dff/alloc/logs/web.stdout.0', 'loki_attribute_labels': 'alloc_id,task,job,host,stream,filename', 'stream': 'stdout', 'task': 'web'}
+
+journal columns (9): ['_timestamp', 'body', 'dropped_attributes_count', 'host', 'job', 'level', 'loki_attribute_labels', 'nodename', 'unit']
+  planned columns missing: none
+  host: empty in 0 rows; top values [('node2', 60), ('node1', 60)]
+  unit: empty in 24 rows; top values [(None, 24), ('docker.service', 24), ('consul.service', 24), ('nomad.service', 24), ('vault.service', 24)]
+  nodename: empty in 0 rows; top values [('node2-fqdn', 60), ('node1-fqdn', 60)]
+  level: empty in 10 rows; top values [('info', 44), ('warning', 22), ('debug', 22), ('error', 22), (None, 10)]
+  body: empty in 0 rows; top values (bodies)
+  newest row: {'_timestamp': 1796881551119498, 'body': 'panic in handler #node2-59', 'dropped_attributes_count': 0, 'host': 'node2', 'job': 'loki.source.journal.journal', 'loki_attribute_labels': 'host,job,nodename', 'nodename': 'node2-fqdn'}
+
+journal _timestamp span 1152s (written span ~1150s)
+written journal entries without PRIORITY: 10, without _SYSTEMD_UNIT: 24
+
+RESULT: planned columns present

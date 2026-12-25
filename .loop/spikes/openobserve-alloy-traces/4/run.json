@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-alloy-traces",
+  "n": 4,
+  "command": "uv run --no-project python -u /tmp/claude-1000/s/257606435861/scratchpad/spike-oo-r2/spike.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-oo-r2/spike.py",
+      "copy": "files/spike.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "f1e53dbe64b9e8fd2f1ee25e48661780cb5d5695",
+  "fingerprint": "44f5cf693bd5927a5613ddc0651fe4cfa42a1f63cbe73d2496f68a5d09a0d14e",
+  "started_at": "2026-12-08T21:04:25+00:00",
+  "finished_at": "2026-12-08T21:08:15+00:00",
+  "duration_seconds": 230.226,
+  "timeout_seconds": 500.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

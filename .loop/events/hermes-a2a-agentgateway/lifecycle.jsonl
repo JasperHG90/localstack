@@ -1,0 +1,4 @@
+{"at": "2026-12-17T08:41:28+00:00", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-17T09:10:52+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-17T09:20:43+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-17T15:04:15+00:00", "by": "delegated:jasperginn@gmail.com/agent", "from": "stub", "grant": "g26", "kind": "done", "notified": false, "outside": true, "reason": "Built while HALT was engaged for manual commits; merged to main in PR #18 and live on the cluster.", "schema_version": "1.0", "sha": "2316950f4fa9a280581d7c507c7addeff420d9c1", "step": "ticket-done-outside"}

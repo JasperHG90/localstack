@@ -1,0 +1,7 @@
+now: 2026-12-11T08:00:16+00:00
+request 1: HTTP 200 in 1.3s
+  finish_reason: tool_calls | completion_tokens: 144 | content: "I'll check the available streams and query the nomad log stream for the last hour."
+  tool_call name=search_logs args={"stream": "nomad", "sql": "SELECT count(*) FROM \"nomad\" WHERE level='error'", "start_time": "2026-12-11T07:00:16Z", "end_time": "2026-12-11T08:00:16Z"}
+request 2: HTTP 200 in 1.2s
+  finish_reason: stop | completion_tokens: 43 | content: "There were 42 error-level log lines in the 'nomad' stream during the last hour (07:00–08:00 UTC on 2026-12-11)."
+RISK DOES NOT HOLD: text answer uses the result

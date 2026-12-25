@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-enterprise",
+  "n": 8,
+  "command": "uv run python /tmp/claude-1000/s/257606435861/scratchpad/spike-ent-fga/spike2_swap.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-ent-fga/spike2_swap.py",
+      "copy": "files/spike2_swap.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/257606435861/scratchpad/spike-ent-fga/common.py",
+      "copy": "files/common.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "75a2c312fa997a128b2c9f6016733e85f3ad46c8",
+  "fingerprint": "9f342f113d7a9dbe884ac4c1cb6e9cfc392e8dfdcf6ac4460de5512033e7f9de",
+  "started_at": "2026-12-09T05:32:55+00:00",
+  "finished_at": "2026-12-09T05:33:25+00:00",
+  "duration_seconds": 30.156,
+  "timeout_seconds": 600.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}

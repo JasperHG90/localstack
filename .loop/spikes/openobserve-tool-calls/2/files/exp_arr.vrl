@@ -1,0 +1,7 @@
+if .gen_ai_operation_name == "chat" {
+  c = .
+  c.span_id = "00000000000000aa"
+  c.gen_ai_operation_name = "execute_tool"
+  . = [., c]
+}
+.

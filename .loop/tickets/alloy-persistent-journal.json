@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "slug": "alloy-persistent-journal",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 1,
+  "review_rounds": 2,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "41dc9a727b293d97110455bdf99f2f12f43cb7cffaa185e40e57a0ba8c10aba0",
+    "tree": "5655a3dde37a515669f5346731f805e2bfead003",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/observability-pipeline.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/nodes/orangepi4a.md"
+        ]
+      }
+    ],
+    "at": "2026-12-12T10:50:12+00:00"
+  },
+  "ask": null,
+  "split": "j-20261212T102436+0000-02a80fa9",
+  "split_plan_hash": "691c000fab71cf5774f060922c69147418667c72e1ff89889c00722a71b3bacf",
+  "split_hold": false,
+  "commit_sha": "afe1688fcbe43a5b772de1cd42f0b864a0ec2e8b",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/alloy-persistent-journal",
+  "branch": "loop/alloy-persistent-journal",
+  "stamps": [
+    "b30b5b90dcfa6e18ffd6207b68a862c91b7a35351f723caab2797ff15e95e4d6",
+    "41dc9a727b293d97110455bdf99f2f12f43cb7cffaa185e40e57a0ba8c10aba0"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus-5.5",
+    "hash": "4c01c229da8822450604a08139eb907e7c05ea6f5a552c904a2a06e172531c64",
+    "at": "2026-12-12T10:26:10+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "O1: in alloy.hcl, loki.source.journal \"journal\" sets no path, so Alloy reads both /run/log/journal and /var/log/journal; it keeps max_age = \"1h\" and its component label, and the job still mounts /var/log, /run/log/journal and /etc/machine-id read-only",
+      "fails_when": "the journal source sets a path, max_age is not 1h, the component is renamed, or one of the three read-only mounts is missing",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k journal",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "O1: the alloy task reserves 192 MB and 180 MHz with GOMEMLIMIT=163MiB; the nomad-allocs sidecar keeps 20 MB and 20 MHz; neither has memory_max",
+      "fails_when": "Alloy's memory is not 192, GOMEMLIMIT is not 163MiB, either CPU or the sidecar's memory changes, or memory_max appears",
+      "command": "uv run --directory cli pytest tests/test_alloy.py -q -k nomad_allocs_task",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "O1: .okf/components/observability-pipeline.md states that Alloy reads the persistent journal and runs under 192 MB with GOMEMLIMIT=163MiB; every gate passes",
+      "fails_when": "the page still says 108 MB or 92MiB, omits /var/log/journal, or just pre_commit, the cli tests or kmctl check fails",
+      "command": "grep -q '/var/log/journal' .okf/components/observability-pipeline.md && grep -q '163MiB' .okf/components/observability-pipeline.md && ! grep -q '92MiB' .okf/components/observability-pipeline.md && just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "Live, around the infrastructure apply from main with a saved plan targeting nomad_job.alloy: before it, OpenObserve is up and the plan changes only nomad_job.alloy; after it, OpenObserve's journal stream holds fresh lines from all five hostnames, none older than one hour before the apply and none duplicated by the replay; Alloy's memory stays under its 192 MB limit on every node with no OOM kill",
+      "fails_when": "the plan touches any other resource, a hostname has no fresh journal lines, a line older than an hour before the apply arrives, the replay duplicates lines, or an Alloy allocation is OOM-killed or reaches its limit on any node",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 2,
+    "binds": "41dc9a727b293d97110455bdf99f2f12f43cb7cffaa185e40e57a0ba8c10aba0",
+    "started_at": "2026-12-12T10:50:16+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "5655a3dde37a515669f5346731f805e2bfead003",
+    "plan_hash": "691c000fab71cf5774f060922c69147418667c72e1ff89889c00722a71b3bacf",
+    "eval_hash": "4c01c229da8822450604a08139eb907e7c05ea6f5a552c904a2a06e172531c64",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "691c000fab71cf5774f060922c69147418667c72e1ff89889c00722a71b3bacf",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-11T19:05:00+00:00",
+      "by": "promote"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-12T10:26:08+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-12T10:26:17+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-12T10:33:34+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-12T10:39:35+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-12T10:50:12+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T10:55:54+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-12T10:55:54+00:00"
+}

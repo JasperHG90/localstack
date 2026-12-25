@@ -1,0 +1,181 @@
+{
+  "schema_version": "1.0",
+  "slug": "onboard-repo-skill",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 3,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "91e89a2049abaac0d9b7852d8bbb1abd24177bc9b74e9e267649763f7ce43176",
+    "tree": "ef69b04fbda79753e6b720c58e27c641d5685167",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261118T145648+0000-d5b1f67e",
+        "paths": [
+          ".claude/skills/onboard-repo/SKILL.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261118T145648+0000-ace80a85",
+        "paths": [
+          ".claude/skills/onboard-repo/SKILL.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261118T145648+0000-3c49d675",
+        "paths": [
+          ".claude/skills/onboard-repo/SKILL.md"
+        ]
+      }
+    ],
+    "at": "2026-11-18T14:56:48+00:00"
+  },
+  "ask": "j-20261118T143930+0000-74d7ad6a",
+  "split": "j-20261118T144632+0000-86359719",
+  "split_plan_hash": "b224d5f0e49ecdf6ebbac304b7c5a24fd1ffd65713bbfa7ac0f2f8fa5cb201fb",
+  "split_hold": false,
+  "commit_sha": "4619abc1264f2e1f414ceddc5584176f16cb5b67",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/onboard-repo-skill",
+  "branch": "loop/onboard-repo-skill",
+  "stamps": [
+    "eabd7f93732a338b9a8a05e4953c5f9251f05e44373f195a03e6a4399f5a2020",
+    "91e89a2049abaac0d9b7852d8bbb1abd24177bc9b74e9e267649763f7ce43176",
+    "a47e7399f88fea61b34f3a17e2aed463b063ddfb2ab908c3d164656a40803e50"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/planner",
+    "hash": "596367b2edb81a21ee592dee8d219ed003fb3289210d7fdf2ace1d724e433032",
+    "at": "2026-11-18T14:47:56+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the onboard-repo skill is tracked by git: .gitignore does not ignore .claude/skills/onboard-repo/SKILL.md, and its front matter has name onboard-repo and a description",
+      "fails_when": "git check-ignore matches the file, the file is missing, or the name or description is absent or different",
+      "command": "uv run --directory cli pytest tests/test_onboard_repo_skill.py::test_skill_is_tracked_and_named -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "every repository path the skill cites in backticks exists in the repository",
+      "fails_when": "a cited path does not exist",
+      "command": "uv run --directory cli pytest tests/test_onboard_repo_skill.py::test_cited_paths_exist -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the caller workflow the skill prints uses only inputs the lab-auth action declares, passes no tailscale-client-id or tailscale-audience, sets environment lab and id-token write, and has no pull_request trigger",
+      "fails_when": "the workflow names an undeclared input, a Tailscale input, misses environment lab or id-token write, or triggers on pull_request or pull_request_target",
+      "command": "uv run --directory cli pytest tests/test_onboard_repo_skill.py::test_caller_workflow_template -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the skill applies only a saved plan it checked: it calls terraform plan -out and terraform apply on that file, never just apply or a bare terraform apply, and stops for the operator on any change outside the expected list",
+      "fails_when": "the skill runs just apply, a terraform apply without a plan file, pipes yes, or applies without the stop-on-unexpected check",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r5",
+      "behavior": "the skill covers every onboarding step: lab environment, vault_ci_callers entry, prefix map when syncing docs, the exact-list tests, both applies with a vault read check, commit through the loop, asking before push, and the pinned caller workflow; the how-to links to it",
+      "fails_when": "a step is missing or wrong, it pushes without asking, or the how-to does not link the skill",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 3,
+    "binds": "a47e7399f88fea61b34f3a17e2aed463b063ddfb2ab908c3d164656a40803e50",
+    "started_at": "2026-11-18T15:00:47+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "5dcad266522f5f74730281cc2359accc2010abd4",
+    "plan_hash": "b224d5f0e49ecdf6ebbac304b7c5a24fd1ffd65713bbfa7ac0f2f8fa5cb201fb",
+    "eval_hash": "596367b2edb81a21ee592dee8d219ed003fb3289210d7fdf2ace1d724e433032",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "b224d5f0e49ecdf6ebbac304b7c5a24fd1ffd65713bbfa7ac0f2f8fa5cb201fb",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-11-18T14:39:58+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-11-18T14:47:55+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-11-18T14:47:58+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-11-18T14:50:49+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-11-18T14:54:53+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-11-18T14:56:48+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-11-18T15:03:03+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.2.2.dev1+gd84319696",
+  "at": "2026-11-18T15:03:03+00:00"
+}

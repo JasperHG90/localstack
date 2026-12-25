@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan says allowed_requests matches the operator's UI screenshot and O1's test asserts the exact allowed_requests, but the plan never lists which keys are on and which are off. Spike 2 mentions 13 ON keys and the operator's OFF keys without naming them. The screenshot is not in the repo, so the builder in its worktree and the code reviewer have no record to build or check the exact set against, and the test would pin whatever the builder guesses. Write the ON and OFF key names into the plan, with model_retrieve already renamed.",
+      "anchor": ".loop/plans/bifrost-local-provider/README.md:22",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "6f76157c8e612a05a8d7e00b9bbce87264366f471b1e70c69fc6df09f66d4d86"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-11T18:17:29+00:00",
+  "checklist": null
+}

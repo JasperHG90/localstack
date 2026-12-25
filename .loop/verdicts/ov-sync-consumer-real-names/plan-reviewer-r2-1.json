@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Migration. Answered by the move to OV_SYNC_DELIVERED_V2. The first pass seeds from what OpenViking holds at the predicted locations, and r6b replays the production state. Content the old consumer deleted is no longer trusted as delivered. One gap remains in the seed path and is raised as p3.",
+      "anchor": ".loop/plans/ov-sync-consumer-real-names/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r6b"
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Upload file name. Pinned: `to` is the predicted folder, and the temp_upload name and source_name are the raw base name. r3 adds TestUploadKeepsRawName. Sanitizing an already-sanitized segment gives the same segment, so sending the predicted folder as `to` lands where the spike's raw `to` landed.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/consumer.go:470",
+      "category": "contract",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "Moving to an empty record bucket loses every pending retry of a key whose OpenViking copy is still there but older than the object. When a send fails, the old consumer records it as pending and DoubleAcks the event (handle on errDeferred), so no event is left for that version. Only the old record's pending entry made catch-up send it again: seed sees a pending, due entry and calls repair. With V2 empty, seed finds no entry. copySince is false because the copy predates the object, so seed leaves the key 'for its event', and that event was already acked. repair never runs, because the key counts as present. The newer version stays undelivered until the key changes again. Failed updates (text or upload) over an older copy are exactly this case. r6b covers present-and-current content and deleted content, but not present-and-stale content. Fix one of two ways. Carry the old bucket's pending entries whose ETag matches the current object into V2 once; that drops r6b's 'old record bucket is read' fails_when. Or let seed send when the copy is older and no event for the version can still be queued. Then add a stale-present key to r6b. A spike can size this: count the entries in OV_SYNC_DELIVERED that are pending, whose ETag matches the current object, and whose predicted location holds a copy older than the object's LastModified. The same seed path leaves same-ETag re-puts unrecorded forever (the copy predates the re-put). That case is harmless: the content is identical, and the key is in `want` by predicted URI, so nothing deletes it.",
+      "anchor": "applications/ov-sync-consumer/internal/consumer/catchup.go:118",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r6b"
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "O1's touches leave out the files the bucket move changes. The record bucket name is the RecordBucket constant in applications/ov-sync-consumer/internal/stream/stream.go, not record.go or main.go. docs/reference/nats.md and .okf/components/ov-sync-consumer.md name OV_SYNC_DELIVERED and its role. plan.split reads touches, so the facts must list stream.go, and the docs that the prose's migration makes wrong.",
+      "anchor": "applications/ov-sync-consumer/internal/stream/stream.go:18",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "418216677c8531d265b6d846e475accb6357530d3a680423583b3bbeed66173e"
+  },
+  "by": "process:loopctl/2.4.0",
+  "at": "2026-12-01T21:39:59+00:00",
+  "checklist": null
+}

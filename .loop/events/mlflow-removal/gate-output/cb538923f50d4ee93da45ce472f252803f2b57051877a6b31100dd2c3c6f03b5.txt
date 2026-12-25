@@ -1,0 +1,41 @@
+cli/.venv/bin/activate:81:VIRTUAL_ENV='/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv'
+cli/.venv/bin/activate.csh:34:setenv VIRTUAL_ENV '/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv'
+cli/.venv/bin/activate.fish:82:set -gx VIRTUAL_ENV '/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv'
+cli/.venv/bin/activate.nu:72:    const virtual_env = '/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv'
+cli/.venv/bin/activate.bat:29:@for %%i in ("/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv") do @set "VIRTUAL_ENV=%%~fi"
+cli/.venv/bin/localstack:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/httpx:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/markdown-it:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/pytest:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/py.test:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/idna:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/typer:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/pygmentize:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/dmypy:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/stubtest:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/mypyc:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/mypy:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/bin/stubgen:1:#!/home/vscode/workspace.worktrees/mlflow-removal/cli/.venv/bin/python
+cli/.venv/lib/python3.13/site-packages/_editable_impl_localstack_cli.pth:1:/home/vscode/workspace.worktrees/mlflow-removal/cli/src
+cli/.venv/lib/python3.13/site-packages/localstack_cli-0.2.0.dist-info/direct_url.json:1:{"url":"file:///home/vscode/workspace.worktrees/mlflow-removal/cli","dir_info":{"editable":true}}
+cli/.venv/lib/python3.13/site-packages/ruff-0.16.1.dist-info/METADATA:474:- Databricks ([MLflow](https://github.com/mlflow/mlflow))
+applications/dash/backend/.venv/bin/activate:81:VIRTUAL_ENV='/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv'
+applications/dash/backend/.venv/bin/activate.csh:34:setenv VIRTUAL_ENV '/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv'
+applications/dash/backend/.venv/bin/activate.fish:82:set -gx VIRTUAL_ENV '/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv'
+applications/dash/backend/.venv/bin/activate.nu:72:    const virtual_env = '/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv'
+applications/dash/backend/.venv/bin/activate.bat:29:@for %%i in ("/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv") do @set "VIRTUAL_ENV=%%~fi"
+applications/dash/backend/.venv/bin/dash-app:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/httpx:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/idna:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/py.test:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/pytest:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/uvicorn:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/pygmentize:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/mypy:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/mypyc:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/dmypy:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/stubgen:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/bin/stubtest:1:#!/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/.venv/bin/python
+applications/dash/backend/.venv/lib/python3.13/site-packages/_editable_impl_dash_app.pth:1:/home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend/src
+applications/dash/backend/.venv/lib/python3.13/site-packages/dash_app-0.1.0.dist-info/direct_url.json:1:{"url":"file:///home/vscode/workspace.worktrees/mlflow-removal/applications/dash/backend","dir_info":{"editable":true}}
+applications/dash/backend/.venv/lib/python3.13/site-packages/ruff-0.16.4.dist-info/METADATA:474:- Databricks ([MLflow](https://github.com/mlflow/mlflow))

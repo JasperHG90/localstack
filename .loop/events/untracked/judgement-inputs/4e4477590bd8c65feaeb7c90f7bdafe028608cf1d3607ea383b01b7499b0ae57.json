@@ -1,0 +1,1 @@
+{"ask":"Restore the live Bifrost key and Vault secret names after the history scrub without putting them in the public repo: read them from untracked prod.tfvars variables so plans show zero change to bifrost and grafana"}

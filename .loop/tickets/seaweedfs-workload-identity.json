@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "slug": "seaweedfs-workload-identity",
+  "stage": "done",
+  "attempts": 1,
+  "plan_rounds": 2,
+  "review_rounds": 3,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "36adeb7f28cc16b72cafe706d8fc15a361da71a8f323c16cb68b3ecb2c4a1a59",
+    "tree": "ea5b45ac47ea41e3084840c093366ae9465d7e9e",
+    "decisions": [
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/explanation/workload-identity.md"
+        ]
+      }
+    ],
+    "at": "2026-10-20T06:39:00+00:00"
+  },
+  "ask": "j-20261019T173118+0000-f2537ae7",
+  "split": "j-20261019T205857+0000-a8a9cfd5",
+  "split_plan_hash": "e5f857b026da4ade8480d3edc7af0d25d4572c48be71451ed9802b83f7d90ca1",
+  "split_hold": false,
+  "commit_sha": "b5a9a175e50415776e253eb3ee34db9548c2d611",
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": "/home/vscode/workspace.worktrees/seaweedfs-workload-identity",
+  "branch": "loop/seaweedfs-workload-identity",
+  "stamps": [
+    "c1bac8b5b568ff7219134717ecb7d3e498c26fdc9bcaf9b58e3cbcd1949bf4c8",
+    "1e4cd7551b960a7bc216b205f111cd2ddcf227a075b29537ea63704106e5adc3",
+    "ea06296c375c08873e978fc234c8ced569a369353ddaa2c7355f286adb3af0db",
+    "36adeb7f28cc16b72cafe706d8fc15a361da71a8f323c16cb68b3ecb2c4a1a59"
+  ],
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/planner",
+    "hash": "2c3f0194b8838f21da599be026aa487224a465d5e5d4aee64bff21f2ce5bbcd5",
+    "at": "2026-10-20T04:37:26+00:00"
+  },
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "The SeaweedFS jobspec starts weed server with -s3.iam.config pointing at a rendered IAM config that sets policy.defaultEffect Deny, reads the STS signing key from default/seaweedfs/sts, names Nomad's issuer as the OIDC provider with audience seaweedfs, and gives each job in the keyless job list one role whose trust policy holds StringEquals oidc:nomad_job_id and StringLike oidc:sub global:default:<job>:* for that job, and whose policy reaches only that job's bucket.",
+      "fails_when": "the flag or the template is missing, defaultEffect is not Deny, the signing key comes from anywhere but default/seaweedfs/sts, a role's trust policy lacks either job condition or names another job, a role's policy reaches another bucket, or the provider sets policyClaim",
+      "command": "uv run --directory cli pytest tests/test_seaweedfs_iam_config.py -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "After the apply, batch job wi-probe with a seaweedfs-audience identity exchanges its JWT for the wi-probe role and writes to bucket wi-probe, and wi-probe-other asking for the same role gets 403. The admin key, a static-key user from seaweedfs-buckets and a second applications-root terraform plan (no changes) all still work.",
+      "fails_when": "the probe cannot write, the other probe is not refused, any static key or the clean plan breaks, or the evidence is not recorded in the review",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r3",
+      "behavior": "Both probe jobs are purged and the wi-probe role and bucket are gone from the job list and from SeaweedFS before the ticket closes.",
+      "fails_when": "nomad job status or the admin key's bucket list still shows a probe, or the job list still names wi-probe",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r4",
+      "behavior": ".okf/components/workload-identity-chain.md describes the SeaweedFS role binding and the EdDSA key trap, and a decision record says why per-job trust policies replace MinIO's claim mode, with the policyClaim comma-split bug as the rejected alternative.",
+      "fails_when": "the page or the record is missing, or either omits the binding conditions or the claim-mode bug",
+      "command": null,
+      "judgment": true
+    }
+  ],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": {
+    "kind": "review",
+    "n": 3,
+    "binds": "36adeb7f28cc16b72cafe706d8fc15a361da71a8f323c16cb68b3ecb2c4a1a59",
+    "started_at": "2026-10-20T06:39:01+00:00",
+    "passes": [
+      "reviewer"
+    ],
+    "tree": "ea5b45ac47ea41e3084840c093366ae9465d7e9e",
+    "plan_hash": "e5f857b026da4ade8480d3edc7af0d25d4572c48be71451ed9802b83f7d90ca1",
+    "eval_hash": "2c3f0194b8838f21da599be026aa487224a465d5e5d4aee64bff21f2ce5bbcd5",
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": true,
+    "outcome": "pass"
+  },
+  "plan_hash": "e5f857b026da4ade8480d3edc7af0d25d4572c48be71451ed9802b83f7d90ca1",
+  "intent": {
+    "epic": "seaweedfs-migration",
+    "depends_on": [
+      "seaweedfs-buckets"
+    ],
+    "priority": 4
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-10-19T17:50:30+00:00",
+      "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-10-19T21:01:46+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-10-20T06:20:34+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-10-20T06:30:03+00:00",
+      "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-10-20T06:33:54+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-10-20T06:35:42+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-10-20T06:37:44+00:00",
+      "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-10-20T06:39:00+00:00",
+      "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-10-20T06:40:57+00:00",
+      "by": "done"
+    }
+  ],
+  "by": "process:loopctl/2.2.2.dev1+gd84319696",
+  "at": "2026-10-20T06:40:57+00:00"
+}

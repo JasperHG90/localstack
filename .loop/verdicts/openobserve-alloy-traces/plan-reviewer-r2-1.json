@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Test files sat in the wrong outcomes' touches.",
+      "anchor": ".loop/plans/openobserve-alloy-traces/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The mint ran during an OpenObserve restart with no readiness wait, and never reran after a data wipe.",
+      "anchor": ".loop/plans/openobserve-alloy-traces/README.md",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "dc668e226ff6f8b60f5e4e9c405fa18839ddb893e1b9b71e2d54d989196b15c0"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-08T21:15:30+00:00",
+  "checklist": null
+}

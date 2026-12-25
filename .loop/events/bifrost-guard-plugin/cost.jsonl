@@ -1,0 +1,8 @@
+{"at": "2026-12-17T09:24:02+00:00", "command": "python3 /tmp/claude-1000/s/970455183487/scratchpad/spike/guards.py", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-12-17T09:24:38+00:00", "command": "python3 /tmp/claude-1000/s/970455183487/scratchpad/spike/scan.py", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
+{"at": "2026-12-17T09:28:17+00:00", "command": "python3 /tmp/claude-1000/s/970455183487/scratchpad/spike/arguments.py", "exit": 0, "kind": "spike", "n": 3, "schema_version": "1.0"}
+{"at": "2026-12-17T16:06:39+00:00", "command": "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/claude-1000/s/970455183487/scratchpad/hits/hits.py", "exit": 0, "kind": "spike", "n": 4, "schema_version": "1.0"}
+{"at": "2026-12-17T18:46:38+00:00", "command": "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/claude-1000/s/970455183487/scratchpad/lines/lines.py", "exit": 0, "kind": "spike", "n": 5, "schema_version": "1.0"}
+{"at": "2026-12-17T18:50:56+00:00", "command": "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/claude-1000/s/970455183487/scratchpad/recount/recount.py", "exit": 0, "kind": "spike", "n": 6, "schema_version": "1.0"}
+{"at": "2026-12-17T18:59:57+00:00", "command": "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/claude-1000/s/970455183487/scratchpad/vendors/lines.py", "exit": 0, "kind": "spike", "n": 7, "schema_version": "1.0"}
+{"at": "2026-12-17T19:03:50+00:00", "command": "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/claude-1000/s/970455183487/scratchpad/recount2/recount.py", "exit": 0, "kind": "spike", "n": 8, "schema_version": "1.0"}

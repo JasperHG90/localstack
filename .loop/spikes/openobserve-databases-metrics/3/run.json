@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "openobserve-databases-metrics",
+  "n": 3,
+  "command": "uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-dbm-r4/r4_dbm_1536.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/982613833943/scratchpad/spike-dbm-r4/r4_dbm_1536.py",
+      "copy": "files/r4_dbm_1536.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "f524eb0b6f42afae7f0bb9680421290ed59c8939",
+  "fingerprint": "a979aa8a4466e9ec1401e6ca52d767009de90f3da937c935599e9d3a505ea412",
+  "started_at": "2026-12-11T08:04:38+00:00",
+  "finished_at": "2026-12-11T08:38:54+00:00",
+  "duration_seconds": 2055.714,
+  "timeout_seconds": 5400.0,
+  "exit": 1,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/3.1.1",
+  "moved_from": null
+}
