@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "Unlisted risk: the deployable images cannot reach a fake GitHub as planned. PR 23 hardcodes https://api.github.com and https://codeload.github.com in main.go, and the sandbox ticket's proxy allows a fixed list of hosts per program. No ticket adds a GitHub address setting or says how the proxy list differs for a local run. A justfile and a compose file alone cannot deliver O1.",
+      "anchor": ".loop/plans/cluster-maintainer-local-run/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The fakes O1 runs against do not exist as something compose can start. In PR 23 they are httptest helpers inside _test.go files that take a *testing.T. O1's touches name no fakes program or image, so the largest piece of work in this ticket is not in its facts.",
+      "anchor": ".loop/plans/cluster-maintainer-local-run/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "DRY_RUN shows nothing of what would be filed. OpenIssue and OpenPR return 'dry run, nothing filed' or 'dry run, nothing opened' and drop the title, body, branch and files, and no code logs them. O2 promises to print them but touches only the justfile, and the Intent promises the same of the update check, which O1 starts without saying it.",
+      "anchor": ".loop/plans/cluster-maintainer-local-run/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "Unlisted risk: 'the same sandboxed images that a node would run' is false if the node is the riscv64 board. Under this machine's riscv64 emulation Landlock returns ENOSYS and loading a seccomp filter returns EINVAL, so a program that refuses to start without its limits (sandbox O2) cannot start here. The plan must say the local run uses the host's architecture and what that leaves untested, or keep riscv64 out of the claim.",
+      "anchor": ".loop/plans/cluster-maintainer-local-run/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "78f30f42782d227fa453105224a28498a15988e4477df98a7f896542c77900fb"
+  },
+  "by": "process:loopctl/3.1.1",
+  "at": "2026-12-25T12:21:33+00:00",
+  "checklist": null
+}
