@@ -1,0 +1,7 @@
+WARNING: sonic/ast only supports (go1.17~1.26 and amd64 CPU) or (go1.20~1.26 and arm64 CPU), but your environment is not suitable and will fallback to encoding/json
+=== RUN   TestLater
+    later_test.go:55: returned after 637.465µs in state TASK_STATE_SUBMITTED
+    later_test.go:66: after 3.051571388s: TASK_STATE_COMPLETED with "late answer"
+--- PASS: TestLater (3.06s)
+PASS
+ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server	3.060s
