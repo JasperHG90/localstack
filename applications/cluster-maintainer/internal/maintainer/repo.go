@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -42,8 +43,8 @@ func LoadComponents() ([]Component, error) {
 type Repo struct {
 	Name     string // owner/name
 	API      api.API
-	Archives string // where source archives come from
-	DryRun   bool
+	Archives string    // where source archives come from
+	DryRun   io.Writer // when set, gets what would be filed, and nothing is filed
 }
 
 // Snapshot is the text files of main at one commit.
@@ -219,10 +220,34 @@ func (r *Repo) post(ctx context.Context, path string, in, out any) error {
 	return r.API.Post(ctx, "/repos/"+r.Name+path, body, http.StatusCreated, out)
 }
 
+// changedLines shows everything between the first and the last changed line, old
+// and then new.
+func changedLines(path, before, after string) string {
+	old, new := strings.Split(before, "\n"), strings.Split(after, "\n")
+	start := 0
+	for start < min(len(old), len(new)) && old[start] == new[start] {
+		start++
+	}
+	end := 0
+	for end < min(len(old), len(new))-start && old[len(old)-1-end] == new[len(new)-1-end] {
+		end++
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, "File: %s, from line %d\n", path, start+1)
+	for _, line := range old[start : len(old)-end] {
+		out.WriteString("- " + line + "\n")
+	}
+	for _, line := range new[start : len(new)-end] {
+		out.WriteString("+ " + line + "\n")
+	}
+	return out.String()
+}
+
 // OpenIssue files an issue and returns its address.
 func (r *Repo) OpenIssue(ctx context.Context, title, body string) (string, error) {
-	if r.DryRun {
-		return "dry run, nothing filed", nil
+	if r.DryRun != nil {
+		_, err := fmt.Fprintf(r.DryRun, "\n=== DRY RUN: would file an issue\nTitle: %s\n\n%s\n=== END\n", title, body)
+		return "dry run, nothing filed", err
 	}
 	var out struct {
 		HTMLURL string `json:"html_url"`
@@ -234,8 +259,13 @@ func (r *Repo) OpenIssue(ctx context.Context, title, body string) (string, error
 // OpenPR commits files on a new branch from the snapshot and opens a draft pull
 // request. An existing branch means the change was proposed before, and stays.
 func (r *Repo) OpenPR(ctx context.Context, s *Snapshot, branch, title, body string, files map[string]string) (string, error) {
-	if r.DryRun {
-		return "dry run, nothing opened", nil
+	if r.DryRun != nil {
+		var changes strings.Builder
+		for _, path := range slices.Sorted(maps.Keys(files)) {
+			changes.WriteString(changedLines(path, s.Files[path].Text, files[path]))
+		}
+		_, err := fmt.Fprintf(r.DryRun, "\n=== DRY RUN: would open a draft pull request from %s\nTitle: %s\n\n%s\n\n%s=== END\n", branch, title, body, &changes)
+		return "dry run, nothing opened", err
 	}
 	type entry struct {
 		Path    string `json:"path"`

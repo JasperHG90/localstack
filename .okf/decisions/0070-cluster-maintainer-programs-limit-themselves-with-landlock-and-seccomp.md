@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-25T19:34:23Z
-status: draft
+status: stable
 sources:
   - resource: "applications/cluster-maintainer/internal/sandbox"
   - resource: "applications/cluster-maintainer/cmd/proxy"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md
   - /decisions/0069-the-cluster-maintainer-stands-alone-and-splits-its-agents-by-credential.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-25T20:46:07Z
 ---
 
 # ADR 0070: Cluster maintainer programs limit themselves with Landlock and seccomp

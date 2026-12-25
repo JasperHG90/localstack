@@ -69,3 +69,19 @@ func TestMaintainerHasNoHermesSetting(t *testing.T) {
 		t.Error("the prompt mentions Hermes")
 	}
 }
+
+func TestAnotherGitHubAddressNeedsADryRun(t *testing.T) {
+	for _, name := range []string{"GITHUB_API_URL", "GITHUB_ARCHIVE_URL"} {
+		env := map[string]string{"GITHUB_REPO": "me/lab", name: "http://fakes:8000"}
+		if _, err := repo(env); err == nil {
+			t.Errorf("%s was accepted without DRY_RUN", name)
+		}
+		env["DRY_RUN"] = "1"
+		if r, err := repo(env); err != nil || r.DryRun == nil {
+			t.Errorf("%s with DRY_RUN gave %+v, %v", name, r, err)
+		}
+	}
+	if r, err := repo(map[string]string{}); err != nil || r.DryRun != nil || r.API.URL != githubAPI || r.Archives != githubArchives {
+		t.Errorf("no address gave %+v, %v", r, err)
+	}
+}

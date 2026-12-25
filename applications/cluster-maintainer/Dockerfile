@@ -1,5 +1,6 @@
 # The images of the cluster maintainer: diagnostician, maintainer and proxy are
-# what gets deployed. The *-attack and peer targets are for `just test-sandbox`.
+# what gets deployed. The *-attack and peer targets are for `just test-sandbox`, and
+# fakes is for running the others on a laptop.
 ARG GRAFEO=v0.6.4
 
 FROM --platform=$BUILDPLATFORM golang:1.27-trixie AS source
@@ -13,7 +14,7 @@ FROM source AS plain
 ARG TARGETARCH
 RUN --mount=type=cache,target=/root/.cache/go-build \
     export CGO_ENABLED=0 GOARCH=$TARGETARCH; \
-    go build -trimpath -ldflags='-s -w' -o /out/ ./cmd/maintainer ./cmd/proxy ./internal/sandbox/peer \
+    go build -trimpath -ldflags='-s -w' -o /out/ ./cmd/maintainer ./cmd/proxy ./cmd/fakes ./internal/sandbox/peer \
     && go test -c -trimpath -o /out/maintainer.test ./cmd/maintainer
 
 # Grafeo's C library. Its project publishes none for riscv64, so that one is
@@ -87,3 +88,7 @@ COPY --from=plain /out/peer /peer
 FROM gcr.io/distroless/static-debian13:nonroot AS peer
 COPY --from=plain /out/peer /peer
 ENTRYPOINT ["/peer"]
+
+FROM gcr.io/distroless/static-debian13:nonroot AS fakes
+COPY --from=plain /out/fakes /fakes
+ENTRYPOINT ["/fakes"]

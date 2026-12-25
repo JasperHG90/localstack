@@ -5,6 +5,11 @@ _cross := "apt-get update -qq && apt-get install -y -qq gcc-riscv64-linux-gnu >/
 _env := "export CGO_ENABLED=1 GOOS=linux GOARCH=riscv64 CC=riscv64-linux-gnu-gcc CGO_LDFLAGS=-L/repo/applications/cluster-maintainer/lib/riscv64 CGO_CFLAGS=-Wno-deprecated-declarations"
 _flags := "-trimpath -tags grafeo,netgo,osusergo -ldflags='-s -w -linkmode external -extldflags -static'"
 
+# What the local run talks to: `fakes`, or `live` for the real services.
+mode := "fakes"
+project := "cluster-maintainer-" + mode
+_compose := "LOCAL_GROUP=$(id -g) docker compose -p " + project + " --profile " + mode + " -f compose.yaml" + if mode == "live" { " -f compose.live.yaml" } else { "" }
+
 # Format check, vet and the tests that need no Grafeo library.
 test:
     docker run --rm {{ _repo }} golang:1.27-trixie bash -euc 'test -z "$(gofmt -l .)"; go vet ./...; go test -count=1 ./...'
@@ -44,3 +49,48 @@ test-filter:
 test-board:
     docker run --rm {{ _repo }} golang:1.27-trixie bash -euc "{{ _cross }}; {{ _env }}; go test -c -buildvcs=false {{ _flags }} -o lib/diagnostician.test ./internal/diagnostician"
     docker run --rm --platform linux/riscv64 -v "$PWD/lib:/lib-test:ro" alpine /lib-test/diagnostician.test
+
+# Build the images and start them on this machine. `just mode=live up` uses the real services.
+up: images (_build "" "fakes") _credentials
+    {{ _compose }} up -d --wait
+
+# Ask a running agent a question, the diagnostician unless AGENT says otherwise.
+ask QUESTION AGENT="diagnostician": up
+    {{ _compose }} run --rm -T ask ask http://{{ AGENT }}:8080/ /secrets/callers {{ quote(QUESTION) }}
+
+# Check for updates once, and print what the maintainer would file.
+check: up
+    {{ _compose }} run --rm -T maintainer check
+
+# Stop the agents. The diagnostician keeps its memory unless you add `-v`.
+down *ARGS:
+    {{ _compose }} down {{ ARGS }}
+
+logs *ARGS:
+    {{ _compose }} logs {{ ARGS }}
+
+_config:
+    {{ _compose }} config --format json
+
+# Each program gets a folder of its own, because it may read all of it.
+[script("bash")]
+_credentials:
+    set -euo pipefail
+    umask 027
+    folder=local/{{ mode }}
+    mkdir -p $folder/{caller,diagnostician,maintainer}
+    if [ ! -s $folder/caller/callers ]; then
+      echo "operator:$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')" > $folder/caller/callers
+    fi
+    for agent in diagnostician maintainer; do cmp -s $folder/caller/callers $folder/$agent/callers || cp $folder/caller/callers $folder/$agent/callers; done
+    for file in diagnostician/gateway-token diagnostician/openobserve-login maintainer/gateway-token maintainer/github-token; do
+      if [ ! -s $folder/$file ]; then
+        if [ {{ mode }} = live ]; then echo "$folder/$file is missing. The README says what goes in it." >&2; exit 1; fi
+        echo made:up > $folder/$file
+      fi
+    done
+    chmod -R u=rwX,g=rX,o= $folder
+
+# End-to-end tests of the local run. Without a NAME it runs every test in local_test.py.
+test-local NAME="": images (_build "" "fakes peer")
+    python3 local_test.py {{ NAME }}
