@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "A version of digits and dots is still a free field: an IP address or any number from a private log passes, reaches the maintainer's model, and can be written into a public issue. The plan needs the maintainer to accept only a version that is a real upstream release after the pin, checked in code before the model runs.",
+      "anchor": ".loop/plans/cluster-maintainer-orchestrator/README.md:37",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The plan does not say where the links in the maintainer's answer come from, and O1's touches leave out maintainer.go, where the tools get the URLs GitHub returned. With only handler.go and server.go, the links can come only from the model's answer, which a release note can steer, so untrusted text would reach the program that reads private logs.",
+      "anchor": ".loop/plans/cluster-maintainer-orchestrator/README.md:75",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "O2 is marked support, which loopctl defines as serving another outcome. No outcome needs O2, it fixes a problem of its own (P2) and the operator sees it. It also names G1, which says nothing about scheduled checks.",
+      "anchor": ".loop/plans/cluster-maintainer-orchestrator/README.md:80",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "ad8a327400f76ae63cc01cb9ba28767f62926cd95d184fa581a25a1286334b5e"
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T22:04:37+00:00",
+  "checklist": null
+}
