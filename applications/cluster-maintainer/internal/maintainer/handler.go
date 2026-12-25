@@ -22,7 +22,7 @@ const Name = "localstack-maintainer"
 
 // CheckSettings are the environment variables of one scheduled check.
 var CheckSettings = settings.Names{
-	Required:  []string{"MODEL_URL", "MODEL", "GATEWAY_TOKEN_FILE", "GITHUB_REPO", "GITHUB_TOKEN_FILE"},
+	Required:  []string{"MODEL_URL", "MODEL", "GATEWAY_TOKEN_FILE", "PROXY_SOCKET", "GITHUB_REPO", "GITHUB_TOKEN_FILE"},
 	Optional:  []string{"DRY_RUN"},
 	Forbidden: []string{"OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE", "NOMAD_URL", "NOMAD_TOKEN_FILE", "MEMORY_DIR"},
 }

@@ -8,10 +8,15 @@ import (
 	grafeo "github.com/GrafeoDB/grafeo/crates/bindings/go"
 )
 
+// memoryLimit is fixed because Grafeo cannot see the container's limit from inside
+// the sandbox, and would then take 768 MiB.
+const memoryLimit uint64 = 256 << 20
+
 type grafeoGraph struct{ db *grafeo.Database }
 
 func openGraph(path string) (graph, error) {
-	db, err := grafeo.Open(path)
+	limit := memoryLimit
+	db, err := grafeo.OpenWithOptions(path, &grafeo.Options{MemoryLimit: &limit})
 	if err != nil {
 		return nil, err
 	}

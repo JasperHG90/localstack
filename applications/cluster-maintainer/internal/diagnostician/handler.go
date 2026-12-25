@@ -38,7 +38,7 @@ Answer in this order, in plain text: the cause, or that you did not find it; the
 var Settings = settings.Names{
 	Required: []string{
 		"LISTEN_ADDR", "PUBLIC_URL", "CALLERS_FILE", "MODEL_URL", "MODEL", "EMBEDDING_MODEL",
-		"GATEWAY_TOKEN_FILE", "MEMORY_DIR", "OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE",
+		"GATEWAY_TOKEN_FILE", "PROXY_SOCKET", "MEMORY_DIR", "OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE",
 	},
 	Optional:  []string{"NOMAD_URL", "NOMAD_TOKEN_FILE"},
 	Forbidden: []string{"GITHUB_TOKEN_FILE", "GITHUB_REPO"},

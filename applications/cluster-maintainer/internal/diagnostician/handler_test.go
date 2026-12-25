@@ -17,7 +17,7 @@ func start(t *testing.T, modelURL string) *httptest.Server {
 	given := map[string]string{
 		"LISTEN_ADDR": "127.0.0.1:0", "PUBLIC_URL": "https://gateway.test/diagnose",
 		"CALLERS_FILE": testkit.TokenFile(t, testkit.Callers), "MODEL_URL": modelURL, "MODEL": "m", "EMBEDDING_MODEL": "e",
-		"GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"), "MEMORY_DIR": t.TempDir(),
+		"GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"), "PROXY_SOCKET": "/nonexistent", "MEMORY_DIR": t.TempDir(),
 		"OPENOBSERVE_URL": "http://127.0.0.1:1", "OPENOBSERVE_LOGIN_FILE": testkit.TokenFile(t, "user:password"),
 	}
 	env, err := settings.Load(func(name string) string { return given[name] }, Settings)
