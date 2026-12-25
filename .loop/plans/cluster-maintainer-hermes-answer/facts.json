@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-hermes-answer",
-  "plan_hash": "59cc705d8df325870916c679fce80284d79de54d6a0cf990a5cfbfe555ad5de5",
+  "plan_hash": "8fab329290b7f4024f74e3b446a0b7f34b8856af16a645f572bf0cbef4cecb13",
   "problems": [
     {
       "id": "P1",
@@ -11,13 +11,13 @@
   "goals": [
     {
       "id": "G1",
-      "text": "What Hermes is told holds no copied log line and no secret."
+      "text": "What Hermes is told holds no evidence, no copied log line of three words or more, and no secret."
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "Hermes gets the cause and the next step of a diagnosis, and nothing copied from the logs",
+      "change": "Hermes gets the cause and the next step of a diagnosis, without the evidence and without copied log lines",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -28,12 +28,13 @@
       "touches": [
         "applications/cluster-maintainer/internal/diagnostician/handler.go",
         "applications/cluster-maintainer/internal/diagnostician/tools.go",
+        "applications/cluster-maintainer/internal/diagnostician/memory.go",
         "applications/cluster-maintainer/internal/server/server.go",
         "new:applications/cluster-maintainer/internal/diagnostician/hermes.go",
         "applications/cluster-maintainer/cmd/fakes/world.go",
         "applications/cluster-maintainer/README.md"
       ],
-      "checked_by": "tests over A2A as hermes and as operator with the same fake model, and the local run",
+      "checked_by": "tests over A2A as hermes and as operator with the same fake model: a short log line, a second question, a remembered problem; and the local run",
       "seen_by": "operator"
     }
   ]
