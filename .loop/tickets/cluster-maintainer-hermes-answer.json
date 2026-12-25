@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-hermes-answer",
-  "stage": "stub",
+  "stage": "planning",
   "attempts": 0,
   "plan_rounds": 0,
   "review_rounds": 0,
@@ -38,7 +38,14 @@
     ],
     "priority": null
   },
-  "history": [],
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-25T22:35:23+00:00",
+      "by": "promote"
+    }
+  ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T22:02:16+00:00"
+  "at": "2026-12-25T22:35:23+00:00"
 }
