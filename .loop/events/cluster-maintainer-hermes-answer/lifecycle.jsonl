@@ -2,3 +2,4 @@
 {"at": "2026-12-25T22:35:23+00:00", "by": "promote", "from": "stub", "grant": "g28", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "ticket-promote", "to": "planning"}
 {"at": "2026-12-25T22:35:40+00:00", "binds": "59cc705d8df325870916c679fce80284d79de54d6a0cf990a5cfbfe555ad5de5", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-25T22:37:22+00:00", "dispatched_at": "2026-12-25T22:35:40+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-25T22:36:54+00:00"}}
+{"at": "2026-12-25T22:37:27+00:00", "binds": "8fab329290b7f4024f74e3b446a0b7f34b8856af16a645f572bf0cbef4cecb13", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
