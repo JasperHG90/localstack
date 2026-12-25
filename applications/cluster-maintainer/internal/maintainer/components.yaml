@@ -1,0 +1,133 @@
+# What the maintainer watches. `tag` captures the version in an upstream release
+# tag, and each pin's `pattern` captures it in our file.
+# `update: pr` means moving the pins is the whole change. `issue` means a person
+# has more to do first, and `why` says what.
+- name: agentgateway
+  repo: agentgateway/agentgateway
+  update: pr
+  pins:
+  - {file: deployments/applications/services.tf, pattern: 'agentgateway_version = "([^"]+)"'}
+- name: alloy
+  repo: grafana/alloy
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/alloy.hcl, pattern: 'grafana/alloy:v([\d.]+)"'}
+- name: kitops
+  repo: kitops-ml/kitops
+  update: pr
+  pins:
+  - {file: deployments/applications/services/embark.hcl, pattern: 'kitops-ml/kitops:v([\d.]+)"'}
+- name: node-exporter
+  repo: prometheus/node_exporter
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/node-exporter.hcl, pattern: 'prom/node-exporter:v([\d.]+)"'}
+- name: oauth2-proxy
+  repo: oauth2-proxy/oauth2-proxy
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/oauth2-proxy.hcl, pattern: 'oauth2-proxy/oauth2-proxy:v([\d.]+)"'}
+  - {file: deployments/infrastructure/services/oauth2-proxy-registry-ui.hcl, pattern: 'oauth2-proxy/oauth2-proxy:v([\d.]+)"'}
+- name: postgres-exporter
+  repo: prometheus-community/postgres_exporter
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/postgres.hcl, pattern: 'postgres-exporter:v([\d.]+)"'}
+- name: prometheus
+  repo: prometheus/prometheus
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/prometheus.hcl, pattern: 'prom/prometheus:v([\d.]+)"'}
+- name: prometheus-nats-exporter
+  repo: nats-io/prometheus-nats-exporter
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/nats.hcl, pattern: 'prometheus-nats-exporter:([\d.]+)"'}
+- name: rclone
+  repo: rclone/rclone
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/restore-s3.hcl, pattern: 'rclone/rclone:([\d.]+)"'}
+- name: registry
+  repo: distribution/distribution
+  update: pr
+  pins:
+  - {file: deployments/applications/services/registry.hcl, pattern: 'library/registry:([\d.]+)"'}
+- name: seaweedfs
+  repo: seaweedfs/seaweedfs
+  update: pr
+  pins:
+  - {file: deployments/infrastructure/services/seaweedfs.hcl, pattern: 'chrislusf/seaweedfs:([\d.]+)"'}
+- name: consul
+  repo: hashicorp/consul
+  update: issue
+  why: &hashistack It runs on every node and is upgraded with Ansible, one node at a time.
+  pins:
+  - {file: bootstrap/inventory/group_vars/all.yml, pattern: '(?m)^  consul: ([\d.]+)-1$'}
+- name: nomad
+  repo: hashicorp/nomad
+  update: issue
+  why: *hashistack
+  pins:
+  - {file: bootstrap/inventory/group_vars/all.yml, pattern: '(?m)^  nomad: ([\d.]+)-1$'}
+- name: nomad-driver-podman
+  repo: hashicorp/nomad-driver-podman
+  update: issue
+  why: *hashistack
+  pins:
+  - {file: bootstrap/inventory/group_vars/all.yml, pattern: '(?m)^  nomad-driver-podman: ([\d.]+)-1$'}
+- name: vault
+  repo: hashicorp/vault
+  update: issue
+  why: *hashistack
+  pins:
+  - {file: bootstrap/inventory/group_vars/all.yml, pattern: '(?m)^  vault: ([\d.]+)-1$'}
+- name: hermes
+  repo: NousResearch/hermes-agent
+  update: issue
+  why: &image Our own image is built on it, and must be built and pushed before its tag moves.
+  pins:
+  - {file: applications/hermes/Dockerfile, pattern: 'nousresearch/hermes-agent:v([\d.]+)'}
+- name: openviking
+  repo: volcengine/OpenViking
+  update: issue
+  why: *image
+  pins:
+  - {file: deployments/applications/services.tf, pattern: 'volcengine/openviking:v([\d.]+)"'}
+- name: nats
+  repo: nats-io/nats-server
+  update: issue
+  why: The pin follows a minor version, and it holds JetStream data.
+  pins:
+  - {file: deployments/infrastructure/services/nats.hcl, pattern: 'docker.io/nats:([\d.]+)-alpine"'}
+- name: dex
+  repo: dexidp/dex
+  update: issue
+  why: &digest It is pinned by digest, so the new digest has to be looked up and checked.
+  pins:
+  - {file: deployments/applications/services/dex.hcl, pattern: 'digest ALONE \(tag v([\d.]+)\)'}
+- name: lego
+  repo: go-acme/lego
+  update: issue
+  why: *digest
+  pins:
+  - {file: deployments/infrastructure/services/acme.hcl, pattern: 'digest ALONE \(tag v([\d.]+)\)'}
+- name: openfga
+  repo: openfga/openfga
+  update: issue
+  why: *digest
+  pins:
+  - {file: deployments/applications/services/openfga.hcl, pattern: 'digest ALONE \(tag v([\d.]+)\)'}
+- name: openobserve
+  repo: openobserve/openobserve
+  update: issue
+  why: *digest
+  pins:
+  - {file: deployments/applications/services/openobserve.hcl, pattern: 'digest ALONE \(tag v([\d.]+)\)'}
+- name: opentelemetry-collector
+  repo: open-telemetry/opentelemetry-collector-releases
+  update: issue
+  why: *digest
+  pins:
+  - {file: deployments/infrastructure/services/otel-hostmetrics.hcl, pattern: 'collector-contrib ([\d.]+), pinned'}
+  - {file: deployments/applications/services/otel-postgres.hcl, pattern: 'collector-contrib ([\d.]+), the image'}

@@ -1,0 +1,56 @@
+set shell := ["bash", "-euc"]
+
+# Keep this equal to the Grafeo version in go.mod.
+grafeo := "v0.6.4"
+_repo := '-v "$(git rev-parse --show-toplevel):/repo" -w /repo/applications/cluster-maintainer -v cluster-maintainer-go:/go'
+_cross := "apt-get update -qq && apt-get install -y -qq gcc-riscv64-linux-gnu >/dev/null"
+_env := "export CGO_ENABLED=1 GOOS=linux GOARCH=riscv64 CC=riscv64-linux-gnu-gcc CGO_LDFLAGS=-L/repo/applications/cluster-maintainer/lib/riscv64 CGO_CFLAGS=-Wno-deprecated-declarations"
+_flags := "-trimpath -tags grafeo,netgo,osusergo -ldflags='-s -w -linkmode external -extldflags -static'"
+
+# Format check, vet and the tests that need no Grafeo library.
+test:
+    docker run --rm {{ _repo }} golang:1.27-trixie bash -euc 'test -z "$(gofmt -l .)"; go vet ./...; go test -count=1 ./...'
+
+# The diagnostician's tests with its real memory, on this machine's architecture.
+test-memory: _grafeo-native
+    docker run --rm {{ _repo }} golang:1.27-trixie bash -euc 'export CGO_LDFLAGS=-L$PWD/lib/native LD_LIBRARY_PATH=$PWD/lib/native CGO_CFLAGS=-Wno-deprecated-declarations; \
+      go vet -tags grafeo ./internal/diagnostician; go test -count=1 -v -tags grafeo ./internal/diagnostician' | tee lib/test-memory.log
+    grep -q '^--- PASS: TestRememberAndRecall ' lib/test-memory.log
+    grep -q '^--- PASS: TestAConversationSurvivesARestart ' lib/test-memory.log
+
+# Grafeo's own build of its C library.
+_grafeo-native:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "$(uname -m)" in
+        aarch64 | arm64) arch=aarch64 sum=c16c89e588acfa56affb1dc64c9dd4a1bb718a0e032773481c3b0152be5ab80f ;;
+        x86_64) arch=x86_64 sum=841c693f0eb36463b144ae230d03a4bfdf139689d69fc4da9fd1ff861b764bc6 ;;
+        *) echo "Grafeo publishes no library for $(uname -m)" >&2; exit 1 ;;
+    esac
+    mkdir -p lib/native
+    archive="lib/grafeo-{{ grafeo }}-$arch.tar.gz"
+    [ -f "$archive" ] || curl -fsSL -o "$archive" "https://github.com/GrafeoDB/grafeo/releases/download/{{ grafeo }}/grafeo-c-{{ grafeo }}-$arch-unknown-linux-gnu-all.tar.gz"
+    echo "$sum  $archive" | shasum -a 256 -c -
+    tar -xzf "$archive" -C lib/native
+    find lib/native -mindepth 2 -name 'libgrafeo_c.so' -exec mv {} lib/native/ \;
+
+# Grafeo's C library for riscv64, which its project does not publish. Needed once per version.
+grafeo:
+    mkdir -p lib/riscv64
+    docker run --rm -v "$PWD/lib/riscv64:/out" rust:1.100-slim-trixie bash -euc '{{ _cross }} git ca-certificates; \
+      rustup target add riscv64gc-unknown-linux-gnu; \
+      git clone -q --depth 1 --branch {{ grafeo }} https://github.com/GrafeoDB/grafeo /b; cd /b; rm rust-toolchain.toml; \
+      export CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER=riscv64-linux-gnu-gcc CC_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-gcc; \
+      cargo build --locked --profile ci-release -p grafeo-c --features full --target riscv64gc-unknown-linux-gnu; \
+      cp target/riscv64gc-unknown-linux-gnu/ci-release/libgrafeo_c.a /out/'
+
+# Both programs for a riscv64 board, as static binaries in bin/. Run `just grafeo` first.
+build:
+    docker run --rm {{ _repo }} golang:1.27-trixie bash -euc "{{ _cross }}; {{ _env }}; \
+      go build -buildvcs=false {{ _flags }} -o bin/diagnostician ./cmd/diagnostician; \
+      CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags='-s -w' -o bin/maintainer ./cmd/maintainer"
+
+# The diagnostician's tests on emulated riscv64. Run `just grafeo` first.
+test-board:
+    docker run --rm {{ _repo }} golang:1.27-trixie bash -euc "{{ _cross }}; {{ _env }}; go test -c -buildvcs=false {{ _flags }} -o lib/diagnostician.test ./internal/diagnostician"
+    docker run --rm --platform linux/riscv64 -v "$PWD/lib:/lib-test:ro" alpine /lib-test/diagnostician.test

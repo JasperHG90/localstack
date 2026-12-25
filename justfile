@@ -34,6 +34,10 @@ setup:
 go_test PATTERN:
     GO_TEST_RUN='{{ PATTERN }}' prek run ov-sync-consumer-go-test --hook-stage manual --all-files
 
+# Run the cluster-maintainer Go tests whose names match PATTERN, on prek's pinned Go
+maintainer_go_test PATTERN:
+    GO_TEST_RUN='{{ PATTERN }}' prek run cluster-maintainer-go-test --hook-stage manual --all-files
+
 # Run pre-commit checks on every tracked or untracked, non-ignored file
 pre_commit:
     bash scripts/pre_commit.sh

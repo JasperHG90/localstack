@@ -91,9 +91,15 @@ func TestADeadCollectorDoesNotHoldTheCall(t *testing.T) {
 	block := make(chan struct{})
 	collector := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-block }))
 	defer collector.Close()
-	defer close(block)
 	logged := captureLog(t)
 	tracer := NewTracer(collector.URL)
+	// A sender that outlives this test would write into the log of the next one.
+	defer func() {
+		close(block)
+		for range maxPending {
+			tracer.pending <- struct{}{}
+		}
+	}()
 	start := time.Now()
 	for range maxPending + 5 {
 		tracer.Send(readPosition("00-"+traceID+"-"+callSpan+"-01"), start, result{outcome: outcomePass})
