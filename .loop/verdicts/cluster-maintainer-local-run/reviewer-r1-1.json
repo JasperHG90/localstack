@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The README says white boxes are the lab's own systems, but those nodes have no class, so Mermaid gives them its theme color (lavender in the default theme, dark in dark mode). The key is wrong for both diagrams. The maintainer proxy's arrow to GitHub also leaves out that it downloads this repository.",
+      "anchor": "applications/cluster-maintainer/README.md:26",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The live mode section leaves out what the operator needs for a first run: that nobody has yet had a real answer in live mode, that the gateway takes a Vault identity token with audience agentgateway and not a login token, and that `just down` stops only the fakes run (live needs `just mode=live down`).",
+      "anchor": "applications/cluster-maintainer/README.md:167",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "Row r1 fails when a sandbox limit is off, but its test only counts seccomp filters. With Landlock removed from sandbox.Apply the test still passes.",
+      "anchor": "applications/cluster-maintainer/local_test.py:64",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "911aa21af1142230898c81d02206217473c92025621389db5b9014a931d9db04",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T21:30:18+00:00",
+  "checklist": null
+}
