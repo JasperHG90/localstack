@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The color key in the README did not match the diagrams, and the GitHub arrows left out repository reads.",
+      "anchor": "applications/cluster-maintainer/README.md:51",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The live mode section left out that it is unproven, which gateway token to use, and how to stop it.",
+      "anchor": "applications/cluster-maintainer/README.md:157",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "Row r1's test does not notice when Landlock is off.",
+      "anchor": "applications/cluster-maintainer/local_test.py:71",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f6d6e0a5502141d9bd0cebde04cd2a2fdaef8c5e27d9cc3d2ffb8d03008c73bd",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T21:45:53+00:00",
+  "checklist": null
+}
