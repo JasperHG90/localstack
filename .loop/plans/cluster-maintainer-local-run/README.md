@@ -19,15 +19,24 @@ generated:
 ## Intent
 
 The operator can test and run the system before anything is deployed
-(operator, 2026-12-25). One command starts the same sandboxed images that a
-node would run. By default they talk to fakes of OpenObserve, GitHub and the
-model, so it needs no credential and can run in the gates. A second mode uses
-the real model, the real logs and the public repository, with GitHub writes
-off.
+(operator, 2026-12-25). One command builds the images from the Dockerfile that
+a node's images come from, for this machine's architecture, and starts them
+with their sandbox on. By default they talk to a fakes program that plays
+OpenObserve, GitHub and the model, so it needs no credential and can run in
+the gates. Live mode uses the real model, the real logs and the public
+repository, with GitHub writes off.
+
+In a dry run the maintainer prints each issue and pull request in full: title,
+body and changed files. Today it drops them.
+
+The addresses of GitHub's API and archives become settings, because the images
+must reach the fakes. The GitHub token is sent to the API address, so the
+maintainer accepts another address only when DRY_RUN is set, and the proxy's
+host list still applies.
 
 It works when one command starts the system, a question typed on the command
-line gets an answer, and an update check shows what it would file without
-filing it. The orchestrator joins this setup in its own ticket.
+line gets an answer, and an update check prints what it would file. The
+orchestrator joins this setup in its own ticket.
 
 ## Problems
 
@@ -39,24 +48,29 @@ filing it. The orchestrator joins this setup in its own ticket.
 
 ## Outcomes
 
-### O1: One command starts the sandboxed images against fakes, and a question gets an answer
+### O1: One command starts the sandboxed images against fakes, a question gets an answer, and an update check prints what it would file
 - kind: behaviour
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `new:applications/cluster-maintainer/justfile`, `new:applications/cluster-maintainer/compose.yaml`
+- touches: `new:applications/cluster-maintainer/justfile`, `new:applications/cluster-maintainer/compose.yaml`, `new:applications/cluster-maintainer/cmd/fakes/main.go`, `new:applications/cluster-maintainer/internal/maintainer/repo.go`, `new:applications/cluster-maintainer/internal/maintainer/handler.go`
 - checked by: an end-to-end run that asks a question and starts an update check
 - seen by: operator
 
-### O2: The same command in live mode uses real services and prints the issues and pull requests it would file
+### O2: The same command in live mode uses real services and files nothing
 - kind: support
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `new:applications/cluster-maintainer/justfile`
+- touches: `new:applications/cluster-maintainer/justfile`, `new:applications/cluster-maintainer/compose.yaml`
 - checked by: a test that live mode always sets DRY_RUN, and a run by the operator
 - seen by: operator
 
 ## Could invalidate this plan
 
 - none
+
+A riscv64 image cannot run here: this machine's emulation has neither Landlock
+nor seccomp filters, so a program that needs both refuses to start. What runs
+locally is the same source and Dockerfile on arm64 or amd64, and the riscv64
+image gets its first run on the board, in the deploy ticket.
