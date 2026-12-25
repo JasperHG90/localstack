@@ -20,10 +20,57 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "e4bde83ad9bc5739fa116cc292fdcd1eb0421edb3b7c024be4892e8f3a70d47d",
+    "at": "2026-12-25T12:29:40+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "one command builds and starts the sandboxed images against the fakes with no credential of the operator's, and a question on the command line gets the diagnostician's answer",
+      "fails_when": "a real credential or outside host is needed, a sandbox limit is off, or no answer comes back",
+      "command": "just --justfile applications/cluster-maintainer/justfile --working-directory applications/cluster-maintainer test-local 'TestLocalQuestionGetsAnAnswer'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "an update check against the fakes prints the title, body and changed files of each issue and pull request it would file",
+      "fails_when": "any of those is missing from the output, or the fake GitHub receives a write",
+      "command": "just --justfile applications/cluster-maintainer/justfile --working-directory applications/cluster-maintainer test-local 'TestLocalCheckPrintsWhatItWouldFile'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the maintainer refuses another GitHub address than the real one unless DRY_RUN is set",
+      "fails_when": "it starts with another address and no DRY_RUN",
+      "command": "just --justfile applications/cluster-maintainer/justfile --working-directory applications/cluster-maintainer test-local 'TestOtherGitHubAddressNeedsDryRun'",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "live mode always sets DRY_RUN, uses the real GitHub address and keeps its memory folder apart from the fakes' one",
+      "fails_when": "the live configuration lacks DRY_RUN, holds a fake address, or shares the memory folder",
+      "command": "just --justfile applications/cluster-maintainer/justfile --working-directory applications/cluster-maintainer test-local 'TestLiveModeIsDryAndApart'",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "the README says how to run both modes, that live mode wants a read-only GitHub token and an OpenObserve login that cannot read traces, and that the riscv64 image is not tested here",
+      "fails_when": "one of those is missing or wrong",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r6",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -65,5 +112,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-25T12:29:33+00:00"
+  "at": "2026-12-25T12:29:40+00:00"
 }
