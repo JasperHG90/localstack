@@ -108,7 +108,7 @@ YAML checks, private-key detection, `nomad fmt`, `terraform fmt` and
 `terraform validate`, ruff lint and format over `cli/`, `scripts/` and
 `.github/actions/`, strict mypy over `cli/`, `scripts/` and
 `.github/actions/openviking-sync`, the OpenViking config guard, and `go vet`
-and `go test` for `ov-sync-consumer` and `llm-guard`. No hook runs pytest. Run the tests with
+and `go test` for `ov-sync-consumer`, `llm-guard` and `cluster-maintainer`. No hook runs pytest. Run the tests with
 `uv run --directory cli pytest`.
 
 Run `just setup` from the repo root, then `just pre_commit` before

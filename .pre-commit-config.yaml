@@ -113,11 +113,31 @@ repos:
         files: '^(applications/llm-guard|deployments/applications/services/llm-guard/policies)/'
         pass_filenames: false
 
+      # Its tests also check that every version pin components.yaml names is
+      # still where it says, so a change to a pinned file runs it too.
+      - id: cluster-maintainer-go
+        name: cluster-maintainer (gofmt, go vet, go test)
+        entry: bash -c 'cd applications/cluster-maintainer && test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...'
+        language: golang
+        language_version: 1.27.4
+        files: '^(applications/cluster-maintainer/|applications/hermes/Dockerfile$|bootstrap/inventory/group_vars/all\.yml$|deployments/)'
+        pass_filenames: false
+
       # Named consumer tests on the same pinned Go, for the loop's eval rows:
       # `just go_test PATTERN`. Manual stage, so a commit never runs it.
       - id: ov-sync-consumer-go-test
         name: ov-sync-consumer (named go tests)
         entry: scripts/go_named_tests.sh
+        language: golang
+        language_version: 1.27.4
+        stages: [manual]
+        always_run: true
+        pass_filenames: false
+
+      # The same for `just maintainer_go_test PATTERN`.
+      - id: cluster-maintainer-go-test
+        name: cluster-maintainer (named go tests)
+        entry: env GO_TEST_MODULE=applications/cluster-maintainer GO_TEST_PACKAGES=./... scripts/go_named_tests.sh
         language: golang
         language_version: 1.27.4
         stages: [manual]
