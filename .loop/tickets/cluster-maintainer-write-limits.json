@@ -3,7 +3,7 @@
   "slug": "cluster-maintainer-write-limits",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "fb67077de54e72bab63356ca6930a911d9b168394c60f2f0b1a676c03dc95dda",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "2dd142acbf7ec95535d1166e93df7fcb3bf3a7974a1e7671e11283ec270d081c",
+    "started_at": "2026-12-25T21:49:22+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "2dd142acbf7ec95535d1166e93df7fcb3bf3a7974a1e7671e11283ec270d081c",
   "intent": {
     "epic": "cluster-maintainer",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T21:49:19+00:00"
+  "at": "2026-12-25T21:49:22+00:00"
 }
