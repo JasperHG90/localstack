@@ -381,3 +381,4 @@
 {"at": "2026-12-25T11:08:17+00:00", "evidence": "the operator said so", "judgement": "j-20261225T110817+0000-c8845cbd", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "relayed"}
 {"at": "2026-12-25T11:08:29+00:00", "judgement": "j-20261225T110817+0000-c8845cbd", "kind": "judgement-link", "schema_version": "1.0", "ticket": "cluster-maintainer-sandbox"}
 {"at": "2026-12-25T11:08:33+00:00", "judgement": "j-20261225T110817+0000-c8845cbd", "kind": "judgement-link", "schema_version": "1.0", "ticket": "cluster-maintainer-local-run"}
+{"at": "2026-12-25T13:12:48+00:00", "evidence": "2 review round(s), 0 block(s), 3857 changed line(s)", "judgement": "j-20261225T094201+0000-edeb6b53", "kind": "judgement-label", "label": "loop", "schema_version": "1.0", "source": "outcome"}

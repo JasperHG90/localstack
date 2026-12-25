@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-split",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -48,7 +48,7 @@
   "split": "j-20261225T111119+0000-447f8eaa",
   "split_plan_hash": "deea1e5bc05a25dd9fd9010d95e07d425098c70a47f8f99cbcc03c017a60d7bf",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "f3339bbd4df5cf26349bc97d83a066e61bc0d4d5",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -190,8 +190,14 @@
       "to": "verifying",
       "at": "2026-12-25T13:03:18+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T13:12:48+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-25T13:12:24+00:00"
+  "at": "2026-12-25T13:12:48+00:00"
 }
