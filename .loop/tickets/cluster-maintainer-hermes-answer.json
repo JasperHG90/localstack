@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-hermes-answer",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -152,8 +152,14 @@
       "to": "building",
       "at": "2026-12-25T23:23:20+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-25T23:32:11+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T23:31:55+00:00"
+  "at": "2026-12-25T23:32:11+00:00"
 }
