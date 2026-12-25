@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-local-run",
-  "plan_hash": "78f30f42782d227fa453105224a28498a15988e4477df98a7f896542c77900fb",
+  "plan_hash": "6a95a248524f702cc561a4fb4f5935865860fd6dc15eb29525e42ef971a35a4f",
   "problems": [
     {
       "id": "P1",
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "One command starts the sandboxed images against fakes, and a question gets an answer",
+      "change": "One command starts the sandboxed images against fakes, a question gets an answer, and an update check prints what it would file",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -27,14 +27,17 @@
       "needs_index": [],
       "touches": [
         "new:applications/cluster-maintainer/justfile",
-        "new:applications/cluster-maintainer/compose.yaml"
+        "new:applications/cluster-maintainer/compose.yaml",
+        "new:applications/cluster-maintainer/cmd/fakes/main.go",
+        "new:applications/cluster-maintainer/internal/maintainer/repo.go",
+        "new:applications/cluster-maintainer/internal/maintainer/handler.go"
       ],
       "checked_by": "an end-to-end run that asks a question and starts an update check",
       "seen_by": "operator"
     },
     {
       "id": "O2",
-      "change": "The same command in live mode uses real services and prints the issues and pull requests it would file",
+      "change": "The same command in live mode uses real services and files nothing",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -47,7 +50,8 @@
         0
       ],
       "touches": [
-        "new:applications/cluster-maintainer/justfile"
+        "new:applications/cluster-maintainer/justfile",
+        "new:applications/cluster-maintainer/compose.yaml"
       ],
       "checked_by": "a test that live mode always sets DRY_RUN, and a run by the operator",
       "seen_by": "operator"
