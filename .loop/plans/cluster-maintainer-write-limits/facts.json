@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-write-limits",
-  "plan_hash": "2dd142acbf7ec95535d1166e93df7fcb3bf3a7974a1e7671e11283ec270d081c",
+  "plan_hash": "ae76d0e2813898df1b7ecfc51fbc9455d7b3d2b5fb0c6f7246cfc7ae97ee5b9f",
   "problems": [
     {
       "id": "P1",
@@ -13,7 +13,11 @@
     },
     {
       "id": "P3",
-      "text": "The maintainer takes merged work for refused work, and cannot see work older than the newest 100 items."
+      "text": "The maintainer takes merged work for refused work."
+    },
+    {
+      "id": "P4",
+      "text": "The maintainer cannot see work older than the newest 100 items, so it can file it again."
     }
   ],
   "goals": [
@@ -41,8 +45,8 @@
     },
     {
       "id": "O2",
-      "change": "A retry opens the pull request that is missing from a branch, and refuses when there is one",
-      "kind": "support",
+      "change": "A retry opens the pull request that a branch is missing, without touching that branch, and refuses when there is one",
+      "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P2",
@@ -52,13 +56,13 @@
       "touches": [
         "applications/cluster-maintainer/internal/maintainer/repo.go"
       ],
-      "checked_by": "a test whose fake GitHub fails the first pull request",
+      "checked_by": "tests whose fake GitHub fails the first pull request, or already has one",
       "seen_by": "operator"
     },
     {
       "id": "O3",
-      "change": "Merged work is listed as merged, and work on a later page is found",
-      "kind": "support",
+      "change": "Merged work is listed as merged",
+      "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P3",
@@ -69,7 +73,23 @@
         "applications/cluster-maintainer/internal/maintainer/repo.go",
         "applications/cluster-maintainer/internal/maintainer/maintainer.go"
       ],
-      "checked_by": "a test with a merged pull request and more than 100 items",
+      "checked_by": "a test with a merged and a refused pull request",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "Work on a later page is found",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P4",
+      "fixes_index": 3,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/maintainer/repo.go"
+      ],
+      "checked_by": "a test with more than 100 items",
       "seen_by": "operator"
     }
   ]
