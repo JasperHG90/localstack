@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan allows free edits to five job files because they hold no rule about who may do what. That is false. The job name in the file is the job's Vault identity: the default nomad-workloads role has no bound_claims and its policy grants read on secret/data/<namespace>/<nomad_job_id>/*, so a renamed job reads another job's secrets. alloy, prometheus and restore-s3 also carry vault blocks and credential templates, restore-s3 holds the list of buckets it may write, and alloy holds a loopback bind that its comment calls deliberate. The client template also enables raw_exec and podman host volumes, so an edit to any of the five can ask for host access. With these files allowed, P1 stays open.",
+      "anchor": "deployments/infrastructure/services/restore-s3.hcl:21",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r1"
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The plan moves an existing branch whenever it has no pull request, and does not check who made the commits on it. The new commit's parent is main's head, so the move is never a fast-forward and must be forced. If a person has pushed a commit to the leftover branch, the retry drops it from the branch. G1 promises no lost updates, and no eval row covers this case.",
+      "anchor": "applications/cluster-maintainer/internal/maintainer/repo.go",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r2"
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The facts do not match the prose. O2 and O3 are marked support, but each fixes its own problem, needs nothing and could ship alone, so each is a behaviour. P3 folds two separate causes into one problem: merged pull requests are listed as closed, and only the newest 100 items are read. This does not dispute the choice to keep the plan whole.",
+      "anchor": ".loop/plans/cluster-maintainer-write-limits/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "2dd142acbf7ec95535d1166e93df7fcb3bf3a7974a1e7671e11283ec270d081c"
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T21:51:08+00:00",
+  "checklist": null
+}
