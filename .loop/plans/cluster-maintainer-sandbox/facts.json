@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-sandbox",
-  "plan_hash": "d7b002aed42ca3f621648d2d9bb14077cdcdc94988630ac65b81669080ba1ba5",
+  "plan_hash": "580f2df91784989398b8024bfda86c3af5d68605cf778b625d26408fbb9dbd46",
   "problems": [
     {
       "id": "P1",
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "Each built image refuses files, new processes and hosts outside its own list",
+      "change": "Each built image refuses files, new processes and direct connections, whatever its program tries",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -27,13 +27,35 @@
       "needs_index": [],
       "touches": [
         "new:applications/cluster-maintainer/internal/sandbox/sandbox.go",
-        "new:applications/cluster-maintainer/Dockerfile"
+        "new:applications/cluster-maintainer/Dockerfile",
+        "new:applications/cluster-maintainer/internal/diagnostician/graph_grafeo.go"
       ],
-      "checked_by": "tests run inside the built images that try each forbidden action",
+      "checked_by": "tests run inside the built images that try each forbidden action, a direct dial and a name lookup among them",
       "seen_by": "operator"
     },
     {
       "id": "O2",
+      "change": "The proxy passes each program only to the hosts on its own list",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/cluster-maintainer/cmd/proxy/main.go",
+        "new:applications/cluster-maintainer/internal/api/api.go"
+      ],
+      "checked_by": "a test from inside each image that reaches a listed host and is refused another",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
       "change": "A program exits with a clear error when the kernel cannot apply its limits",
       "kind": "support",
       "goal": "G1",
