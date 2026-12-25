@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-split",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/cluster-maintainer-split",
+  "branch": "loop/cluster-maintainer-split",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -127,8 +127,14 @@
       "to": "ready",
       "at": "2026-12-25T12:20:53+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-25T12:21:05+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-25T12:20:53+00:00"
+  "at": "2026-12-25T12:21:05+00:00"
 }
