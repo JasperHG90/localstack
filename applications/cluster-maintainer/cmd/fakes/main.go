@@ -1,11 +1,10 @@
 // fakes plays the rest of the world when the agents run on a laptop:
 //
 //	fakes serve                    is OpenObserve, GitHub and the model
-//	fakes ask URL CALLERS TEXT     asks an agent a question and prints its answer
+//	fakes ask URL TOKEN_FILE TEXT  asks an agent a question and prints its answer
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -25,7 +24,7 @@ func main() {
 	case len(args) == 4 && args[0] == "ask":
 		err = ask(args[1], args[2], args[3])
 	default:
-		err = errors.New("use `fakes serve` or `fakes ask URL CALLERS TEXT`")
+		err = errors.New("use `fakes serve` or `fakes ask URL TOKEN_FILE TEXT`")
 	}
 	if err != nil {
 		log.Fatal(err)
@@ -47,23 +46,19 @@ func answer(w http.ResponseWriter, body any) {
 	}
 }
 
-// ask sends text as the first caller in the file callers, which holds name:token lines.
-func ask(url, callers, text string) error {
-	file, err := os.Open(callers)
+// ask sends text as the caller whose token is in tokenFile.
+func ask(url, tokenFile, text string) error {
+	token, err := os.ReadFile(tokenFile)
 	if err != nil {
 		return err
 	}
-	defer file.Close()
-	lines := bufio.NewScanner(file)
-	lines.Scan()
-	_, token, _ := strings.Cut(strings.TrimSpace(lines.Text()), ":")
 	body, err := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": map[string]any{
 		"message": map[string]any{"messageId": "m", "role": "ROLE_USER", "parts": []any{map[string]string{"text": text}}},
 	}})
 	if err != nil {
 		return err
 	}
-	resp, err := send(url, token, string(body))
+	resp, err := send(url, strings.TrimSpace(string(token)), string(body))
 	if err != nil {
 		return err
 	}

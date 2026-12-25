@@ -53,6 +53,22 @@ services:
       - ./local/fakes/maintainer:/secrets:ro
       - maintainer-proxy:/run/proxy:ro
 
+  orchestrator:
+    <<: *agent
+    image: cluster-maintainer-orchestrator:local
+    depends_on: [orchestrator-proxy, diagnostician, maintainer]
+    environment:
+      <<: *settings
+      PUBLIC_URL: http://orchestrator:8080
+      DIAGNOSTICIAN_URL: http://diagnostician:8080
+      DIAGNOSTICIAN_TOKEN_FILE: /secrets/diagnostician-token
+      MAINTAINER_URL: http://maintainer:8080
+      MAINTAINER_TOKEN_FILE: /secrets/maintainer-token
+      CHECK_AT: "${CHECK_AT:-Mon 06:00}"
+    volumes:
+      - ./local/fakes/orchestrator:/secrets:ro
+      - orchestrator-proxy:/run/proxy:ro
+
   diagnostician-proxy: &proxy
     <<: *limits
     image: cluster-maintainer-proxy:local
@@ -65,6 +81,15 @@ services:
   maintainer-proxy:
     <<: *proxy
     volumes: [maintainer-proxy:/run/proxy]
+
+  # It is on both networks, since the other two agents are reached through it too.
+  orchestrator-proxy:
+    <<: *proxy
+    networks: [agents, outside]
+    environment:
+      PROXY_SOCKET: /run/proxy/proxy.sock
+      ALLOWED_HOSTS: diagnostician:8080,maintainer:8080,fakes:8000
+    volumes: [orchestrator-proxy:/run/proxy]
 
   fakes:
     <<: *limits
@@ -87,3 +112,4 @@ volumes:
   memory:
   diagnostician-proxy:
   maintainer-proxy:
+  orchestrator-proxy:

@@ -1,8 +1,10 @@
 # cluster-maintainer
 
-Two agents that look after the cluster, as two programs that share no
+Three agents that look after the cluster, as three programs that share no
 credential. Nothing deploys them yet.
 
+- **orchestrator** is the one you talk to. It asks the other two, and starts a
+  check for updates every week.
 - **diagnostician** answers questions such as "why does openviking keep
   restarting?" from the logs and metrics in OpenObserve. It changes nothing and
   remembers confirmed causes in a Grafeo graph.
@@ -11,9 +13,13 @@ credential. Nothing deploys them yet.
   It never merges.
 
 They are apart because logs are private and this repository is public. Each
-refuses to start when it finds the other's credentials. Hermes may ask the
-diagnostician, and the maintainer refuses it, since a caller that can read logs
-could carry them into a public issue.
+refuses to start when it finds a credential of the others. The orchestrator
+reads diagnoses, so the maintainer takes no free text from it: only `check`, or
+`update` and the name of a component. It answers with what it filed, never with
+words of its model, which a release note could steer.
+
+Hermes may ask the diagnostician. The other two refuse it, since a caller that
+can read logs could carry them into a public issue.
 
 ## Architecture
 
@@ -57,6 +63,8 @@ flowchart TB
   op["Operator<br/>[Person]<br/>Runs the homelab"]
   hermes["Hermes<br/>[Software System]<br/>The operator's assistant"]
   subgraph sys ["Cluster maintainer [Software System]"]
+    orch["Orchestrator<br/>[Container: Go, sandboxed]<br/>Asks the other two, and starts a weekly check.<br/>Holds a token for each of them"]
+    opx["Orchestrator's proxy<br/>[Container: Go]<br/>Passes only its allowed hosts"]
     diag["Diagnostician<br/>[Container: Go, sandboxed]<br/>Finds causes in logs and metrics.<br/>Holds the OpenObserve login"]
     maint["Maintainer<br/>[Container: Go, sandboxed]<br/>Proposes updates, as a server or one check.<br/>Holds the GitHub token"]
     db[("Memory<br/>[Container: Grafeo files]<br/>Confirmed causes and conversations")]
@@ -68,8 +76,13 @@ flowchart TB
   gw["agentgateway<br/>[Software System]<br/>Serves the language and embedding models"]
   gh["GitHub<br/>[External Software System]<br/>Holds the public repository and upstream releases"]
   hermes -- "Asks for a diagnosis<br/>[A2A over HTTP]" --> diag
-  op -- "Asks for a diagnosis<br/>[A2A over HTTP]" --> diag
-  op -- "Asks for an update check<br/>[A2A over HTTP]" --> maint
+  op -- "Asks for diagnoses, updates and results<br/>[A2A over HTTP]" --> orch
+  op -- "Can also ask directly<br/>[A2A over HTTP]" --> diag
+  op -- "Can also ask directly<br/>[A2A over HTTP]" --> maint
+  orch -- "Sends every outgoing request through<br/>[HTTP proxy, Unix socket]" --> opx
+  opx -- "Forwards questions to<br/>[A2A over HTTP]" --> diag
+  opx -- "Forwards check or update tasks to<br/>[A2A over HTTP]" --> maint
+  opx -- "Forwards completion requests to<br/>[HTTPS]" --> gw
   op -- "Reviews and merges pull requests on<br/>[HTTPS]" --> gh
   diag -- "Reads and writes causes and conversations in<br/>[embedded C library]" --> db
   diag -- "Sends every outgoing request through<br/>[HTTP proxy, Unix socket]" --> dpx
@@ -82,21 +95,20 @@ flowchart TB
   classDef scope fill:#a84f00,color:#fff,stroke:#6b3200
   classDef ext fill:#666,color:#fff,stroke:#333
   classDef lab fill:#fff,color:#000,stroke:#333
-  class diag,maint,db,dpx,mpx scope
+  class orch,opx,diag,maint,db,dpx,mpx scope
   class gh ext
   class op,hermes,gw,oo,nomad lab
 ```
 
-An orchestrator agent that both report to is planned and not drawn.
-
 | Path | Holds |
 |---|---|
-| `cmd/` | the two programs, `proxy`, their only way out, and `fakes`, which plays the outside world on a laptop |
+| `cmd/` | the three programs, `proxy`, their only way out, and `fakes`, which plays the outside world on a laptop |
+| `internal/orchestrator` | the ways to the other two agents, and the schedule |
 | `internal/diagnostician` | the log and metric tools, and the memory |
 | `internal/maintainer` | the GitHub tools and their limits, and `components.yaml` with the versions it watches |
 | `internal/sandbox` | the limits a program puts on itself, and the attacks that test them |
 | `internal/server` | who may call over A2A, the protocol agents use to call each other |
-| `internal/agent`, `internal/api`, `internal/secrets`, `internal/settings` | the parts both use |
+| `internal/agent`, `internal/api`, `internal/secrets`, `internal/settings` | the parts they share |
 
 ## Sandbox
 
@@ -125,15 +137,19 @@ Run the images with a read-only file system, no capabilities and
 You need Docker with Compose, `just`, and Linux 6.7 or newer under Docker.
 
 ```sh
-just ask "why does web restart?"   # build, start and ask the diagnostician
-just check                         # one update check, printing what it would file
+just ask "why does web restart?"   # build, start and ask the orchestrator
+just ask "check for updates"       # start a check, which runs on by itself
+just ask "what was the result?"    # and what came of it
+just check                         # one check right away, printing what it would file
 just logs -f                       # follow every program
 just down                          # stop. `just down -v` also wipes the memory
 ```
 
 These are the images a node would run, with their sandbox on. A program called
 `fakes` plays OpenObserve, GitHub and the model, so this needs no credential and
-reaches nothing outside. The fake model follows a script and ignores your question.
+reaches nothing outside. The fake model follows a script and looks only for the
+words `update` and `result` in your question. Name another agent to skip the
+orchestrator: `just ask "why?" diagnostician`.
 
 Put `mode=live` first to use the real model, logs and repository:
 
@@ -152,7 +168,7 @@ the fakes' one. Your question and the log lines it finds go to the model that
 
 | File | Holds |
 |---|---|
-| `diagnostician/gateway-token`, `maintainer/gateway-token` | the output of `vault read -field=token identity/oidc/token/agentgateway-operator`, which lasts a day, or a virtual key. A Vault login token is refused |
+| `gateway-token` in each of `orchestrator/`, `diagnostician/` and `maintainer/` | the output of `vault read -field=token identity/oidc/token/agentgateway-operator`, which lasts a day, or a virtual key. A Vault login token is refused |
 | `diagnostician/openobserve-login` | `user:password` of an OpenObserve user that cannot read traces. The built-in `viewer` role can, so it will not do |
 | `maintainer/github-token` | a fine-grained GitHub token that can only read this repository |
 
@@ -175,8 +191,8 @@ pre-commit hook `cluster-maintainer-go` runs the first set. It does not compile
 `just test-local` after a change to the compose files. `components.yaml` and
 `cmd/fakes/world.go` list the same pins, and a test fails when they differ.
 
-`just images` builds the three images, and `just images linux/riscv64` builds them
-for a RISC-V board. The first riscv64 build compiles Grafeo, which takes minutes.
+`just images` builds the four images, and `just images linux/riscv64` builds
+them for a RISC-V board. The first riscv64 build compiles Grafeo, which takes minutes.
 `just grafeo` and then `just test-board` run the diagnostician's tests on emulated
 riscv64. The emulator has neither Landlock nor seccomp, so the riscv64 sandbox is
 untested until it runs on a board.
@@ -188,7 +204,8 @@ while a program runs.
 
 | Program | Required | Optional |
 |---|---|---|
-| both | `LISTEN_ADDR`, `PUBLIC_URL`, `CALLERS_FILE` (`name:token` lines), `MODEL_URL`, `MODEL`, `GATEWAY_TOKEN_FILE`, `PROXY_SOCKET` | |
+| all three | `LISTEN_ADDR`, `PUBLIC_URL`, `CALLERS_FILE` (`name:token` lines), `MODEL_URL`, `MODEL`, `GATEWAY_TOKEN_FILE`, `PROXY_SOCKET` | |
+| orchestrator | `DIAGNOSTICIAN_URL`, `DIAGNOSTICIAN_TOKEN_FILE`, `MAINTAINER_URL`, `MAINTAINER_TOKEN_FILE`, `CHECK_AT` (weekday and time in UTC, such as `Mon 06:00`) | |
 | diagnostician | `EMBEDDING_MODEL`, `MEMORY_DIR`, `OPENOBSERVE_URL` (ends in `/api/default`), `OPENOBSERVE_LOGIN_FILE` (`user:password`) | `NOMAD_URL`, `NOMAD_TOKEN_FILE` |
 | maintainer | `GITHUB_REPO`, `GITHUB_TOKEN_FILE` | `DRY_RUN` (prints what it would file, and files nothing), `GITHUB_API_URL` and `GITHUB_ARCHIVE_URL` (another address needs `DRY_RUN`) |
 | proxy | `PROXY_SOCKET`, `ALLOWED_HOSTS` (`host:port` entries joined by commas) | |
@@ -211,6 +228,15 @@ while a program runs.
 - The maintainer may move a watched version, and edit Markdown under `docs/`.
   Anything else it files as an issue. Job files stay out: a job's name decides
   which secrets it may read.
-- The maintainer's conversations end when it stops.
-- A new part both programs import must not bring in either agent's package.
+- In the maintainer's callers file, only the name `orchestrator` is held to fixed
+  tasks. Under another name the orchestrator could send it free text.
+- Give each caller another token for each agent. An agent can read its own callers
+  file, so with one token for all it could pose as the operator at the next one.
+- The maintainer's log holds the words of its model, which a release note can
+  steer.
+- The orchestrator and the maintainer keep nothing on disk. A check that is due
+  while the orchestrator is down, or while the maintainer is busy or does not
+  answer, is skipped until the next week. In the last two cases the log and the next
+  answer about a result say so. A running check is lost when the maintainer restarts.
+- A new part that the programs share must not bring in an agent's package.
   `programs_test.go` checks the imports.

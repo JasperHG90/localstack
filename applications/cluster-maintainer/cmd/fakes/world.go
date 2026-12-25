@@ -119,6 +119,18 @@ var (
 	}
 )
 
+// orchestration picks a script by the question, as the model would.
+func orchestration(question string) []call {
+	switch {
+	case strings.Contains(question, "result"):
+		return []call{{"maintainer_result", `{}`}}
+	case strings.Contains(question, "update"):
+		return []call{{"start_update_check", `{}`}}
+	default:
+		return []call{{"diagnose", `{"question":"why does web restart?"}`}}
+	}
+}
+
 type message struct{ Role, Content string }
 
 // model follows a script: each tool of the agent in turn, and then an answer that
@@ -135,8 +147,11 @@ func model(mux *http.ServeMux) {
 		}
 		script := diagnosis
 		for _, tool := range in.Tools {
-			if tool.Function.Name == updateCheck[0].tool {
+			switch tool.Function.Name {
+			case updateCheck[0].tool:
 				script = updateCheck
+			case "start_update_check":
+				script = orchestration(lastQuestion(in.Messages))
 			}
 		}
 		answer(w, map[string]any{"id": "x", "object": "chat.completion", "model": "fake", "choices": []any{
@@ -155,6 +170,16 @@ func model(mux *http.ServeMux) {
 		}
 		answer(w, map[string]any{"data": data})
 	})
+}
+
+func lastQuestion(messages []message) string {
+	var question string
+	for _, m := range messages {
+		if m.Role == "user" {
+			question = m.Content
+		}
+	}
+	return question
 }
 
 // next returns the reply after the tool results that follow the last question.

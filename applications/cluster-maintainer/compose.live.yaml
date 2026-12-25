@@ -19,6 +19,11 @@ services:
       GITHUB_ARCHIVE_URL: https://codeload.github.com
     volumes: [./local/live/maintainer:/secrets:ro]
 
+  orchestrator:
+    environment:
+      <<: *model
+    volumes: [./local/live/orchestrator:/secrets:ro]
+
   diagnostician-proxy:
     environment:
       ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,openobserve.lab.orangecluster.nl:443
@@ -26,6 +31,10 @@ services:
   maintainer-proxy:
     environment:
       ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,api.github.com:443,codeload.github.com:443
+
+  orchestrator-proxy:
+    environment:
+      ALLOWED_HOSTS: diagnostician:8080,maintainer:8080,agentgateway.lab.orangecluster.nl:443
 
   ask:
     volumes: [./local/live/caller:/secrets:ro]

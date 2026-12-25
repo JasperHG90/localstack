@@ -1,4 +1,4 @@
-// Tests of what the two programs share and of how they start.
+// Tests of what the programs share and of how they start.
 package clustermaintainer_test
 
 import (
@@ -10,6 +10,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/orchestrator"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
 
@@ -66,19 +67,51 @@ func complete(names settings.Names) []string {
 }
 
 func TestDiagnosticianRefusesAGitHubToken(t *testing.T) {
-	env := append(complete(diagnostician.Settings), "GITHUB_TOKEN_FILE=/run/github")
-	if out := start(t, "diagnostician", env); !strings.Contains(out, "GITHUB_TOKEN_FILE is set, and this program must not have it") {
-		t.Errorf("started with a GitHub token: %s", out)
+	for _, name := range []string{"GITHUB_TOKEN_FILE", "MAINTAINER_TOKEN_FILE"} {
+		env := append(complete(diagnostician.Settings), name+"=/run/x")
+		if out := start(t, "diagnostician", env); !strings.Contains(out, name+" is set, and this program must not have it") {
+			t.Errorf("started with %s: %s", name, out)
+		}
 	}
 }
 
 func TestMaintainerRefusesClusterSettings(t *testing.T) {
-	for _, name := range []string{"OPENOBSERVE_LOGIN_FILE", "NOMAD_TOKEN_FILE", "MEMORY_DIR"} {
+	for _, name := range []string{"OPENOBSERVE_LOGIN_FILE", "NOMAD_TOKEN_FILE", "MEMORY_DIR", "DIAGNOSTICIAN_TOKEN_FILE"} {
 		env := append(complete(maintainer.Settings), name+"=/run/x")
 		for _, args := range [][]string{nil, {"check"}} {
 			if out := start(t, "maintainer", env, args...); !strings.Contains(out, name+" is set, and this program must not have it") {
 				t.Errorf("maintainer %v started with %s: %s", args, name, out)
 			}
+		}
+	}
+}
+
+func TestOrchestratorSharesNoAgentPackage(t *testing.T) {
+	agents := []string{"diagnostician", "maintainer", "orchestrator"}
+	for _, program := range agents {
+		deps := dependencies(t, program)
+		for _, agent := range agents {
+			if held := slices.Contains(deps, module+"/internal/"+agent); held != (agent == program) {
+				t.Errorf("%s holds the code of the %s: %v", program, agent, held)
+			}
+		}
+	}
+}
+
+func TestOrchestratorRefusesTheOthersCredentials(t *testing.T) {
+	for _, name := range []string{"GITHUB_TOKEN_FILE", "OPENOBSERVE_LOGIN_FILE", "NOMAD_TOKEN_FILE", "MEMORY_DIR"} {
+		env := append(complete(orchestrator.Settings), "CHECK_AT=Mon 06:00", name+"=/run/x")
+		if out := start(t, "orchestrator", env); !strings.Contains(out, name+" is set, and this program must not have it") {
+			t.Errorf("started with %s: %s", name, out)
+		}
+	}
+}
+
+func TestOrchestratorRefusesABadCheckTime(t *testing.T) {
+	for _, at := range []string{"", "Mon", "06:00", "Someday 06:00", "Mon 25:00", "Mon 06:00 extra"} {
+		env := append(complete(orchestrator.Settings), "CHECK_AT="+at)
+		if out := start(t, "orchestrator", env); !strings.Contains(out, "CHECK_AT") {
+			t.Errorf("CHECK_AT=%q: %s", at, out)
 		}
 	}
 }

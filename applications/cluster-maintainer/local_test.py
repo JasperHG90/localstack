@@ -3,11 +3,14 @@
 import json
 import os
 import subprocess
+import time
 import unittest
 import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 PROJECT = f"cm-{uuid.uuid4().hex[:8]}"
-AGENTS = ("diagnostician", "maintainer")
+AGENTS = ("diagnostician", "maintainer", "orchestrator")
 
 
 def run(*args: str, **env: str) -> subprocess.CompletedProcess[str]:
@@ -16,8 +19,8 @@ def run(*args: str, **env: str) -> subprocess.CompletedProcess[str]:
     )  # fmt: skip
 
 
-def just(*args: str, **env: str) -> str:
-    result = run("just", f"project={PROJECT}", *args, **env)
+def just(*args: str, project: str = PROJECT, **env: str) -> str:
+    result = run("just", f"project={project}", *args, **env)
     if result.returncode:
         raise AssertionError(f"just {' '.join(args)}\n{result.stdout}{result.stderr}")
     return result.stdout
@@ -31,13 +34,21 @@ def config(mode: str) -> dict:
     return json.loads(result.stdout)
 
 
+def tasks_from_orchestrator(agent: str, project: str = PROJECT) -> int:
+    logs = just("logs", "--no-log-prefix", agent, project=project)
+    lines = [json.loads(line) for line in logs.splitlines() if line.startswith("{")]
+    return sum(
+        line["msg"] == "task" and line["caller"] == "orchestrator" for line in lines
+    )
+
+
 def tearDownModule() -> None:
     just("down", "-v")
 
 
 class TestLocalQuestionGetsAnAnswer(unittest.TestCase):
     def test(self) -> None:
-        answer = just("ask", "why does web restart?")
+        answer = just("ask", "why does web restart?", "diagnostician")
         self.assertIn("web was killed: out of memory", answer)
 
         networks = config("fakes")["networks"]
@@ -110,6 +121,82 @@ class TestLiveModeIsDryAndApart(unittest.TestCase):
         self.assertNotEqual(
             live["volumes"]["memory"]["name"], fakes["volumes"]["memory"]["name"]
         )
+
+
+class TestLocalOrchestratorGetsADiagnosis(unittest.TestCase):
+    def test(self) -> None:
+        answer = just("ask", "why does web restart?", "orchestrator")
+        self.assertIn("web was killed: out of memory", answer)
+        self.assertGreater(tasks_from_orchestrator("diagnostician"), 0)
+
+
+class TestLocalOrchestratorRunsACheck(unittest.TestCase):
+    def test(self) -> None:
+        answer = just("ask", "check for updates", "orchestrator")
+        self.assertIn("started. Ask for the result later", answer)
+        deadline = time.monotonic() + 60
+        while True:
+            answer = just("ask", "what was the result?", "orchestrator")
+            if "is still running" not in answer or time.monotonic() > deadline:
+                break
+        self.assertIn("Items it would have filed: 2.", answer)
+        self.assertNotIn("Upgrade Nomad", answer)
+        self.assertGreater(tasks_from_orchestrator("maintainer"), 0)
+        printed = just("logs", "--no-log-prefix", "maintainer")
+        self.assertIn("Title: Update alloy from 1.0.0 to 1.1.0", printed)
+        self.assertIn("Title: Upgrade Nomad from 1.0.0 to 1.1.0", printed)
+        self.assertNotIn("GitHub got a write", just("logs", "fakes"))
+
+
+class TestLocalOrchestratorChecksOnSchedule(unittest.TestCase):
+    def test(self) -> None:
+        project = f"{PROJECT}-schedule"
+        self.addCleanup(just, "down", "-v", project=project)
+        # Far enough ahead for the programs to start first.
+        at = datetime.now(UTC).replace(second=0) + timedelta(minutes=2)
+        just("up", project=project, CHECK_AT=at.strftime("%a %H:%M"))
+        self.assertLess(datetime.now(UTC), at, "the programs started too late")
+        self.assertEqual(tasks_from_orchestrator("maintainer", project), 0)
+        time.sleep((at + timedelta(minutes=1) - datetime.now(UTC)).total_seconds())
+        self.assertEqual(tasks_from_orchestrator("maintainer", project), 1)
+
+
+class TestNoAgentHoldsAnotherCallersToken(unittest.TestCase):
+    """An agent may read its whole folder, so nothing there may open another agent's
+    door under any name but its own."""
+
+    def test(self) -> None:
+        just("_credentials")
+        folder = Path("local/fakes")
+        for agent in AGENTS:
+            held = "\n".join(f.read_text() for f in (folder / agent).iterdir())
+            for other in set(AGENTS) - {agent}:
+                for line in (folder / other / "callers").read_text().splitlines():
+                    name, token = line.split(":")
+                    with self.subTest(agent=agent, other=other, caller=name):
+                        self.assertEqual(token in held, name == agent)
+
+
+class TestOrchestratorProxyListsOnlyItsHosts(unittest.TestCase):
+    def test(self) -> None:
+        for mode, model in (
+            ("fakes", "fakes:8000"),
+            ("live", "agentgateway.lab.orangecluster.nl:443"),
+        ):
+            with self.subTest(mode=mode):
+                services = config(mode)["services"]
+                proxy = services["orchestrator-proxy"]["environment"]
+                self.assertEqual(
+                    set(proxy["ALLOWED_HOSTS"].split(",")),
+                    {"diagnostician:8080", "maintainer:8080", model},
+                )
+                mounts = {
+                    name
+                    for name, service in services.items()
+                    for volume in service.get("volumes", [])
+                    if volume["source"] == "orchestrator-proxy"
+                }
+                self.assertEqual(mounts, {"orchestrator", "orchestrator-proxy"})
 
 
 if __name__ == "__main__":
