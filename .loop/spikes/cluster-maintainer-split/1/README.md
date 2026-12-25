@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/3.1.1
-  at: '2026-12-25T11:06:33+00:00'
+  at: '2026-12-25T11:06:48+00:00'
 slug: cluster-maintainer-split
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike cluster-maintainer-split/1
@@ -24,7 +24,10 @@ uv run --no-project python /tmp/claude-1000/s/852205602085/scratchpad/spike-spli
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+With prek's own Go 1.27.4 (linux/arm64, `GOTOOLCHAIN=local`), PR 23's module at be787ae8 passes `gofmt -l .`, `go vet ./...` and `go test -count=1 ./...`: 14 tests pass, 2 skip, 0 fail. The result is the same with cgo on (this container has gcc) and with `CGO_ENABLED=0`, so the hook needs no C compiler.
+This rules out that the pre-commit Go cannot build or test the module, and settles risk 1. An unrecorded first run with empty caches, module downloads included, took 28 s for all checks.
+Not covered: `graph_grafeo.go` and `memory_test.go` are behind the `grafeo` build tag, so the hook neither compiles nor vets them, and `TestRememberAndRecall` and `TestAConversationSurvivesARestart` do not run. The Grafeo memory code needs its own check. `TestLive` and `TestRealOpenObserve` skip without `LIVE=1` and `OPENOBSERVE_TEST_URL`.
+Limits: the three commands ran directly on prek's toolchain, not through a prek hook (spike:ov-sync-consumer/1 showed that a hook works), and on the module as it is in the pull request, not on the split port. `TestEveryPinIsFoundInThisRepository` reads files at `../../..`, so the port must fix that path for its new folder depth.
 
 ## Files
 
