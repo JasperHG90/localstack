@@ -1,7 +1,0 @@
-A: init with only 1.0.0: ok
-provider "registry.terraform.io/example/fake" {
-  version     = "1.0.0"
-B: lock pins 1.0.0, cache also has 1.1.0: ok
-1.0.0
-C: pinned 1.0.0 absent from cache, exit 1
-D: pinned 1.0.0 with other bytes, exit 1

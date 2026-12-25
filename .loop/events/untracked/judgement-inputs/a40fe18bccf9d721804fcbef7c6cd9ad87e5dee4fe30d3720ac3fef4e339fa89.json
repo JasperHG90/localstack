@@ -1,1 +1,0 @@
-{"ask":"Fucking tool calls should show the arguments and the output. Only do 1 (scheduled SQL pipeline: pair each tool call's arguments with its role:tool result from the next request, write both on the execute_tool rows)."}

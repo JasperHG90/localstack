@@ -1,4 +1,0 @@
-cache/registry.terraform.io/hashicorp/null/3.3.2
-lock-less offline init passed; it wrote:
-provider "registry.terraform.io/hashicorp/null" {
-  version     = "3.3.2"

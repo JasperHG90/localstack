@@ -1,7 +1,0 @@
-PASS: no task lost on agent restart
-PASS: only dash backend (change_mode restart) recreated
-PASS: recreated container carries job_name
-PASS: redis not restarted
-PASS: node restored
-PASS: unlabelled lines still ship
-PASS: unlabelled lines not delayed

@@ -1,7 +1,0 @@
-#ResultArray#
-out = []
-for_each(array!(.)) -> |_k, v| {
-  v.marker = "seen"
-  out = push(out, v)
-}
-out

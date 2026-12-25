@@ -1,4 +1,0 @@
-bash scripts/pre_commit.sh
-error: Failed to run hook `detect-private-key`
-  caused by: failed to open file `.okf/nodes/placement.md`: No such file or directory (os error 2)
-error: recipe `pre_commit` failed on line 39 with exit code 2

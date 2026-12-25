@@ -1,1 +1,0 @@
-{"ask":"I still see inline json in bifrost. In general, I don't want to see inline json in Terraform (or inline YAML). These should be saved in their native format, then loaded / parsed in Terraform."}

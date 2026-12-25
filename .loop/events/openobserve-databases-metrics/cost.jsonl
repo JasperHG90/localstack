@@ -1,4 +1,0 @@
-{"at": "2026-12-11T07:51:37+00:00", "command": "uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-dbm-r2/r2_host_join.py", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
-{"at": "2026-12-11T07:56:38+00:00", "command": "uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-dbm-r1r3/dbm_spike.py", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
-{"at": "2026-12-11T08:38:54+00:00", "command": "uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-dbm-r4/r4_dbm_1536.py", "exit": 1, "kind": "spike", "n": 3, "schema_version": "1.0"}
-{"at": "2026-12-11T09:14:09+00:00", "command": "uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-dbm-r4/r4_dbm_60s.py", "exit": 1, "kind": "spike", "n": 4, "schema_version": "1.0"}

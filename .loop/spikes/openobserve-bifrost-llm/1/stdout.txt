@@ -1,7 +1,0 @@
-request 1: HTTP 200 in 1.1s
-finish_reason: tool_calls | content: "I'll query the nomad stream for error-level logs over the last hour."
-routing: {"provider": "ollama", "model": "deepseek-v4.1-flash", "key": "ollama-personal", "requested_provider": "ollama", "requested_model": "deepseek-v4.1-flash"}
-tool_call id=yes name=search_logs args={"stream": "nomad", "sql": "SELECT count(*) AS error_count FROM \"nomad\" WHERE level='error'", "start_time": "2024-06-11T00:00:00Z", "end_time": "2024-06-11T01:00:00Z"} valid=True
-request 2: HTTP 200 in 2.4s
-finish_reason: length | content: '' | further tool_calls: []
-RISK HOLDS: second turn did not use the tool result

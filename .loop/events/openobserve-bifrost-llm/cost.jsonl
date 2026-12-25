@@ -1,9 +1,0 @@
-{"at": "2026-12-11T07:56:34+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r2r5/r5_toolcalls.py", "exit": 1, "kind": "spike", "n": 1, "schema_version": "1.0"}
-{"at": "2026-12-11T07:57:49+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r2r5/r2_gateway.py", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
-{"at": "2026-12-11T07:58:08+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r2r5/r5_toolcalls.py --turn2", "exit": 1, "kind": "spike", "n": 3, "schema_version": "1.0"}
-{"at": "2026-12-11T08:00:19+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r2r5/r5_loop.py", "exit": 0, "kind": "spike", "n": 4, "schema_version": "1.0"}
-{"at": "2026-12-11T08:02:46+00:00", "command": "uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r1/o2ai_r1.py", "exit": 1, "kind": "spike", "n": 5, "schema_version": "1.0"}
-{"at": "2026-12-11T08:06:12+00:00", "command": "uv run python -I /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r1/o2ai_r1.py", "exit": 1, "kind": "spike", "n": 6, "schema_version": "1.0"}
-{"at": "2026-12-11T08:06:48+00:00", "command": "uv run python /tmp/claude-1000/s/982613833943/scratchpad/spike-o2ai-r3r4/o2ai_spike.py --risk r3", "exit": 0, "kind": "spike", "n": 7, "schema_version": "1.0"}
-{"at": "2026-12-11T09:24:44+00:00", "command": "python3 -I /tmp/claude-1000/s/982613833943/scratchpad/o2ai-r134/o2ai_r134.py --cap 1100 --cpu 1000 --env O2_OPENCODE_GUARD_BANNER_TIMEOUT=300", "exit": 0, "kind": "spike", "n": 8, "schema_version": "1.0"}
-{"at": "2026-12-11T09:41:57+00:00", "command": "python3 -I /tmp/claude-1000/s/982613833943/scratchpad/o2ai-r134/o2ai_r134.py --cap 990 --cpu 1000 --env O2_OPENCODE_GUARD_BANNER_TIMEOUT=300", "exit": 0, "kind": "spike", "n": 9, "schema_version": "1.0"}

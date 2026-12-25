@@ -1,9 +1,0 @@
-result: FAIL (alloc running, main running, sidecar restarted at least twice, past its 1m interval)
-== sidecar events (last 6)
-  Received | Task received by client
-  Task Setup | Building Task Directory
-  Driver | Pulling image docker.io/library/python:njl-spike-no-such-tag
-  Driver Failure | rpc error: code = Unknown desc = failed to create image: docker.io/library/python:njl-spike-no-such-tag: failed to start task, unable to pul
-  Not Restarting | Error was unrecoverable
-  Alloc Unhealthy | Unhealthy because of failed task
-cleanup: job gone

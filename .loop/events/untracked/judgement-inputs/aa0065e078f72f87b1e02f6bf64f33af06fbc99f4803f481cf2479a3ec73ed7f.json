@@ -1,1 +1,0 @@
-{"ask":"From the known services (e.g. OpenAI, Azure etc.), list all unique categories we **could** check for. Then add a prototype writeup with these and a proposed decision model setup (e.g. Question -> answer type, threshold and so on). Then we'll add to OpenObserve for monitoring for now. I'll do that later, so focus on the prototype first."}

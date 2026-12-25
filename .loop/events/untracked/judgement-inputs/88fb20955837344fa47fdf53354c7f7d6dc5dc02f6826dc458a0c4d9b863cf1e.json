@@ -1,1 +1,0 @@
-{"ask":"Add a model provider to deployments/applications/services/bifrost/config.json: my local LLM provider at http://192.168.2.8:8080, Vault secret default/bifrost/olmx-local (API_KEY). Should allow private network like embark (use OpenAI provider). Set that up asap and I will remove my manual edit before you apply."}

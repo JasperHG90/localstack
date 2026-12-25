@@ -1,1 +1,0 @@
-{"ask":"Nomad task logs in OpenObserve carry job=nomad and the task name but not the Nomad job name, so I can't tell which job a line came from. Add the job name."}

@@ -1,5 +1,0 @@
-openobserve ->     bucket                      = "openobserve"
-registry ->     bucket                      = "registry"
-ov-sync ->     bucket                      = "ov-sync"
-loki ->     bucket                      = "loki"
-openviking-v2 ->     bucket                      = "openviking-v2"

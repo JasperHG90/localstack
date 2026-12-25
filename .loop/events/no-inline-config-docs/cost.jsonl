@@ -1,2 +1,0 @@
-{"at": "2026-12-11T11:19:53+00:00", "command": "uv run --directory cli python /tmp/claude-1000/s/982613833943/scratchpad/spike/roundtrip.py \"$PWD\"", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
-{"at": "2026-12-11T11:20:05+00:00", "command": "bash /tmp/claude-1000/s/982613833943/scratchpad/spike/nomad_offline.sh", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}

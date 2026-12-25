@@ -1,9 +1,0 @@
-== 1 and 2: per node
-jetson-orin-nano: alloy oom kills in 7d=0 heap_inuse=63.0MiB go_sys=88.0MiB next_gc=78.1MiB
-orangepi4a: alloy oom kills in 7d=0 heap_inuse=52.5MiB go_sys=72.2MiB next_gc=64.5MiB
-radxa-dragon-q6a: alloy oom kills in 7d=0 heap_inuse=63.0MiB go_sys=112.7MiB next_gc=85.2MiB
-ubuntu: alloy oom kills in 7d=0 heap_inuse=36.2MiB go_sys=59.3MiB next_gc=56.5MiB
-firebat: alloy oom kills in 7d=0 heap_inuse=34.5MiB go_sys=59.2MiB next_gc=56.4MiB
-== 3: poller anonymous memory, local
-targets written: 300; container limit 16m, no swap, OOMKilled=false, cgroup memory.peak=14663680
-poller RssAnon=9000 kB RssFile=5244 kB VmHWM=17080 kB VmSwap=0 kB
