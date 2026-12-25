@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The orchestrator holds the operator's token for the maintainer. _credentials gives all three agents the same operator line, so local/MODE/orchestrator/callers holds a token that the maintainer accepts as caller operator, and the maintainer then takes free text. The README does not say that the operator needs a different token per agent.",
+      "anchor": "applications/cluster-maintainer/justfile:120",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "A scheduled check that finds the maintainer busy or unreachable is dropped for a week with only an INFO log line, and maintainer_result does not mention it. The README names only the orchestrator being down.",
+      "anchor": "applications/cluster-maintainer/internal/orchestrator/orchestrator.go:117",
+      "category": "design",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The README says each program refuses to start when it finds a credential of the others, but the maintainer and the diagnostician do not forbid the orchestrator's DIAGNOSTICIAN_TOKEN_FILE and MAINTAINER_TOKEN_FILE.",
+      "anchor": "applications/cluster-maintainer/README.md:18",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "In TestTheCheckStartsAtItsWeekdayAndHour the fake model belongs to another Orchestrator than the one that is scheduled, so the assertion that no model was asked cannot fail. The counter inMemory.sent is also a data race under go test -race.",
+      "anchor": "applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go:256",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "ad2921d67eedc2b8f76933569c23182679c47e4d9f3c498d7df19f58d212e9d8",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/3.2.0",
+  "at": "2026-12-25T22:50:48+00:00",
+  "checklist": null
+}
