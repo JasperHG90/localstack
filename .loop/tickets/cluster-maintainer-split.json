@@ -3,7 +3,7 @@
   "slug": "cluster-maintainer-split",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "84254e830a4dc74ad276776968491b0f5acdf6007a2d6ac55f663e20efc24ab8",
-    "started_at": "2026-12-25T11:08:49+00:00",
+    "n": 2,
+    "binds": "deea1e5bc05a25dd9fd9010d95e07d425098c70a47f8f99cbcc03c017a60d7bf",
+    "started_at": "2026-12-25T12:19:53+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "84254e830a4dc74ad276776968491b0f5acdf6007a2d6ac55f663e20efc24ab8",
+  "plan_hash": "deea1e5bc05a25dd9fd9010d95e07d425098c70a47f8f99cbcc03c017a60d7bf",
   "intent": {
     "epic": "cluster-maintainer",
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/3.1.1",
-  "at": "2026-12-25T12:19:44+00:00"
+  "at": "2026-12-25T12:19:53+00:00"
 }
