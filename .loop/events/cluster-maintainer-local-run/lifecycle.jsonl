@@ -8,3 +8,4 @@
 {"at": "2026-12-25T20:40:56+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
 {"at": "2026-12-25T21:13:44+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
 {"at": "2026-12-25T21:13:51+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
+{"at": "2026-12-25T21:13:56+00:00", "binds": "911aa21af1142230898c81d02206217473c92025621389db5b9014a931d9db04", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "0209fb02dadeca99e7746586ca26e6e6838987b3"}
