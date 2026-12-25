@@ -129,7 +129,7 @@ and step with the arrow keys.
 - [Cluster roles](reference/cluster-roles.md)
 - [Vault login MFA](reference/vault-login-mfa.md)
 - [Bootstrap secrets](reference/bootstrap-secrets.md)
-- [GitHub Actions: the lab-auth and openviking-sync actions](reference/github-actions.md)
+- [GitHub Actions: the lab-auth, openviking-sync and agentgateway-agent actions](reference/github-actions.md)
 
 **Edge**
 

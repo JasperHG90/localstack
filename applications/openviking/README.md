@@ -6,7 +6,7 @@ jobspec and the config Terraform reads stay in
 
 | File | Role |
 |---|---|
-| `Dockerfile.openviking` | The derived image: upstream OpenViking plus `ov-postgres`, `ov-retrieval`, `psycopg[binary,pool]` and the OpenTelemetry psycopg and dbapi instrumentation. |
+| `Dockerfile.openviking` | The derived image: upstream OpenViking plus `ov-postgres`, `ov-ext`, `psycopg[binary,pool]` and the OpenTelemetry psycopg and dbapi instrumentation. |
 | `justfile` | Builds and pushes that image. |
 | `keep-paid-results.patch` | Gives OpenViking's two sidecar locks a 30 s wait, so a busy lock no longer throws away a paid model result. |
 | `deployments/applications/services/openviking/ov.conf.json` | The service config, substituted by Terraform and rendered by Nomad. It stays beside the jobspec because Terraform reads it at apply time. |
@@ -45,7 +45,7 @@ needed.
 
 ## The job does not run `openviking-server`
 
-It runs `python -m ov_retrieval`, named by `command` and `args` in
+It runs `python -m ov_ext`, named by `command` and `args` in
 `deployments/applications/services/openviking.hcl`. That wrapper patches OpenViking's retriever to add a
 keyword leg and a diversity pass, then starts the ordinary server. OpenViking
 has no plugin hook, so a wrapper process is the only way in that does not fork

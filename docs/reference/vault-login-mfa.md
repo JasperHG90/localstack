@@ -39,14 +39,15 @@ dashboard and ov-dash. The factor is
 asked once per VAULT session, not once per app, so every SSO redirect after
 that passes on the browser's existing Vault session.
 
-One surface never touches that login path, so no enforcement here reaches
-it:
+Two surfaces never touch that login path, so no enforcement here reaches
+them:
 
 | Surface | Credential | Why it is missed |
 | --- | --- | --- |
 | Vault | the root token | Token auth, not userpass |
+| OpenObserve | the root user's password, at `default/openobserve/root` | OpenObserve's own login, beside its Login with SSO button |
 
-Grafana's local admin login was a second such surface until Grafana was
+Grafana's local admin login was another such surface until Grafana was
 removed on 2026-12-11.
 
 ### ov-dash is covered, and not by answering a challenge

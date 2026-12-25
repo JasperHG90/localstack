@@ -108,9 +108,10 @@ The gateway it was built against dropped `input_type`, and that field picks the 
 its document prefix. A bi-encoder embedded with the wrong one retrieves worse
 and reports nothing. Measuring the model means talking to the model.
 
-The gateway path stays measured from the other side: OpenViking's own
-`openviking_embedding_call_duration_seconds` is these same models through
-the gateway, so the gap between the two dashboards is the gateway's contribution.
+OpenViking's own `openviking_embedding_call_duration_seconds` times these
+same models through the gateway, but that name is not on Prometheus's
+remote-write keep list, so it never reaches OpenObserve and no dashboard
+compares the two paths.
 
 embark's firewall already admits radxa on port 8000
 (`local.firewall_rules.embark`), so this needs no new rule.

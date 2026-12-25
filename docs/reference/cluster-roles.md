@@ -21,8 +21,9 @@ consumer yet: `local.app_user_groups` is empty.
 
 Single-purpose groups are left out of the table. Each holds one member and
 one grant: `local-ov-sync` (`identity.tf`) lets the operator mint a SeaweedFS
-token for ovsq, and `oidc-smoke` (`oidc.tf`) holds the smoke-test client's
-login.
+token for ovsq, `oidc-smoke` (`oidc.tf`) holds the smoke-test client's
+login, and `fulladmin` (`identity.tf`) carries no Vault policy and gives
+OpenObserve's `fulladmin` role at the next sign-in through Dex.
 
 There is no separate Deployer. Deploying is something a developer does, so the
 two were collapsed on purpose.

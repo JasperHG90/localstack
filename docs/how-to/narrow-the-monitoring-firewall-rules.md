@@ -94,7 +94,7 @@ terraform apply -var-file=./vars/prod.tfvars -parallelism=1
 
 This runs `terraform` directly because `just apply` does not pass
 `-parallelism=1`, and that flag matters here: this apply re-runs every firewall
-entry, four of them against `192.168.2.47`, and concurrent writes can lose each
+entry, three of them against `192.168.2.47`, and concurrent writes can lose each
 other's rules. ufw does take an exclusive lock on `/run/ufw.lock`, but it reads
 the rule set before acquiring it, so two overlapping invocations can each start
 from the same pre-write state and the second then writes a file missing the

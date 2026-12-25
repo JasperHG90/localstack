@@ -344,13 +344,6 @@ outside Hermes's entry in `agentgateway_callers` with a 403.
 `/cron add` commands to the chat API. The jobs persist on the volume, so run
 it once, and again only when a schedule changes.
 
-## Leftovers
-
-The firewall entry still admits 192.168.2.46, the Jetson, to 8642, for a
-caller there that no longer exists. `ufw` rules here only add, so the line
-documents a rule that is live on the node. Deleting it from Terraform removes
-nothing.
-
 ## History
 
 Hermes reached its first memory server with a Nomad workload identity JWT in

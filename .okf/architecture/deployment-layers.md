@@ -92,8 +92,8 @@ split is `.claude/rules/terraform-file-layout.md`.
 | Layer | Owns | Does not own |
 |---|---|---|
 | Ansible | packages and HashiStack versions (`bootstrap/inventory/group_vars/all.yml`), every Consul, Vault and Nomad config file, Consul ACL bootstrap, Vault init and unseal, Nomad ACL bootstrap, the Consul ACL policies and tokens Vault and Nomad use to reach Consul, the Nomad `developer` ACL policy, the `jwt-nomad` auth mount with its default role and the shared `nomad-workloads` policy, the `nomad/` and `consul/` engine mounts and their `config/access`, the Consul `deploy` ACL policy, the `bootstrap/` KV mount and its two secrets, Podman, the NVIDIA runtime, Tailscale, ufw's default policy plus the HashiStack ports, and the NetworkManager DNS fallback on radxa and orange_pi_4a (`configure_dns.yml`) | any Nomad job, any Vault policy other than `nomad-workloads` |
-| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy` and `dash_read` ACL policies, the per-job JWT roles and their policies (the `postgres-<job>` ones included) and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all fourteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the two oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
-| Applications root | the application jobs (hermes, openobserve, openobserve-watcher, openobserve-dataset-feeder, registry, embark, openviking, ov-dash, ov-sync-consumer, dash, registry-ui, agentgateway, llm-guard), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), one known exception: the `postgres/` database engine with its connection, its `vault-dbengine-admin` role and one Vault database role per job (`database.tf`, ADR 0060), their KV secrets (`secrets.tf`), the agentgateway virtual keys, the models each agentgateway caller may use, and their firewall rules | any Vault mount other than `postgres/`, any auth method, policy or JWT role, any host volume |
+| Infrastructure root | the `secret` KV mount, human auth (`userpass`, `jwt-lab`), identity, groups and human policies (`identity.tf`), the OIDC provider, every client and the Nomad OIDC auth method (`oidc.tf`), the Nomad and Consul engine roles, the Nomad `deploy`, `dash_read` and `alloy_nomad_allocs` ACL policies, the per-job JWT roles and their policies (the `postgres-<job>` ones included) and the `jwt-github` mount with one role per GitHub Actions caller and, per `ov_sync` caller, a policy reading its own identity-token role in `oidc.tf` (`machine_roles.tf`), the operator's `local-ov-sync` policy and group (`identity.tf`), the `redis/` database engine (`database.tf`), all fifteen host volumes, the shared jobs (postgres, seaweedfs, haproxy, acme, prometheus, alloy, otel-hostmetrics, node-exporter, the two oauth2-proxy jobs, nats, redis, two backup jobs and `restore-s3`), their KV secrets and firewall rules, and the GCS backup bucket | S3 buckets, Postgres roles and databases, application jobs |
+| Applications root | the application jobs (hermes, hermes-runtime, openobserve, openobserve-watcher, openobserve-dataset-feeder, otel-postgres, openfga, dex, registry, embark, openviking, ov-dash, ov-sync-consumer, dash, registry-ui, agentgateway, llm-guard), their SeaweedFS buckets, IAM users and access keys (`storage.tf`), Postgres roles, databases and grants (`database.tf`), one known exception: the `postgres/` database engine with its connection, its `vault-dbengine-admin` role and one Vault database role per job (`database.tf`, ADR 0060), their KV secrets (`secrets.tf`), the agentgateway virtual keys, the models each agentgateway caller may use, and their firewall rules | any Vault mount other than `postgres/`, any auth method, policy or JWT role, any host volume |
 
 Five placements surprise a first reader:
 
@@ -143,7 +143,7 @@ bootstrap token in `/opt/consul/bootstrap_token`, and Nomad's in
 Ansible's. Terraform works only with what Vault brokers, and since G2 that
 includes a 30-minute Nomad management token, read every run through
 `provider "nomad" { alias = "manage" }`
-(`deployments/infrastructure/machine_roles.tf:58-66`). G2's plan names the
+(`deployments/infrastructure/machine_roles.tf`). G2's plan names the
 cost: anyone holding `developer` can mint that token.
 
 This corrects the wording in [Vault's dynamic secrets
@@ -160,7 +160,7 @@ embeds that mount's accessor when it renders
 role that configures the Nomad server sets them up together. No comment gives
 a reason beyond that. Terraform already writes roles on the mount, under the
 `developer` grant on `auth/jwt-nomad/role/*`
-(`deployments/infrastructure/identity.tf:463`).
+(`vault_policy.developer` in `deployments/infrastructure/identity.tf`).
 
 ### Infrastructure and applications: what a provider needs to exist
 
@@ -208,7 +208,7 @@ Ansible's output. Every handoff is a name.
 | SeaweedFS access by workload identity (registry, ov-sync-consumer, openobserve) | infrastructure `local.seaweedfs_iam` in `services.tf`, applications jobs | each job asks for the role `arn:aws:iam::role/<job id>`, whose trust policy requires that job's `nomad_job_id` and `sub`. The job's `identity` block must carry `aud = ["seaweedfs"]`, the provider `clientId` in `local.seaweedfs_iam` |
 | SeaweedFS access by Vault identity token (`ci-<caller>`, `local-ov-sync`) | infrastructure `oidc.tf`, `identity.tf`, `machine_roles.tf`, `local.seaweedfs_iam` in `services.tf`; the openviking-sync action and `localstack token s3 local-ov-sync` | the role name is both the Vault identity-token role and the SeaweedFS role. `ci-*` trusts `ci_repository`; `local-ov-sync` trusts `local_ov_sync` and the operator entity's `sub`. `JasperHG90/local/` in the consumer's `prefixes` (applications `services.tf`) must match `local.local_ov_sync_prefix` |
 | OpenObserve, dash, registry-ui, every edge backend | applications, infrastructure jobs | literal addresses in infrastructure jobspecs |
-| Alloy's OpenObserve ingestion token | applications `secrets.tf`, the infrastructure `alloy` job | infrastructure `secrets.tf` writes KV `default/alloy/openobserve` with the placeholder `unset` and ignores later changes. Applications' `terraform_data.openobserve_alloy_token` mints the token in OpenObserve and patches it in with `vault kv patch`. The path is a literal in both roots, and `cli/tests/test_alloy.py` and `cli/tests/test_openobserve.py` pin both sides. `terraform_data.openobserve_otel_hostmetrics_token` patches the same token into `default/otel-hostmetrics/openobserve` for the `otel-hostmetrics` job, pinned by `cli/tests/test_otel_hostmetrics.py` |
+| Alloy's OpenObserve ingestion token | applications `secrets.tf`, the infrastructure `alloy` job | infrastructure `secrets.tf` writes KV `default/alloy/openobserve` with the placeholder `unset` and ignores later changes. Applications' `terraform_data.openobserve_alloy_token` mints the token in OpenObserve and patches it in with `vault kv patch`. The path is a literal in both roots, and `cli/tests/test_alloy.py` and `cli/tests/test_openobserve.py` pin both sides. `terraform_data.openobserve_otel_hostmetrics_token` patches the same token into `default/otel-hostmetrics/openobserve` for the `otel-hostmetrics` job, pinned by `cli/tests/test_otel_hostmetrics.py`. `terraform_data.openobserve_prometheus_token` patches a third, into `default/prometheus/openobserve`, for Prometheus's `remote_write` |
 
 The literals kept equal by hand, each guarded only by a comment beside it, are
 listed in [the two Terraform
@@ -230,12 +230,15 @@ gives the three layers in that order. What goes wrong out of order:
 | a job before its JWT role | the task cannot log in to Vault |
 | an application behind the edge before its HAProxy route | the hostname answers with no backend |
 | a new `data "consul_service"` before the Consul `deploy` policy names it | the read is denied until `enable_consul_secrets.yml` gains a line and is re-run |
-| a new Vault mount before `developer` grants it | 403 at apply, which is why `vault_mount.redis` carries `depends_on = [vault_policy.developer]` (`deployments/infrastructure/database.tf:39`) |
+| a new Vault mount before `developer` grants it | 403 at apply, which is why `vault_mount.redis` carries `depends_on = [vault_policy.developer]` (`deployments/infrastructure/database.tf`) |
 
 **Day 0.** The first infrastructure apply cannot run on a `localstack login`
 session, because that session needs the `userpass` mount, the `developer`
-policy and group (`deployments/infrastructure/identity.tf:21,367,531`) and the
-`deploy` and `manage` broker roles (`machine_roles.tf:18,128,155`), all created
+policy and group (`vault_auth_backend.userpass`, `vault_policy.developer` and
+`vault_identity_group.developer` in `deployments/infrastructure/identity.tf`)
+and the `deploy` and `manage` broker roles
+(`vault_nomad_secret_role.manage`, `vault_nomad_secret_role.deploy` and
+`vault_consul_secret_backend_role.deploy` in `machine_roles.tf`), all created
 by that same apply. After Ansible the engines are mounted but mint nothing. So
 the first run uses the Vault root token and the Nomad and Consul bootstrap
 tokens from the manager (`/opt/vault/init.json`, `/opt/nomad/init.json`,
@@ -292,19 +295,12 @@ credentials](/components/deployer-credentials.md).
 
 ## Known exceptions and drift
 
-- **Three applications recipes lose the session.** `init`, `destroy` and
-  `state_rm` (`deployments/applications/justfile:9-31`) each run
-  `eval "$(localstack env)"`, but they have no shebang, so `just` runs each
-  line in a new shell and the exports are gone before `terraform` starts. The
-  detail is in [Terraform deployer
-  credentials](/components/deployer-credentials.md#what-a-run-authenticates-with).
-- **`README.md:56-59` runs `just init` in applications**, which is one of the
-  recipes above.
 - **`developer` names no path under `jwt-lab`.** The infrastructure root
   manages `vault_jwt_auth_backend.lab` and its `ov_dash` role
-  (`deployments/infrastructure/identity.tf:267,292`). The policy's auth grants
+  (`vault_jwt_auth_backend_role.ov_dash`, both in
+  `deployments/infrastructure/identity.tf`). The policy's auth grants
   stop at `sys/auth/userpass` and `auth/jwt-nomad/role/*`
-  (`deployments/infrastructure/identity.tf:414,463`). Refreshing the role reads
+  (`vault_policy.developer`, same file). Refreshing the role reads
   `auth/jwt-lab/role/ov-dash`, so a plan run on `developer` alone should be
   denied there, and changing either likely needs the `admin` group. Not
   measured.

@@ -16,12 +16,15 @@ product.
 
 - **Core:** Nomad, Vault, Consul
 - **Edge:** HAProxy (TLS for `*.lab.orangecluster.nl`), oauth2-proxy in front
-  of dash and registry-ui, and an ACME job that renews the certificate
+  of dash and registry-ui, an ACME job that renews the certificate, and Dex,
+  which signs people in to OpenObserve through Vault
 - **Data:** PostgreSQL, SeaweedFS (S3-compatible), Redis, NATS with
   JetStream, a private OCI registry, and a DuckLake catalog (a bucket and
   database roles, no job of its own)
-- **Observability:** Prometheus, node-exporter, Alloy and
-  OpenObserve (dashboards, alerts, logs and traces)
+- **Observability:** Prometheus, node-exporter, Alloy, otel-hostmetrics,
+  otel-postgres and OpenObserve (dashboards, alerts, logs and traces), with
+  OpenFGA for OpenObserve's role checks and openobserve-watcher checking
+  OpenObserve from another node
 - **AI and knowledge:** [Hermes](https://github.com/JasperHG90/hermes) (the
   agent), agentgateway (the LLM gateway), llm-guard (scores each prompt for the
   gateway), embark (embeddings and reranking on the Jetson's GPU), OpenViking (the context store) with ov-dash as its browser
@@ -38,11 +41,11 @@ The repo is three deploy layers, plus a CLI and some supporting code:
 | Layer | Path | What it does |
 |---|---|---|
 | Bootstrap | `bootstrap/` | Ansible playbooks: install Nomad, Vault, Consul, Podman and CNI on the nodes, seed initial secrets |
-| Infrastructure | `deployments/infrastructure/` | Terraform: Vault mounts, identity, the OIDC provider and brokered machine roles, host volumes, PostgreSQL, SeaweedFS, the HAProxy edge, Prometheus, Alloy, NATS, Redis, oauth2-proxy, ACME and the backup jobs |
+| Infrastructure | `deployments/infrastructure/` | Terraform: Vault mounts, identity, the OIDC provider and brokered machine roles, host volumes, PostgreSQL, SeaweedFS, the HAProxy edge, Prometheus, Alloy, otel-hostmetrics, NATS, Redis, oauth2-proxy, ACME and the backup jobs |
 | Applications | `deployments/applications/` | Terraform: databases and roles, SeaweedFS buckets, Vault KV secrets, the registry, OpenObserve and the application jobs |
 | CLI | `cli/` | Python: the `localstack` cockpit. `login`, `logout`, `whoami`, `env`, `token`, `config`, `breakglass`, `deps`, `monitor`, `status`, `service`, `secret` and `vault grants` |
 | Application code | `applications/` | One folder per app with its source, tests, Dockerfile, README and justfile (such as dash and `ov-sync-consumer`), database migrations, and two small experiments. Jobspecs and the files Terraform reads stay in `deployments/` |
-| CI | `.github/` | The `lab-auth` and `openviking-sync` actions and the workflows that use them |
+| CI | `.github/` | The `lab-auth`, `openviking-sync` and `agentgateway-agent` actions and the workflows that use them |
 | Scripts | `scripts/` | Checks and one-off tools the recipes and hooks call |
 
 Database schema changes live in `applications/migrations/` and run through [golang-migrate](https://github.com/golang-migrate/migrate).
@@ -107,8 +110,10 @@ Pre-commit hooks run through [prek](https://github.com/j178/prek): JSON and
 YAML checks, private-key detection, `nomad fmt`, `terraform fmt` and
 `terraform validate`, ruff lint and format over `cli/`, `scripts/` and
 `.github/actions/`, strict mypy over `cli/`, `scripts/` and
-`.github/actions/openviking-sync`, the OpenViking config guard, and `go vet`
-and `go test` for `ov-sync-consumer`, `llm-guard` and `cluster-maintainer`. No hook runs pytest. Run the tests with
+`.github/actions/openviking-sync`, the OpenViking config guard, `go vet`
+and `go test` for `ov-sync-consumer`, `llm-guard` and `cluster-maintainer`,
+`kmctl check` over `docs/` and `.okf/`, and the draw.io export that keeps each
+`.drawio.png` in step with its diagram. No hook runs pytest. Run the tests with
 `uv run --directory cli pytest`.
 
 Run `just setup` from the repo root, then `just pre_commit` before
