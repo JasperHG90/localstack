@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-orchestrator",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -63,7 +63,7 @@
   "split": "j-20261225T220253+0000-a308866d",
   "split_plan_hash": "1f4608b2ccb379354535e135bb06ed1164dd945e365b90cac9275a35e922ae69",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "67f96666b37607d52b8cc13ce9da156a5e38377f",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -269,8 +269,14 @@
       "to": "verifying",
       "at": "2026-12-25T23:05:57+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T23:19:30+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T23:19:02+00:00"
+  "at": "2026-12-25T23:19:30+00:00"
 }
