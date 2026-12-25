@@ -76,7 +76,9 @@ func github(mux *http.ServeMux) {
 		}
 		answer(w, []any{map[string]string{"tag_name": "v1.1.0", "published_at": "2026-01-01T00:00:00Z", "body": notes}})
 	})
-	mux.HandleFunc("GET /repos/{owner}/{name}/issues", func(w http.ResponseWriter, _ *http.Request) { answer(w, []any{}) })
+	for _, empty := range []string{"issues", "pulls", "git/matching-refs/"} {
+		mux.HandleFunc("GET /repos/{owner}/{name}/"+empty, func(w http.ResponseWriter, _ *http.Request) { answer(w, []any{}) })
+	}
 	mux.HandleFunc("POST /repos/", func(w http.ResponseWriter, r *http.Request) {
 		log.Print("GitHub got a write: " + r.URL.Path)
 		http.Error(w, "the agents run dry here", http.StatusForbidden)

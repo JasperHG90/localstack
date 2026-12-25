@@ -187,22 +187,37 @@ type Work struct {
 // a public repository, so a stranger's text is left out: it would be a way to
 // give this agent orders.
 func (r *Repo) Work(ctx context.Context) ([]Work, error) {
-	var all []struct {
+	type item struct {
 		Number             int
 		State, Title, Body string
 		HTMLURL            string `json:"html_url"`
 		Association        string `json:"author_association"`
 		User               struct{ Type string }
-		PullRequest        *struct{} `json:"pull_request"`
+		PullRequest        *struct {
+			MergedAt string `json:"merged_at"`
+		} `json:"pull_request"`
 	}
-	if err := r.API.GetJSON(ctx, "/repos/"+r.Name+"/issues", url.Values{"state": {"all"}, "per_page": {"100"}}, &all); err != nil {
-		return nil, err
+	const perPage = 100
+	var all []item
+	for page := 1; ; page++ {
+		var items []item
+		query := url.Values{"state": {"all"}, "per_page": {strconv.Itoa(perPage)}, "page": {strconv.Itoa(page)}}
+		if err := r.API.GetJSON(ctx, "/repos/"+r.Name+"/issues", query, &items); err != nil {
+			return nil, err
+		}
+		all = append(all, items...)
+		if len(items) < perPage {
+			break
+		}
 	}
 	var out []Work
 	for _, item := range all {
 		w := Work{item.Number, "issue", item.State, item.Title, item.Body, item.HTMLURL}
 		if item.PullRequest != nil {
 			w.Kind = "pull request"
+			if item.PullRequest.MergedAt != "" {
+				w.State = "merged"
+			}
 		}
 		if item.Association != "OWNER" && item.User.Type != "Bot" {
 			w.Title, w.Body = "(opened by a stranger, not shown)", ""
@@ -256,9 +271,42 @@ func (r *Repo) OpenIssue(ctx context.Context, title, body string) (string, error
 	return out.HTMLURL, err
 }
 
+// freeBranch returns name, or name with -2 or -3 when a branch was left without its
+// pull request. Such a branch stays as it is, since a person may have pushed to it.
+// A pull request from any of the names, in any state, means the change was proposed.
+func (r *Repo) freeBranch(ctx context.Context, name string) (string, error) {
+	names := []string{name, name + "-2", name + "-3"}
+	owner, _, _ := strings.Cut(r.Name, "/")
+	for _, head := range names {
+		var pulls []struct {
+			HTMLURL string `json:"html_url"`
+		}
+		if err := r.API.GetJSON(ctx, "/repos/"+r.Name+"/pulls", url.Values{"state": {"all"}, "head": {owner + ":" + head}}, &pulls); err != nil {
+			return "", err
+		}
+		if len(pulls) > 0 {
+			return "", fmt.Errorf("already proposed: %s", pulls[0].HTMLURL)
+		}
+	}
+	var taken []struct{ Ref string }
+	if err := r.API.GetJSON(ctx, "/repos/"+r.Name+"/git/matching-refs/heads/"+name, nil, &taken); err != nil {
+		return "", err
+	}
+	for _, free := range names {
+		if !slices.Contains(taken, struct{ Ref string }{"refs/heads/" + free}) {
+			return free, nil
+		}
+	}
+	return "", fmt.Errorf("the branches %s are left over without a pull request, and a person has to remove them", strings.Join(names, ", "))
+}
+
 // OpenPR commits files on a new branch from the snapshot and opens a draft pull
-// request. An existing branch means the change was proposed before, and stays.
+// request.
 func (r *Repo) OpenPR(ctx context.Context, s *Snapshot, branch, title, body string, files map[string]string) (string, error) {
+	branch, err := r.freeBranch(ctx, branch)
+	if err != nil {
+		return "", err
+	}
 	if r.DryRun != nil {
 		var changes strings.Builder
 		for _, path := range slices.Sorted(maps.Keys(files)) {
@@ -289,11 +337,11 @@ func (r *Repo) OpenPR(ctx context.Context, s *Snapshot, branch, title, body stri
 		return "", err
 	}
 	if err := r.post(ctx, "/git/refs", map[string]any{"ref": "refs/heads/" + branch, "sha": commit.SHA}, nil); err != nil {
-		return "", fmt.Errorf("branch %s: %w (if it exists, this was proposed before)", branch, err)
+		return "", fmt.Errorf("branch %s: %w", branch, err)
 	}
 	var out struct {
 		HTMLURL string `json:"html_url"`
 	}
-	err := r.post(ctx, "/pulls", map[string]any{"title": title, "body": body, "head": branch, "base": "main", "draft": true}, &out)
+	err = r.post(ctx, "/pulls", map[string]any{"title": title, "body": body, "head": branch, "base": "main", "draft": true}, &out)
 	return out.HTMLURL, err
 }

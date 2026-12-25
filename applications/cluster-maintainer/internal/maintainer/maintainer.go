@@ -23,9 +23,9 @@ const instruction = `You maintain JasperHG90/localstack, the public repository t
 For updates: list_updates, then release_notes for what changed. Then search the repository for the settings, flags and APIs the notes mention, and read .okf/decisions and .okf/components for why things are as they are. An update matters for a security fix, a bug this cluster can hit, a breaking change ahead, or a version about to lose support. Skip the ones that do not matter, and say so.
 - Marked "pr": open_update_pr, one component each, when the notes hold nothing that breaks this repository.
 - Marked "issue", or with a breaking change: file_issue with the steps to take.
-Check list_work first. Never file what is already there, open or closed. A closed one was turned down.
+Check list_work first. Never file what is already there, in any state. Merged means done. Closed means turned down.
 
-For a simple task: open_change_pr with the smallest edit that does it. Anything larger, or that you cannot check by reading, is an issue.
+For a simple task in the documentation: open_change_pr with the smallest edit that does it. It takes only Markdown files under docs/. A change to any other file, anything larger, or what you cannot check by reading, is an issue.
 
 In a pull request or issue say what changes, why it matters here, what in the notes could break, with the version and the file you checked, and how to verify it after the apply. Say what you did not check. You run nothing, so never say that something was tested.
 
@@ -74,11 +74,11 @@ func (r *runState) spend() error {
 func (m *Maintainer) Tools() ([]tool.BaseTool, error) {
 	updates, e1 := agent.NewTool("list_updates", "Every watched component with the version the repository pins, the newest release, and whether an update is a pull request or an issue.", m.listUpdates)
 	notes, e2 := agent.NewTool("release_notes", "Release notes of a component: every release after the pinned one, or one release in full.", m.releaseNotes)
-	work, e3 := agent.NewTool("list_work", "Issues and pull requests, open and closed. With a number: that one in full.", m.listWork)
+	work, e3 := agent.NewTool("list_work", "Issues and pull requests, open, closed and merged. With a number: that one in full.", m.listWork)
 	grep, e4 := agent.NewTool("repo_search", "Search the repository's files with a regular expression (RE2).", m.search)
 	read, e5 := agent.NewTool("repo_read", "Read a file of the repository, or list a folder.", m.read)
 	update, e6 := agent.NewTool("open_update_pr", "Open a draft pull request that moves one component's pins to a version. The edit is made for you.", m.openUpdatePR)
-	change, e7 := agent.NewTool("open_change_pr", "Open a draft pull request with small text edits, for a simple task.", m.openChangePR)
+	change, e7 := agent.NewTool("open_change_pr", "Open a draft pull request with small text edits to Markdown files under docs/.", m.openChangePR)
 	issue, e8 := agent.NewTool("file_issue", "File an issue.", m.fileIssue)
 	return []tool.BaseTool{updates, notes, work, grep, read, update, change, issue}, cmp.Or(e1, e2, e3, e4, e5, e6, e7, e8)
 }
@@ -282,25 +282,10 @@ type changePRInput struct {
 
 const maxFiles = 5
 
-// editable keeps the agent off what decides who may do what, what runs in CI, and
-// its own code. A person still merges, but these are easy to miss in a review.
+// editable allows documentation and nothing else. A job file is no exception: the
+// job's name decides which secrets it may read, and a job can ask for the whole node.
 func editable(path string) bool {
-	for _, prefix := range []string{
-		"applications/cluster-maintainer/",
-		"deployments/infrastructure/machine_roles.tf", "deployments/infrastructure/oidc",
-		"deployments/infrastructure/identity.tf", "deployments/infrastructure/secrets.tf",
-		"deployments/applications/secrets.tf",
-	} {
-		if strings.HasPrefix(path, prefix) {
-			return false
-		}
-	}
-	for _, prefix := range []string{"applications/", "deployments/", "docs/", ".okf/"} {
-		if strings.HasPrefix(path, prefix) {
-			return true
-		}
-	}
-	return false
+	return strings.HasPrefix(path, "docs/") && strings.HasSuffix(path, ".md")
 }
 
 func (m *Maintainer) openChangePR(ctx context.Context, in changePRInput) (any, error) {
