@@ -1,0 +1,89 @@
+# The whole system on one machine, with fakes for everything outside. Run it with
+# `just up`. compose.live.yaml puts the real services in their place.
+x-limits: &limits
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges"]
+  mem_limit: 512m
+
+x-agent: &agent
+  <<: *limits
+  # The credentials are readable by this group and not by everyone.
+  group_add: ["${LOCAL_GROUP:-0}"]
+  networks: [agents]
+
+x-settings: &settings
+  LISTEN_ADDR: ":8080"
+  CALLERS_FILE: /secrets/callers
+  GATEWAY_TOKEN_FILE: /secrets/gateway-token
+  PROXY_SOCKET: /run/proxy/proxy.sock
+  MODEL_URL: http://fakes:8000/v1
+  MODEL: fake
+
+services:
+  diagnostician:
+    <<: *agent
+    image: cluster-maintainer-diagnostician:local
+    depends_on: [diagnostician-proxy]
+    environment:
+      <<: *settings
+      PUBLIC_URL: http://diagnostician:8080
+      EMBEDDING_MODEL: fake
+      MEMORY_DIR: /data
+      OPENOBSERVE_URL: http://fakes:8000/api/default
+      OPENOBSERVE_LOGIN_FILE: /secrets/openobserve-login
+    volumes:
+      - ./local/fakes/diagnostician:/secrets:ro
+      - diagnostician-proxy:/run/proxy:ro
+      - memory:/data
+
+  maintainer:
+    <<: *agent
+    image: cluster-maintainer-maintainer:local
+    depends_on: [maintainer-proxy]
+    environment:
+      <<: *settings
+      PUBLIC_URL: http://maintainer:8080
+      GITHUB_REPO: JasperHG90/localstack
+      GITHUB_TOKEN_FILE: /secrets/github-token
+      GITHUB_API_URL: http://fakes:8000
+      GITHUB_ARCHIVE_URL: http://fakes:8000/archives
+      DRY_RUN: "1"
+    volumes:
+      - ./local/fakes/maintainer:/secrets:ro
+      - maintainer-proxy:/run/proxy:ro
+
+  diagnostician-proxy: &proxy
+    <<: *limits
+    image: cluster-maintainer-proxy:local
+    networks: [outside]
+    environment:
+      PROXY_SOCKET: /run/proxy/proxy.sock
+      ALLOWED_HOSTS: fakes:8000
+    volumes: [diagnostician-proxy:/run/proxy]
+
+  maintainer-proxy:
+    <<: *proxy
+    volumes: [maintainer-proxy:/run/proxy]
+
+  fakes:
+    <<: *limits
+    image: cluster-maintainer-fakes:local
+    command: [serve]
+    networks: [outside]
+    profiles: [fakes]
+
+  ask:
+    <<: *agent
+    image: cluster-maintainer-fakes:local
+    profiles: [ask]
+    volumes: [./local/fakes/caller:/secrets:ro]
+
+networks:
+  agents: {internal: true}
+  outside: {internal: true}
+
+volumes:
+  memory:
+  diagnostician-proxy:
+  maintainer-proxy:

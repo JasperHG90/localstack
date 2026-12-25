@@ -4,8 +4,11 @@
 package maintainer
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/a2aproject/a2a-go/v2/a2a"
@@ -23,7 +26,7 @@ const Name = "localstack-maintainer"
 // CheckSettings are the environment variables of one scheduled check.
 var CheckSettings = settings.Names{
 	Required:  []string{"MODEL_URL", "MODEL", "GATEWAY_TOKEN_FILE", "PROXY_SOCKET", "GITHUB_REPO", "GITHUB_TOKEN_FILE"},
-	Optional:  []string{"DRY_RUN"},
+	Optional:  []string{"DRY_RUN", "GITHUB_API_URL", "GITHUB_ARCHIVE_URL"},
 	Forbidden: []string{"OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE", "NOMAD_URL", "NOMAD_TOKEN_FILE", "MEMORY_DIR"},
 }
 
@@ -32,6 +35,28 @@ var Settings = settings.Names{
 	Required:  append([]string{"LISTEN_ADDR", "PUBLIC_URL", "CALLERS_FILE"}, CheckSettings.Required...),
 	Optional:  CheckSettings.Optional,
 	Forbidden: CheckSettings.Forbidden,
+}
+
+const (
+	githubAPI      = "https://api.github.com"
+	githubArchives = "https://codeload.github.com"
+)
+
+// repo returns the repository in env. The token goes to the API's address and the
+// archive decides what the agent reads, so another address is for a dry run only.
+func repo(env map[string]string) (*Repo, error) {
+	address, archives := cmp.Or(env["GITHUB_API_URL"], githubAPI), cmp.Or(env["GITHUB_ARCHIVE_URL"], githubArchives)
+	r := &Repo{
+		Name:     env["GITHUB_REPO"],
+		API:      api.New(address, api.TokenClient("Authorization", "Bearer ", env["GITHUB_TOKEN_FILE"], time.Minute)),
+		Archives: archives,
+	}
+	if env["DRY_RUN"] != "" {
+		r.DryRun = os.Stdout
+	} else if address != githubAPI || archives != githubArchives {
+		return nil, errors.New("GITHUB_API_URL and GITHUB_ARCHIVE_URL may differ from GitHub's own only when DRY_RUN is set")
+	}
+	return r, nil
 }
 
 // refused callers can reach the diagnostician, so they could carry private log
@@ -44,15 +69,11 @@ func New(ctx context.Context, env map[string]string) (*Maintainer, *agent.Agent,
 	if err != nil {
 		return nil, nil, err
 	}
-	m := &Maintainer{
-		Repo: &Repo{
-			Name:     env["GITHUB_REPO"],
-			API:      api.New("https://api.github.com", api.TokenClient("Authorization", "Bearer ", env["GITHUB_TOKEN_FILE"], time.Minute)),
-			Archives: "https://codeload.github.com",
-			DryRun:   env["DRY_RUN"] != "",
-		},
-		Components: components,
+	github, err := repo(env)
+	if err != nil {
+		return nil, nil, err
 	}
+	m := &Maintainer{Repo: github, Components: components}
 	tools, err := m.Tools()
 	if err != nil {
 		return nil, nil, err

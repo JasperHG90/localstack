@@ -180,6 +180,41 @@ func TestAChangeStaysSmallAndInBounds(t *testing.T) {
 	}
 }
 
+func TestADryRunPrintsEverythingAndFilesNothing(t *testing.T) {
+	m, ctx, writes := newMaintainer(t)
+	var out strings.Builder
+	m.Repo.DryRun = &out
+	if _, err := m.fileIssue(ctx, issueInput{"Move core", "first line\nlast line"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.openUpdatePR(ctx, updatePRInput{"web", "1.2.0", "fixes a leak"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"Title: Move core\n\nfirst line\nlast line\n", "Title: Update web from 1.0.0 to 1.2.0\n\nfixes a leak\n",
+		"File: deployments/web.hcl, from line 1\n- image = \"web:1.0.0\"\n+ image = \"web:1.2.0\"\n",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("%q is missing from %s", want, &out)
+		}
+	}
+	if len(*writes) != 0 {
+		t.Errorf("a dry run wrote %v", *writes)
+	}
+}
+
+func TestChangedLines(t *testing.T) {
+	for _, c := range []struct{ before, after, want string }{
+		{"a\nb\nc\n", "a\nx\ny\nc\n", "from line 2\n- b\n+ x\n+ y\n"},
+		{"a\na\n", "a\na\na\n", "from line 3\n+ a\n"},
+		{"a\nb\nc\nd", "x\nb\nc\ny", "from line 1\n- a\n- b\n- c\n- d\n+ x\n+ b\n+ c\n+ y\n"},
+	} {
+		if got := changedLines("f", c.before, c.after); got != "File: f, "+c.want {
+			t.Errorf("%q to %q gave %q", c.before, c.after, got)
+		}
+	}
+}
+
 func TestIssuesAreNotRepeatedAndStrangersAreNotQuoted(t *testing.T) {
 	m, ctx, writes := newMaintainer(t)
 	out, err := m.listWork(ctx, workInput{})
@@ -243,7 +278,7 @@ func TestLive(t *testing.T) {
 	}
 	components, _ := LoadComponents()
 	m := &Maintainer{Components: components, Repo: &Repo{
-		Name: "JasperHG90/localstack", DryRun: true, Archives: "https://codeload.github.com",
+		Name: "JasperHG90/localstack", DryRun: os.Stdout, Archives: "https://codeload.github.com",
 		API: api.New("https://api.github.com", api.TokenClient("", "", "", time.Minute)),
 	}}
 	ctx, err := m.Begin(context.Background())

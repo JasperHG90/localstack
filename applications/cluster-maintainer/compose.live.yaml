@@ -1,0 +1,34 @@
+# On top of compose.yaml: the real model, logs and repository. GitHub writes stay
+# off, because compose.yaml sets DRY_RUN.
+x-model: &model
+  MODEL_URL: https://agentgateway.lab.orangecluster.nl/v1
+  MODEL: ollama/deepseek-v4.1-flash
+
+services:
+  diagnostician:
+    environment:
+      <<: *model
+      EMBEDDING_MODEL: embark/embedding
+      OPENOBSERVE_URL: https://openobserve.lab.orangecluster.nl/api/default
+    volumes: [./local/live/diagnostician:/secrets:ro]
+
+  maintainer:
+    environment:
+      <<: *model
+      GITHUB_API_URL: https://api.github.com
+      GITHUB_ARCHIVE_URL: https://codeload.github.com
+    volumes: [./local/live/maintainer:/secrets:ro]
+
+  diagnostician-proxy:
+    environment:
+      ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,openobserve.lab.orangecluster.nl:443
+
+  maintainer-proxy:
+    environment:
+      ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,api.github.com:443,codeload.github.com:443
+
+  ask:
+    volumes: [./local/live/caller:/secrets:ro]
+
+networks:
+  outside: {internal: false}

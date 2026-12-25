@@ -6,11 +6,14 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-25T12:26:19Z
-status: draft
+status: stable
 sources:
   - resource: "applications/cluster-maintainer"
 related:
   - /decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-25T20:46:07Z
 ---
 
 # ADR 0069: The cluster maintainer stands alone and splits its agents by credential
