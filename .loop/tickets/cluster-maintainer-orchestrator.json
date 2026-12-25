@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-orchestrator",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -171,8 +171,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "1f4608b2ccb379354535e135bb06ed1164dd945e365b90cac9275a35e922ae69",
   "intent": {
@@ -206,8 +206,14 @@
       "to": "verifying",
       "at": "2026-12-25T22:34:57+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-25T22:51:39+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-25T22:34:59+00:00"
+  "at": "2026-12-25T22:51:39+00:00"
 }
