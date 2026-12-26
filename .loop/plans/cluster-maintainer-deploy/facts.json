@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-deploy",
+  "plan_hash": "33c2ebd770bb249eabf6a0f044a054a8fce80721b192c8503a74028c9fc583bc",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The cluster maintainer runs nowhere but on a laptop with fakes, and the machine it is meant for cannot run Nomad."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can ask the cluster maintainer about the real cluster at any time, with each program holding only its own credentials."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "One command puts the programs on the board, where they start again by themselves after a restart",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "new:bootstrap/playbooks/configure_cluster_maintainer.yml",
+        "new:bootstrap/inventory/riscv_board.ini",
+        "new:applications/cluster-maintainer/compose.board.yaml"
+      ],
+      "checked_by": "a test of the merged compose file, and a question answered on the board after a restart",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Each program has its own credential for each service it reads, limited to what it needs",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/variables.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/infrastructure/machine_roles.tf"
+      ],
+      "checked_by": "calls with each credential that must work, and calls that must be refused",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "agentgateway serves the orchestrator and the diagnostician over A2A, each to its own list of callers",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "deployments/applications/services.tf",
+        "docs/reference/llm-gateway.md"
+      ],
+      "checked_by": "a test of the two routes' rules, and a question asked through the gateway as `operator` and as `hermes`",
+      "seen_by": "operator"
+    }
+  ]
+}
