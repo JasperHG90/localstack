@@ -1,10 +1,15 @@
-"""Try to break out of the built images. Run it with `just test-sandbox`."""
+"""Try to break out of the built images. Run it with `just test-sandbox`.
 
+TAG picks the images, and DOCKER_HOST the machine: `just test-sandbox-on`.
+"""
+
+import os
 import subprocess
 import unittest
 import uuid
 
 RUN = uuid.uuid4().hex[:8]
+TAG = os.environ.get("TAG", "local")
 NETWORK = f"cm-{RUN}"
 SECRETS, FORBIDDEN = f"cm-{RUN}-secrets", f"cm-{RUN}-forbidden"
 PROGRAMS = ("diagnostician", "maintainer")
@@ -24,7 +29,7 @@ SETTINGS = {
         "MODEL_URL": "http://peer:8000/v1",
         "MODEL": "m",
         "GATEWAY_TOKEN_FILE": "/secrets/token",
-        "PROXY_SOCKET": "/run/proxy/proxy.sock",
+        "PROXY_SOCKET": "/sock/proxy",
     },
     "diagnostician": {
         "EMBEDDING_MODEL": "e",
@@ -50,7 +55,7 @@ def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        timeout=120,
+        timeout=300,
     )
     if check and result.returncode:
         raise AssertionError(f"docker {' '.join(args)}\n{result.stdout}")
@@ -58,7 +63,7 @@ def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 
 
 def image(name: str) -> str:
-    return f"cluster-maintainer-{name}:local"
+    return f"cluster-maintainer-{name}:{TAG}"
 
 
 def setUpModule() -> None:
@@ -94,7 +99,7 @@ def program_args(program: str) -> list[str]:
         "-v",
         f"{SECRETS}:/secrets:ro",
         "-v",
-        f"cm-{RUN}-{program}-proxy:/run/proxy:ro",
+        f"cm-{RUN}-{program}-proxy:/sock:ro",
     ]
     if program == "diagnostician":
         args += ["-v", f"cm-{RUN}-data:/data"]
@@ -124,7 +129,7 @@ class ImageTest(unittest.TestCase):
     def refuses_faults(self, program: str, *command: str) -> None:
         expected = {
             "landlock-missing": "this kernel has no Landlock",
-            "landlock-3": "this kernel has Landlock ABI 3, and the sandbox needs Landlock ABI 4",
+            "landlock-2": "this kernel has Landlock ABI 2, and the sandbox needs Landlock ABI 3",
             "seccomp-refused": "the seccomp filter was not loaded",
         }
         for fault, message in expected.items():
@@ -148,14 +153,14 @@ class TestImageRefusesFilesAndProcesses(ImageTest):
 class TestImageRefusesDirectConnections(ImageTest):
     def test(self) -> None:
         for program in PROGRAMS:
-            for attack in ("connections", "fastopen-seccomp", "fastopen-landlock"):
+            for attack in ("connections", "fastopen"):
                 self.attack(program, attack)
 
 
 class TestProxyAllowsOnlyTheListedHosts(ImageTest):
     def test(self) -> None:
         for program in PROGRAMS:
-            volume = f"cm-{RUN}-{program}-proxy:/run/proxy"
+            volume = f"cm-{RUN}-{program}-proxy:/sock"
             hosts = "ALLOWED_HOSTS=peer:8000,peer:8443"
             socket = f"PROXY_SOCKET={SETTINGS['both']['PROXY_SOCKET']}"
             proxy = start(
@@ -177,6 +182,8 @@ class TestProxyAllowsOnlyTheListedHosts(ImageTest):
                     *self.settings(program),
                     image(program),
                 )
+                # Left running, it would keep the memory locked for the next test.
+                self.addCleanup(docker, "rm", "-f", container)
                 url = f"http://{program}:8080/"
                 asked = docker(
                     "run",
@@ -219,7 +226,7 @@ class TestRefusesToStartWithoutItsLimits(ImageTest):
 
 class TestOrchestratorImageHoldsItsLimits(ImageTest):
     def test(self) -> None:
-        for attack in ("files", "connections", "fastopen-seccomp", "fastopen-landlock"):
+        for attack in ("files", "connections", "fastopen"):
             self.attack("orchestrator", attack)
         self.refuses_faults("orchestrator", "/orchestrator")
 
