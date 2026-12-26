@@ -8,7 +8,32 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "0b1afaaf9c47b92de9c49449ca94f89f9e5a659f3da6b1a20378fbbfe07eaaba",
+    "tree": "d300b8c0fecaf5aca59e522e9c445ec5a9229933",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261226T223005+0000-40d7bf04",
+        "paths": [
+          "applications/cluster-maintainer/internal/server/serve.go"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261226T223005+0000-210ee51d",
+        "paths": [
+          "applications/cluster-maintainer/internal/sandbox/attack/attack.go"
+        ]
+      }
+    ],
+    "at": "2026-12-26T22:30:05+00:00"
+  },
   "ask": "j-20261226T211905+0000-eb034983",
   "split": "j-20261226T212816+0000-d2d56124",
   "split_plan_hash": "8341ca9e5ee823f713d8aebf92ed9b3c89ed52a126dee2751f0be8accb4a148f",
@@ -154,5 +179,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T22:29:46+00:00"
+  "at": "2026-12-26T22:30:05+00:00"
 }
