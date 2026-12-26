@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan limits the diagnostician's OpenObserve login to the nomad and journal log streams and nothing else, and eval row r3 fails any other stream. The diagnostician also queries metrics, and OpenObserve v1.2.0 refuses a PromQL query unless the login may read each metric it names. As written, every query_metrics call is refused.",
+      "anchor": ".loop/plans/cluster-maintainer-deploy/README.md:46",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": "r3"
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "33c2ebd770bb249eabf6a0f044a054a8fce80721b192c8503a74028c9fc583bc"
+  },
+  "by": "process:loopctl/4.0.0",
+  "at": "2026-12-26T21:44:48+00:00",
+  "checklist": null
+}
