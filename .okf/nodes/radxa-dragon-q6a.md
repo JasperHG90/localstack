@@ -65,7 +65,7 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 | `redis` (500 MHz, 512 MB) | 6379 | No reason recorded. See [Redis](/components/redis.md). |
 | `nats` with its exporter | 4222, 8222, 7777 | Built here instead of on the planned RISC-V board ([proposal](/proposals/riscv-worker-node.md)). See [NATS](/components/nats.md). |
 
-The system jobs `node-exporter` and `alloy` run here too.
+The system jobs `node-exporter`, `alloy` and `otel-hostmetrics` run here too.
 
 Host volumes: `hermes_data` (1 to 5 GiB), `hermes_runtime_data` (1 to 20 GiB), `openviking_data_v2` and the unused
 `openviking_data` (1 to 10 GiB each),
@@ -78,7 +78,7 @@ Host volumes: `hermes_data` (1 to 5 GiB), `hermes_runtime_data` (1 to 20 GiB), `
 |---|---|
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `node_exporter_radxa` 9100 from `.47`, `redis` 6379 from `.46` and `.30` (not enforced: Podman DNAT, see [Redis](/components/redis.md)), `nats` 4222 and 8222 from the LAN and 7777 from `.47`, `oauth2_proxy` 4180 and 4181 from `.30` | `deployments/infrastructure/services.tf` |
-| `hermes` 8642 from `.30` and `.46`, 9119 from `.30`, `agentgateway` 8090 from `.30` and 8091 from `.47`, `dash` 8000 from `.50`, `openviking` 1933 from `.50`, `.30`, `.47` and `.29` | `deployments/applications/services.tf` |
+| `hermes` 8642 and 9119 from `.30`, `agentgateway` 8090 from `.30` and 8091 from `.47`, `dash` 8000 from `.50`, `openviking` 1933 from `.50`, `.30`, `.47` and `.29` | `deployments/applications/services.tf` |
 | Still live until someone deletes them: 8080 from the LAN (Bifrost), 8010 from `.50` and `.47` (driftwatch) | nothing, rules only add |
 
 As a caller, `192.168.2.50` is admitted by embark (8000) on the Jetson, for

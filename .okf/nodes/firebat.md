@@ -71,7 +71,8 @@ Nomad jobs pinned here by a literal `value = "firebat"`:
 | `haproxy` (80, 443, 8404) | No comment records the first reason. It cannot move now without a DNS change: lab names resolve publicly to `192.168.2.30` ([ADR 0003](/decisions/0003-lab-names-resolve-from-public-dns.md)). See [the edge proxy](/components/edge-proxy.md). |
 | `postgres` and its exporter sidecar (5432, 9187) | No comment or ticket records why. The `postgres` host volume holds it here now. See [Postgres](/components/postgres.md). |
 
-The system jobs `node-exporter` and `alloy` run here as on every node.
+The system jobs `node-exporter`, `alloy` and `otel-hostmetrics` run here as on
+every node.
 
 Host volume: `postgres`, 10 to 100 GiB.
 
@@ -132,9 +133,9 @@ The applications root finds Postgres through the Consul catalog
 ## Capacity: this node is full
 
 firebat has about 3200 MHz of allocatable CPU (commit `4b0af46`). Postgres
-reserves 2200 MHz across its two tasks and HAProxy 500. With node-exporter
-and Alloy at 200 each, that commits 3100. That has sent three jobs
-elsewhere:
+reserves 2200 MHz across its two tasks and HAProxy 500. With node-exporter and
+Alloy at 200 each and otel-hostmetrics at 100, that commits 3200. That has sent
+three jobs elsewhere:
 
 - `backup-postgres` and `backup-minio` were pinned here until 2026-07-07. The
   700 MHz backup group could not place, and with `prohibit_overlap = true` the

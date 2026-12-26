@@ -78,8 +78,7 @@ infrastructure root, or it falls through to the frontend.
 - `oidc.tf`: `vault_identity_oidc_client.oauth2_proxy`, assigned to
   `operators` (developer and admin), and the redirect URL local. That
   assignment is the only access filter, because the proxy admits every email
-  domain and names no group. `docs/reference/dash.md` still says any
-  successful login is authorized.
+  domain and names no group. `docs/reference/dash.md` says the same.
 
 Apply the infrastructure root first. The backend task's `vault { role =
 "dash" }` fails to log in until that JWT role exists. The two roots share no

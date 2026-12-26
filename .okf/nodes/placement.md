@@ -83,9 +83,10 @@ that node's page.
 
 ## Architecture
 
-firebat is the only amd64 node. The images the applications justfile builds
-(hermes, dash, registry-ui) are built with `--platform linux/arm64` in
-`deployments/applications/justfile`, so none of them can run on firebat.
+firebat is the only amd64 node. The images the app justfiles under
+`applications/` build and push (hermes, hermes-runtime, dash, registry-ui,
+embark, llm-guard, driftwatch, openviking, ov-sync-consumer) are built with
+`--platform linux/arm64`, so none of them can run on firebat.
 Upstream images used on firebat must publish an amd64 variant.
 
 `install_dependencies.yml` maps `aarch64` and `x86_64` to HashiCorp's

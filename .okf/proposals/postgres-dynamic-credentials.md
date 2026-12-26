@@ -1,9 +1,9 @@
 ---
 type: proposal
 title: Short-lived Postgres credentials from Vault
-description: "The S2 spike's findings for R3: how a Vault-minted Postgres user does an app's real work, the SET ROLE statement that makes revocation work, what a pool does when the lease expires, the runbook, and what the spike left running."
+description: "Built for Bifrost on 2026-12-12. The S2 spike's findings for R3: how a Vault-minted Postgres user does an app's real work, the SET ROLE statement that makes revocation work, what a pool does when the lease expires, the runbook, and what the spike left running."
 tags: [postgres, vault, spike, workload-identity]
-status: draft
+status: deprecated
 generated:
   by: claude-opus/5.5
   at: 2026-09-26

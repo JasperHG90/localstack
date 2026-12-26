@@ -1,7 +1,7 @@
 ---
 type: node
 title: ubuntu, the observability node
-description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, the OCI registry, the nightly ACME renewal and the nightly GCS backups. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
+description: "The Raspberry Pi 4B (192.168.2.47), whose Nomad hostname is the generic ubuntu, runs Prometheus, the OCI registry, the nightly ACME renewal, Dex, otel-postgres and the nightly GCS backups. Its address is the scrape source that most service firewall rules admit, so moving the monitoring stack means rewriting rules on every node, and losing it stops the metrics every OpenObserve dashboard and metric alert reads."
 tags: [node, ubuntu, raspberry-pi, arm64, prometheus, registry, acme, backups]
 status: stable
 generated:
@@ -116,6 +116,9 @@ rewriting each of those.
   registry-ui shows nothing.
 - The nightly backups do not run, and `BackupPostgresMissed` and
   `BackupS3Missed` fire within a day.
+- Dex stops, so Login with SSO to OpenObserve fails. Its root password still
+  works.
+- otel-postgres stops, so OpenObserve's Infra > Databases page goes flat.
 - Certificate renewal stops. `run --renew-days 30` gives about 30 days
   before the edge certificate expires and every lab name fails together.
 

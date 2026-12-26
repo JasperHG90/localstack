@@ -51,9 +51,9 @@ How the `.tf` files inside a root are split is the local rule
   write in both roots lands in
 - every Nomad dynamic host volume, including those mounted by application
   jobs (`services.tf`)
-- the platform jobs: postgres, seaweedfs, haproxy, prometheus,
-  alloy, node-exporter, the two oauth2-proxy instances, nats, redis, acme,
-  the two backup jobs and `restore-s3`
+- the platform jobs: postgres, seaweedfs, haproxy, prometheus, alloy,
+  otel-hostmetrics, node-exporter, the two oauth2-proxy instances, nats, redis,
+  acme, the two backup jobs and `restore-s3`
 - Vault identity, the OIDC provider and every OIDC client (`identity.tf`,
   `oidc.tf`), and the machine roles Vault brokers (`machine_roles.tf`)
 - Vault's Redis database secrets engine and its `cache-*` roles (`database.tf`)
@@ -62,8 +62,9 @@ How the `.tf` files inside a root are split is the local rule
   devcontainer bind-mounts)
 
 `deployments/applications` owns the workloads that change weekly: hermes,
-registry, embark, openviking, ov-dash,
-ov-sync-consumer, dash, registry-ui and agentgateway; their SeaweedFS
+hermes-runtime, openobserve, openobserve-watcher, openobserve-dataset-feeder,
+otel-postgres, openfga, dex, registry, embark, openviking, ov-dash,
+ov-sync-consumer, dash, registry-ui, agentgateway and llm-guard; their SeaweedFS
 buckets, users and keys (`storage.tf`, through the `hashicorp/aws` provider);
 their Postgres roles and databases (`database.tf`); the `postgres/` Vault
 database engine, its `vault-dbengine-admin` role and one Vault role per job
@@ -91,11 +92,9 @@ CLI session:
 - `CONSUL_HTTP_TOKEN` and `CONSUL_TOKEN`: brokered from `consul/creds/deploy`.
 
 The eval only reaches `terraform` in a recipe with a bash shebang, because
-`just` runs each line of a plain recipe in its own shell. Every infrastructure
-recipe and applications' `apply` have one. Applications' `init`, `destroy` and
-`state_rm` do not, so they run with whatever tokens the calling shell already
-holds. Infrastructure calls `uv run localstack env`, applications calls bare
-`localstack env`, and applications has no `plan` recipe.
+`just` runs each line of a plain recipe in its own shell. Every recipe in both
+roots has one. Infrastructure calls `uv run localstack env`, applications calls
+bare `localstack env`, and applications has no `plan` recipe.
 
 The brokered tokens are narrow, and that shapes what a root can add:
 

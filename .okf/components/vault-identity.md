@@ -42,6 +42,7 @@ is `docs/explanation/cluster-roles.md`. Neither is repeated here.
 | jwt-lab | `vault_jwt_auth_backend.lab`, the `ov-dash` role, one jwt-lab alias per person |
 | developer | `vault_policy.developer`, `vault_identity_group.developer` |
 | admin | `vault_policy.admin`, `vault_identity_group.admin` |
+| fulladmin | `vault_identity_group.fulladmin` (no policy, gives OpenObserve's `fulladmin` role through Dex) |
 | local ov-sync | `vault_policy.local_ov_sync` (reads `identity/oidc/token/local-ov-sync` only), `vault_identity_group.local_ov_sync` (the operator entity only) |
 | app-user scaffold | `local.app_user_groups`, `local.app_user_group_members`, `vault_identity_group.app_user`, `local.app_user_group_ids` |
 
@@ -77,6 +78,7 @@ hid a second eviction.
 | `admin` | a `vault write` (`external_member_entity_ids = true`) | joined and left mid-incident, so no apply may revert it |
 | `app-*` tiers | Terraform (`local.app_user_group_members`) | a tier list should be reviewable, and a hand-added member is reverted |
 | `openviking-user` | Terraform, from `var.vault_openviking_consumers` | |
+| `fulladmin` | Terraform (`member_entity_ids`, the operator only) | it grants OpenObserve's full admin role, so a member shows in a diff |
 
 `admin` has the cost: staying in it after an incident shows in no plan.
 `just admin_status`, `admin_join` and `admin_leave` in the root `justfile`
@@ -171,10 +173,15 @@ other door from outside the cluster. It is in `machine_roles.tf`, not here:
 job's GitHub OIDC token, audience `vault.io`
 ([ADR 0027](/decisions/0027-ci-reaches-the-lab-through-a-public-lab-auth-action-and-per-caller-vault-roles.md)).
 
-- Each role binds `repository`, `ref`, `environment` and `workflow_ref` by
-  exact string match. Dropping `environment` or `workflow_ref` would let
-  `.github/workflows/claude-ollama.yaml`, which holds `id-token: write` and
-  runs on `main`, log in as this repository's caller.
+- A caller pinned to one ref binds `repository`, `ref`, `environment` and
+  `workflow_ref` by exact string match. An `any_ref` caller drops `ref` and
+  binds the other three by glob, with `workflow_ref` ending in `@refs/*`, so
+  it pins the workflow file on every ref
+  ([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)).
+  Dropping `environment` or `workflow_ref` would let any other workflow in
+  the same repository that holds `id-token: write` log in as that caller.
+  `.github/workflows/claude-ollama.yaml` is itself a caller now,
+  `localstack-claude`, an `any_ref` caller with `agentgateway` set.
   `cli/tests/test_lab_auth_action.py` renders the roles with Terraform and
   fails if one drops a claim.
 - No role binds on `sub`, because repositories created after mid-2026 put

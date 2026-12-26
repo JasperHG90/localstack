@@ -92,10 +92,10 @@ also plans NATS on that node, unbuilt.
 
 ## Traps
 
-- **Consul DNS does not work for LAN clients.** The reference page lists
-  `nats.service.localstack.consul`, but `.consul` is not forwarded
-  ([ADR 0004](/decisions/0004-consul-names-are-not-forwarded.md)). Use the node
-  address.
+- **Consul DNS does not work for LAN clients.**
+  `nats.service.localstack.consul` does not resolve, because `.consul` is not
+  forwarded ([ADR 0004](/decisions/0004-consul-names-are-not-forwarded.md)),
+  as the reference page says. Use the node address.
 - **No backup.** Neither backup job touches `nats_data`
   ([GCS backups](/components/gcs-backups.md)).
 - **Floating tag.** `2.10-alpine` takes any 2.10 patch on the next pull.

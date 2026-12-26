@@ -3,7 +3,7 @@ type: proposal
 title: Two-factor auth on Vault logins, the handoff
 description: "Built: the 2026-09-12 handoff for TOTP on the userpass mount, localstack login speaking Login MFA, and the ov-dash jwt-lab chain that lets the enforcement name the mount. The code is in identity.tf, oidc.tf, ov-dash.hcl and scripts/vault_mfa.sh, and the vault-identity and ov-dash concepts now describe it."
 tags: [vault, mfa, ov-dash, handoff]
-status: draft
+status: deprecated
 generated:
   by: claude-opus/5.5
   at: 2026-09-26

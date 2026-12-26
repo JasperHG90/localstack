@@ -101,10 +101,15 @@ from the records they cite, and no test checks them.
   not widened. See
   [ADR 0006](/decisions/0006-each-converted-job-gets-its-own-vault-jwt-role.md).
 - **Short-lived credentials beat static ones.** Workloads reach SeaweedFS
-  and OpenViking with tokens that expire, not stored keys. PostgreSQL is the
-  exception today: each job holds a static `random_password` role
-  (`deployments/applications/database.tf`), and per-lease database users are
-  the aim recorded in
+  and OpenViking with tokens that expire, not stored keys. The SeaweedFS
+  exceptions are OpenViking's own key for the `openviking-v2` bucket and the
+  static keys of the `backup` and `restore` users that the backup-s3 and
+  restore-s3 jobs read from Vault. PostgreSQL
+  is moving: agentgateway logs in as a leased user from Vault's `postgres/` engine
+  ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)),
+  and every other job still holds a static `random_password` role
+  (`deployments/applications/database.tf`). Per-lease users for all of them
+  are the aim recorded in
   [ADR 0005](/decisions/0005-postgres-credentials-come-from-vaults-database-engine.md)
   and [the dynamic credentials proposal](/proposals/postgres-dynamic-credentials.md).
   Where a static key cannot be avoided, no policy sits beside it that reads as

@@ -14,9 +14,9 @@ points at a different part of the retrieval stack. Find the rule that fired belo
 
 ## Prerequisites
 
-- Access to OpenObserve at `https://openobserve.lab.orangecluster.nl`, through
-  a Vault login as in [How to log in to Vault](log-in-to-vault.md), then
-  OpenObserve's own login.
+- Access to OpenObserve at `https://openobserve.lab.orangecluster.nl`: click
+  **Login with SSO**, which sends you through Dex to the Vault sign-in in
+  [How to log in to Vault](log-in-to-vault.md).
 - The metrics these rules read, listed in
   [Retrieval quality](../reference/retrieval-quality.md).
 

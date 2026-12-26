@@ -673,8 +673,9 @@ that file only at start, so that apply restarts SeaweedFS
 
 ## Memory
 
-The job reserves 1536 MB and 500 MHz, the memory MLflow held in the same
-slot. It reserved 1024 MB until logs arrived: with a day of logs (4.6M
+The job reserves 1536 MB and 2000 MHz, the memory MLflow held in the same
+slot. The CPU share was raised from 500 MHz on 2026-12-11. It reserved
+1024 MB until logs arrived: with a day of logs (4.6M
 lines) under 1024 MB, opening 13 log panels over 24 hours reached 983 MiB and
 two tabs OOM-killed it (spike:openobserve-log-dashboards/4), which stops
 trace, metric and log ingest until Nomad restarts it. At 1536 MB the same
@@ -907,8 +908,7 @@ OpenObserve answers 401 and Prometheus drops those batches.
 `openobserve` in the applications root admits all five node addresses to
 5080, because Alloy runs on every node and exports from each. A node missing
 from the list drops its spans with no error, and
-`cli/tests/test_openobserve.py` fails if one goes missing. `192.168.2.30` is
-also HAProxy's node, where `openobserve-ci-ingest` will route CI ingest, and
+`cli/tests/test_openobserve.py` fails if one goes missing.
 `192.168.2.47` is also Prometheus's node, which scrapes `/metrics` there.
 `192.168.2.30` is HAProxy's node too, and that same rule is what lets the
 edge reach the UI. OpenObserve calls Dex through the edge on 443, so it needs no rule of

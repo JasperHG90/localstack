@@ -63,19 +63,24 @@ cutover. MinIO ran here until `minio-removal` removed it the same day
 | `openobserve` (2000 MHz, 1536 MB, plus the 50 MHz, 96 MB `llm-token-proxy` sidecar) | 5080 UI and OTLP/HTTP, 5081 gRPC, 18080 on `127.0.0.1` (the sidecar to agentgateway) | Literal constraint in `openobserve.hcl`, held by the `openobserve_data` volume. The only node with room once MLflow left: 2024 MB and 9128 MHz unallocated (spike:mlflow-to-openobserve/2). Measured resident memory here: not recorded yet, taken after the first apply. MLflow held 1536 MB. See [OpenObserve](/components/openobserve.md). |
 | `openfga` (200 MHz, 128 MB, plus a 128 MB prestart migrate; cut from 192 on 2026-12-12, 37 MiB used live) | 8080, 8081, 2112, all on `127.0.0.1` | Beside OpenObserve, which reaches it on loopback, so it needs no firewall rule. It takes a preshared key because OpenObserve's webhooks can reach loopback (ADR 0055). Measured resident memory here: 37 MiB on 2026-12-12. See [OpenObserve](/components/openobserve.md). |
 
-The system jobs `node-exporter` and `alloy` run here too.
+The system jobs `node-exporter`, `alloy` and `otel-hostmetrics` run here too.
 
 Host volumes: `seaweedfs_data`, 1.0 to 3.5 TiB, the largest in the cluster,
 and `openobserve_data`, 1 to 10 GiB, OpenObserve's metadata, WAL and a disk
 cache capped at 4096 MB.
 
-Reserved by Nomad jobs after OpenObserve: seaweedfs 1100 MHz and 608 MB with
-its sidecar, ov-dash 200 MHz and 512 MB, openobserve 500 MHz and 1024 MB, the
-proxy 200 MHz and 128 MB (removed on 2026-12-12, which freed both), plus the
-system jobs. The new two take 1152 MB of
-the 2024 MB unallocated once MLflow left, which leaves about 870 MB.
-OpenFGA's 192 MB leaves about 680 MB. Raising openobserve from 1024 to
-1536 MB for log searches (loop ticket `openobserve-logs`) was planned to leave about 170 MB; Nomad showed 552 MB unallocated just before it on 2026-12-10, so about 40 MB is left.
+Reserved by Nomad jobs today: seaweedfs 2100 MHz and 608 MB with its
+sidecar, ov-dash 200 MHz and 256 MB, openobserve 2050 MHz and 1632 MB with
+its sidecar, openfga 200 MHz and 128 MB, plus the system jobs.
+
+When OpenObserve arrived the reservations were: seaweedfs 1100 MHz and 608 MB,
+ov-dash 200 MHz and 512 MB, openobserve 500 MHz and 1024 MB, the proxy 200 MHz
+and 128 MB (removed on 2026-12-12, which freed both), plus the system jobs. The
+new two take 1152 MB of the 2024 MB unallocated once MLflow left, which leaves
+about 870 MB. OpenFGA's 192 MB leaves about 680 MB. Raising openobserve from
+1024 to 1536 MB for log searches (loop ticket `openobserve-logs`) was planned to
+leave about 170 MB; Nomad showed 552 MB unallocated just before it on
+2026-12-10, so about 40 MB was left then.
 
 History: MinIO (5000 MHz, 2560 MB) ran here until `minio-removal` on
 2026-10-20. Its `minio_data` volume and the data on it were deleted the same

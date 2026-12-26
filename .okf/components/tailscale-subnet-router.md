@@ -196,5 +196,5 @@ Built or recorded from these, which a `sources` entry cannot point at:
 - loop ticket `tailscale-role-apply-routes-when-joined`: its plan and plan-validator verdict are `.loop/plans/` and `.loop/verdicts/` as of commit `48f52e2`, since deleted
 - loop ticket `C1-cicd-tailscale-github-actions-deploy`: `.loop/plans/` as of commit `48f52e2`, since deleted
 - `.loop/verdicts/N4-netsec-edge-only-service-access.plan-validator.md` as of commit `3ec5d1e`, since deleted
-- loop ticket `ci-tailscale-access`: `.loop/plans/ci-tailscale-access.md` and spikes 5 and 6 under `.loop/spikes/ci-tailscale-access/`
+- loop ticket `ci-tailscale-access`: `.loop/plans/ci-tailscale-access/README.md` and spikes 5 and 6 under `.loop/spikes/ci-tailscale-access/`, as of commit `89cfcdc0f`; loop state is now on the `loop-state` branch
 - loop ticket `N1-netsec-restrict-prometheus-loki-to-cluster` (its plan and any verdicts are under `.loop/` at commit `48f52e2`, from before the `5b2ed1b` loop reset)

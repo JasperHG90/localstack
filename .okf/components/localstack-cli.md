@@ -132,11 +132,12 @@ prints three `export` lines instead (S3 credentials from
 
 ## Tests
 
-`uv run pytest` in `cli/` runs the suite. No pre-commit hook runs pytest.
-`just pre_commit` from the root runs ruff, ruff-format and strict mypy over
-`cli/src`, `cli/tests` and `scripts/`, and `just check` in `cli/` runs all
-four. The loop runs both: its gates in `.loop/config.toml` are
-`just pre_commit` and `uv run --directory cli pytest`.
+`uv run pytest` in `cli/` runs the suite. No pre-commit hook runs pytest. `just
+pre_commit` from the root runs ruff and ruff-format over `cli/`, `scripts/` and
+`.github/actions/`, and strict mypy over `cli/src`, `cli/tests`, `scripts/` and
+`.github/actions/openviking-sync`, and `just check` in `cli/` runs all four. The
+loop runs both: its gates in `.loop/config.toml` are `just pre_commit` and `uv
+run --directory cli pytest`.
 
 - Tests that hit the live cluster carry the `cluster` marker, and `addopts`
   excludes them. Run them with `uv run pytest -m cluster` (`just

@@ -54,13 +54,11 @@ F8's plan called this its load-bearing design fork. Exporting the brokered
 token before `init` settles it, but only where the export reaches
 `terraform`.
 
-It does not in most of the applications root. Its `init`, `destroy` and
-`state_rm` recipes have no shebang, so `just` runs each line in a new shell
-and the `eval` line's exports are gone before `terraform` starts. Only
-`apply`, a shebang recipe, runs on the session. The same justfile sets
-`dotenv-filename` to `.devcontainer/.env`, so the other recipes run on
-whatever that file and the calling shell hold. Every infrastructure recipe has
-a shebang and is not affected.
+It does in both roots. Every recipe in `deployments/applications/justfile`
+and in the infrastructure justfile starts with a bash shebang, so the `eval`
+line's exports reach `terraform`. The applications justfile also sets
+`dotenv-filename` to `.devcontainer/.env`, so its recipes see that file's
+variables as well.
 
 The other credentials each root needs come from Vault inside the run:
 
@@ -81,9 +79,10 @@ missed it.
 `deployments/infrastructure/machine_roles.tf` declares
 `vault_nomad_secret_role.manage` (`type = "management"`), reads
 `data.vault_nomad_access_token.manage`, and feeds that token to
-`provider "nomad" { alias = "manage" }`. Four resources use it:
+`provider "nomad" { alias = "manage" }`. Six resources use it:
 `nomad_acl_policy.deploy`, `nomad_acl_policy.dash_read`,
-`nomad_acl_auth_method.oidc` and `nomad_acl_binding_rule.developer`. The
+`nomad_acl_policy.alloy_nomad_allocs`, `nomad_acl_auth_method.oidc`,
+`nomad_acl_binding_rule.developer` and `nomad_scheduler_config.cluster`. The
 default provider keeps the deploy token.
 
 The alias stays in `machine_roles.tf` beside the data source, not in

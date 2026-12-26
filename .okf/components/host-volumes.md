@@ -26,7 +26,7 @@ sources:
 
 A stateful job on this cluster keeps its data in a `nomad_dynamic_host_volume`
 with `plugin_id = "mkdir"`, `single-node-writer` and `file-system` attachment.
-All fourteen, counting `alloy_data` once, are in the
+All fifteen, counting `alloy_data` once, are in the
 `### Dynamic Host Volumes` part of `deployments/infrastructure/services.tf`,
 whichever root runs the job that mounts them.
 
@@ -40,7 +40,7 @@ whichever root runs the job that mounts them.
 | `nats_data` | radxa-dragon-q6a | nats | infrastructure |
 | `embark_data`, `openobserve_watcher_state` | jetson-orin-nano | embark, openobserve-watcher | applications |
 | `openobserve_data` | orangepi4a | openobserve | applications |
-| `hermes_data`, `openviking_data_v2`, `registry_ui_data` | radxa-dragon-q6a | hermes, openviking, registry-ui | applications |
+| `hermes_data`, `hermes_runtime_data`, `openviking_data_v2`, `registry_ui_data` | radxa-dragon-q6a | hermes, hermes-runtime, openviking, registry-ui | applications |
 | `alloy_data` | every node, one each | alloy (system job) | infrastructure |
 | `driftwatch_data` | radxa-dragon-q6a | none since 2026-12-16, kept for [driftwatch](/components/driftwatch.md)'s rework | none |
 | `openviking_data` | radxa-dragon-q6a | none since 2026-10-20, kept as the old store's backup | none |

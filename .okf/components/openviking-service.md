@@ -248,8 +248,10 @@ Before `a055dcf` there was one check, on `/ready`, with `check_restart` and a
 Nothing routes on `/ready`: HAProxy's `ovapi` backend has its own check. The
 alerts `OpenVikingNotReady` (a reachable service with a sick backend) and
 `OpenVikingDown` (`up == 0` for 50m) replace the restart. The known gap, a
-restart loop with fast boots, is recorded above those rules in
-`alert-rules.yaml`.
+restart loop with fast boots, was recorded above those rules in Grafana's
+alert file, which went with Grafana on 2026-12-11. The rules are now in
+`deployments/applications/openobserve/alerts/cluster-health.json`, and
+nothing there records the gap.
 
 `resources` has `memory = 1536` and no `memory_max`, so 1536 is the cap.
 Oversubscription was off until 2026-12-17, so the old `memory_max = 2560` was
