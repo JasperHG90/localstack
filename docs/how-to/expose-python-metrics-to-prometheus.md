@@ -110,8 +110,14 @@ scrape_configs:
         target_label: __metrics_path__
 ```
 
-With this in place, **adding a new app needs no Prometheus config change**.
-Register it in Consul with the `prometheus` tag.
+With this in place, **adding a new app needs no Prometheus scrape config
+change**. Register it in Consul with the `prometheus` tag.
+
+Prometheus keeps what it scrapes in its own storage only. To chart or alert
+on a metric in OpenObserve, add its name to the `write_relabel_configs` keep
+regex under `remote_write` in the same file, together with the dashboard or
+alert that queries it. `cli/tests/test_openobserve_dashboards.py` fails when
+that list and the names the dashboards and alerts query differ.
 
 ### Step 4: Open the metrics port in the firewall
 

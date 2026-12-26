@@ -124,18 +124,25 @@ the `localstack login` session is what runs. The warnings stay for a copy of
 `bootstrap.sh` prints a warning and carries on when the variables are
 missing. `cli/tests/test_s3_cutover.py` pins the alias and the example.
 
-`deployments/applications/justfile` also loads the same file with
-`set dotenv-filename := "../../.devcontainer/.env"`. Its `rebuild_*` recipes
-need `GITHUB_WRITE_PAT` and `GITHUB_USER` from it, a write-scoped token that
-`.env.example` does not list.
+`deployments/applications/justfile` and the justfiles under `applications/`
+that push to `ghcr.io` also load the same file with
+`set dotenv-filename := "../../.devcontainer/.env"`. The app justfiles' image
+recipes need `GITHUB_WRITE_PAT` and `GITHUB_USER` from it, a write-scoped
+token that `.env.example` does not list.
 
 ## Docker-in-Docker
 
-The `docker-in-docker` feature is there for the `rebuild_*` recipes in
-`deployments/applications/justfile`. Each reads its image tag out of
-`services.tf` with `grep`, runs `docker build --pull --platform linux/arm64`,
-and pushes to `ghcr.io/jasperhg90/`. The tag in `services.tf` is the only
-version record, so bump it there before rebuilding.
+The `docker-in-docker` feature is there for the image recipes in each app's
+own justfile: `rebuild-backend` and `rebuild-frontend` in
+`applications/dash/justfile` and `applications/registry-ui/justfile`,
+`rebuild` in `applications/hermes/justfile`, and `build`, `push` and
+`release` in `applications/driftwatch/justfile` and
+`applications/embark/justfile`, among others. Each runs
+`docker build --pull --platform linux/arm64` and pushes to
+`ghcr.io/jasperhg90/`. Each reads its image tag out of
+`deployments/applications/services.tf`, so bump the tag there before
+rebuilding. driftwatch is the exception: it is not deployed, and its tag is in
+its own justfile.
 
 ## Mounts
 

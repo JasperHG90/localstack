@@ -1,7 +1,7 @@
 ---
 type: component
 title: SeaweedFS
-description: "The single-node SeaweedFS on orangepi4a that replaced MinIO on 2026-10-20: one weed server with its S3 gateway, run by the infrastructure root, with eight buckets and per-user keys from the applications root. It is the cluster's only S3 store and carries the s3 Consul tag, the s3.lab edge route and the nightly backup. Only S3 and metrics leave the host, and the volume growth and IAM flags its spikes proved are pinned by a drift test."
+description: "The single-node SeaweedFS on orangepi4a that replaced MinIO on 2026-10-20: one weed server with its S3 gateway, run by the infrastructure root, with seven buckets and per-user keys from the applications root. It is the cluster's only S3 store and carries the s3 Consul tag, the s3.lab edge route and the nightly backup. Only S3 and metrics leave the host, and the volume growth and IAM flags its spikes proved are pinned by a drift test."
 tags: [seaweedfs, s3, object-storage, terraform, component]
 status: stable
 generated:
@@ -88,15 +88,16 @@ brokered `deploy` Consul token may read because
 `bootstrap/playbooks/enable_consul_secrets.yml` grants it, and logs in with
 the admin key.
 
-`storage.tf` derives everything from one catalog, `local.buckets`: eight
+`storage.tf` derives everything from one catalog, `local.buckets`: seven
 buckets, one IAM user per writer or reader listed there, and a `backup` user
-that reads and lists the five durable buckets. The sixth, `openviking-v2`,
-came with `ov-fresh-instance`: OpenViking's key writes it, and the old
+that reads and lists the five durable buckets. One of those five,
+`openviking-v2`, came with `ov-fresh-instance`: OpenViking's key writes it,
+and the old
 `openviking` bucket has no writer and is kept as a backup
 ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)). The
-seventh, `ov-sync`, has no user: ov-sync-consumer reads it keylessly, and CI
+sixth, `ov-sync`, has no user: ov-sync-consumer reads it keylessly, and CI
 and the operator's local ovsq runs write it keylessly too (Keyless access,
-below). The eighth, `openobserve`, has no user either: OpenObserve reads and
+below). The seventh, `openobserve`, has no user either: OpenObserve reads and
 writes it keylessly, and it is not durable
 ([OpenObserve](/components/openobserve.md)). An earlier `mlflow` bucket held
 MLflow's artifacts until `mlflow-removal` dropped it

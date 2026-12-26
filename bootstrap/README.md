@@ -14,7 +14,7 @@ cp .env.example .env
 
 | Variable | Description |
 |---|---|
-| `DOCKER_REGISTRY_PASSWORD` | Password for the private Docker registry |
+| `DOCKER_REGISTRY_PASSWORD` | Unused: no playbook or role reads it |
 | `CONSUL_AGENT_TOKEN_SECRET` | Consul agent ACL token |
 | `VAULT_CONSUL_TOKEN_SECRET` | Vault's Consul ACL token |
 | `NOMAD_CONSUL_TOKEN_SECRET` | Nomad's Consul ACL token |

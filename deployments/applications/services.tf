@@ -59,9 +59,9 @@ locals {
       ssh_user = "orangepi"
       rules    = ["allow from 192.168.2.30 to any port 4182 proto tcp"]
     }
-    # OpenObserve on orangepi4a: UI and OTLP/HTTP ingest on one port. Its
-    # oauth2-proxy runs on this node and dials it over lo, which ufw never
-    # filters. Alloy is a system job that exports logs and traces here from
+    # OpenObserve on orangepi4a: UI and OTLP/HTTP ingest on one port. No
+    # proxy sits in front of it: HAProxy on .30 reaches it directly and it
+    # signs people in itself. Alloy is a system job that exports logs and traces here from
     # every node, so each node address must stay on this list; dropping one
     # stops that node's logs silently. .30 is also HAProxy's node.
     openobserve = {

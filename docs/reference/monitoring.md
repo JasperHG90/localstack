@@ -163,7 +163,7 @@ Retention is 30 days. Loki also held these lines until it was removed on
 2026-12-11, and its copy was deleted with it.
 
 `nomad_job` is the Nomad job that ran the task, so it tells apart tasks that
-share a name, such as the three `oauth2-proxy` tasks. The `nomad-allocs` task
+share a name, such as the two `oauth2-proxy` tasks. The `nomad-allocs` task
 in the Alloy job lists its node's allocations every 10 seconds, so a new
 allocation's lines carry `nomad_job` within about 25 seconds. Lines read
 before that, or in the first moments after Alloy restarts, ship without it.

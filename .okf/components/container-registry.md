@@ -99,8 +99,9 @@ and its traps are in [embark](/components/embark.md). registry-ui also reads
 the registry.
 
 No jobspec pulls a container image from this registry. Task images come from
-`ghcr.io`, `docker.io` and `quay.io`. The dash tile documents `podman push` and
-`kit push` for people.
+`ghcr.io`, `docker.io`, `quay.io`, `cr.agentgateway.dev` (agentgateway and the
+`llm-token-proxy` sidecars) and `public.ecr.aws` (OpenObserve). The dash tile
+documents `podman push` and `kit push` for people.
 
 ## Traps
 
@@ -155,8 +156,9 @@ the one shown, so the message reads `unsupported transport`. `terraform
 validate`, `nomad fmt` and `nomad job validate` all accept the string. Only
 the driver rejects it, at pull time.
 
-Pin by digest alone with the version in a comment, as `acme.hcl` does, or by
-tag alone, as every other jobspec does.
+Pin by digest alone with the version in a comment, as `acme.hcl`,
+`dex.hcl` and `openobserve.hcl` do, or by tag alone, as most other jobspecs
+do.
 
 ## Evidence
 

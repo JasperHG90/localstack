@@ -72,7 +72,7 @@ original build plan, kept as history, is
 | `node-exporter` | infrastructure | system job, every node | 9100 | none |
 | `alloy` | infrastructure | system job, every node | 12345, OTLP 4319/4320 on loopback | read positions on `alloy_data`, one host volume per node |
 | `otel-hostmetrics` | infrastructure | system job, every node | none | none |
-| `otel-postgres` | applications | `jetson-orin-nano` (192.168.2.46) | none | none |
+| `otel-postgres` | applications | `ubuntu` (192.168.2.47) | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
 | `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, the UI through the edge with sign-in through Dex | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
 
@@ -173,7 +173,7 @@ Loki had one until it was removed on 2026-12-11, and its 30 days of logs were
 deleted with it.
 
 Alloc-file lines also carry `nomad_job`, the Nomad job name,
-because three jobs run a task called `oauth2-proxy`. The label is added after
+because two jobs run a task called `oauth2-proxy`. The label is added after
 `loki.source.file "nomad_alloc"`, by a `loki.enrich` that matches each line's
 `alloc_id`, never on the file targets. Alloy v1.19.2 keys read positions by
 path plus target labels, so a new target label replays the file from the top
@@ -266,8 +266,9 @@ token and its dashboards are built is
   first 90 seconds because Go's GC put off collecting
   (spike:openobserve-infra-views/6). With `GOMEMLIMIT=100MiB` and a
   `memory_limiter` first in the pipeline it peaked at 55 MiB under a 128 MiB
-  cap (spike:openobserve-infra-views/9). Those 128 MB add to Alloy's 128 on
-  every node. On 2026-12-09 ubuntu had the least unallocated memory, 136 MB
+  cap (spike:openobserve-infra-views/9). Those 128 MB add to Alloy's 212 on
+  every node (192 for Alloy, 20 for its sidecar). On 2026-12-09 ubuntu had
+  the least unallocated memory, 136 MB
   (spike:openobserve-infra-views/10), so it keeps 8 MB after this job.
   Rechecked right before the apply that evening: firebat 9243, jetson-orin-nano
   1283, orangepi4a 680, radxa-dragon-q6a 534, ubuntu 136 MB. After the apply

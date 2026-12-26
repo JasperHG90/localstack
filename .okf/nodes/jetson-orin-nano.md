@@ -81,7 +81,7 @@ breaks embark.
 | `openobserve-watcher` (50 MHz and 32 MB, every five minutes) | Checks OpenObserve on orangepi4a from outside it. jetson had the most free memory among the nodes that do not run OpenObserve (spike:openobserve-watcher/1). See [OpenObserve](/components/openobserve.md#what-watches-openobserve). |
 | `openobserve-dataset-feeder` (50 MHz and 64 MB, every 5 minutes) | Copies OpenViking tool calls and guarded prompts from OpenObserve's traces into two datasets. orangepi4a, where OpenObserve runs, has no memory to spare. See [OpenObserve](/components/openobserve.md). |
 
-The system jobs `node-exporter` and `alloy` run here too.
+The system jobs `node-exporter`, `alloy` and `otel-hostmetrics` run here too.
 
 Host volumes: `embark_data` (5 to 50 GiB, ModelKits that can be pulled again
 at the cost of a slow start) and `openobserve_watcher_state` (the watcher's

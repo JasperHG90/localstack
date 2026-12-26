@@ -86,9 +86,8 @@ depends on, so a new backend route needs its own upstream entry.
   second redirect URI on `vault_identity_oidc_client.oauth2_proxy`, so dash
   and registry-ui share one client, one `operators` assignment and one cookie
   secret. They gate different hostnames, so the cookies never collide. The
-  `operators` assignment is the only access filter here too, and
-  `docs/reference/registry-ui.md` still says any successful login is
-  authorized.
+  `operators` assignment is the only access filter here too, as
+  `docs/reference/registry-ui.md` says.
 - `services/haproxy.hcl`: `backend registryui` to 192.168.2.50:4181.
 
 Apply the infrastructure root first: the host volume must exist before the
@@ -135,8 +134,8 @@ exemption, and that page says how narrow it must be.
 
 Today the guard runs only when someone runs it. Commit `f197702` (2026-09-09)
 removed its pre-commit hooks, along with the four `registry-ui-backend-*`
-hooks (ruff, format, mypy, pytest). Nothing runs either automatically.
-`docs/reference/registry-ui.md` still says both run as hooks. On 2026-10-19
+hooks (ruff, format, mypy, pytest). Nothing runs either automatically, as
+`docs/reference/registry-ui.md` says. On 2026-10-19
 the guard passed by hand, and the backend suite passed 55 tests.
 
 ## History
