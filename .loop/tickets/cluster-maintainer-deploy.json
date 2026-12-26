@@ -21,7 +21,8 @@
   "branch": "loop/cluster-maintainer-deploy",
   "stamps": [
     "bb5d2bcc645a3c7311ac910d53248dae86ba3370710c3dc44dd38aa5b5020e95",
-    "4c55906e108a5366ab91f6b86446697a868d774e1e010e4c8bdd4985b7b4de23"
+    "4c55906e108a5366ab91f6b86446697a868d774e1e010e4c8bdd4985b7b4de23",
+    "201d4b8db056799d0962e0cf0d324bfaf638d0f597172cb16caca2879d2a244a"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -180,5 +181,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T23:18:48+00:00"
+  "at": "2026-12-26T23:26:38+00:00"
 }
