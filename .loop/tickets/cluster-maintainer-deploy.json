@@ -20,10 +20,71 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "58fb917ef76aa806b8b9af75c13db8eaca4dd63e8fbbc7feaa7681913b390e16",
+    "at": "2026-12-26T21:42:43+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "the board's compose file, merged with the laptop's, runs the three programs and one proxy each with the same limits, restarts them after a reboot, names ollama/deepseek-v4.1-flash:1214, keeps DRY_RUN, publishes no port, and gives each proxy only its own hosts",
+      "fails_when": "a program loses a limit, a container on the agents' network can reach outside, a port is published, DRY_RUN is missing, the model differs, or a proxy lists a host its program does not need",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k compose",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "agentgateway has a route to the orchestrator for operator only and one to the diagnostician for operator and hermes only, each with a strict Vault token check, Hermes's list of allowed methods, and a token of its own per caller and agent",
+      "fails_when": "another caller, a virtual key, ListTasks or a missing token gets through a rule, hermes may reach the orchestrator, or two routes share a token",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k gateway",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "each program gets only its own credentials: a virtual key limited to its models, the OpenObserve login limited to the nomad and journal log streams, and a Nomad token that only reads",
+      "fails_when": "a key allows a model its program does not use, the login may read traces or another stream, the Nomad token is of type management or holds another policy than dash-read, or a program's folder on the board gets another program's file",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k credentials",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the board is in no inventory that the cluster's playbooks use, and its own playbook installs no Nomad, Vault or Consul",
+      "fails_when": "cluster.ini names the board, or its playbook installs a HashiCorp package",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k board",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "the attacks pass on the board with the images that are deployed, before any credential is copied there",
+      "fails_when": "a run of test-sandbox-on fails, or a credential was on the board before it passed; the board is not reachable from every machine, so a reviewer checks the run's output",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r6",
+      "behavior": "after a restart of the board, a question about the real cluster asked through agentgateway as operator gets an answer from the deployed diagnostician with the real model, and a caller off the list is refused",
+      "fails_when": "no real answer comes back, it comes from the fake model, or an unlisted caller gets through; checked by hand on the live system",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "docs/ says how to ask the maintainer and how to deploy it, .okf/ describes the board and why it is outside Nomad, and no page still calls the deployment open",
+      "fails_when": "a page is missing, or one states as fact something the change made false",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r8",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -47,5 +108,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T21:42:41+00:00"
+  "at": "2026-12-26T21:42:43+00:00"
 }
