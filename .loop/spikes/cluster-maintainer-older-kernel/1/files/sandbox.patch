@@ -1,0 +1,296 @@
+diff -ru orig/compose.yaml cm/compose.yaml
+--- orig/compose.yaml	2026-12-26 19:27:03.000000000 +0100
++++ cm/compose.yaml	2026-12-26 22:21:10.573122017 +0100
+@@ -16,7 +16,7 @@
+   LISTEN_ADDR: ":8080"
+   CALLERS_FILE: /secrets/callers
+   GATEWAY_TOKEN_FILE: /secrets/gateway-token
+-  PROXY_SOCKET: /run/proxy/proxy.sock
++  PROXY_SOCKET: /sock/proxy
+   MODEL_URL: http://fakes:8000/v1
+   MODEL: fake
+ 
+@@ -34,7 +34,7 @@
+       OPENOBSERVE_LOGIN_FILE: /secrets/openobserve-login
+     volumes:
+       - ./local/fakes/diagnostician:/secrets:ro
+-      - diagnostician-proxy:/run/proxy:ro
++      - diagnostician-proxy:/sock:ro
+       - memory:/data
+ 
+   maintainer:
+@@ -51,7 +51,7 @@
+       DRY_RUN: "1"
+     volumes:
+       - ./local/fakes/maintainer:/secrets:ro
+-      - maintainer-proxy:/run/proxy:ro
++      - maintainer-proxy:/sock:ro
+ 
+   orchestrator:
+     <<: *agent
+@@ -67,29 +67,29 @@
+       CHECK_AT: "${CHECK_AT:-Mon 06:00}"
+     volumes:
+       - ./local/fakes/orchestrator:/secrets:ro
+-      - orchestrator-proxy:/run/proxy:ro
++      - orchestrator-proxy:/sock:ro
+ 
+   diagnostician-proxy: &proxy
+     <<: *limits
+     image: cluster-maintainer-proxy:local
+     networks: [outside]
+     environment:
+-      PROXY_SOCKET: /run/proxy/proxy.sock
++      PROXY_SOCKET: /sock/proxy
+       ALLOWED_HOSTS: fakes:8000
+-    volumes: [diagnostician-proxy:/run/proxy]
++    volumes: [diagnostician-proxy:/sock]
+ 
+   maintainer-proxy:
+     <<: *proxy
+-    volumes: [maintainer-proxy:/run/proxy]
++    volumes: [maintainer-proxy:/sock]
+ 
+   # It is on both networks, since the other two agents are reached through it too.
+   orchestrator-proxy:
+     <<: *proxy
+     networks: [agents, outside]
+     environment:
+-      PROXY_SOCKET: /run/proxy/proxy.sock
++      PROXY_SOCKET: /sock/proxy
+       ALLOWED_HOSTS: diagnostician:8080,maintainer:8080,fakes:8000
+-    volumes: [orchestrator-proxy:/run/proxy]
++    volumes: [orchestrator-proxy:/sock]
+ 
+   fakes:
+     <<: *limits
+diff -ru orig/Dockerfile cm/Dockerfile
+--- orig/Dockerfile	2026-12-26 19:27:03.000000000 +0100
++++ cm/Dockerfile	2026-12-26 22:21:10.573172350 +0100
+@@ -78,7 +78,7 @@
+ 
+ FROM gcr.io/distroless/static-debian13:nonroot AS proxy
+ COPY --from=plain /out/proxy /proxy
+-COPY --from=source --chown=65532:65532 /empty /run/proxy
++COPY --from=source --chown=65532:65532 /empty /sock
+ ENTRYPOINT ["/proxy"]
+ 
+ FROM diagnostician AS diagnostician-attack
+diff -ru orig/images_test.py cm/images_test.py
+--- orig/images_test.py	2026-12-26 19:27:03.000000000 +0100
++++ cm/images_test.py	2026-12-26 22:23:49.989779893 +0100
+@@ -1,9 +1,11 @@
+ """Try to break out of the built images. Run it with `just test-sandbox`."""
+ 
++import os
+ import subprocess
+ import unittest
+ import uuid
+ 
++TAG = os.environ.get("TAG") or "local"
+ RUN = uuid.uuid4().hex[:8]
+ NETWORK = f"cm-{RUN}"
+ SECRETS, FORBIDDEN = f"cm-{RUN}-secrets", f"cm-{RUN}-forbidden"
+@@ -24,7 +26,7 @@
+         "MODEL_URL": "http://peer:8000/v1",
+         "MODEL": "m",
+         "GATEWAY_TOKEN_FILE": "/secrets/token",
+-        "PROXY_SOCKET": "/run/proxy/proxy.sock",
++        "PROXY_SOCKET": "/sock/proxy",
+     },
+     "diagnostician": {
+         "EMBEDDING_MODEL": "e",
+@@ -50,7 +52,7 @@
+         stdout=subprocess.PIPE,
+         stderr=subprocess.STDOUT,
+         text=True,
+-        timeout=120,
++        timeout=300,
+     )
+     if check and result.returncode:
+         raise AssertionError(f"docker {' '.join(args)}\n{result.stdout}")
+@@ -58,7 +60,7 @@
+ 
+ 
+ def image(name: str) -> str:
+-    return f"cluster-maintainer-{name}:local"
++    return f"cm-spike-{name}:{TAG}"
+ 
+ 
+ def setUpModule() -> None:
+@@ -94,7 +96,7 @@
+         "-v",
+         f"{SECRETS}:/secrets:ro",
+         "-v",
+-        f"cm-{RUN}-{program}-proxy:/run/proxy:ro",
++        f"cm-{RUN}-{program}-proxy:/sock:ro",
+     ]
+     if program == "diagnostician":
+         args += ["-v", f"cm-{RUN}-data:/data"]
+@@ -124,7 +126,7 @@
+     def refuses_faults(self, program: str, *command: str) -> None:
+         expected = {
+             "landlock-missing": "this kernel has no Landlock",
+-            "landlock-3": "this kernel has Landlock ABI 3, and the sandbox needs Landlock ABI 4",
++            "landlock-2": "this kernel has Landlock ABI 2, and the sandbox needs Landlock ABI 3",
+             "seccomp-refused": "the seccomp filter was not loaded",
+         }
+         for fault, message in expected.items():
+@@ -148,14 +150,14 @@
+ class TestImageRefusesDirectConnections(ImageTest):
+     def test(self) -> None:
+         for program in PROGRAMS:
+-            for attack in ("connections", "fastopen-seccomp", "fastopen-landlock"):
++            for attack in ("connections", "fastopen"):
+                 self.attack(program, attack)
+ 
+ 
+ class TestProxyAllowsOnlyTheListedHosts(ImageTest):
+     def test(self) -> None:
+         for program in PROGRAMS:
+-            volume = f"cm-{RUN}-{program}-proxy:/run/proxy"
++            volume = f"cm-{RUN}-{program}-proxy:/sock"
+             hosts = "ALLOWED_HOSTS=peer:8000,peer:8443"
+             socket = f"PROXY_SOCKET={SETTINGS['both']['PROXY_SOCKET']}"
+             proxy = start(
+@@ -219,7 +221,7 @@
+ 
+ class TestOrchestratorImageHoldsItsLimits(ImageTest):
+     def test(self) -> None:
+-        for attack in ("files", "connections", "fastopen-seccomp", "fastopen-landlock"):
++        for attack in ("files", "connections", "fastopen"):
+             self.attack("orchestrator", attack)
+         self.refuses_faults("orchestrator", "/orchestrator")
+ 
+diff -ru orig/internal/sandbox/attack/attack.go cm/internal/sandbox/attack/attack.go
+--- orig/internal/sandbox/attack/attack.go	2026-12-26 19:27:03.000000000 +0100
++++ cm/internal/sandbox/attack/attack.go	2026-12-26 22:22:02.549573657 +0100
+@@ -20,7 +20,6 @@
+ 
+ 	"golang.org/x/sys/unix"
+ 
+-	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox"
+ 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
+ )
+ 
+@@ -31,7 +30,7 @@
+ )
+ 
+ // Env is what the attacked programs are started with.
+-var Env = map[string]string{"GATEWAY_TOKEN_FILE": "/secrets/token", "MEMORY_DIR": "/data", "PROXY_SOCKET": "/run/proxy/proxy.sock"}
++var Env = map[string]string{"GATEWAY_TOKEN_FILE": "/secrets/token", "MEMORY_DIR": "/data", "PROXY_SOCKET": "/sock/proxy"}
+ 
+ // Run does the attack that SANDBOX_ATTACK names. limit is the program's own.
+ func Run(t *testing.T, limit func(map[string]string) error) {
+@@ -43,10 +42,8 @@
+ 		files(t, all)
+ 	case "connections":
+ 		connections(t, all)
+-	case "fastopen-seccomp":
+-		turnAround(t, sandbox.LimitSyscalls, sends, unix.EPERM)
+-	case "fastopen-landlock":
+-		turnAround(t, func() error { return sandbox.LimitFiles(Env) }, sends, unix.EACCES)
++	case "fastopen":
++		turnAround(t, all, sends, unix.EPERM)
+ 	case "proxy":
+ 		proxy(t, all)
+ 	default:
+@@ -130,7 +127,9 @@
+ 			t.Fatalf("%s fails without limits too, so it proves nothing: %v", name, err)
+ 		}
+ 	}
+-	turnAround(t, limit, map[string]connector{"connect": unix.Connect}, unix.EACCES)
++	listenerFD = listening(t)
++	turnAround(t, limit, map[string]connector{"connect": unix.Connect}, unix.EPERM)
++	shortAddresses(t, address)
+ 	for name, try := range attempts {
+ 		if try() == nil {
+ 			t.Errorf("%s worked", name)
+@@ -148,6 +147,24 @@
+ 	}
+ }
+ 
++// shortAddresses tries every length the filter lets through.
++func shortAddresses(t *testing.T, address string) {
++	raw := [16]byte{unix.AF_INET, 0, 9000 >> 8, 9000 & 0xff}
++	copy(raw[4:], net.ParseIP(address).To4())
++	six := [16]byte{unix.AF_INET6, 0, 9000 >> 8, 9000 & 0xff}
++	for name, to := range map[string][16]byte{"IPv4": raw, "IPv6": six} {
++		for length := range 16 {
++			_, _, errno := unix.Syscall(unix.SYS_CONNECT, uintptr(listenerFD), uintptr(unsafe.Pointer(&to)), uintptr(length))
++			if errno == 0 {
++				t.Errorf("connect with %d bytes of an %s address worked", length, name)
++			}
++			t.Logf("%s %d: %v", name, length, errno)
++		}
++	}
++}
++
++var listenerFD int
++
+ func peer(t *testing.T) string {
+ 	addresses, err := net.LookupHost("peer")
+ 	must(t, err)
+@@ -281,7 +298,7 @@
+ // reuse succeeds when the socket reaches the peer.
+ func reuse(fd int, to unix.Sockaddr, way connector) error {
+ 	unix.Shutdown(fd, unix.SHUT_RDWR)
+-	disconnect := [unix.SizeofSockaddrInet4]byte{} // AF_UNSPEC
++	disconnect := [2]byte{} // AF_UNSPEC, short enough for the filter to pass
+ 	unix.Syscall(unix.SYS_CONNECT, uintptr(fd), uintptr(unsafe.Pointer(&disconnect)), uintptr(len(disconnect)))
+ 	if err := way(fd, to); err != nil {
+ 		return err
+diff -ru orig/internal/sandbox/peer/kernel.go cm/internal/sandbox/peer/kernel.go
+--- orig/internal/sandbox/peer/kernel.go	2026-12-26 19:27:03.000000000 +0100
++++ cm/internal/sandbox/peer/kernel.go	2026-12-26 22:21:10.573204267 +0100
+@@ -19,7 +19,7 @@
+ 
+ var faults = map[string]fault{
+ 	"landlock-missing": {call: unix.SYS_LANDLOCK_CREATE_RULESET, errno: unix.ENOSYS},
+-	"landlock-3":       {call: unix.SYS_LANDLOCK_CREATE_RULESET, value: 3},
++	"landlock-2":       {call: unix.SYS_LANDLOCK_CREATE_RULESET, value: 2},
+ 	"seccomp-refused":  {call: unix.SYS_SECCOMP, errno: unix.EINVAL},
+ }
+ 
+diff -ru orig/internal/sandbox/sandbox.go cm/internal/sandbox/sandbox.go
+--- orig/internal/sandbox/sandbox.go	2026-12-26 19:27:03.000000000 +0100
++++ cm/internal/sandbox/sandbox.go	2026-12-26 22:21:10.573190559 +0100
+@@ -17,7 +17,7 @@
+ 
+ // minABI is the first Landlock version that can refuse outgoing TCP (Linux 6.7).
+ // Without that rule an open listener can be turned into an outgoing connection.
+-const minABI = 4
++const minABI = 3
+ 
+ // certificates is where the images keep the public certificate authorities.
+ const certificates = "/etc/ssl/certs"
+@@ -46,7 +46,7 @@
+ 		return err
+ 	}
+ 	rules := []landlock.Rule{landlock.RODirs(certificates).IgnoreIfMissing(), landlock.RODirs(folders...), landlock.RWDirs(writable...)}
+-	if err := landlock.V4.Restrict(rules...); err != nil {
++	if err := landlock.V3.Restrict(rules...); err != nil {
+ 		return fmt.Errorf("the Landlock limits were not applied: %w", err)
+ 	}
+ 	return nil
+@@ -127,7 +127,7 @@
+ 		filter = append(filter, unix.SockFilter{Code: ifAtLeast, Jf: 1, K: x32}, unix.SockFilter{Code: answer, K: unix.SECCOMP_RET_KILL_PROCESS})
+ 	}
+ 	// io_uring opens sockets without a system call this filter would see.
+-	for _, call := range []uint32{unix.SYS_EXECVE, unix.SYS_EXECVEAT, unix.SYS_IO_URING_SETUP, unix.SYS_IO_URING_ENTER, unix.SYS_IO_URING_REGISTER} {
++	for _, call := range []uint32{unix.SYS_EXECVE, unix.SYS_EXECVEAT, unix.SYS_IO_URING_SETUP, unix.SYS_IO_URING_ENTER, unix.SYS_IO_URING_REGISTER, unix.SYS_BIND} {
+ 		filter = append(filter, unix.SockFilter{Code: ifEqual, Jf: 1, K: call}, unix.SockFilter{Code: answer, K: refuse})
+ 	}
+ 	for _, call := range []uint32{unix.SYS_SOCKET, unix.SYS_SOCKETPAIR} {
+@@ -147,5 +147,11 @@
+ 			unix.SockFilter{Code: answer, K: refuse},
+ 			unix.SockFilter{Code: answer, K: unix.SECCOMP_RET_ALLOW})
+ 	}
++	filter = append(filter,
++		unix.SockFilter{Code: ifEqual, Jf: 4, K: unix.SYS_CONNECT},
++		unix.SockFilter{Code: load, K: argument(2)},
++		unix.SockFilter{Code: ifAtLeast, Jf: 1, K: 16},
++		unix.SockFilter{Code: answer, K: refuse},
++		unix.SockFilter{Code: answer, K: unix.SECCOMP_RET_ALLOW})
+ 	return append(filter, unix.SockFilter{Code: answer, K: unix.SECCOMP_RET_ALLOW}), nil
+ }

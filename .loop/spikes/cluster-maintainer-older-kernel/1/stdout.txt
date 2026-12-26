@@ -1,0 +1,13 @@
+TestMemoryWorksInTheImage exit 0 OK
+TestImageRefusesFilesAndProcesses exit 0 OK
+TestImageRefusesDirectConnections exit 0 OK
+TestOrchestratorImageHoldsItsLimits exit 0 OK
+TestProxyAllowsOnlyTheListedHosts exit 0 OK
+TestRefusesToStartWithoutItsLimits exit 0 OK
+board TestMemoryWorksInTheImage exit 0 OK
+board TestImageRefusesFilesAndProcesses exit 0 OK
+board TestImageRefusesDirectConnections exit 0 OK
+board TestOrchestratorImageHoldsItsLimits exit 0 OK
+board TestRefusesToStartWithoutItsLimits exit 0 OK
+board TestProxyAllowsOnlyTheListedHosts exit 0 OK
+
