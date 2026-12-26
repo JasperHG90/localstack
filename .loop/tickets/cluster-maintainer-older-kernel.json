@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-older-kernel",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -109,8 +109,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "8341ca9e5ee823f713d8aebf92ed9b3c89ed52a126dee2751f0be8accb4a148f",
   "intent": {
@@ -144,8 +144,14 @@
       "to": "verifying",
       "at": "2026-12-26T22:00:52+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-26T22:17:00+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T22:00:54+00:00"
+  "at": "2026-12-26T22:17:00+00:00"
 }
