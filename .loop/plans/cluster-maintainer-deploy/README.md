@@ -38,17 +38,22 @@ Vault, and the playbook copies each program its own files:
 
 - an agentgateway virtual key per program, for `ollama/deepseek-v4.1-flash:1214`
   (operator, 2026-12-26), and for the diagnostician the embedding model too;
-- an OpenObserve service account for the diagnostician that reads the `nomad` and
-  `journal` log streams and nothing else, so no traces;
+- an OpenObserve service account for the diagnostician that reads metrics and the
+  `nomad` and `journal` log streams, and no traces or other streams. Like every
+  OpenObserve login it can also list users and write rows;
 - a Nomad token for the diagnostician that can read jobs, allocations and nodes
-  over HTTPS;
+  over HTTPS. Terraform makes it and it does not expire, because nothing on the
+  board could renew one from Vault;
+- a token per caller of each agent, without which a program does not start;
 - a GitHub token for the maintainer, which only the operator can make. Without it
-  the maintainer and its proxy are not started, and the playbook says so.
+  the maintainer and its proxy are not started, the orchestrator runs without
+  them, and the playbook says so.
 
 agentgateway serves the agents over A2A, as it serves Hermes (operator,
 2026-12-26). `/a2a/cluster-maintainer` is the orchestrator, for `operator`.
 `/a2a/cluster-diagnostician` is the diagnostician, for `operator` and `hermes`,
 because Hermes may ask for a diagnosis only and gets the cause and the next step.
+Teaching Hermes to use its route is not part of this ticket.
 The gateway checks the caller's Vault token and shows the agent another token per
 caller and per agent, so an agent still knows who asks.
 
@@ -97,7 +102,7 @@ board restarts.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `deployments/applications/services/agentgateway/gateway.yaml`, `deployments/applications/services.tf`, `docs/reference/llm-gateway.md`
+- touches: `deployments/applications/services/agentgateway/gateway.yaml`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `docs/reference/llm-gateway.md`
 - checked by: a test of the two routes' rules, and a question asked through the gateway as `operator` and as `hermes`
 - seen by: operator
 
@@ -105,3 +110,4 @@ board restarts.
 
 - The programs with their proxies do not fit in the board's 2 GB of memory. Settled by spike:cluster-maintainer-deploy/1.
 - A systemd forwarder on the board cannot reach a container on an internal Docker network, or cannot limit who connects. Settled by spike:cluster-maintainer-deploy/2.
+- No set of OpenObserve grants gives the diagnostician metrics and its two log streams without the traces. Settled by spike:cluster-maintainer-deploy/3.
