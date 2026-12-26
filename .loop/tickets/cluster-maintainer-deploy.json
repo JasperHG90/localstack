@@ -22,16 +22,16 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "58fb917ef76aa806b8b9af75c13db8eaca4dd63e8fbbc7feaa7681913b390e16",
-    "at": "2026-12-26T21:42:43+00:00"
+    "hash": "0a86206790a13d1fd707ac1152bfa29eab92576bb567dea45a41168da3a7d02d",
+    "at": "2026-12-26T21:46:27+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "the board's compose file, merged with the laptop's, runs the three programs and one proxy each with the same limits, restarts them after a reboot, names ollama/deepseek-v4.1-flash:1214, keeps DRY_RUN, publishes no port, and gives each proxy only its own hosts",
-      "fails_when": "a program loses a limit, a container on the agents' network can reach outside, a port is published, DRY_RUN is missing, the model differs, or a proxy lists a host its program does not need",
+      "behavior": "the board's compose file, merged with the laptop's, runs the three programs and one proxy each with the same limits, restarts them after a reboot, names ollama/deepseek-v4.1-flash:1214, keeps DRY_RUN, publishes no port, gives each proxy only its own hosts, and starts the orchestrator without the maintainer when there is no GitHub token",
+      "fails_when": "a program loses a limit, a container on the agents' network can reach outside, a port is published, DRY_RUN is missing, the model differs, a proxy lists a host its program does not need, or the maintainer starts without its profile",
       "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k compose",
       "judgment": false
     },
@@ -44,8 +44,8 @@
     },
     {
       "id": "r3",
-      "behavior": "each program gets only its own credentials: a virtual key limited to its models, the OpenObserve login limited to the nomad and journal log streams, and a Nomad token that only reads",
-      "fails_when": "a key allows a model its program does not use, the login may read traces or another stream, the Nomad token is of type management or holds another policy than dash-read, or a program's folder on the board gets another program's file",
+      "behavior": "each program gets only its own credentials: a virtual key limited to its models, the OpenObserve login limited to metrics and the nomad and journal log streams, and a Nomad token that only reads",
+      "fails_when": "a key allows a model its program does not use, the login may read traces or another log stream or may not read metrics, the Nomad token is of type management or holds another policy than dash-read, or a program's folder on the board gets another program's file",
       "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k credentials",
       "judgment": false
     },
@@ -65,8 +65,8 @@
     },
     {
       "id": "r6",
-      "behavior": "after a restart of the board, a question about the real cluster asked through agentgateway as operator gets an answer from the deployed diagnostician with the real model, and a caller off the list is refused",
-      "fails_when": "no real answer comes back, it comes from the fake model, or an unlisted caller gets through; checked by hand on the live system",
+      "behavior": "after a restart of the board, a question about the real cluster asked through agentgateway as operator gets an answer from the deployed diagnostician with the real model, using logs, metrics and Nomad, and a caller off the list is refused",
+      "fails_when": "no real answer comes back, it comes from the fake model, one of the three sources refuses the diagnostician, or an unlisted caller gets through; checked by hand on the live system",
       "command": null,
       "judgment": true
     },
@@ -85,7 +85,31 @@
       "judgment": false
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "The plan review found that the diagnostician also needs to read metrics; r1 and r6 now cover running without the GitHub token and all three sources.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when"
+          ],
+          "r3": [
+            "behavior",
+            "fails_when"
+          ],
+          "r6": [
+            "behavior",
+            "fails_when"
+          ]
+        }
+      },
+      "at": "2026-12-26T21:46:27+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -127,5 +151,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T21:45:04+00:00"
+  "at": "2026-12-26T21:46:27+00:00"
 }
