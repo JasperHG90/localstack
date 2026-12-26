@@ -58,7 +58,19 @@ variable "agentgateway_virtual_keys" {
   description = "Callers that cannot get a Vault token, each with the models its key may use (`*` is a wildcard). Each key is made here and written to Vault at `default/agentgateway/keys/<name>`."
   type        = map(list(string))
   default = {
-    leo       = ["local/*", "ollama/*"]
-    local-dev = ["local/*", "ollama/*", "typesafe/*"]
+    cluster-diagnostician = ["ollama/deepseek-v4.1-flash:1214", "embark/embedding"]
+    cluster-maintainer    = ["ollama/deepseek-v4.1-flash:1214"]
+    cluster-orchestrator  = ["ollama/deepseek-v4.1-flash:1214"]
+    leo                   = ["local/*", "ollama/*"]
+    local-dev             = ["local/*", "ollama/*", "typesafe/*"]
+  }
+}
+
+variable "cluster_maintainer_a2a_callers" {
+  description = "Who may call the cluster maintainer's agents over A2A through agentgateway, per program, by the `gateway_caller` name in their Vault token, so each must also be in `agentgateway_callers`. The diagnostician gives anyone but `operator` the cause and the next step only. The orchestrator refuses `hermes` whatever this says."
+  type        = map(set(string))
+  default = {
+    diagnostician = ["hermes", "operator"]
+    orchestrator  = ["operator"]
   }
 }

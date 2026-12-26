@@ -66,15 +66,15 @@ measured.
 All eleven manifesto invariants have a passing test. Open gaps:
 
 - [SeaweedFS](/components/seaweedfs.md) replaced
-  [MinIO](/components/minio.md) on 2026-10-20, through the
+  [MinIO](/components/minio.md), through the
   [GCS backups](/components/gcs-backups.md)
   ([ADR 0018](/decisions/0018-remove-minio.md)).
-- OpenViking started over on a new store as `lab`/`jasper`
+- OpenViking started over as `lab`/`jasper`
   ([ADR 0021](/decisions/0021-openviking-starts-over-on-a-v2-store.md)).
   A re-index carried the kept trees over
   ([ADR 0022](/decisions/0022-openviking-carry-over-copies-storage-and-re-indexes.md)).
 - CI and the operator's laptop write `ov-sync` with Vault identity tokens
-  swapped at SeaweedFS STS, never a static key
+  swapped at SeaweedFS STS
   ([ADR 0028](/decisions/0028-ci-syncs-repo-folders-to-ov-sync-with-a-manifest-and-a-vault-identity-token.md),
   [ADR 0034](/decisions/0034-local-ovsq-syncs-use-a-keyless-operator-sts-role-not-a-static-key.md)).
   A [JetStream queue](/components/ov-sync-consumer.md) carries files into
@@ -103,6 +103,8 @@ All eleven manifesto invariants have a passing test. Open gaps:
   ([ADR 0052](/decisions/0052-remove-grafana-without-a-soak-openobserve-is-the-only-dashboard-and-alert-ui.md)).
   Sign-in uses Dex
   ([ADR 0057](/decisions/0057-openobserve-signs-people-in-through-dex-in-front-of-vault.md)).
+- The cluster maintainer runs [outside Nomad](/nodes/orange-pi-rv2.md)
+  ([ADR 0072](/decisions/0072-the-cluster-maintainer-runs-on-a-risc-v-board-outside-nomad.md)).
 - Only agentgateway uses Vault's leased Postgres users
   ([ADR 0060](/decisions/0060-the-postgres-database-engine-lives-in-the-applications-root.md)).
 - The manifesto's values await the operator.

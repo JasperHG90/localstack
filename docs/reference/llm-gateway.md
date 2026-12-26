@@ -22,6 +22,7 @@ the HAProxy edge. Jobs, GitHub workflows and laptops all call the same name.
 | `https://agentgateway.lab.orangecluster.nl/anthropic` | Anthropic's API, for Claude Code |
 | `https://agentgateway.lab.orangecluster.nl/typesafe` | Typesafe's decision API |
 | `https://agentgateway.lab.orangecluster.nl/a2a/hermes` | [Hermes, for other agents](#hermes-over-a2a) |
+| `https://agentgateway.lab.orangecluster.nl/a2a/cluster-maintainer`, `/a2a/cluster-diagnostician` | [the cluster maintainer](#the-cluster-maintainer-over-a2a) |
 | `https://agentgateway.lab.orangecluster.nl/ui/` | the UI, read-only. Sign in through Vault as a member of `developer` or `admin` |
 | `192.168.2.50:8091/metrics` | metrics, for Prometheus only |
 
@@ -81,6 +82,8 @@ calls `agentgateway.lab.orangecluster.nl`:
 | `operator`, a person's machine | token | all five |
 | `leo` | virtual key | `local/`, `ollama/` |
 | `local-dev`, apps in development on a person's machine | virtual key | `local/`, `ollama/`, `typesafe/` |
+| `cluster-diagnostician` | virtual key | `ollama/deepseek-v4.1-flash:1214`, `embark/embedding` |
+| `cluster-maintainer`, `cluster-orchestrator` | virtual key each | `ollama/deepseek-v4.1-flash:1214` |
 
 Token callers are in `agentgateway_callers` in
 `deployments/applications/variables.tf`. The infrastructure root makes the
@@ -177,6 +180,25 @@ A caller gets the tools and the saved memory of the operator's Telegram chat,
 so list only agents the operator runs. `SendMessage` waits up to 570 seconds
 for the reply. Hermes takes five messages per conversation and replaces email
 addresses in its replies with `[redacted-email]`.
+
+## The cluster maintainer over A2A
+
+The [cluster maintainer](../how-to/ask-the-cluster-maintainer.md) is on a board of
+its own, `192.168.2.48`. Its routes take the same requests and give the same
+refusals as Hermes's. Send the header `A2A-Version: 1.0`.
+
+| Address | Agent | Callers |
+|---|---|---|
+| `/a2a/cluster-maintainer` | the orchestrator, which asks the other agents | `operator` |
+| `/a2a/cluster-diagnostician` | the diagnostician, for a diagnosis only | `operator`, `hermes` |
+
+`hermes` gets the cause and the next step, without the log lines. The maintainer
+program, which holds a GitHub token, has no address here. The lists are
+`cluster_maintainer_a2a_callers` in `deployments/applications/variables.tf`. After
+a change to them, apply the root and
+[deploy the cluster maintainer](../how-to/deploy-the-cluster-maintainer.md) again,
+because each agent knows its callers by a token of their own. An answer may take
+570 seconds, and the gateway answers 503 when the board is down.
 
 ## Masked secrets
 
