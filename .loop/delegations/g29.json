@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "g29",
+  "granted_by": "human:jasperginn@gmail.com",
+  "at": "2026-12-26T21:19:59+00:00",
+  "until": "2026-12-27T21:19:59+00:00",
+  "steps": [
+    "eval-sign",
+    "plan-keep-whole",
+    "ticket-promote"
+  ],
+  "epic": "cluster-maintainer",
+  "tickets": [],
+  "revoked": null
+}
