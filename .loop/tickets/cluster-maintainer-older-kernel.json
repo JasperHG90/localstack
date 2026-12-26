@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-older-kernel",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -39,7 +39,7 @@
   "split": "j-20261226T212816+0000-d2d56124",
   "split_plan_hash": "8341ca9e5ee823f713d8aebf92ed9b3c89ed52a126dee2751f0be8accb4a148f",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "15121de0f1a5df78aedddde55dfdcb0e95e30a42",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -184,8 +184,14 @@
       "to": "verifying",
       "at": "2026-12-26T22:43:01+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T22:45:42+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T22:45:14+00:00"
+  "at": "2026-12-26T22:45:42+00:00"
 }
