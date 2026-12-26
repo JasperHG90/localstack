@@ -1,0 +1,26 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Failed
+- hook id: check-yaml
+- description: checks yaml files for parseable syntax
+- exit code: 1
+
+  deployments/applications/services/agentgateway/gateway.yaml: Failed to yaml parse (missing explicit document end marker before directive at char 7991 line 116 column 1)
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+llm-guard (gofmt, go vet, go test).......................................Passed
+cluster-maintainer (gofmt, go vet, go test)..............................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 43 with exit code 1
