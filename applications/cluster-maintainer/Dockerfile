@@ -78,7 +78,7 @@ ENTRYPOINT ["/orchestrator"]
 
 FROM gcr.io/distroless/static-debian13:nonroot AS proxy
 COPY --from=plain /out/proxy /proxy
-COPY --from=source --chown=65532:65532 /empty /run/proxy
+COPY --from=source --chown=65532:65532 /empty /sock
 ENTRYPOINT ["/proxy"]
 
 FROM diagnostician AS diagnostician-attack

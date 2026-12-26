@@ -127,15 +127,19 @@ It reaches the outside only through `proxy`, over the Unix socket at
 The sandbox does not limit Unix sockets, so every other one in the container is a
 second way out. Mount none, and check what the scheduler mounts by itself.
 
-This needs Linux 6.7 or newer (Landlock ABI 4). On an older kernel the programs
-refuse to start. ADR 0070 says why.
+An open listener could be turned into an outgoing connection, so the program may
+connect only to an address shorter than any internet address. That leaves
+`PROXY_SOCKET` a path of at most 12 characters.
+
+This needs Linux 6.2 or newer (Landlock ABI 3). On an older kernel the programs
+refuse to start. ADR 0070 and ADR 0071 say why.
 
 Run the images with a read-only file system, no capabilities and
 `no-new-privileges`, as `images_test.py` does. They run without root already.
 
 ## Run it on your machine
 
-You need Docker with Compose, `just`, and Linux 6.7 or newer under Docker.
+You need Docker with Compose, `just`, and Linux 6.2 or newer under Docker.
 
 ```sh
 just ask "why does web restart?"   # build, start and ask the orchestrator
@@ -173,7 +177,7 @@ the fakes' one. Your question and the log lines it finds go to the model that
 | `diagnostician/openobserve-login` | `user:password` of an OpenObserve user that cannot read traces. The built-in `viewer` role can, so it will not do |
 | `maintainer/github-token` | a fine-grained GitHub token that can only read this repository |
 
-The riscv64 images are not tested here, since the emulator has no Landlock.
+The riscv64 images need a board, since the emulator has no Landlock: see [Test](#test).
 
 ## Test
 
@@ -195,8 +199,16 @@ pre-commit hook `cluster-maintainer-go` runs the first set. It does not compile
 `just images` builds the four images, and `just images linux/riscv64` builds
 them for a RISC-V board. The first riscv64 build compiles Grafeo, which takes minutes.
 `just grafeo` and then `just test-board` run the diagnostician's tests on emulated
-riscv64. The emulator has neither Landlock nor seccomp, so the riscv64 sandbox is
-untested until it runs on a board.
+riscv64. The emulator has neither Landlock nor seccomp, so test the riscv64 sandbox
+on a board. This builds the images here, copies them over ssh and runs the attacks
+there:
+
+```sh
+just test-sandbox-on orangepi@192.168.2.48
+```
+
+The board needs Docker and an ssh login that asks for no password, for a user in
+the `docker` group. It needs no credential of the lab.
 
 ## Settings
 
