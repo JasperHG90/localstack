@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-deploy",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -39,7 +39,7 @@
   "split": "j-20261226T214241+0000-06f0a418",
   "split_plan_hash": "5cf584e24d2350e832e0c0a2e6d428f46008b6fb9d8f424f96ca13ab044ce21e",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "fccbb29bd726a729a50a2540e318bbe6fee090af",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -208,8 +208,14 @@
       "to": "verifying",
       "at": "2026-12-26T23:26:44+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T23:28:53+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T23:28:14+00:00"
+  "at": "2026-12-26T23:28:53+00:00"
 }

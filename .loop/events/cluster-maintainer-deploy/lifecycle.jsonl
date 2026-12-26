@@ -22,3 +22,4 @@
 {"at": "2026-12-26T23:26:44+00:00", "by": "review fixed", "from": "fixing", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
 {"at": "2026-12-26T23:27:07+00:00", "binds": "201d4b8db056799d0962e0cf0d324bfaf638d0f597172cb16caca2879d2a244a", "kind": "round-start", "n": 2, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "54efceca3d45667897a22f14518c87db22ce9d09"}
 {"at": "2026-12-26T23:28:14+00:00", "dispatched_at": "2026-12-26T23:27:07+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "review", "schema_version": "1.0", "verdicts_at": {"reviewer": "2026-12-26T23:28:04+00:00"}}
+{"at": "2026-12-26T23:28:53+00:00", "kind": "done", "notified": false, "schema_version": "1.0", "sha": "fccbb29bd726a729a50a2540e318bbe6fee090af"}
