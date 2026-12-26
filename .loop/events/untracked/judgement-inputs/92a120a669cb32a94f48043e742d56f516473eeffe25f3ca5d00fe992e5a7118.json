@@ -1,0 +1,1 @@
+{"ask":"ssh -i .ssh/id_rsa orangepi@192.168.2.48 <- install the agents here. This is a riscv board. This node does not have a nomad/vault/consul deployment because they don't compile to riscv. You do need to give this guy access to the required resources"}
