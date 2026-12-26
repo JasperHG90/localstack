@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-older-kernel",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261226T211905+0000-eb034983",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "f1255f60827656b53e5f902f4d772b429a8a09c681c86737ea691ef91eb79eca",
+  "intent": {
+    "epic": "cluster-maintainer",
+    "depends_on": [
+      "cluster-maintainer-sandbox"
+    ],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-26T21:20:46+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.0.0",
+  "at": "2026-12-26T21:20:46+00:00"
+}
