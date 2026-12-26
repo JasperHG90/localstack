@@ -64,8 +64,6 @@ Each database gets an owner,
   `SELECT` on tables in `public`.
 - `openviking`, with the `vector` extension. It has its own history, in
   [The OpenViking database](/components/openviking-database.md).
-- `phoenix`, kept after the phoenix job was retired so the stored traces
-  survive. Its KV entry stays for the same reason.
 - `openfga` and `dex`, for OpenObserve's role bindings and sign-in.
 - `agentgateway`, the gateway's request log.
 
@@ -79,9 +77,8 @@ policy only grants a job `secret/data/<namespace>/<job_id>/*`
 (`bootstrap/roles/nomad_server/templates/vault_nomad_workloads.hcl.j2`), so
 every static consumer gets a second copy of its password under its own prefix:
 `default/openviking/db`, `default/otel-postgres/db`,
-`default/openfga/postgres` and `default/dex/postgres` for running jobs, and
-`default/phoenix/postgres` kept for a retired one. The `default/postgres/*`
-entries are for people.
+`default/openfga/postgres` and `default/dex/postgres`. The
+`default/postgres/*` entries are for people.
 
 ## Logging in as a leased user
 

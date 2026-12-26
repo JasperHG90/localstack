@@ -24,19 +24,6 @@ resource "vault_kv_secret_v2" "postgres_admin" {
   data_json_wo_version = local.postgres_admin_password_version
 }
 
-### Phoenix's database credential OUTLIVES the phoenix job, which was retired
-### when its last trace producer went away. The role, the database and this
-### secret stay so the stored traces stay: dropping them is a separate,
-### irreversible decision, and re-registering the job needs nothing else.
-resource "vault_kv_secret_v2" "phoenix_db_credentials" {
-  mount = var.secret_mount
-  name  = "default/phoenix/postgres"
-  data_json = jsonencode({
-    username = postgresql_role.role["phoenix"].name
-    password = random_password.password["phoenix"].result
-  })
-}
-
 ### embark
 ###
 ### embark ships auth ON and refuses to start when it is enabled with no keys,

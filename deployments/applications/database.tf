@@ -2,7 +2,6 @@ locals {
   roles = [
     "ducklake_owner",
     "ducklake_reader",
-    "phoenix",
     "openviking",
     "openfga",
     "otel_postgres",
@@ -18,11 +17,6 @@ locals {
     ducklake = {
       owner      = "ducklake_owner"
       readers    = ["ducklake_reader"]
-      extensions = []
-    }
-    phoenix = {
-      owner      = "phoenix"
-      readers    = []
       extensions = []
     }
     openviking = {

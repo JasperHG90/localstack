@@ -81,3 +81,9 @@ resource when MinIO was removed
 comments in the oauth2-proxy jobspecs. The phoenix role and its KV entry
 still outlive their job (`deployments/applications/secrets.tf`,
 `deployments/applications/database.tf`).
+
+## Correction, 2026-12-26
+
+The phoenix role, its database and its KV entry no longer outlive the job. The
+operator dropped them, traces included, after a damaged page in the database
+made the nightly `pg_dumpall` fail.
