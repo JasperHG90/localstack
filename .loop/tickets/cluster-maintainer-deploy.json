@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-deploy",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -163,8 +163,14 @@
       "to": "building",
       "at": "2026-12-26T22:55:17+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-26T23:07:56+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T23:07:52+00:00"
+  "at": "2026-12-26T23:07:56+00:00"
 }
