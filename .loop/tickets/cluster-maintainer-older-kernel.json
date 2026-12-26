@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-older-kernel",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/cluster-maintainer-older-kernel",
+  "branch": "loop/cluster-maintainer-older-kernel",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -129,8 +129,14 @@
       "to": "ready",
       "at": "2026-12-26T21:31:53+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-26T21:31:56+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T21:31:53+00:00"
+  "at": "2026-12-26T21:31:56+00:00"
 }
