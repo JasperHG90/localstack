@@ -18,8 +18,9 @@ reads diagnoses, so the maintainer takes no free text from it: only `check`, or
 `update` and the name of a component. It answers with what it filed, never with
 words of its model, which a release note could steer.
 
-Hermes may ask the diagnostician. The other two refuse it, since a caller that
-can read logs could carry them into a public issue.
+Hermes may ask the diagnostician, and gets the cause and the next step only: it
+has a GitHub token of its own. The other two refuse it, since a caller that can
+read logs could carry them into a public issue.
 
 ## Architecture
 
@@ -223,8 +224,16 @@ while a program runs.
   cannot see the container's limit.
 - The OpenObserve login must not read traces. They hold the raw prompts of every
   gateway caller.
-- What the diagnostician tells Hermes can still be published by Hermes, which has
-  a GitHub token of its own.
+- Only the callers `operator` and `orchestrator` get a whole diagnosis. Any other
+  name gets the cause and the next step. A part is withheld when it holds a secret,
+  five words in a row from the logs, or a whole log line of three words or more.
+  Other punctuation, spacing, letter case or color codes do not hide a copy.
+- Hermes can publish what it gets, and four things still get through: a log line
+  in other words, a piece shorter than five words, a whole line of one or two
+  words, and the names of jobs and nodes.
+- Start with an empty memory if yours is older than this rule. The diagnostician
+  now refuses to remember a conclusion that copies the logs or an earlier message,
+  and an old one may do so.
 - The maintainer may move a watched version, and edit Markdown under `docs/`.
   Anything else it files as an issue. Job files stay out: a job's name decides
   which secrets it may read.

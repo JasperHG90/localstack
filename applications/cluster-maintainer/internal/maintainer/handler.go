@@ -115,7 +115,7 @@ func NewHandler(ctx context.Context, env map[string]string) (http.Handler, error
 func newServer(m *Maintainer, maintain *agent.Agent, callers server.Callers, publicURL string) http.Handler {
 	return server.New(server.Config{
 		Agent:         maintain,
-		Begin:         func(ctx context.Context, _ string) (context.Context, error) { return m.Begin(ctx) },
+		Begin:         func(ctx context.Context, _ string, _ []*schema.Message) (context.Context, error) { return m.Begin(ctx) },
 		Card:          card(publicURL),
 		Callers:       callers,
 		Refused:       refused,

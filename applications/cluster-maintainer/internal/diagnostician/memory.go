@@ -241,7 +241,11 @@ func (m *Memory) recall(ctx context.Context, in recallInput) (any, error) {
 	if len(facts) == 0 {
 		return "nothing remembered about this", nil
 	}
-	return facts[:min(len(facts), maxRecalled)], nil
+	facts = facts[:min(len(facts), maxRecalled)]
+	for _, f := range facts {
+		seenBy(ctx).add(f.Evidence) // the rest is in the agent's own words, see remember
+	}
+	return facts, nil
 }
 
 type rememberInput struct {
@@ -265,6 +269,9 @@ func (m *Memory) remember(ctx context.Context, in rememberInput) (any, error) {
 	}
 	if secrets.Found(in.Text + "\n" + in.Evidence + "\n" + in.Fix) {
 		return nil, errors.New("this holds what looks like a secret. Leave it out")
+	}
+	if slices.ContainsFunc([]*seen{&task.seen, &task.told}, func(s *seen) bool { return s.copiedIn(in.Text) || s.copiedIn(in.Fix) }) {
+		return nil, errors.New("text and fix repeat log text or an earlier message. Say them in other words, and leave the log line in evidence")
 	}
 	for _, about := range in.About {
 		if err := m.check(ctx, about); err != nil {
@@ -371,6 +378,8 @@ type taskKey struct{}
 type memoryTask struct {
 	session string
 	saved   int
+	seen    seen // what the tools returned
+	told    seen // the conversation so far, which may hold log text of an earlier run
 }
 
 // Embedder asks an OpenAI-compatible endpoint for vectors.
