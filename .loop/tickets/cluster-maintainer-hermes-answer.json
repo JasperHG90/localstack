@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-hermes-answer",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -58,7 +58,7 @@
   "split": "j-20261225T223724+0000-752c5b0e",
   "split_plan_hash": "8fab329290b7f4024f74e3b446a0b7f34b8856af16a645f572bf0cbef4cecb13",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "1f395b66531853c95d7ab286fa6edd4682049098",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -218,8 +218,14 @@
       "to": "verifying",
       "at": "2026-12-25T23:57:53+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T00:09:05+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/3.2.0",
-  "at": "2026-12-26T00:08:34+00:00"
+  "at": "2026-12-26T00:09:05+00:00"
 }
