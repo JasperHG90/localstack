@@ -458,7 +458,7 @@ resource "vault_policy" "developer" {
     }
 
     path "sys/mounts/auth/userpass/tune" {
-      capabilities = ["create", "read", "update"]
+      capabilities = ["create", "read", "update", "sudo"]
     }
 
     # `sudo` is required on this form and the mount grant does not confer it,

@@ -1,6 +1,6 @@
 # MAJOR.MINOR of this file's shape (ADR 0039). A key this loopctl does not
 # know refuses at every version, naming the upgrade.
-schema_version = "1.1"
+schema_version = "1.6"
 
 # false lets review.passes be empty: tickets then commit with no review.
 require_review = true
@@ -37,6 +37,7 @@ notify_title = "loop harness"
 # The commands loopctl gate stamp runs; each passes when it exits 0. With
 # inputs (globs), a stamp reuses a green result while those files are
 # unchanged (ADR 0017).
+land = "pr"
 [[gates]]
 name = "pre_commit"
 command = "just pre_commit"

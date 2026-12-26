@@ -23,7 +23,12 @@ gateways:
     port: 8090
     # Each API has its own base URL, as clients expect.
     transformations:
-      request: {set: {":path": 'request.pathAndQuery.regexReplace("^/(anthropic|typesafe)/", "/")'}}
+      request:
+        set:
+          ":path": 'request.pathAndQuery.regexReplace("^/(anthropic|typesafe)/", "/")'
+          # The span cannot read a compressed reply, and Typesafe gzips for any
+          # client that accepts it.
+          accept-encoding: 'request.path.endsWith("/systemone") ? "identity" : request.headers["accept-encoding"]'
 frontendPolicies:
   # A long agent history passed 1 MB; the default is 2 MB.
   http: {maxBufferSize: 33554432}

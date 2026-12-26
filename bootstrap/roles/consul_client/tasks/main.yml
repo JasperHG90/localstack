@@ -27,13 +27,21 @@
     state: directory
     mode: '0755'
 
-- name: Ensure Consul waits for network to be online
+# network-online.target can be reached before the LAN address is assigned.
+# Consul then fails to bind, and systemd's default limit gives up after five
+# quick tries, which leaves the node down in Nomad.
+- name: Ensure Consul waits for network and keeps retrying
   ansible.builtin.copy:
     dest: /etc/systemd/system/consul.service.d/wait-for-network.conf
     content: |
       [Unit]
       After=network-online.target
       Wants=network-online.target
+      StartLimitIntervalSec=0
+
+      [Service]
+      Restart=on-failure
+      RestartSec=5
     mode: '0644'
   notify: Restart consul
 

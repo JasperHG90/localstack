@@ -7,10 +7,10 @@
 # schedules an upgrade on the next run, so change one at a time and follow
 # the matching runbook.
 hashistack_versions:
-  consul: 2.0.2-1
-  vault: 2.0.3-1
-  nomad: 2.0.4-1
-  nomad-driver-podman: 0.6.4-1
+  consul: 2.1.1-1
+  vault: 2.2.3-1
+  nomad: 2.1.1-1
+  nomad-driver-podman: 0.6.6-1
 
 # The Vault secrets plugin that mints GitHub App installation tokens
 # (vault_server role). The server registers it by this SHA-256, so moving the

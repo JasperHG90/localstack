@@ -210,6 +210,13 @@ cancelling for days before anyone looked. Three warnings in
   root, wait 30 minutes, then apply the applications root.
 - **A failed task that never reached a queue raises no alert.** `fs_rm` is one.
   It shows in "Failed tasks by type" on the dashboard.
+- **A dead `fs_rm` stays `running` for good.** One from 2026-12-01 had deleted its
+  file and still read `running` on 2026-12-24. OpenViking 0.5.6 refuses to
+  cancel that type and only expires finished tasks, so
+  `OpenVikingTaskStuck` would repeat until the record itself is removed.
+- **Compiles cannot run here.** They go through VikingBot (`--with-bot`), which
+  supports no `oidc` login in 0.5.6 or 0.6.0. The error says to restart the
+  gateway, which does not help.
 - **Two alerts can overstate.** Time without samples counts as running, so a
   type busy before and after a long boot can set off `OpenVikingTaskStuck`. A
   queue's first success since a restart reads 0, so `OpenVikingQueueBlocked` can

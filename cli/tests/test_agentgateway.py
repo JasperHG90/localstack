@@ -337,6 +337,14 @@ def test_a_decision_call_shows_its_question_and_answers_with_secrets_masked(
     assert "json(response.body).answers" in answered
 
 
+def test_a_decision_reply_comes_back_uncompressed_so_the_span_can_read_it(tmp_path: Path) -> None:
+    """Typesafe gzips for a client that accepts it, and the span then has no output."""
+    headers = _gateway(tmp_path)["gateways"]["default"]["transformations"]["request"]["set"]
+    assert headers["accept-encoding"] == (
+        'request.path.endsWith("/systemone") ? "identity" : request.headers["accept-encoding"]'
+    )
+
+
 def test_the_guards_prompt_on_the_span_loses_every_reminder(tmp_path: Path) -> None:
     """regexReplace takes out the first one only; guard.go takes out all."""
     attributes = _gateway(tmp_path)["frontendPolicies"]["tracing"]["attributes"]
