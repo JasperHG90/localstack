@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-deploy",
-  "plan_hash": "33c2ebd770bb249eabf6a0f044a054a8fce80721b192c8503a74028c9fc583bc",
+  "plan_hash": "5cf584e24d2350e832e0c0a2e6d428f46008b6fb9d8f424f96ca13ab044ce21e",
   "problems": [
     {
       "id": "P1",
@@ -72,6 +72,7 @@
       "touches": [
         "deployments/applications/services/agentgateway/gateway.yaml",
         "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf",
         "docs/reference/llm-gateway.md"
       ],
       "checked_by": "a test of the two routes' rules, and a question asked through the gateway as `operator` and as `hermes`",
