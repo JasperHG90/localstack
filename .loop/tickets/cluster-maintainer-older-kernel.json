@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-older-kernel",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -123,8 +123,14 @@
       "to": "planning",
       "at": "2026-12-26T21:20:46+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-26T21:31:53+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-26T21:31:32+00:00"
+  "at": "2026-12-26T21:31:53+00:00"
 }
