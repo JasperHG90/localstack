@@ -158,7 +158,7 @@ func TestQuestionToAnswerOverA2A(t *testing.T) {
 		return testkit.CallTool("nomad_status", `{"job":"missing"}`) // fails, and must not end the run
 	})
 	srv := serve(t, m, f)
-	code, body := testkit.RPC(t, srv, "hermes", "SendMessage", testkit.Question("why is web down?"))
+	code, body := testkit.RPC(t, srv, "operator", "SendMessage", testkit.Question("why is web down?"))
 	if code != 200 || !strings.Contains(body, "TASK_STATE_COMPLETED") || !strings.Contains(body, "web runs out of memory") {
 		t.Fatalf("%d %s", code, body)
 	}

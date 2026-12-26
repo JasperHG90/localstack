@@ -7,6 +7,7 @@ import (
 
 	"github.com/a2aproject/a2a-go/v2/a2a"
 	"github.com/a2aproject/a2a-go/v2/a2aclient"
+	"github.com/cloudwego/eino/schema"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
@@ -71,7 +72,7 @@ func NewHandler(ctx context.Context, env map[string]string, o *Orchestrator) (ht
 	}
 	return server.New(server.Config{
 		Agent:         orchestrate,
-		Begin:         func(ctx context.Context, _ string) (context.Context, error) { return ctx, nil },
+		Begin:         func(ctx context.Context, _ string, _ []*schema.Message) (context.Context, error) { return ctx, nil },
 		Card:          card(env["PUBLIC_URL"]),
 		Callers:       callers,
 		Refused:       refused,

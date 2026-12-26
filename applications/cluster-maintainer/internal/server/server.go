@@ -85,8 +85,8 @@ func NewCard(name, description, publicURL string, skill a2a.AgentSkill) *a2a.Age
 }
 
 // Begin prepares the context of one task for the agent's tools. The session names
-// the caller's conversation.
-type Begin func(ctx context.Context, session string) (context.Context, error)
+// the caller's conversation, and messages are what the model is about to read of it.
+type Begin func(ctx context.Context, session string, messages []*schema.Message) (context.Context, error)
 
 // Conversations keeps the messages of each session.
 type Conversations interface {
@@ -112,6 +112,9 @@ type Config struct {
 	Callers       Callers
 	Refused       []string // callers turned away even when Callers names them
 	Conversations Conversations
+	// Reply returns what a caller gets of the model's answer, which is also all that
+	// its conversation keeps. Without it the caller gets everything.
+	Reply func(ctx context.Context, caller, answer string) string
 	// Task returns the work that a message asks for, nil when the caller may ask a
 	// question, or why the message is refused. It may be nil.
 	Task func(caller string, message *a2a.Message) (*Task, error)
@@ -219,18 +222,21 @@ func (e *executor) ask(ctx context.Context, call *a2asrv.ExecutorContext) (strin
 	}
 	// The caller picks the context ID, so on its own it would open another caller's conversation.
 	session := e.Card.Name + "/" + call.User.Name + "/" + call.ContextID
-	ctx, err := e.Begin(ctx, session)
-	if err != nil {
-		return "", err
-	}
 	messages, err := e.Conversations.Messages(session)
 	if err != nil {
 		slog.Error("conversation not loaded", "error", err)
 	}
 	messages = append(messages, schema.UserMessage(text.String()))
+	ctx, err = e.Begin(ctx, session, messages)
+	if err != nil {
+		return "", err
+	}
 	answer, err := e.Agent.Ask(ctx, messages)
 	if err != nil {
 		return "", err
+	}
+	if e.Reply != nil {
+		answer = e.Reply(ctx, call.User.Name, answer)
 	}
 	messages = append(messages, schema.AssistantMessage(answer, nil))
 	if err := e.Conversations.SaveMessages(session, messages[max(0, len(messages)-maxHistory):]); err != nil {

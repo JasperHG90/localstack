@@ -73,14 +73,14 @@ func (c *Cluster) nomadStatus(ctx context.Context, in statusInput) (any, error) 
 	}
 	var nodes []nodeStatus
 	if err := c.Nomad.GetJSON(ctx, "/v1/nodes", nil, &nodes); err != nil {
-		return nil, err
+		return nil, failed(ctx, err)
 	}
 	var jobs []struct {
 		Name, Type, Status string
 		JobSummary         struct{ Summary map[string]map[string]int }
 	}
 	if err := c.Nomad.GetJSON(ctx, "/v1/jobs", nil, &jobs); err != nil {
-		return nil, err
+		return nil, failed(ctx, err)
 	}
 	out := struct {
 		Nodes []nodeStatus
@@ -120,7 +120,7 @@ type nomadAlloc struct {
 func (c *Cluster) nomadJob(ctx context.Context, job string) (any, error) {
 	var allocs []nomadAlloc
 	if err := c.Nomad.GetJSON(ctx, "/v1/job/"+url.PathEscape(job)+"/allocations", nil, &allocs); err != nil {
-		return nil, err
+		return nil, failed(ctx, err)
 	}
 	if len(allocs) == 0 {
 		return "no allocations for a job with that exact name", nil
@@ -134,6 +134,7 @@ func (c *Cluster) nomadJob(ctx context.Context, job string) (any, error) {
 		for name, state := range a.TaskStates {
 			t := taskStatus{State: state.State, Failed: state.Failed, Restarts: state.Restarts}
 			for _, e := range state.Events[max(0, len(state.Events)-5):] {
+				seenBy(ctx).add(e.DisplayMessage)
 				t.Events = append(t.Events, api.Clip(fmt.Sprintf("%s %s: %s", stamp(e.Time), e.Type, e.DisplayMessage), 400))
 			}
 			tasks[name] = t
@@ -215,7 +216,7 @@ func (c *Cluster) searchLogs(ctx context.Context, in logsInput) (any, error) {
 	}
 	var out struct{ Hits []map[string]any }
 	if err := c.OpenObserve.Post(ctx, "/_search?type=logs", body, http.StatusOK, &out); err != nil {
-		return nil, err
+		return nil, failed(ctx, err)
 	}
 	if len(out.Hits) == 0 {
 		return "no lines match in this window. That is no proof of health: check that the host still ships lines at all", nil
@@ -228,6 +229,7 @@ func (c *Cluster) searchLogs(ctx context.Context, in logsInput) (any, error) {
 		}
 		if line, ok := hit["body"].(string); ok {
 			hit["body"] = api.Clip(line, 1000)
+			seenBy(ctx).add(line)
 		}
 	}
 	return out.Hits, nil
@@ -276,10 +278,11 @@ func (c *Cluster) queryMetrics(ctx context.Context, in metricsInput) (any, error
 		} `json:"data"`
 	}
 	if err := c.OpenObserve.GetJSON(ctx, path, query, &out); err != nil {
-		return nil, err
+		return nil, failed(ctx, err)
 	}
 	if len(out.Data.Result) == 0 || string(out.Data.Result) == "[]" {
 		return "no series match. Either the condition is false, or OpenObserve does not hold this metric", nil
 	}
+	seenBy(ctx).add(string(out.Data.Result))
 	return string(out.Data.Result), nil
 }
