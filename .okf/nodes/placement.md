@@ -35,6 +35,9 @@ what is common to all five. Each node has its own page in this section:
 [jetson-orin-nano](/nodes/jetson-orin-nano.md), [ubuntu](/nodes/ubuntu.md)
 and [radxa-dragon-q6a](/nodes/radxa-dragon-q6a.md).
 
+A sixth machine, [orange-pi-rv2](/nodes/orange-pi-rv2.md), is outside the cluster:
+nothing on this page applies to it.
+
 ## The five hosts
 
 A node has up to three names, and they differ. The inventory name is what

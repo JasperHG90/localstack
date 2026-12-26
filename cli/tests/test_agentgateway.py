@@ -76,6 +76,7 @@ def _gateway(tmp_path: Path, callers: str = "{}", virtual_keys: str = "[]") -> d
         "llm_guard": "127.0.0.1:1",
         "hermes_a2a_callers": "[]",
         "hermes_a2a_tokens": "{}",
+        "cluster_maintainer_routes": [],
     }
     arguments = "{" + ", ".join(f"{k} = {json.dumps(v)}" for k, v in values.items()) + "}"
     loaded: dict[str, Any] = _console(

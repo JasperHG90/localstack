@@ -64,6 +64,11 @@ func TestTheFilterOnThisArchitecture(t *testing.T) {
 		"inet6 socket":      {run(native, unix.SYS_SOCKET, unix.AF_INET6), refuse},
 		"netlink socket":    {run(native, unix.SYS_SOCKET, unix.AF_NETLINK), refuse},
 		"inet pair":         {run(native, unix.SYS_SOCKETPAIR, unix.AF_INET), refuse},
+		"bind":              {run(native, unix.SYS_BIND, 3, 0, 16), refuse},
+		"connect proxy":     {run(native, unix.SYS_CONNECT, 3, 0, 15), allow},
+		"connect ipv4":      {run(native, unix.SYS_CONNECT, 3, 0, 16), refuse},
+		"connect ipv6":      {run(native, unix.SYS_CONNECT, 3, 0, 28), refuse},
+		"connect negative":  {run(native, unix.SYS_CONNECT, 3, 0, 0xffffffff), refuse},
 		"sendto":            {run(native, unix.SYS_SENDTO, 3, 0, 0, unix.MSG_NOSIGNAL), allow},
 		"sendto fast open":  {run(native, unix.SYS_SENDTO, 3, 0, 0, unix.MSG_NOSIGNAL|unix.MSG_FASTOPEN), refuse},
 		"sendmsg":           {run(native, unix.SYS_SENDMSG, 3, 0, 0), allow},
@@ -91,5 +96,17 @@ func TestSecretFolders(t *testing.T) {
 		if _, err := secretFolders(map[string]string{"A_FILE": path}); err == nil || !strings.Contains(err.Error(), "A_FILE") {
 			t.Errorf("%s: %v", path, err)
 		}
+	}
+}
+
+func TestAProxySocketTheFilterWouldRefuseIsAnError(t *testing.T) {
+	err := Apply(map[string]string{"PROXY_SOCKET": "/sock/proxy12"})
+	if err == nil || !strings.Contains(err.Error(), "PROXY_SOCKET=/sock/proxy12: give a path of at most 12 characters") {
+		t.Error(err)
+	}
+	// The next error stops Apply before it limits this test.
+	err = Apply(map[string]string{"PROXY_SOCKET": "/sock/proxy1", "TOKEN_FILE": "relative"})
+	if err == nil || strings.Contains(err.Error(), "PROXY_SOCKET") {
+		t.Error(err)
 	}
 }

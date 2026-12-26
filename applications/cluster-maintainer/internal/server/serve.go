@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-// Listen opens the program's address. It uses plain TCP, because Landlock's rule
-// against outgoing connections does not cover multipath TCP.
+// Listen opens the program's address. It uses plain TCP, because the attacks on
+// the sandbox try no multipath TCP socket.
 func Listen(addr string) (net.Listener, error) {
 	var config net.ListenConfig
 	config.SetMultipathTCP(false)

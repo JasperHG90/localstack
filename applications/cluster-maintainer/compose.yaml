@@ -16,7 +16,7 @@ x-settings: &settings
   LISTEN_ADDR: ":8080"
   CALLERS_FILE: /secrets/callers
   GATEWAY_TOKEN_FILE: /secrets/gateway-token
-  PROXY_SOCKET: /run/proxy/proxy.sock
+  PROXY_SOCKET: /sock/proxy
   MODEL_URL: http://fakes:8000/v1
   MODEL: fake
 
@@ -34,7 +34,7 @@ services:
       OPENOBSERVE_LOGIN_FILE: /secrets/openobserve-login
     volumes:
       - ./local/fakes/diagnostician:/secrets:ro
-      - diagnostician-proxy:/run/proxy:ro
+      - diagnostician-proxy:/sock:ro
       - memory:/data
 
   maintainer:
@@ -51,7 +51,7 @@ services:
       DRY_RUN: "1"
     volumes:
       - ./local/fakes/maintainer:/secrets:ro
-      - maintainer-proxy:/run/proxy:ro
+      - maintainer-proxy:/sock:ro
 
   orchestrator:
     <<: *agent
@@ -67,29 +67,29 @@ services:
       CHECK_AT: "${CHECK_AT:-Mon 06:00}"
     volumes:
       - ./local/fakes/orchestrator:/secrets:ro
-      - orchestrator-proxy:/run/proxy:ro
+      - orchestrator-proxy:/sock:ro
 
   diagnostician-proxy: &proxy
     <<: *limits
     image: cluster-maintainer-proxy:local
     networks: [outside]
     environment:
-      PROXY_SOCKET: /run/proxy/proxy.sock
+      PROXY_SOCKET: /sock/proxy
       ALLOWED_HOSTS: fakes:8000
-    volumes: [diagnostician-proxy:/run/proxy]
+    volumes: [diagnostician-proxy:/sock]
 
   maintainer-proxy:
     <<: *proxy
-    volumes: [maintainer-proxy:/run/proxy]
+    volumes: [maintainer-proxy:/sock]
 
   # It is on both networks, since the other two agents are reached through it too.
   orchestrator-proxy:
     <<: *proxy
     networks: [agents, outside]
     environment:
-      PROXY_SOCKET: /run/proxy/proxy.sock
+      PROXY_SOCKET: /sock/proxy
       ALLOWED_HOSTS: diagnostician:8080,maintainer:8080,fakes:8000
-    volumes: [orchestrator-proxy:/run/proxy]
+    volumes: [orchestrator-proxy:/sock]
 
   fakes:
     <<: *limits

@@ -19,7 +19,7 @@ type fault struct {
 
 var faults = map[string]fault{
 	"landlock-missing": {call: unix.SYS_LANDLOCK_CREATE_RULESET, errno: unix.ENOSYS},
-	"landlock-3":       {call: unix.SYS_LANDLOCK_CREATE_RULESET, value: 3},
+	"landlock-2":       {call: unix.SYS_LANDLOCK_CREATE_RULESET, value: 2},
 	"seccomp-refused":  {call: unix.SYS_SECCOMP, errno: unix.EINVAL},
 }
 

@@ -262,6 +262,17 @@ resource "nomad_acl_policy" "dash_read" {
   EOT
 }
 
+### The cluster maintainer's diagnostician runs on a board without Vault, where
+### nothing could renew a brokered token, so this one does not expire. It reads what
+### dash reads. It is copied from Vault (secrets.tf) by
+### bootstrap/playbooks/configure_cluster_maintainer.yml.
+resource "nomad_acl_token" "cluster_diagnostician" {
+  provider = nomad.manage
+  name     = "cluster-diagnostician"
+  type     = "client"
+  policies = [nomad_acl_policy.dash_read.name]
+}
+
 ### Vault brokers the dash backend's Nomad token: `vault read
 ### nomad/creds/dash_read` mints a short-lived client token carrying only
 ### the `dash-read` policy.

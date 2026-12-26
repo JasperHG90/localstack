@@ -7,6 +7,7 @@
 - [How to add an LLM judge in OpenObserve](add-an-llm-judge-in-openobserve.md): Write an OpenObserve LLM-judge scorer that scores through the lab's LLM gateway, and test it before saving.
 - [How to add or remove an LLM guard policy](add-or-remove-an-llm-guard-policy.md): Add, change or remove one of the questions llm-guard asks about every prompt.
 - [How to apply a backup infrastructure change](apply-a-backup-infrastructure-change.md): Apply a Terraform change to the GCS backup bucket, its service account, IAM or key.
+- [How to ask the cluster maintainer](ask-the-cluster-maintainer.md): Ask the cluster maintainer what is wrong with the cluster, over A2A through agentgateway, and read its diagnosis.
 - [How to authenticate a GitHub workflow to the lab](authenticate-a-github-workflow-to-the-lab.md): Let a workflow in one of your repositories join the tailnet and get a short-lived Vault token through the lab-auth action.
 - [How to call OpenViking from the CLI](call-openviking-from-the-cli.md): Make an authenticated call to the OpenViking API from a shell with a Vault identity token.
 - [How to add, remove, or reorder a dash tile](change-a-dash-tile.md): Add, remove or reorder the tiles and headings https://dash.lab.orangecluster.nl shows.
@@ -18,6 +19,7 @@
 - [How to create a JetStream stream](create-a-jetstream-stream.md): Create a JetStream stream, publish to it and read it back through a durable consumer.
 - [How to delete a lost session's Nomad and Consul tokens](delete-a-lost-sessions-brokered-tokens.md): Close a lost localstack session by deleting its brokered Nomad and Consul tokens when its Vault token cannot be revoked.
 - [How to delete a Nomad dynamic host volume](delete-a-nomad-dynamic-host-volume.md): Delete a Nomad dynamic host volume that Terraform does not manage, through the Nomad HTTP API.
+- [How to deploy the cluster maintainer](deploy-the-cluster-maintainer.md): Put the cluster maintainer on its RISC-V board, or update it there, with its credentials and its routes in agentgateway.
 - [How to exchange a workload JWT for SeaweedFS credentials](exchange-a-workload-jwt-for-seaweedfs-credentials.md): Trade a Nomad job's workload JWT for short-lived SeaweedFS credentials by hand, to prove a keyless job's role works.
 - [How to expose Python metrics to Prometheus](expose-python-metrics-to-prometheus.md): Expose a Python service's metrics and register them in Consul so Prometheus scrapes them with no config change.
 - [How to get the operator password](get-the-operator-password.md): Read the Vault operator password out of band once, so localstack login can prompt for it.

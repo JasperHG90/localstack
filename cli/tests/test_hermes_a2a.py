@@ -35,6 +35,7 @@ def gateway(tmp_path: Path) -> dict[str, Any]:
         "llm_guard": "127.0.0.1:1",
         "hermes_a2a_callers": json.dumps(list(TOKENS)),
         "hermes_a2a_tokens": json.dumps(TOKENS),
+        "cluster_maintainer_routes": [],
     }
     loaded: dict[str, Any] = _console(
         tmp_path, "", f"yamldecode(templatefile({source}, {json.dumps(values)}))"

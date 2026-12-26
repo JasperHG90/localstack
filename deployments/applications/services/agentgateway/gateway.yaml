@@ -111,6 +111,35 @@ routes:
         expression: '${hermes_a2a_tokens}[jwt.gateway_caller]'
   backends:
   - host: 127.0.0.1:9900
+# The cluster maintainer's agents, on the RISC-V board. An agent shows a caller only
+# its own tasks, but Hermes's rules hold here too.
+# The loop is in comments, so that this file stays YAML before it is rendered.
+# %{ for route in cluster_maintainer_routes }
+- name: ${trimprefix(route.path, "/a2a/")}-a2a
+  gateways: default
+  matches:
+  - path: {pathPrefix: "${route.path}"}
+  policies:
+    urlRewrite: {path: {prefix: /}}
+    jwtAuth:
+      mode: strict
+      issuer: ${token_issuer}
+      audiences: [agentgateway]
+      jwks: {url: "${token_issuer}/.well-known/keys"}
+    authorization:
+      rules:
+      - require: 'jwt.gateway_caller in ${route.callers}'
+      - require: >-
+          (request.method == "GET" && request.path.endsWith("/.well-known/agent-card.json"))
+          || (request.method == "POST" && json(request.body).method in
+          ["SendMessage", "SendStreamingMessage", "GetTask", "CancelTask", "SubscribeToTask"])
+    backendAuth:
+      credentials:
+      - location: {header: {name: authorization, prefix: "Bearer "}}
+        expression: '${route.tokens}[jwt.gateway_caller]'
+  backends:
+  - host: ${route.host}
+# %{ endfor }
 ui:
   gateways: default
   policies:

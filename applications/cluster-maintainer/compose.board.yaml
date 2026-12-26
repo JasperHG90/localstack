@@ -1,0 +1,60 @@
+# On top of compose.yaml and compose.live.yaml: the RISC-V board, which is outside
+# Nomad. bootstrap/playbooks/configure_cluster_maintainer.yml copies all three there.
+x-board: &board
+  restart: unless-stopped
+  logging: {driver: local, options: {max-size: 10m}}
+
+x-model: &model
+  MODEL: ollama/deepseek-v4.1-flash:1214
+
+services:
+  diagnostician:
+    <<: *board
+    image: cluster-maintainer-diagnostician:riscv64
+    environment:
+      <<: *model
+      PUBLIC_URL: https://agentgateway.lab.orangecluster.nl/a2a/cluster-diagnostician
+      NOMAD_URL: https://nomad.lab.orangecluster.nl
+      NOMAD_TOKEN_FILE: /secrets/nomad-token
+    volumes: [/etc/cluster-maintainer/diagnostician:/secrets:ro]
+    # The forwarder on the board needs an address that stays.
+    networks: {agents: {ipv4_address: 172.30.0.11}}
+
+  # It needs a GitHub token, so it starts only with its profile.
+  maintainer:
+    <<: *board
+    image: cluster-maintainer-maintainer:riscv64
+    profiles: [maintainer]
+    environment:
+      <<: *model
+    volumes: [/etc/cluster-maintainer/maintainer:/secrets:ro]
+
+  orchestrator:
+    <<: *board
+    image: cluster-maintainer-orchestrator:riscv64
+    # Not the maintainer, which may be off.
+    depends_on: !override [orchestrator-proxy, diagnostician]
+    environment:
+      <<: *model
+      PUBLIC_URL: https://agentgateway.lab.orangecluster.nl/a2a/cluster-maintainer
+    volumes: [/etc/cluster-maintainer/orchestrator:/secrets:ro]
+    networks: {agents: {ipv4_address: 172.30.0.10}}
+
+  diagnostician-proxy:
+    <<: *board
+    image: cluster-maintainer-proxy:riscv64
+    environment:
+      ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,openobserve.lab.orangecluster.nl:443,nomad.lab.orangecluster.nl:443
+
+  maintainer-proxy:
+    <<: *board
+    image: cluster-maintainer-proxy:riscv64
+    profiles: [maintainer]
+
+  orchestrator-proxy:
+    <<: *board
+    image: cluster-maintainer-proxy:riscv64
+
+networks:
+  agents:
+    ipam: {config: [{subnet: 172.30.0.0/24}]}

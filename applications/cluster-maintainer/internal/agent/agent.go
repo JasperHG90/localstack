@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 
 	"github.com/cloudwego/eino-ext/components/model/openai"
 	"github.com/cloudwego/eino/adk"
@@ -34,11 +35,40 @@ func New(ctx context.Context, m ModelConfig, name, instruction string, tools []t
 		Name: name, Description: name, Instruction: instruction, Model: chat,
 		ToolsConfig:   adk.ToolsConfig{ToolsNodeConfig: compose.ToolsNodeConfig{Tools: tools}},
 		MaxIterations: steps,
+		Handlers:      []adk.ChatModelAgentMiddleware{&lastTurn{&adk.BaseChatModelAgentMiddleware{}, steps}},
 	})
 	if err != nil {
 		return nil, err
 	}
 	return &Agent{runner: adk.NewRunner(ctx, adk.RunnerConfig{Agent: agent})}, nil
+}
+
+const answerNow = "You have no more tool calls. Answer now from what you have seen, and say what you did not get to check."
+
+// lastTurn makes the model answer on its last turn. Without it, a wide question
+// uses every turn on tools and ends in an error.
+type lastTurn struct {
+	*adk.BaseChatModelAgentMiddleware
+	steps int
+}
+
+func (l *lastTurn) BeforeModelRewriteState(ctx context.Context, state *adk.ChatModelAgentState, _ *adk.ModelContext) (context.Context, *adk.ChatModelAgentState, error) {
+	taken := 0
+	for _, message := range slices.Backward(state.Messages) {
+		if message.Role == schema.User {
+			break
+		}
+		if message.Role == schema.Assistant {
+			taken++
+		}
+	}
+	if taken < l.steps-1 {
+		return ctx, state, nil
+	}
+	last := *state
+	last.ToolInfos = nil
+	last.Messages = append(slices.Clone(state.Messages), schema.UserMessage(answerNow))
+	return ctx, &last, nil
 }
 
 // Ask returns the model's final answer to the last of messages.
