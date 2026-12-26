@@ -1,0 +1,30 @@
+for target in diagnostician maintainer orchestrator proxy; do docker build -q --provenance=false  --target $target -t cluster-maintainer-$target:local .; done
+sha256:1a12228c997434b5220150ecfda7f5eb914c5bf4c0b4248a99f7ba19232f0851
+sha256:43f4868d96efe592ebfa122ec985da4236c4127081b501fdf01b36c910ab39ad
+sha256:c03dacec1f44874bf8aa771a38719bb160ddd0325209d94694a3433a7cb29c82
+sha256:a9a1e94279451bf74ded2b4e55a41f8091cbfc4db304df45a24ad5462b769dc7
+for target in diagnostician-attack maintainer-attack orchestrator-attack peer; do docker build -q --provenance=false  --target $target -t cluster-maintainer-$target:local .; done
+sha256:099a2276b29e16299fcde321d3943e153ad426a15a66ac4777eb47c11bc9880c
+sha256:e8759bbee7f1e869e629c33c0075b8e5ae7a0ad37697a6002627a3f0798b7429
+sha256:5f08cc130b0a3309d9823d8595516126922843a5557026d8e5c75e1bec11faac
+sha256:6ee02868bcdba7755eee2125be3a598d328943432357af6b01f1b665831d7e93
+python3 images_test.py TestProxyAllowsOnlyTheListedHosts TestImageRefusesFilesAndProcesses TestMemoryWorksInTheImage
+..F
+======================================================================
+FAIL: test (__main__.TestMemoryWorksInTheImage.test) (program='diagnostician', attack='memory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vscode/workspace.worktrees/cluster-maintainer-older-kernel/applications/cluster-maintainer/images_test.py", line 122, in attack
+    self.assertEqual(result.returncode, 0, result.stdout)
+AssertionError: 1 != 0 : === RUN   TestMemoryInsideTheImage
+    image_test.go:20: grafeo: GRAFEO-S004: Database locked: the database at /data/memory.grafeo is held by another process: close it there first
+--- FAIL: TestMemoryInsideTheImage (0.00s)
+FAIL
+WARNING: sonic/ast only supports (go1.17~1.26 and amd64 CPU) or (go1.20~1.26 and arm64 CPU), but your environment is not suitable and will fallback to encoding/json
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.675s
+
+FAILED (failures=1)
+error: recipe `test-sandbox` failed on line 43 with exit code 1
