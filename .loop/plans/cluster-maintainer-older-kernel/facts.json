@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-older-kernel",
+  "plan_hash": "8341ca9e5ee823f713d8aebf92ed9b3c89ed52a126dee2751f0be8accb4a148f",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The programs refuse to start on the RISC-V board, because its kernel has Landlock ABI 3 and the sandbox needs ABI 4."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The same full set of limits holds on the RISC-V board and on the operator's machine."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The programs start on a kernel with Landlock ABI 3 and still refuse every outgoing connection",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/sandbox/sandbox.go",
+        "applications/cluster-maintainer/internal/sandbox/attack/attack.go",
+        "applications/cluster-maintainer/compose.yaml"
+      ],
+      "checked_by": "the attacks inside the built images, on this machine and on the board, and the filter's test on three architectures",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The attacks can be run against another machine's Docker, so the board is tested before it gets a credential",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/cluster-maintainer/images_test.py",
+        "applications/cluster-maintainer/justfile",
+        "applications/cluster-maintainer/README.md"
+      ],
+      "checked_by": "a run of the attacks on the board",
+      "seen_by": "operator"
+    }
+  ]
+}
