@@ -25,21 +25,30 @@ judgements and so on)", and, asked which tickets, "No ALL tickets".
 
 Each ticket's issue lists what the loop recorded about it: the pull request or
 commit, why it was dropped, its plan, eval, reviews with their verdicts, spikes,
-judgements, reflection, and the archive its files were packed in. Every ticket
+judgements, reflection, and the archive its files were packed in. The judgements
+include the one that routed the ask to the loop, which loopctl keeps outside the
+ticket's folder. Every ticket
 on the ledger gets an issue and a card, old done and dropped ones included. It
 worked when a sync of the ledger ends with one issue and one card for each
 ticket, closed for done and dropped ones, and each issue lists that record.
 
-The sync still reads only the loop-state branch and writes one way (ADR 0073).
-It prints no account that signed or granted a step, because those hold the
-operator's email.
+ADR 0073 covers only open tickets and lets an issue hold only a description and a
+link. `new:.okf/decisions/0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md`
+replaces that part, and the operator accepts it before the merge. The rest of
+ADR 0073 holds: the sync never writes to loop-state, changes only issues its own
+bot opened, keeps the token to the project scope, and never runs on a pull
+request. An issue still never holds the plan's text. It also never holds an
+account that signed or granted a step, because those hold the operator's email.
 
 About 150 issues are missing. One job cannot write them all in its 15 minutes,
 so a run opens at most 50 issues for closed tickets and the next run goes on.
 
-With every done ticket on the board the operator will archive cards, so the sync
-must also see archived ones. Otherwise it adds and rewrites them every hour.
-This covers `loop-board-sync-reviewer-f2`.
+With every done ticket on the board the operator will archive cards. The sync
+must see archived cards and leave them alone. Otherwise it adds and writes them
+again every hour. This covers `loop-board-sync-reviewer-f2`.
+
+The operator asked for both outcomes in one request, and both change the same
+function and the same decision, so they ship together.
 
 ## Problems
 
@@ -57,16 +66,16 @@ This covers `loop-board-sync-reviewer-f2`.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `scripts/loop_board_sync.py`, `.github/workflows/loop-board-sync.yaml`, `docs/reference/github-actions.md`
+- touches: `scripts/loop_board_sync.py`, `.github/workflows/loop-board-sync.yaml`, `docs/reference/github-actions.md`, `new:.okf/decisions/0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md`
 - checked by: tests that sync a ledger holding each kind of record, loose and packed
 - seen by: operator
 
 ### O2: Every ticket has an issue and a card
-- kind: support
+- kind: behaviour
 - goal: G1
 - fixes: P2
-- needs: O1
-- touches: `scripts/loop_board_sync.py`, `docs/reference/github-actions.md`, `docs/how-to/set-up-the-loop-board.md`
+- needs: none
+- touches: `scripts/loop_board_sync.py`, `new:.okf/decisions/0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md`, `docs/reference/github-actions.md`, `docs/how-to/set-up-the-loop-board.md`
 - checked by: tests that sync more closed tickets than one run opens, and a board with an archived card
 - seen by: operator
 

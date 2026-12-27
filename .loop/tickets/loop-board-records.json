@@ -3,7 +3,7 @@
   "slug": "loop-board-records",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "d1c90f41fe1e673dc57952989e77e156af6248f30ae271b3cd1861d90761a296",
-    "started_at": "2026-12-27T18:20:21+00:00",
+    "n": 2,
+    "binds": "de0b20b25a95dcc01ee9497f98fda7fafbd219adaf7bd50d6bd15ec09eb1e14a",
+    "started_at": "2026-12-27T18:23:29+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "d1c90f41fe1e673dc57952989e77e156af6248f30ae271b3cd1861d90761a296",
+  "plan_hash": "de0b20b25a95dcc01ee9497f98fda7fafbd219adaf7bd50d6bd15ec09eb1e14a",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-27T18:22:31+00:00"
+  "at": "2026-12-27T18:23:29+00:00"
 }
