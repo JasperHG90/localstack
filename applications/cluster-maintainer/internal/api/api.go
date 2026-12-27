@@ -105,6 +105,28 @@ func TokenClient(header, prefix, file string, timeout time.Duration) *http.Clien
 	}
 }
 
+type sessionKey struct{}
+
+// WithSession names the conversation that the calls to agentgateway belong to.
+func WithSession(ctx context.Context, session string) context.Context {
+	return context.WithValue(ctx, sessionKey{}, session)
+}
+
+// GatewayClient is a TokenClient for agentgateway, which also gets the session. It
+// groups the calls in OpenObserve by it. No other service is told.
+func GatewayClient(file string, timeout time.Duration) *http.Client {
+	client := TokenClient("Authorization", "Bearer ", file, timeout)
+	send := client.Transport
+	client.Transport = roundTripper(func(req *http.Request) (*http.Response, error) {
+		if session, ok := req.Context().Value(sessionKey{}).(string); ok {
+			req = req.Clone(req.Context())
+			req.Header.Set("x-session-id", session)
+		}
+		return send.RoundTrip(req)
+	})
+	return client
+}
+
 type roundTripper func(*http.Request) (*http.Response, error)
 
 func (f roundTripper) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }

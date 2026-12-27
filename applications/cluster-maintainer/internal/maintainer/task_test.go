@@ -172,3 +172,14 @@ func TestOnlyTheOrchestratorGets45Minutes(t *testing.T) {
 		}
 	}
 }
+
+func TestATaskAndAQuestionBothNameTheirSession(t *testing.T) {
+	for _, caller := range []string{"orchestrator", "operator"} {
+		m, _, _ := newMaintainer(t)
+		srv, model := serve(t, m, func(string) string { return say("done") })
+		testkit.RPC(t, srv, caller, "SendMessage", testkit.Question("check"))
+		if want := Name + "/" + caller + "/shared"; len(model.Sessions) != 1 || model.Sessions[0] != want {
+			t.Errorf("%s: sessions %q", caller, model.Sessions)
+		}
+	}
+}

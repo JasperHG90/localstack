@@ -64,7 +64,7 @@ func NewHandler(ctx context.Context, env map[string]string, o *Orchestrator) (ht
 	}
 	model := agent.ModelConfig{
 		URL: env["MODEL_URL"], Name: env["MODEL"],
-		Client: api.TokenClient("Authorization", "Bearer ", env["GATEWAY_TOKEN_FILE"], 5*time.Minute),
+		Client: api.GatewayClient(env["GATEWAY_TOKEN_FILE"], 5*time.Minute),
 	}
 	orchestrate, err := agent.New(ctx, model, Name, instruction, tools, 10)
 	if err != nil {

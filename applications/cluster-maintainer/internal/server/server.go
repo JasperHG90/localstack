@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
@@ -21,6 +22,7 @@ import (
 	"github.com/cloudwego/eino/schema"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
 )
 
 const (
@@ -179,6 +181,8 @@ func (e *executor) Execute(ctx context.Context, call *a2asrv.ExecutorContext) it
 		}
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
+		// The caller picks the context ID, which may hold what a header may not.
+		ctx = api.WithSession(ctx, e.Card.Name+"/"+call.User.Name+"/"+url.PathEscape(call.ContextID))
 		start := time.Now()
 		var answer string
 		if task != nil {

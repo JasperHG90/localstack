@@ -85,3 +85,19 @@ func TestAnotherGitHubAddressNeedsADryRun(t *testing.T) {
 		t.Errorf("no address gave %+v, %v", r, err)
 	}
 }
+
+func TestTheScheduledCheckNamesItsSession(t *testing.T) {
+	model := testkit.NewFakeModel(t, func(string) string { return `{"role":"assistant","content":"fine"}` })
+	m, _, _ := newMaintainer(t)
+	_, err := Check(t.Context(), map[string]string{
+		"MODEL_URL": model.URL + "/v1", "MODEL": "m", "GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"),
+		"GITHUB_REPO": "me/lab", "GITHUB_TOKEN_FILE": testkit.TokenFile(t, "github-token"),
+		"GITHUB_API_URL": m.Repo.API.URL, "GITHUB_ARCHIVE_URL": m.Repo.Archives, "DRY_RUN": "1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(model.Sessions) != 1 || !strings.HasPrefix(model.Sessions[0], Name+"/check/") {
+		t.Errorf("sessions %q", model.Sessions)
+	}
+}

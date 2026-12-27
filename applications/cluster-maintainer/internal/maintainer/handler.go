@@ -80,7 +80,7 @@ func New(ctx context.Context, env map[string]string) (*Maintainer, *agent.Agent,
 	}
 	model := agent.ModelConfig{
 		URL: env["MODEL_URL"], Name: env["MODEL"],
-		Client: api.TokenClient("Authorization", "Bearer ", env["GATEWAY_TOKEN_FILE"], 5*time.Minute),
+		Client: api.GatewayClient(env["GATEWAY_TOKEN_FILE"], 5*time.Minute),
 	}
 	maintain, err := agent.New(ctx, model, Name, instruction, tools, 60)
 	return m, maintain, err
@@ -95,6 +95,7 @@ func Check(ctx context.Context, env map[string]string) (string, error) {
 	if ctx, err = m.Begin(ctx); err != nil {
 		return "", err
 	}
+	ctx = api.WithSession(ctx, Name+"/check/"+time.Now().UTC().Format(time.RFC3339))
 	return maintain.Ask(ctx, []*schema.Message{schema.UserMessage(scheduledTask)})
 }
 
