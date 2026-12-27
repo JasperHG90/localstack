@@ -544,6 +544,38 @@
     "notify_on_recovery": true
   },
   {
+    "name": "ClusterMaintainerDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[critical] [cluster_maintainer] The cluster maintainer's {instance} is unreachable. Prometheus could not scrape it on 192.168.2.48 for 5m, so agentgateway answers its callers 503. If NodeDown fires for orange-pi-rv2 too, the board is down. Otherwise run docker compose -p cluster-maintainer ps on the board.",
+    "pending_period_sec": 300,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"cluster_maintainer\"} == 0",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 30,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
     "name": "LocalModelProviderDown",
     "stream_type": "metrics",
     "stream_name": "up",
@@ -620,7 +652,7 @@
     "pending_period_sec": 600,
     "query_condition": {
       "type": "promql",
-      "promql": "(absent_over_time(up{job=\"node\"}[6m]) or absent_over_time(up{job=\"nomad\"}[6m]) or absent_over_time(up{job=\"consul\"}[6m]) or absent_over_time(up{job=\"haproxy\"}[6m]) or absent_over_time(up{job=\"postgres\"}[6m]) or absent_over_time(up{job=\"seaweedfs\"}[6m]) or absent_over_time(up{job=\"agentgateway\"}[6m]) or absent_over_time(up{job=\"openviking\"}[6m]) or absent_over_time(up{job=\"openobserve\"}[6m]) or absent_over_time(up{job=\"omlx\"}[6m])) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
+      "promql": "(absent_over_time(up{job=\"node\"}[6m]) or absent_over_time(up{job=\"nomad\"}[6m]) or absent_over_time(up{job=\"consul\"}[6m]) or absent_over_time(up{job=\"haproxy\"}[6m]) or absent_over_time(up{job=\"postgres\"}[6m]) or absent_over_time(up{job=\"seaweedfs\"}[6m]) or absent_over_time(up{job=\"agentgateway\"}[6m]) or absent_over_time(up{job=\"openviking\"}[6m]) or absent_over_time(up{job=\"openobserve\"}[6m]) or absent_over_time(up{job=\"omlx\"}[6m]) or absent_over_time(up{job=\"cluster_maintainer\"}[6m])) unless on() absent_over_time(up{job=\"prometheus\"}[5m])",
       "promql_multi_alert": true,
       "promql_condition": {
         "column": "value",

@@ -76,3 +76,9 @@ Rejected:
 - A second service has to run on the board.
 - The maintainer may file for real: its token then becomes the most valuable
   thing on the board.
+
+## Corrections
+
+- 2026-12-27: Prometheus now watches the board and the two agents that have a
+  port, so systemd accepts its node beside agentgateway's, and an alert fires
+  when the board or an agent is down.

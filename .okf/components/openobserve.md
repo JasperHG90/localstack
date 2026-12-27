@@ -954,6 +954,12 @@ active and waiting requests, request and token rates, cache efficiency,
 prefill and generation speed, model memory and per-model usage. oMLX runs
 outside Nomad, so it has no log panel.
 
+`Cluster maintainer` (`cluster-maintainer.json`) charts the tasks of the two
+agents on [the RISC-V board](/nodes/orange-pi-rv2.md), from the
+`cluster_maintainer` scrape job. `Node Detail` got its `Time since start` panel
+on 2026-12-27. Until then no boot time reached OpenObserve, and the
+diagnostician said that a node had not restarted when it had.
+
 Every Grafana Loki panel had a same-titled SQL panel (`queryType: "sql"`,
 `stream_type: "logs"`) on the `nomad` or `journal` stream, in the same-named
 file. `Logs` rebuilds Grafana's Logs Explorer with six of its eight panels.
@@ -981,8 +987,9 @@ the backups, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
-every five, 28 alerts in all: 20 with the names Grafana's rules had, and eight
-that came after. `LocalModelProviderDown` fires when the `omlx` scrape
+every five, 29 alerts in all: 20 with the names Grafana's rules had, and nine
+that came after. `ClusterMaintainerDown` fires when an agent on the RISC-V
+board has been unreachable for 5 minutes. `LocalModelProviderDown` fires when the `omlx` scrape
 fails or oMLX reports itself down or not ready for 5 minutes. Three read
 OpenViking's [task queues](/components/openviking-service.md#task-queues).
 `backups.json` holds the only two SQL alerts, `BackupPostgresMissed` and

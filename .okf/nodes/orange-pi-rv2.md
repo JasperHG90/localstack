@@ -33,10 +33,13 @@ says why it runs there, and why without Nomad.
 
 | Container | Reached on | Holds |
 |---|---|---|
-| `orchestrator` | port 8080, from agentgateway's node only | its gateway key, a token for each of the other two |
-| `diagnostician` | port 8081, from agentgateway's node only | its gateway key, an OpenObserve login, a Nomad token that only reads |
+| `orchestrator` | port 8080, from agentgateway's and Prometheus's nodes only | its gateway key, a token for each of the other two |
+| `diagnostician` | port 8081, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login, a Nomad token that only reads |
 | `maintainer` | the orchestrator only | its gateway key, a GitHub token. It is off while Vault holds no such token |
 | one proxy per program | a Unix socket | nothing |
+
+`prometheus-node-exporter`, Ubuntu's package, runs beside them as a systemd
+service on port 9100, which it opens to Prometheus's node (`192.168.2.47`) only.
 
 Three programs and their proxies peaked at 28 MiB together while they answered
 six questions (spike:cluster-maintainer-deploy/1).
@@ -54,10 +57,16 @@ six questions (spike:cluster-maintainer-deploy/1).
   (`cluster_maintainer_routes` in `deployments/applications/services.tf`).
 - **No published ports.** The programs are on a Docker network without a way
   out, for which Docker publishes nothing. systemd listens on 8080 and 8081,
-  refuses every address but `192.168.2.50`, and forwards to the container.
-- **No log shipping and no metrics.** The programs' logs stay in Docker on the
-  board. A release note can steer the maintainer's words, and the diagnostician
-  would read them in OpenObserve. No alert fires when the board is down.
+  refuses every address but `192.168.2.50` (agentgateway) and `192.168.2.47`
+  (Prometheus), and forwards to the container.
+- **Metrics as on a cluster node, set up by the playbook.** Prometheus scrapes
+  the board in its job `node`, so `NodeDown` and the other alerts on nodes cover
+  it. Its job `cluster_maintainer` reads `/metrics` on the two agents, which asks
+  for no token and holds counts only, and `ClusterMaintainerDown` fires when one
+  is down.
+- **No log shipping.** The programs' logs stay in Docker on the board. A release
+  note can steer the maintainer's words, and the diagnostician would read them in
+  OpenObserve.
 
 ## When something is wrong
 

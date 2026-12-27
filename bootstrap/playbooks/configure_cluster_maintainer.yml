@@ -11,8 +11,10 @@
     ssh_key: "{{ lookup('ansible.builtin.config', 'DEFAULT_PRIVATE_KEY_FILE') }}"
     # The images run as this user and group.
     nonroot: "65532"
-    # agentgateway's node, the only machine that may connect.
+    # agentgateway's node, the only machine that may ask the agents something.
     gateway_node: 192.168.2.50
+    # Prometheus's node, which reads /metrics. An agent asks for a token for the rest.
+    prometheus_node: 192.168.2.47
     # The ports are in agentgateway's routes, and the addresses in compose.board.yaml.
     routes:
       - {program: orchestrator, port: 8080, container: 172.30.0.10}
@@ -30,6 +32,36 @@
         name: docker
         state: started
         enabled: true
+
+    # The board has no firewall. The rule is there before the package, which starts
+    # the service.
+    - name: Make a folder for the rule on who may read the board's metrics
+      ansible.builtin.file:
+        path: /etc/systemd/system/prometheus-node-exporter.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Let only Prometheus read the board's metrics
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/prometheus-node-exporter.service.d/only-prometheus.conf
+        mode: "0644"
+        content: |
+          [Service]
+          IPAddressDeny=any
+          IPAddressAllow={{ prometheus_node }}
+      register: exporter_rule
+
+    - name: Install node_exporter
+      ansible.builtin.apt:
+        name: prometheus-node-exporter
+        install_recommends: false
+
+    - name: Run node_exporter now and at every boot
+      ansible.builtin.systemd_service:
+        name: prometheus-node-exporter
+        state: "{{ 'restarted' if exporter_rule is changed else 'started' }}"
+        enabled: true
+        daemon_reload: true
 
     # The sandbox must hold on this kernel before the board gets a credential. The
     # agent hands Docker's own ssh the key, which it takes no option for.
@@ -150,7 +182,7 @@
           [Socket]
           ListenStream={{ item.port }}
           IPAddressDeny=any
-          IPAddressAllow={{ gateway_node }}
+          IPAddressAllow={{ gateway_node }} {{ prometheus_node }}
 
           [Install]
           WantedBy=sockets.target
