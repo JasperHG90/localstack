@@ -1,0 +1,440 @@
+"""Tests for scripts/loop_board_sync.py and the workflow that runs it, against a fake GitHub."""
+
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import httpx
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = REPO_ROOT / "scripts" / "loop_board_sync.py"
+WORKFLOW = REPO_ROOT / ".github" / "workflows" / "loop-board-sync.yaml"
+
+REPO = "octo/lab"
+BOT = "github-actions[bot]"
+ISSUE_TOKEN = "issue-token"
+BOARD_TOKEN = "board-token"
+PLAN_TEXT = "PLAN-TEXT-THAT-STAYS-IN-THE-PLAN"
+
+
+def _load() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("loop_board_sync", SCRIPT)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+class FakeGitHub:
+    def __init__(self) -> None:
+        self.issues: list[dict[str, Any]] = []
+        self.links: dict[int, set[int]] = {}
+        self.fields: dict[str, dict[str, Any]] = {}
+        self.items: list[dict[str, Any]] = []
+        self.unlisted: list[dict[str, Any]] = []
+        self.lag = False
+        self.page_size = 100
+        self.writes: list[str] = []
+        self.calls: list[tuple[str, str]] = []
+
+    def add_issue(self, title: str, body: str, login: str = BOT) -> dict[str, Any]:
+        number = len(self.issues) + 1
+        issue = {
+            "id": 1000 + number,
+            "node_id": f"I_{number}",
+            "number": number,
+            "title": title,
+            "body": body,
+            "state": "open",
+            "state_reason": None,
+            "user": {"login": login},
+        }
+        self.issues.append(issue)
+        return issue
+
+    def add_item(self, node_id: str) -> dict[str, Any]:
+        item = {"id": f"IT_{node_id}", "content": node_id, "values": {}}
+        (self.unlisted if self.lag else self.items).append(item)
+        return item
+
+    def issue(self, title: str) -> dict[str, Any]:
+        (found,) = [i for i in self.issues if i["title"] == title and i["user"]["login"] == BOT]
+        return found
+
+    def values(self, title: str) -> dict[str, Any]:
+        node_id = self.issue(title)["node_id"]
+        (item,) = [i for i in self.items + self.unlisted if i["content"] == node_id]
+        return dict(item["values"])
+
+    def blockers(self, title: str) -> set[int]:
+        return self.links.get(self.issue(title)["number"], set())
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        token = request.headers["Authorization"].removeprefix("Bearer ")
+        path = request.url.path
+        self.calls.append((token, path))
+        payload = json.loads(request.content) if request.content else {}
+        if path == "/graphql":
+            return self._graphql(payload)
+        if request.method != "GET":
+            self.writes.append(f"{request.method} {path}")
+        return self._rest(request, path.removeprefix(f"/repos/{REPO}/issues"), payload)
+
+    def _rest(self, request: httpx.Request, path: str, payload: dict[str, Any]) -> httpx.Response:
+        if path == "" and request.method == "GET":
+            assert request.url.params["state"] == "all"
+            page = int(request.url.params.get("page", 1))
+            end = page * self.page_size
+            headers = {}
+            if end < len(self.issues):
+                following = request.url.copy_set_param("page", page + 1)
+                headers["Link"] = f'<{following}>; rel="next"'
+            return httpx.Response(
+                200, json=self.issues[end - self.page_size : end], headers=headers
+            )
+        if path == "":
+            return httpx.Response(201, json=self.add_issue(payload["title"], payload["body"]))
+        match = re.fullmatch(r"/(\d+)(/dependencies/blocked_by(?:/(\d+))?)?", path)
+        assert match, path
+        number = int(match[1])
+        issue = self.issues[number - 1]
+        if not match[2]:
+            assert request.method == "PATCH"
+            issue.update(payload)
+            return httpx.Response(200, json=issue)
+        links = self.links.setdefault(number, set())
+        if request.method == "POST":
+            links.add(payload["issue_id"])
+            return httpx.Response(201, json=issue)
+        if request.method == "DELETE":
+            links.remove(int(match[3]))
+            return httpx.Response(200, json=issue)
+        return httpx.Response(200, json=[i for i in self.issues if i["id"] in links])
+
+    def _graphql(self, payload: dict[str, Any]) -> httpx.Response:
+        query, v = payload["query"], payload["variables"]
+        if query.lstrip().startswith("mutation"):
+            name = re.search(r"\{\s*(\w+)\(", query)
+            assert name
+            self.writes.append(name[1])
+            return httpx.Response(200, json={"data": {name[1]: self._mutate(name[1], v)}})
+        if "fields(" in query:
+            project = {"id": "P_1", "fields": {"nodes": [{}, *self.fields.values()]}}
+            return httpx.Response(200, json={"data": {"viewer": {"projectV2": project}}})
+        start = int(v["after"] or 0)
+        end = start + self.page_size
+        nodes = [self._item_node(i) for i in self.items[start:end]]
+        page = {"hasNextPage": end < len(self.items), "endCursor": str(end)}
+        items = {"nodes": nodes, "pageInfo": page}
+        return httpx.Response(200, json={"data": {"node": {"items": items}}})
+
+    def _item_node(self, item: dict[str, Any]) -> dict[str, Any]:
+        key = {"Stage": "name", "Horizon": "name", "Epic": "text", "Priority": "number"}
+        values = {
+            f.lower(): {k: item["values"][f]} if f in item["values"] else None
+            for f, k in key.items()
+        }
+        return {"id": item["id"], "content": {"id": item["content"]}, **values}
+
+    def _mutate(self, name: str, v: dict[str, Any]) -> dict[str, Any]:
+        if name == "createProjectV2Field":
+            field: dict[str, Any] = {"id": f"F_{v['name']}", "name": v["name"]}
+            if v["type"] == "SINGLE_SELECT":
+                assert all(o["color"] and "description" in o for o in v["options"])
+                field["options"] = [
+                    {"id": f"O_{o['name']}", "name": o["name"]} for o in v["options"]
+                ]
+            self.fields[v["name"]] = field
+            return {"projectV2Field": field}
+        if name == "addProjectV2ItemById":
+            return {"item": {"id": self.add_item(v["content"])["id"]}}
+        (item,) = [i for i in self.items + self.unlisted if i["id"] == v["item"]]
+        (field_name,) = [n for n, f in self.fields.items() if f["id"] == v["field"]]
+        if name == "clearProjectV2ItemFieldValue":
+            del item["values"][field_name]
+        else:
+            assert name == "updateProjectV2ItemFieldValue"
+            ((kind, value),) = v["value"].items()
+            item["values"][field_name] = (
+                value.removeprefix("O_") if kind == "singleSelectOptionId" else value
+            )
+        return {"projectV2Item": {"id": item["id"]}}
+
+
+class Lab:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.github = FakeGitHub()
+        self.module = _load()
+
+    def ticket(
+        self,
+        slug: str,
+        stage: str = "stub",
+        dropped: bool = False,
+        depends_on: tuple[str, ...] = (),
+        epic: str | None = None,
+        priority: int | None = None,
+    ) -> None:
+        record = {
+            "slug": slug,
+            "stage": stage,
+            "dropped": dropped,
+            "intent": {"epic": epic, "depends_on": list(depends_on), "priority": priority},
+        }
+        tickets = self.root / ".loop" / "tickets"
+        tickets.mkdir(parents=True, exist_ok=True)
+        (tickets / f"{slug}.json").write_text(json.dumps(record))
+        plan = self.root / ".loop" / "plans" / slug
+        plan.mkdir(parents=True, exist_ok=True)
+        front = yaml.safe_dump({"title": f"Plan: {slug}", "description": f"What {slug} is for."})
+        (plan / "README.md").write_text(f"---\n{front}---\n\n## Intent\n\n{PLAN_TEXT}\n")
+
+    def sync(self) -> list[str]:
+        self.github.writes.clear()
+        transport = httpx.MockTransport(self.github.handle)
+        with (
+            self.module.client(ISSUE_TOKEN, transport) as issues,
+            self.module.client(BOARD_TOKEN, transport) as board,
+        ):
+            self.module.sync(self.root, REPO, 3, issues, board)
+        return list(self.github.writes)
+
+
+@pytest.fixture
+def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Lab:
+    lab = Lab(tmp_path)
+    monkeypatch.setattr(lab.module, "WRITE_PAUSE_SECONDS", 0)
+    return lab
+
+
+def test_first_sync_opens_issues_only_for_open_tickets(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.ticket("in-planning", "planning")
+    lab.ticket("finished", "done")
+    lab.ticket("dropped-stub", dropped=True)
+    lab.ticket("dropped-build", "building", dropped=True)
+    lab.sync()
+    assert sorted(i["title"] for i in lab.github.issues) == ["a-stub", "in-planning"]
+
+
+def test_issue_carries_slug_description_and_plan_link_only(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.sync()
+    (issue,) = lab.github.issues
+    assert issue["title"] == "a-stub"
+    assert "What a-stub is for." in issue["body"]
+    assert f"{REPO}/blob/loop-state/.loop/plans/a-stub/README.md)" in issue["body"]
+    assert PLAN_TEXT not in issue["body"]
+
+
+def test_a_description_cannot_mention_a_github_user(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    plan = lab.root / ".loop/plans/a-stub/README.md"
+    plan.write_text("---\ndescription: Ask @octocat first.\n---\n")
+    lab.sync()
+    assert "@octocat" not in lab.github.issue("a-stub")["body"]
+    assert lab.sync() == []
+
+
+def test_second_sync_writes_nothing(lab: Lab) -> None:
+    lab.ticket("base", "planning", epic="demo-epic", priority=1)
+    lab.ticket("next", depends_on=("base",))
+    assert lab.sync()
+    assert lab.github.blockers("next")
+    assert lab.sync() == []
+
+
+def test_issue_on_a_later_page_is_not_duplicated(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    for n in range(3):
+        lab.github.add_issue(f"other {n}", "", login="someone")
+    lab.sync()
+    lab.github.page_size = 2
+    assert lab.sync() == []
+    assert len(lab.github.issues) == 4
+
+
+def test_issue_closes_with_its_ticket(lab: Lab) -> None:
+    lab.ticket("built", "building")
+    lab.ticket("unwanted", "planning")
+    lab.sync()
+    lab.ticket("built", "done")
+    lab.ticket("unwanted", "planning", dropped=True)
+    lab.sync()
+    for slug, reason, stage in (
+        ("built", "completed", "done"),
+        ("unwanted", "not_planned", "dropped"),
+    ):
+        issue = lab.github.issue(slug)
+        assert (issue["state"], issue["state_reason"]) == ("closed", reason)
+        assert lab.github.values(slug) == {"Stage": stage}
+    assert lab.sync() == []
+
+
+def test_blocked_by_links_match_open_dependencies(lab: Lab) -> None:
+    lab.ticket("base")
+    lab.ticket("finished", "done")
+    lab.ticket("next", depends_on=("base", "finished"))
+    lab.sync()
+    assert lab.github.blockers("next") == {lab.github.issue("base")["id"]}
+    assert lab.github.blockers("base") == set()
+    lab.ticket("next")
+    lab.sync()
+    assert lab.github.blockers("next") == set()
+
+
+def test_a_blocker_added_by_hand_stays(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.sync()
+    other = lab.github.add_issue("other", "", login="someone")
+    lab.github.links[lab.github.issue("a-stub")["number"]] = {other["id"]}
+    assert lab.sync() == []
+
+
+def test_issues_the_sync_does_not_own_are_left_alone(lab: Lab) -> None:
+    states = {
+        "open-one": ("stub", False),
+        "done-one": ("done", False),
+        "dropped-one": ("stub", True),
+    }
+    for slug, (stage, dropped) in states.items():
+        lab.ticket(slug, stage, dropped)
+        lab.github.add_issue(f"copy of {slug}", lab.module.marker(slug), login="stranger")
+    lab.github.add_issue("open-one, says the bot", "no marker here")
+    before = json.dumps(lab.github.issues)
+    lab.sync()
+    assert json.dumps(lab.github.issues[:4]) == before
+    assert [i["title"] for i in lab.github.issues[4:]] == ["open-one"]
+    assert [i["content"] for i in lab.github.items] == [lab.github.issue("open-one")["node_id"]]
+    assert not any(lab.github.links.values())
+
+
+def test_hand_edits_on_github_are_overwritten(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.sync()
+    issue = lab.github.issue("a-stub")
+    body = issue["body"]
+    issue.update(title="mine now", body=body + "\nedited", state="closed", state_reason="completed")
+    lab.github.items[0]["values"]["Stage"] = "building"
+    lab.sync()
+    assert len(lab.github.issues) == 1
+    assert (issue["title"], issue["body"], issue["state"]) == ("a-stub", body, "open")
+    assert lab.github.values("a-stub")["Stage"] == "stub"
+
+
+def test_horizon_follows_stage_and_open_blockers(lab: Lab) -> None:
+    lab.ticket("base")
+    lab.ticket("finished", "done")
+    lab.ticket("dropped", dropped=True)
+    lab.ticket("started", "planning", depends_on=("base",))
+    lab.ticket("waiting", depends_on=("base",))
+    lab.ticket("after-done", depends_on=("finished",))
+    lab.ticket("after-dropped", depends_on=("dropped",))
+    lab.sync()
+    horizon = {i["title"]: lab.github.values(i["title"])["Horizon"] for i in lab.github.issues}
+    assert horizon == {
+        "base": "Next",
+        "started": "Now",
+        "waiting": "Later",
+        "after-done": "Next",
+        "after-dropped": "Next",
+    }
+
+
+def test_board_fields_match_the_ticket_record(lab: Lab) -> None:
+    lab.ticket("full", "planning", epic="demo-epic", priority=1)
+    lab.ticket("bare")
+    lab.sync()
+    full = {"Stage": "planning", "Epic": "demo-epic", "Priority": 1, "Horizon": "Now"}
+    assert lab.github.values("full") == full
+    assert lab.github.values("bare") == {"Stage": "stub", "Horizon": "Next"}
+    lab.ticket("full", "planning")
+    lab.sync()
+    assert lab.github.values("full") == {"Stage": "planning", "Horizon": "Now"}
+
+
+def test_new_item_fields_are_set_before_the_board_lists_it(lab: Lab) -> None:
+    lab.github.lag = True
+    lab.ticket("a-stub")
+    lab.sync()
+    assert lab.github.items == []
+    assert len(lab.github.unlisted) == 1
+    assert lab.github.values("a-stub") == {"Stage": "stub", "Horizon": "Next"}
+
+
+def test_foreign_board_items_are_left_alone(lab: Lab) -> None:
+    foreign = lab.github.add_issue("not a ticket", "", login="someone")
+    item = lab.github.add_item(foreign["node_id"])
+    item["values"]["Stage"] = "stub"
+    before = json.dumps(item)
+    lab.ticket("a-stub")
+    lab.sync()
+    assert json.dumps(lab.github.items[0]) == before
+    assert len(lab.github.items) == 2
+
+
+def test_each_token_is_used_only_for_its_own_side(lab: Lab) -> None:
+    lab.ticket("base")
+    lab.ticket("next", depends_on=("base",))
+    lab.sync()
+    assert {(token, path == "/graphql") for token, path in lab.github.calls} == {
+        (ISSUE_TOKEN, False),
+        (BOARD_TOKEN, True),
+    }
+
+
+def test_an_empty_ledger_stops_the_sync(lab: Lab) -> None:
+    with pytest.raises(SystemExit, match="no tickets"):
+        lab.sync()
+    assert lab.github.calls == []
+
+
+def test_a_graphql_error_stops_the_sync(lab: Lab) -> None:
+    def refuse(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"data": None, "errors": [{"message": "no scope"}]})
+
+    with lab.module.client(BOARD_TOKEN, httpx.MockTransport(refuse)) as board:
+        with pytest.raises(SystemExit, match="no scope"):
+            lab.module.Board(board, 3)
+
+
+def _workflow() -> tuple[dict[Any, Any], dict[str, Any]]:
+    workflow: dict[Any, Any] = yaml.safe_load(WORKFLOW.read_text())
+    (job,) = workflow["jobs"].values()
+    return workflow, job
+
+
+def test_workflow_runs_hourly_and_by_hand_only() -> None:
+    workflow, _ = _workflow()
+    # PyYAML reads the bare key `on` as the boolean True.
+    triggers = workflow[True]
+    assert set(triggers) == {"schedule", "workflow_dispatch"}
+    (entry,) = triggers["schedule"]
+    minute, *rest = entry["cron"].split()
+    assert 0 <= int(minute) < 60
+    assert rest == ["*"] * 4
+
+
+def test_workflow_permissions_are_minimal() -> None:
+    workflow, job = _workflow()
+    permissions = job.get("permissions", workflow.get("permissions"))
+    assert permissions == {"contents": "read", "issues": "write"}
+
+
+def test_workflow_runs_the_script_on_loop_state() -> None:
+    _, job = _workflow()
+    checkouts = [s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout@")]
+    (state,) = [s["with"] for s in checkouts if s.get("with", {}).get("ref") == "loop-state"]
+    (run,) = [s for s in job["steps"] if "scripts/loop_board_sync.py" in s.get("run", "")]
+    assert state["path"] in run["run"].split()
+    assert run["env"]["GITHUB_TOKEN"] == "${{ github.token }}"
+    assert run["env"]["LOOP_BOARD_TOKEN"] == "${{ secrets.LOOP_BOARD_TOKEN }}"
+    assert WORKFLOW.read_text().count("secrets.") == 1
