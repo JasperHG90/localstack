@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "slug": "loop-board-records",
+  "plan_hash": "d1c90f41fe1e673dc57952989e77e156af6248f30ae271b3cd1861d90761a296",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "An issue links only the ticket's plan, so its reviews, judgements and spikes are hard to find."
+    },
+    {
+      "id": "P2",
+      "text": "Tickets that were done or dropped before the sync existed have no issue and no card."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator reads a ticket's whole record from its issue."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each issue lists its ticket's record",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "scripts/loop_board_sync.py",
+        ".github/workflows/loop-board-sync.yaml",
+        "docs/reference/github-actions.md"
+      ],
+      "checked_by": "tests that sync a ledger holding each kind of record, loose and packed",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Every ticket has an issue and a card",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "scripts/loop_board_sync.py",
+        "docs/reference/github-actions.md",
+        "docs/how-to/set-up-the-loop-board.md"
+      ],
+      "checked_by": "tests that sync more closed tickets than one run opens, and a board with an archived card",
+      "seen_by": "operator"
+    }
+  ]
+}
