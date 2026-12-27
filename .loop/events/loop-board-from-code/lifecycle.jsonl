@@ -1,2 +1,3 @@
 {"at": "2026-12-27T09:42:27+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-27T09:53:37+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-27T09:53:57+00:00", "binds": "86d236bd1acf3e18befd37c781198839b426f3e68e9b59feacd40696502d3231", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}

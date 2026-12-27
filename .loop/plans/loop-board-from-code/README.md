@@ -1,7 +1,7 @@
 ---
 type: plan
 title: 'Plan: loop-board-from-code'
-description: Intent and risks for loop-board-from-code.
+description: The loop board sync builds the whole project from code, with its fields, a Kanban view by Stage and a Roadmap view by Horizon, and puts a changed view back.
 tags:
 - plan
 generated:
@@ -16,63 +16,59 @@ schema_version: '2.0'
 
 # loop-board-from-code
 
-<!-- This template was registered in planning. To capture an idea as a stub
-instead (intent for later, promoted by the operator), write the plan with
-`status: draft` in its front matter before the ticket_register tool runs.
-A hand-written plan's front matter needs type: plan, title, description and
-slug; the ticket_register tool fills in generated. Optional: epic, depends_on,
-priority, status, strictness and blocking. -->
-
 Relayed from: none
-<!-- When this ticket carries a finding raised while building another ticket,
-replace "none" with that ticket's slug and the finding, in one line (ADR 0001). -->
 
 ## Intent
 
-What this ticket changes and the one outcome that shows it worked.
-<!-- Cite repo paths in backticks. For a file this ticket creates, write new:
-before the path inside the backticks; for a file git ignores that the operator
-supplies (a hand-made fixture, a secret), write private:. A glob must match a
-file git tracks. -->
+The board from loop-board-sync depends on clicks: the project was made by a spike, and
+the operator had to set the columns by hand, which left one Horizon view and no kanban.
+ADR 0073's how-to says GitHub's API cannot set the columns. That is wrong for its REST
+API. The operator asked on 2026-12-27 for a reproducible procedure.
+
+The sync builds everything it needs on each run:
+
+- It finds the project by its title, among the open projects of the token's owner, and
+  creates it when there is none. The workflow names the title, not a number.
+- It creates the fields that are missing, as today.
+- It keeps two board views: Kanban, with the Stage options as columns, and Roadmap, with
+  the Horizon options as columns. GitHub cannot change the columns of a view, so a view
+  with one of these names and other columns or another layout is created again, and then
+  the old one is deleted. Views with other names are left alone.
+
+The view call is `POST /users/LOGIN/projectsV2/NUMBER/views`. It wants the login name; the
+numeric id its documentation names returns 404.
+
+The procedure is then: store the token, run the workflow. The how-to loses its clicking
+step and the prerequisite project, and says how to rebuild a lost board: run the workflow.
 
 ## Problems
 
-<!-- One line per problem this ticket fixes: - P1: text. Every problem is
-fixed by at least one outcome. -->
-
-- P1: The problem this ticket fixes, in one line.
+- P1: The project and its views exist only because someone made them by hand, so a lost or changed board cannot be rebuilt.
 
 ## Goals
 
-<!-- One line per goal the fixes serve: - G1: text. Every goal is served by
-at least one outcome. -->
-
-- G1: What fixing it serves, in one line.
+- G1: The token and one workflow run are enough to get the same board every time.
 
 ## Outcomes
 
-<!-- One block per outcome: a heading ### O1: what changes, then exactly these
-one-line bullets. kind: behaviour (stands alone), support (serves another
-outcome) or follow-up. goal: a G id. fixes: a P id. needs: none, or the O ids
-it needs first, comma-separated. touches: the paths, CLI verbs or keys it
-changes, each in backticks, comma-separated (new: marks a file it creates,
-private: a git-ignored file the operator supplies).
-checked by: the test or check that shows it. seen by: operator, calling code
-or nobody. loopctl plan lint writes these to .loop/plans/SLUG/facts.json. -->
-
-### O1: What changes, in one line
+### O1: A run creates a missing project, its fields, and the Kanban and Roadmap views, and puts a changed view back
 - kind: behaviour
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `loopctl verb`
-- checked by: the test that shows it works
+- touches: `scripts/loop_board_sync.py`, `.github/workflows/loop-board-sync.yaml`, `cli/tests/test_loop_board_sync.py`
+- checked by: tests against a fake GitHub that start without a project, with a changed view and with a view of the operator's, and a live run after the merge
+- seen by: operator
+
+### O2: The how-to sets up or rebuilds the board with commands only
+- kind: support
+- goal: G1
+- fixes: P1
+- needs: O1
+- touches: `docs/how-to/set-up-the-loop-board.md`, `docs/reference/github-actions.md`
+- checked by: the how-to skeleton test and a reviewer reading the steps
 - seen by: operator
 
 ## Could invalidate this plan
 
-<!-- One bullet per risk that would break this plan if it went the wrong way.
-Settle each before ready: cite spike:loop-board-from-code/<n> from
-the plan_spike tool (slug loop-board-from-code, the question as about, and the command), or have the operator run
-`loopctl plan accept loop-board-from-code --risk N --reason ...`. No grant lets an agent accept one.
-Write a single bullet "- none" when nothing could. -->
+- A token with only the `project` scope cannot create board views with chosen columns on a project the operator's account owns. Settled by spike:loop-board-from-code/1: it can, on scratch projects that the spike made and deleted.
