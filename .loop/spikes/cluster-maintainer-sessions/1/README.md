@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.0.0
-  at: '2026-12-27T05:10:33+00:00'
+  at: '2026-12-27T05:10:35+00:00'
 slug: cluster-maintainer-sessions
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike cluster-maintainer-sessions/1
@@ -24,7 +24,12 @@ for m in now fixed; do echo "== $m"; uv run -q --with pyyaml python /tmp/claude-
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The real gateway 1.8.1 with the rules from gateway.yaml and a made-up model.
+
+- As it is: a history whose assistant message has no `content` gives no input messages. With `""`, `null` or parts it gives them.
+- With `has(m.content) &&` before the type test: all four give the same, complete messages.
+
+A live check on 2026-12-27 agreed: of three calls with x-session-id, all three got their session in OpenObserve, and only the one without `content` lacked its question and answer. Settles risk 1.
 
 ## Files
 
