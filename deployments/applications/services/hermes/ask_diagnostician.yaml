@@ -1,0 +1,4 @@
+name: ask_diagnostician
+version: 0.1.0
+description: "Ask the cluster maintainer for a diagnosis."
+provides_tools: [ask_diagnostician]

@@ -270,6 +270,10 @@ resource "nomad_job" "hermes" {
           runtime_ssh_port            = local.hermes_runtime_ssh_port
         }
       ))))
+      ask_diagnostician = templatefile("${path.module}/services/hermes/ask_diagnostician.py", {
+        llm_proxy_port = local.llm_proxy_ports.hermes
+      })
+      ask_diagnostician_yaml          = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_diagnostician.yaml"))))
       plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer
