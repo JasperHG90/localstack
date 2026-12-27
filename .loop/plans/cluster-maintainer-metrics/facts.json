@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-metrics",
+  "plan_hash": "832eaf88a76a4ced580fc82ed82ab4cfb513eb705523f6f9f112b086846ea2f9",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Nobody is told when the board or an agent on it is down or failing."
+    },
+    {
+      "id": "P2",
+      "text": "The diagnostician cannot see that a node restarted."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator hears about a dead board or agent, and gets right answers about restarts."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The board has the same alerts and dashboard as a cluster node",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "bootstrap/playbooks/configure_cluster_maintainer.yml",
+        "deployments/infrastructure/services/prometheus/prometheus.yml"
+      ],
+      "checked_by": "a test of the playbook and the scrape target, and the live series",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Prometheus counts the tasks of the orchestrator and the diagnostician, and an alert fires when one is down",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/server/server.go",
+        "deployments/infrastructure/services/prometheus/prometheus.yml",
+        "deployments/applications/openobserve/alerts/cluster-health.json",
+        "new:deployments/applications/openobserve/dashboards/cluster-maintainer.json"
+      ],
+      "checked_by": "a Go test of the counts, a test of the alert's query, and the live series",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The diagnostician answers from the boot time when asked whether a node restarted",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/prometheus/prometheus.yml",
+        "deployments/applications/openobserve/dashboards/node-detail.json",
+        "applications/cluster-maintainer/internal/diagnostician/handler.go"
+      ],
+      "checked_by": "a question about ubuntu, asked of the live agent",
+      "seen_by": "operator"
+    }
+  ]
+}
