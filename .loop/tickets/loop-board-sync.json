@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-sync",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/loop-board-sync",
+  "branch": "loop/loop-board-sync",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -204,8 +204,14 @@
       "to": "ready",
       "at": "2026-12-27T06:03:52+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-27T06:05:22+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T06:05:14+00:00"
+  "at": "2026-12-27T06:05:22+00:00"
 }
