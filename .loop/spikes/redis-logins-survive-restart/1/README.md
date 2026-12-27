@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.0.0
-  at: '2026-12-27T03:54:24+00:00'
+  at: '2026-12-27T03:54:49+00:00'
 slug: redis-logins-survive-restart
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike redis-logins-survive-restart/1
@@ -24,7 +24,14 @@ bash /tmp/claude-1000/s/852205602085/scratchpad/redis-spike/spike.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Vault 2.2.3 and redis:7-alpine, the versions in use. The plugin never saves a login (its source has no ACL SAVE), so a script does, seven seconds at most after the change here.
+
+- After `docker kill` and a new container on the same volume, the login that Vault made works, still limited to its prefix. Its lease renews.
+- The start script takes the admin password from Vault's file: after a change the old one is refused and the saved login still works (the empty answer after "after admin change" is the reply to a GET of a key that the kill deleted).
+- A login that Vault revoked stays gone after another kill.
+- The file holds hashes only.
+
+A login made less than the save interval before a crash is still lost, and one revoked in that time would come back. Settles risk 1.
 
 ## Files
 
