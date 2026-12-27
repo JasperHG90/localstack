@@ -6,11 +6,14 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-27T06:08:00Z
-status: draft
+status: stable
 sources:
   - resource: "scripts/loop_board_sync.py"
   - resource: ".github/workflows/loop-board-sync.yaml"
 related: []
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-27T09:14:48Z
 ---
 
 # ADR 0073: GitHub mirrors the loop's tickets one way
