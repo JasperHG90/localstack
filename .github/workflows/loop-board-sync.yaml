@@ -42,4 +42,4 @@ jobs:
         run: >-
           uv run --locked --no-dev --project cli
           python scripts/loop_board_sync.py loop-state
-          --repo "$GITHUB_REPOSITORY" --project 3
+          --repo "$GITHUB_REPOSITORY" --project "localstack loop"

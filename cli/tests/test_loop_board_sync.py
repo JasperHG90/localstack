@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -20,6 +21,8 @@ REPO = "octo/lab"
 BOT = "github-actions[bot]"
 ISSUE_TOKEN = "issue-token"
 BOARD_TOKEN = "board-token"
+BOARD = "lab loop"
+VIEWS = {"Kanban": "Stage", "Roadmap": "Horizon"}
 PLAN_TEXT = "PLAN-TEXT-THAT-STAYS-IN-THE-PLAN"
 
 
@@ -36,7 +39,12 @@ class FakeGitHub:
     def __init__(self) -> None:
         self.issues: list[dict[str, Any]] = []
         self.links: dict[int, set[int]] = {}
+        self.projects: list[dict[str, Any]] = [{"id": "P_1", "title": BOARD, "closed": False}]
         self.fields: dict[str, dict[str, Any]] = {}
+        self.refuse_views = False
+        self.views: list[dict[str, Any]] = [
+            {"id": "V_0", "name": "View 1", "layout": "TABLE_LAYOUT", "column": None}
+        ]
         self.items: list[dict[str, Any]] = []
         self.unlisted: list[dict[str, Any]] = []
         self.lag = False
@@ -85,6 +93,8 @@ class FakeGitHub:
             return self._graphql(payload)
         if request.method != "GET":
             self.writes.append(f"{request.method} {path}")
+        if path.startswith("/users/"):
+            return self._create_view(path, payload)
         return self._rest(request, path.removeprefix(f"/repos/{REPO}/issues"), payload)
 
     def _rest(self, request: httpx.Request, path: str, payload: dict[str, Any]) -> httpx.Response:
@@ -118,6 +128,30 @@ class FakeGitHub:
             return httpx.Response(200, json=issue)
         return httpx.Response(200, json=[i for i in self.issues if i["id"] in links])
 
+    def _create_view(self, path: str, payload: dict[str, Any]) -> httpx.Response:
+        # GitHub answers 404 to the numeric id, 7 here.
+        if path != "/users/octo/projectsV2/3/views" or self.refuse_views:
+            return httpx.Response(404, json={"message": "Not Found"})
+        column = "Status"
+        for field_id in payload.get("vertical_group_by", []):
+            (column,) = [n for n, f in self.fields.items() if f["databaseId"] == field_id]
+        self.add_view(payload["name"], payload["layout"], column)
+        return httpx.Response(201, json={})
+
+    def add_view(self, name: str, layout: str, column: str | None) -> None:
+        view = {"id": f"V_{name}_{layout}_{column}", "name": name, "column": column}
+        self.views.append({**view, "layout": f"{layout.upper()}_LAYOUT"})
+
+    def change_view(self, name: str, layout: str, column: str | None) -> None:
+        self.views = [v for v in self.views if v["name"] != name]
+        self.add_view(name, layout, column)
+
+    def boards(self) -> dict[str, str]:
+        """The column field of each board view, by view name."""
+        found = [v for v in self.views if v["layout"] == "BOARD_LAYOUT"]
+        assert len({v["name"] for v in found}) == len(found)
+        return {v["name"]: v["column"] for v in found}
+
     def _graphql(self, payload: dict[str, Any]) -> httpx.Response:
         query, v = payload["query"], payload["variables"]
         if query.lstrip().startswith("mutation"):
@@ -125,9 +159,28 @@ class FakeGitHub:
             assert name
             self.writes.append(name[1])
             return httpx.Response(200, json={"data": {name[1]: self._mutate(name[1], v)}})
+        if "projectsV2(" in query:
+            viewer = {
+                "id": "U_7",
+                "databaseId": 7,
+                "login": "octo",
+                "projectsV2": {"nodes": self.projects},
+            }
+            return httpx.Response(200, json={"data": {"viewer": viewer}})
         if "fields(" in query:
-            project = {"id": "P_1", "fields": {"nodes": [{}, *self.fields.values()]}}
-            return httpx.Response(200, json={"data": {"viewer": {"projectV2": project}}})
+            views = [
+                {
+                    **v,
+                    "verticalGroupByFields": {"nodes": [{"name": v["column"]}] * bool(v["column"])},
+                }
+                for v in self.views
+            ]
+            project = {
+                "number": 3,
+                "fields": {"nodes": [{}, *self.fields.values()]},
+                "views": {"nodes": views},
+            }
+            return httpx.Response(200, json={"data": {"node": project}})
         start = int(v["after"] or 0)
         end = start + self.page_size
         nodes = [self._item_node(i) for i in self.items[start:end]]
@@ -144,8 +197,19 @@ class FakeGitHub:
         return {"id": item["id"], "content": {"id": item["content"]}, **values}
 
     def _mutate(self, name: str, v: dict[str, Any]) -> dict[str, Any]:
+        if name == "createProjectV2":
+            project = {"id": f"P_{len(self.projects) + 1}", "title": v["title"], "closed": False}
+            self.projects.append(project)
+            return {"projectV2": project}
+        if name == "deleteProjectV2View":
+            self.views = [view for view in self.views if view["id"] != v["view"]]
+            return {"clientMutationId": None}
         if name == "createProjectV2Field":
-            field: dict[str, Any] = {"id": f"F_{v['name']}", "name": v["name"]}
+            field: dict[str, Any] = {
+                "id": f"F_{v['name']}",
+                "databaseId": 100 + len(self.fields),
+                "name": v["name"],
+            }
             if v["type"] == "SINGLE_SELECT":
                 assert all(o["color"] and "description" in o for o in v["options"])
                 field["options"] = [
@@ -204,7 +268,7 @@ class Lab:
             self.module.client(ISSUE_TOKEN, transport) as issues,
             self.module.client(BOARD_TOKEN, transport) as board,
         ):
-            self.module.sync(self.root, REPO, 3, issues, board)
+            self.module.sync(self.root, REPO, BOARD, issues, board)
         return list(self.github.writes)
 
 
@@ -381,13 +445,118 @@ def test_foreign_board_items_are_left_alone(lab: Lab) -> None:
     assert len(lab.github.items) == 2
 
 
+@pytest.mark.parametrize(
+    "others",
+    [
+        [],
+        [
+            {"id": "P_8", "title": BOARD, "closed": True},
+            {"id": "P_9", "title": f"{BOARD} two", "closed": False},
+        ],
+    ],
+)
+def test_a_missing_project_is_created_by_title(lab: Lab, others: list[dict[str, Any]]) -> None:
+    lab.github.projects = list(others)
+    before = json.dumps(others)
+    lab.ticket("a-stub")
+    lab.sync()
+    *kept, created = lab.github.projects
+    assert json.dumps(kept) == before
+    assert (created["title"], created["closed"]) == (BOARD, False)
+    assert set(lab.github.fields) == {"Stage", "Epic", "Priority", "Horizon"}
+    assert lab.github.values("a-stub") == {"Stage": "stub", "Horizon": "Next"}
+
+
+def test_a_new_project_gets_both_board_views(lab: Lab) -> None:
+    lab.github.projects = []
+    lab.ticket("a-stub")
+    lab.sync()
+    assert lab.github.boards() == VIEWS
+
+
+def test_second_sync_after_building_the_project_writes_nothing(lab: Lab) -> None:
+    lab.github.projects = []
+    lab.ticket("a-stub")
+    assert "createProjectV2" in lab.sync()
+    assert lab.sync() == []
+    assert len(lab.github.projects) == 1
+
+
+@pytest.mark.parametrize("name", VIEWS)
+@pytest.mark.parametrize("change", ["other column", "table", "table with the right column"])
+def test_a_changed_view_is_replaced(lab: Lab, name: str, change: str) -> None:
+    layout, column = {
+        "other column": ("board", "Status"),
+        "table": ("table", None),
+        "table with the right column": ("table", VIEWS[name]),
+    }[change]
+    lab.ticket("a-stub")
+    lab.sync()
+    lab.github.change_view(name, layout, column)
+    lab.sync()
+    assert lab.github.boards() == VIEWS
+    assert [v["name"] for v in lab.github.views].count(name) == 1
+    assert lab.sync() == []
+
+
+def test_a_view_is_deleted_only_after_its_replacement_exists(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.sync()
+    lab.github.change_view("Kanban", "board", "Horizon")
+    lab.github.refuse_views = True
+    with pytest.raises(SystemExit, match="404"):
+        lab.sync()
+    assert lab.github.boards()["Kanban"] == "Horizon"
+    lab.github.refuse_views = False
+    assert lab.sync() == ["POST /users/octo/projectsV2/3/views", "deleteProjectV2View"]
+
+
+def test_a_stale_view_beside_its_replacement_is_deleted(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.sync()
+    lab.github.add_view("Kanban", "board", "Horizon")
+    assert lab.sync() == ["deleteProjectV2View"]
+    assert lab.github.boards() == VIEWS
+
+
+def test_views_with_other_names_are_left_alone(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.sync()
+    lab.github.add_view("Mine", "board", "Horizon")
+    lab.github.change_view("Kanban", "board", "Horizon")
+    before = [dict(v) for v in lab.github.views if v["name"] not in VIEWS]
+    lab.sync()
+    assert [v for v in lab.github.views if v["name"] not in VIEWS] == before
+    assert {v["name"] for v in before} == {"View 1", "Mine"}
+    assert lab.github.boards() == {**VIEWS, "Mine": "Horizon"}
+
+
+def test_views_are_created_under_the_owners_login(lab: Lab) -> None:
+    lab.ticket("a-stub")
+    lab.sync()
+    paths = [path for _, path in lab.github.calls if path.startswith("/users/")]
+    assert paths == ["/users/octo/projectsV2/3/views"] * 2
+
+
+def test_view_calls_carry_only_the_board_token(lab: Lab) -> None:
+    lab.github.projects = []
+    lab.ticket("a-stub")
+    lab.sync()
+    assert {(token, path.split("/")[1]) for token, path in lab.github.calls} == {
+        (ISSUE_TOKEN, "repos"),
+        (BOARD_TOKEN, "graphql"),
+        (BOARD_TOKEN, "users"),
+    }
+
+
 def test_each_token_is_used_only_for_its_own_side(lab: Lab) -> None:
     lab.ticket("base")
     lab.ticket("next", depends_on=("base",))
     lab.sync()
-    assert {(token, path == "/graphql") for token, path in lab.github.calls} == {
-        (ISSUE_TOKEN, False),
-        (BOARD_TOKEN, True),
+    assert {(token, path.split("/")[1]) for token, path in lab.github.calls} == {
+        (ISSUE_TOKEN, "repos"),
+        (BOARD_TOKEN, "graphql"),
+        (BOARD_TOKEN, "users"),
     }
 
 
@@ -403,7 +572,7 @@ def test_a_graphql_error_stops_the_sync(lab: Lab) -> None:
 
     with lab.module.client(BOARD_TOKEN, httpx.MockTransport(refuse)) as board:
         with pytest.raises(SystemExit, match="no scope"):
-            lab.module.Board(board, 3)
+            lab.module.Board(board, BOARD)
 
 
 def _workflow() -> tuple[dict[Any, Any], dict[str, Any]]:
@@ -438,3 +607,11 @@ def test_workflow_runs_the_script_on_loop_state() -> None:
     assert run["env"]["GITHUB_TOKEN"] == "${{ github.token }}"
     assert run["env"]["LOOP_BOARD_TOKEN"] == "${{ secrets.LOOP_BOARD_TOKEN }}"
     assert WORKFLOW.read_text().count("secrets.") == 1
+
+
+def test_workflow_names_the_board_by_title() -> None:
+    _, job = _workflow()
+    (run,) = [s["run"] for s in job["steps"] if "scripts/loop_board_sync.py" in s.get("run", "")]
+    # uv has a --project option too, before the script.
+    words = shlex.split(run.partition("scripts/loop_board_sync.py")[2])
+    assert words[words.index("--project") + 1] == "localstack loop"

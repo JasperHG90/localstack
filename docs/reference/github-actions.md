@@ -265,6 +265,22 @@ gets a review from an `@claude` comment.
 repository's issues and one project match the loop's tickets. A ticket is open
 when its stage is not `done` and it was not dropped.
 
+The project is the open one titled `localstack loop`, on the account that owns
+the board token. A run creates what is missing: the project, its fields, and two
+board views.
+
+| View | Columns |
+| --- | --- |
+| Kanban | The options of the Stage field |
+| Roadmap | The options of the Horizon field |
+
+A view with one of these names and other columns, or another layout, is made
+again. The old one is then deleted, with any filter or sort saved on it. Views
+with other names stay as they are.
+
+Do not rename the project: the next run finds no project of that title and
+builds a second board.
+
 | Ticket | GitHub |
 | --- | --- |
 | Open | One open issue with the slug as title, the plan's description and a link to the plan |
