@@ -3,7 +3,7 @@
   "slug": "diagnostician-always-answers",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -54,8 +54,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "ba12e013fcbd292eb84f2d96bf517f964966a8e854268746e3ca17395160525c",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "292c2e0aeff3288d37106125b0e2d4495ca74e33029836639a53a582d3168044",
+    "started_at": "2026-12-27T09:17:08+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "292c2e0aeff3288d37106125b0e2d4495ca74e33029836639a53a582d3168044",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -70,5 +89,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T09:17:05+00:00"
+  "at": "2026-12-27T09:17:08+00:00"
 }
