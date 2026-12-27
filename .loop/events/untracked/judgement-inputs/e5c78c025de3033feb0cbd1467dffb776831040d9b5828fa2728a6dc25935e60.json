@@ -1,0 +1,1 @@
+{"ask":"Right now, I don't see the cluster's agents in openobserve, even though they are routed through agentgateway. That means it's probably not setting a session id"}
