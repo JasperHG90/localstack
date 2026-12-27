@@ -178,10 +178,9 @@ stay `embark`, since the role binds to it.
 
 `max_ttl` is 720h. At 1h, each forced re-mint changed the rendered password,
 and `change_mode = "restart"` restarted a GPU service with a roughly 25 second
-model reload every hour: 17 restarts in 15 hours. The cost of 720h is that
-dynamic users live only in Redis's memory, so a Redis restart wipes them while
-Vault still holds valid leases. embark then logs "cache backend unavailable"
-and serves uncached until someone runs `nomad job restart embark`.
+model reload every hour: 17 restarts in 15 hours. The user survives a restart
+of Redis, which saves it to disk
+([Redis](/components/redis.md#minted-users-survive-a-restart)).
 
 ## Invariants and what enforces them
 

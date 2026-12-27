@@ -289,6 +289,26 @@ resource "nomad_dynamic_host_volume" "nats_data" {
   }
 }
 
+resource "nomad_dynamic_host_volume" "redis_data" {
+  name      = "redis_data"
+  namespace = "default"
+  plugin_id = "mkdir"
+  node_pool = "default"
+
+  capacity_max = "100 MiB"
+  capacity_min = "1 MiB"
+
+  constraint {
+    attribute = "$${attr.unique.hostname}"
+    value     = "radxa-dragon-q6a"
+  }
+
+  capability {
+    access_mode     = "single-node-writer"
+    attachment_mode = "file-system"
+  }
+}
+
 ### State for the `acme` certificate-renewal job below.
 ### lego needs durable state. It keeps the ACME account key under
 ### <path>/accounts and the issued bundle under <path>/certificates, and every
@@ -859,7 +879,8 @@ resource "nomad_job" "redis" {
     "${path.module}/services/redis.hcl",
     { redis_admin_secret = vault_kv_secret_v2.redis_admin_credentials.path }
   )
-  detach = false
+  detach     = false
+  depends_on = [nomad_dynamic_host_volume.redis_data]
 }
 
 ### --- acme -----------------------------------------------------------------

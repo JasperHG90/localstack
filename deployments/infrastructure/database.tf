@@ -39,7 +39,7 @@ resource "vault_mount" "redis" {
 }
 
 ### Vault authenticates to Redis as the `default` user — its password is
-### services.tf's `requirepass`, set once in redis.hcl — and uses that
+### the one redis.hcl's start script gives that user — and uses that
 ### connection's admin rights to create and drop every dynamic `cache-*`
 ### user below. No caller ever sees this password.
 ###
@@ -114,13 +114,9 @@ locals {
 ### locking or messaging. Add them per-consumer if a future caller needs
 ### them.
 ###
-### Every dynamic user lives only in Redis's memory (no `aclfile`), so ANY
-### restart of the redis task — OOM, reschedule, node reboot, not just a
-### config change — wipes every outstanding user while Vault still considers
-### their leases valid. A renewal does NOT repair that: renew_statements is
-### empty, so only a re-mint re-runs creation_statements, and max_ttl is now
-### 720h. Recovery is a hand-run restart of the affected consumer
-### (`nomad job restart embark`), which re-reads the secret and mints anew.
+### A renewal does not make a user again (renew_statements is empty), so the
+### redis job saves its users to disk and loads them at a start. See
+### services/redis.hcl.
 resource "vault_database_secret_backend_role" "cache" {
   for_each = local.redis_cache_consumers
   backend  = vault_mount.redis.path
@@ -141,12 +137,8 @@ resource "vault_database_secret_backend_role" "cache" {
   # 15h after deploy, measured off `nomad alloc status`, 57m apart.
   #
   # At 720h the same lease is renewed for a month and the service never
-  # restarts for this. The cost is the recovery path in the note above: the
-  # Redis users live only in memory, so a redis restart wipes them, and it is
-  # RE-MINTING that rebuilds one (renew_statements is empty, so a renewal does
-  # not re-run creation_statements). Until then embark logs "cache backend
-  # unavailable" and serves uncached, which is a warning it already handles.
-  # Recovering the cache sooner than a month means restarting embark by hand.
+  # restarts for this. Redis saves its users to disk, so they outlive a restart
+  # of the redis job too.
   default_ttl = 900     # 15m renewal cadence
   max_ttl     = 2592000 # 720h; a restart per hour is worse than a stale cache
 }

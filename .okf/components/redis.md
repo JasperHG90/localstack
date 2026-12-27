@@ -41,7 +41,7 @@ How embark uses the cache is in [embark](/components/embark.md).
 | Consumers, engine connection and roles | `local.redis_cache_consumers` and the rest of `deployments/infrastructure/database.tf` |
 
 Only the `default` user's password is templated into the job, into
-`secrets/redis.conf`. Vault's `redis-database-plugin` logs in with it to
+`secrets/admin-password`. Vault's `redis-database-plugin` logs in with it to
 create and drop every caller's user. No caller reads it.
 
 ## Two nodes must reach 6379
@@ -74,11 +74,28 @@ Scripting (`EVAL`) and pub/sub are left out on purpose.
 ## It is a cache, by configuration
 
 - `save ""` and `appendonly no`: a restart is a cold cache, not lost data.
-  The same choice means minted users, which are in memory only, vanish on
-  every restart. The recovery is in the secrets-engines concept.
+  Only the minted users are kept, as the next section says.
 - `maxmemory 384mb` with `allkeys-lru` under a 512 MB task limit. Without
   `maxmemory` Redis grows until Nomad OOM-kills it. The gap covers overhead
   and fragmentation that `maxmemory` does not count.
+
+## Minted users survive a restart
+
+Vault's Redis plugin makes a user in Redis's memory and never tells Redis to
+save it. Until 2026-12-27 every restart deleted the users while Vault went on
+renewing their leases, so a caller stayed locked out until someone restarted
+it. After the power-off of 2026-12-26 embark ran without its cache for hours.
+
+The task now starts through a script in `services/redis.hcl`. It writes the
+`default` user to `/data/users.acl`, on the host volume `redis_data`, from the
+admin password in Vault, and keeps the users already in that file. While Redis
+runs, the script looks every 5 seconds and runs `ACL SAVE` when a user changed.
+The file holds hashes, never a password.
+
+A user made in the last seconds before a crash is still lost, and one revoked
+then comes back. If embark logs "cache backend unavailable" after a crash,
+`nomad job restart embark` mints a new user.
+`cli/tests/test_redis_logins.py` runs the script against a real Redis.
 
 ## Sizing, as recorded in 528ef7f
 
