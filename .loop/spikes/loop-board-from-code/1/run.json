@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "loop-board-from-code",
+  "n": 1,
+  "command": "gh run view 52090822070 --repo JasperHG90/localstack --log | sed -E 's/^.*Z //' | grep -E '^(rest |after |graphql view|copied board|probe projects)' | cut -c1-200 | tee /dev/stderr | grep -q \"after rest:.*'BOARD_LAYOUT', 'Stage'\"",
+  "scripts": [
+    {
+      "source": "/home/vscode/workspace.worktrees/spike-loop-board/scripts/loop_board_sync.py",
+      "copy": "files/loop_board_sync.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "abddc3c97a20e1c5e420df482f196b92408bf7fb",
+  "fingerprint": "595c61ccc32c125bbcefd179775776f537534be9875550b5e04da501761c7692",
+  "started_at": "2026-12-27T09:53:26+00:00",
+  "finished_at": "2026-12-27T09:53:27+00:00",
+  "duration_seconds": 1.024,
+  "timeout_seconds": 60.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

@@ -1,0 +1,15 @@
+rest login 2022-11-28 []: 201 accepts= {"id":55206940,"number":2,"name":"v0","layout":"board","node_id":"PVTV_lAHOAHtJu84BxRLczgNKZBw","project_url":"https://api.github.com/users/JasperHG90/projectsV
+rest login 2022-11-28 ['vertical_group_by']: 201 accepts= {"id":55206941,"number":3,"name":"v1","layout":"board","node_id":"PVTV_lAHOAHtJu84BxRLczgNKZB0","project_url":"https://api.github.com/users/Ja
+rest login 2026-03-10 []: 201 accepts= {"id":55206944,"number":4,"name":"v0","layout":"board","node_id":"PVTV_lAHOAHtJu84BxRLczgNKZCA","project_url":"https://api.github.com/users/JasperHG90/projectsV
+rest login 2026-03-10 ['vertical_group_by']: 201 accepts= {"id":55206945,"number":5,"name":"v1","layout":"board","node_id":"PVTV_lAHOAHtJu84BxRLczgNKZCE","project_url":"https://api.github.com/users/Ja
+rest read fields: 200
+rest id 2022-11-28 []: 404 accepts=repo {"message":"Not Found","documentation_url":"https://docs.github.com/rest/projects/views#create-a-view-for-a-user-owned-project","status":"404"}
+rest id 2022-11-28 ['vertical_group_by']: 404 accepts=repo {"message":"Not Found","documentation_url":"https://docs.github.com/rest/projects/views#create-a-view-for-a-user-owned-project","status":"404
+rest id 2026-03-10 []: 404 accepts=repo {"message":"Not Found","documentation_url":"https://docs.github.com/rest/projects/views#create-a-view-for-a-user-owned-project","status":"404"}
+rest id 2026-03-10 ['vertical_group_by']: 404 accepts=repo {"message":"Not Found","documentation_url":"https://docs.github.com/rest/projects/views#create-a-view-for-a-user-owned-project","status":"404
+rest read fields: 404
+after rest: [('TABLE_LAYOUT', None), ('BOARD_LAYOUT', 'Status'), ('BOARD_LAYOUT', 'Stage'), ('BOARD_LAYOUT', 'Status'), ('BOARD_LAYOUT', 'Stage')]
+graphql view: {'createProjectV2View': {'clientMutationId': None}}
+after graphql: [('TABLE_LAYOUT', None), ('BOARD_LAYOUT', 'Status'), ('BOARD_LAYOUT', 'Stage'), ('BOARD_LAYOUT', 'Status'), ('BOARD_LAYOUT', 'Stage'), ('BOARD_LAYOUT', 'Status')]
+copied board: [('BOARD_LAYOUT', 'Horizon')]
+probe projects deleted: 2
