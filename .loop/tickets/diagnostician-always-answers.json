@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "diagnostician-always-answers",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261227T091705+0000-15546dab",
   "split_plan_hash": "292c2e0aeff3288d37106125b0e2d4495ca74e33029836639a53a582d3168044",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "d14872857fbfc3f958050148404877a31ae74209",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -106,8 +106,14 @@
       "to": "verifying",
       "at": "2026-12-27T09:26:26+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T09:37:37+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T09:37:15+00:00"
+  "at": "2026-12-27T09:37:37+00:00"
 }
