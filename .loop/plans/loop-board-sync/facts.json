@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-sync",
-  "plan_hash": "354029b7703de634b90b038f363bcf10556d24f831810a510378ef42d6ed7045",
+  "plan_hash": "29dc367b6cd27164f7f138ee28903bb245262674c1d797cd806cff2f8456478d",
   "problems": [
     {
       "id": "P1",
