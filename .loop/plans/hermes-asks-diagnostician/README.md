@@ -22,28 +22,32 @@ Relayed from: none
 
 The operator asked Hermes on Telegram to reach the cluster maintainer, and it could
 not. ADR 0069 lets Hermes ask for a diagnosis and agentgateway accepts its calls, but
-Hermes was never given a way to make one: its Telegram chat has no A2A tool, it knows no
-agent, and its shell runs in a sandbox that cannot reach the gateway.
+Hermes was never given a way to make one: it has no tool for it, and its shell runs in a
+sandbox that cannot reach the gateway.
 
-Hermes 0.23.4 ships an A2A client, the toolset `a2a`. It runs in Hermes's own process.
-Telegram gets that toolset, and Hermes's config names one agent, the diagnostician, at
-the address of Hermes's token sidecar, which adds Hermes's Vault token.
+Hermes gets one tool, `ask_diagnostician`, which takes a question and nothing else. It is
+a small plugin that Hermes loads from its config folder. It sends the question to one
+fixed address, Hermes's token sidecar, which adds Hermes's Vault token and passes the call
+to the gateway.
 
-The client reads the agent's card first and then calls the address on the card. That is
-the gateway's public name, so the call would go past the sidecar without a token. The
-sidecar therefore handles `/a2a/` as A2A traffic, and rewrites the card's address to its
-own. Only Hermes's sidecar gets this route, so the other jobs do not restart.
+Hermes ships an A2A client, the toolset `a2a`, and it stays off. Its tools call any
+address the model names, from the process that holds Hermes's tokens, which ADR 0066 put
+out of the model's reach. It also leaves the sidecar after it read an agent's card, so the
+gateway refuses it (spike:hermes-asks-diagnostician/1).
 
-The orchestrator and the maintainer still refuse Hermes. Tasks that other agents send to
-Hermes do not get the toolset, so an agent cannot use Hermes to reach another one.
+Hermes turns a plugin's tools on for every platform, so cron jobs, email and tasks from
+other agents can ask too. That is accepted: Hermes gets only the cause and the next step,
+and the tool can do nothing else.
+
+Hermes stops a tool after 420 seconds by default. The limit becomes 600, above the 570
+that the gateway waits.
 
 It works when the operator asks Hermes on Telegram whether anything is wrong with the
 cluster and the answer comes from the diagnostician.
 
 ## Problems
 
-- P1: Hermes has no tool and no known agent to ask for a diagnosis.
-- P2: Hermes's A2A client leaves the token sidecar after it read the agent's card, so the gateway refuses its call.
+- P1: Hermes has no tool that can ask for a diagnosis.
 
 ## Goals
 
@@ -51,24 +55,15 @@ cluster and the answer comes from the diagnostician.
 
 ## Outcomes
 
-### O1: Hermes's Telegram chat can call the diagnostician by name
+### O1: Hermes can ask the diagnostician a question, and cannot use the tool to call anything else
 - kind: behaviour
 - goal: G1
 - fixes: P1
-- needs: O2
-- touches: `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services.tf`, `docs/reference/llm-gateway.md`, `.okf/components/hermes.md`
-- checked by: a test of the rendered config, and a question on Telegram after the deploy
-- seen by: operator
-
-### O2: The call stays on Hermes's token sidecar and carries its token
-- kind: support
-- goal: G1
-- fixes: P2
 - needs: none
-- touches: `deployments/applications/services/agentgateway/token_proxy.yaml`, `deployments/applications/services.tf`, `.okf/components/agentgateway.md`, `new:cli/tests/test_hermes_a2a_client.py`
-- checked by: a test that sends a card and a call through the real sidecar
-- seen by: calling code
+- touches: `new:deployments/applications/services/hermes/ask_diagnostician.py`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `docs/reference/llm-gateway.md`, `.okf/components/hermes.md`, `new:cli/tests/test_hermes_asks_diagnostician.py`
+- checked by: tests of the tool against a made-up gateway, and a question on Telegram after the deploy
+- seen by: operator
 
 ## Could invalidate this plan
 
-- The sidecar cannot keep Hermes's client on its own address. Settled by spike:hermes-asks-diagnostician/1.
+- Hermes does not load a plugin's tool from its config folder, or does not offer it to the model. Settled by spike:hermes-asks-diagnostician/2.
