@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The case \"table with the right column\" now guards the layout check in _columns.",
+      "anchor": "cli/tests/test_loop_board_sync.py:486",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The reference now says that the old view is deleted with its filter and sort, and that renaming the project makes a second board.",
+      "anchor": "docs/reference/github-actions.md:277",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "339b3639761031116464d8ed89babf1cc104e5af149a0f6d55a342def7489b9b",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-27T10:13:37+00:00",
+  "checklist": null
+}
