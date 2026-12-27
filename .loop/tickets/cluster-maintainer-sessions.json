@@ -8,7 +8,23 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "2f2fe89e44abd2321d606e8c74a1efd15b72e635688faae4828da7400724dd7c",
+    "tree": "ad869ad34030c94cc747a32f652701beb3fc752f",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261227T054423+0000-0cbb2af4",
+        "paths": [
+          "applications/cluster-maintainer/internal/maintainer/handler_test.go"
+        ]
+      }
+    ],
+    "at": "2026-12-27T05:44:23+00:00"
+  },
   "ask": "j-20261227T050908+0000-203c2621",
   "split": "j-20261227T051040+0000-680c7b9e",
   "split_plan_hash": "57bec323c3ec42e800cabae777a97848969f5aaf0fda984a1bf45013fa72bc00",
@@ -130,5 +146,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T05:44:15+00:00"
+  "at": "2026-12-27T05:44:23+00:00"
 }
