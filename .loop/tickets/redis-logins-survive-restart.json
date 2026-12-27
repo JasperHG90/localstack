@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "redis-logins-survive-restart",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -47,7 +47,7 @@
   "split": "j-20261227T035454+0000-e2568e94",
   "split_plan_hash": "33b2051f0dc7dc6f1a7bd0c1e7ca196ea835e385aa0d2917c7f89a52dea380cd",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "1e3635a4ffcca2af497c3aa84a22324c7160eb58",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -188,8 +188,14 @@
       "to": "verifying",
       "at": "2026-12-27T04:26:06+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T04:35:28+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T04:34:45+00:00"
+  "at": "2026-12-27T04:35:28+00:00"
 }
