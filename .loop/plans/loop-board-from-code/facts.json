@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "loop-board-from-code",
+  "plan_hash": "86d236bd1acf3e18befd37c781198839b426f3e68e9b59feacd40696502d3231",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The project and its views exist only because someone made them by hand, so a lost or changed board cannot be rebuilt."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The token and one workflow run are enough to get the same board every time."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A run creates a missing project, its fields, and the Kanban and Roadmap views, and puts a changed view back",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "scripts/loop_board_sync.py",
+        ".github/workflows/loop-board-sync.yaml",
+        "cli/tests/test_loop_board_sync.py"
+      ],
+      "checked_by": "tests against a fake GitHub that start without a project, with a changed view and with a view of the operator's, and a live run after the merge",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The how-to sets up or rebuilds the board with commands only",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "docs/how-to/set-up-the-loop-board.md",
+        "docs/reference/github-actions.md"
+      ],
+      "checked_by": "the how-to skeleton test and a reviewer reading the steps",
+      "seen_by": "operator"
+    }
+  ]
+}
