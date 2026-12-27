@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-records",
-  "plan_hash": "d1c90f41fe1e673dc57952989e77e156af6248f30ae271b3cd1861d90761a296",
+  "plan_hash": "de0b20b25a95dcc01ee9497f98fda7fafbd219adaf7bd50d6bd15ec09eb1e14a",
   "problems": [
     {
       "id": "P1",
@@ -32,7 +32,8 @@
       "touches": [
         "scripts/loop_board_sync.py",
         ".github/workflows/loop-board-sync.yaml",
-        "docs/reference/github-actions.md"
+        "docs/reference/github-actions.md",
+        "new:.okf/decisions/0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md"
       ],
       "checked_by": "tests that sync a ledger holding each kind of record, loose and packed",
       "seen_by": "operator"
@@ -40,19 +41,16 @@
     {
       "id": "O2",
       "change": "Every ticket has an issue and a card",
-      "kind": "support",
+      "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P2",
       "fixes_index": 1,
-      "needs": [
-        "O1"
-      ],
-      "needs_index": [
-        0
-      ],
+      "needs": [],
+      "needs_index": [],
       "touches": [
         "scripts/loop_board_sync.py",
+        "new:.okf/decisions/0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md",
         "docs/reference/github-actions.md",
         "docs/how-to/set-up-the-loop-board.md"
       ],
