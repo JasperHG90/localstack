@@ -115,6 +115,10 @@ and step with the arrow keys.
 - [Move the Orange Pi OS to an NVMe drive](how-to/move-orange-pi-os-to-nvme.md)
 - [Delete a Nomad dynamic host volume](how-to/delete-a-nomad-dynamic-host-volume.md)
 
+**Work on this repository**
+
+- [Set up the loop board](how-to/set-up-the-loop-board.md)
+
 ## Reference
 
 **The `localstack` CLI**

@@ -1,0 +1,45 @@
+name: loop-board-sync
+
+# Mirrors the open loop tickets to issues and a Projects board. It runs on a
+# schedule because loop-state holds no workflow, so a push there starts nothing.
+# Never on pull_request: a branch's unreviewed code would run beside the board
+# token.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Two runs at once would each open an issue for the same new ticket.
+concurrency:
+  group: loop-board-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: loop-state
+          path: loop-state
+          persist-credentials: false
+          sparse-checkout: |
+            .loop/tickets
+            .loop/plans
+      - uses: astral-sh/setup-uv@v6
+      - name: Sync issues and board
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LOOP_BOARD_TOKEN: ${{ secrets.LOOP_BOARD_TOKEN }}
+        run: >-
+          uv run --locked --no-dev --project cli
+          python scripts/loop_board_sync.py loop-state
+          --repo "$GITHUB_REPOSITORY" --project 3

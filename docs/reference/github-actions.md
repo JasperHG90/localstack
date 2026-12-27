@@ -14,6 +14,8 @@ sources:
   - resource: .github/actions/agentgateway-agent/action.yml
   - resource: .github/workflows/claude-ollama.yaml
   - resource: deployments/applications/variables.tf
+  - resource: .github/workflows/loop-board-sync.yaml
+  - resource: scripts/loop_board_sync.py
 ---
 
 # GitHub Actions
@@ -255,3 +257,34 @@ The key's name is the agent OpenObserve shows.
 `workflow_dispatch`, on an opened issue, and on an `@claude` comment on an
 issue or a pull request. It has no `pull_request` trigger, so a pull request
 gets a review from an `@claude` comment.
+
+### Loop board sync workflow
+
+`.github/workflows/loop-board-sync.yaml` runs every hour and on
+`workflow_dispatch`. It reads the `loop-state` branch and makes this
+repository's issues and one project match the loop's tickets. A ticket is open
+when its stage is not `done` and it was not dropped.
+
+| Ticket | GitHub |
+| --- | --- |
+| Open | One open issue with the slug as title, the plan's description and a link to the plan |
+| Done, dropped | Its issue closes as completed, or as not planned. A ticket that never had an issue gets none |
+| `depends_on` | A "blocked by" link, while both tickets are open |
+| Stage, epic, priority | The fields Stage, Epic and Priority. Stage reads `dropped` for a dropped ticket |
+
+The Horizon field is computed:
+
+| Horizon | Ticket |
+| --- | --- |
+| Now | Open and past `stub` |
+| Next | A stub with no open blocker |
+| Later | A stub with an open blocker |
+
+The sync overwrites edits to its issues and fields. It finds its issues by the
+comment on the first line of the body: remove that, and the next run opens a new
+issue. It leaves every other issue and board item alone. A failed call to GitHub
+fails the run, and the next run picks up where it stopped.
+
+`GITHUB_TOKEN` writes the issues. The secret `LOOP_BOARD_TOKEN` writes the
+project. How to set it is in
+[How to set up the loop board](../how-to/set-up-the-loop-board.md).
