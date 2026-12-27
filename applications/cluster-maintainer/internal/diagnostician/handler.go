@@ -57,7 +57,7 @@ func NewHandler(ctx context.Context, env map[string]string, memory *Memory) (htt
 		return nil, err
 	}
 	gateway := func(timeout time.Duration) *http.Client {
-		return api.TokenClient("Authorization", "Bearer ", env["GATEWAY_TOKEN_FILE"], timeout)
+		return api.GatewayClient(env["GATEWAY_TOKEN_FILE"], timeout)
 	}
 	cluster := &Cluster{OpenObserve: api.New(env["OPENOBSERVE_URL"], api.TokenClient("Authorization", "Basic ", env["OPENOBSERVE_LOGIN_FILE"], 30*time.Second))}
 	if env["NOMAD_URL"] != "" {

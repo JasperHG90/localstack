@@ -33,3 +33,24 @@ func TestTokenIsReadAgainAndStaysOffRedirects(t *testing.T) {
 		t.Errorf("tokens sent: %v", seen)
 	}
 }
+
+func TestOnlyTheGatewayHearsTheSession(t *testing.T) {
+	var seen []string
+	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.Header.Get("Authorization")+"|"+r.Header.Get("x-session-id"))
+	}))
+	defer srv.Close()
+	file := testkit.TokenFile(t, "one")
+	ctx := api.WithSession(context.Background(), "talk")
+	for _, client := range []*http.Client{
+		api.GatewayClient(file, time.Second),
+		api.TokenClient("Authorization", "Bearer ", file, time.Second),
+	} {
+		if _, err := api.New(srv.URL, client).Get(ctx, "/", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if strings.Join(seen, ",") != "Bearer one|talk,Bearer one|" {
+		t.Errorf("sent: %v", seen)
+	}
+}

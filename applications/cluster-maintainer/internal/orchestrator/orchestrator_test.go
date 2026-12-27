@@ -277,3 +277,13 @@ func TestAMissedCheckIsReported(t *testing.T) {
 		t.Errorf("a check that did start is reported as missed: %s", got)
 	}
 }
+
+func TestTheOrchestratorsModelCallsNameTheirConversation(t *testing.T) {
+	f := start(t, "http://127.0.0.1:1", "http://127.0.0.1:1")
+	f.ask(t, "maintainer_result")
+	for _, got := range f.model.Sessions {
+		if got != Name+"/operator/shared" {
+			t.Errorf("session %q", got)
+		}
+	}
+}

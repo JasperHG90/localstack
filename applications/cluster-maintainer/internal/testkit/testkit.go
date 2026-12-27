@@ -48,6 +48,7 @@ type FakeModel struct {
 	*httptest.Server
 	mu       sync.Mutex
 	Requests []string
+	Sessions []string // the x-session-id of each request
 }
 
 // NewFakeModel serves reply as an OpenAI-compatible model.
@@ -57,6 +58,7 @@ func NewFakeModel(t *testing.T, reply func(request string) string) *FakeModel {
 		body, _ := io.ReadAll(r.Body)
 		m.mu.Lock()
 		m.Requests = append(m.Requests, string(body))
+		m.Sessions = append(m.Sessions, r.Header.Get("x-session-id"))
 		m.mu.Unlock()
 		if r.Header.Get("Authorization") != "Bearer model-token" {
 			http.Error(w, "no", http.StatusUnauthorized)
@@ -70,7 +72,7 @@ func NewFakeModel(t *testing.T, reply func(request string) string) *FakeModel {
 }
 
 func (m *FakeModel) Config(t *testing.T) agent.ModelConfig {
-	return agent.ModelConfig{URL: m.URL + "/v1", Name: "m", Client: api.TokenClient("Authorization", "Bearer ", TokenFile(t, "model-token"), time.Second)}
+	return agent.ModelConfig{URL: m.URL + "/v1", Name: "m", Client: api.GatewayClient(TokenFile(t, "model-token"), time.Second)}
 }
 
 // CallTool is a model reply that calls a tool.

@@ -246,7 +246,15 @@ request carries:
   `AGENTGATEWAY_SESSION_ID` with `github-<run id>-<run attempt>`, so each run is
   one session under the caller's name
   ([ADR 0062](/decisions/0062-ai-agents-in-github-workflows-are-traced-through-bifrost-with-a-virtual-key-read-from-vault.md)).
+- The cluster maintainer's agents send `<agent>/<caller>/<conversation>`, to
+  agentgateway only (`GatewayClient` in
+  `applications/cluster-maintainer/internal/api/api.go`).
 - OpenViking sends no session id.
+
+A client may leave `content` out of a message that only calls tools, and the
+cluster maintainer's library does. The rule for `gen_ai.input.messages` allows for
+it since 2026-12-27. Before, such a call arrived without its messages.
+`cli/tests/test_agentgateway_spans.py` runs the rule in the real gateway.
 
 ## Tool calls
 

@@ -6,9 +6,11 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
@@ -58,5 +60,40 @@ func TestHermesMayOnlyAskForADiagnosis(t *testing.T) {
 	code, body := testkit.RPC(t, start(t, model.URL+"/v1"), "hermes", "SendMessage", testkit.Question("is anything down?"))
 	if code != http.StatusOK || !strings.Contains(body, "all is well") {
 		t.Errorf("%d %s", code, body)
+	}
+}
+
+func TestEveryGatewayCallNamesItsConversation(t *testing.T) {
+	model := testkit.NewFakeModel(t, func(request string) string {
+		if strings.Contains(request, `"role":"tool"`) {
+			return `{"role":"assistant","content":"fine"}`
+		}
+		return testkit.CallTool("query_metrics", `{"query":"up"}`)
+	})
+	memory := testMemory(t)
+	srv := startWith(t, memory, map[string]string{"MODEL_URL": model.URL + "/v1"})
+	ask := func(caller, conversation string) []string {
+		t.Helper()
+		before := len(model.Sessions)
+		question := strings.Replace(testkit.Question("hi"), "shared", conversation, 1)
+		if _, body := testkit.RPC(t, srv, caller, "SendMessage", question); !strings.Contains(body, "TASK_STATE_COMPLETED") {
+			t.Fatal(body)
+		}
+		return slices.Compact(slices.Clone(model.Sessions[before:]))
+	}
+	for _, c := range []struct{ caller, conversation, want string }{
+		{"operator", "one", Name + "/operator/one"},
+		{"operator", "one", Name + "/operator/one"},
+		{"operator", "two", Name + "/operator/two"},
+		{"hermes", "one", Name + "/hermes/one"},
+		{"operator", `a\nb/é`, Name + "/operator/a%0Ab%2F%C3%A9"},
+	} {
+		if got := ask(c.caller, c.conversation); !slices.Equal(got, []string{c.want}) {
+			t.Errorf("%s in %q: %q", c.caller, c.conversation, got)
+		}
+	}
+	memory.Embed(api.WithSession(t.Context(), "talk"), []string{"a fact"})
+	if got := model.Sessions[len(model.Sessions)-1]; got != "talk" {
+		t.Errorf("the embedding call: %q", got)
 	}
 }
