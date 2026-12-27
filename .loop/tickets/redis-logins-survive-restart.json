@@ -1,14 +1,48 @@
 {
   "schema_version": "1.0",
   "slug": "redis-logins-survive-restart",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "638d8c322ba672363b96c704c0e2471ef69360039654c4d0ddbec99d2e2e183f",
+    "tree": "5b41cea449e874217a4899c0e2ac1e3be209d210",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/redis.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261227T042605+0000-e41810cc",
+        "paths": [
+          "deployments/infrastructure/database.tf"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261227T042606+0000-d59e3018",
+        "paths": [
+          "deployments/infrastructure/services/redis.hcl"
+        ]
+      }
+    ],
+    "at": "2026-12-27T04:26:06+00:00"
+  },
   "ask": "j-20261227T035133+0000-9899fdd0",
   "split": "j-20261227T035454+0000-e2568e94",
   "split_plan_hash": "33b2051f0dc7dc6f1a7bd0c1e7ca196ea835e385aa0d2917c7f89a52dea380cd",
@@ -148,8 +182,14 @@
       "to": "fixing",
       "at": "2026-12-27T04:18:03+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-27T04:26:06+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T04:25:53+00:00"
+  "at": "2026-12-27T04:26:06+00:00"
 }
