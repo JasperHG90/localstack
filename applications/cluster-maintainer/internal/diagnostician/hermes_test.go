@@ -152,7 +152,7 @@ func TestHermesGetsTheCauseAndTheNextStep(t *testing.T) {
 	d := &diagnosis{line: oomLine, calls: []string{readLogs}, answer: good}
 	d.start(t)
 	parts := []string{"The web job needs more than its limit allows.", "Give it 128 MiB."}
-	private := []string{"4242", "Killed process", "Evidence"}
+	private := []string{"4242 (web)", "Killed process", "Evidence"}
 	_, body, id := d.ask(t, "hermes")
 	holds(t, "hermes", body, parts, private)
 	_, task := testkit.RPC(t, d.srv, "hermes", "GetTask", fmt.Sprintf(`{"id":%q}`, id))
@@ -278,9 +278,9 @@ func TestHermesCannotAskAgainForWhatWasWithheld(t *testing.T) {
 			t.Errorf("%s: the second question lost the first answer: %s", caller, second)
 		}
 		if caller == "hermes" {
-			holds(t, caller, second, nil, []string{"4242", "BRAVO"})
+			holds(t, caller, second, nil, []string{"4242 (web)", "BRAVO"})
 		} else {
-			holds(t, caller, second, []string{"4242", "BRAVO"}, nil)
+			holds(t, caller, second, []string{"4242 (web)", "BRAVO"}, nil)
 		}
 	}
 }
@@ -338,7 +338,7 @@ func TestARememberedCauseReachesHermes(t *testing.T) {
 		}
 	}
 	d := &diagnosis{facts: []Fact{known}, calls: []string{recall}, answer: "Cause: Killed process 4242 (web) total-vm:91234kB\nEvidence: x\nNext step: Restart it."}
-	holds(t, "its evidence", d.hermes(t), []string{"Cause: withheld"}, []string{"4242"})
+	holds(t, "its evidence", d.hermes(t), []string{"Cause: withheld"}, []string{"4242 (web)"})
 }
 
 func TestRememberRefusesCopiedLogText(t *testing.T) {

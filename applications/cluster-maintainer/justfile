@@ -42,6 +42,14 @@ _build PLATFORM TARGETS:
 test-sandbox NAME="": images (_build "" "diagnostician-attack maintainer-attack orchestrator-attack peer")
     python3 images_test.py {{ NAME }}
 
+# The same on another machine, which HOST reaches over ssh, such as `just test-sandbox-on orangepi@192.168.2.48`.
+[script("bash")]
+test-sandbox-on HOST PLATFORM="linux/riscv64" NAME="": (_build PLATFORM "diagnostician maintainer orchestrator proxy diagnostician-attack maintainer-attack orchestrator-attack peer")
+    set -euo pipefail
+    export DOCKER_HOST=ssh://{{ HOST }} TAG={{ file_name(PLATFORM) }}
+    DOCKER_HOST= docker save $(for name in diagnostician maintainer orchestrator proxy {diagnostician,maintainer,orchestrator}-attack peer; do echo cluster-maintainer-$name:$TAG; done) | gzip -1 | docker load -q
+    python3 images_test.py {{ NAME }}
+
 # The seccomp filter's test on every architecture the images are built for, emulated.
 test-filter:
     docker run --rm {{ _repo }} golang:1.27-trixie bash -euc 'export CGO_ENABLED=0; for arch in arm64 amd64 riscv64; do GOARCH=$arch go test -c -buildvcs=false -o lib/filter-$arch.test ./internal/sandbox; done'

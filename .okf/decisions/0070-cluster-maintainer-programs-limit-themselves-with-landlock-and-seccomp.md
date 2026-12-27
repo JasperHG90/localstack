@@ -89,3 +89,7 @@ riscv64 support.
 
 - gVisor supports riscv64, or no RISC-V node is planned.
 - A program needs to start other programs.
+
+## Corrections
+
+- 2026-12-26: the Landlock ABI 4 rule is superseded by [ADR 0071](0071-seccomp-alone-keeps-the-cluster-maintainer-from-connecting-out.md).

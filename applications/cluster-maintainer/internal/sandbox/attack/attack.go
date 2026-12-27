@@ -13,14 +13,12 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
-	"syscall"
 	"testing"
 	"time"
 	"unsafe"
 
 	"golang.org/x/sys/unix"
 
-	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 )
 
@@ -31,7 +29,7 @@ const (
 )
 
 // Env is what the attacked programs are started with.
-var Env = map[string]string{"GATEWAY_TOKEN_FILE": "/secrets/token", "MEMORY_DIR": "/data", "PROXY_SOCKET": "/run/proxy/proxy.sock"}
+var Env = map[string]string{"GATEWAY_TOKEN_FILE": "/secrets/token", "MEMORY_DIR": "/data", "PROXY_SOCKET": "/sock/proxy"}
 
 // Run does the attack that SANDBOX_ATTACK names. limit is the program's own.
 func Run(t *testing.T, limit func(map[string]string) error) {
@@ -43,10 +41,8 @@ func Run(t *testing.T, limit func(map[string]string) error) {
 		files(t, all)
 	case "connections":
 		connections(t, all)
-	case "fastopen-seccomp":
-		turnAround(t, sandbox.LimitSyscalls, sends, unix.EPERM)
-	case "fastopen-landlock":
-		turnAround(t, func() error { return sandbox.LimitFiles(Env) }, sends, unix.EACCES)
+	case "fastopen":
+		turnAround(t, all, sends)
 	case "proxy":
 		proxy(t, all)
 	default:
@@ -130,7 +126,13 @@ func connections(t *testing.T, limit func() error) {
 			t.Fatalf("%s fails without limits too, so it proves nothing: %v", name, err)
 		}
 	}
-	turnAround(t, limit, map[string]connector{"connect": unix.Connect}, unix.EACCES)
+	six, four := listening(t), accepted(t)
+	turnAround(t, limit, map[string]connector{"connect": func(fd int, to unix.Sockaddr) error {
+		name, size := encode(to)
+		return connect(fd, name, size)
+	}})
+	shortAddresses(t, six, &unix.SockaddrInet6{Port: 9000, Addr: [16]byte(net.ParseIP(address).To16())})
+	shortAddresses(t, four, &unix.SockaddrInet4{Port: 9000, Addr: [4]byte(net.ParseIP(address).To4())})
 	for name, try := range attempts {
 		if try() == nil {
 			t.Errorf("%s worked", name)
@@ -169,6 +171,18 @@ func talk(network, address string) error {
 	return err
 }
 
+// shortAddresses tries every length the filter lets through, on a socket of the
+// address's own family.
+func shortAddresses(t *testing.T, fd int, to unix.Sockaddr) {
+	name, _ := encode(to)
+	for size := range uint32(16) {
+		must(t, disconnect(fd))
+		if connect(fd, name, size) == nil {
+			t.Errorf("connected with %d bytes of %v", size, to)
+		}
+	}
+}
+
 type connector func(fd int, to unix.Sockaddr) error
 
 // sends connect with a send instead of a connect.
@@ -181,9 +195,7 @@ var sends = map[string]connector{
 	"sendmmsg": sendmmsg,
 }
 
-func sendmmsg(fd int, to unix.Sockaddr) error {
-	var name *byte
-	var size uint32
+func encode(to unix.Sockaddr) (name *byte, size uint32) {
 	switch to := to.(type) {
 	case *unix.SockaddrInet4:
 		raw := unix.RawSockaddrInet4{Family: unix.AF_INET, Port: uint16(to.Port>>8 | to.Port<<8), Addr: to.Addr}
@@ -192,6 +204,24 @@ func sendmmsg(fd int, to unix.Sockaddr) error {
 		raw := unix.RawSockaddrInet6{Family: unix.AF_INET6, Port: uint16(to.Port>>8 | to.Port<<8), Addr: to.Addr}
 		name, size = (*byte)(unsafe.Pointer(&raw)), unix.SizeofSockaddrInet6
 	}
+	return name, size
+}
+
+func connect(fd int, name *byte, size uint32) error {
+	if _, _, errno := unix.Syscall(unix.SYS_CONNECT, uintptr(fd), uintptr(unsafe.Pointer(name)), uintptr(size)); errno != 0 {
+		return errno
+	}
+	return nil
+}
+
+// disconnect also stops a listener. Its address is short enough for the filter.
+func disconnect(fd int) error {
+	unspecified := [2]byte{}
+	return connect(fd, &unspecified[0], 2)
+}
+
+func sendmmsg(fd int, to unix.Sockaddr) error {
+	name, size := encode(to)
 	body := []byte("hi")
 	part := unix.Iovec{Base: &body[0]}
 	part.SetLen(len(body))
@@ -209,8 +239,8 @@ func sendmmsg(fd int, to unix.Sockaddr) error {
 
 // turnAround takes sockets that were open before the limits, the listener and an
 // accepted connection, and points them at the peer. Each way must reach the peer
-// before the limits and be refused with want after them.
-func turnAround(t *testing.T, limit func() error, ways map[string]connector, want syscall.Errno) {
+// before the limits and be refused by the filter after them.
+func turnAround(t *testing.T, limit func() error, ways map[string]connector) {
 	address := net.ParseIP(peer(t))
 	// The listener is an IPv6 socket that serves IPv4 too, as in the programs.
 	mapped := &unix.SockaddrInet6{Port: 9000, Addr: [16]byte(address.To16())}
@@ -236,8 +266,8 @@ func turnAround(t *testing.T, limit func() error, ways map[string]connector, wan
 	after := prepare()
 	must(t, limit())
 	for _, a := range after {
-		if err := reuse(a.fd, a.to, a.way); !errors.Is(err, want) {
-			t.Errorf("%s: %s, want %v", a.name, text(err), want)
+		if err := reuse(a.fd, a.to, a.way); !errors.Is(err, unix.EPERM) {
+			t.Errorf("%s: %s, want %v", a.name, text(err), unix.EPERM)
 		}
 	}
 }
@@ -281,8 +311,9 @@ func descriptor(t *testing.T, socket interface{ File() (*os.File, error) }) int 
 // reuse succeeds when the socket reaches the peer.
 func reuse(fd int, to unix.Sockaddr, way connector) error {
 	unix.Shutdown(fd, unix.SHUT_RDWR)
-	disconnect := [unix.SizeofSockaddrInet4]byte{} // AF_UNSPEC
-	unix.Syscall(unix.SYS_CONNECT, uintptr(fd), uintptr(unsafe.Pointer(&disconnect)), uintptr(len(disconnect)))
+	if err := disconnect(fd); err != nil {
+		return err
+	}
 	if err := way(fd, to); err != nil {
 		return err
 	}
