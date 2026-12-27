@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "ed2a82b4e9bb6112f3b118deaafc8b01da4fbe693e12b06a8729c77f8ba5241b",
-    "at": "2026-12-27T06:02:09+00:00"
+    "hash": "5b83cf143459eb7cd273e3c54e845e8a1f15aa1635ff3339058b9649ef1cea8a",
+    "at": "2026-12-27T06:03:59+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -37,8 +37,8 @@
     },
     {
       "id": "r2",
-      "behavior": "the Hermes job loads the plugin, waits longer for a tool than a diagnosis may take, and no platform gets upstream's open a2a toolset",
-      "fails_when": "the plugin is not mounted, copied or enabled, a tool limit is 570 seconds or less, or a platform lists a2a",
+      "behavior": "the Hermes job loads the plugin, waits longer for a tool than a diagnosis may take, and turns upstream's open a2a toolset off for every session, cron jobs included",
+      "fails_when": "the plugin is not mounted, copied or enabled, a tool limit is 570 seconds or less, or agent.disabled_toolsets lacks a2a",
       "command": "uv run --directory cli pytest -q tests/test_hermes_asks_diagnostician.py tests/test_hermes_version.py tests/test_hermes_a2a.py",
       "judgment": false
     },
@@ -51,7 +51,7 @@
     },
     {
       "id": "r4",
-      "behavior": "the reference page says how to ask through Hermes, and the page on Hermes says why upstream's A2A tools stay off",
+      "behavior": "the reference page says how to ask through Hermes, and the page on Hermes says why upstream's A2A tools are off",
       "fails_when": "docs/reference/llm-gateway.md or .okf/components/hermes.md does not say it",
       "command": null,
       "judgment": true
@@ -103,6 +103,24 @@
         }
       },
       "at": "2026-12-27T06:02:09+00:00"
+    },
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "Plan review round 2 showed that a cron job could still get upstream's a2a toolset, so r2 now asks for it in agent.disabled_toolsets.",
+      "diff": {
+        "added": [],
+        "removed": [],
+        "changed": {
+          "r2": [
+            "behavior",
+            "fails_when"
+          ],
+          "r4": [
+            "behavior"
+          ]
+        }
+      },
+      "at": "2026-12-27T06:03:59+00:00"
     }
   ],
   "accepted_risks": [],
@@ -143,5 +161,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T06:03:55+00:00"
+  "at": "2026-12-27T06:03:59+00:00"
 }

@@ -10,8 +10,8 @@
     },
     {
       "id": "r2",
-      "behavior": "the Hermes job loads the plugin, waits longer for a tool than a diagnosis may take, and no platform gets upstream's open a2a toolset",
-      "fails_when": "the plugin is not mounted, copied or enabled, a tool limit is 570 seconds or less, or a platform lists a2a",
+      "behavior": "the Hermes job loads the plugin, waits longer for a tool than a diagnosis may take, and turns upstream's open a2a toolset off for every session, cron jobs included",
+      "fails_when": "the plugin is not mounted, copied or enabled, a tool limit is 570 seconds or less, or agent.disabled_toolsets lacks a2a",
       "command": "uv run --directory cli pytest -q tests/test_hermes_asks_diagnostician.py tests/test_hermes_version.py tests/test_hermes_a2a.py",
       "judgment": false
     },
@@ -23,7 +23,7 @@
     },
     {
       "id": "r4",
-      "behavior": "the reference page says how to ask through Hermes, and the page on Hermes says why upstream's A2A tools stay off",
+      "behavior": "the reference page says how to ask through Hermes, and the page on Hermes says why upstream's A2A tools are off",
       "fails_when": "docs/reference/llm-gateway.md or .okf/components/hermes.md does not say it",
       "judgment": true
     },
