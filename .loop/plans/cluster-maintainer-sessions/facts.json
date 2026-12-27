@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-sessions",
+  "plan_hash": "443aa88428b378b24d0ac3a3038c4a6c9e8eba7491a09e952e48704cd1d19799",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The agents' calls belong to no session, so OpenObserve does not list their conversations."
+    },
+    {
+      "id": "P2",
+      "text": "A call whose history has a message without content reaches OpenObserve without its text."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can read in OpenObserve what the agents were asked, did and answered."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Every model call of a conversation carries the same session, and no other service gets it",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/api/api.go",
+        "applications/cluster-maintainer/internal/server/server.go"
+      ],
+      "checked_by": "a Go test of the headers the model and the other services get",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The gateway records the text of a history with a message that has no content",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "new:cli/tests/test_agentgateway_spans.py"
+      ],
+      "checked_by": "a test that runs the rule in the real gateway",
+      "seen_by": "operator"
+    }
+  ]
+}
