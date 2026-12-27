@@ -1,0 +1,16 @@
+rendered 171 of 171
+longest body 7747 (limit 65536)
+bodies with an email 2
+bodies with a live @ 0
+dead file links 0
+Result 155; Files 171; Reviews 142; Spikes 96; Judgements 143; 
+commit links 132 not on main 59
+email-like: mlflow-gateway-endpoint terraform@<!-- -->mlflow.lab
+email-like: mlflow-kmctl-traces ci@<!-- -->mlflow.lab
+email-like: mlflow-kmctl-traces terraform@<!-- -->mlflow.lab
+off main 59 on GitHub anyway 58
+land shas among missing 0
+missing but ticket commit on main 0
+docs-staleness-fix | 281a7e4fa 2026-12-13 Fix 69 stale claims in docs, the knowledge bundle and READMEs
+missing found by Loop-Ticket trailer on main 0 of 1 | all done tickets with trailer 137 of 141
+no trailer: ['docs-staleness-fix']

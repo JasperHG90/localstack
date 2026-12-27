@@ -1,0 +1,1 @@
+{"at": "2026-12-27T18:19:54+00:00", "command": "S=/tmp/claude-1000/s/467835705317/scratchpad/records; uv run -q --project cli python $S/render.py $S/spk $S/ledger && uv run -q --project cli python $S/probe.py $S/spk $S/ledger", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
