@@ -1,0 +1,1 @@
+{"at": "2026-12-27T05:10:33+00:00", "command": "for m in now fixed; do echo \"== $m\"; uv run -q --with pyyaml python /tmp/claude-1000/s/852205602085/scratchpad/gw-spike/spike.py deployments/applications/services/agentgateway/gateway.yaml $m; done; rm -f g.yaml", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}

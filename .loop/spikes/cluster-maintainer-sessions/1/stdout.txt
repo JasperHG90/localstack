@@ -1,0 +1,10 @@
+== now
+missing | asked: None | answered: [{"role":"assistant","content":"Green"}]
+empty | asked: [{"role":"user","content":"colour?"},{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","name":"look","args":"{}"}]},{"role":"tool","content":"green","tool_call_id":"c1"}] | answered: [{"role":"assistant","content":"Green"}]
+null | asked: [{"role":"user","content":"colour?"},{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","name":"look","args":"{}"}]},{"role":"tool","content":"green","tool_call_id":"c1"}] | answered: [{"role":"assistant","content":"Green"}]
+parts | asked: [{"role":"user","content":"colour?"},{"role":"assistant","content":[{"type":"text","text":"hi"}],"tool_calls":[{"id":"c1","type":"function","name":"look","args":"{}"}]},{"role":"tool","content":"green","tool_call_id":"c1"}] | answered: [{"role":"assistant","content":"Green"}]
+== fixed
+missing | asked: [{"role":"user","content":"colour?"},{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","name":"look","args":"{}"}]},{"role":"tool","content":"green","tool_call_id":"c1"}] | answered: [{"role":"assistant","content":"Green"}]
+empty | asked: [{"role":"user","content":"colour?"},{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","name":"look","args":"{}"}]},{"role":"tool","content":"green","tool_call_id":"c1"}] | answered: [{"role":"assistant","content":"Green"}]
+null | asked: [{"role":"user","content":"colour?"},{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","name":"look","args":"{}"}]},{"role":"tool","content":"green","tool_call_id":"c1"}] | answered: [{"role":"assistant","content":"Green"}]
+parts | asked: [{"role":"user","content":"colour?"},{"role":"assistant","content":[{"type":"text","text":"hi"}],"tool_calls":[{"id":"c1","type":"function","name":"look","args":"{}"}]},{"role":"tool","content":"green","tool_call_id":"c1"}] | answered: [{"role":"assistant","content":"Green"}]

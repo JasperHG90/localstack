@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "cluster-maintainer-sessions",
+  "n": 1,
+  "command": "for m in now fixed; do echo \"== $m\"; uv run -q --with pyyaml python /tmp/claude-1000/s/852205602085/scratchpad/gw-spike/spike.py deployments/applications/services/agentgateway/gateway.yaml $m; done; rm -f g.yaml",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/gw-spike/spike.py",
+      "copy": "files/spike.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "982bc9c0e1aeedbe9e8ad49e1d27af7e6ebf989a",
+  "fingerprint": "0d816299837d2fd4cc216084d67db13c08bece43c6ace6e0d114a694622d3179",
+  "started_at": "2026-12-27T05:10:29+00:00",
+  "finished_at": "2026-12-27T05:10:33+00:00",
+  "duration_seconds": 4.034,
+  "timeout_seconds": 110.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.0.0",
+  "moved_from": null
+}
