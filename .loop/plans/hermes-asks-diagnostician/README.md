@@ -30,13 +30,16 @@ a small plugin that Hermes loads from its config folder. It sends the question t
 fixed address, Hermes's token sidecar, which adds Hermes's Vault token and passes the call
 to the gateway.
 
-Hermes ships an A2A client, the toolset `a2a`, and it stays off. Its tools call any
+Hermes ships an A2A client, the toolset `a2a`, and this change turns it off everywhere, in
+`agent.disabled_toolsets`. Today no platform lists it, but a cron job names its own
+toolsets and could still get it. Its tools call any
 address the model names, from the process that holds Hermes's tokens, which ADR 0066 put
 out of the model's reach. It also leaves the sidecar after it read an agent's card, so the
 gateway refuses it (spike:hermes-asks-diagnostician/1).
 
 Hermes turns a plugin's tools on for every platform, so cron jobs, email and tasks from
-other agents can ask too. That is accepted: Hermes gets only the cause and the next step,
+other agents can ask too. This plan takes that as it is, and the pull request tells the
+operator: Hermes gets only the cause and the next step,
 and the tool can do nothing else.
 
 Hermes stops a tool after 420 seconds by default. The limit becomes 600, above the 570
@@ -47,7 +50,7 @@ cluster and the answer comes from the diagnostician.
 
 ## Problems
 
-- P1: Hermes has no tool that can ask for a diagnosis.
+- P1: Hermes has no tool that can ask for a diagnosis, and the client it ships is too open to use.
 
 ## Goals
 
