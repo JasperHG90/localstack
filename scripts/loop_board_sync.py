@@ -1,9 +1,10 @@
 """Make GitHub's issues and one Projects board match the loop's open tickets.
 
-  python scripts/loop_board_sync.py LEDGER --repo OWNER/NAME --project N
+  python scripts/loop_board_sync.py LEDGER --repo OWNER/NAME --project TITLE
 
 LEDGER is a checkout of the loop-state branch, which loopctl pushes. The sync
-only reads it: edits made on GitHub are overwritten. Issues are written with
+only reads it: edits made on GitHub are overwritten. The project, its fields and
+its views are made here too, so a lost board comes back on the next run. Issues are written with
 GITHUB_TOKEN. GitHub does not let that token reach a project, so the board uses
 LOOP_BOARD_TOKEN, a classic token with only the project scope.
 
@@ -48,13 +49,33 @@ FIELDS: dict[str, tuple[str, dict[str, str]]] = {
     "Horizon": ("SINGLE_SELECT", HORIZONS),
 }
 
-PROJECT = """query($number: Int!) { viewer { projectV2(number: $number) {
+# Each view is a board with this field's options as its columns.
+VIEWS = {"Kanban": "Stage", "Roadmap": "Horizon"}
+
+PROJECTS = """query { viewer {
   id
+  login
+  projectsV2(first: 100) { nodes { id title closed } }
+} }"""
+CREATE_PROJECT = """mutation($owner: ID!, $title: String!) {
+  createProjectV2(input: {ownerId: $owner, title: $title}) { projectV2 { id } }
+}"""
+PROJECT = """query($project: ID!) { node(id: $project) { ... on ProjectV2 {
+  number
   fields(first: 100) { nodes {
-    ... on ProjectV2FieldCommon { id name }
+    ... on ProjectV2FieldCommon { id databaseId name }
     ... on ProjectV2SingleSelectField { options { id name } }
   } }
+  views(first: 100) { nodes {
+    id
+    name
+    layout
+    verticalGroupByFields(first: 1) { nodes { ... on ProjectV2FieldCommon { name } } }
+  } }
 } } }"""
+DELETE_VIEW = """mutation($view: ID!) {
+  deleteProjectV2View(input: {viewId: $view}) { clientMutationId }
+}"""
 ITEMS = """query($project: ID!, $after: String) { node(id: $project) { ... on ProjectV2 {
   items(first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
@@ -76,7 +97,7 @@ CREATE_FIELD = """mutation($project: ID!, $name: String!, $type: ProjectV2Custom
   createProjectV2Field(input: {
     projectId: $project, name: $name, dataType: $type, singleSelectOptions: $options
   }) { projectV2Field {
-    ... on ProjectV2FieldCommon { id name }
+    ... on ProjectV2FieldCommon { id databaseId name }
     ... on ProjectV2SingleSelectField { options { id name } }
   } }
 }"""
@@ -223,11 +244,23 @@ class Issues:
 
 
 class Board:
-    def __init__(self, http: httpx.Client, number: int) -> None:
+    def __init__(self, http: httpx.Client, title: str) -> None:
         self._http = http
-        project = self._query(PROJECT, number=number)["viewer"]["projectV2"]
-        self._id: str = project["id"]
+        viewer = self._query(PROJECTS)["viewer"]
+        self._owner: str = viewer["login"]
+        found = [
+            p
+            for p in viewer["projectsV2"]["nodes"]
+            if p["title"] == title and not p["closed"]
+        ]
+        if not found:
+            created = self._write(CREATE_PROJECT, owner=viewer["id"], title=title)
+            found = [created["createProjectV2"]["projectV2"]]
+        self._id: str = found[0]["id"]
+        project = self._query(PROJECT, project=self._id)["node"]
+        self._number: int = project["number"]
         self._fields = {f["name"]: f for f in project["fields"]["nodes"] if f}
+        self._views: list[dict[str, Any]] = project["views"]["nodes"]
 
     def _query(self, query: str, **variables: Any) -> dict[str, Any]:
         payload = {"query": query, "variables": variables}
@@ -239,7 +272,29 @@ class Board:
 
     def _write(self, query: str, **variables: Any) -> dict[str, Any]:
         time.sleep(WRITE_PAUSE_SECONDS)
-        return self._query(query, project=self._id, **variables)
+        return self._query(query, **variables)
+
+    def ensure_views(self) -> None:
+        for name, column in VIEWS.items():
+            same_name = [v for v in self._views if v["name"] == name]
+            stale = [v for v in same_name if _columns(v) != column]
+            if len(stale) == len(same_name):
+                self._create_view(name, column)
+            for view in stale:
+                self._write(DELETE_VIEW, view=view["id"])
+
+    def _create_view(self, name: str, column: str) -> None:
+        # GraphQL cannot choose a view's columns, so this call is REST. Its path takes the
+        # login: the numeric id its documentation names returns 404.
+        path = f"/users/{self._owner}/projectsV2/{self._number}/views"
+        columns = [self._fields[column]["databaseId"]]
+        time.sleep(WRITE_PAUSE_SECONDS)
+        _checked(
+            self._http.post(
+                path,
+                json={"name": name, "layout": "board", "vertical_group_by": columns},
+            )
+        )
 
     def ensure_fields(self) -> None:
         for name, (kind, colors) in FIELDS.items():
@@ -251,7 +306,7 @@ class Board:
                     {"name": option, "color": color, "description": ""}
                     for option, color in colors.items()
                 ]
-            created = self._write(CREATE_FIELD, **variables)
+            created = self._write(CREATE_FIELD, project=self._id, **variables)
             self._fields[name] = created["createProjectV2Field"]["projectV2Field"]
 
     def items(self) -> dict[str, dict[str, Any]]:
@@ -269,7 +324,7 @@ class Board:
 
     def add(self, node_id: str) -> dict[str, Any]:
         # GitHub lists a new item only after a delay, so use the id it returns.
-        added = self._write(ADD_ITEM, content=node_id)
+        added = self._write(ADD_ITEM, project=self._id, content=node_id)
         item: dict[str, Any] = added["addProjectV2ItemById"]["item"]
         return item
 
@@ -280,14 +335,26 @@ class Board:
                 continue
             field = self._fields[name]
             if value is None:
-                self._write(CLEAR_VALUE, item=item["id"], field=field["id"])
+                self._write(
+                    CLEAR_VALUE, project=self._id, item=item["id"], field=field["id"]
+                )
             else:
                 self._write(
                     SET_VALUE,
+                    project=self._id,
                     item=item["id"],
                     field=field["id"],
                     value=_field_value(field, value),
                 )
+
+
+def _columns(view: dict[str, Any]) -> str | None:
+    """The field whose options are the view's columns, or None if it is not a board."""
+    fields = view["verticalGroupByFields"]["nodes"]
+    if view["layout"] != "BOARD_LAYOUT" or not fields:
+        return None
+    name: str = fields[0]["name"]
+    return name
 
 
 def _field_value(field: dict[str, Any], value: Any) -> dict[str, Any]:
@@ -350,6 +417,7 @@ def sync_board(
     tickets: dict[str, Ticket], owned: dict[str, dict[str, Any]], board: Board
 ) -> None:
     board.ensure_fields()
+    board.ensure_views()
     items = board.items()
     for ticket in tickets.values():
         if ticket.slug not in owned:
@@ -365,13 +433,13 @@ def sync_board(
 def sync(
     ledger: Path,
     repo: str,
-    project: int,
+    title: str,
     issue_http: httpx.Client,
     board_http: httpx.Client,
 ) -> None:
     tickets = read_tickets(ledger)
     owned = sync_issues(ledger, repo, tickets, Issues(issue_http, repo))
-    sync_board(tickets, owned, Board(board_http, project))
+    sync_board(tickets, owned, Board(board_http, title))
     print(
         f"loop-board-sync: {sum(t.open for t in tickets.values())} open tickets in sync"
     )
@@ -381,7 +449,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--repo", required=True)
-    parser.add_argument("--project", type=int, required=True)
+    parser.add_argument("--project", required=True, help="the project's title")
     args = parser.parse_args()
     with (
         client(os.environ["GITHUB_TOKEN"]) as issue_http,
