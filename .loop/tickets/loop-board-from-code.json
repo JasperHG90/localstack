@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-from-code",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -122,8 +122,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "86d236bd1acf3e18befd37c781198839b426f3e68e9b59feacd40696502d3231",
   "intent": {
@@ -155,8 +155,14 @@
       "to": "verifying",
       "at": "2026-12-27T10:00:16+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-27T10:05:54+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-27T10:00:24+00:00"
+  "at": "2026-12-27T10:05:54+00:00"
 }
