@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.0.0
-  at: '2026-12-27T06:01:50+00:00'
+  at: '2026-12-27T06:01:51+00:00'
 slug: hermes-asks-diagnostician
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-asks-diagnostician/2
@@ -24,7 +24,14 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The image the lab runs (0.23.4-3), offline, with the lab's config.yaml, the plugin as it ships and a made-up gateway inside the container.
+
+- The plugin loads from $HERMES_HOME/plugins once `plugins.enabled` names it, and its toolset is on for telegram, email, a2a and cron. No `a2a_*` tool shows on any of them.
+- Hermes keeps plugin tools behind `tool_search`: `ask_diagnostician` is listed by name in that tool's description, and a search on "a2a cluster maintainer agent", the words Hermes tried live, finds it.
+- A question arrives at /a2a/cluster-diagnostician and the answer comes back. A 503 comes back as a readable error.
+- `timeouts.tools` sets both limits to 600 seconds.
+
+Left out: Telegram itself and the real gateway, which row r4 checks after the deploy. Settles the plan's risk.
 
 ## Files
 
