@@ -1,15 +1,11 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-asks-diagnostician",
-  "plan_hash": "61cf3d5f741db02a26ee70ead31a995ab1e39d2fcb115a5d225b562b2ed92c7b",
+  "plan_hash": "1868c945e9e954800f4d2647d08c5a34b26420a309e4ffe9759c6f05ceac69b6",
   "problems": [
     {
       "id": "P1",
-      "text": "Hermes has no tool and no known agent to ask for a diagnosis."
-    },
-    {
-      "id": "P2",
-      "text": "Hermes's A2A client leaves the token sidecar after it read the agent's card, so the gateway refuses its call."
+      "text": "Hermes has no tool that can ask for a diagnosis."
     }
   ],
   "goals": [
@@ -21,45 +17,25 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "Hermes's Telegram chat can call the diagnostician by name",
+      "change": "Hermes can ask the diagnostician a question, and cannot use the tool to call anything else",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P1",
       "fixes_index": 0,
-      "needs": [
-        "O2"
-      ],
-      "needs_index": [
-        1
-      ],
-      "touches": [
-        "deployments/applications/services/hermes/config.yaml",
-        "deployments/applications/services.tf",
-        "docs/reference/llm-gateway.md",
-        ".okf/components/hermes.md"
-      ],
-      "checked_by": "a test of the rendered config, and a question on Telegram after the deploy",
-      "seen_by": "operator"
-    },
-    {
-      "id": "O2",
-      "change": "The call stays on Hermes's token sidecar and carries its token",
-      "kind": "support",
-      "goal": "G1",
-      "goal_index": 0,
-      "fixes": "P2",
-      "fixes_index": 1,
       "needs": [],
       "needs_index": [],
       "touches": [
-        "deployments/applications/services/agentgateway/token_proxy.yaml",
+        "new:deployments/applications/services/hermes/ask_diagnostician.py",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes.hcl",
         "deployments/applications/services.tf",
-        ".okf/components/agentgateway.md",
-        "new:cli/tests/test_hermes_a2a_client.py"
+        "docs/reference/llm-gateway.md",
+        ".okf/components/hermes.md",
+        "new:cli/tests/test_hermes_asks_diagnostician.py"
       ],
-      "checked_by": "a test that sends a card and a call through the real sidecar",
-      "seen_by": "calling code"
+      "checked_by": "tests of the tool against a made-up gateway, and a question on Telegram after the deploy",
+      "seen_by": "operator"
     }
   ]
 }
