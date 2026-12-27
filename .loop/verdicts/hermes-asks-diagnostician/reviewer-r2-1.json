@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "A JSON-RPC error's text now reaches the model, and the test asserts it.",
+      "anchor": "deployments/applications/services/hermes/ask_diagnostician.py:48",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "Both comments on 570 seconds are now true.",
+      "anchor": "deployments/applications/services/hermes/ask_diagnostician.py:14",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "ask_diagnostician.py is in the sources of the Hermes page.",
+      "anchor": ".okf/components/hermes.md:17",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "938eac2026e6ef7c5c67536a19a1952116dab70487df9a049e2b970325c9c890",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.0.0",
+  "at": "2026-12-27T06:33:21+00:00",
+  "checklist": null
+}
