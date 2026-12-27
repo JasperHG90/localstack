@@ -1,14 +1,49 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-metrics",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "acf3265a49709313996993d58b67e5b577d8c0fe66fcf3b1fe2c181b6f5b65e5",
+    "tree": "50b2affe73a2514b324af680a78e0ef3e73bbf07",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261227T044036+0000-b65c675c",
+        "paths": [
+          "cli/tests/test_openobserve_alerts.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261227T044036+0000-9ef7e57f",
+        "paths": [
+          "deployments/applications/openobserve/dashboards/cluster-maintainer.json"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/agentgateway.md",
+          ".okf/components/observability-pipeline.md"
+        ]
+      }
+    ],
+    "at": "2026-12-27T04:40:36+00:00"
+  },
   "ask": "j-20261227T035312+0000-ff235ef0",
   "split": null,
   "split_plan_hash": "832eaf88a76a4ced580fc82ed82ab4cfb513eb705523f6f9f112b086846ea2f9",
@@ -143,8 +178,14 @@
       "to": "fixing",
       "at": "2026-12-27T04:32:19+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-27T04:40:36+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T04:40:30+00:00"
+  "at": "2026-12-27T04:40:36+00:00"
 }
