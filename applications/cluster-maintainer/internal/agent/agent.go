@@ -3,11 +3,14 @@ package agent
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/cloudwego/eino-ext/components/model/openai"
 	"github.com/cloudwego/eino/adk"
+	"github.com/cloudwego/eino/components/model"
 	"github.com/cloudwego/eino/components/tool"
 	"github.com/cloudwego/eino/compose"
 	"github.com/cloudwego/eino/schema"
@@ -32,7 +35,7 @@ func New(ctx context.Context, m ModelConfig, name, instruction string, tools []t
 		return nil, err
 	}
 	agent, err := adk.NewChatModelAgent(ctx, &adk.ChatModelAgentConfig{
-		Name: name, Description: name, Instruction: instruction, Model: chat,
+		Name: name, Description: name, Instruction: instruction, Model: answering{chat},
 		ToolsConfig:   adk.ToolsConfig{ToolsNodeConfig: compose.ToolsNodeConfig{Tools: tools}},
 		MaxIterations: steps,
 		Handlers:      []adk.ChatModelAgentMiddleware{&lastTurn{&adk.BaseChatModelAgentMiddleware{}, steps}},
@@ -69,6 +72,30 @@ func (l *lastTurn) BeforeModelRewriteState(ctx context.Context, state *adk.ChatM
 	last.ToolInfos = nil
 	last.Messages = append(slices.Clone(state.Messages), schema.UserMessage(answerNow))
 	return ctx, &last, nil
+}
+
+// answering holds the model to its last turn. The model may call a tool that the
+// request did not offer, next to its answer or instead of it. The run would end
+// on that call and lose the answer.
+type answering struct{ model.BaseChatModel }
+
+func (a answering) Generate(ctx context.Context, messages []*schema.Message, opts ...model.Option) (*schema.Message, error) {
+	message, err := a.BaseChatModel.Generate(ctx, messages, opts...)
+	if len(model.GetCommonOptions(nil, opts...).Tools) > 0 {
+		return message, err
+	}
+	if err == nil && strings.TrimSpace(message.Content) == "" {
+		message, err = a.BaseChatModel.Generate(ctx, messages, opts...)
+	}
+	if err != nil {
+		return nil, err
+	}
+	for _, call := range message.ToolCalls {
+		slog.WarnContext(ctx, "dropped a tool call on the last turn", "tool", call.Function.Name)
+	}
+	answer := *message
+	answer.ToolCalls = nil
+	return &answer, nil
 }
 
 // Ask returns the model's final answer to the last of messages.
