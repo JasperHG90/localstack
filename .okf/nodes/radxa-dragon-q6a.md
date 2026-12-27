@@ -70,7 +70,7 @@ The system jobs `node-exporter`, `alloy` and `otel-hostmetrics` run here too.
 Host volumes: `hermes_data` (1 to 5 GiB), `hermes_runtime_data` (1 to 20 GiB), `openviking_data_v2` and the unused
 `openviking_data` (1 to 10 GiB each),
 `driftwatch_data` (unused) and `registry_ui_data` (100 MiB to 1 GiB each), `nats_data`
-(2 to 20 GiB).
+(2 to 20 GiB), `redis_data` (1 to 100 MiB).
 
 ## Firewall rules that name this node
 
@@ -126,9 +126,6 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
   about 6.7 GB steady, and says it was never measured on the node. Its extra
   1.3 GB for the nightly backups no longer applies: they moved to ubuntu on
   2026-12-14. Confirm with `free -m` before raising anything.
-- **Redis loses its users on restart.** Vault-minted ACL users live only in
-  memory, so any restart of the Redis task (a node reboot included) leaves
-  consumers such as embark serving uncached until they are restarted by hand.
 - **DNS falls back past the router.** NetworkManager writes
   `/etc/resolv.conf` here, not a `127.0.0.53` stub. `configure_dns.yml` adds
   `1.1.1.1` and `9.9.9.9` after the router and keeps `search home`

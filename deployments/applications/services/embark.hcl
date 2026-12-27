@@ -237,11 +237,8 @@ ${models_list}
       # Redis secrets engine and revoked on lease expiry -- `.Data.username`,
       # not `.Data.data.username`, because that engine is not KV v2.
       #
-      # The TTL is 15m by design (redis_secrets_engine.tf): dynamic users live
-      # only in Redis's memory, so any restart of the redis task wipes them
-      # while Vault still thinks the leases are good. A short TTL bounds that
-      # desync. change_mode restart means a renewed lease restarts embark
-      # rather than leaving it holding a revoked password.
+      # change_mode restart means a new credential restarts embark rather than
+      # leaving it holding a revoked password.
       template {
         data = <<-EOF
         {{- with secret "redis/creds/cache-embark" }}

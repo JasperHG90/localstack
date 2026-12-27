@@ -1,7 +1,7 @@
 ---
 type: component
 title: Vault's dynamic secrets engines
-description: "The four engines that mint short-lived credentials: nomad and consul, whose mounts and management tokens Ansible owns while Terraform owns the roles, and the redis and postgres database engines, which Terraform owns end to end, postgres from the applications root. Says who reads each role and records the traps: lease TTL is a mount property, Redis users vanish on restart, and a max_ttl too short restarts the consumer."
+description: "The four engines that mint short-lived credentials: nomad and consul, whose mounts and management tokens Ansible owns while Terraform owns the roles, and the redis and postgres database engines, which Terraform owns end to end, postgres from the applications root. Says who reads each role and records the traps: lease TTL is a mount property, a renewal does not re-create a Redis user, and a max_ttl too short restarts the consumer."
 tags: [vault, secrets-engines, nomad, consul, redis, postgres, database, terraform, ansible]
 status: stable
 generated:
@@ -128,11 +128,10 @@ Traps:
   mount from the applications root and kept it for later work. Its file was
   deleted in commit 19c1696, and that root's state may still track the mount,
   so reusing the path risks one root destroying the other's engine.
-- **Redis users exist only in memory.** Any restart of the redis task wipes
-  every minted user while Vault still holds valid leases. A renewal does not
-  re-create them, because `renew_statements` is empty. The fix is restarting
-  the consumer (`nomad job restart embark`) so it mints again. Until then
-  embark serves uncached.
+- **A renewal does not re-create a Redis user**, because `renew_statements` is
+  empty. A user that Redis lost stays lost while Vault holds a valid lease, so
+  the redis job saves its users to disk. See
+  [Redis](/components/redis.md#minted-users-survive-a-restart).
 - **`max_ttl` decides restarts.** At `max_ttl` the template must mint a new
   user, the password changes, and embark's `change_mode = "restart"` fires.
   At 1h that was 17 restarts in 15 hours of a GPU service with a 25-second

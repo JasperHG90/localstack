@@ -16,6 +16,13 @@ job "redis" {
       }
     }
 
+    volume "redis_data_volume" {
+      type            = "host"
+      source          = "redis_data"
+      access_mode     = "single-node-writer"
+      attachment_mode = "file-system"
+    }
+
     task "redis" {
       driver = "podman"
 
@@ -33,21 +40,17 @@ job "redis" {
 
       config {
         image = "docker.io/library/redis:7-alpine"
-        args  = ["redis-server", "/secrets/redis.conf"]
+        args  = ["sh", "/local/start.sh"]
         ports = ["cache"]
       }
 
       vault {}
 
-      ### Only the `default` user's password is templated here: it is what
-      ### Vault's redis-database-plugin authenticates with
-      ### (redis_secrets_engine.tf) to mint and revoke the short-lived ACL
-      ### users every caller actually uses. No caller is ever handed this
-      ### password. Rendered to `secrets/`, not `local/`: every other
-      ### credential-bearing template in this repo (haproxy.hcl's TLS key,
-      ### postgres.hcl's admin password) uses the per-alloc tmpfs, which is
-      ### private to this task and torn down with the alloc.
-      ###
+      volume_mount {
+        volume      = "redis_data_volume"
+        destination = "/data"
+      }
+
       ### `save ""` + `appendonly no`: this is a cache, not a store. A
       ### restart is a cold cache, not a data-loss incident, and skipping
       ### snapshotting avoids disk I/O this node doesn't need to pay for.
@@ -73,26 +76,73 @@ job "redis" {
       ### embark.hcl's Jetson figures, nothing here has checked what the host
       ### actually has. Confirm with `free -m` before raising anything else.
       ###
-      ### Every Vault-minted ACL user (redis_secrets_engine.tf) lives only
-      ### in Redis's memory — there is no `aclfile` — so ANY restart of this
-      ### task (OOM, reschedule, node reboot, `nomad job restart`, not just
-      ### a config change) wipes every outstanding user while Vault still
-      ### considers their leases valid. Nothing recovers that on its own: a
-      ### lease RENEWAL does not re-run creation_statements (renew_statements
-      ### is empty), so only a re-mint rebuilds the user, and the role's
-      ### max_ttl is 720h. Restart the affected consumer by hand -- for
-      ### embark, `nomad job restart embark` -- which re-reads the secret and
-      ### mints a new user. Until then that consumer logs its own cache
-      ### warning and serves uncached.
+      ### `aclfile` is where the script below saves the users that Vault mints.
+      ### Redis takes no `requirepass` beside it, so the script writes the
+      ### `default` user there too.
       template {
         data        = <<EOH
-requirepass {{ with secret "${redis_admin_secret}" }}{{ .Data.data.password }}{{ end }}
+aclfile /data/users.acl
 save ""
 appendonly no
 maxmemory 384mb
 maxmemory-policy allkeys-lru
 EOH
-        destination = "secrets/redis.conf"
+        destination = "local/redis.conf"
+      }
+
+      ### Only the `default` user's password is templated here: it is what
+      ### Vault's redis-database-plugin authenticates with
+      ### (redis_secrets_engine.tf) to mint and revoke the short-lived ACL
+      ### users every caller actually uses. No caller is ever handed this
+      ### password. Rendered to `secrets/`, not `local/`: every other
+      ### credential-bearing template in this repo (haproxy.hcl's TLS key,
+      ### postgres.hcl's admin password) uses the per-alloc tmpfs, which is
+      ### private to this task and torn down with the alloc.
+      template {
+        data        = "{{ with secret \"${redis_admin_secret}\" }}{{ .Data.data.password }}{{ end }}"
+        destination = "secrets/admin-password"
+      }
+
+      ### Redis keeps ACL users in memory, and Vault's plugin never tells it to
+      ### save them. A restart used to delete every user while Vault went on
+      ### renewing its lease, for up to 720h. Saving within seconds of a change
+      ### leaves one gap: a user minted that shortly before a crash is lost, and
+      ### one revoked then comes back, with a password Vault no longer hands out.
+      ###
+      ### The file holds SHA-256 hashes. Both writers put a whole file in place,
+      ### so a power-off cannot leave half of one, which Redis would refuse.
+      template {
+        data        = <<EOH
+#!/bin/sh
+set -eu
+users=/data/users.acl
+password=$(cat /secrets/admin-password)
+
+touch "$users"
+{
+  printf 'user default on #%s ~* &* +@all\n' "$(printf %s "$password" | sha256sum | cut -d' ' -f1)"
+  sed '/^user default /d' "$users"
+} > "$users.new"
+sync
+mv "$users.new" "$users"
+
+save_users() {
+  saved=
+  while sleep 5; do
+    now=$(redis-cli ACL LIST | sort)
+    [ "$now" = "$saved" ] && continue
+    if [ "$(redis-cli ACL SAVE)" = OK ]; then
+      saved=$now
+    else
+      echo "cannot save the users to $users" >&2
+    fi
+  done
+}
+REDISCLI_AUTH=$password save_users &
+
+exec docker-entrypoint.sh redis-server /local/redis.conf
+EOH
+        destination = "local/start.sh"
       }
 
       ### cpu 500, raised from 200. Nothing sets `cpu_hard_limit`, here or in
