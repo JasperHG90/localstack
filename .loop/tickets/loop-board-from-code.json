@@ -1,14 +1,39 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-from-code",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "339b3639761031116464d8ed89babf1cc104e5af149a0f6d55a342def7489b9b",
+    "tree": "9d641ab480eb7786ecf97b0c1122140084ebb4ea",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261227T100935+0000-46da431c",
+        "paths": [
+          "cli/tests/test_loop_board_sync.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/reference/github-actions.md"
+        ]
+      }
+    ],
+    "at": "2026-12-27T10:09:35+00:00"
+  },
   "ask": "j-20261227T094151+0000-b4ce6391",
   "split": "j-20261227T095340+0000-f9661111",
   "split_plan_hash": "86d236bd1acf3e18befd37c781198839b426f3e68e9b59feacd40696502d3231",
@@ -162,8 +187,14 @@
       "to": "fixing",
       "at": "2026-12-27T10:05:54+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-27T10:09:35+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-27T10:09:30+00:00"
+  "at": "2026-12-27T10:09:35+00:00"
 }
