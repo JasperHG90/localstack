@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-asks-diagnostician",
+  "n": 1,
+  "command": "D=$(mktemp -d) && sed 's#file: /secrets/token#file: /tmp/token#' deployments/applications/services/agentgateway/token_proxy.yaml > $D/t.yaml && cd $D && uv run -q --with pyyaml python /tmp/claude-1000/s/852205602085/scratchpad/a2a-rec/spike.py t.yaml /tmp/claude-1000/s/852205602085/scratchpad/hermes-src",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/a2a-rec/spike.py",
+      "copy": "files/spike.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "59ca5dc90251a3b2fa459ae7160fade1131cf43a",
+  "fingerprint": "21c9cb075f9f89e72414c0bc4b0808934f01dcb1ca252b5ae7a87236b0c0884b",
+  "started_at": "2026-12-27T05:55:48+00:00",
+  "finished_at": "2026-12-27T05:55:58+00:00",
+  "duration_seconds": 9.698,
+  "timeout_seconds": 110.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.0.0",
+  "moved_from": null
+}
