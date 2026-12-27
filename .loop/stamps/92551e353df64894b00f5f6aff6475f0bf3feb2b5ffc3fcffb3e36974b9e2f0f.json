@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "92551e353df64894b00f5f6aff6475f0bf3feb2b5ffc3fcffb3e36974b9e2f0f",
+  "slug": "hermes-asks-diagnostician",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest -q tests/test_hermes_asks_diagnostician.py",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 10,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest -q tests/test_hermes_asks_diagnostician.py tests/test_hermes_version.py tests/test_hermes_a2a.py",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 37,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r5",
+      "kind": "eval-row",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 2047,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-27T06:22:21+00:00",
+  "commit": null,
+  "by": "process:loopctl/4.0.0"
+}
