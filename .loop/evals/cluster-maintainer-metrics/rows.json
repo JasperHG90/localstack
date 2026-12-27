@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "GET /metrics on an agent counts finished tasks per caller and result, with the seconds they took, and holds no question, answer or token",
+      "fails_when": "a failed task counts as completed, a duration is missing, a caller's name that is not in the callers file appears, or text of a question appears",
+      "command": "just --justfile applications/cluster-maintainer/justfile --working-directory applications/cluster-maintainer test",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the playbook installs node_exporter and lets only Prometheus's node reach it, lets only that node and agentgateway's reach the agents' ports, and Prometheus scrapes the board and both agents",
+      "fails_when": "another address may connect, or a scrape target differs from the board's address and ports",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k metrics",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "agentgateway passes no request for /metrics",
+      "fails_when": "a rule of the two routes would let GET /metrics through",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py -k gateway",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "OpenObserve gets the boot times and the task counts, each read by a dashboard or an alert, and an alert fires when an agent is down",
+      "fails_when": "the list of shipped metrics and the metrics that dashboards and alerts read differ, or no alert reads up of the agents' job",
+      "command": "uv run --directory cli pytest -q tests/test_openobserve_dashboards.py tests/test_openobserve_alerts.py",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "on the live system Prometheus scrapes the board and both agents, another node cannot connect to port 9100 of the board, and the diagnostician answers from the boot time when ubuntu last started",
+      "fails_when": "a target is down, the port answers another node, or the answer is wrong; checked by hand on the live system",
+      "judgment": true
+    },
+    {
+      "id": "r6",
+      "behavior": "the docs say that the board is watched and list the new alert, and no page still says that nothing watches it",
+      "fails_when": "a page states as fact something the change made false; an accepted decision gets a dated correction",
+      "judgment": true
+    },
+    {
+      "id": "r7",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    }
+  ]
+}
