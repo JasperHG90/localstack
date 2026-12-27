@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "Hermes's config names one agent, the diagnostician, at the sidecar's port and the gateway's path for it, waits as long as the diagnostician may take, and gives the a2a toolset to Telegram but not to the platforms email and a2a",
+      "fails_when": "the address does not match the sidecar's port or the gateway's route, hermes is not among the route's callers, another agent is named, the toolset is missing on Telegram, or tasks from other agents or email get it",
+      "command": "uv run --directory cli pytest -q tests/test_hermes_a2a_client.py tests/test_hermes_version.py",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the real sidecar rewrites the address on an agent's card to its own and sends a call to that address on with the token, while a model call still passes with the token",
+      "fails_when": "the card keeps the public address, or a call or a model call arrives without the token",
+      "command": "uv run --directory cli pytest -q -m docker tests/test_hermes_a2a_client.py",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "only Hermes's sidecar has the A2A route, and the configs of the other jobs' sidecars render as before",
+      "fails_when": "another job's sidecar gets the route or changes",
+      "command": "uv run --directory cli pytest -q tests/test_hermes_a2a_client.py tests/test_agentgateway.py",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "on the live system Hermes, asked on Telegram, answers with a diagnosis from the diagnostician",
+      "fails_when": "no call from Hermes on /a2a/cluster-diagnostician with status 200 shows in the gateway's log after the operator asks; checked after the merge",
+      "judgment": true
+    },
+    {
+      "id": "r5",
+      "behavior": "the reference page and the knowledge pages say how Hermes calls the diagnostician and who cannot",
+      "fails_when": "docs/reference/llm-gateway.md, .okf/components/hermes.md or .okf/components/agentgateway.md does not say it",
+      "judgment": true
+    },
+    {
+      "id": "r6",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    }
+  ]
+}
