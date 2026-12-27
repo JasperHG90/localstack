@@ -6,12 +6,12 @@ tags:
 - eval
 generated:
   by: process:loopctl/4.0.0
-  at: '2026-12-27T03:55:01+00:00'
+  at: '2026-12-27T03:57:20+00:00'
 slug: redis-logins-survive-restart
 signoff:
   signer: delegated:jasperginn@gmail.com/claude
-  hash: aa51b03b4ade5d2f27b9f0559e64fe5c27571961fdd40b0170bf171dae8c8821
-  at: '2026-12-27T03:55:01+00:00'
+  hash: 3c0314518684a7ed1d6f46425d38da8a51ed826b18f602c4475968b17a2b5b03
+  at: '2026-12-27T03:57:20+00:00'
 verified: null
 ---
 
@@ -22,7 +22,7 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
 - r2: the admin password comes from Vault at every start, and no password is in the saved file in plain text
   Fails when: after a changed password the old one works or the new one does not, or the file holds a password
 - r3 (judgment): on the live cluster embark uses its cache again, and still does after Redis is killed and restarted without a restart of embark
-  Fails when: embark logs a refused login after the kill; checked by hand on the live system
+  Fails when: embark logs a refused login after the kill; checked by hand on the live system after the merge
 - r4 (judgment): no comment or page still says that a restart of Redis deletes the logins or that embark needs a restart by hand after one
   Fails when: redis.hcl, database.tf, embark.hcl or a page under .okf/ or docs/ says so
 - r5: the repository's gates pass

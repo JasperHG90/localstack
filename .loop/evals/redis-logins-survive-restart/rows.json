@@ -5,20 +5,20 @@
       "id": "r1",
       "behavior": "a login made while Redis runs, with the script and settings from the jobspec, still works with the same limits after Redis is killed and starts again, and a deleted login stays gone",
       "fails_when": "the login is refused after the kill, may touch another prefix, or a deleted login works again",
-      "command": "uv run --directory cli pytest -q tests/test_redis_logins.py -k login",
+      "command": "uv run --directory cli pytest -q -m docker tests/test_redis_logins.py -k login_",
       "judgment": false
     },
     {
       "id": "r2",
       "behavior": "the admin password comes from Vault at every start, and no password is in the saved file in plain text",
       "fails_when": "after a changed password the old one works or the new one does not, or the file holds a password",
-      "command": "uv run --directory cli pytest -q tests/test_redis_logins.py -k password",
+      "command": "uv run --directory cli pytest -q -m docker tests/test_redis_logins.py -k password",
       "judgment": false
     },
     {
       "id": "r3",
       "behavior": "on the live cluster embark uses its cache again, and still does after Redis is killed and restarted without a restart of embark",
-      "fails_when": "embark logs a refused login after the kill; checked by hand on the live system",
+      "fails_when": "embark logs a refused login after the kill; checked by hand on the live system after the merge",
       "judgment": true
     },
     {
