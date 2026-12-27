@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-asks-diagnostician",
+  "plan_hash": "61cf3d5f741db02a26ee70ead31a995ab1e39d2fcb115a5d225b562b2ed92c7b",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes has no tool and no known agent to ask for a diagnosis."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes's A2A client leaves the token sidecar after it read the agent's card, so the gateway refuses its call."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can ask Hermes about the cluster and get the diagnostician's answer."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes's Telegram chat can call the diagnostician by name",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services.tf",
+        "docs/reference/llm-gateway.md",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "a test of the rendered config, and a question on Telegram after the deploy",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The call stays on Hermes's token sidecar and carries its token",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/agentgateway/token_proxy.yaml",
+        "deployments/applications/services.tf",
+        ".okf/components/agentgateway.md",
+        "new:cli/tests/test_hermes_a2a_client.py"
+      ],
+      "checked_by": "a test that sends a card and a call through the real sidecar",
+      "seen_by": "calling code"
+    }
+  ]
+}
