@@ -3,7 +3,7 @@
   "slug": "redis-logins-survive-restart",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -68,8 +68,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "e40d8e7783ff8b2bc3ebca531c2c571ebd01447860cada552cb27a3098d7c7d7",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "33b2051f0dc7dc6f1a7bd0c1e7ca196ea835e385aa0d2917c7f89a52dea380cd",
+    "started_at": "2026-12-27T03:55:04+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "33b2051f0dc7dc6f1a7bd0c1e7ca196ea835e385aa0d2917c7f89a52dea380cd",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -84,5 +103,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T03:55:01+00:00"
+  "at": "2026-12-27T03:55:04+00:00"
 }
