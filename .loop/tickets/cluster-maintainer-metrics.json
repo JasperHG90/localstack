@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-metrics",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -48,7 +48,7 @@
   "split": null,
   "split_plan_hash": "832eaf88a76a4ced580fc82ed82ab4cfb513eb705523f6f9f112b086846ea2f9",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "8ce5e942f9d6ebe6ca06b6c15fac8ac01f4594f4",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -182,8 +182,14 @@
       "to": "verifying",
       "at": "2026-12-27T04:40:36+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T04:42:03+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T04:41:40+00:00"
+  "at": "2026-12-27T04:42:03+00:00"
 }
