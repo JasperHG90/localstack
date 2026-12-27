@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-sessions",
-  "plan_hash": "443aa88428b378b24d0ac3a3038c4a6c9e8eba7491a09e952e48704cd1d19799",
+  "plan_hash": "57bec323c3ec42e800cabae777a97848969f5aaf0fda984a1bf45013fa72bc00",
   "problems": [
     {
       "id": "P1",
@@ -31,7 +31,11 @@
       "needs_index": [],
       "touches": [
         "applications/cluster-maintainer/internal/api/api.go",
-        "applications/cluster-maintainer/internal/server/server.go"
+        "applications/cluster-maintainer/internal/server/server.go",
+        "applications/cluster-maintainer/internal/orchestrator/handler.go",
+        "applications/cluster-maintainer/internal/diagnostician/handler.go",
+        "applications/cluster-maintainer/internal/maintainer/handler.go",
+        ".okf/components/openobserve.md"
       ],
       "checked_by": "a Go test of the headers the model and the other services get",
       "seen_by": "operator"
