@@ -471,3 +471,12 @@ resource "vault_kv_secret_v2" "backup_s3_gcs_credentials" {
     }
   }
 }
+
+### The Nomad token of the cluster maintainer's diagnostician (machine_roles.tf).
+resource "vault_kv_secret_v2" "cluster_diagnostician_nomad" {
+  mount = var.secret_mount
+  name  = "default/cluster-maintainer/nomad"
+  data_json = jsonencode({
+    secret_id = nomad_acl_token.cluster_diagnostician.secret_id
+  })
+}

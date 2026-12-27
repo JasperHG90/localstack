@@ -1045,6 +1045,29 @@ locals {
       path = vault_kv_secret_v2.agentgateway_virtual_key[name].path, field = "API_KEY"
     }
   }
+  # Who calls each of the cluster maintainer's programs: the callers agentgateway
+  # lets in, and for two of them the orchestrator.
+  cluster_maintainer_callers = {
+    diagnostician = setunion(var.cluster_maintainer_a2a_callers["diagnostician"], ["orchestrator"])
+    maintainer    = toset(["orchestrator"])
+    orchestrator  = var.cluster_maintainer_a2a_callers["orchestrator"]
+  }
+  cluster_maintainer_a2a_names = merge([
+    for program, callers in var.cluster_maintainer_a2a_callers : {
+      for caller in callers : "${program}/${caller}" => "CLUSTER_A2A_${upper(replace("${program}_${caller}", "-", "_"))}"
+    }
+  ]...)
+  cluster_maintainer_a2a_tokens = {
+    for name in values(local.cluster_maintainer_a2a_names) : name => {
+      path = vault_kv_secret_v2.agentgateway_cluster_maintainer_a2a.path, field = name
+    }
+  }
+  # The board is outside Nomad and Consul, so its address is written here. Its
+  # playbook lets only this gateway's node connect.
+  cluster_maintainer_routes = [
+    { program = "orchestrator", path = "/a2a/cluster-maintainer", host = "192.168.2.48:8080" },
+    { program = "diagnostician", path = "/a2a/cluster-diagnostician", host = "192.168.2.48:8081" },
+  ]
   # The token agentgateway shows Hermes for each A2A caller.
   hermes_a2a_names = {
     for caller in var.hermes_a2a_callers : caller => "HERMES_A2A_${upper(replace(caller, "-", "_"))}"
@@ -1055,7 +1078,7 @@ locals {
     }
   }
   agentgateway_env = { for group, secrets in {
-    all       = merge(local.agentgateway_provider_keys, local.agentgateway_client_keys, local.agentgateway_virtual_keys, local.hermes_a2a_tokens)
+    all       = merge(local.agentgateway_provider_keys, local.agentgateway_client_keys, local.agentgateway_virtual_keys, local.cluster_maintainer_a2a_tokens, local.hermes_a2a_tokens)
     providers = local.agentgateway_provider_keys
     } : group => join("\n", [
       for name, secret in secrets :
@@ -1099,6 +1122,15 @@ resource "nomad_job" "agentgateway" {
           hermes_a2a_tokens = jsonencode({
             for caller, name in local.hermes_a2a_names : caller => format("$%s", name)
           })
+          cluster_maintainer_routes = [
+            for route in local.cluster_maintainer_routes : merge(route, {
+              callers = jsonencode(var.cluster_maintainer_a2a_callers[route.program])
+              tokens = jsonencode({
+                for caller in var.cluster_maintainer_a2a_callers[route.program] :
+                caller => format("$%s", local.cluster_maintainer_a2a_names["${route.program}/${caller}"])
+              })
+            })
+          ]
         }
       )))
     }

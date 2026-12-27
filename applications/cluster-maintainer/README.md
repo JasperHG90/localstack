@@ -1,7 +1,10 @@
 # cluster-maintainer
 
 Three agents that look after the cluster, as three programs that share no
-credential. Nothing deploys them yet.
+credential. They run on a RISC-V board outside Nomad. To ask them something, see
+[How to ask the cluster maintainer](../../docs/how-to/ask-the-cluster-maintainer.md),
+and to put a change on the board,
+[How to deploy the cluster maintainer](../../docs/how-to/deploy-the-cluster-maintainer.md).
 
 - **orchestrator** is the one you talk to. It asks the other two, and starts a
   check for updates every week.
@@ -164,8 +167,6 @@ just mode=live check
 just mode=live down
 ```
 
-Nobody has had an answer in live mode yet: it has only been tried up to the login.
-
 Live mode files nothing on GitHub: `DRY_RUN` is always set, and the maintainer
 prints each issue and pull request instead. It has a memory of its own, apart from
 the fakes' one. Your question and the log lines it finds go to the model that
@@ -178,6 +179,16 @@ the fakes' one. Your question and the log lines it finds go to the model that
 | `maintainer/github-token` | a fine-grained GitHub token that can only read this repository |
 
 The riscv64 images need a board, since the emulator has no Landlock: see [Test](#test).
+
+## On the board
+
+`compose.board.yaml` goes on top of `compose.yaml` and `compose.live.yaml`. It
+restarts the programs after a reboot, takes the credentials from
+`/etc/cluster-maintainer/`, and gives the orchestrator and the diagnostician a
+fixed address, because systemd forwards agentgateway's calls to them. `DRY_RUN`
+stays set. The maintainer is behind the profile `maintainer`, which the playbook
+turns on once Vault holds a GitHub token. Until then the orchestrator answers
+update questions with an error.
 
 ## Test
 

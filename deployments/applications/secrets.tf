@@ -724,6 +724,86 @@ resource "vault_kv_secret_v2" "agentgateway_virtual_key" {
   })
 }
 
+### The cluster maintainer runs on a RISC-V board without Vault, so a playbook
+### (bootstrap/playbooks/configure_cluster_maintainer.yml) copies these there. Each
+### name in a program's secret is the name of a file in that program's folder.
+###
+### One token per caller of each program: a program reads its own callers file, so
+### with one token for all it could pose as a caller at the next program.
+resource "random_id" "cluster_maintainer_a2a" {
+  for_each    = toset(flatten([for program, callers in local.cluster_maintainer_callers : [for caller in callers : "${program}/${caller}"]]))
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "cluster_maintainer" {
+  for_each = local.cluster_maintainer_callers
+
+  mount = var.secret_mount
+  name  = "default/cluster-maintainer/${each.key}"
+  data_json = jsonencode(merge(
+    {
+      callers       = join("", [for caller in each.value : "${caller}:${random_id.cluster_maintainer_a2a["${each.key}/${caller}"].b64_url}\n"])
+      gateway-token = jsondecode(vault_kv_secret_v2.agentgateway_virtual_key["cluster-${each.key}"].data_json).API_KEY
+    },
+    each.key != "orchestrator" ? {} : {
+      for program in ["diagnostician", "maintainer"] :
+      "${program}-token" => random_id.cluster_maintainer_a2a["${program}/orchestrator"].b64_url
+    },
+  ))
+}
+
+### The same tokens for agentgateway, which shows them to the programs.
+resource "vault_kv_secret_v2" "agentgateway_cluster_maintainer_a2a" {
+  mount = var.secret_mount
+  name  = "default/agentgateway/cluster-maintainer-a2a"
+  data_json = jsonencode({
+    for key, name in local.cluster_maintainer_a2a_names : name => random_id.cluster_maintainer_a2a[key].b64_url
+  })
+}
+
+### The diagnostician's OpenObserve login. Placeholders, which the script below
+### replaces. It may not read traces, which hold every gateway caller's prompts.
+resource "vault_kv_secret_v2" "openobserve_cluster_diagnostician_login" {
+  mount = var.secret_mount
+  name  = "default/cluster-maintainer/openobserve"
+  data_json = jsonencode({
+    user  = "unset"
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
+resource "terraform_data" "openobserve_cluster_diagnostician_login" {
+  triggers_replace = timestamp()
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_service_login.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      vault_kv_secret_v2.openobserve_cluster_diagnostician_login.name,
+      "cluster-diagnostician@lab.orangecluster.nl",
+      "cluster_diagnostician",
+      "logs:nomad=AllowGet",
+      "logs:journal=AllowGet",
+      "metrics:_all_default=AllowGet",
+    ])
+  }
+}
+
 ### Encrypts the UI's session cookie. A new value signs everyone out.
 resource "random_id" "agentgateway_cookie" {
   byte_length = 32

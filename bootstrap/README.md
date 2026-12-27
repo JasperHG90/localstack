@@ -2,6 +2,11 @@
 
 Ansible playbooks and roles for provisioning the cluster. Run `just bootstrap` to execute the full pipeline.
 
+The RISC-V board that runs the cluster maintainer is no part of that. It has an
+inventory and a playbook of its own, because Nomad, Vault and Consul have no
+riscv64 build. See
+[How to deploy the cluster maintainer](../docs/how-to/deploy-the-cluster-maintainer.md).
+
 ## Prerequisites
 
 ### Environment Variables

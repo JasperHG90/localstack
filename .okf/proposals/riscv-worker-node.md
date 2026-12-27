@@ -37,6 +37,13 @@ sources:
 > `deployments/infrastructure/services/node-exporter.hcl`, so Step 6's
 > riscv64 variant would be added to that file.
 
+> The board arrived on 2026-12-26 and is no Nomad worker. It runs the cluster
+> maintainer with Docker Compose
+> ([ADR 0072](/decisions/0072-the-cluster-maintainer-runs-on-a-risc-v-board-outside-nomad.md),
+> [the board](/nodes/orange-pi-rv2.md)). It has a Ky X1 and 2 GB of memory, where
+> the Context below assumes a SpacemiT K1 and up to 4 GB. Nothing is planned for
+> the cross-compiled HashiCorp binaries.
+
 ## Context
 
 The Orange Pi RV2 (SpacemiT K1, 8-core RISC-V, up to 4GB RAM, Ubuntu 24.04) will join the existing 4-node homelab cluster as a Nomad worker running monitoring (node_exporter) and NATS + JetStream.

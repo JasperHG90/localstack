@@ -50,5 +50,12 @@ bootstrap: ssh_add setup
     ansible-playbook playbooks/configure_dns.yml
     ansible-playbook playbooks/configure_gvisor.yml
 
+# Build the cluster maintainer, test it on the RISC-V board and run it there.
+cluster_maintainer:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    eval "$(localstack env)"
+    ansible-playbook -i inventory/riscv_board.ini playbooks/configure_cluster_maintainer.yml
+
 shutdown:
     ansible all -i inventory/cluster.ini -m community.general.shutdown -a "delay=0" --become

@@ -78,6 +78,17 @@ gateway's defaults are the opposite. Each chat call waits for the answer, up to 
 seconds. The gateway asks again on every retry of a call, so llm-guard keeps its
 answers for a while.
 
+## The cluster maintainer over A2A
+
+Two routes lead off the cluster, to the
+[RISC-V board](/nodes/orange-pi-rv2.md) at `192.168.2.48`:
+`/a2a/cluster-maintainer` to port 8080 and `/a2a/cluster-diagnostician` to 8081.
+`gateway.yaml` makes both from `cluster_maintainer_routes`, with the rules of the
+Hermes route below. The gateway swaps the caller's Vault token for a token per
+caller and agent (`random_id.cluster_maintainer_a2a`), so an agent knows who asks
+and cannot use what it is shown at the other agent. The hop to the board is plain
+HTTP on the LAN, and the board accepts it from radxa only.
+
 ## Hermes over A2A
 
 The `hermes-a2a` route in `gateway.yaml` lets other agents send Hermes tasks at

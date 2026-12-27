@@ -1,0 +1,183 @@
+---
+# Puts the cluster maintainer (applications/cluster-maintainer) on the RISC-V board.
+# Run it with `just cluster_maintainer`. The board never talks to Vault: this
+# machine reads the credentials and copies them.
+- name: Run the cluster maintainer on the RISC-V board
+  hosts: riscv_board
+  become: true
+  gather_facts: false
+  vars:
+    app: "{{ playbook_dir }}/../../applications/cluster-maintainer"
+    ssh_key: "{{ lookup('ansible.builtin.config', 'DEFAULT_PRIVATE_KEY_FILE') }}"
+    # The images run as this user and group.
+    nonroot: "65532"
+    # agentgateway's node, the only machine that may connect.
+    gateway_node: 192.168.2.50
+    # The ports are in agentgateway's routes, and the addresses in compose.board.yaml.
+    routes:
+      - {program: orchestrator, port: 8080, container: 172.30.0.10}
+      - {program: diagnostician, port: 8081, container: 172.30.0.11}
+  tasks:
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2]
+        install_recommends: false
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Start Docker now and at every boot
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+        enabled: true
+
+    # The sandbox must hold on this kernel before the board gets a credential. The
+    # agent hands Docker's own ssh the key, which it takes no option for.
+    - name: Build the images, copy them to the board and attack them there
+      delegate_to: localhost
+      become: false
+      ansible.builtin.command:
+        argv:
+          - ssh-agent
+          - sh
+          - -c
+          - ssh-add -q "$0" && exec just test-sandbox-on "$1"
+          - "{{ ssh_key }}"
+          - "{{ ansible_user }}@{{ ansible_host }}"
+        chdir: "{{ app }}"
+      changed_when: false
+
+    - name: Read the credentials from Vault
+      delegate_to: localhost
+      become: false
+      ansible.builtin.command:
+        argv: [vault, kv, get, -mount=secret, -format=json, "default/cluster-maintainer/{{ item }}"]
+      loop: [diagnostician, maintainer, orchestrator, openobserve, nomad, github]
+      register: reads
+      changed_when: false
+      # Only the operator can make the GitHub token, so it may be missing.
+      failed_when: reads.rc != 0 and not (item == 'github' and 'No value found' in reads.stderr)
+      no_log: true
+
+    - name: Sort the credentials by program
+      ansible.builtin.set_fact:
+        maintainer_on: "{{ 'github' in found }}"
+        credentials: >-
+          {{ (found.diagnostician
+              | combine({'openobserve-login': found.openobserve.user ~ ':' ~ found.openobserve.token,
+                         'nomad-token': found.nomad.secret_id})
+              | dict2items | map('combine', {'program': 'diagnostician'}) | list)
+             + (found.orchestrator | dict2items | map('combine', {'program': 'orchestrator'}) | list)
+             + ((found.maintainer | combine({'github-token': found.github.token})
+                 | dict2items | map('combine', {'program': 'maintainer'}) | list) if 'github' in found else []) }}
+      vars:
+        read: "{{ reads.results | selectattr('rc', 'equalto', 0) | list }}"
+        found: >-
+          {{ dict(read | map(attribute='item')
+                  | zip(read | map(attribute='stdout') | map('from_json') | map(attribute='data.data'))) }}
+      no_log: true
+
+    - name: Say that the maintainer stays off
+      ansible.builtin.debug:
+        msg: >-
+          There is no GitHub token at secret/default/cluster-maintainer/github, so the
+          maintainer is not started. The other two agents are.
+      when: not maintainer_on
+
+    # The token may have been there before.
+    - name: Stop the maintainer when it has no GitHub token
+      ansible.builtin.command:
+        argv: [docker, rm, --force, cluster-maintainer-maintainer-1, cluster-maintainer-maintainer-proxy-1]
+      register: removed
+      changed_when: removed.stdout != ''
+      when: not maintainer_on
+
+    - name: Remove the maintainer's credentials when it has no GitHub token
+      ansible.builtin.file:
+        path: /etc/cluster-maintainer/maintainer
+        state: absent
+      when: not maintainer_on
+
+    - name: Make a folder per program
+      ansible.builtin.file:
+        path: "/etc/cluster-maintainer/{{ item }}"
+        state: directory
+        owner: root
+        group: "{{ nonroot }}"
+        mode: "0750"
+      loop: "{{ credentials | map(attribute='program') | unique }}"
+
+    - name: Copy each program its own credentials
+      ansible.builtin.copy:
+        content: "{{ item.value }}"
+        dest: "/etc/cluster-maintainer/{{ item.program }}/{{ item.key }}"
+        owner: root
+        group: "{{ nonroot }}"
+        mode: "0640"
+      loop: "{{ credentials }}"
+      no_log: true
+
+    - name: Copy the compose files
+      ansible.builtin.copy:
+        src: "{{ app }}/{{ item }}"
+        dest: "/etc/cluster-maintainer/{{ item }}"
+        mode: "0644"
+      loop: [compose.yaml, compose.live.yaml, compose.board.yaml]
+
+    # Always anew: a program reads its callers only when it starts, and an earlier run
+    # may have stopped between the copy and this step.
+    - name: Start the programs
+      ansible.builtin.command:
+        argv: >-
+          {{ ['docker', 'compose', '--project-name', 'cluster-maintainer']
+             + (['--profile', 'maintainer'] if maintainer_on else [])
+             + ['-f', 'compose.yaml', '-f', 'compose.live.yaml', '-f', 'compose.board.yaml', 'up', '--detach', '--wait',
+                '--force-recreate'] }}
+        chdir: /etc/cluster-maintainer
+      register: started
+      changed_when: "'Started' in started.stderr"
+
+    # The containers have no way out, so Docker cannot publish a port for them.
+    # systemd listens instead, and refuses every other machine.
+    - name: Write the units that listen
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/cluster-maintainer-{{ item.program }}.socket"
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=The way from agentgateway to the cluster maintainer's {{ item.program }}
+
+          [Socket]
+          ListenStream={{ item.port }}
+          IPAddressDeny=any
+          IPAddressAllow={{ gateway_node }}
+
+          [Install]
+          WantedBy=sockets.target
+      loop: "{{ routes }}"
+      register: sockets
+
+    - name: Write the units that forward
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/cluster-maintainer-{{ item.program }}.service"
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Forwards agentgateway to the cluster maintainer's {{ item.program }}
+          Requires=cluster-maintainer-{{ item.program }}.socket
+
+          [Service]
+          ExecStart=/usr/lib/systemd/systemd-socket-proxyd {{ item.container }}:8080
+          DynamicUser=yes
+      loop: "{{ routes }}"
+      register: services
+
+    - name: Listen for agentgateway
+      ansible.builtin.systemd_service:
+        name: "cluster-maintainer-{{ item.program }}.socket"
+        state: "{{ 'restarted' if sockets is changed or services is changed else 'started' }}"
+        enabled: true
+        daemon_reload: true
+      loop: "{{ routes }}"
+      loop_control:
+        label: "{{ item.program }}"
