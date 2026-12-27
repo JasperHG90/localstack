@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "redis-logins-survive-restart",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261227T035133+0000-9899fdd0",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "e40d8e7783ff8b2bc3ebca531c2c571ebd01447860cada552cb27a3098d7c7d7",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-27T03:53:14+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.0.0",
+  "at": "2026-12-27T03:53:14+00:00"
+}
