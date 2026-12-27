@@ -13,7 +13,9 @@ agent:
   # browser_exec runs the model's Python beside Hermes's tokens. Off for every
   # platform: one that platform_toolsets leaves out, such as cron, gets it by
   # default. The runtime has a `browse` command instead.
-  disabled_toolsets: ["browser"]
+  # a2a calls any address, also beside the tokens. platform_toolsets cannot keep it
+  # off, because a cron job names its own toolsets. ask_diagnostician.py replaces it.
+  disabled_toolsets: ["browser", "a2a"]
 
 dashboard:
   public_url: "${hermes_dashboard_public_url}"
@@ -24,8 +26,14 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: []
+  enabled: ["ask_diagnostician"]
   disabled: []
+
+# Above the 570 seconds that ask_diagnostician.py waits. The default is 420.
+timeouts:
+  tools:
+    sequential_call: 600
+    concurrent_batch: 600
 
 skills:
   external_dirs:

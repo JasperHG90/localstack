@@ -192,8 +192,9 @@ refusals as Hermes's. Send the header `A2A-Version: 1.0`.
 | `/a2a/cluster-maintainer` | the orchestrator, which asks the other agents | `operator` |
 | `/a2a/cluster-diagnostician` | the diagnostician, for a diagnosis only | `operator`, `hermes` |
 
-`hermes` gets the cause and the next step, without the log lines. The maintainer
-program, which holds a GitHub token, has no address here. The lists are
+`hermes` gets the cause and the next step, without the log lines. It asks with its
+tool `ask_diagnostician`, so ask Hermes on Telegram what is wrong with the cluster.
+The maintainer program, which holds a GitHub token, has no address here. The lists are
 `cluster_maintainer_a2a_callers` in `deployments/applications/variables.tf`. After
 a change to them, apply the root and
 [deploy the cluster maintainer](../how-to/deploy-the-cluster-maintainer.md) again,
