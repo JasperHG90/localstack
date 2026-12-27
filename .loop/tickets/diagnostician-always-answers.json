@@ -20,10 +20,36 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "081507a5ab3f5ddebf4bc7e06d57a62ee22580aa65d8fc634f8a4270add989cc",
+    "at": "2026-12-27T09:16:55+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "when the model calls a tool on its last turn, beside its answer or instead of it, the caller still gets the model's answer, and earlier turns still run their tools",
+      "fails_when": "the run ends in an error, the answer is lost, or a tool call on an earlier turn is dropped",
+      "command": "just maintainer_go_test 'TestACallOnTheLastTurnDoesNotLoseTheAnswer|TestTheModelAnswersOnItsLastTurn'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, which runs every Go test of the maintainer, or the CLI tests fail",
+      "command": "just pre_commit && uv run --directory cli pytest -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "on the board the diagnostician answers a wide question about the cluster",
+      "fails_when": "after the update a wide question ends in 'exceeds max iterations' in the diagnostician's log; checked after the deploy",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -44,5 +70,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T09:16:53+00:00"
+  "at": "2026-12-27T09:16:55+00:00"
 }
