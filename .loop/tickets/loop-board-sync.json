@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-sync",
-  "stage": "fixing",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -30,7 +30,7 @@
   "split": "j-20261227T060221+0000-79a703ca",
   "split_plan_hash": "c2fc8520ed23f47f3058cd6947bddb246452d04680f57bfe2c7a855d3da7ddf8",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "45a320d27414ff2e54ac3a12c349159d8bd20588",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -244,8 +244,14 @@
       "to": "fixing",
       "at": "2026-12-27T06:27:33+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "done",
+      "at": "2026-12-27T06:38:04+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T06:37:46+00:00"
+  "at": "2026-12-27T06:38:04+00:00"
 }
