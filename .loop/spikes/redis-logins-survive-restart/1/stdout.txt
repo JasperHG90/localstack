@@ -1,0 +1,16 @@
+vault connected
+fresh login: OK
+after kill -9: OK
+other prefix: NOPERM No permissions to access a key
+file: user default on #HASH ~* &* +@all
+user V_TOKEN_CACHE-EMBARK_9NKB4YOODIQH25NJNTAG_1798343648 on sanitize-payload #HASH ~embark:* resetchannels -@all +@read +@write +@connection
+plain password on disk: 0
+lease renews
+after admin change:  old admin: NOAUTH Authentication required.
+after revoke: NOAUTH Authentication required.
+after revoke and kill: NOAUTH Authentication required.
+PID   USER     TIME  COMMAND
+    1 redis     0:00 redis-server *:6379
+   17 root      0:00 sh /local/start.sh
+   18 root      0:00 sleep 5
+   42 root      0:00 ps
