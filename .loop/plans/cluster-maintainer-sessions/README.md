@@ -53,7 +53,7 @@ with text on every model call.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/cluster-maintainer/internal/api/api.go`, `applications/cluster-maintainer/internal/server/server.go`
+- touches: `applications/cluster-maintainer/internal/api/api.go`, `applications/cluster-maintainer/internal/server/server.go`, `applications/cluster-maintainer/internal/orchestrator/handler.go`, `applications/cluster-maintainer/internal/diagnostician/handler.go`, `applications/cluster-maintainer/internal/maintainer/handler.go`, `.okf/components/openobserve.md`
 - checked by: a Go test of the headers the model and the other services get
 - seen by: operator
 
