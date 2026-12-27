@@ -8,7 +8,24 @@
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "72a938c0fc9fcf7f8a3d73c33fccf63cf86048d604ea157252bf7144db24a66a",
+    "tree": "e1f43287f84d70cb6a4ddcf082954b2659b6f3eb",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261227T063746+0000-d850872f",
+        "paths": [
+          ".github/workflows/loop-board-sync.yaml",
+          ".okf/decisions/0073-github-mirrors-the-loop-s-tickets-one-way.md"
+        ]
+      }
+    ],
+    "at": "2026-12-27T06:37:46+00:00"
+  },
   "ask": "j-20261227T055426+0000-5c86c6f4",
   "split": "j-20261227T060221+0000-79a703ca",
   "split_plan_hash": "c2fc8520ed23f47f3058cd6947bddb246452d04680f57bfe2c7a855d3da7ddf8",
@@ -230,5 +247,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T06:37:37+00:00"
+  "at": "2026-12-27T06:37:46+00:00"
 }
