@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "No test guards the layout check in _columns. The table case of test_a_changed_view_is_replaced uses a table view without a column field, so it passes with the BOARD_LAYOUT comparison removed. A view switched to a table that still reports its right column field is not covered.",
+      "anchor": "cli/tests/test_loop_board_sync.py:486",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The reference does not say that a changed Kanban or Roadmap view is deleted once its replacement exists, with any filter or sort set on it, nor that renaming the project makes the next run build a second board.",
+      "anchor": "docs/reference/github-actions.md:277",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b306d4559c4dc4f467fccaebc7b1be32150ae09768a35af3a3379645b2a6f5a9",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-27T10:05:35+00:00",
+  "checklist": null
+}
