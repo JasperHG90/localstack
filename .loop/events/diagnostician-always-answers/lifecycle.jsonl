@@ -3,3 +3,4 @@
 {"at": "2026-12-27T09:16:55+00:00", "grant": "g30", "hash": "081507a5ab3f5ddebf4bc7e06d57a62ee22580aa65d8fc634f8a4270add989cc", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
 {"at": "2026-12-27T09:17:08+00:00", "binds": "292c2e0aeff3288d37106125b0e2d4495ca74e33029836639a53a582d3168044", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-27T09:18:45+00:00", "dispatched_at": "2026-12-27T09:17:08+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-27T09:18:26+00:00"}}
+{"at": "2026-12-27T09:18:47+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
