@@ -79,4 +79,4 @@ The board is as fresh as the last push of `loop-state`, which can trail the loca
 
 ## Could invalidate this plan
 
-- A classic token with only the `project` scope cannot add this public repository's issues to a board the operator's account owns, so the split between the two tokens fails. Settled by spike:loop-board-sync/1: it can. GitHub lists a new item only after a delay, so the sync uses the item id that the add returns.
+- A classic token with only the `project` scope cannot add this public repository's issues to a board the operator's account owns, so the split between the two tokens fails. Settled by spike:loop-board-sync/2: it can. spike:loop-board-sync/1 failed because it read the board once, right after the add. GitHub lists a new item only after a delay, so the sync uses the item id that the add returns.
