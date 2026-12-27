@@ -1,0 +1,1 @@
+{"ask":"node_exporter on the board, open to Prometheus only, plus an alert when the board is down. A small /metrics on the agents: questions, errors, duration. Boot times sent to OpenObserve, so the agent stops missing reboots. Do this"}
