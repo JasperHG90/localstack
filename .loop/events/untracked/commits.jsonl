@@ -127,3 +127,4 @@
 {"ask": "j-20261224T084543+0000-cbad46b9", "at": "2026-12-24T08:55:28+00:00", "branch": "main", "kind": "commit", "schema_version": "1.0", "sha": "609668eed30fc7064f3be89dfd40b85e7a0a45dc", "subject": "Alert on stuck OpenViking tasks and show decision calls in traces"}
 {"at": "2026-12-25T21:04:26+00:00", "branch": "docs-staleness-fixes", "kind": "commit", "schema_version": "1.0", "sha": "6c847f3344304ac6b17af49e63379426bb5edeef", "subject": "Fix stale claims in docs, the knowledge bundle and READMEs"}
 {"at": "2026-12-27T09:18:44+00:00", "branch": "accept-adr-0073", "kind": "commit", "schema_version": "1.0", "sha": "5777d9a124cae1e14bf080b298e08e434dbebbf1", "subject": "Accept ADR 0073"}
+{"at": "2026-12-27T09:47:16+00:00", "branch": "spike/loop-board-from-code", "kind": "commit", "schema_version": "1.0", "sha": "01120476c8c6790876315bef9ba91a8f89c16e7f", "subject": "Spike: build a throwaway loop board from code"}
