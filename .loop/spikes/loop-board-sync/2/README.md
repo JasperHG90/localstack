@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.0.0
-  at: '2026-12-27T06:02:11+00:00'
+  at: '2026-12-27T06:02:17+00:00'
 slug: loop-board-sync
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike loop-board-sync/2
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/467835705317/scratchpad/board_spike2.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes. With only the `project` scope, the script removed issue #16 from board 3, added it again and saw it listed on the second read, three seconds later. Spike 1 failed only because it read the board once, right after the add. The risk is settled.
 
 ## Files
 
