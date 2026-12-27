@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "slug": "redis-logins-survive-restart",
+  "plan_hash": "33b2051f0dc7dc6f1a7bd0c1e7ca196ea835e385aa0d2917c7f89a52dea380cd",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Any restart of Redis deletes every login that Vault made, and nothing makes them again for up to 30 days."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Callers keep their Redis cache through a restart of Redis or of its node, without anyone restarting them."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A login that Vault made still works after Redis is killed and starts again",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/infrastructure/services/redis.hcl",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/database.tf",
+        "new:cli/tests/test_redis_logins.py",
+        ".okf/components/redis.md",
+        ".okf/components/vault-secrets-engines.md",
+        ".okf/components/embark.md"
+      ],
+      "checked_by": "a test that kills a real Redis started by the job's own script, and a kill of the live one",
+      "seen_by": "operator"
+    }
+  ]
+}
