@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "cluster-maintainer-sessions",
-  "stage": "fixing",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -29,7 +29,7 @@
   "split": "j-20261227T051040+0000-680c7b9e",
   "split_plan_hash": "57bec323c3ec42e800cabae777a97848969f5aaf0fda984a1bf45013fa72bc00",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "b5bdf8d38809433afc02057857bfcb8233d58a43",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -143,8 +143,14 @@
       "to": "fixing",
       "at": "2026-12-27T05:36:20+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "done",
+      "at": "2026-12-27T05:44:54+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T05:44:23+00:00"
+  "at": "2026-12-27T05:44:54+00:00"
 }
