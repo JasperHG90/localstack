@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "loop-board-records",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261227T180740+0000-6416e6eb",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "e17838c031b2a3d5ad564188c97b15f0207877e6627f8e87691a9cb682c40ab6",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-27T18:17:28+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-27T18:17:28+00:00"
+}
