@@ -87,7 +87,8 @@ Two routes lead off the cluster, to the
 Hermes route below. The gateway swaps the caller's Vault token for a token per
 caller and agent (`random_id.cluster_maintainer_a2a`), so an agent knows who asks
 and cannot use what it is shown at the other agent. The hop to the board is plain
-HTTP on the LAN, and the board accepts it from radxa only.
+HTTP on the LAN. The board accepts connections from radxa and, for `/metrics`,
+from Prometheus's node.
 
 ## Hermes over A2A
 

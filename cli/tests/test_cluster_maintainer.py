@@ -325,7 +325,63 @@ def test_the_board_gets_docker_and_no_hashicorp_software() -> None:
     installed = [
         t["ansible.builtin.apt"]["name"] for t in play()["tasks"] if "ansible.builtin.apt" in t
     ]
-    assert installed == [["docker.io", "docker-compose-v2"]]
+    assert installed == [["docker.io", "docker-compose-v2"], "prometheus-node-exporter"]
+
+
+def test_metrics_of_the_board_and_the_agents_are_for_prometheus_only() -> None:
+    config = yaml.safe_load(
+        re.sub(r"\$\{\w+\}", "x", (INFRA / "services/prometheus/prometheus.yml").read_text())
+    )
+    scraped = {job["job_name"]: job for job in config["scrape_configs"]}
+    targets = {
+        job: {
+            target: (entry["labels"].get("node") or entry["labels"]["instance"])
+            for entry in scraped[job]["static_configs"]
+            for target in entry["targets"]
+        }
+        for job in ("node", "cluster_maintainer")
+    }
+    assert targets["node"]["192.168.2.48:9100"] == "orange-pi-rv2"
+    assert "metrics_path" not in scraped["cluster_maintainer"]
+    variables = play()["vars"]
+    assert targets["cluster_maintainer"] == {
+        f"192.168.2.48:{route['port']}": route["program"] for route in variables["routes"]
+    }
+    assert re.search(
+        rf"ansible_host={variables['prometheus_node']}\b",
+        (BOOTSTRAP / "inventory" / "cluster.ini").read_text(),
+    )
+
+    written = {
+        t["ansible.builtin.copy"]["dest"]: t["ansible.builtin.copy"].get("content", "")
+        for t in play()["tasks"]
+        if "ansible.builtin.copy" in t
+    }
+    allowed = {
+        dest.rsplit("/", 1)[-1]: re.findall(r"IPAddress(\w+)=(.*)", content)
+        for dest, content in written.items()
+        if "IPAddress" in content
+    }
+    assert allowed == {
+        "only-prometheus.conf": [("Deny", "any"), ("Allow", "{{ prometheus_node }}")],
+        "cluster-maintainer-{{ item.program }}.socket": [
+            ("Deny", "any"),
+            ("Allow", "{{ gateway_node }} {{ prometheus_node }}"),
+        ],
+    }
+    names = [t["name"] for t in play()["tasks"]]
+    assert names.index("Let only Prometheus read the board's metrics") < names.index(
+        "Install node_exporter"
+    )
+
+
+def test_gateway_passes_no_request_for_the_metrics(tmp_path: Path) -> None:
+    for name in ("cluster-maintainer-a2a", "cluster-diagnostician-a2a"):
+        [_, rule] = routes(tmp_path)[name]["policies"]["authorization"]["rules"]
+        gets = [part for part in rule["require"].split(" || ") if '"POST"' not in part]
+        assert gets == [
+            '(request.method == "GET" && request.path.endsWith("/.well-known/agent-card.json"))'
+        ]
 
 
 def test_the_board_is_attacked_before_it_gets_a_credential() -> None:

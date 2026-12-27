@@ -1,0 +1,305 @@
+{
+  "version": 8,
+  "dashboardId": "",
+  "title": "Cluster maintainer",
+  "description": "The cluster maintainer's orchestrator and diagnostician on the RISC-V board 192.168.2.48. A task is one question or one update, counted when it ends. The orchestrator's own weekly check is not counted. Up is 0 when the program or the board is down. The programs' logs stay on the board, so there is no log panel. The maintainer has no port, so it is not here. Pushed from git on every apply: edits made here are overwritten.",
+  "role": "",
+  "owner": "",
+  "created": "2026-12-27T00:00:00Z",
+  "tabs": [
+    {
+      "tabId": "default",
+      "name": "Default",
+      "panels": [
+        {
+          "id": "Panel_up",
+          "type": "table",
+          "title": "Up",
+          "description": "",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false,
+            "promql_table_mode": "all",
+            "table_aggregations": [
+              "last"
+            ]
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "up{job=\"cluster_maintainer\"}",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "up",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 96,
+            "h": 18,
+            "i": 1
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_tasks_by_caller_and_result_24h",
+          "type": "table",
+          "title": "Tasks by caller and result (24h)",
+          "description": "",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false,
+            "promql_table_mode": "all",
+            "table_aggregations": [
+              "last"
+            ]
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (instance, caller, result) (increase(cluster_maintainer_tasks_total[24h]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "cluster_maintainer_tasks_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 0,
+            "w": 96,
+            "h": 18,
+            "i": 2
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_tasks_1h",
+          "type": "line",
+          "title": "Tasks (1h)",
+          "description": "Tasks that ended in the hour before.",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (instance) (increase(cluster_maintainer_tasks_total[1h]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "cluster_maintainer_tasks_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "{instance}",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 18,
+            "w": 96,
+            "h": 16,
+            "i": 3
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_failed_tasks_1h",
+          "type": "line",
+          "title": "Failed tasks (1h)",
+          "description": "Failed tasks in the hour before.",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (instance) (increase(cluster_maintainer_tasks_total{result=\"failed\"}[1h]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "cluster_maintainer_tasks_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "{instance}",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 18,
+            "w": 96,
+            "h": 16,
+            "i": 4
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_average_time_per_task_1h",
+          "type": "line",
+          "title": "Average time per task (1h)",
+          "description": "Seconds per task, over the tasks that ended in the hour before.",
+          "config": {
+            "show_legends": true,
+            "legends_position": null,
+            "unit": "seconds",
+            "decimals": 2,
+            "connect_nulls": false
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (instance) (increase(cluster_maintainer_task_seconds_total[1h])) / sum by (instance) (increase(cluster_maintainer_tasks_total{result!=\"refused\"}[1h]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "cluster_maintainer_task_seconds_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "{instance}",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 34,
+            "w": 192,
+            "h": 16,
+            "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "list": [],
+    "showDynamicFilters": false
+  },
+  "defaultDatetimeDuration": {
+    "type": "relative",
+    "relativeTimePeriod": "7d",
+    "startTime": null,
+    "endTime": null
+  }
+}

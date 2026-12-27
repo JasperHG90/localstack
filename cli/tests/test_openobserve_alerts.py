@@ -55,6 +55,7 @@ NEW_ALERTS = {
     "AgentgatewayMemoryHigh": ("cluster-health", "warning", "10m"),
     "AgentgatewayOllamaKeyIdle": ("cluster-health", "warning", "10m"),
     "AgentgatewayProviderDown": ("cluster-health", "critical", "5m"),
+    "ClusterMaintainerDown": ("cluster-health", "critical", "5m"),
     "LocalModelProviderDown": ("cluster-health", "critical", "5m"),
     "OpenVikingQueueBlocked": ("cluster-health", "warning", "0s"),
     "OpenVikingQueueErrors": ("cluster-health", "warning", "0s"),
@@ -336,6 +337,18 @@ def test_local_model_provider_down_fires_once_on_any_of_its_three_failures() -> 
     assert fired([*reading(1.0, 1.0, 1.0), other]) == 0
 
 
+def test_cluster_maintainer_down_fires_for_each_agent_that_is_down() -> None:
+    def agent(name: str, up: float) -> tuple[str, dict[str, str], float]:
+        return ("up", {"job": "cluster_maintainer", "instance": name}, up)
+
+    query = _promql("ClusterMaintainerDown")
+    other = ("up", {"job": "omlx", "instance": "192.168.2.14:9101"}, 0.0)
+    assert evaluate(query, [agent("orchestrator", 1.0), agent("diagnostician", 1.0), other]) == []
+    down = evaluate(query, [agent("orchestrator", 1.0), agent("diagnostician", 0.0)])
+    assert isinstance(down, list)
+    assert [dict(labels)["instance"] for labels, _ in down] == ["diagnostician"]
+
+
 Series = list[tuple[str, dict[str, str], float]]
 
 
@@ -470,7 +483,8 @@ def test_absence_prometheus_down_reads_the_absence_of_its_own_up() -> None:
 
 def test_absence_scrape_job_missing_names_the_missing_job() -> None:
     jobs = _scrape_jobs()
-    assert {"node", "nomad", "consul", "haproxy", "postgres", "seaweedfs"} <= set(jobs)
+    named = {"node", "nomad", "consul", "haproxy", "postgres", "seaweedfs", "cluster_maintainer"}
+    assert named <= set(jobs)
     present = [PROMETHEUS_UP, *(_up(j) for j in jobs if j != "node")]
     assert evaluate(_promql("ScrapeJobMissing"), present) == [(frozenset({("job", "node")}), 1.0)]
     assert evaluate(_promql("ScrapeJobMissing"), [*present, _up("node")]) == []

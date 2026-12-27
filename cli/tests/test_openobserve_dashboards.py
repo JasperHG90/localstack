@@ -514,7 +514,7 @@ METRICS_DASHBOARDS = ["cluster-overview", "nomad", "seaweedfs", *SERVICE_DASHBOA
 REMOVED_SERVICES = {"bifrost", "retrieval-quality"}
 # Service dashboards built after Grafana left, so the parity fixture has no
 # entry for them.
-NEW_SERVICE_DASHBOARDS = ["agentgateway", "omlx"]
+NEW_SERVICE_DASHBOARDS = ["agentgateway", "cluster-maintainer", "omlx"]
 
 
 def _load(path: Path) -> dict[str, Any]:

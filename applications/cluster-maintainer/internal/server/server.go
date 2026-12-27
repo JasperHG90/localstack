@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"iter"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
 	"slices"
@@ -120,15 +121,18 @@ type Config struct {
 	Task func(caller string, message *a2a.Message) (*Task, error)
 }
 
-// New serves the agent card to anyone and A2A calls to callers.
+// New serves the agent card and the counts for Prometheus to anyone, and A2A calls to callers.
 func New(c Config) http.Handler {
+	names := slices.DeleteFunc(slices.Collect(maps.Values(c.Callers)), func(name string) bool { return slices.Contains(c.Refused, name) })
+	counts := newMetrics(names)
 	rpc := a2asrv.NewJSONRPCHandler(a2asrv.NewHandler(
-		&executor{c},
+		&executor{c, counts},
 		a2asrv.WithCallInterceptors(identify{}),
 		a2asrv.WithTaskStore(taskstore.NewInMemory(&taskstore.InMemoryStoreConfig{Authenticator: taskOwner})),
 	))
 	mux := http.NewServeMux()
 	mux.Handle("GET "+a2asrv.WellKnownAgentCardPath, a2asrv.NewStaticAgentCardHandler(c.Card))
+	mux.Handle("GET /metrics", counts)
 	mux.HandleFunc("GET /healthz", func(http.ResponseWriter, *http.Request) {})
 	mux.HandleFunc("POST /{$}", func(w http.ResponseWriter, r *http.Request) {
 		token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -147,13 +151,17 @@ func New(c Config) http.Handler {
 	return mux
 }
 
-type executor struct{ Config }
+type executor struct {
+	Config
+	counts *metrics
+}
 
 func (e *executor) Execute(ctx context.Context, call *a2asrv.ExecutorContext) iter.Seq2[a2a.Event, error] {
 	return func(yield func(a2a.Event, error) bool) {
 		task, err := e.task(call)
 		if err != nil {
 			slog.Warn("task refused", "id", call.TaskID, "caller", call.User.Name)
+			e.counts.ended(call.User.Name, "refused", 0)
 			refused := a2a.NewSubmittedTask(call, call.Message)
 			refused.Status = a2a.TaskStatus{State: a2a.TaskStateRejected, Message: a2a.NewMessage(a2a.MessageRoleAgent, a2a.NewTextPart(err.Error()))}
 			yield(refused, nil)
@@ -178,7 +186,12 @@ func (e *executor) Execute(ctx context.Context, call *a2asrv.ExecutorContext) it
 		} else {
 			answer, err = e.ask(ctx, call)
 		}
-		slog.Info("task", "id", call.TaskID, "caller", call.User.Name, "seconds", time.Since(start).Seconds(), "error", err)
+		took, result := time.Since(start), "completed"
+		if err != nil {
+			result = "failed"
+		}
+		slog.Info("task", "id", call.TaskID, "caller", call.User.Name, "seconds", took.Seconds(), "error", err)
+		e.counts.ended(call.User.Name, result, took)
 		if err != nil {
 			// The cause stays in the log: it can hold addresses the caller has no use for.
 			text := a2a.NewTextPart("The run failed before it reached an answer. The cause is in the log of " + e.Card.Name + ". " + answer)

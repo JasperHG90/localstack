@@ -185,8 +185,10 @@ The riscv64 images need a board, since the emulator has no Landlock: see [Test](
 `compose.board.yaml` goes on top of `compose.yaml` and `compose.live.yaml`. It
 restarts the programs after a reboot, takes the credentials from
 `/etc/cluster-maintainer/`, and gives the orchestrator and the diagnostician a
-fixed address, because systemd forwards agentgateway's calls to them. `DRY_RUN`
-stays set. The maintainer is behind the profile `maintainer`, which the playbook
+fixed address, because systemd forwards agentgateway's calls to them. Prometheus
+comes the same way and reads `/metrics`: the tasks that ended, by caller and
+result, and the seconds they took. That page asks for no token. `DRY_RUN` stays
+set. The maintainer is behind the profile `maintainer`, which the playbook
 turns on once Vault holds a GitHub token. Until then the orchestrator answers
 update questions with an error.
 

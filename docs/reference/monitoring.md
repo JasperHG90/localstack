@@ -258,6 +258,13 @@ Ollama keys answered nothing in an hour while the other did, which is how a
 dead key shows, because the gateway skips it. `AgentgatewayMemoryHigh` warns at
 80% of its memory limit.
 
+"Cluster maintainer" charts the [cluster
+maintainer's](../how-to/ask-the-cluster-maintainer.md) tasks by caller, how many
+failed and how long they took. `ClusterMaintainerDown` fires when Prometheus
+cannot reach one of its two agents for 5 minutes. Their board is in "Node
+Detail" as `orange-pi-rv2`, and the alerts on nodes, such as `NodeDown`, cover
+it.
+
 Prometheus remote-writes to OpenObserve only the metric names these dashboards
 and the OpenObserve alerts query, within 3,000 live series. The keep rule in
 `deployments/infrastructure/services/prometheus/prometheus.yml` lists them. Embark's HTTP
