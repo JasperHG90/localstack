@@ -3,7 +3,7 @@
   "slug": "cluster-maintainer-sessions",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -68,8 +68,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "5e148cfc455bb6a9ff7017ecbba054e5e0e3c9b5592a8ecfaee4333358e2ead1",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "443aa88428b378b24d0ac3a3038c4a6c9e8eba7491a09e952e48704cd1d19799",
+    "started_at": "2026-12-27T05:11:04+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "443aa88428b378b24d0ac3a3038c4a6c9e8eba7491a09e952e48704cd1d19799",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -84,5 +103,5 @@
     }
   ],
   "by": "process:loopctl/4.0.0",
-  "at": "2026-12-27T05:11:01+00:00"
+  "at": "2026-12-27T05:11:04+00:00"
 }
