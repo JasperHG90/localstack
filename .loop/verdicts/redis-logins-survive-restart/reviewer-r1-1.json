@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The Redis page still says the default user's password is templated into secrets/redis.conf. That file is gone: the password now goes to secrets/admin-password.",
+      "anchor": ".okf/components/redis.md:44",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The comment on the Vault connection still says its password is `requirepass`, set once in redis.hcl. The change removed requirepass; the start script writes the default user to the ACL file.",
+      "anchor": "deployments/infrastructure/database.tf:42",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The comment starting 'Only the default user's password is templated here' and 'Rendered to secrets/, not local/' now sits above the template that holds no password and renders to local/redis.conf. It belongs above the secrets/admin-password template.",
+      "anchor": "deployments/infrastructure/services/redis.hcl:54",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "cc7c7ff6f25962f34b3239267d0e80309c77798b9687af438e7a740a5d2e0238",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.0.0",
+  "at": "2026-12-27T04:17:51+00:00",
+  "checklist": null
+}
