@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "2f2fe89e44abd2321d606e8c74a1efd15b72e635688faae4828da7400724dd7c",
+  "slug": "cluster-maintainer-sessions",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "just --justfile applications/cluster-maintainer/justfile --working-directory applications/cluster-maintainer test",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest -q -m docker tests/test_agentgateway_spans.py",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r5",
+      "kind": "eval-row",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 2037,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-27T05:44:15+00:00",
+  "commit": null,
+  "by": "process:loopctl/4.0.0"
+}
