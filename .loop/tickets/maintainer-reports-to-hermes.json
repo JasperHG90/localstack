@@ -20,10 +20,78 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "5f5c9a9e0e18f35ff586d8d62b29099aaae8a74dfd6b290e66563ef887b6ac6b",
+    "at": "2026-12-28T09:12:10+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "when a piece of work of the maintainer completes, fails, is lost or does not start on schedule, the orchestrator sends one signed report with what ran, when, how it ended and what was filed, or in a dry run what would have been",
+      "fails_when": "no report or more than one is delivered for a piece of work, its signature does not verify, an end state is missing or wrong, or a dry report does not name the component and versions of an update and the component of an issue",
+      "command": "just maintainer_go_test 'TestEveryPieceOfWorkIsReportedOnce|TestAFailedOrLostCheckIsReported|TestACheckThatDoesNotStartIsReported|TestADryReportNamesTheComponents'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the report holds no text that a model wrote and no text of an error",
+      "fails_when": "a title, body or summary of the maintainer's model, a text of a release note, or the text of an error is in the report",
+      "command": "just maintainer_go_test 'TestTheReportHoldsNoWordOfTheModel'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "a report that Hermes refuses is sent again with a new id, one without an answer with the same id, and one not delivered in an hour is given up with a log line and a count",
+      "fails_when": "against a webhook that remembers ids as Hermes does, also after a failed delivery, one failure loses the report or a lost answer delivers it twice, or the orchestrator keeps sending without end",
+      "command": "just maintainer_go_test 'TestARefusedReportIsSentAgain|TestAReportWithoutAnAnswerIsNotDeliveredTwice|TestAReportIsGivenUpAfterAnHour'",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the orchestrator's metrics count the maintainer's work by how it ended, and Prometheus keeps that metric",
+      "fails_when": "a piece of work ends or does not start without a count, or the keep rule drops the metric",
+      "command": "just maintainer_go_test 'TestTheMaintainersWorkIsCounted' && uv run --directory cli pytest -q tests/test_maintainer_report.py",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "the maintainer's model calls carry a session that starts with cluster-maintainer/",
+      "fails_when": "a served task or a scheduled check carries another prefix",
+      "command": "just maintainer_go_test 'TestTheMaintainersSessionsCarryItsGatewayName'",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "Hermes delivers the report without running a model, takes only signed requests on loopback, and agentgateway passes on that one exact path and method",
+      "fails_when": "the route lacks deliver_only, its pinned signature or its mirror, the listener is not on loopback, or the gateway passes on another path or method of that port",
+      "command": "uv run --directory cli pytest -q tests/test_maintainer_report.py tests/test_agentgateway.py tests/test_hermes_version.py",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "the built images still start and hold their limits with the new setting, and the local run works from end to end",
+      "fails_when": "a test in images_test.py or local_test.py fails",
+      "command": "cd applications/cluster-maintainer && just test-sandbox && just test-local",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "on the live system the operator gets a report on Telegram after a check, and Hermes can answer a question about it",
+      "fails_when": "no report arrives after a check that the operator starts, or Hermes does not know of it; checked after the deploy",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -63,5 +131,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T08:15:29+00:00"
+  "at": "2026-12-28T09:12:10+00:00"
 }
