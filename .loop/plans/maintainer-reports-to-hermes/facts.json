@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "slug": "maintainer-reports-to-hermes",
+  "plan_hash": "6179cc26041de41954f00a0ebfa331c7d146a9db36a69586d3d5df70de2c22fe",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Nobody is told that the maintainer worked, or what came of it."
+    },
+    {
+      "id": "P2",
+      "text": "No metric says whether a check ran or how it ended."
+    },
+    {
+      "id": "P3",
+      "text": "The maintainer's conversations carry another name in OpenObserve than its calls do."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator knows of every run of the maintainer and its result without looking for it."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "After each piece of work the operator gets a report on Telegram, and Hermes knows it",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/orchestrator/orchestrator.go",
+        "applications/cluster-maintainer/internal/orchestrator/handler.go",
+        "applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go",
+        "new:applications/cluster-maintainer/internal/orchestrator/report.go",
+        "applications/cluster-maintainer/internal/maintainer/maintainer.go",
+        "applications/cluster-maintainer/internal/maintainer/task.go",
+        "applications/cluster-maintainer/internal/maintainer/task_test.go",
+        "applications/cluster-maintainer/compose.yaml",
+        "applications/cluster-maintainer/compose.live.yaml",
+        "applications/cluster-maintainer/compose.board.yaml",
+        "applications/cluster-maintainer/README.md",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "new:cli/tests/test_maintainer_report.py",
+        "cli/tests/test_agentgateway.py",
+        ".okf/components/hermes.md",
+        ".okf/components/agentgateway.md",
+        ".okf/nodes/orange-pi-rv2.md",
+        "docs/reference/llm-gateway.md"
+      ],
+      "checked_by": "tests of the orchestrator against a made-up maintainer and webhook, and a report on Telegram after the deploy",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The metrics say how many pieces of maintainer work ended, and how",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/cluster-maintainer/internal/server/metrics.go",
+        "applications/cluster-maintainer/internal/server/server.go",
+        "applications/cluster-maintainer/internal/orchestrator/orchestrator.go",
+        "deployments/infrastructure/services/prometheus/prometheus.yml"
+      ],
+      "checked_by": "a test that reads the orchestrator's metrics after a check",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The maintainer's conversations start with cluster-maintainer",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/maintainer/handler.go",
+        "applications/cluster-maintainer/internal/server/server.go",
+        "applications/cluster-maintainer/internal/maintainer/handler_test.go"
+      ],
+      "checked_by": "a test of the session that the maintainer's model calls carry",
+      "seen_by": "operator"
+    }
+  ]
+}
