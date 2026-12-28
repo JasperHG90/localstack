@@ -1,17 +1,17 @@
 ---
 type: eval
 title: 'Eval: maintainer-reports-to-hermes'
-description: 'Definition of done for maintainer-reports-to-hermes: 9 row(s).'
+description: 'Definition of done for maintainer-reports-to-hermes: 10 row(s).'
 tags:
 - eval
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-28T09:12:10+00:00'
+  at: '2026-12-28T09:21:56+00:00'
 slug: maintainer-reports-to-hermes
 signoff:
   signer: delegated:jasperginn@gmail.com/claude
-  hash: 5f5c9a9e0e18f35ff586d8d62b29099aaae8a74dfd6b290e66563ef887b6ac6b
-  at: '2026-12-28T09:12:10+00:00'
+  hash: 6c66e4c6974b93a233efecc3e289ceb2600c2b28b99f89c9405635a5cbb44860
+  at: '2026-12-28T09:21:56+00:00'
 verified: null
 ---
 
@@ -35,3 +35,5 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: pre-commit, the CLI tests or kmctl check fails
 - r9 (judgment): on the live system the operator gets a report on Telegram after a check, and Hermes can answer a question about it
   Fails when: no report arrives after a check that the operator starts, or Hermes does not know of it; checked after the deploy
+- r10: one run has room for the 12 items that the check of 2026-12-28 found, still has a limit, and the report names what found no room
+  Fails when: a run files fewer than 12 items, files without a limit, or drops what is over the limit without naming it in the report

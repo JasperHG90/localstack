@@ -22,8 +22,8 @@
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "5f5c9a9e0e18f35ff586d8d62b29099aaae8a74dfd6b290e66563ef887b6ac6b",
-    "at": "2026-12-28T09:12:10+00:00"
+    "hash": "6c66e4c6974b93a233efecc3e289ceb2600c2b28b99f89c9405635a5cbb44860",
+    "at": "2026-12-28T09:21:56+00:00"
   },
   "delegation": null,
   "budget_base": null,
@@ -90,9 +90,29 @@
       "fails_when": "no report arrives after a check that the operator starts, or Hermes does not know of it; checked after the deploy",
       "command": null,
       "judgment": true
+    },
+    {
+      "id": "r10",
+      "behavior": "one run has room for the 12 items that the check of 2026-12-28 found, still has a limit, and the report names what found no room",
+      "fails_when": "a run files fewer than 12 items, files without a limit, or drops what is over the limit without naming it in the report",
+      "command": "just maintainer_go_test 'TestTheReportNamesWhatFoundNoRoom|TestOneRunHasRoomForAWeekOfUpdates|TestIssuesAreNotRepeatedAndStrangersAreNotQuoted'",
+      "judgment": false
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude",
+      "reason": "The operator pointed out on 2026-12-28, during the build, that the limit of 4 writes per run threw away most of what a check found. Row r10 is added for it; no other row changed.",
+      "diff": {
+        "added": [
+          "r10"
+        ],
+        "removed": [],
+        "changed": {}
+      },
+      "at": "2026-12-28T09:21:56+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -143,5 +163,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T09:12:35+00:00"
+  "at": "2026-12-28T09:21:56+00:00"
 }
