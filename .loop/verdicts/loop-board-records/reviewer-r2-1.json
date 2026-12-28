@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Each verdict of a round now links its own file.",
+      "anchor": "scripts/loop_board_sync.py:251",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The count holds only open findings, and the reference page says so.",
+      "anchor": "scripts/loop_board_sync.py:253",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "The comment gives the right number of writes.",
+      "anchor": "scripts/loop_board_sync.py:34",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b4661b7eed5b3712090dee054808838a4c45dd41cba599b24e477c0d360ee0c7",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-28T08:22:48+00:00",
+  "checklist": null
+}
