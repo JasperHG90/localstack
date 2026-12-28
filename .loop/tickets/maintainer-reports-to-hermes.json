@@ -1,14 +1,43 @@
 {
   "schema_version": "1.0",
   "slug": "maintainer-reports-to-hermes",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "7c5f9779efab6cbdc484b221925210b7e499bf8835f7e81ed655d3832d0aae25",
+    "tree": "a9cc9c1d9753460fd33a7fea3095625a30a14686",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261228T101813+0000-4397ccc7",
+        "paths": [
+          "applications/cluster-maintainer/README.md",
+          "applications/cluster-maintainer/internal/maintainer/maintainer.go",
+          "applications/cluster-maintainer/internal/maintainer/repo.go",
+          "applications/cluster-maintainer/internal/maintainer/task.go",
+          "applications/cluster-maintainer/internal/maintainer/task_test.go"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "cleared-unreviewed",
+        "by": "judgement",
+        "judgement": "j-20261228T101814+0000-01ee2e27",
+        "paths": [
+          "applications/cluster-maintainer/internal/orchestrator/report.go"
+        ]
+      }
+    ],
+    "at": "2026-12-28T10:18:14+00:00"
+  },
   "ask": "j-20261228T080954+0000-fbea865e",
   "split": "j-20261228T081445+0000-2b823000",
   "split_plan_hash": "a4cc7096715029e6f12b97b0820036ed2961395cd634f3f1eed1d388278bd24e",
@@ -178,8 +207,14 @@
       "to": "fixing",
       "at": "2026-12-28T10:04:34+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-28T10:18:14+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T10:17:49+00:00"
+  "at": "2026-12-28T10:18:14+00:00"
 }
