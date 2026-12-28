@@ -1,2 +1,4 @@
 {"at": "2026-12-28T08:10:12+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-28T08:11:43+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"agent": "claude", "at": "2026-12-28T08:11:45+00:00", "hash": "842852c0c3ee75e116059776fb6ba284a41d3609b7dd5ab90472a09fad729720", "kind": "eval-written", "rows": 8, "schema_version": "1.0"}
+{"at": "2026-12-28T08:12:00+00:00", "binds": "6179cc26041de41954f00a0ebfa331c7d146a9db36a69586d3d5df70de2c22fe", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}

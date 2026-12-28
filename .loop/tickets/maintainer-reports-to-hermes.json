@@ -3,7 +3,7 @@
   "slug": "maintainer-reports-to-hermes",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "99ae9bb9f0899e452396d9b80632a6a8ebc17088f21c2beddb8b16e43d4a18df",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "6179cc26041de41954f00a0ebfa331c7d146a9db36a69586d3d5df70de2c22fe",
+    "started_at": "2026-12-28T08:12:00+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "6179cc26041de41954f00a0ebfa331c7d146a9db36a69586d3d5df70de2c22fe",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T08:11:56+00:00"
+  "at": "2026-12-28T08:12:00+00:00"
 }
