@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "slug": "message-the-maintainer",
+  "plan_hash": "52a62e6cd71f14692df6dc8077067a7b1be0cc041b42e7be638ee65a22bfc3f4",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "From Telegram the operator can neither ask the maintainer for its result nor start a check."
+    },
+    {
+      "id": "P2",
+      "text": "An agent other than the operator's gets a refusal at `/a2a/cluster-maintainer`."
+    },
+    {
+      "id": "P3",
+      "text": "The orchestrator's model can say that work has started when nothing has, and the operator cannot tell."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can reach the maintainer from a phone, wherever they are."
+    },
+    {
+      "id": "G2",
+      "text": "Any agent with a token for the gateway can ask the maintainer what is up."
+    },
+    {
+      "id": "G3",
+      "text": "The operator can trust what the orchestrator says about running work."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Every caller the gateway knows gets the last report over A2A, and only Hermes and the operator can start work",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/orchestrator/orchestrator.go",
+        "applications/cluster-maintainer/internal/orchestrator/handler.go",
+        "applications/cluster-maintainer/internal/orchestrator/report.go",
+        "applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go",
+        "applications/cluster-maintainer/internal/orchestrator/report_test.go",
+        "applications/cluster-maintainer/internal/server/server.go",
+        "applications/cluster-maintainer/README.md",
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "deployments/applications/services.tf",
+        "deployments/applications/variables.tf",
+        "cli/tests/test_cluster_maintainer.py",
+        "docs/reference/llm-gateway.md"
+      ],
+      "checked_by": "tests that send the requests, and other texts, as Hermes and as another agent",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O2",
+      "change": "Hermes has a tool that sends those requests",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:deployments/applications/services/hermes/ask_maintainer.py",
+        "new:deployments/applications/services/hermes/ask_maintainer.yaml",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
+        "new:cli/tests/test_hermes_asks_maintainer.py",
+        ".okf/components/hermes.md",
+        "docs/reference/llm-gateway.md",
+        "docs/how-to/ask-the-cluster-maintainer.md"
+      ],
+      "checked_by": "tests of the tool against a made-up gateway, and a message on Telegram after the deploy",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The operator's fixed requests skip the model, and code states the maintainer's work under every answer of the model",
+      "kind": "behaviour",
+      "goal": "G3",
+      "goal_index": 2,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/cluster-maintainer/internal/orchestrator/orchestrator.go",
+        "applications/cluster-maintainer/internal/orchestrator/handler.go",
+        "applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go",
+        "applications/cluster-maintainer/README.md",
+        "docs/how-to/ask-the-cluster-maintainer.md"
+      ],
+      "checked_by": "a test in which a made-up model claims a start and calls no tool",
+      "seen_by": "operator"
+    }
+  ]
+}
