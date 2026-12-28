@@ -4,7 +4,9 @@ import importlib.util
 import json
 import re
 import shlex
+import shutil
 import sys
+import tarfile
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -68,7 +70,7 @@ class FakeGitHub:
         return issue
 
     def add_item(self, node_id: str) -> dict[str, Any]:
-        item = {"id": f"IT_{node_id}", "content": node_id, "values": {}}
+        item = {"id": f"IT_{node_id}", "content": node_id, "values": {}, "archived": False}
         (self.unlisted if self.lag else self.items).append(item)
         return item
 
@@ -183,8 +185,10 @@ class FakeGitHub:
             return httpx.Response(200, json={"data": {"node": project}})
         start = int(v["after"] or 0)
         end = start + self.page_size
-        nodes = [self._item_node(i) for i in self.items[start:end]]
-        page = {"hasNextPage": end < len(self.items), "endCursor": str(end)}
+        everything = "archivedStates: [ARCHIVED, NOT_ARCHIVED]" in query
+        listed = [i for i in self.items if everything or not i["archived"]]
+        nodes = [self._item_node(i) for i in listed[start:end]]
+        page = {"hasNextPage": end < len(listed), "endCursor": str(end)}
         items = {"nodes": nodes, "pageInfo": page}
         return httpx.Response(200, json={"data": {"node": {"items": items}}})
 
@@ -194,7 +198,12 @@ class FakeGitHub:
             f.lower(): {k: item["values"][f]} if f in item["values"] else None
             for f, k in key.items()
         }
-        return {"id": item["id"], "content": {"id": item["content"]}, **values}
+        return {
+            "id": item["id"],
+            "isArchived": item["archived"],
+            "content": {"id": item["content"]},
+            **values,
+        }
 
     def _mutate(self, name: str, v: dict[str, Any]) -> dict[str, Any]:
         if name == "createProjectV2":
@@ -251,6 +260,7 @@ class Lab:
             "slug": slug,
             "stage": stage,
             "dropped": dropped,
+            "commit_sha": None,
             "intent": {"epic": epic, "depends_on": list(depends_on), "priority": priority},
         }
         tickets = self.root / ".loop" / "tickets"
@@ -260,6 +270,50 @@ class Lab:
         plan.mkdir(parents=True, exist_ok=True)
         front = yaml.safe_dump({"title": f"Plan: {slug}", "description": f"What {slug} is for."})
         (plan / "README.md").write_text(f"---\n{front}---\n\n## Intent\n\n{PLAN_TEXT}\n")
+
+    def write(self, path: str, text: str) -> None:
+        file = self.root / ".loop" / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+
+    def events(self, slug: str, name: str, *events: dict[str, Any]) -> None:
+        path = f"events/{slug}/{name}.jsonl"
+        self.write(path, "".join(json.dumps(event) + "\n" for event in events))
+
+    def spike(self, slug: str, n: int, question: str) -> None:
+        front = yaml.safe_dump({"description": question})
+        self.write(f"spikes/{slug}/{n}/README.md", f"---\n{front}---\n\nOutcome.\n")
+
+    def records(self, slug: str) -> None:
+        """One record of each kind, as loose files."""
+        self.write(f"evals/{slug}/README.md", "rows")
+        self.write(f"reflections/{slug}.md", "lesson")
+        self.spike(slug, 1, "Does it hold?")
+        reviews = [("plan-reviewer", 1, "pass", 0), ("reviewer", 1, "fix", 2)]
+        reviews.append(("reviewer", 2, "pass", 0))
+        for name, n, verdict, _ in reviews:
+            self.write(f"verdicts/{slug}/{name}-r{n}-1.md", verdict)
+        self.events(slug, "findings", *(_verdict(*review) for review in reviews))
+        self.events(
+            slug,
+            "judgements",
+            _judgement("j-1", "plan.split", "no"),
+            {**_judgement("j-2", "review.again", "yes", "fallback: no service"), "answer": None},
+            {"kind": "judgement-label", "judgement": "j-1", "label": "no"},
+        )
+
+    def pack(self, slug: str) -> None:
+        """Move the files loopctl archives into the ticket's pack."""
+        (self.root / ".loop/archive").mkdir(exist_ok=True)
+        with tarfile.open(self.root / f".loop/archive/{slug}.tar.gz", "w:gz") as tar:
+            for folder in ("evals", "spikes", "verdicts"):
+                path = f".loop/{folder}/{slug}"
+                tar.add(self.root / path, path)
+                shutil.rmtree(self.root / path)
+
+    def body(self, slug: str) -> str:
+        body: str = self.github.issue(slug)["body"]
+        return body
 
     def sync(self) -> list[str]:
         self.github.writes.clear()
@@ -272,6 +326,32 @@ class Lab:
         return list(self.github.writes)
 
 
+def _verdict(name: str, n: int, verdict: str, findings: int) -> dict[str, Any]:
+    return {
+        "kind": "verdict",
+        "pass_name": name,
+        "n": n,
+        "verdict": verdict,
+        "findings": [{"disposition": "open"}] * findings + [{"disposition": "resolved"}],
+    }
+
+
+def _judgement(id_: str, point: str, answer: str, taken: str = "acted") -> dict[str, Any]:
+    return {
+        "kind": "judgement",
+        "id": id_,
+        "point": point,
+        "subject": "reviewer",
+        "answer": answer,
+        "acted_answer": answer,
+        "taken": taken,
+    }
+
+
+def _ledger_links(body: str) -> list[str]:
+    return re.findall(rf"\(https://github.com/{REPO}/blob/loop-state/([^)]+)\)", body)
+
+
 @pytest.fixture
 def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Lab:
     lab = Lab(tmp_path)
@@ -279,14 +359,151 @@ def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Lab:
     return lab
 
 
-def test_first_sync_opens_issues_only_for_open_tickets(lab: Lab) -> None:
-    lab.ticket("a-stub")
-    lab.ticket("in-planning", "planning")
+def test_closed_tickets_get_a_closed_issue_and_a_card(lab: Lab) -> None:
     lab.ticket("finished", "done")
-    lab.ticket("dropped-stub", dropped=True)
     lab.ticket("dropped-build", "building", dropped=True)
     lab.sync()
-    assert sorted(i["title"] for i in lab.github.issues) == ["a-stub", "in-planning"]
+    for slug, reason, stage in (
+        ("finished", "completed", "done"),
+        ("dropped-build", "not_planned", "dropped"),
+    ):
+        issue = lab.github.issue(slug)
+        assert (issue["state"], issue["state_reason"]) == ("closed", reason)
+        assert lab.github.values(slug) == {"Stage": stage}
+
+
+def test_closed_tickets_past_the_cap_wait_for_the_next_run(lab: Lab) -> None:
+    closed = [f"closed-{n:02}" for n in range(60)]
+    for slug in closed:
+        lab.ticket(slug, "done")
+    lab.ticket("open-1")
+    lab.ticket("open-2")
+    lab.sync()
+    titles = [i["title"] for i in lab.github.issues]
+    assert titles == [*closed[:50], "open-1", "open-2"]
+    lab.sync()
+    assert sorted(i["title"] for i in lab.github.issues) == [*closed, "open-1", "open-2"]
+    assert len(lab.github.items) == 62
+    assert {lab.github.issue(slug)["state"] for slug in closed} == {"closed"}
+    assert lab.sync() == []
+
+
+def test_an_issue_says_how_its_ticket_ended(lab: Lab) -> None:
+    pull = f"https://github.com/{REPO}/pull/7"
+    lab.ticket("by-pull", "done")
+    lab.events("by-pull", "lifecycle", {"kind": "land", "sha": "a" * 40, "pr": pull})
+    lab.ticket("by-commit", "done")
+    lab.events("by-commit", "lifecycle", {"kind": "land", "sha": "b" * 40})
+    lab.ticket("unwanted", dropped=True)
+    lab.events("unwanted", "lifecycle", {"kind": "drop", "reason": "Replaced by by-pull."})
+    lab.sync()
+    assert pull in lab.body("by-pull")
+    assert f"https://github.com/{REPO}/commit/{'b' * 40}" in lab.body("by-commit")
+    assert "Replaced by by-pull." in lab.body("unwanted")
+
+
+def test_an_issue_lists_each_kind_of_record(lab: Lab) -> None:
+    lab.ticket("full", "building")
+    lab.records("full")
+    lab.sync()
+    body = lab.body("full")
+    assert set(_ledger_links(body)) == {
+        ".loop/plans/full/README.md",
+        ".loop/evals/full/README.md",
+        ".loop/events/full/judgements.jsonl",
+        ".loop/reflections/full.md",
+        ".loop/spikes/full/1/README.md",
+        ".loop/verdicts/full/plan-reviewer-r1-1.md",
+        ".loop/verdicts/full/reviewer-r1-1.md",
+        ".loop/verdicts/full/reviewer-r2-1.md",
+    }
+    for line in (
+        r"- \[plan-reviewer, round 1\]\(.*\): pass, 0 open finding\(s\)",
+        r"- \[reviewer, round 1\]\(.*reviewer-r1-1\.md\): fix, 2 open finding\(s\)",
+        r"- \[reviewer, round 2\]\(.*reviewer-r2-1\.md\): pass, 0 open finding\(s\)",
+        r"- \[Spike 1\]\(.*\): Does it hold\?",
+        r"- `plan\.split` on reviewer: no",
+        r"- `review\.again` on reviewer: yes \(fallback: no service\)",
+    ):
+        assert re.search(f"^{line}$", body, re.M), line
+
+
+def test_each_review_of_one_round_links_its_own_verdict(lab: Lab) -> None:
+    lab.ticket("twice", "fixing")
+    for k, verdict in enumerate(("fail", "pass"), start=1):
+        lab.write(f"verdicts/twice/reviewer-r1-{k}.md", verdict)
+    lab.events(
+        "twice", "findings", _verdict("reviewer", 1, "fail", 1), _verdict("reviewer", 1, "pass", 0)
+    )
+    lab.sync()
+    links = re.findall(r"/(reviewer-r1-\d)\.md\): (\w+), (\d) open", lab.body("twice"))
+    assert links == [("reviewer-r1-1", "fail", "1"), ("reviewer-r1-2", "pass", "0")]
+
+
+def test_an_issue_lists_the_judgement_that_routed_its_ask(lab: Lab) -> None:
+    lab.ticket("planned")
+    lab.ticket("quick")
+    lab.events(
+        "untracked",
+        "judgements",
+        _judgement("j-1", "ask.route", "loop"),
+        _judgement("j-2", "ask.route", "inline"),
+        {"kind": "judgement-link", "judgement": "j-1", "ticket": "planned"},
+        {"kind": "judgement-link", "judgement": "j-2", "ticket": "quick"},
+    )
+    lab.sync()
+    for slug, answer in (("planned", "loop"), ("quick", "inline")):
+        assert re.findall(r"`ask\.route` on \w+: (\w+)", lab.body(slug)) == [answer]
+
+
+def test_a_packed_ticket_lists_its_records_without_dead_links(lab: Lab) -> None:
+    lab.ticket("old", "done")
+    lab.records("old")
+    lab.pack("old")
+    lab.sync()
+    body = lab.body("old")
+    assert "- reviewer, round 1: fix, 2 open finding(s)" in body
+    assert "- Spike 1: Does it hold?" in body
+    links = _ledger_links(body)
+    assert ".loop/archive/old.tar.gz" in links
+    assert [path for path in links if not (lab.root / path).exists()] == []
+
+
+def test_a_ticket_without_a_plan_does_not_stop_the_sync(lab: Lab) -> None:
+    lab.ticket("a-lost-plan", "done")
+    shutil.rmtree(lab.root / ".loop/plans/a-lost-plan")
+    lab.ticket("b-stub")
+    lab.sync()
+    assert lab.github.values("a-lost-plan") == {"Stage": "done"}
+    assert lab.github.values("b-stub") == {"Stage": "stub", "Horizon": "Next"}
+    assert _ledger_links(lab.body("a-lost-plan")) == []
+
+
+def test_an_issue_names_no_signer_or_grantor(lab: Lab) -> None:
+    signer = "human:signer-acct@example.com"
+    lab.ticket("unwanted", dropped=True)
+    path = lab.root / ".loop/tickets/unwanted.json"
+    record = json.loads(path.read_text())
+    path.write_text(json.dumps({**record, "signoff": {"signer": signer}}))
+    lab.events(
+        "unwanted",
+        "lifecycle",
+        {"kind": "signoff", "signer": signer},
+        {"kind": "transition", "by": signer},
+        {"kind": "grant", "by": signer},
+        {"kind": "done", "by": signer},
+        {"kind": "drop", "by": signer, "reason": "Not needed."},
+    )
+    lab.events("unwanted", "findings", {"kind": "waive", "by": signer, "reason": "fine"})
+    lab.events(
+        "unwanted",
+        "judgements",
+        {**_judgement("j-1", "plan.split", "no"), "by": signer},
+        {"kind": "judgement-label", "judgement": "j-1", "label": "no", "by": signer},
+    )
+    lab.sync()
+    assert "Not needed." in lab.body("unwanted")
+    assert "signer-acct" not in json.dumps(lab.github.issues)
 
 
 def test_issue_carries_slug_description_and_plan_link_only(lab: Lab) -> None:
@@ -299,12 +516,14 @@ def test_issue_carries_slug_description_and_plan_link_only(lab: Lab) -> None:
     assert PLAN_TEXT not in issue["body"]
 
 
-def test_a_description_cannot_mention_a_github_user(lab: Lab) -> None:
-    lab.ticket("a-stub")
-    plan = lab.root / ".loop/plans/a-stub/README.md"
-    plan.write_text("---\ndescription: Ask @octocat first.\n---\n")
+def test_a_record_cannot_mention_a_github_user(lab: Lab) -> None:
+    lab.ticket("a-stub", dropped=True)
+    lab.write("plans/a-stub/README.md", "---\ndescription: Ask @octocat first.\n---\n")
+    lab.events("a-stub", "lifecycle", {"kind": "drop", "reason": "Said @octocat."})
+    lab.spike("a-stub", 1, "Does @octocat agree?")
     lab.sync()
-    assert "@octocat" not in lab.github.issue("a-stub")["body"]
+    assert "@octocat" not in lab.body("a-stub")
+    assert lab.body("a-stub").count("octocat") == 3
     assert lab.sync() == []
 
 
@@ -313,6 +532,19 @@ def test_second_sync_writes_nothing(lab: Lab) -> None:
     lab.ticket("next", depends_on=("base",))
     assert lab.sync()
     assert lab.github.blockers("next")
+    assert lab.sync() == []
+
+
+def test_second_sync_of_a_full_record_writes_nothing(lab: Lab) -> None:
+    lab.ticket("open", "building")
+    lab.records("open")
+    lab.ticket("packed", "done")
+    lab.records("packed")
+    lab.pack("packed")
+    lab.ticket("unwanted", dropped=True)
+    lab.events("unwanted", "lifecycle", {"kind": "drop", "reason": "Not needed."})
+    lab.sync()
+    assert len(lab.github.issues) == 3
     assert lab.sync() == []
 
 
@@ -376,8 +608,9 @@ def test_issues_the_sync_does_not_own_are_left_alone(lab: Lab) -> None:
     before = json.dumps(lab.github.issues)
     lab.sync()
     assert json.dumps(lab.github.issues[:4]) == before
-    assert [i["title"] for i in lab.github.issues[4:]] == ["open-one"]
-    assert [i["content"] for i in lab.github.items] == [lab.github.issue("open-one")["node_id"]]
+    assert sorted(i["title"] for i in lab.github.issues[4:]) == sorted(states)
+    own = [i["node_id"] for i in lab.github.issues[4:]]
+    assert [i["content"] for i in lab.github.items] == own
     assert not any(lab.github.links.values())
 
 
@@ -403,9 +636,11 @@ def test_horizon_follows_stage_and_open_blockers(lab: Lab) -> None:
     lab.ticket("after-done", depends_on=("finished",))
     lab.ticket("after-dropped", depends_on=("dropped",))
     lab.sync()
-    horizon = {i["title"]: lab.github.values(i["title"])["Horizon"] for i in lab.github.issues}
+    horizon = {i["title"]: lab.github.values(i["title"]).get("Horizon") for i in lab.github.issues}
     assert horizon == {
         "base": "Next",
+        "finished": None,
+        "dropped": None,
         "started": "Now",
         "waiting": "Later",
         "after-done": "Next",
@@ -432,6 +667,17 @@ def test_new_item_fields_are_set_before_the_board_lists_it(lab: Lab) -> None:
     assert lab.github.items == []
     assert len(lab.github.unlisted) == 1
     assert lab.github.values("a-stub") == {"Stage": "stub", "Horizon": "Next"}
+
+
+def test_an_archived_card_is_left_alone(lab: Lab) -> None:
+    lab.ticket("finished", "done")
+    lab.ticket("a-stub")
+    lab.sync()
+    for item in lab.github.items:
+        item["archived"] = True
+    assert lab.sync() == []
+    lab.ticket("a-stub", "planning")
+    assert not [write for write in lab.sync() if "Project" in write]
 
 
 def test_foreign_board_items_are_left_alone(lab: Lab) -> None:
@@ -615,3 +861,30 @@ def test_workflow_names_the_board_by_title() -> None:
     # uv has a --project option too, before the script.
     words = shlex.split(run.partition("scripts/loop_board_sync.py")[2])
     assert words[words.index("--project") + 1] == "localstack loop"
+
+
+def test_workflow_checks_out_every_folder_the_script_reads(lab: Lab, tmp_path: Path) -> None:
+    lab.ticket("open", "building")
+    lab.records("open")
+    lab.ticket("packed", "done")
+    lab.records("packed")
+    lab.pack("packed")
+    _, job = _workflow()
+    (folders,) = [
+        s["with"]["sparse-checkout"].split()
+        for s in job["steps"]
+        if s.get("with", {}).get("ref") == "loop-state"
+    ]
+    checkout = tmp_path / "checkout"
+    for folder in folders:
+        if (lab.root / folder).exists():
+            shutil.copytree(lab.root / folder, checkout / folder)
+
+    def bodies(ledger: Path) -> list[str]:
+        tickets = lab.module.read_tickets(ledger)
+        return [lab.module.issue_body(ledger, REPO, t) for t in tickets.values()]
+
+    whole = bodies(lab.root)
+    assert bodies(checkout) == whole
+    linked = {path.split("/")[1] for body in whole for path in _ledger_links(body)}
+    assert {"plans", "evals", "verdicts", "spikes", "reflections", "archive"} <= linked

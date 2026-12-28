@@ -1,6 +1,6 @@
 name: loop-board-sync
 
-# Mirrors the open loop tickets to issues and a Projects board. It runs on a
+# Mirrors the loop tickets to issues and a Projects board. It runs on a
 # schedule because loop-state holds no workflow, so a push there starts nothing.
 # Never on pull_request: a branch's unreviewed code would run beside the board
 # token.
@@ -32,8 +32,14 @@ jobs:
           path: loop-state
           persist-credentials: false
           sparse-checkout: |
-            .loop/tickets
+            .loop/archive
+            .loop/evals
+            .loop/events
             .loop/plans
+            .loop/reflections
+            .loop/spikes
+            .loop/tickets
+            .loop/verdicts
       - uses: astral-sh/setup-uv@v6
       - name: Sync issues and board
         env:

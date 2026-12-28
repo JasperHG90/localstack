@@ -283,12 +283,30 @@ builds a second board.
 
 | Ticket | GitHub |
 | --- | --- |
-| Open | One open issue with the slug as title, the plan's description and a link to the plan |
-| Done, dropped | Its issue closes as completed, or as not planned. A ticket that never had an issue gets none |
+| Open | One open issue with the slug as title, and a card on the board |
+| Done, dropped | One issue closed as completed, or as not planned, and a card |
 | `depends_on` | A "blocked by" link, while both tickets are open |
 | Stage, epic, priority | The fields Stage, Epic and Priority. Stage reads `dropped` for a dropped ticket |
 
-The Horizon field is computed:
+Each issue lists what the loop recorded about its ticket. A part with nothing in
+it is left out.
+
+| Part | Holds |
+| --- | --- |
+| First line | The plan's description |
+| Result | The pull request or the commit, and why the ticket was dropped |
+| Files | Links to the plan, eval, judgement log, reflection and archive |
+| Reviews | Each review, its verdict and how many findings it left open |
+| Spikes | Each spike and the question it answers |
+| Judgements | Each question the loop asked its judge, by name, and the answer it used |
+
+When `loopctl` has packed a done ticket's files into an archive, its reviews and
+spikes are still listed, but without links of their own.
+
+A run opens at most 50 issues for done and dropped tickets, so that it ends
+within the job's 15 minutes. The next run opens the rest.
+
+The Horizon field is computed for open tickets:
 
 | Horizon | Ticket |
 | --- | --- |
@@ -298,7 +316,8 @@ The Horizon field is computed:
 
 The sync overwrites edits to its issues and fields. It finds its issues by the
 comment on the first line of the body: remove that, and the next run opens a new
-issue. It leaves every other issue and board item alone. A failed call to GitHub
+issue. It leaves every other issue and board item alone,
+and an archived card stays archived. A failed call to GitHub
 fails the run, and the next run picks up where it stopped.
 
 `GITHUB_TOKEN` writes the issues. The secret `LOOP_BOARD_TOKEN` writes the

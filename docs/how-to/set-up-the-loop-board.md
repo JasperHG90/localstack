@@ -10,8 +10,8 @@ sources:
 
 ## Introduction
 
-The board shows every open loop ticket in two views: Kanban, by stage, and
-Roadmap, by Now, Next or Later. A workflow builds all of it from the code.
+The board shows every loop ticket in two views: Kanban, by stage, and Roadmap,
+by Now, Next or Later. A workflow builds all of it from the code.
 Follow these steps to set it up, and again when the token expires. To rebuild a
 board that was closed or deleted, do Step 3 only.
 
@@ -45,8 +45,9 @@ gh workflow run loop-board-sync.yaml
 gh run watch
 ```
 
-The first run takes a few minutes, because it waits a second between writes.
-Its log ends with the number of open tickets in sync. Your
+The first run takes several minutes, because it waits a second between writes.
+Its log ends with a line such as `65 of 171 tickets in sync`. The hourly runs add
+the rest, or repeat this step until the two numbers match. Your
 [projects](https://github.com/JasperHG90?tab=projects) then list
 **localstack loop**, with the views Kanban and Roadmap.
 

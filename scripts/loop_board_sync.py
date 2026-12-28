@@ -1,4 +1,4 @@
-"""Make GitHub's issues and one Projects board match the loop's open tickets.
+"""Make GitHub's issues and one Projects board match the loop's tickets.
 
   python scripts/loop_board_sync.py LEDGER --repo OWNER/NAME --project TITLE
 
@@ -16,7 +16,9 @@ import argparse
 import json
 import os
 import re
+import tarfile
 import time
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +31,9 @@ BOT = "github-actions[bot]"
 MARKER = re.compile(r"<!-- loop-ticket: ([a-z0-9-]+) -->")
 # GitHub asks for a second between writes, or its secondary rate limit refuses them.
 WRITE_PAUSE_SECONDS = 1.0
+# A closed ticket takes up to six writes, and the job has to end in 15 minutes.
+# The next run opens the rest.
+NEW_CLOSED_ISSUES_PER_RUN = 50
 
 STAGES = {
     "stub": "GRAY",
@@ -77,10 +82,11 @@ DELETE_VIEW = """mutation($view: ID!) {
   deleteProjectV2View(input: {viewId: $view}) { clientMutationId }
 }"""
 ITEMS = """query($project: ID!, $after: String) { node(id: $project) { ... on ProjectV2 {
-  items(first: 100, after: $after) {
+  items(first: 100, after: $after, archivedStates: [ARCHIVED, NOT_ARCHIVED]) {
     pageInfo { hasNextPage endCursor }
     nodes {
       id
+      isArchived
       content { ... on Issue { id } }
       stage: fieldValueByName(name: "Stage") {
         ... on ProjectV2ItemFieldSingleSelectValue { name } }
@@ -124,6 +130,7 @@ class Ticket:
     depends_on: tuple[str, ...]
     epic: str | None
     priority: int | None
+    commit: str | None
 
     @property
     def open(self) -> bool:
@@ -143,6 +150,7 @@ def read_tickets(ledger: Path) -> dict[str, Ticket]:
             depends_on=tuple(intent["depends_on"]),
             epic=intent["epic"],
             priority=intent["priority"],
+            commit=record["commit_sha"],
         )
     if not tickets:
         raise SystemExit(f"loop-board-sync: no tickets under {ledger}/.loop/tickets")
@@ -159,17 +167,127 @@ def marker(slug: str) -> str:
     return f"<!-- loop-ticket: {slug} -->"
 
 
-def issue_body(ledger: Path, repo: str, slug: str) -> str:
-    plan = f".loop/plans/{slug}/README.md"
-    front_matter = (ledger / plan).read_text().split("---\n")[1]
-    description = yaml.safe_load(front_matter)["description"]
+def _events(ledger: Path, slug: str, name: str) -> list[dict[str, Any]]:
+    path = ledger / ".loop" / "events" / slug / f"{name}.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+def _judgements(ledger: Path, slug: str) -> list[dict[str, Any]]:
+    # An ask is routed before its ticket exists, so loopctl logs that judgement apart
+    # and links it to the ticket later.
+    untracked = _events(ledger, "untracked", "judgements")
+    linked = {
+        event["judgement"]
+        for event in untracked
+        if event["kind"] == "judgement-link" and event["ticket"] == slug
+    }
+    routed = [event for event in untracked if event.get("id") in linked]
+    own = _events(ledger, slug, "judgements")
+    return routed + [event for event in own if event["kind"] == "judgement"]
+
+
+def _front_matter(text: str) -> dict[str, Any]:
+    front_matter: dict[str, Any] = yaml.safe_load(text.split("---\n")[1])
+    return front_matter
+
+
+def _spike_questions(ledger: Path, slug: str) -> dict[int, str]:
+    """Each spike's question by number, also from the pack of an archived ticket."""
+    name = re.compile(rf"\.loop/spikes/{slug}/(\d+)/README\.md")
+    texts = {
+        str(path.relative_to(ledger)): path.read_text()
+        for path in ledger.glob(f".loop/spikes/{slug}/*/README.md")
+    }
+    pack = ledger / ".loop" / "archive" / f"{slug}.tar.gz"
+    if pack.exists():
+        with tarfile.open(pack) as tar:
+            for member in tar:
+                file = tar.extractfile(member) if name.fullmatch(member.name) else None
+                if file:
+                    texts[member.name] = file.read().decode()
+    return {
+        int(match[1]): _front_matter(text)["description"]
+        for path, text in sorted(texts.items())
+        if (match := name.fullmatch(path))
+    }
+
+
+def issue_body(ledger: Path, repo: str, ticket: Ticket) -> str:
+    slug = ticket.slug
+
+    def link(text: str, path: str) -> str:
+        # A packed file has no page of its own. The pack is linked once, at the end.
+        if not (ledger / path).exists():
+            return text
+        return f"[{text}](https://github.com/{repo}/blob/loop-state/{path})"
+
+    def section(title: str, lines: list[str]) -> list[str]:
+        return ["", f"### {title}", *(f"- {line}" for line in lines)] if lines else []
+
+    plan = ledger / ".loop" / "plans" / slug / "README.md"
+    description = "The loop kept no plan for this ticket."
+    if plan.exists():
+        description = _front_matter(plan.read_text())["description"]
+    lifecycle = _events(ledger, slug, "lifecycle")
+
+    result = []
+    landed = [event for event in lifecycle if event["kind"] == "land"]
+    if landed and landed[-1].get("pr"):
+        result.append(f"Pull request: {landed[-1]['pr']}")
+    elif landed or ticket.commit:
+        sha = str(landed[-1]["sha"] if landed else ticket.commit)
+        result.append(f"[Commit {sha[:9]}](https://github.com/{repo}/commit/{sha})")
+    result += [f"Dropped: {e['reason']}" for e in lifecycle if e["kind"] == "drop"]
+
+    reviews = []
+    # A pass can answer twice in one round. loopctl numbers the files in that order.
+    answers: Counter[str] = Counter()
+    for event in _events(ledger, slug, "findings"):
+        if event["kind"] == "verdict":
+            name = f"{event['pass_name']}-r{event['n']}"
+            answers[name] += 1
+            path = f".loop/verdicts/{slug}/{name}-{answers[name]}.md"
+            text = link(f"{event['pass_name']}, round {event['n']}", path)
+            still_open = sum(f["disposition"] == "open" for f in event["findings"])
+            reviews.append(f"{text}: {event['verdict']}, {still_open} open finding(s)")
+
+    judgements = []
+    for event in _judgements(ledger, slug):
+        how = "" if event["taken"] == "acted" else f" ({event['taken']})"
+        judgements.append(
+            f"`{event['point']}` on {event['subject']}: {event['acted_answer']}{how}"
+        )
+
+    files = {
+        "Plan": f".loop/plans/{slug}/README.md",
+        "Eval": f".loop/evals/{slug}/README.md",
+        "Judgement log": f".loop/events/{slug}/judgements.jsonl",
+        "Reflection": f".loop/reflections/{slug}.md",
+        "Archive of the packed files": f".loop/archive/{slug}.tar.gz",
+    }
+    lines = [
+        description,
+        *section("Result", result),
+        *section(
+            "Files",
+            [link(text, p) for text, p in files.items() if (ledger / p).exists()],
+        ),
+        *section("Reviews", reviews),
+        *section(
+            "Spikes",
+            [
+                f"{link(f'Spike {n}', f'.loop/spikes/{slug}/{n}/README.md')}: {question}"
+                for n, question in sorted(_spike_questions(ledger, slug).items())
+            ],
+        ),
+        *section("Judgements", judgements),
+        "",
+        "The loop writes this issue. Edits made here are overwritten.",
+    ]
     # An empty comment after @ stops GitHub from notifying a user of that name.
-    description = description.replace("@", "@<!-- -->")
-    return (
-        f"{marker(slug)}\n{description}\n\n"
-        f"[Plan](https://github.com/{repo}/blob/loop-state/{plan})\n\n"
-        "The loop writes this issue. Edits made here are overwritten."
-    )
+    return marker(slug) + "\n" + "\n".join(lines).replace("@", "@<!-- -->")
 
 
 def client(token: str, transport: httpx.BaseTransport | None = None) -> httpx.Client:
@@ -391,20 +509,21 @@ def sync_issues(
     ledger: Path, repo: str, tickets: dict[str, Ticket], issues: Issues
 ) -> dict[str, dict[str, Any]]:
     owned = issues.owned()
+    new_closed = 0
     for ticket in tickets.values():
-        issue = owned.get(ticket.slug)
+        wanted = {"title": ticket.slug, "body": issue_body(ledger, repo, ticket)}
+        if ticket.slug not in owned:
+            if not ticket.open:
+                if new_closed == NEW_CLOSED_ISSUES_PER_RUN:
+                    continue
+                new_closed += 1
+            owned[ticket.slug] = issues.create(**wanted)
         if ticket.open:
-            wanted = {
-                "title": ticket.slug,
-                "body": issue_body(ledger, repo, ticket.slug),
-            }
-            if issue:
-                issues.update(issue, {**wanted, "state": "open"})
-            else:
-                owned[ticket.slug] = issues.create(**wanted)
-        elif issue:
-            reason = "not_planned" if ticket.dropped else "completed"
-            issues.update(issue, {"state": "closed", "state_reason": reason})
+            wanted["state"] = "open"
+        else:
+            wanted["state"] = "closed"
+            wanted["state_reason"] = "not_planned" if ticket.dropped else "completed"
+        issues.update(owned[ticket.slug], wanted)
     ids = {issue["id"] for issue in owned.values()}
     for ticket in tickets.values():
         if ticket.open:
@@ -424,10 +543,11 @@ def sync_board(
             continue
         node_id = owned[ticket.slug]["node_id"]
         item = items.get(node_id)
-        if item is None and ticket.open:
+        if item is None:
             item = board.add(node_id)
-        if item:
-            board.set_values(item, board_values(ticket, tickets))
+        elif item["isArchived"]:
+            continue
+        board.set_values(item, board_values(ticket, tickets))
 
 
 def sync(
@@ -440,9 +560,7 @@ def sync(
     tickets = read_tickets(ledger)
     owned = sync_issues(ledger, repo, tickets, Issues(issue_http, repo))
     sync_board(tickets, owned, Board(board_http, title))
-    print(
-        f"loop-board-sync: {sum(t.open for t in tickets.values())} open tickets in sync"
-    )
+    print(f"loop-board-sync: {len(owned)} of {len(tickets)} tickets in sync")
 
 
 def main() -> None:
