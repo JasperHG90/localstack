@@ -21,7 +21,8 @@
   "branch": "loop/message-the-maintainer",
   "stamps": [
     "552e84cac53b0aa721c13f352a218c9291cd3e7f2fbca62a67d73bf67b417c92",
-    "8bfd6a2e4d33770d23f96252b4b3e501f920ce85fbd40fd37038152df56301c2"
+    "8bfd6a2e4d33770d23f96252b4b3e501f920ce85fbd40fd37038152df56301c2",
+    "e63650c30c4513cf2468efff5775df919114531c5c63fe2bc5a8b8326ff4b0f6"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -177,5 +178,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T12:11:22+00:00"
+  "at": "2026-12-28T12:23:48+00:00"
 }
