@@ -39,6 +39,7 @@ const answerTime = 2 * time.Minute
 type Orchestrator struct {
 	Diagnostician, Maintainer *a2aclient.Client
 	AnswerTime                time.Duration
+	Reports                   *Reporter
 
 	mu     sync.Mutex
 	last   *job
@@ -101,7 +102,10 @@ func (o *Orchestrator) Check(ctx context.Context) {
 	o.missed = ""
 	if err != nil {
 		slog.Error("scheduled check not started", "error", err)
-		o.missed = fmt.Sprintf(" The scheduled check of %s did not start: %s.", time.Now().UTC().Format("Mon 2 Jan 15:04 UTC"), err)
+		at := time.Now().UTC().Format(reportTime)
+		o.missed = fmt.Sprintf(" The scheduled check of %s did not start: %s.", at, err)
+		go o.Reports.send(context.WithoutCancel(ctx), missed,
+			"Cluster maintainer: the scheduled update check of "+at+" did not start. The maintainer was busy, off or out of reach.")
 		return
 	}
 	slog.Info("scheduled check started")
@@ -128,6 +132,7 @@ func (o *Orchestrator) start(ctx context.Context, work string) (string, error) {
 		return "", errors.New(text(task))
 	}
 	o.last = &job{id: task.ID, work: work, started: time.Now()}
+	go o.watch(context.WithoutCancel(ctx), o.last)
 	return "started. Ask for the result later", nil
 }
 

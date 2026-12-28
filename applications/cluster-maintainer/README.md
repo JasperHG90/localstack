@@ -7,7 +7,8 @@ and to put a change on the board,
 [How to deploy the cluster maintainer](../../docs/how-to/deploy-the-cluster-maintainer.md).
 
 - **orchestrator** is the one you talk to. It asks the other two, and starts a
-  check for updates every week.
+  check for updates every week. When the maintainer is done, it sends a report to
+  your Telegram through Hermes.
 - **diagnostician** answers questions such as "why does openviking keep
   restarting?" from the logs and metrics in OpenObserve. It changes nothing and
   remembers confirmed causes in a Grafeo graph.
@@ -19,7 +20,8 @@ They are apart because logs are private and this repository is public. Each
 refuses to start when it finds a credential of the others. The orchestrator
 reads diagnoses, so the maintainer takes no free text from it: only `check`, or
 `update` and the name of a component. It answers with what it filed, never with
-words of its model, which a release note could steer.
+words of its model, which a release note could steer. The report holds that answer
+([ADR 0075](../../.okf/decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md)).
 
 Hermes may ask the diagnostician, and gets the cause and the next step only: it
 has a GitHub token of its own. The other two refuse it, since a caller that can
@@ -46,6 +48,7 @@ flowchart TB
   hermes -- "Asks for diagnoses only<br/>[A2A over HTTP]" --> sys
   op -- "Reviews and merges pull requests on<br/>[HTTPS]" --> gh
   sys -- "Requests completions and embeddings from<br/>[JSON/HTTPS]" --> gw
+  sys -- "Sends reports on its work to<br/>[Signed webhook/HTTPS]" --> hermes
   sys -- "Queries logs and metrics from<br/>[SQL and PromQL/HTTPS]" --> oo
   sys -. "Reads job state from, if configured<br/>[JSON/HTTPS]" .-> nomad
   sys -- "Reads the repository and releases from, files issues and draft pull requests on<br/>[REST/HTTPS]" --> gh
@@ -87,6 +90,7 @@ flowchart TB
   opx -- "Forwards questions to<br/>[A2A over HTTP]" --> diag
   opx -- "Forwards check or update tasks to<br/>[A2A over HTTP]" --> maint
   opx -- "Forwards completion requests to<br/>[HTTPS]" --> gw
+  opx -- "Forwards reports, through agentgateway, to<br/>[Signed webhook/HTTPS]" --> hermes
   op -- "Reviews and merges pull requests on<br/>[HTTPS]" --> gh
   diag -- "Reads and writes causes and conversations in<br/>[embedded C library]" --> db
   diag -- "Sends every outgoing request through<br/>[HTTP proxy, Unix socket]" --> dpx
@@ -107,7 +111,7 @@ flowchart TB
 | Path | Holds |
 |---|---|
 | `cmd/` | the three programs, `proxy`, their only way out, and `fakes`, which plays the outside world on a laptop |
-| `internal/orchestrator` | the ways to the other two agents, and the schedule |
+| `internal/orchestrator` | the ways to the other two agents, the schedule, and the reports |
 | `internal/diagnostician` | the log and metric tools, and the memory |
 | `internal/maintainer` | the GitHub tools and their limits, and `components.yaml` with the versions it watches |
 | `internal/sandbox` | the limits a program puts on itself, and the attacks that test them |
@@ -154,8 +158,8 @@ just down                          # stop. `just down -v` also wipes the memory
 ```
 
 These are the images a node would run, with their sandbox on. A program called
-`fakes` plays OpenObserve, GitHub and the model, so this needs no credential and
-reaches nothing outside. The fake model follows a script and looks only for the
+`fakes` plays OpenObserve, GitHub, the model and Hermes, so this needs no
+credential and reaches nothing outside. The fake model follows a script and looks only for the
 words `update` and `result` in your question. Name another agent to skip the
 orchestrator: `just ask "why?" diagnostician`.
 
@@ -176,6 +180,7 @@ the fakes' one. Your question and the log lines it finds go to the model that
 |---|---|
 | `gateway-token` in each of `orchestrator/`, `diagnostician/` and `maintainer/` | the output of `vault read -field=token identity/oidc/token/agentgateway-operator`, which lasts a day, or a virtual key. A Vault login token is refused |
 | `diagnostician/openobserve-login` | `user:password` of an OpenObserve user that cannot read traces. The built-in `viewer` role can, so it will not do |
+| `orchestrator/report-secret` | `report-secret` from Vault's `default/cluster-maintainer/orchestrator`. Reports then go to your real Telegram |
 | `maintainer/github-token` | a fine-grained GitHub token that can only read this repository |
 
 The riscv64 images need a board, since the emulator has no Landlock: see [Test](#test).
@@ -187,7 +192,8 @@ restarts the programs after a reboot, takes the credentials from
 `/etc/cluster-maintainer/`, and gives the orchestrator and the diagnostician a
 fixed address, because systemd forwards agentgateway's calls to them. Prometheus
 comes the same way and reads `/metrics`: the tasks that ended, by caller and
-result, and the seconds they took. That page asks for no token. `DRY_RUN` stays
+result, and the seconds they took. The orchestrator adds the maintainer's work by
+how it ended, and the reports on it. That page asks for no token. `DRY_RUN` stays
 set. The maintainer is behind the profile `maintainer`, which the playbook
 turns on once Vault holds a GitHub token. Until then the orchestrator answers
 update questions with an error.
@@ -231,7 +237,7 @@ while a program runs.
 | Program | Required | Optional |
 |---|---|---|
 | all three | `LISTEN_ADDR`, `PUBLIC_URL`, `CALLERS_FILE` (`name:token` lines), `MODEL_URL`, `MODEL`, `GATEWAY_TOKEN_FILE`, `PROXY_SOCKET` | |
-| orchestrator | `DIAGNOSTICIAN_URL`, `DIAGNOSTICIAN_TOKEN_FILE`, `MAINTAINER_URL`, `MAINTAINER_TOKEN_FILE`, `CHECK_AT` (weekday and time in UTC, such as `Mon 06:00`) | |
+| orchestrator | `DIAGNOSTICIAN_URL`, `DIAGNOSTICIAN_TOKEN_FILE`, `MAINTAINER_URL`, `MAINTAINER_TOKEN_FILE`, `CHECK_AT` (weekday and time in UTC, such as `Mon 06:00`), `REPORT_URL`, `REPORT_SECRET_FILE` (signs the reports) | |
 | diagnostician | `EMBEDDING_MODEL`, `MEMORY_DIR`, `OPENOBSERVE_URL` (ends in `/api/default`), `OPENOBSERVE_LOGIN_FILE` (`user:password`) | `NOMAD_URL`, `NOMAD_TOKEN_FILE` |
 | maintainer | `GITHUB_REPO`, `GITHUB_TOKEN_FILE` | `DRY_RUN` (prints what it would file, and files nothing), `GITHUB_API_URL` and `GITHUB_ARCHIVE_URL` (another address needs `DRY_RUN`) |
 | proxy | `PROXY_SOCKET`, `ALLOWED_HOSTS` (`host:port` entries joined by commas) | |
@@ -270,7 +276,12 @@ while a program runs.
   steer.
 - The orchestrator and the maintainer keep nothing on disk. A check that is due
   while the orchestrator is down, or while the maintainer is busy or does not
-  answer, is skipped until the next week. In the last two cases the log and the next
-  answer about a result say so. A running check is lost when the maintainer restarts.
+  answer, is skipped until the next week. In the last two cases you get a report that
+  says so. A running check is lost when the maintainer restarts, and that is reported
+  too. When the orchestrator restarts during a check, no report follows.
+- The report enters Hermes's chat as if you had said it. Put nothing in the
+  maintainer's answer that a model wrote.
+- One run files at most 20 items (`maxWrites`). The report names what the
+  maintainer still tried to file after that, and what GitHub refused.
 - A new part that the programs share must not bring in an agent's package.
   `programs_test.go` checks the imports.

@@ -62,12 +62,31 @@ func (m *Maintainer) answer(ctx context.Context) string {
 	run := current(ctx)
 	run.mu.Lock()
 	defer run.mu.Unlock()
+	dry := m.Repo.DryRun != nil
+	var out strings.Builder
 	switch {
 	case len(run.filed) == 0:
-		return "Nothing was filed."
-	case m.Repo.DryRun != nil:
-		return fmt.Sprintf("Dry run. Items it would have filed: %d.", len(run.filed))
+		out.WriteString("Nothing was filed.")
+	case dry:
+		fmt.Fprintf(&out, "Dry run. Items it would have filed: %d.", len(run.filed))
 	default:
-		return fmt.Sprintf("Items filed: %d.\n%s", len(run.filed), strings.Join(run.filed, "\n"))
+		fmt.Fprintf(&out, "Items filed: %d.", len(run.filed))
 	}
+	for _, f := range run.filed {
+		out.WriteString("\n- " + f.what)
+		if !dry {
+			out.WriteString(": " + f.address)
+		}
+	}
+	list := func(header string, items []filing) {
+		if len(items) > 0 {
+			out.WriteString("\n" + header)
+		}
+		for _, f := range items {
+			out.WriteString("\n- " + f.what)
+		}
+	}
+	list("GitHub did not take:", run.failed)
+	list(fmt.Sprintf("Found, but over the limit of %d per run:", maxWrites), run.left)
+	return out.String()
 }

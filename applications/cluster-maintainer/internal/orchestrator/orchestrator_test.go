@@ -88,6 +88,7 @@ func start(t *testing.T, diagnosticianURL, maintainerURL string) *fixture {
 		"MODEL_URL": f.model.URL + "/v1", "MODEL": "m", "GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"),
 		"DIAGNOSTICIAN_URL": diagnosticianURL, "DIAGNOSTICIAN_TOKEN_FILE": testkit.TokenFile(t, "d"),
 		"MAINTAINER_URL": maintainerURL, "MAINTAINER_TOKEN_FILE": testkit.TokenFile(t, "m"),
+		"REPORT_URL": "http://127.0.0.1:1", "REPORT_SECRET_FILE": testkit.TokenFile(t, reportSecret),
 	}
 	var err error
 	if f.o, err = New(t.Context(), env); err != nil {
@@ -245,6 +246,7 @@ func TestTheCheckStartsAtItsWeekdayAndHour(t *testing.T) {
 				t.Fatal(err)
 			}
 			f.o.Maintainer = client
+			f.o.Reports.Client = &http.Client{Transport: &hermes{}}
 			time.Sleep(time.Until(c.started))
 			go at.Run(ctx, f.o.Check)
 			for _, look := range c.looks {
@@ -254,6 +256,8 @@ func TestTheCheckStartsAtItsWeekdayAndHour(t *testing.T) {
 					t.Errorf("%s: %d checks by %s, not %d", name, got, look.at, look.want)
 				}
 			}
+			cancel()
+			time.Sleep(2 * watchEvery) // the last check is still being watched
 		})
 		if len(f.model.Requests) != 0 {
 			t.Errorf("%s: the schedule asked the model", name)

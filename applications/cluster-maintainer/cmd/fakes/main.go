@@ -1,6 +1,6 @@
 // fakes plays the rest of the world when the agents run on a laptop:
 //
-//	fakes serve                    is OpenObserve, GitHub and the model
+//	fakes serve                    is OpenObserve, GitHub, the model and Hermes
 //	fakes ask URL TOKEN_FILE TEXT  asks an agent a question and prints its answer
 package main
 
@@ -36,6 +36,7 @@ func world() http.Handler {
 	openObserve(mux)
 	github(mux)
 	model(mux)
+	hermes(mux)
 	return mux
 }
 

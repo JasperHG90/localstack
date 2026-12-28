@@ -23,6 +23,7 @@ the HAProxy edge. Jobs, GitHub workflows and laptops all call the same name.
 | `https://agentgateway.lab.orangecluster.nl/typesafe` | Typesafe's decision API |
 | `https://agentgateway.lab.orangecluster.nl/a2a/hermes` | [Hermes, for other agents](#hermes-over-a2a) |
 | `https://agentgateway.lab.orangecluster.nl/a2a/cluster-maintainer`, `/a2a/cluster-diagnostician` | [the cluster maintainer](#the-cluster-maintainer-over-a2a) |
+| `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-maintainer` | the cluster maintainer's signed reports for Hermes. No other program can use it |
 | `https://agentgateway.lab.orangecluster.nl/ui/` | the UI, read-only. Sign in through Vault as a member of `developer` or `admin` |
 | `192.168.2.50:8091/metrics` | metrics, for Prometheus only |
 
@@ -194,7 +195,9 @@ refusals as Hermes's. Send the header `A2A-Version: 1.0`.
 
 `hermes` gets the cause and the next step, without the log lines. It asks with its
 tool `ask_diagnostician`, so ask Hermes on Telegram what is wrong with the cluster.
-The maintainer program, which holds a GitHub token, has no address here. The lists are
+After each update check Hermes sends you a report on Telegram, and you can ask it
+about that. The maintainer program, which holds a GitHub token, has no address
+here. The lists are
 `cluster_maintainer_a2a_callers` in `deployments/applications/variables.tf`. After
 a change to them, apply the root and
 [deploy the cluster maintainer](../how-to/deploy-the-cluster-maintainer.md) again,

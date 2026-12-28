@@ -22,6 +22,7 @@ services:
   orchestrator:
     environment:
       <<: *model
+      REPORT_URL: https://agentgateway.lab.orangecluster.nl/webhooks/cluster-maintainer
     volumes: [./local/live/orchestrator:/secrets:ro]
 
   diagnostician-proxy:

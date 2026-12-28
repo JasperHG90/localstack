@@ -23,6 +23,7 @@ var Settings = settings.Names{
 	Required: []string{
 		"LISTEN_ADDR", "PUBLIC_URL", "CALLERS_FILE", "MODEL_URL", "MODEL", "GATEWAY_TOKEN_FILE", "PROXY_SOCKET",
 		"DIAGNOSTICIAN_URL", "DIAGNOSTICIAN_TOKEN_FILE", "MAINTAINER_URL", "MAINTAINER_TOKEN_FILE", "CHECK_AT",
+		"REPORT_URL", "REPORT_SECRET_FILE",
 	},
 	Forbidden: []string{
 		"GITHUB_TOKEN_FILE", "GITHUB_REPO",
@@ -43,7 +44,7 @@ func New(ctx context.Context, env map[string]string) (*Orchestrator, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Orchestrator{Diagnostician: diagnostician, Maintainer: maintainer, AnswerTime: answerTime}, nil
+	return &Orchestrator{Diagnostician: diagnostician, Maintainer: maintainer, AnswerTime: answerTime, Reports: newReporter(env["REPORT_URL"], env["REPORT_SECRET_FILE"])}, nil
 }
 
 func client(ctx context.Context, url, tokenFile string, timeout time.Duration) (*a2aclient.Client, error) {
@@ -77,6 +78,7 @@ func NewHandler(ctx context.Context, env map[string]string, o *Orchestrator) (ht
 		Callers:       callers,
 		Refused:       refused,
 		Conversations: &server.InProcess{},
+		Metrics:       o.Reports.metrics,
 	}), nil
 }
 

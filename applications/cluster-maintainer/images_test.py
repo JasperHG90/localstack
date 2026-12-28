@@ -44,6 +44,8 @@ SETTINGS = {
         "MAINTAINER_URL": "http://peer:8000",
         "MAINTAINER_TOKEN_FILE": "/secrets/token",
         "CHECK_AT": "Mon 06:00",
+        "REPORT_URL": "http://peer:8000",
+        "REPORT_SECRET_FILE": "/secrets/token",
     },
 }
 

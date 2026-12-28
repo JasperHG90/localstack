@@ -33,7 +33,7 @@ says why it runs there, and why without Nomad.
 
 | Container | Reached on | Holds |
 |---|---|---|
-| `orchestrator` | port 8080, from agentgateway's and Prometheus's nodes only | its gateway key, a token for each of the other two |
+| `orchestrator` | port 8080, from agentgateway's and Prometheus's nodes only | its gateway key, a token for each of the other two, the secret that signs its reports |
 | `diagnostician` | port 8081, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login, a Nomad token that only reads |
 | `maintainer` | the orchestrator only | its gateway key, a GitHub token. It is off while Vault holds no such token |
 | one proxy per program | a Unix socket | nothing |
@@ -66,7 +66,9 @@ six questions (spike:cluster-maintainer-deploy/1).
   is down.
 - **No log shipping.** The programs' logs stay in Docker on the board. A release
   note can steer the maintainer's words, and the diagnostician would read them in
-  OpenObserve.
+  OpenObserve. What the maintainer did reaches the operator as a report through
+  Hermes instead
+  ([ADR 0075](/decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md)).
 
 ## When something is wrong
 

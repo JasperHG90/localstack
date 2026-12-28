@@ -283,6 +283,8 @@ resource "nomad_job" "hermes" {
       a2a_secret     = vault_kv_secret_v2.hermes_a2a.path
       a2a_callers    = join(",", var.hermes_a2a_callers)
 
+      maintainer_report_secret = vault_kv_secret_v2.hermes_maintainer_report.path
+
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
       external_skills_jasperhg90_ref = "main"
       openviking_host                = "192.168.2.50"

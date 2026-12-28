@@ -260,7 +260,8 @@ dead key shows, because the gateway skips it. `AgentgatewayMemoryHigh` warns at
 
 "Cluster maintainer" charts the [cluster
 maintainer's](../how-to/ask-the-cluster-maintainer.md) tasks by caller, how many
-failed and how long they took. `ClusterMaintainerDown` fires when Prometheus
+failed and how long they took. It also charts the maintainer's own work, the weekly
+check included, and the reports on it. `ClusterMaintainerDown` fires when Prometheus
 cannot reach one of its two agents for 5 minutes. Their board is in "Node
 Detail" as `orange-pi-rv2`, and the alerts on nodes, such as `NodeDown`, cover
 it.

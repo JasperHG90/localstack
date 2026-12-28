@@ -111,6 +111,18 @@ routes:
         expression: '${hermes_a2a_tokens}[jwt.gateway_caller]'
   backends:
   - host: 127.0.0.1:9900
+# The cluster maintainer's report on its work, for the operator. Hermes checks the
+# signature. Its port has other paths, which must stay closed: hence the exact one.
+- name: hermes-maintainer-report
+  gateways: default
+  matches:
+  - path: {exact: /webhooks/cluster-maintainer}
+  policies:
+    authorization:
+      rules:
+      - require: 'request.method == "POST"'
+  backends:
+  - host: 127.0.0.1:8644
 # The cluster maintainer's agents, on the RISC-V board. An agent shows a caller only
 # its own tasks, but Hermes's rules hold here too.
 # The loop is in comments, so that this file stays YAML before it is rendered.

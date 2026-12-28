@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Cluster maintainer",
-  "description": "The cluster maintainer's orchestrator and diagnostician on the RISC-V board 192.168.2.48. A task is one question or one update, counted when it ends. The orchestrator's own weekly check is not counted. Up is 0 when the program or the board is down. The programs' logs stay on the board, so there is no log panel. The maintainer has no port, so it is not here. Pushed from git on every apply: edits made here are overwritten.",
+  "description": "The cluster maintainer's orchestrator and diagnostician on the RISC-V board 192.168.2.48. A task is one question or one update, counted when it ends. The weekly check counts only in the panel on the maintainer's work. Up is 0 when the program or the board is down. The programs' logs stay on the board, so there is no log panel. The maintainer has no port, so it is not here. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-27T00:00:00Z",
@@ -284,6 +284,122 @@
             "w": 192,
             "h": 16,
             "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_maintainers_work_by_result_7d",
+          "type": "table",
+          "title": "Maintainer's work by result (7d)",
+          "description": "Update checks and single updates, the weekly check included. Lost: the maintainer restarted or stopped answering. Missed: the weekly check did not start.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false,
+            "promql_table_mode": "all",
+            "table_aggregations": [
+              "last"
+            ]
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (result) (increase(cluster_maintainer_work_total[7d]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "cluster_maintainer_work_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 50,
+            "w": 96,
+            "h": 18,
+            "i": 6
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "Panel_reports_by_result_7d",
+          "type": "table",
+          "title": "Reports to the operator (7d)",
+          "description": "One per piece of work, sent to Telegram through Hermes. Lost: Hermes did not take it within an hour.",
+          "config": {
+            "show_legends": false,
+            "legends_position": null,
+            "unit": "default",
+            "decimals": 2,
+            "connect_nulls": false,
+            "promql_table_mode": "all",
+            "table_aggregations": [
+              "last"
+            ]
+          },
+          "queryType": "promql",
+          "queries": [
+            {
+              "query": "sum by (result) (increase(cluster_maintainer_reports_total[7d]))",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "cluster_maintainer_reports_total",
+                "stream_type": "metrics",
+                "x": [],
+                "y": [],
+                "z": [],
+                "breakdown": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": "",
+                "layer_type": "scatter",
+                "weight_fixed": 1,
+                "limit": 0,
+                "min": 0,
+                "max": 100,
+                "time_shift": []
+              },
+              "joins": []
+            }
+          ],
+          "layout": {
+            "x": 96,
+            "y": 50,
+            "w": 96,
+            "h": 18,
+            "i": 7
           },
           "htmlContent": "",
           "markdownContent": "",

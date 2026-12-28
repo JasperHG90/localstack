@@ -97,7 +97,7 @@ _credentials:
       if [ $agent != orchestrator ]; then callers+=$'\n'"orchestrator:$(token $folder/orchestrator/$agent-token)"; fi
       cmp -s <(echo "$callers") $folder/$agent/callers || echo "$callers" > $folder/$agent/callers
     done
-    for file in {diagnostician,maintainer,orchestrator}/gateway-token diagnostician/openobserve-login maintainer/github-token; do
+    for file in {diagnostician,maintainer,orchestrator}/gateway-token diagnostician/openobserve-login maintainer/github-token orchestrator/report-secret; do
       if [ ! -s $folder/$file ]; then
         if [ {{ mode }} = live ]; then echo "$folder/$file is missing. The README says what goes in it." >&2; exit 1; fi
         echo made:up > $folder/$file

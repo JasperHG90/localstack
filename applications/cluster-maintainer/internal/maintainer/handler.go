@@ -20,8 +20,8 @@ import (
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
 
-// Name is the agent's name on its card and in its log.
-const Name = "localstack-maintainer"
+// Name is the agent's name on its card, in its log and in its sessions.
+const Name = "cluster-maintainer"
 
 // CheckSettings are the environment variables of one scheduled check.
 var CheckSettings = settings.Names{
