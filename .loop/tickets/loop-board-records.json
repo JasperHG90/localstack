@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-records",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -146,8 +146,8 @@
     },
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "de0b20b25a95dcc01ee9497f98fda7fafbd219adaf7bd50d6bd15ec09eb1e14a",
   "intent": {
@@ -179,8 +179,14 @@
       "to": "verifying",
       "at": "2026-12-28T08:05:04+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-28T08:14:27+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T08:13:48+00:00"
+  "at": "2026-12-28T08:14:27+00:00"
 }
