@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-28T11:12:49Z
-status: draft
+status: stable
 sources:
   - resource: "applications/cluster-maintainer/internal/orchestrator/request.go"
   - resource: "deployments/applications/variables.tf"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0069-the-cluster-maintainer-stands-alone-and-splits-its-agents-by-credential.md
   - /decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-28T12:41:30Z
 ---
 
 # ADR 0076: Every agent may ask the orchestrator, and only the operator's words reach its model
