@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "maintainer-reports-to-hermes",
+  "n": 1,
+  "command": "/tmp/claude-1000/s/852205602085/scratchpad/report-spike/run.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/report-spike/run.sh",
+      "copy": "files/run.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/report-spike/check.py",
+      "copy": "files/check.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/report-spike/home/config.yaml",
+      "copy": "files/config.yaml"
+    }
+  ],
+  "where": "worktree",
+  "head": "5f1ab5361e031e0bf14cd6ec50325121ed4848c4",
+  "fingerprint": "a7d9371d6a2d90298e42c9596b6a9ea09dc09217d438acf4e4a67c8a63d75e68",
+  "started_at": "2026-12-28T08:11:39+00:00",
+  "finished_at": "2026-12-28T08:11:41+00:00",
+  "duration_seconds": 1.687,
+  "timeout_seconds": 110.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

@@ -1,0 +1,18 @@
+enabled True secret from env True routes ['cluster-maintainer']
+telegram home True
+telegram is enabled but TELEGRAM_BOT_TOKEN is set to a placeholder value ('1:x...'). Set a real bot token before starting the gateway. The adapter will NOT be started.
+up True
+good (200, '{"status": "delivered", "route": "cluster-maintainer", "target": "telegram", "delivery_id": "r1"}')
+again, same id (200, '{"status": "duplicate", "delivery_id": "r1"}')
+[webhook] Invalid signature for route cluster-maintainer
+wrong secret (404, '{"error": "Unknown route: cluster-maintainer"}')
+[webhook] Invalid signature for route cluster-maintainer
+no signature (404, '{"error": "Unknown route: cluster-maintainer"}')
+[webhook] Route 'cluster-maintainer' generic HMAC V2 timestamp outside replay window
+[webhook] Invalid signature for route cluster-maintainer
+old (404, '{"error": "Unknown route: cluster-maintainer"}')
+[webhook] direct-deliver target rejected route=cluster-maintainer target=telegram error=down
+telegram down (502, '{"status": "error", "error": "Delivery failed", "delivery_id": "r5"}')
+sent to telegram ['Maintainer check: 4 items {event_type} {__raw__}', 'y']
+mirrored [('telegram', '[Webhook delivery: cluster-maintainer]\nMaintainer check: 4 items {event_type} {__raw__}', 'user')]
+model runs 0

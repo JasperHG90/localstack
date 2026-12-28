@@ -1,0 +1,14 @@
+gateway:
+  platforms:
+    webhook:
+      enabled: true
+      extra:
+        host: 127.0.0.1
+        port: 8644
+        routes:
+          cluster-maintainer:
+            signature: generic
+            prompt: "{text}"
+            deliver: telegram
+            deliver_only: true
+            mirror_to_session: true
