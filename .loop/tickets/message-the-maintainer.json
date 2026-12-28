@@ -1,14 +1,65 @@
 {
   "schema_version": "1.0",
   "slug": "message-the-maintainer",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "8bfd6a2e4d33770d23f96252b4b3e501f920ce85fbd40fd37038152df56301c2",
+    "tree": "c754f4130e496d6b89853386b2ca18380797b3b2",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "applications/cluster-maintainer/internal/orchestrator/request_test.go",
+          "applications/cluster-maintainer/internal/server/server.go"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261228T115744+0000-64c04086",
+        "paths": [
+          "applications/cluster-maintainer/internal/orchestrator/orchestrator.go",
+          "applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go",
+          "applications/cluster-maintainer/internal/orchestrator/request.go",
+          "applications/cluster-maintainer/internal/orchestrator/request_test.go"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261228T115745+0000-3b32a886",
+        "paths": [
+          "applications/cluster-maintainer/internal/orchestrator/orchestrator.go",
+          "applications/cluster-maintainer/internal/orchestrator/request.go",
+          "applications/cluster-maintainer/internal/orchestrator/request_test.go",
+          "docs/how-to/ask-the-cluster-maintainer.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261228T115745+0000-f1460a96",
+        "paths": [
+          ".okf/decisions/0076-every-agent-may-ask-the-orchestrator-and-only-the-operator-s-words-reach-its-model.md",
+          "deployments/applications/services/agentgateway/gateway.yaml"
+        ]
+      }
+    ],
+    "at": "2026-12-28T11:57:45+00:00"
+  },
   "ask": "j-20261228T094639+0000-33e5ab37",
   "split": "j-20261228T101821+0000-9a04bfd6",
   "split_plan_hash": "52a62e6cd71f14692df6dc8077067a7b1be0cc041b42e7be638ee65a22bfc3f4",
@@ -162,8 +213,14 @@
       "to": "fixing",
       "at": "2026-12-28T11:44:03+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-28T11:57:45+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T11:57:29+00:00"
+  "at": "2026-12-28T11:57:45+00:00"
 }
