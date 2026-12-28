@@ -1,0 +1,5 @@
+operator -> / Bearer tok-operator
+hermes -> / Bearer tok-hermes
+github-ci -> / Bearer tok-agent
+agent -> / Bearer tok-agent
+OPERATOR -> / Bearer tok-agent

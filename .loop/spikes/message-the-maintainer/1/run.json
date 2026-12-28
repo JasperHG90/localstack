@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "message-the-maintainer",
+  "n": 1,
+  "command": "/tmp/claude-1000/s/852205602085/scratchpad/any-caller-spike/run.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/any-caller-spike/run.sh",
+      "copy": "files/run.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/any-caller-spike/peer.py",
+      "copy": "files/peer.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/852205602085/scratchpad/any-caller-spike/config.yaml",
+      "copy": "files/config.yaml"
+    }
+  ],
+  "where": "worktree",
+  "head": "80af1ca8565b721f512f3c57a5dcc54361f8d7b0",
+  "fingerprint": "82314496f83e4d12c83e63a5cf612935ab80534f5ef79efcb19c1ee1db09f31e",
+  "started_at": "2026-12-28T09:49:20+00:00",
+  "finished_at": "2026-12-28T09:49:24+00:00",
+  "duration_seconds": 3.843,
+  "timeout_seconds": 90.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

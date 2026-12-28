@@ -1,0 +1,15 @@
+gateways:
+  default: {port: 8090}
+routes:
+- name: cluster-maintainer-a2a
+  gateways: default
+  matches:
+  - path: {pathPrefix: /a2a/cluster-maintainer}
+  policies:
+    urlRewrite: {path: {prefix: /}}
+    backendAuth:
+      credentials:
+      - location: {header: {name: authorization, prefix: "Bearer "}}
+        expression: '{"hermes":"$T_HERMES","operator":"$T_OPERATOR"}.with(own, request.headers["x-who"] in own ? own[request.headers["x-who"]] : "$T_AGENT")'
+  backends:
+  - host: 127.0.0.1:8644
