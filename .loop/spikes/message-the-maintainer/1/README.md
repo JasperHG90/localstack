@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-28T09:49:24+00:00'
+  at: '2026-12-28T09:49:41+00:00'
 slug: message-the-maintainer
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike message-the-maintainer/1
@@ -24,7 +24,11 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+agentgateway v1.8.1, the image the lab runs, offline, with a made-up agent behind it.
+
+One expression in `backendAuth` does it: a map of the callers with a token of their own, and the shared token for any other name. `operator` and `hermes` came through with their own tokens. `github-ci`, `agent` and `OPERATOR` came through with the shared one. The caller's own Authorization header never reached the agent.
+
+Left out: the login. A header stood in for `jwt.gateway_caller`. The live route already checks the Vault token strictly and reads that name from it, and that part does not change. Settles the risk.
 
 ## Files
 
