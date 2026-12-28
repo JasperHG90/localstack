@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "When a round holds two verdicts from one pass, both lines link to the last verdict file, so the first verdict's file is never linked and its line points at another review. Six loose tickets on the real ledger show this.",
+      "anchor": "scripts/loop_board_sync.py:247",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The findings count includes resolved and withdrawn findings, so 190 of the 534 verdicts on the ledger read as 'pass, N finding(s)' although none of the N is open.",
+      "anchor": "scripts/loop_board_sync.py:251",
+      "category": "design",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "Record text is put in the body without escaping '<', so GitHub drops placeholders such as <model>, <url> and <owner> from the shown sentence on five real tickets, and an unclosed '<!--' in a later record could hide what follows it.",
+      "anchor": "scripts/loop_board_sync.py:288",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The comment says a new issue and its card take about ten writes. The code sends at most six for a closed ticket, and four when it has no epic or priority.",
+      "anchor": "scripts/loop_board_sync.py:33",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "1a3de3d7b3e61b9beb10ca55c40e758f087083d9fde5a6e6e67ca703bbbd3d33",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-28T08:14:05+00:00",
+  "checklist": null
+}
