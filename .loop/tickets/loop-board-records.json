@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-records",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -50,7 +50,7 @@
   "split": "j-20261227T182213+0000-1bdca977",
   "split_plan_hash": "de0b20b25a95dcc01ee9497f98fda7fafbd219adaf7bd50d6bd15ec09eb1e14a",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "3e05659986a3d68db61f8593fbe0743de444bbe8",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -227,8 +227,14 @@
       "to": "verifying",
       "at": "2026-12-28T08:18:33+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T08:23:06+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T08:23:00+00:00"
+  "at": "2026-12-28T08:23:06+00:00"
 }
