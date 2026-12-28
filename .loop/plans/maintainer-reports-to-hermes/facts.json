@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "maintainer-reports-to-hermes",
-  "plan_hash": "6179cc26041de41954f00a0ebfa331c7d146a9db36a69586d3d5df70de2c22fe",
+  "plan_hash": "a4cc7096715029e6f12b97b0820036ed2961395cd634f3f1eed1d388278bd24e",
   "problems": [
     {
       "id": "P1",
@@ -39,12 +39,18 @@
         "applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go",
         "new:applications/cluster-maintainer/internal/orchestrator/report.go",
         "applications/cluster-maintainer/internal/maintainer/maintainer.go",
+        "applications/cluster-maintainer/internal/maintainer/maintainer_test.go",
         "applications/cluster-maintainer/internal/maintainer/task.go",
         "applications/cluster-maintainer/internal/maintainer/task_test.go",
         "applications/cluster-maintainer/compose.yaml",
         "applications/cluster-maintainer/compose.live.yaml",
         "applications/cluster-maintainer/compose.board.yaml",
         "applications/cluster-maintainer/README.md",
+        "applications/cluster-maintainer/justfile",
+        "applications/cluster-maintainer/images_test.py",
+        "applications/cluster-maintainer/local_test.py",
+        "applications/cluster-maintainer/cmd/fakes/main.go",
+        "applications/cluster-maintainer/cmd/fakes/world.go",
         "deployments/applications/secrets.tf",
         "deployments/applications/services.tf",
         "deployments/applications/services/hermes.hcl",
