@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Items over the limit are told apart by title, each has its own line, the refusal asks for one call per remaining item, and the README promises only that.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "A write that GitHub refuses is listed under 'GitHub did not take', without the title or the error's text.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "The sentence about the edge's 300 seconds is gone.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "An item that was filed can also be listed as refused or over the limit, when the model repeats an update pull request and the repeat's lookup fails or comes after the limit. An item whose answer was lost stays listed as refused after the retry learns that it exists.",
+      "anchor": "applications/cluster-maintainer/internal/maintainer/maintainer.go:99",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7c5f9779efab6cbdc484b221925210b7e499bf8835f7e81ed655d3832d0aae25",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-28T10:30:38+00:00",
+  "checklist": null
+}
