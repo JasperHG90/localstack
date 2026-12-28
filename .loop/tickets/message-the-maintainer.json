@@ -1,14 +1,32 @@
 {
   "schema_version": "1.0",
   "slug": "message-the-maintainer",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "e63650c30c4513cf2468efff5775df919114531c5c63fe2bc5a8b8326ff4b0f6",
+    "tree": "3264b4be8cf0cfb8e537d6a5358f1621bba09b6e",
+    "decisions": [
+      {
+        "finding": "reviewer:f5",
+        "outcome": "sent-back",
+        "by": "judgement",
+        "judgement": "j-20261228T122405+0000-ce80dbf7",
+        "paths": [
+          "applications/cluster-maintainer/internal/diagnostician/diagnostician_test.go",
+          "applications/cluster-maintainer/internal/orchestrator/request_test.go",
+          "applications/cluster-maintainer/internal/server/server.go"
+        ]
+      }
+    ],
+    "at": "2026-12-28T12:24:05+00:00"
+  },
   "ask": "j-20261228T094639+0000-33e5ab37",
   "split": "j-20261228T101821+0000-9a04bfd6",
   "split_plan_hash": "52a62e6cd71f14692df6dc8077067a7b1be0cc041b42e7be638ee65a22bfc3f4",
@@ -175,8 +193,14 @@
       "to": "fixing",
       "at": "2026-12-28T12:11:22+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-28T12:24:05+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T12:23:48+00:00"
+  "at": "2026-12-28T12:24:05+00:00"
 }
