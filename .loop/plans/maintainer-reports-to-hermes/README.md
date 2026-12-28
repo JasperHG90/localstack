@@ -41,8 +41,23 @@ state, and per item its kind, its link, and for an update the component and both
 Titles and texts of the model stay out. ADR 0069 holds: the maintainer does not call Hermes,
 the orchestrator holds neither credential, and Hermes still cannot start work.
 
-A report that Hermes does not take is sent again for an hour. After that it is logged and
-counted as lost.
+The board runs the maintainer dry (`DRY_RUN`), and this ticket leaves that to the operator.
+A dry report says that nothing was filed and lists what would have been. An issue then has no
+link, so `file_issue` takes the name of the component it is about, which code checks against
+`components.yaml`. An issue about something else shows as "an issue".
+
+A scheduled check that does not start, because the maintainer is off, busy or out of reach,
+is reported and counted too, in fixed words and without the error's text.
+
+A report that Hermes does not take is sent again for an hour. Hermes remembers the id of a
+request for an hour, also when the delivery failed, and answers a repeat with 200 and
+`duplicate`. So after an answer other than 200 the next try carries a new id. After no answer
+it carries the same id, because Hermes may have delivered it. A report that is not delivered
+within the hour is logged and counted as lost.
+
+An orchestrator that restarts during a check forgets it, as today, and sends no report. That
+happens on a deploy or a crash. The board's playbook restarts all programs together, which
+ends the check as well.
 
 The orchestrator counts the maintainer's work by how it ended, so the diagnostician can
 answer whether it ran. The board's logs stay on the board, for the reason
@@ -68,7 +83,7 @@ It works when the operator gets a report on Telegram after a check, without aski
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/cluster-maintainer/internal/orchestrator/orchestrator.go`, `applications/cluster-maintainer/internal/orchestrator/handler.go`, `applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go`, `new:applications/cluster-maintainer/internal/orchestrator/report.go`, `applications/cluster-maintainer/internal/maintainer/maintainer.go`, `applications/cluster-maintainer/internal/maintainer/task.go`, `applications/cluster-maintainer/internal/maintainer/task_test.go`, `applications/cluster-maintainer/compose.yaml`, `applications/cluster-maintainer/compose.live.yaml`, `applications/cluster-maintainer/compose.board.yaml`, `applications/cluster-maintainer/README.md`, `deployments/applications/secrets.tf`, `deployments/applications/services.tf`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/agentgateway/gateway.yaml`, `new:cli/tests/test_maintainer_report.py`, `cli/tests/test_agentgateway.py`, `.okf/components/hermes.md`, `.okf/components/agentgateway.md`, `.okf/nodes/orange-pi-rv2.md`, `docs/reference/llm-gateway.md`
+- touches: `applications/cluster-maintainer/internal/orchestrator/orchestrator.go`, `applications/cluster-maintainer/internal/orchestrator/handler.go`, `applications/cluster-maintainer/internal/orchestrator/orchestrator_test.go`, `new:applications/cluster-maintainer/internal/orchestrator/report.go`, `applications/cluster-maintainer/internal/maintainer/maintainer.go`, `applications/cluster-maintainer/internal/maintainer/maintainer_test.go`, `applications/cluster-maintainer/internal/maintainer/task.go`, `applications/cluster-maintainer/internal/maintainer/task_test.go`, `applications/cluster-maintainer/compose.yaml`, `applications/cluster-maintainer/compose.live.yaml`, `applications/cluster-maintainer/compose.board.yaml`, `applications/cluster-maintainer/README.md`, `applications/cluster-maintainer/justfile`, `applications/cluster-maintainer/images_test.py`, `applications/cluster-maintainer/local_test.py`, `applications/cluster-maintainer/cmd/fakes/main.go`, `applications/cluster-maintainer/cmd/fakes/world.go`, `deployments/applications/secrets.tf`, `deployments/applications/services.tf`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/agentgateway/gateway.yaml`, `new:cli/tests/test_maintainer_report.py`, `cli/tests/test_agentgateway.py`, `.okf/components/hermes.md`, `.okf/components/agentgateway.md`, `.okf/nodes/orange-pi-rv2.md`, `docs/reference/llm-gateway.md`
 - checked by: tests of the orchestrator against a made-up maintainer and webhook, and a report on Telegram after the deploy
 - seen by: operator
 
