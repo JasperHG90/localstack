@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Any caller that shares the name agent can list every other such caller's messages: the gateway's ListTasks block is passed with a second key Method, which the board's JSON decoder takes over method.",
+      "anchor": "applications/cluster-maintainer/internal/server/server.go:73",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "ADR 0076 says the orchestrator MUST compare a component's name with its own list before it sends anything to the maintainer, but the model's tool start_update sends any name.",
+      "anchor": "applications/cluster-maintainer/internal/orchestrator/orchestrator.go:79",
+      "category": "contract",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The state line can be false: after an orchestrator restart it says the maintainer has done nothing while a check still runs, and it says working under an answer that says the work was lost.",
+      "anchor": "applications/cluster-maintainer/internal/orchestrator/request.go:67",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The gateway comment and ADR 0076 do not say that callers named agent own each other's tasks, so an agent shows a caller only its own tasks is now false for them.",
+      "anchor": "deployments/applications/services/agentgateway/gateway.yaml:126",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "552e84cac53b0aa721c13f352a218c9291cd3e7f2fbca62a67d73bf67b417c92",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-28T11:43:38+00:00",
+  "checklist": null
+}
