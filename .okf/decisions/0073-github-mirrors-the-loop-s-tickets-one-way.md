@@ -79,3 +79,7 @@ Rejected:
 
 - `loopctl` can publish tickets to GitHub itself.
 - Someone other than the operator needs to change tickets from GitHub.
+
+## Corrections
+
+- 2026-12-27: the limit to open tickets and to a description and a link is superseded by [ADR 0074](0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md).
