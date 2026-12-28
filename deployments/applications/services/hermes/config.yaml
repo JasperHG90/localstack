@@ -14,7 +14,8 @@ agent:
   # platform: one that platform_toolsets leaves out, such as cron, gets it by
   # default. The runtime has a `browse` command instead.
   # a2a calls any address, also beside the tokens. platform_toolsets cannot keep it
-  # off, because a cron job names its own toolsets. ask_diagnostician.py replaces it.
+  # off, because a cron job names its own toolsets. ask_diagnostician.py and ask_maintainer.py
+  # replace it.
   disabled_toolsets: ["browser", "a2a"]
 
 dashboard:
@@ -26,7 +27,7 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician"]
+  enabled: ["ask_diagnostician", "ask_maintainer"]
   disabled: []
 
 # Above the 570 seconds that ask_diagnostician.py waits. The default is 420.

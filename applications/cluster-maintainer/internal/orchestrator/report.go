@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"os"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -43,10 +42,7 @@ const (
 
 // watch waits for the end of j and reports it.
 func (o *Orchestrator) watch(ctx context.Context, j *job) {
-	work := "update check"
-	if component, ok := strings.CutPrefix(j.work, "update "); ok {
-		work = "update of " + component
-	}
+	work := j.name()
 	started := j.started.UTC().Format(reportTime)
 	for time.Since(j.started) < lostAfter {
 		time.Sleep(watchEvery)
@@ -61,11 +57,19 @@ func (o *Orchestrator) watch(ctx context.Context, j *job) {
 		if task.Status.State == a2a.TaskStateCompleted {
 			result = completed
 		}
-		o.Reports.send(ctx, result, fmt.Sprintf("Cluster maintainer: %s %s.\nStarted %s, took %s.\n\n%s",
+		o.end(ctx, j, result, fmt.Sprintf("Cluster maintainer: %s %s.\nStarted %s, took %s.\n\n%s",
 			work, result, started, time.Since(j.started).Round(time.Minute/2), text(task)))
 		return
 	}
-	o.Reports.send(ctx, lost, fmt.Sprintf("Cluster maintainer: %s lost.\nStarted %s. The maintainer restarted or stopped answering, so what it filed is not known.", work, started))
+	o.end(ctx, j, lost, fmt.Sprintf("Cluster maintainer: %s lost.\nStarted %s. The maintainer restarted or stopped answering, so what it filed is not known.", work, started))
+}
+
+// end keeps the report for whoever asks, and sends it to the operator.
+func (o *Orchestrator) end(ctx context.Context, j *job, result, report string) {
+	o.mu.Lock()
+	j.ended, o.report = true, report
+	o.mu.Unlock()
+	o.Reports.send(ctx, result, report)
 }
 
 // Reporter tells Hermes what became of the maintainer's work, and counts it. Hermes

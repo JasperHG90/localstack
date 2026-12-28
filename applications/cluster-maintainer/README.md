@@ -8,7 +8,7 @@ and to put a change on the board,
 
 - **orchestrator** is the one you talk to. It asks the other two, and starts a
   check for updates every week. When the maintainer is done, it sends a report to
-  your Telegram through Hermes.
+  your Telegram through Hermes. Any other agent can ask it for the last report.
 - **diagnostician** answers questions such as "why does openviking keep
   restarting?" from the logs and metrics in OpenObserve. It changes nothing and
   remembers confirmed causes in a Grafeo graph.
@@ -24,8 +24,16 @@ words of its model, which a release note could steer. The report holds that answ
 ([ADR 0075](../../.okf/decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md)).
 
 Hermes may ask the diagnostician, and gets the cause and the next step only: it
-has a GitHub token of its own. The other two refuse it, since a caller that can
-read logs could carry them into a public issue.
+has a GitHub token of its own. The maintainer refuses it, since a caller that
+can read logs could carry them into a public issue.
+
+Only your messages reach the orchestrator's model. Another agent gets the last
+report and whether the maintainer is working, whatever it writes. Hermes can
+also send `check`, or `update` and the name of a component ([ADR
+0076](../../.okf/decisions/0076-every-agent-may-ask-the-orchestrator-and-only-the-operator-s-words-reach-its-model.md)).
+From you those two requests skip the model as well. Under each answer of the
+model, code writes what the maintainer is doing, because a model can claim a
+start that never happened.
 
 ## Architecture
 
@@ -39,13 +47,15 @@ title: System Context diagram for the cluster maintainer
 flowchart TB
   op["Operator<br/>[Person]<br/>Runs the homelab, merges every pull request"]
   hermes["Hermes<br/>[Software System]<br/>The operator's assistant"]
+  agents["Other agents<br/>[Software System]<br/>Any with a token for agentgateway"]
   sys["Cluster maintainer<br/>[Software System]<br/>Diagnoses the cluster and proposes repository updates"]
   gw["agentgateway<br/>[Software System]<br/>Serves the language and embedding models"]
   oo["OpenObserve<br/>[Software System]<br/>Holds private logs and metrics"]
   nomad["Nomad<br/>[Software System]<br/>Schedules the cluster's jobs"]
   gh["GitHub<br/>[External Software System]<br/>Holds the public repository and upstream releases"]
   op -- "Asks for diagnoses and update checks<br/>[A2A over HTTP]" --> sys
-  hermes -- "Asks for diagnoses only<br/>[A2A over HTTP]" --> sys
+  hermes -- "Asks for diagnoses and the last report, starts checks and updates<br/>[A2A over HTTP]" --> sys
+  agents -- "Ask for the last report<br/>[A2A over HTTP]" --> sys
   op -- "Reviews and merges pull requests on<br/>[HTTPS]" --> gh
   sys -- "Requests completions and embeddings from<br/>[JSON/HTTPS]" --> gw
   sys -- "Sends reports on its work to<br/>[Signed webhook/HTTPS]" --> hermes
@@ -57,7 +67,7 @@ flowchart TB
   classDef lab fill:#fff,color:#000,stroke:#333
   class sys scope
   class gh ext
-  class op,hermes,gw,oo,nomad lab
+  class op,hermes,agents,gw,oo,nomad lab
 ```
 
 Inside it, each agent has a proxy of its own. The colors mean the same.
@@ -69,6 +79,7 @@ title: Container diagram for the cluster maintainer
 flowchart TB
   op["Operator<br/>[Person]<br/>Runs the homelab"]
   hermes["Hermes<br/>[Software System]<br/>The operator's assistant"]
+  agents["Other agents<br/>[Software System]<br/>Any with a token for agentgateway"]
   subgraph sys ["Cluster maintainer [Software System]"]
     orch["Orchestrator<br/>[Container: Go, sandboxed]<br/>Asks the other two, and starts a weekly check.<br/>Holds a token for each of them"]
     opx["Orchestrator's proxy<br/>[Container: Go]<br/>Passes only its allowed hosts"]
@@ -83,6 +94,8 @@ flowchart TB
   gw["agentgateway<br/>[Software System]<br/>Serves the language and embedding models"]
   gh["GitHub<br/>[External Software System]<br/>Holds the public repository and upstream releases"]
   hermes -- "Asks for a diagnosis<br/>[A2A over HTTP]" --> diag
+  hermes -- "Asks for the last report, a check or one update<br/>[A2A over HTTP]" --> orch
+  agents -- "Ask for the last report<br/>[A2A over HTTP]" --> orch
   op -- "Asks for diagnoses, updates and results<br/>[A2A over HTTP]" --> orch
   op -- "Can also ask directly<br/>[A2A over HTTP]" --> diag
   op -- "Can also ask directly<br/>[A2A over HTTP]" --> maint
@@ -105,15 +118,16 @@ flowchart TB
   classDef lab fill:#fff,color:#000,stroke:#333
   class orch,opx,diag,maint,db,dpx,mpx scope
   class gh ext
-  class op,hermes,gw,oo,nomad lab
+  class op,hermes,agents,gw,oo,nomad lab
 ```
 
 | Path | Holds |
 |---|---|
 | `cmd/` | the three programs, `proxy`, their only way out, and `fakes`, which plays the outside world on a laptop |
-| `internal/orchestrator` | the ways to the other two agents, the schedule, and the reports |
+| `internal/orchestrator` | who may ask for what, the ways to the other two agents, the schedule, and the reports |
 | `internal/diagnostician` | the log and metric tools, and the memory |
-| `internal/maintainer` | the GitHub tools and their limits, and `components.yaml` with the versions it watches |
+| `internal/maintainer` | the GitHub tools and their limits |
+| `internal/components` | `components.yaml`, the versions the maintainer watches |
 | `internal/sandbox` | the limits a program puts on itself, and the attacks that test them |
 | `internal/server` | who may call over A2A, the protocol agents use to call each other |
 | `internal/agent`, `internal/api`, `internal/secrets`, `internal/settings` | the parts they share |
@@ -272,13 +286,17 @@ while a program runs.
   tasks. Under another name the orchestrator could send it free text.
 - Give each caller another token for each agent. An agent can read its own callers
   file, so with one token for all it could pose as the operator at the next one.
+- In the orchestrator's callers file, only `operator` reaches the model, and
+  only `operator` and `hermes` start work. The gateway shows it the token of
+  `agent` for every caller without one of its own.
 - The maintainer's log holds the words of its model, which a release note can
   steer.
 - The orchestrator and the maintainer keep nothing on disk. A check that is due
   while the orchestrator is down, or while the maintainer is busy or does not
   answer, is skipped until the next week. In the last two cases you get a report that
   says so. A running check is lost when the maintainer restarts, and that is reported
-  too. When the orchestrator restarts during a check, no report follows.
+  too. When the orchestrator restarts, it forgets the last report, and no report
+  follows a check that was running.
 - The report enters Hermes's chat as if you had said it. Put nothing in the
   maintainer's answer that a model wrote.
 - One run files at most 20 items (`maxWrites`). The report names what the

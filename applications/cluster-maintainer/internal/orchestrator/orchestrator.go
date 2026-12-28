@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -41,9 +42,13 @@ type Orchestrator struct {
 	AnswerTime                time.Duration
 	Reports                   *Reporter
 
+	components []string // what the maintainer can update
+	started    time.Time
+
 	mu     sync.Mutex
 	last   *job
-	missed string // why the last scheduled check did not start, or empty
+	report string // of the last work that ended
+	missed string // that the last scheduled check did not start, or empty
 }
 
 // job is the last work the maintainer was given.
@@ -51,6 +56,15 @@ type job struct {
 	id      a2a.TaskID
 	work    string
 	started time.Time
+	ended   bool
+}
+
+// name is the work in words, for text that leaves this program.
+func (j *job) name() string {
+	if component, ok := strings.CutPrefix(j.work, "update "); ok {
+		return "update of " + component
+	}
+	return "update check"
 }
 
 func (j *job) String() string {
@@ -62,7 +76,12 @@ func (o *Orchestrator) Tools() ([]tool.BaseTool, error) {
 	check, e2 := agent.NewTool("start_update_check", "Start a check of every component for updates. Returns at once.",
 		func(ctx context.Context, _ struct{}) (any, error) { return o.start(ctx, "check") })
 	update, e3 := agent.NewTool("start_update", "Start the update of one component to its newest release. Returns at once.",
-		func(ctx context.Context, in updateInput) (any, error) { return o.start(ctx, "update "+in.Component) })
+		func(ctx context.Context, in updateInput) (any, error) {
+			if !slices.Contains(o.components, in.Component) {
+				return nil, errors.New(o.unknown())
+			}
+			return o.start(ctx, "update "+in.Component)
+		})
 	result, e4 := agent.NewTool("maintainer_result", "How the last work of the maintainer stands, and what it filed.", o.result)
 	return []tool.BaseTool{diagnose, check, update, result}, cmp.Or(e1, e2, e3, e4)
 }
@@ -103,13 +122,14 @@ func (o *Orchestrator) Check(ctx context.Context) {
 	if err != nil {
 		slog.Error("scheduled check not started", "error", err)
 		at := time.Now().UTC().Format(reportTime)
-		o.missed = fmt.Sprintf(" The scheduled check of %s did not start: %s.", at, err)
-		go o.Reports.send(context.WithoutCancel(ctx), missed,
-			"Cluster maintainer: the scheduled update check of "+at+" did not start. The maintainer was busy, off or out of reach.")
+		o.missed = "The scheduled update check of " + at + " did not start. The maintainer was busy, off or out of reach."
+		go o.Reports.send(context.WithoutCancel(ctx), missed, "Cluster maintainer: "+o.missed)
 		return
 	}
 	slog.Info("scheduled check started")
 }
+
+var errBusy = errors.New("is still running, and the maintainer does one thing at a time")
 
 // start gives the maintainer one piece of work and does not wait for it.
 func (o *Orchestrator) start(ctx context.Context, work string) (string, error) {
@@ -121,7 +141,7 @@ func (o *Orchestrator) start(ctx context.Context, work string) (string, error) {
 			return "", err
 		}
 		if err == nil && !task.Status.State.Terminal() {
-			return "", fmt.Errorf("%s is still running, and the maintainer does one thing at a time", o.last)
+			return "", fmt.Errorf("%s %w", o.last, errBusy)
 		}
 	}
 	task, err := send(ctx, o.Maintainer, work, true)
@@ -140,19 +160,21 @@ func (o *Orchestrator) result(ctx context.Context, _ struct{}) (any, error) {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	if o.last == nil {
-		return "Nothing was given to the maintainer since this program started." + o.missed, nil
+		return "Nothing was given to the maintainer since this program started. " + o.missed, nil
 	}
 	task, err := o.Maintainer.GetTask(ctx, &a2a.GetTaskRequest{ID: o.last.id})
 	if errors.Is(err, a2a.ErrTaskNotFound) {
-		return fmt.Sprintf("%s was lost, because the maintainer restarted. It can be started again.%s", o.last, o.missed), nil
+		o.last.ended = true
+		return fmt.Sprintf("%s was lost, because the maintainer restarted. It can be started again. %s", o.last, o.missed), nil
 	}
 	if err != nil {
 		return nil, err
 	}
 	if !task.Status.State.Terminal() {
-		return fmt.Sprintf("%s is still running.%s", o.last, o.missed), nil
+		return fmt.Sprintf("%s is still running. %s", o.last, o.missed), nil
 	}
-	return fmt.Sprintf("%s has ended. %s%s", o.last, text(task), o.missed), nil
+	o.last.ended = true
+	return fmt.Sprintf("%s has ended. %s %s", o.last, text(task), o.missed), nil
 }
 
 func send(ctx context.Context, to *a2aclient.Client, message string, returnAtOnce bool) (*a2a.Task, error) {

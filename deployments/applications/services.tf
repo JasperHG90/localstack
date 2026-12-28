@@ -273,7 +273,11 @@ resource "nomad_job" "hermes" {
       ask_diagnostician = templatefile("${path.module}/services/hermes/ask_diagnostician.py", {
         llm_proxy_port = local.llm_proxy_ports.hermes
       })
-      ask_diagnostician_yaml          = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_diagnostician.yaml"))))
+      ask_diagnostician_yaml = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_diagnostician.yaml"))))
+      ask_maintainer = templatefile("${path.module}/services/hermes/ask_maintainer.py", {
+        llm_proxy_port = local.llm_proxy_ports.hermes
+      })
+      ask_maintainer_yaml             = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_maintainer.yaml"))))
       plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer
@@ -1130,11 +1134,16 @@ resource "nomad_job" "agentgateway" {
           })
           cluster_maintainer_routes = [
             for route in local.cluster_maintainer_routes : merge(route, {
-              callers = jsonencode(var.cluster_maintainer_a2a_callers[route.program])
+              callers = jsonencode(sort(contains(var.cluster_maintainer_a2a_callers[route.program], "agent") ? keys(var.agentgateway_callers) : tolist(var.cluster_maintainer_a2a_callers[route.program])))
               tokens = jsonencode({
-                for caller in var.cluster_maintainer_a2a_callers[route.program] :
+                for caller in setsubtract(var.cluster_maintainer_a2a_callers[route.program], ["agent"]) :
                 caller => format("$%s", local.cluster_maintainer_a2a_names["${route.program}/${caller}"])
               })
+              ### `agent` is every caller without a token of its own.
+              choose = contains(var.cluster_maintainer_a2a_callers[route.program], "agent") ? format(
+                ".with(own, jwt.gateway_caller in own ? own[jwt.gateway_caller] : \"$%s\")",
+                local.cluster_maintainer_a2a_names["${route.program}/agent"]
+              ) : "[jwt.gateway_caller]"
             })
           ]
         }

@@ -111,6 +111,19 @@ func (m *scripted) RoundTrip(r *http.Request) (*http.Response, error) {
 // reports lets the orchestrator do work, and returns what the operator got and the counts.
 func reports(t *testing.T, m *scripted, h *hermes, do func(context.Context, *Orchestrator)) ([]string, string) {
 	t.Helper()
+	f := after(t, m, h, do)
+	resp, err := http.Get(f.srv.URL + "/metrics")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	counts, _ := io.ReadAll(resp.Body)
+	return h.delivered, string(counts)
+}
+
+// after returns the orchestrator once its work has ended and is reported.
+func after(t *testing.T, m *scripted, h *hermes, do func(context.Context, *Orchestrator)) *fixture {
+	t.Helper()
 	f := start(t, "http://127.0.0.1:1", "http://127.0.0.1:1")
 	synctest.Test(t, func(t *testing.T) {
 		client, err := a2aclient.NewFromEndpoints(t.Context(),
@@ -129,13 +142,7 @@ func reports(t *testing.T, m *scripted, h *hermes, do func(context.Context, *Orc
 	if len(f.model.Requests) != 0 {
 		t.Error("a report asked the model")
 	}
-	resp, err := http.Get(f.srv.URL + "/metrics")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer resp.Body.Close()
-	counts, _ := io.ReadAll(resp.Body)
-	return h.delivered, string(counts)
+	return f
 }
 
 func check(ctx context.Context, o *Orchestrator) { o.Check(ctx) }
@@ -179,7 +186,7 @@ func TestAFailedOrLostCheckIsReported(t *testing.T) {
 
 func TestACheckThatDoesNotStartIsReported(t *testing.T) {
 	got, _ := reports(t, &scripted{refuses: true}, &hermes{}, check)
-	one(t, got, "the scheduled update check of Sat 1 Jan 00:00 UTC did not start")
+	one(t, got, "The scheduled update check of Sat 1 Jan 00:00 UTC did not start")
 	if strings.Contains(got[0], "10.0.0.5") {
 		t.Errorf("the report holds the error: %s", got[0])
 	}

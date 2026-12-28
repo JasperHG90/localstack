@@ -6,7 +6,6 @@ import (
 	"cmp"
 	"compress/gzip"
 	"context"
-	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,24 +19,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"go.yaml.in/yaml/v3"
-
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components"
 )
-
-//go:embed components.yaml
-var componentsYAML []byte
-
-// Component is one upstream project the repository pins.
-type Component struct {
-	Name, Repo, Update, Why string
-	Pins                    []struct{ File, Pattern string }
-}
-
-func LoadComponents() ([]Component, error) {
-	var out []Component
-	return out, yaml.Unmarshal(componentsYAML, &out)
-}
 
 // Repo is the one GitHub repository the maintainer works on.
 type Repo struct {
@@ -97,7 +81,7 @@ func (r *Repo) Snapshot(ctx context.Context) (*Snapshot, error) {
 }
 
 // Pinned returns the version the repository runs. Pins that disagree are an error.
-func (s *Snapshot) Pinned(c Component) (string, error) {
+func (s *Snapshot) Pinned(c components.Component) (string, error) {
 	version := ""
 	for _, pin := range c.Pins {
 		match := regexp.MustCompile(pin.Pattern).FindAllStringSubmatch(s.Files[pin.File].Text, -1)
@@ -115,7 +99,7 @@ func (s *Snapshot) Pinned(c Component) (string, error) {
 }
 
 // Move returns the pinned files with every pin of c at version.
-func (s *Snapshot) Move(c Component, version string) map[string]string {
+func (s *Snapshot) Move(c components.Component, version string) map[string]string {
 	out := map[string]string{}
 	for _, pin := range c.Pins {
 		text, moved := out[pin.File]
@@ -140,7 +124,7 @@ type Release struct {
 var releaseTag = regexp.MustCompile(`^v?(\d{1,3}(?:\.\d+)+)$`)
 
 // Releases lists the stable releases after version, newest first.
-func (r *Repo) Releases(ctx context.Context, c Component, after string) ([]Release, error) {
+func (r *Repo) Releases(ctx context.Context, c components.Component, after string) ([]Release, error) {
 	var all []struct {
 		TagName           string `json:"tag_name"`
 		PublishedAt       string `json:"published_at"`

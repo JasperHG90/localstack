@@ -80,15 +80,17 @@ answers for a while.
 
 ## The cluster maintainer over A2A
 
-Two routes lead off the cluster, to the
-[RISC-V board](/nodes/orange-pi-rv2.md) at `192.168.2.48`:
-`/a2a/cluster-maintainer` to port 8080 and `/a2a/cluster-diagnostician` to 8081.
-`gateway.yaml` makes both from `cluster_maintainer_routes`, with the rules of the
-Hermes route below. The gateway swaps the caller's Vault token for a token per
-caller and agent (`random_id.cluster_maintainer_a2a`), so an agent knows who asks
-and cannot use what it is shown at the other agent. The hop to the board is plain
-HTTP on the LAN. The board accepts connections from radxa and, for `/metrics`,
-from Prometheus's node.
+Two routes lead off the cluster, to the [RISC-V board](/nodes/orange-pi-rv2.md)
+at `192.168.2.48`: `/a2a/cluster-maintainer` to port 8080 and
+`/a2a/cluster-diagnostician` to 8081. `gateway.yaml` makes both from
+`cluster_maintainer_routes`, with the rules of the Hermes route below. The
+gateway swaps the caller's Vault token for a token per caller and agent
+(`random_id.cluster_maintainer_a2a`), so an agent knows who asks and cannot use
+what it is shown at the other agent. The orchestrator's route lets in every
+caller, and shows it the token of `agent` for one without an entry
+(spike:message-the-maintainer/1). The hop to the board is plain HTTP on the LAN.
+The board accepts connections from radxa and, for `/metrics`, from Prometheus's
+node.
 
 ## Hermes over A2A
 

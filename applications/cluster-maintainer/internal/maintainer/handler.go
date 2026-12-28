@@ -16,6 +16,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
@@ -65,7 +66,7 @@ var refused = []string{"hermes"}
 
 // New returns the maintainer with the settings in env, and its agent.
 func New(ctx context.Context, env map[string]string) (*Maintainer, *agent.Agent, error) {
-	components, err := LoadComponents()
+	components, err := components.Load()
 	if err != nil {
 		return nil, nil, err
 	}

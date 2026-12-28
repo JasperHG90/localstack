@@ -123,8 +123,9 @@ routes:
       - require: 'request.method == "POST"'
   backends:
   - host: 127.0.0.1:8644
-# The cluster maintainer's agents, on the RISC-V board. An agent shows a caller only
-# its own tasks, but Hermes's rules hold here too.
+# The cluster maintainer's agents, on the RISC-V board. They refuse ListTasks
+# themselves too, because this rule compares `method` by its exact name and Go does
+# not. Callers that share the token of `agent` can open each other's task by its id.
 # The loop is in comments, so that this file stays YAML before it is rendered.
 # %{ for route in cluster_maintainer_routes }
 - name: ${trimprefix(route.path, "/a2a/")}-a2a
@@ -148,7 +149,7 @@ routes:
     backendAuth:
       credentials:
       - location: {header: {name: authorization, prefix: "Bearer "}}
-        expression: '${route.tokens}[jwt.gateway_caller]'
+        expression: '${route.tokens}${route.choose}'
   backends:
   - host: ${route.host}
 # %{ endfor }

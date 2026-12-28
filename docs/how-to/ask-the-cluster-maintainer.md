@@ -1,5 +1,5 @@
 ---
-description: "Ask the cluster maintainer what is wrong with the cluster, over A2A through agentgateway, and read its diagnosis."
+description: "Ask the cluster maintainer what is wrong with the cluster or what its last update check found, over A2A through agentgateway."
 stale_after: 2027-06-26
 sources:
   - resource: deployments/applications/services/agentgateway/gateway.yaml
@@ -14,7 +14,11 @@ sources:
 Ask why something in the cluster is broken and get a cause, the evidence and a
 next step. The cluster maintainer reads the logs, the metrics and Nomad's job
 state, and changes nothing in the cluster. Your question and the log lines it
-finds go to the model `ollama/deepseek-v4.1-flash:1214`.
+finds go to the model `ollama/deepseek-v4.1-flash:1214`. You can also ask what
+the last check for updates found, or start one.
+
+On your phone, ask Hermes on Telegram instead, such as "what did the maintainer
+find?" or "let the maintainer check for updates".
 
 ## Prerequisites
 
@@ -56,9 +60,20 @@ answer is `this version is not supported`. A 503 means the board or the program
 is down.
 
 Check the evidence before you act on it. The answer comes from a model, and it
-can miss something.
+can miss something. The last line comes from code, and says what the maintainer
+is doing.
 
-### Step 3: Ask the diagnostician itself
+### Step 3: Start a check for updates
+
+Send the same request with the text `check`, or with `update` and [a component's
+name](../reference/llm-gateway.md#the-cluster-maintainer-over-a2a). You should
+see `Started.` at once, and the report on Telegram within 45 minutes. When the
+answer starts with `Nothing was started`, it says why.
+
+Another agent sends the same request with its own Vault token, and gets the last
+report whatever it writes.
+
+### Step 4: Ask the diagnostician itself
 
 The orchestrator sums up what the diagnostician found. For the whole diagnosis,
 with its log lines, send the same request to

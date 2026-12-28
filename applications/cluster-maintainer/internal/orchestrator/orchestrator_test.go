@@ -71,20 +71,21 @@ type fixture struct {
 	o     *Orchestrator
 	srv   *httptest.Server
 	model *testkit.FakeModel
-	tool  string // what the model calls next
+	tool  string // what the model calls next. Without one it only talks
+	args  string // of that call
 }
 
 func start(t *testing.T, diagnosticianURL, maintainerURL string) *fixture {
 	t.Helper()
-	f := &fixture{}
+	f := &fixture{args: `{"question":"why?","component":"alloy"}`}
 	f.model = testkit.NewFakeModel(t, func(request string) string {
-		if strings.Contains(request, `"role":"tool"`) {
+		if f.tool == "" || strings.Contains(request, `"role":"tool"`) {
 			return `{"role":"assistant","content":"done"}`
 		}
-		return testkit.CallTool(f.tool, `{"question":"why?","component":"web"}`)
+		return testkit.CallTool(f.tool, f.args)
 	})
 	env := map[string]string{
-		"PUBLIC_URL": "http://agent.test", "CALLERS_FILE": testkit.TokenFile(t, testkit.Callers),
+		"PUBLIC_URL": "http://agent.test", "CALLERS_FILE": testkit.TokenFile(t, testkit.Callers+"\nagent:agent-token-0123456789"),
 		"MODEL_URL": f.model.URL + "/v1", "MODEL": "m", "GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"),
 		"DIAGNOSTICIAN_URL": diagnosticianURL, "DIAGNOSTICIAN_TOKEN_FILE": testkit.TokenFile(t, "d"),
 		"MAINTAINER_URL": maintainerURL, "MAINTAINER_TOKEN_FILE": testkit.TokenFile(t, "m"),
@@ -175,18 +176,6 @@ func TestASlowDiagnosisStillGetsAnAnswer(t *testing.T) {
 	expect(t, f.ask(t, "diagnose"), "did not arrive in time")
 }
 
-func TestTheOrchestratorRefusesHermes(t *testing.T) {
-	f := start(t, "http://127.0.0.1:1", "http://127.0.0.1:1")
-	if code, body := testkit.RPC(t, f.srv, "operator", "ListTasks", `{}`); code != http.StatusOK {
-		t.Fatalf("the operator got %d %s", code, body)
-	}
-	for method, params := range map[string]string{"ListTasks": `{}`, "SendMessage": testkit.Question("hello")} {
-		if code, body := testkit.RPC(t, f.srv, "hermes", method, params); code != http.StatusForbidden {
-			t.Errorf("hermes got %d on %s: %s", code, method, body)
-		}
-	}
-}
-
 // inMemory answers for the maintainer without a socket, which a test with a clock
 // of its own cannot wait on.
 type inMemory struct{ sent atomic.Int32 }
@@ -272,7 +261,7 @@ func TestAMissedCheckIsReported(t *testing.T) {
 	f.ask(t, "start_update")
 	f.o.Check(t.Context())
 	got := f.ask(t, "maintainer_result")
-	expect(t, got, "The scheduled check of")
+	expect(t, got, "The scheduled update check of")
 	expect(t, got, "did not start")
 	close(maintainer.release)
 	agent.run(&held{release: make(chan struct{})})
