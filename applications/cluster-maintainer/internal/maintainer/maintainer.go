@@ -15,6 +15,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/secrets"
 )
 
@@ -43,7 +44,7 @@ const maxWrites = 20
 // Maintainer holds what its tools work on. It has no way to reach the cluster.
 type Maintainer struct {
 	Repo       *Repo
-	Components []Component
+	Components []components.Component
 }
 
 // runState is one task's state, kept in its context.
@@ -140,7 +141,7 @@ func (m *Maintainer) listUpdates(ctx context.Context, _ struct{}) (any, error) {
 	return out, nil
 }
 
-func (m *Maintainer) updateStatus(ctx context.Context, c Component) updateStatus {
+func (m *Maintainer) updateStatus(ctx context.Context, c components.Component) updateStatus {
 	out := updateStatus{Name: c.Name, Update: c.Update, Why: c.Why}
 	pinned, err := current(ctx).snapshot.Pinned(c)
 	if err != nil {
@@ -159,13 +160,13 @@ func (m *Maintainer) updateStatus(ctx context.Context, c Component) updateStatus
 	return out
 }
 
-func (m *Maintainer) component(name string) (Component, error) {
+func (m *Maintainer) component(name string) (components.Component, error) {
 	for _, c := range m.Components {
 		if c.Name == name {
 			return c, nil
 		}
 	}
-	return Component{}, fmt.Errorf("no component is called %q", name)
+	return components.Component{}, fmt.Errorf("no component is called %q", name)
 }
 
 type notesInput struct {

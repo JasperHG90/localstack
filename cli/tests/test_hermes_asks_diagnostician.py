@@ -4,8 +4,10 @@ The plugin was loaded in the real Hermes image once (spike:hermes-asks-diagnosti
 """
 
 import json
+import re
 import threading
 from collections.abc import Iterator
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
 
@@ -44,18 +46,27 @@ class Hermes:
         self.tool = tool
 
 
-@pytest.fixture
-def tool() -> Iterator[dict[str, Any]]:
+@contextmanager
+def loaded(name: str) -> Iterator[dict[str, Any]]:
+    """The tool of one of Hermes's plugins, with a made-up gateway behind it."""
     server = HTTPServer(("127.0.0.1", 0), Gateway)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     Gateway.status, Gateway.reply, Gateway.seen = 200, {"result": {"task": TASK}}, []
-    source = (SERVICES / "hermes" / "ask_diagnostician.py").read_text()
+    source = (SERVICES / "hermes" / f"{name}.py").read_text()
     plugin: dict[str, Any] = {}
     exec(source.replace("${llm_proxy_port}", str(server.server_port)), plugin)
     hermes = Hermes()
     plugin["register"](hermes)
-    yield hermes.tool
-    server.shutdown()
+    try:
+        yield hermes.tool
+    finally:
+        server.shutdown()
+
+
+@pytest.fixture
+def tool() -> Iterator[dict[str, Any]]:
+    with loaded("ask_diagnostician") as found:
+        yield found
 
 
 def test_a_question_goes_to_the_diagnostician(tool: dict[str, Any]) -> None:
@@ -94,15 +105,19 @@ def test_an_empty_question_is_not_sent(tool: dict[str, Any]) -> None:
     assert Gateway.seen == []
 
 
-def test_hermes_loads_the_tool_and_waits_for_a_whole_diagnosis() -> None:
+def test_hermes_loads_the_tools_and_waits_for_a_whole_diagnosis() -> None:
     text = (SERVICES / "hermes" / "config.yaml").read_text().replace("${runtime_ssh_port}", "1")
     config = yaml.safe_load(text)
     job = (SERVICES / "hermes.hcl").read_text()
-    assert config["plugins"]["enabled"] == ["ask_diagnostician"]
-    assert "cp -r /tmp/hermes/ask_diagnostician /opt/data/plugins/\n" in job
-    assert '"local/ask_diagnostician:/tmp/hermes/ask_diagnostician:ro"' in job
-    assert 'destination = "local/ask_diagnostician/__init__.py"' in job
-    assert 'destination = "local/ask_diagnostician/plugin.yaml"' in job
+    assert config["plugins"]["enabled"] == ["ask_diagnostician", "ask_maintainer"]
+    copy = "cp -r /tmp/hermes/ask_diagnostician /tmp/hermes/ask_maintainer /opt/data/plugins/\n"
+    assert copy in job
+    for name in config["plugins"]["enabled"]:
+        assert f'"local/{name}:/tmp/hermes/{name}:ro"' in job
+        assert re.search(rf'\$\{{{name}\}}\nEOF\n\n +destination = "local/{name}/__init__.py"', job)
+        assert re.search(
+            rf'\$\{{{name}_yaml\}}\nEOF\n\n +destination = "local/{name}/plugin.yaml"', job
+        )
     waits = (SERVICES / "hermes" / "ask_diagnostician.py").read_text()
     assert "SECONDS = 570" in waits
     assert min(config["timeouts"]["tools"].values()) > 570
@@ -114,10 +129,15 @@ def test_upstreams_open_a2a_tools_stay_off() -> None:
     assert "a2a" in yaml.safe_load(text)["agent"]["disabled_toolsets"]
 
 
-def test_the_gateway_lets_hermes_ask_the_diagnostician_only() -> None:
-    assert f'program = "diagnostician", path = "{AGENT}"' in (APPS / "services.tf").read_text()
+def test_the_gateway_lets_hermes_ask_both_agents() -> None:
+    services = (APPS / "services.tf").read_text()
+    assert f'program = "diagnostician", path = "{AGENT}"' in services
+    assert 'program = "orchestrator", path = "/a2a/cluster-maintainer"' in services
     callers = _block(
         (APPS / "variables.tf").read_text(), 'variable "cluster_maintainer_a2a_callers" {'
     )
     lists = dict(line.split("=") for line in callers.splitlines() if '["' in line)
-    assert [name.strip() for name, who in lists.items() if '"hermes"' in who] == ["diagnostician"]
+    assert [name.strip() for name, who in lists.items() if '"hermes"' in who] == [
+        "diagnostician",
+        "orchestrator",
+    ]

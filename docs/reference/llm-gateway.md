@@ -190,19 +190,32 @@ refusals as Hermes's. Send the header `A2A-Version: 1.0`.
 
 | Address | Agent | Callers |
 |---|---|---|
-| `/a2a/cluster-maintainer` | the orchestrator, which asks the other agents | `operator` |
+| `/a2a/cluster-maintainer` | the orchestrator, which asks the other agents | every name in `agentgateway_callers` |
 | `/a2a/cluster-diagnostician` | the diagnostician, for a diagnosis only | `operator`, `hermes` |
 
-`hermes` gets the cause and the next step, without the log lines. It asks with its
-tool `ask_diagnostician`, so ask Hermes on Telegram what is wrong with the cluster.
-After each update check Hermes sends you a report on Telegram, and you can ask it
-about that. The maintainer program, which holds a GitHub token, has no address
-here. The lists are
-`cluster_maintainer_a2a_callers` in `deployments/applications/variables.tf`. After
-a change to them, apply the root and
-[deploy the cluster maintainer](../how-to/deploy-the-cluster-maintainer.md) again,
-because each agent knows its callers by a token of their own. An answer may take
-570 seconds, and the gateway answers 503 when the board is down.
+What the orchestrator does with a message depends on who sends it:
+
+| Caller | Message | Answer |
+|---|---|---|
+| `operator` | `check`, or `update` and a component's name | starts that work at once |
+| `operator` | anything else | an answer of its model, and what the maintainer is doing |
+| `hermes` | `check`, or `update` and a component's name | starts that work at once |
+| any other, or `hermes` | anything else | the last report, and what the maintainer is doing |
+
+A report holds what the last check or update filed. It is empty after the
+orchestrator restarts, until the next one ends. The components are the names in
+`applications/cluster-maintainer/internal/components/components.yaml`.
+
+From the diagnostician `hermes` gets the cause and the next step, without the
+log lines. Hermes asks with its tools `ask_diagnostician` and `ask_maintainer`,
+so you can ask it on Telegram what is wrong with the cluster, what the last
+check found, or to start a check. After each check Hermes also sends you the
+report. The maintainer program, which holds a GitHub token, has no address here.
+The lists are `cluster_maintainer_a2a_callers` in
+`deployments/applications/variables.tf`. After a change to them, apply the root
+and [deploy the cluster maintainer](../how-to/deploy-the-cluster-maintainer.md)
+again, because each agent knows its callers by a token of their own. An answer
+may take 570 seconds, and the gateway answers 503 when the board is down.
 
 ## Masked secrets
 

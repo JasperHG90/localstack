@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer"
 )
 
@@ -19,7 +20,7 @@ func TestTheFakeRepositoryHoldsEveryPin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	components, err := maintainer.LoadComponents()
+	components, err := components.Load()
 	if err != nil {
 		t.Fatal(err)
 	}

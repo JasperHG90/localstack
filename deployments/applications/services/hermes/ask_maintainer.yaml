@@ -1,0 +1,4 @@
+name: ask_maintainer
+version: 0.1.0
+description: "Ask the cluster maintainer for its last report, or start its work."
+provides_tools: [ask_maintainer]

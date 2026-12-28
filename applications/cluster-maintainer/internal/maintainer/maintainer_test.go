@@ -18,12 +18,13 @@ import (
 	"time"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
 
 // Every pattern in components.yaml must find its pin in this checkout, at one version.
 func TestEveryPinIsFoundInThisRepository(t *testing.T) {
-	components, err := LoadComponents()
+	components, err := components.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +120,7 @@ func newMaintainer(t *testing.T) (*Maintainer, context.Context, *[]write) {
 	t.Cleanup(srv.Close)
 	m := &Maintainer{
 		Repo: &Repo{Name: "me/lab", API: api.New(srv.URL, api.TokenClient("Authorization", "Bearer ", testkit.TokenFile(t, "gh"), time.Second)), Archives: srv.URL},
-		Components: []Component{
+		Components: []components.Component{
 			{Name: "web", Repo: "up/web", Update: "pr", Pins: []struct{ File, Pattern string }{{"deployments/web.hcl", `web:([\d.]+)"`}}},
 			{Name: "core", Repo: "up/web", Update: "issue", Why: "by hand", Pins: []struct{ File, Pattern string }{{"deployments/web.hcl", `web:([\d.]+)"`}}},
 		},
@@ -386,7 +387,7 @@ func TestLive(t *testing.T) {
 	if os.Getenv("LIVE") == "" {
 		t.Skip("set LIVE=1 to read from GitHub")
 	}
-	components, _ := LoadComponents()
+	components, _ := components.Load()
 	m := &Maintainer{Components: components, Repo: &Repo{
 		Name: "JasperHG90/localstack", DryRun: os.Stdout, Archives: "https://codeload.github.com",
 		API: api.New("https://api.github.com", api.TokenClient("", "", "", time.Minute)),

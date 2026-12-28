@@ -192,8 +192,8 @@ func TestCallersAreKeptApart(t *testing.T) {
 	if _, body := testkit.RPC(t, srv, "operator", "GetTask", get); strings.Contains(body, "first secret") {
 		t.Errorf("operator read hermes's task: %s", body)
 	}
-	if _, body := testkit.RPC(t, srv, "operator", "ListTasks", `{}`); strings.Contains(body, "first secret") {
-		t.Errorf("operator listed hermes's task: %s", body)
+	if _, body := testkit.RPC(t, srv, "hermes", "ListTasks", `{}`); !strings.Contains(body, "not supported") {
+		t.Errorf("a caller can list tasks: %s", body)
 	}
 }
 

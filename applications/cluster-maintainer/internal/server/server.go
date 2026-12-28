@@ -58,7 +58,9 @@ func LoadCallers(path string) (Callers, error) {
 type callerKey struct{}
 
 // identify hands the caller's name to the A2A library, whose task store shows a
-// caller only its own tasks.
+// caller only its own tasks. Agents can share a name, so nobody gets a list of tasks:
+// the gateway refuses one too, but reads {"method": "SendMessage", "Method":
+// "ListTasks"} differently from Go.
 type identify struct {
 	a2asrv.PassthroughCallInterceptor
 }
@@ -66,6 +68,9 @@ type identify struct {
 func (identify) Before(ctx context.Context, call *a2asrv.CallContext, _ *a2asrv.Request) (context.Context, any, error) {
 	name, _ := ctx.Value(callerKey{}).(string)
 	call.User = a2asrv.NewAuthenticatedUser(name, nil)
+	if call.Method() == "ListTasks" {
+		return ctx, nil, a2a.ErrUnsupportedOperation
+	}
 	return ctx, nil, nil
 }
 
@@ -101,6 +106,7 @@ type Conversations interface {
 // Task is a fixed piece of work, for a caller that may not ask a question. It has
 // no conversation.
 type Task struct {
+	// Prompt is for the model. Without one no model runs, and Begin is not called.
 	Prompt  string
 	Timeout time.Duration
 	Begin   func(context.Context) (context.Context, error)
@@ -119,6 +125,9 @@ type Config struct {
 	// Reply returns what a caller gets of the model's answer, which is also all that
 	// its conversation keeps. Without it the caller gets everything.
 	Reply func(ctx context.Context, caller, answer string) string
+	// Footer stands under each answer of the model. The conversation does not keep it,
+	// so that the model does not learn to write one. It may be nil.
+	Footer func() string
 	// Task returns the work that a message asks for, nil when the caller may ask a
 	// question, or why the message is refused. It may be nil.
 	Task func(caller string, message *a2a.Message) (*Task, error)
@@ -172,7 +181,12 @@ func (e *executor) Execute(ctx context.Context, call *a2asrv.ExecutorContext) it
 			yield(refused, nil)
 			return
 		}
-		if call.StoredTask == nil && !yield(a2a.NewSubmittedTask(call, call.Message), nil) {
+		message := call.Message
+		if task != nil && task.Prompt == "" {
+			// Nobody reads it, and the store keeps every task until the program stops.
+			message = a2a.NewMessage(a2a.MessageRoleUser, a2a.NewTextPart(""))
+		}
+		if call.StoredTask == nil && !yield(a2a.NewSubmittedTask(call, message), nil) {
 			return
 		}
 		if !yield(a2a.NewStatusUpdateEvent(call, a2a.TaskStateWorking, nil), nil) {
@@ -220,6 +234,9 @@ func (e *executor) task(call *a2asrv.ExecutorContext) (*Task, error) {
 
 // work returns the task's answer even when the run failed, since part of it may be done.
 func (e *executor) work(ctx context.Context, task *Task) (string, error) {
+	if task.Prompt == "" {
+		return task.Answer(ctx), nil
+	}
 	ctx, err := task.Begin(ctx)
 	if err != nil {
 		return "", err
@@ -261,6 +278,9 @@ func (e *executor) ask(ctx context.Context, call *a2asrv.ExecutorContext) (strin
 	messages = append(messages, schema.AssistantMessage(answer, nil))
 	if err := e.Conversations.SaveMessages(session, messages[max(0, len(messages)-maxHistory):]); err != nil {
 		slog.Error("conversation not saved", "error", err)
+	}
+	if e.Footer != nil {
+		answer += "\n\n" + e.Footer()
 	}
 	return answer, nil
 }

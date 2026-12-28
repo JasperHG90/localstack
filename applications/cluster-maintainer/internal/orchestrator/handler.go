@@ -11,6 +11,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
@@ -31,9 +32,6 @@ var Settings = settings.Names{
 	},
 }
 
-// refused callers can publish, and this agent can start public work.
-var refused = []string{"hermes"}
-
 // New returns the orchestrator with the settings in env.
 func New(ctx context.Context, env map[string]string) (*Orchestrator, error) {
 	diagnostician, err := client(ctx, env["DIAGNOSTICIAN_URL"], env["DIAGNOSTICIAN_TOKEN_FILE"], server.RunTimeout)
@@ -44,7 +42,18 @@ func New(ctx context.Context, env map[string]string) (*Orchestrator, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Orchestrator{Diagnostician: diagnostician, Maintainer: maintainer, AnswerTime: answerTime, Reports: newReporter(env["REPORT_URL"], env["REPORT_SECRET_FILE"])}, nil
+	watched, err := components.Load()
+	if err != nil {
+		return nil, err
+	}
+	o := &Orchestrator{
+		Diagnostician: diagnostician, Maintainer: maintainer, AnswerTime: answerTime,
+		Reports: newReporter(env["REPORT_URL"], env["REPORT_SECRET_FILE"]), started: time.Now(),
+	}
+	for _, c := range watched {
+		o.components = append(o.components, c.Name)
+	}
+	return o, nil
 }
 
 func client(ctx context.Context, url, tokenFile string, timeout time.Duration) (*a2aclient.Client, error) {
@@ -76,16 +85,17 @@ func NewHandler(ctx context.Context, env map[string]string, o *Orchestrator) (ht
 		Begin:         func(ctx context.Context, _ string, _ []*schema.Message) (context.Context, error) { return ctx, nil },
 		Card:          card(env["PUBLIC_URL"]),
 		Callers:       callers,
-		Refused:       refused,
+		Task:          o.task,
+		Footer:        o.state,
 		Conversations: &server.InProcess{},
 		Metrics:       o.Reports.metrics,
 	}), nil
 }
 
 func card(publicURL string) *a2a.AgentCard {
-	return server.NewCard(Name, "The operator's contact for the homelab cluster. Asks for diagnoses, and starts updates of the public repository.", publicURL, a2a.AgentSkill{
+	return server.NewCard(Name, "The contact for a homelab cluster and its public repository. The operator gets answers and can start work. Any other agent gets the maintainer's last report and whether it is working, whatever it asks.", publicURL, a2a.AgentSkill{
 		ID: "orchestrate", Name: "Look after the cluster", Tags: []string{"health", "updates"},
-		Description: "Gets a diagnosis of the cluster, starts a check for updates or the update of one component, and tells how that went.",
-		Examples:    []string{"Why does openviking keep restarting?", "Check for updates.", "How did the update check go?"},
+		Description: "Tells how the last check for updates went. For the operator it also gets a diagnosis of the cluster. The operator and Hermes start a check with `check`, and the update of one component with `update` and its name.",
+		Examples:    []string{"Why does openviking keep restarting?", "What is up?", "check", "update alloy"},
 	})
 }

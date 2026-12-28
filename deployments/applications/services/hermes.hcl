@@ -72,6 +72,7 @@ job "hermes" {
           "local/skills-bundle.tsv:/tmp/hermes/skills-bundle.tsv:ro",
           "local/model-providers:/tmp/hermes/model-providers:ro",
           "local/ask_diagnostician:/tmp/hermes/ask_diagnostician:ro",
+          "local/ask_maintainer:/tmp/hermes/ask_maintainer:ro",
         ]
       }
 
@@ -131,8 +132,8 @@ if [ -d /tmp/hermes/model-providers ]; then
   echo "hermes: model-provider plugins synced"
 fi
 
-rm -rf /opt/data/plugins/ask_diagnostician
-cp -r /tmp/hermes/ask_diagnostician /opt/data/plugins/
+rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer
+cp -r /tmp/hermes/ask_diagnostician /tmp/hermes/ask_maintainer /opt/data/plugins/
 
 # Final ownership pass — everything we just wrote
 chown -R $HERMES_UID:$HERMES_GID /opt/data 2>/dev/null || true
@@ -205,7 +206,7 @@ EOF
         destination = "local/model-providers/agentgateway/plugin.yaml"
       }
 
-      # --- the tool that asks the cluster maintainer ---
+      # --- the tools that ask the cluster maintainer ---
       template {
         data = <<EOF
 ${ask_diagnostician}
@@ -220,6 +221,22 @@ ${ask_diagnostician_yaml}
 EOF
 
         destination = "local/ask_diagnostician/plugin.yaml"
+      }
+
+      template {
+        data = <<EOF
+${ask_maintainer}
+EOF
+
+        destination = "local/ask_maintainer/__init__.py"
+      }
+
+      template {
+        data = <<EOF
+${ask_maintainer_yaml}
+EOF
+
+        destination = "local/ask_maintainer/plugin.yaml"
       }
 
       # --- .env (secrets from Vault) ---

@@ -66,6 +66,11 @@ def local(name: str) -> str:
     return found[0]
 
 
+def variables(*names: str) -> str:
+    text = (APPS / "variables.tf").read_text()
+    return "\n".join(_block(text, f'variable "{name}" {{') for name in names)
+
+
 def routes(tmp_path: Path) -> dict[str, dict[str, Any]]:
     """The gateway's routes to the board, rendered the way services.tf does."""
     services = (APPS / "services.tf").read_text()
@@ -73,9 +78,7 @@ def routes(tmp_path: Path) -> dict[str, dict[str, Any]]:
         r"^ {10}cluster_maintainer_routes = \[\n.*?^ {10}\]\n", services, re.M | re.S
     )
     assert argument
-    config = _block(
-        (APPS / "variables.tf").read_text(), 'variable "cluster_maintainer_a2a_callers" {'
-    )
+    config = variables("cluster_maintainer_a2a_callers", "agentgateway_callers")
     config += (
         "\nlocals {\n" + local("cluster_maintainer_a2a_names") + local("cluster_maintainer_routes")
     )
@@ -146,8 +149,10 @@ def test_compose_uses_the_operators_model_and_files_nothing() -> None:
 
 def test_gateway_lets_each_caller_reach_only_its_own_agents(tmp_path: Path) -> None:
     found = routes(tmp_path)
+    known = _console(tmp_path, variables("agentgateway_callers"), "keys(var.agentgateway_callers)")
+    assert {"hermes", "operator"} < set(known)
     callers = {
-        "cluster-maintainer-a2a": ["operator"],
+        "cluster-maintainer-a2a": sorted(known),
         "cluster-diagnostician-a2a": ["hermes", "operator"],
     }
     # test_maintainer_report.py holds what the report's route lets through.
@@ -169,12 +174,23 @@ def test_gateway_shows_another_token_per_caller_and_agent(tmp_path: Path) -> Non
     for name in ("cluster-maintainer-a2a", "cluster-diagnostician-a2a"):
         [credential] = found[name]["policies"]["backendAuth"]["credentials"]
         assert credential["location"] == {"header": {"name": "authorization", "prefix": "Bearer "}}
-        shown, by = re.fullmatch(r"(\{.*\})(\[.*\])", credential["expression"]).groups()  # type: ignore[union-attr]
-        assert by == "[jwt.gateway_caller]"
-        tokens += json.loads(shown).values()
+        shown, by = re.fullmatch(r"(\{.*?\})(.*)", credential["expression"]).groups()  # type: ignore[union-attr]
+        own = json.loads(shown)
+        assert all(token.endswith("_" + caller.upper()) for caller, token in own.items())
+        tokens += own.values()
+        # The expression was tried in the real gateway (spike:message-the-maintainer/1).
+        assert (
+            by
+            == {
+                "cluster-maintainer-a2a": ".with(own, jwt.gateway_caller in own ? "
+                'own[jwt.gateway_caller] : "$CLUSTER_A2A_ORCHESTRATOR_AGENT")',
+                "cluster-diagnostician-a2a": "[jwt.gateway_caller]",
+            }[name]
+        )
     assert sorted(tokens) == [
         "$CLUSTER_A2A_DIAGNOSTICIAN_HERMES",
         "$CLUSTER_A2A_DIAGNOSTICIAN_OPERATOR",
+        "$CLUSTER_A2A_ORCHESTRATOR_HERMES",
         "$CLUSTER_A2A_ORCHESTRATOR_OPERATOR",
     ]
     assert "local.cluster_maintainer_a2a_tokens" in local("agentgateway_env")
@@ -212,7 +228,7 @@ def test_gateway_and_programs_hold_the_same_token_and_no_two_share_one(tmp_path:
         for line in lines.splitlines()
     ]
     tokens = [token for _, _, token in known]
-    assert len(tokens) == len(set(tokens)) == 5
+    assert len(tokens) == len(set(tokens)) == 7
     assert loaded["gateway"] == {
         f"CLUSTER_A2A_{program}_{caller}".upper(): token
         for program, caller, token in known
@@ -258,12 +274,13 @@ def test_gateway_and_board_agree_on_the_address_and_the_ports(tmp_path: Path) ->
 
 
 def test_every_gateway_caller_can_get_a_token(tmp_path: Path) -> None:
-    text = (APPS / "variables.tf").read_text()
     names = ("cluster_maintainer_a2a_callers", "agentgateway_callers")
-    config = "\n".join(_block(text, f'variable "{name}" {{') for name in names)
-    loaded = _console(tmp_path, config, "{" + ", ".join(f"{n} = var.{n}" for n in names) + "}")
+    both = "{" + ", ".join(f"{n} = var.{n}" for n in names) + "}"
+    loaded = _console(tmp_path, variables(*names), both)
     for callers in loaded["cluster_maintainer_a2a_callers"].values():
-        assert set(callers) <= set(loaded["agentgateway_callers"])
+        assert set(callers) - {"agent"} <= set(loaded["agentgateway_callers"])
+    # A real caller of that name would be every other one too.
+    assert "agent" not in loaded["agentgateway_callers"]
 
 
 def test_credentials_name_only_the_models_a_program_uses(tmp_path: Path) -> None:
