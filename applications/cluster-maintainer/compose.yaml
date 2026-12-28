@@ -65,6 +65,8 @@ services:
       MAINTAINER_URL: http://maintainer:8080
       MAINTAINER_TOKEN_FILE: /secrets/maintainer-token
       CHECK_AT: "${CHECK_AT:-Mon 06:00}"
+      REPORT_URL: http://fakes:8000/webhooks/cluster-maintainer
+      REPORT_SECRET_FILE: /secrets/report-secret
     volumes:
       - ./local/fakes/orchestrator:/secrets:ro
       - orchestrator-proxy:/sock:ro

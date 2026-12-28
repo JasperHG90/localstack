@@ -102,6 +102,10 @@ Hermes answers `ListTasks` with every caller's tasks, so the route passes five
 methods by name and refuses the rest. What was tried against the real images is
 in `.loop/spikes/hermes-a2a-agentgateway/1`.
 
+The route `hermes-maintainer-report` passes `POST /webhooks/cluster-maintainer` on
+to Hermes's webhook, port 8644, and checks no token: Hermes checks the signature.
+It matches the exact path, because Hermes serves more on that port.
+
 ## Models
 
 agentgateway does not discover models. The `models` prestart task and the

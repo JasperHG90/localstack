@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"iter"
 	"log/slog"
 	"maps"
@@ -121,12 +122,14 @@ type Config struct {
 	// Task returns the work that a message asks for, nil when the caller may ask a
 	// question, or why the message is refused. It may be nil.
 	Task func(caller string, message *a2a.Message) (*Task, error)
+	// Metrics adds the agent's own counts for Prometheus. It may be nil.
+	Metrics func(io.Writer)
 }
 
 // New serves the agent card and the counts for Prometheus to anyone, and A2A calls to callers.
 func New(c Config) http.Handler {
 	names := slices.DeleteFunc(slices.Collect(maps.Values(c.Callers)), func(name string) bool { return slices.Contains(c.Refused, name) })
-	counts := newMetrics(names)
+	counts := newMetrics(names, c.Metrics)
 	rpc := a2asrv.NewJSONRPCHandler(a2asrv.NewHandler(
 		&executor{c, counts},
 		a2asrv.WithCallInterceptors(identify{}),

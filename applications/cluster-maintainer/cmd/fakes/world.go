@@ -115,7 +115,7 @@ var (
 		{"release_notes", `{"component":"alloy"}`},
 		{"list_work", `{}`},
 		{"open_update_pr", `{"component":"alloy","version":"1.1.0","body":"Alloy 1.1.0 fixes a leak when a log file is rotated."}`},
-		{"file_issue", `{"title":"Upgrade Nomad from 1.0.0 to 1.1.0","body":"Nomad 1.1.0 removes a field that some clients read."}`},
+		{"file_issue", `{"component":"nomad","title":"Upgrade Nomad from 1.0.0 to 1.1.0","body":"Nomad 1.1.0 removes a field that some clients read."}`},
 	}
 )
 
@@ -199,4 +199,17 @@ func next(script []call, messages []message) map[string]any {
 	return map[string]any{"role": "assistant", "content": "", "tool_calls": []any{map[string]any{
 		"id": "call", "type": "function", "function": map[string]string{"name": script[done].tool, "arguments": script[done].args},
 	}}}
+}
+
+// hermes prints the reports it gets.
+func hermes(mux *http.ServeMux) {
+	mux.HandleFunc("POST /webhooks/cluster-maintainer", func(w http.ResponseWriter, r *http.Request) {
+		var report struct{ Text string }
+		if err := json.NewDecoder(r.Body).Decode(&report); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		log.Print("Hermes got a report\n" + report.Text)
+		answer(w, map[string]string{"status": "delivered"})
+	})
 }

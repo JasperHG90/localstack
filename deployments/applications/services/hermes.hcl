@@ -506,6 +506,9 @@ AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
 {{- with secret "${a2a_secret}" }}
 A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
 {{- end }}
+{{- with secret "${maintainer_report_secret}" }}
+WEBHOOK_SECRET={{ .Data.data.secret }}
+{{- end }}
 EOF
 
         destination = "secrets/file.env"

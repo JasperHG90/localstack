@@ -150,7 +150,8 @@ def test_gateway_lets_each_caller_reach_only_its_own_agents(tmp_path: Path) -> N
         "cluster-maintainer-a2a": ["operator"],
         "cluster-diagnostician-a2a": ["hermes", "operator"],
     }
-    assert set(found) == {"hermes-a2a", *callers}
+    # test_maintainer_report.py holds what the report's route lets through.
+    assert set(found) == {"hermes-a2a", "hermes-maintainer-report", *callers}
     for name, allowed in callers.items():
         policies = found[name]["policies"]
         assert policies["jwtAuth"] == found["hermes-a2a"]["policies"]["jwtAuth"]

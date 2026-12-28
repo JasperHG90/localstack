@@ -271,6 +271,8 @@ func (r *Repo) OpenIssue(ctx context.Context, title, body string) (string, error
 	return out.HTMLURL, err
 }
 
+var errProposed = errors.New("already proposed")
+
 // freeBranch returns name, or name with -2 or -3 when a branch was left without its
 // pull request. Such a branch stays as it is, since a person may have pushed to it.
 // A pull request from any of the names, in any state, means the change was proposed.
@@ -285,7 +287,7 @@ func (r *Repo) freeBranch(ctx context.Context, name string) (string, error) {
 			return "", err
 		}
 		if len(pulls) > 0 {
-			return "", fmt.Errorf("already proposed: %s", pulls[0].HTMLURL)
+			return "", fmt.Errorf("%w: %s", errProposed, pulls[0].HTMLURL)
 		}
 	}
 	var taken []struct{ Ref string }

@@ -197,6 +197,16 @@ address through `llm-token-proxy`.
 - **Hermes stops a tool after 420 seconds by default.** A diagnosis may take
   longer, so `timeouts.tools` in `config.yaml` is 600.
 
+The cluster maintainer reports its work to Hermes's webhook, on 127.0.0.1:8644
+([ADR 0075](/decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md)).
+Hermes sends the text to the operator's Telegram and adds it to that chat's
+history. No model runs (spike:maintainer-reports-to-hermes/1).
+
+- **A failed delivery burns its id.** Hermes remembers a request's `webhook-id` for
+  an hour, also when Telegram refused the text, and answers a repeat with 200 and
+  `duplicate`. A sender needs a new id after a refusal.
+- **A wrong signature gives 404**, the same as an unknown route.
+
 ## Apply order and the links between roots
 
 Apply the infrastructure root first. `data.vault_identity_oidc_client_creds.hermes_dashboard`

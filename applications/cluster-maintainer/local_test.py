@@ -146,6 +146,12 @@ class TestLocalOrchestratorRunsACheck(unittest.TestCase):
         self.assertIn("Title: Update alloy from 1.0.0 to 1.1.0", printed)
         self.assertIn("Title: Upgrade Nomad from 1.0.0 to 1.1.0", printed)
         self.assertNotIn("GitHub got a write", just("logs", "fakes"))
+        # The orchestrator looks for the end of the check every 30 seconds.
+        report = "- Update alloy from 1.0.0 to 1.1.0\n- Issue about nomad\n"
+        while report not in (got := just("logs", "--no-log-prefix", "fakes")):
+            self.assertLess(time.monotonic(), deadline + 60, got)
+            time.sleep(2)
+        self.assertEqual(got.count("Hermes got a report"), 1)
 
 
 class TestLocalOrchestratorChecksOnSchedule(unittest.TestCase):

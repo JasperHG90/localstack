@@ -36,8 +36,9 @@ End with a short summary: what you filed, with links, what you skipped and why.`
 
 const scheduledTask = "This is your scheduled check. Look for updates and handle the ones that matter."
 
-// maxWrites bounds the issues and pull requests of one run.
-const maxWrites = 4
+// maxWrites bounds what a release note that steers the model can make public in one
+// run. A check found 12 things to file, so it leaves room for that.
+const maxWrites = 20
 
 // Maintainer holds what its tools work on. It has no way to reach the cluster.
 type Maintainer struct {
@@ -51,8 +52,21 @@ type runState struct {
 	snapshot *Snapshot
 	only     string // the one component this run may update, or empty for all
 
-	mu    sync.Mutex
-	filed []string
+	mu     sync.Mutex
+	filed  []filing
+	failed []filing // GitHub did not take them
+	left   []filing // found no room under maxWrites
+}
+
+// filing is one issue or pull request. The report to the operator shows what and
+// address, so code writes those. The title is the model's, and only tells two apart.
+type filing struct{ what, title, address string }
+
+func add(list []filing, f filing) []filing {
+	if slices.ContainsFunc(list, func(g filing) bool { return g.title == f.title }) {
+		return list
+	}
+	return append(list, f)
 }
 
 type runKey struct{}
@@ -68,21 +82,28 @@ func (m *Maintainer) Begin(ctx context.Context) (context.Context, error) {
 
 func current(ctx context.Context) *runState { return ctx.Value(runKey{}).(*runState) }
 
-func (r *runState) spend() error {
+func (r *runState) spend(what, title string) error {
 	if r.writes.Add(1) > maxWrites {
-		return fmt.Errorf("this run has used its %d writes, so leave the rest for the next one", maxWrites)
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		r.left = add(r.left, filing{what: what, title: title})
+		return fmt.Errorf("this run has used its %d writes, so nothing more is filed. Still call this once for each item you have left, and the operator's report will name it", maxWrites)
 	}
 	return nil
 }
 
-// record keeps the address of what was filed.
-func (r *runState) record(address string, err error) (any, error) {
-	if err != nil {
-		return nil, err
-	}
+// record keeps what was filed, and returns its address.
+func (r *runState) record(what, title, address string, err error) (any, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.filed = append(r.filed, address)
+	if err != nil {
+		if !errors.Is(err, errProposed) {
+			r.failed = add(r.failed, filing{what: what, title: title})
+		}
+		return nil, err
+	}
+	r.failed = slices.DeleteFunc(r.failed, func(f filing) bool { return f.title == title })
+	r.filed = append(r.filed, filing{what, title, address})
 	return address, nil
 }
 
@@ -283,7 +304,7 @@ func (m *Maintainer) openUpdatePR(ctx context.Context, in updatePRInput) (any, e
 		return nil, fmt.Errorf("this run may only move %s to its newest release", only)
 	}
 	title := fmt.Sprintf("Update %s from %s to %s", c.Name, pinned, in.Version)
-	return m.openPR(ctx, c.Name+"-"+in.Version, title, in.Body, snapshot.Move(c, in.Version))
+	return m.openPR(ctx, title, c.Name+"-"+in.Version, title, in.Body, snapshot.Move(c, in.Version))
 }
 
 type edit struct {
@@ -328,10 +349,12 @@ func (m *Maintainer) openChangePR(ctx context.Context, in changePRInput) (any, e
 	if len(files) == 0 || len(files) > maxFiles {
 		return nil, fmt.Errorf("a simple change touches 1 to %d files", maxFiles)
 	}
-	return m.openPR(ctx, slug(in.Title), in.Title, in.Body, files)
+	return m.openPR(ctx, "Change to the documentation", slug(in.Title), in.Title, in.Body, files)
 }
 
-func (m *Maintainer) openPR(ctx context.Context, name, title, body string, files map[string]string) (any, error) {
+// openPR takes in what the operator's words for the pull request, which are no words of
+// the model.
+func (m *Maintainer) openPR(ctx context.Context, what, name, title, body string, files map[string]string) (any, error) {
 	parts := []string{title, body}
 	for _, text := range files {
 		parts = append(parts, text)
@@ -339,18 +362,28 @@ func (m *Maintainer) openPR(ctx context.Context, name, title, body string, files
 	if err := publishable(parts...); err != nil {
 		return nil, err
 	}
-	if err := current(ctx).spend(); err != nil {
+	if err := current(ctx).spend(what, title); err != nil {
 		return nil, err
 	}
-	return current(ctx).record(m.Repo.OpenPR(ctx, current(ctx).snapshot, "cluster-maintainer/"+name, title, body+signature, files))
+	address, err := m.Repo.OpenPR(ctx, current(ctx).snapshot, "cluster-maintainer/"+name, title, body+signature, files)
+	return current(ctx).record(what, title, address, err)
 }
 
 type issueInput struct {
-	Title string `json:"title" jsonschema:"required"`
-	Body  string `json:"body" jsonschema:"required,description=Markdown"`
+	Title     string `json:"title" jsonschema:"required"`
+	Body      string `json:"body" jsonschema:"required,description=Markdown"`
+	Component string `json:"component,omitempty" jsonschema:"description=The component it is about as list_updates names it. Leave out when it is about none of them."`
 }
 
 func (m *Maintainer) fileIssue(ctx context.Context, in issueInput) (any, error) {
+	what := "Issue about something else than a component"
+	if in.Component != "" {
+		c, err := m.component(in.Component)
+		if err != nil {
+			return nil, err
+		}
+		what = "Issue about " + c.Name
+	}
 	if err := publishable(in.Title, in.Body); err != nil {
 		return nil, err
 	}
@@ -363,13 +396,14 @@ func (m *Maintainer) fileIssue(ctx context.Context, in issueInput) (any, error) 
 			return nil, fmt.Errorf("already filed and %s: %s", w.State, w.URL)
 		}
 	}
-	if err := current(ctx).spend(); err != nil {
+	if err := current(ctx).spend(what, in.Title); err != nil {
 		return nil, err
 	}
-	return current(ctx).record(m.Repo.OpenIssue(ctx, in.Title, in.Body+signature))
+	address, err := m.Repo.OpenIssue(ctx, in.Title, in.Body+signature)
+	return current(ctx).record(what, in.Title, address, err)
 }
 
-const signature = "\n\n---\nWritten by localstack-maintainer. Nothing here was run or tested."
+const signature = "\n\n---\nWritten by cluster-maintainer. Nothing here was run or tested."
 
 var notSlug = regexp.MustCompile(`[^a-z0-9]+`)
 

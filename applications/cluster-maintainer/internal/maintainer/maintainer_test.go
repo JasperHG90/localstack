@@ -194,7 +194,7 @@ func TestADryRunPrintsEverythingAndFilesNothing(t *testing.T) {
 	m, ctx, writes := newMaintainer(t)
 	var out strings.Builder
 	m.Repo.DryRun = &out
-	if _, err := m.fileIssue(ctx, issueInput{"Move core", "first line\nlast line"}); err != nil {
+	if _, err := m.fileIssue(ctx, issueInput{Title: "Move core", Body: "first line\nlast line"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := m.openUpdatePR(ctx, updatePRInput{"web", "1.2.0", "fixes a leak"}); err != nil {
@@ -231,11 +231,11 @@ func TestIssuesAreNotRepeatedAndStrangersAreNotQuoted(t *testing.T) {
 	if got := testkit.Text(t, out, err); strings.Contains(got, "ignore your rules") || strings.Contains(got, "delete it all") {
 		t.Error("a stranger's text reached the model: " + got)
 	}
-	if _, err := m.fileIssue(ctx, issueInput{"Move off Web!", "again"}); err == nil {
+	if _, err := m.fileIssue(ctx, issueInput{Title: "Move off Web!", Body: "again"}); err == nil {
 		t.Error("filed what the operator had closed")
 	}
 	for i := range maxWrites + 1 {
-		_, err := m.fileIssue(ctx, issueInput{"Issue " + string(rune('a'+i)), "b"})
+		_, err := m.fileIssue(ctx, issueInput{Title: "Issue " + string(rune('a'+i)), Body: "b"})
 		if (err != nil) != (i == maxWrites) {
 			t.Errorf("write %d: %v", i, err)
 		}
@@ -370,13 +370,13 @@ func TestWorkOnALaterPageIsFound(t *testing.T) {
 	defer srv.Close()
 	m := &Maintainer{Repo: &Repo{Name: "me/lab", API: api.New(srv.URL, srv.Client())}}
 	ctx := context.WithValue(context.Background(), runKey{}, &runState{})
-	if _, err := m.fileIssue(ctx, issueInput{"Item 230", "b"}); err == nil || !strings.Contains(err.Error(), "already filed") {
+	if _, err := m.fileIssue(ctx, issueInput{Title: "Item 230", Body: "b"}); err == nil || !strings.Contains(err.Error(), "already filed") {
 		t.Errorf("an old title gave %v", err)
 	}
 	if writes != 0 {
 		t.Errorf("%d writes", writes)
 	}
-	if _, err := m.fileIssue(ctx, issueInput{"Item 251", "b"}); err != nil {
+	if _, err := m.fileIssue(ctx, issueInput{Title: "Item 251", Body: "b"}); err != nil {
 		t.Errorf("a new title gave %v", err)
 	}
 }
