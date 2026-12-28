@@ -20,10 +20,85 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "9b581c3eed6be163423e4e1285eadc6280318327d2fa978b3aa04278e9d01dae",
+    "at": "2026-12-28T11:05:49+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "any caller but the operator gets the last report, and whether work is running, whatever it writes, and no model reads its message",
+      "fails_when": "such a caller gets a refusal, an answer without the last report or without the running work, or its message reaches a model or the maintainer",
+      "command": "just maintainer_go_test 'TestAnyAgentGetsTheLastReport|TestNoModelReadsAnotherAgentsMessage'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "Hermes can also start a check or the update of one watched component with a fixed request, and gets an answer at once",
+      "fails_when": "check or update with a component's name from Hermes starts nothing or waits for the end, or any other text from Hermes starts work or reaches the maintainer",
+      "command": "just maintainer_go_test 'TestHermesStartsWorkWithFixedRequestsOnly'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "a caller without a name of its own can start nothing",
+      "fails_when": "the shared caller starts a check or an update",
+      "command": "just maintainer_go_test 'TestAnyOtherAgentStartsNothing'",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the maintainer itself still refuses Hermes, and the operator can still ask the orchestrator a free question",
+      "fails_when": "the maintainer answers Hermes, or the operator's question no longer reaches the orchestrator's model",
+      "command": "just maintainer_go_test 'TestHermesMayOnlyAskForADiagnosis|TestTheOperatorsQuestionReachesTheModel'",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "agentgateway lets every caller with a valid token reach the orchestrator, shows it the caller's own token or the shared one, and keeps the diagnostician's list of callers",
+      "fails_when": "a caller without a token gets in, a known caller is shown the shared token, an unknown one is shown a known caller's, or the diagnostician opens to more callers",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py tests/test_agentgateway.py",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "Hermes has a tool ask_maintainer that asks for the report, a check or one update, at one address",
+      "fails_when": "the tool calls another address, sends another text, or returns no answer or no plain error when the board is down",
+      "command": "uv run --directory cli pytest -q tests/test_hermes_asks_maintainer.py tests/test_hermes_asks_diagnostician.py tests/test_no_inline_config_docs.py",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "the built images still hold their limits and the local run works from end to end",
+      "fails_when": "a test in images_test.py or local_test.py fails",
+      "command": "cd applications/cluster-maintainer && just test-sandbox && just test-local",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "on the live system the operator gets the maintainer's last report through Hermes on Telegram, and another agent's token gets it over A2A",
+      "fails_when": "either way gives no report after a check has ended; checked after the deploy",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r10",
+      "behavior": "the operator's fixed requests start work without a model, and every answer of the model ends with a line from code that says what the maintainer is doing",
+      "fails_when": "check or update with a component's name from the operator reaches the model or starts nothing, or a model that claims a start without calling a tool gives an answer that does not say that nothing is running",
+      "command": "just maintainer_go_test 'TestTheOperatorsFixedRequestsSkipTheModel|TestAFalseStartIsVisible'",
+      "judgment": false
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -44,5 +119,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T11:05:31+00:00"
+  "at": "2026-12-28T11:05:49+00:00"
 }
