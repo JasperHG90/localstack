@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Callers that share the name agent could list each other's messages.",
+      "anchor": "applications/cluster-maintainer/internal/server/server.go:71",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The start_update tool sent any name to the maintainer.",
+      "anchor": "applications/cluster-maintainer/internal/orchestrator/orchestrator.go",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "The state line could be false after a restart or a lost task.",
+      "anchor": "applications/cluster-maintainer/internal/orchestrator/request.go",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "The gateway comment and ADR 0076 did not say what a shared name means.",
+      "anchor": "deployments/applications/services/agentgateway/gateway.yaml:126",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "The stand-in for the caller's message has no parts, so every answer to another agent now holds \"parts\": null in its history, where A2A expects a list. A client that reads the list can fail on it.",
+      "anchor": "applications/cluster-maintainer/internal/server/server.go:187",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "8bfd6a2e4d33770d23f96252b4b3e501f920ce85fbd40fd37038152df56301c2",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-28T12:11:01+00:00",
+  "checklist": null
+}
