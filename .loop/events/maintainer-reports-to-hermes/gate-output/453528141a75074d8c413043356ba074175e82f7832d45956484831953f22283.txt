@@ -1,0 +1,95 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+llm-guard (gofmt, go vet, go test).......................................Passed
+cluster-maintainer (gofmt, go vet, go test)..............................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+.............................................................................................................................................. [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+...................................................................F.... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+.github-token-refresher: wrote a new token, 6s to live
+....................................................................... [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+________ test_keep_list_equals_the_metrics_dashboards_and_alerts_query _________
+
+    def test_keep_list_equals_the_metrics_dashboards_and_alerts_query() -> None:
+        """A name kept but never queried costs storage. A name charted but not kept
+        draws an empty panel, and one an alert reads but not kept never fires."""
+        charted = {
+            metric
+            for path in DASHBOARDS.glob("*.json")
+            for panel in _promql_panels(_load(path))
+            for query in panel["queries"]
+            for metric in metric_names(query["query"])
+        }
+        alerted = {
+            metric
+            for path in ALERTS.glob("*.json")
+            if path.name != "telegram.json"
+            for alert in json.loads(path.read_text())
+            if alert["query_condition"]["type"] == "promql"
+            for metric in metric_names(alert["query_condition"]["promql"])
+        }
+        assert alerted, "no alert file was read"
+        kept = [n.lower() for n in _keep_list()]
+        assert len(kept) == len(set(kept)), "the keep list names a metric twice"
+>       assert set(kept) == charted | alerted
+E       AssertionError: assert {'agentgatewa...s_total', ...} == {'agentgatewa...s_total', ...}
+E         
+E         Extra items in the left set:
+E         'cluster_maintainer_reports_total'
+E         'cluster_maintainer_work_total'
+E         Use -v to get more diff
+
+tests/test_openobserve_dashboards.py:709: AssertionError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.13.16-linux-aarch64-gnu/lib/python3.13/getpass.py:61: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_openobserve_dashboards.py::test_keep_list_equals_the_metrics_dashboards_and_alerts_query
+1 failed, 2100 passed, 27 deselected, 15 warnings, 2 subtests passed in 166.26s (0:02:46)
