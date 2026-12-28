@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "maintainer-reports-to-hermes",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -42,7 +42,7 @@
   "split": "j-20261228T081445+0000-2b823000",
   "split_plan_hash": "a4cc7096715029e6f12b97b0820036ed2961395cd634f3f1eed1d388278bd24e",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "8894a5d7bff131019765998ea723b51748db35a9",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -213,8 +213,14 @@
       "to": "verifying",
       "at": "2026-12-28T10:18:14+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-28T10:31:52+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-28T10:30:50+00:00"
+  "at": "2026-12-28T10:31:52+00:00"
 }
