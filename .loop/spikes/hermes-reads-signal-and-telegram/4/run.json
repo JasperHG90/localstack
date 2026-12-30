@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-reads-signal-and-telegram",
+  "n": 4,
+  "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/chatlive.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/chatlive.sh",
+      "copy": "files/chatlive.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/maclive.py",
+      "copy": "files/maclive.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/ask.sh",
+      "copy": "files/ask.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "3fc2ed3de20042b93b3d8c46244154004d5752cb",
+  "fingerprint": "df798271c371bc423687aea48ec1069aa079bfbb339889f197a53f4f79752188",
+  "started_at": "2026-12-30T21:18:19+00:00",
+  "finished_at": "2026-12-30T21:19:26+00:00",
+  "duration_seconds": 67.543,
+  "timeout_seconds": 300.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

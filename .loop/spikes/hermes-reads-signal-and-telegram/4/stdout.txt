@@ -1,0 +1,19 @@
+== the second run of the playbook
+== packages in the Python that MacTools runs
+{'sqlcipher3': '0.7.0', 'telethon': '1.46.0', 'pyaes': '1.6.1', 'rsa': '4.9.1', 'cryptography': '50.0.2'}
+== the installed app over MCP
+27 tools
+  permissions: ok in 0.0s: {"contacts": "not asked yet", "reminders": "not asked yet", "calendar": "not asked yet", "full_disk_access": "not allowed"}
+  signal_chats: refused in 0.0s: Error executing tool signal_chats: MacTools has no key to Signal yet. A person has to open MacTools on the Mac.
+  signal_read: refused in 0.0s: Error executing tool signal_read: MacTools has no key to Signal yet. A person has to open MacTools on the Mac.
+  telegram_chats: refused in 1.8s: Error executing tool telegram_chats: The operator has to sign in to Telegram on the Mac once: /Applications/MacTools.app/Contents/MacOS/MacTools telegram
+  telegram_read: refused in 0.0s: Error executing tool telegram_read: The operator has to sign in to Telegram on the Mac once: /Applications/MacTools.app/Contents/MacOS/MacTools telegram
+PLAY RECAP *********************************************************************
+firebat                    : ok=5    changed=0    unreachable=0    failed=0    skipped=1  
+hermes_macbook             : ok=40   changed=0    unreachable=0    failed=0    skipped=4  
+radxa                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0  
+
+== the running gateway
+--- 1
+{"error": "The tools for the Mac's apps work only in the operator's Telegram chat."}
+registered 31 tool
