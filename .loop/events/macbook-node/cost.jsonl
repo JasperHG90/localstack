@@ -1,1 +1,2 @@
 {"at": "2026-12-30T12:57:25+00:00", "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/draft/spike/run.sh", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-12-30T13:02:03+00:00", "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/draft/spike/sandbox.sh", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}

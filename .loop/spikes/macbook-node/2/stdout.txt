@@ -1,0 +1,21 @@
+Mac listens on 1934
+Mac listens on 1935
+Mac listens on 4646
+Job registration successful
+kernel: Linux version 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016
+input from Vault as env: jwt-nomad-macbook-sandbox
+files in /secrets: 0
+open    Mac 1934
+open    internet
+blocked Mac 1935
+blocked Mac Nomad
+blocked Vault
+blocked Mac Nomad by LAN address
+blocked Nomad
+blocked Mac ssh
+blocked OpenViking
+== the VM
+runtime of the job: 
+mounts from the Mac: 
+files in the VM under Nomads job folder: 0
+files there on the Mac: 4
