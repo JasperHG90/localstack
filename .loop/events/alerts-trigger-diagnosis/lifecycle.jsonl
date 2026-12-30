@@ -2,3 +2,4 @@
 {"at": "2026-12-30T09:52:44+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T10:34:58+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T10:34:59+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-30T10:35:32+00:00", "binds": "664b78b6555f952f96f1a3c2c2a052218f9a0a60ec367ca01472a364dc6855b0", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}

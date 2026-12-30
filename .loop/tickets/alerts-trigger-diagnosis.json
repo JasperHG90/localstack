@@ -3,7 +3,7 @@
   "slug": "alerts-trigger-diagnosis",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "1608ba3572728bdcb2b43f8330cd3c9961bbf315114b3bd7941d3ed8df039ba3",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "664b78b6555f952f96f1a3c2c2a052218f9a0a60ec367ca01472a364dc6855b0",
+    "started_at": "2026-12-30T10:35:32+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "664b78b6555f952f96f1a3c2c2a052218f9a0a60ec367ca01472a364dc6855b0",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T10:35:26+00:00"
+  "at": "2026-12-30T10:35:32+00:00"
 }
