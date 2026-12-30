@@ -7,3 +7,6 @@
 {"at": "2026-12-30T10:38:03+00:00", "binds": "217596acaca454a3bd31441cefac5590cec6513f01e75ec9a82de0f604c90f0d", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-30T10:38:40+00:00", "dispatched_at": "2026-12-30T10:38:03+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T10:38:28+00:00"}}
 {"at": "2026-12-30T10:38:53+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"agent": "loop-eval-writer", "at": "2026-12-30T10:41:23+00:00", "hash": "4957fa118c8973b4ea5bc241aaabe457022719c9e18aa0049c5275e0c93edfcf", "kind": "eval-written", "rows": 29, "schema_version": "1.0"}
+{"agent": "loop-eval-writer", "at": "2026-12-30T10:42:42+00:00", "hash": "c9f1ebc389995ff8842e678b0e82fdda639b4bafe249203c20927ccf72d18af4", "kind": "eval-written", "rows": 30, "schema_version": "1.0"}
+{"at": "2026-12-30T10:43:15+00:00", "grant": "g32", "hash": "c9f1ebc389995ff8842e678b0e82fdda639b4bafe249203c20927ccf72d18af4", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}

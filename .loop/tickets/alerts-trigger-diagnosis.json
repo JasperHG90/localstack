@@ -20,10 +20,225 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "c9f1ebc389995ff8842e678b0e82fdda639b4bafe249203c20927ccf72d18af4",
+    "at": "2026-12-30T10:43:15+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "every alert whose description starts with [critical] goes to telegram first and to the diagnostician second, and no other alert goes to the diagnostician",
+      "fails_when": "over all alert files, a [critical] alert's destinations are not exactly telegram and then the diagnostician's destination, any other alert names the diagnostician's destination, or the test finds fewer than 18 [critical] alerts or none in one of cluster-health.json, backups.json and retrieval-quality.json; the builder writes this test",
+      "command": "uv run --directory cli pytest -q tests/test_openobserve_alerts.py::test_only_critical_alerts_go_to_the_diagnostician_after_telegram",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "the diagnostician's destination posts a valid A2A SendMessage request for each critical alert to OpenObserve's own gateway proxy",
+      "fails_when": "the destination's URL is not http://127.0.0.1:18080/a2a/cluster-diagnostician, its method is not post, it lacks the header A2A-Version: 1.0 or names another template than its own, or the template filled in for any [critical] alert is not JSON with method SendMessage and a user message whose text holds the alert's status, name and description; the builder writes this test",
+      "command": "uv run --directory cli pytest -q tests/test_openobserve_alerts.py::test_the_diagnostician_destination_sends_a_valid_task_for_every_critical_alert",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "the push script creates the diagnostician's template and destination next to Telegram's, before the alerts that name them, and leaves them alone when nothing changed",
+      "fails_when": "against the fake OpenObserve, a first push does not POST both templates and both destinations once, posts a destination before its template or an alert before its destinations, or a second push writes a template or destination again; the builder writes this test",
+      "command": "uv run --directory cli pytest -q tests/test_openobserve_alerts.py::test_push_creates_both_destinations_before_the_alerts_and_only_once",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "the diagnostician answers OpenObserve at once, before the diagnosis",
+      "fails_when": "with a model that has not answered yet, the SendMessage request of a firing alert gets no successful answer, or the model is called before that answer is given; the builder writes this test in alerts_test.go",
+      "command": "just maintainer_go_test 'TestAnAlertIsAnsweredBeforeItsDiagnosis'",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "only an alert with the status firing starts a diagnosis",
+      "fails_when": "a message with the status resolved, or with any status but firing, leads to a model call or a report, or a firing alert whose description holds the word resolved leads to none; the builder writes this test",
+      "command": "just maintainer_go_test 'TestOnlyAFiringAlertStartsADiagnosis'",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "alerts that arrive within the two-minute window become one question and one report",
+      "fails_when": "ten different firing alerts within one minute give more or fewer than one diagnosis and one report, the question lacks the name or description of one of the ten, or the diagnosis starts less than two minutes after the first alert; the builder writes this test on a fake clock",
+      "command": "just maintainer_go_test 'TestTenAlertsWithinAMinuteGiveOneDiagnosis'",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "one alert diagnosis runs at a time, and alerts that arrive meanwhile form the next question",
+      "fails_when": "a second alert diagnosis starts while the first still runs, or two new alerts that arrive during the first are lost or give more than one further question; the builder writes this test",
+      "command": "just maintainer_go_test 'TestOneAlertDiagnosisRunsAtATime'",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "the same alert starts at most one diagnosis in four hours",
+      "fails_when": "an alert with the same name and filled-in description, repeated every 30 minutes, starts a second diagnosis within three hours of the first, or starts none when it fires again five hours after the first; the builder writes this test on a fake clock",
+      "command": "just maintainer_go_test 'TestARepeatedAlertStartsNoSecondDiagnosisInFourHours'",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "an alert with the same name but another filled-in description counts as another alert",
+      "fails_when": "NodeDown for a second node one hour after NodeDown for the first starts no diagnosis, or two NodeDown messages for two nodes with the same alert time are not both in the one question; the builder writes this test",
+      "command": "just maintainer_go_test 'TestASecondNodeIsAnotherAlert'",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "agentgateway lets openobserve through to the diagnostician with a token of its own, which the board accepts for the caller openobserve",
+      "fails_when": "the diagnostician's callers in agentgateway are not exactly hermes, openobserve and operator, openobserve is shown another caller's token, or the token on the gateway's side differs from the one in the diagnostician's callers file; the builder writes the first test and extends the other two, which exist",
+      "command": "uv run --directory cli pytest -q tests/test_cluster_maintainer.py::test_openobserve_reaches_the_diagnostician_as_itself tests/test_cluster_maintainer.py::test_gateway_shows_another_token_per_caller_and_agent tests/test_cluster_maintainer.py::test_gateway_and_programs_hold_the_same_token_and_no_two_share_one",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "the caller openobserve can only hand in alerts, and no other caller can",
+      "fails_when": "a message from openobserve that is not an alert reaches the model or gives a report, or the text of a firing alert sent by hermes or operator starts alert work instead of being answered as a question; the builder writes this test",
+      "command": "just maintainer_go_test 'TestOnlyOpenObserveHandsInAlertsAndNothingElse'",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "the caller openobserve never gets a diagnosis back",
+      "fails_when": "the answer to openobserve's SendMessage, or to its GetTask for that task after the diagnosis has ended, holds any text of the model's answer; the builder writes this test",
+      "command": "just maintainer_go_test 'TestOpenObserveGetsNoDiagnosisBack'",
+      "judgment": false
+    },
+    {
+      "id": "r13",
+      "behavior": "the diagnostician's code posts one signed report with the cause and the next step to Hermes",
+      "fails_when": "after one diagnosis the made-up webhook got no report or more than one, its signature does not verify with the diagnostician's own report secret, or its text lacks the model's cause or next step; the builder writes this test",
+      "command": "just maintainer_go_test 'TestADiagnosisIsSentOnceAndSigned'",
+      "judgment": false
+    },
+    {
+      "id": "r14",
+      "behavior": "the model gets no tool to send the report or to reach the maintainer",
+      "fails_when": "the tools offered to the model during an alert diagnosis differ from those offered for a question, or one of them can post to Hermes or call the maintainer or the orchestrator; the builder writes this test",
+      "command": "just maintainer_go_test 'TestTheModelHasNoToolForTheReport'",
+      "judgment": false
+    },
+    {
+      "id": "r15",
+      "behavior": "the report passes the filter for Hermes",
+      "fails_when": "the posted text holds a log line that the model copied into its cause or next step, a secret, or any text under Evidence, or an answer without the three headings is posted as the model wrote it; the builder writes this test",
+      "command": "just maintainer_go_test 'TestAnAlertReportIsFilteredAsForHermes'",
+      "judgment": false
+    },
+    {
+      "id": "r16",
+      "behavior": "the report holds no link that the model wrote",
+      "fails_when": "after a cause and a next step with a bare http and https URL, a URL in angle brackets, a Markdown link and a Markdown link nested in another, the posted text still holds http://, https:// or ](, or loses the plain words around the links; the builder writes this test",
+      "command": "just maintainer_go_test 'TestAnAlertReportHoldsNoLink'",
+      "judgment": false
+    },
+    {
+      "id": "r17",
+      "behavior": "a diagnosis that fails is reported in fixed words",
+      "fails_when": "after the model returns an error with a marker text, no report is posted, the report holds the marker or other text of the error, or two failures with different errors for the same alert give different words; the builder writes this test",
+      "command": "just maintainer_go_test 'TestAFailedAlertDiagnosisIsReportedInFixedWords'",
+      "judgment": false
+    },
+    {
+      "id": "r18",
+      "behavior": "a diagnosis report that Hermes refuses is sent again",
+      "fails_when": "after the webhook answers one 503 and then accepts, the report is lost, reuses the refused webhook-id, or is delivered more than once; the builder writes this test on a fake clock",
+      "command": "just maintainer_go_test 'TestARefusedDiagnosisReportIsSentAgain'",
+      "judgment": false
+    },
+    {
+      "id": "r19",
+      "behavior": "the maintainer's reports and metrics stay as they are after the sender moves to a shared package",
+      "fails_when": "a diagnosis report counts in cluster_maintainer_work_total or cluster_maintainer_reports_total, or one of the maintainer's own report tests, which exist, fails; the builder writes the first test",
+      "command": "just maintainer_go_test 'TestADiagnosisReportIsNotCountedAsTheMaintainersWork|TestEveryPieceOfWorkIsReportedOnce|TestARefusedReportIsSentAgain|TestAReportWithoutAnAnswerIsNotDeliveredTwice|TestAReportIsGivenUpAfterAnHour|TestTheMaintainersWorkIsCounted'",
+      "judgment": false
+    },
+    {
+      "id": "r20",
+      "behavior": "Hermes delivers the diagnosis to Telegram without a model and without its chat history",
+      "fails_when": "Hermes's config has no second webhook route with signature generic, prompt {text}, deliver telegram and deliver_only true, that route sets mirror_to_session to true, or the cluster-maintainer route differs from today's; the builder writes this test",
+      "command": "uv run --directory cli pytest -q tests/test_maintainer_report.py::test_hermes_delivers_a_diagnosis_without_remembering_it",
+      "judgment": false
+    },
+    {
+      "id": "r21",
+      "behavior": "the diagnosis route has a secret of its own, which only Hermes and the diagnostician get",
+      "fails_when": "the route has no secret of its own written as $$${env:NAME} in config.yaml, its value comes from the same Terraform resource as the maintainer's report secret, the orchestrator or the maintainer gets it, the diagnostician gets the maintainer's, or the board's playbook does not copy it to the diagnostician; the builder writes this test",
+      "command": "uv run --directory cli pytest -q tests/test_maintainer_report.py::test_the_diagnosis_route_has_a_secret_of_its_own",
+      "judgment": false
+    },
+    {
+      "id": "r22",
+      "behavior": "Hermes does not start without a real value for the diagnosis route's secret",
+      "fails_when": "the start script from hermes.hcl, run with a stand-in for hermes, reaches `hermes gateway run` while the secret's variable is unset, empty or the literal text ${env:NAME}, or does not reach it with a real value; the builder writes this test",
+      "command": "uv run --directory cli pytest -q tests/test_maintainer_report.py::test_hermes_does_not_start_without_the_diagnosis_secret",
+      "judgment": false
+    },
+    {
+      "id": "r23",
+      "behavior": "agentgateway passes the diagnosis report on at one exact path for POST only, and the diagnostician sends it there",
+      "fails_when": "the webhook paths that reach Hermes's webhook port are not exactly /webhooks/cluster-maintainer and the diagnosis route's path, one of them is a prefix match or lacks the rule request.method == \"POST\", or the diagnostician's live report URL is not https://agentgateway.lab.orangecluster.nl with the diagnosis route's path; the builder writes this test",
+      "command": "uv run --directory cli pytest -q tests/test_maintainer_report.py::test_the_gateway_passes_a_diagnosis_on_one_path_and_method",
+      "judgment": false
+    },
+    {
+      "id": "r24",
+      "behavior": "a report ends with a suggested update only for a component that the maintainer watches",
+      "fails_when": "when the model names a component from components.yaml, the report does not end with one line from code that suggests updating it, or when it names an unknown one or none, the report has such a line; the builder writes this test",
+      "command": "just maintainer_go_test 'TestAnUpdateIsSuggestedForAWatchedComponentOnly'",
+      "judgment": false
+    },
+    {
+      "id": "r25",
+      "behavior": "a suggested update starts nothing, and the diagnostician holds no way to the maintainer",
+      "fails_when": "a diagnosis with a suggested update sends any request but those to the model, OpenObserve, Nomad and the diagnosis webhook, or the diagnostician starts with MAINTAINER_TOKEN_FILE set; the builder writes the first test, the second exists",
+      "command": "just maintainer_go_test 'TestASuggestedUpdateStartsNothing|TestDiagnosticianRefusesAGitHubToken'",
+      "judgment": false
+    },
+    {
+      "id": "r26",
+      "behavior": "in the local run of the built images, one alert gives one diagnosis at the made-up Hermes, and the diagnostician's secret does not open the maintainer's route",
+      "fails_when": "after one alert as the caller openobserve, the made-up Hermes does not log exactly one diagnosis on the new path, or it accepts a report signed with the diagnostician's secret on /webhooks/cluster-maintainer; the builder writes the class TestLocalAlertGivesOneDiagnosis in local_test.py",
+      "command": "cd applications/cluster-maintainer && just test-local TestLocalAlertGivesOneDiagnosis",
+      "judgment": false
+    },
+    {
+      "id": "r27",
+      "behavior": "the built images still hold their limits and the rest of the local run still works",
+      "fails_when": "a test in images_test.py or local_test.py fails",
+      "command": "cd applications/cluster-maintainer && just test-sandbox && just test-local",
+      "judgment": false
+    },
+    {
+      "id": "r28",
+      "behavior": "the repository's gates pass",
+      "fails_when": "pre-commit, the CLI tests or kmctl check at the pinned release fails",
+      "command": "just pre_commit && uv run --directory cli pytest -q && uvx --from 'git+https://github.com/JasperHG90/kmctl@v1.2.0#subdirectory=packages/kmctl' kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r29",
+      "behavior": "on the live system a critical test alert gives one alert and, some minutes later, one diagnosis on Telegram, which Hermes's chat history does not hold",
+      "fails_when": "the alert or the diagnosis does not arrive or arrives twice, or the diagnosis is in Hermes's history; checked after the deploy, which is not part of this ticket and needs the operator's go-ahead",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r30",
+      "behavior": "every report, of a finished and of a failed diagnosis, names each alert it covers by its name and its filled-in label, in text that code writes from the alerts it received",
+      "fails_when": "for one diagnosis of NodeDown for two nodes and a third alert without a label, once finished and once failed, the report lacks an alert's name or does not tell the two nodes apart, the names change or go missing when the model's answer names other alerts or none, or a link or a secret in an alert's text reaches the report; the builder writes this test",
+      "command": "just maintainer_go_test 'TestEveryAlertReportNamesTheAlertsItCovers'",
+      "judgment": false
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +284,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T10:38:53+00:00"
+  "at": "2026-12-30T10:43:15+00:00"
 }
