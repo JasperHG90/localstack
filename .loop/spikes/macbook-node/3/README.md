@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T13:02:58+00:00'
+  at: '2026-12-30T13:04:00+00:00'
 slug: macbook-node
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike macbook-node/3
@@ -24,7 +24,9 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/draft/spike/sandbox.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The VM sees no file of the Mac. It has no mount from it, and Nomad's job folders exist in the VM as empty folders that Docker made, while the Mac held four files there. So root in the VM cannot read the tokens of a native job from its task folder. The price: a container's `/local`, `/secrets` and `/alloc` are empty, and a template reaches it only as environment variables.
+
+`blocked Mac 1934` here is a fault of the test: most likely the listeners left by macbook-node/2 answered the check on the Mac and then expired. macbook-node/4 tests that port with fresh ones.
 
 ## Files
 
