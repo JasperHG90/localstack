@@ -33,8 +33,9 @@ Each alert whose description starts with `[critical]` gets a second destination:
 own gateway proxy on loopback, which adds its Vault token. agentgateway lets the caller
 `openobserve` through to the diagnostician. The diagnostician answers at once, because a
 diagnosis can take eight minutes. It waits two minutes for other alerts, puts them in one
-question, and runs one alert diagnosis at a time. One alert starts at most one in four hours. A
-recovered alert starts none.
+question, and runs one alert diagnosis at a time. One alert starts at most one in four hours,
+where one alert is its name together with its filled-in description: `NodeDown` for a second node
+is another alert. A recovered alert starts none.
 
 The diagnostician's code sends the result to a new webhook route of Hermes, which delivers to
 Telegram and runs no model. The model gets no tool for it. The report passes the filter that
@@ -65,6 +66,10 @@ When a newer version may help, code adds a line that suggests updating one compo
 finds the name in the maintainer's list. The operator starts it through Hermes, as today. The
 diagnostician never contacts the maintainer.
 
+The orchestrator's `Reporter` moves to a package that both programs may import, because
+`applications/cluster-maintainer/programs_test.go` forbids the diagnostician to import the
+orchestrator's.
+
 It works when a test alert gives one alert and one diagnosis on Telegram, and Hermes's history
 does not hold the diagnosis.
 
@@ -86,7 +91,7 @@ Left out: restarting jobs, which neither agent can do, and warning alerts.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/cluster-maintainer/internal/diagnostician/handler.go`, `new:applications/cluster-maintainer/internal/diagnostician/alerts.go`, `new:applications/cluster-maintainer/internal/diagnostician/alerts_test.go`, `applications/cluster-maintainer/internal/orchestrator/report.go`, `applications/cluster-maintainer/internal/server/server.go`, `applications/cluster-maintainer/compose.yaml`, `applications/cluster-maintainer/compose.live.yaml`, `applications/cluster-maintainer/README.md`, `deployments/applications/openobserve/alerts/telegram.json`, `deployments/applications/openobserve/alerts/cluster-health.json`, `scripts/openobserve_push_alerts.sh`, `deployments/applications/variables.tf`, `deployments/applications/secrets.tf`, `deployments/applications/services.tf`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/agentgateway/gateway.yaml`, `bootstrap/playbooks/configure_cluster_maintainer.yml`, `cli/tests/test_openobserve_alerts.py`, `cli/tests/test_cluster_maintainer.py`, `docs/reference/llm-gateway.md`, `.okf/components/openobserve.md`, `.okf/components/hermes.md`
+- touches: `applications/cluster-maintainer/internal/diagnostician/handler.go`, `new:applications/cluster-maintainer/internal/diagnostician/alerts.go`, `new:applications/cluster-maintainer/internal/diagnostician/alerts_test.go`, `applications/cluster-maintainer/internal/orchestrator/report.go`, `applications/cluster-maintainer/internal/server/server.go`, `applications/cluster-maintainer/compose.yaml`, `applications/cluster-maintainer/compose.live.yaml`, `applications/cluster-maintainer/compose.board.yaml`, `applications/cluster-maintainer/justfile`, `applications/cluster-maintainer/images_test.py`, `applications/cluster-maintainer/local_test.py`, `applications/cluster-maintainer/cmd/fakes/world.go`, `new:applications/cluster-maintainer/internal/report/report.go`, `applications/cluster-maintainer/README.md`, `deployments/applications/openobserve/alerts/telegram.json`, `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/applications/openobserve/alerts/backups.json`, `deployments/applications/openobserve/alerts/retrieval-quality.json`, `scripts/openobserve_push_alerts.sh`, `deployments/applications/variables.tf`, `deployments/applications/secrets.tf`, `deployments/applications/services.tf`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/agentgateway/gateway.yaml`, `bootstrap/playbooks/configure_cluster_maintainer.yml`, `cli/tests/test_openobserve_alerts.py`, `cli/tests/test_cluster_maintainer.py`, `docs/reference/llm-gateway.md`, `.okf/components/openobserve.md`, `.okf/components/hermes.md`, `new:.okf/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md`, `new:.okf/proposals/alerts-trigger-a-diagnosis.md`
 - checked by: tests of the diagnostician against a made-up model and webhook, tests of the alert files and routes, and a test alert after the deploy
 - seen by: operator
 
