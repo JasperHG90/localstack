@@ -1,0 +1,17 @@
+runtime runsc
+x86_64
+agent
+keys in my env: 0
+bash: line 1: /proc/1/environ: Permission denied
+keys in pid 1: 0
+skills x 
+Example Domain
+
+This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.
+
+real	0m4.723s
+user	0m4.310s
+sys	0m1.090s
+blocked 192.168.2.30/8200
+blocked 192.168.5.2/22
+after a new container: kept
