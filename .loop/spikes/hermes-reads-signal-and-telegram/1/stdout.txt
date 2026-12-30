@@ -1,0 +1,6 @@
+== the key, with no person at the screen
+status -25293 The user name or passphrase you entered is not correct.
+== the libraries
+sqlcipher3 3.55.0 telethon 1.46.0
+read-only, while the writer is open: [('hello',)]
+Signal's own database: 909312 bytes, plain: False
