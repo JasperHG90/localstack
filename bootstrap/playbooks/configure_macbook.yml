@@ -1,0 +1,11 @@
+---
+# Makes the MacBook a Nomad client. Run it with `just macbook`. What a person must do
+# on the Mac first is in .okf/nodes/macbook.md.
+- name: Configure the MacBook
+  hosts: macbook
+  become: true
+  gather_facts: false
+  roles:
+    - role: macos_node
+      vars:
+        macos_node_server_address: "192.168.2.30"

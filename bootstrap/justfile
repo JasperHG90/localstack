@@ -57,5 +57,9 @@ cluster_maintainer:
     eval "$(localstack env)"
     ansible-playbook -i inventory/riscv_board.ini playbooks/configure_cluster_maintainer.yml
 
+# Make the MacBook a Nomad client. .okf/nodes/macbook.md has what a person does first.
+macbook:
+    ansible-playbook -i inventory/macbook.ini playbooks/configure_macbook.yml
+
 shutdown:
     ansible all -i inventory/cluster.ini -m community.general.shutdown -a "delay=0" --become

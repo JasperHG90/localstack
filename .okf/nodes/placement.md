@@ -35,8 +35,9 @@ what is common to all five. Each node has its own page in this section:
 [jetson-orin-nano](/nodes/jetson-orin-nano.md), [ubuntu](/nodes/ubuntu.md)
 and [radxa-dragon-q6a](/nodes/radxa-dragon-q6a.md).
 
-A sixth machine, [orange-pi-rv2](/nodes/orange-pi-rv2.md), is outside the cluster:
-nothing on this page applies to it.
+Two more machines have a page of their own, and nothing on this page applies to them.
+[hermes-macbook](/nodes/macbook.md) is a Nomad node, but a Mac in a node pool of its own.
+[orange-pi-rv2](/nodes/orange-pi-rv2.md) is outside the cluster.
 
 ## The five hosts
 
@@ -70,7 +71,7 @@ the inventory.
 
 Every service and batch job carries a `constraint` on
 `attr.unique.hostname`. Only `node-exporter`, `alloy` and `otel-hostmetrics`
-are `system` jobs and run everywhere. Every node also carries an `alloy_data` volume, which holds
+are `system` jobs and run on all five. Every node also carries an `alloy_data` volume, which holds
 Alloy's read positions.
 
 | Node | Jobs | Host volumes |

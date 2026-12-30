@@ -115,9 +115,9 @@ bot swap will trip over.
 
 ## Sending traces
 
-Send traces to Alloy. It runs an OTLP receiver on every node, bound to
-loopback, and forwards what it gets to OpenObserve at `192.168.2.29:5080`,
-the cluster's only trace store:
+Send traces to Alloy. It runs an OTLP receiver on every node but
+`hermes-macbook`, bound to loopback, and forwards what it gets to OpenObserve at
+`192.168.2.29:5080`, the cluster's only trace store:
 
 ```
 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319   # gRPC
@@ -285,9 +285,9 @@ OOM-killed.
 
 ## Infra > Hosts in OpenObserve
 
-OpenObserve's Infra > Hosts page lists every node by its Nomad name with CPU,
-memory, disk, load and network. The `otel-hostmetrics` system job sends six
-metrics for it: `system_cpu_time`, `system_cpu_load_average_15m`,
+OpenObserve's Infra > Hosts page lists every node but `hermes-macbook` by
+its Nomad name with CPU, memory, disk, load and network. The `otel-hostmetrics`
+system job sends six metrics for it: `system_cpu_time`, `system_cpu_load_average_15m`,
 `system_memory_usage`, `system_memory_utilization`, `system_filesystem_usage`
 and `system_network_io`, and nothing else.
 
