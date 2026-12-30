@@ -1,64 +1,14 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-on-macbook",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": {
-    "round": 1,
-    "fingerprint": "99265da623ec784c955c57465c29eaf8abbea22062f19a8d779322ba105133bb",
-    "tree": "3b224b508bd5f92be36a9dc32588e4d6c5e5f36c",
-    "decisions": [
-      {
-        "finding": "reviewer:f1",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": "j-20261230T165358+0000-4f9ac764",
-        "paths": [
-          "cli/tests/test_hermes_on_macbook.py",
-          "deployments/applications/services/hermes/ov_auth_proxy.py"
-        ]
-      },
-      {
-        "finding": "reviewer:f2",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": "j-20261230T165358+0000-66bd34a6",
-        "paths": [
-          "cli/tests/test_hermes_on_macbook.py",
-          "deployments/applications/services/hermes/gitconfig"
-        ]
-      },
-      {
-        "finding": "reviewer:f3",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": null,
-        "paths": [
-          ".okf/components/hermes.md",
-          ".okf/nodes/radxa-dragon-q6a.md"
-        ]
-      },
-      {
-        "finding": "reviewer:f4",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": "j-20261230T165358+0000-012232f8",
-        "paths": [
-          ".okf/architecture/cluster-c4/ai.drawio",
-          ".okf/architecture/cluster-c4/ai.drawio.png",
-          ".okf/components/devcontainer.md",
-          "deployments/applications/services/hermes/github_token_refresher.py",
-          "justfile"
-        ]
-      }
-    ],
-    "at": "2026-12-30T16:53:58+00:00"
-  },
+  "fix": null,
   "ask": null,
   "split": "j-20261230T155345+0000-ef04b1d5",
   "split_plan_hash": "0a5ded3e82ed73093f1442cacfb0fef3eace69e91eb2228f90d8ef816fbfcfee",
@@ -391,8 +341,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "0a5ded3e82ed73093f1442cacfb0fef3eace69e91eb2228f90d8ef816fbfcfee",
   "intent": {
@@ -438,8 +388,14 @@
       "to": "verifying",
       "at": "2026-12-30T16:53:58+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-30T16:58:38+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T16:54:02+00:00"
+  "at": "2026-12-30T16:58:38+00:00"
 }
