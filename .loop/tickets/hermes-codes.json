@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-codes",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 2,
@@ -52,7 +52,7 @@
   "split": "j-20261230T182956+0000-dcf0778d",
   "split_plan_hash": "dd9e81192dea8a4ec071958011c603621efbb47d8c3774ff7ee6d12fdb1ba17f",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "45c66c7687bc7970e3e6c2e4d8593015d14a7703",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -237,8 +237,14 @@
       "to": "verifying",
       "at": "2026-12-30T19:15:17+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-30T19:21:36+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T19:21:02+00:00"
+  "at": "2026-12-30T19:21:36+00:00"
 }
