@@ -12,3 +12,4 @@
 {"at": "2026-12-30T10:43:15+00:00", "grant": "g32", "hash": "c9f1ebc389995ff8842e678b0e82fdda639b4bafe249203c20927ccf72d18af4", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
 {"at": "2026-12-30T10:43:30+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
 {"at": "2026-12-30T11:17:28+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-30T11:17:46+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
