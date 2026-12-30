@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-drives-mac-apps",
+  "stage": "stub",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": null,
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "c3279e095efa8db1d2340a562ba8ec72bfe8f770d7b5890aa5b95792f3962205",
+  "intent": {
+    "epic": "hermes-macbook",
+    "depends_on": [
+      "hermes-apple-tools"
+    ],
+    "priority": null
+  },
+  "history": [],
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T12:29:29+00:00"
+}
