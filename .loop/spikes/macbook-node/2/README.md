@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T13:02:03+00:00'
+  at: '2026-12-30T13:03:58+00:00'
 slug: macbook-node
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike macbook-node/2
@@ -24,7 +24,9 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/draft/spike/sandbox.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The container part holds: a container that Nomad starts runs on gVisor's kernel (`4.19.0-gvisor`), gets a Vault value as an environment variable while `/secrets` is empty, reaches the internet and the Mac's port 1934, and reaches neither the Mac's port 1935, its Nomad and SSH, nor Vault, Nomad and OpenViking.
+
+The part `== the VM` is worthless: zsh did not split the command, so nothing ran in the VM. Use macbook-node/3 for it.
 
 ## Files
 
