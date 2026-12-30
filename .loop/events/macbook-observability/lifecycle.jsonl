@@ -2,3 +2,4 @@
 {"at": "2026-12-30T20:05:38+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T20:05:41+00:00", "by": "delegated:jasperginn@gmail.com/agent", "grant": "g32", "kind": "keep-whole", "reason": "One Nomad job with one install carries metrics, logs and traces; splitting it would build and deploy the same job three times.", "schema_version": "1.0", "step": "plan-keep-whole"}
 {"at": "2026-12-30T20:05:45+00:00", "binds": "46d4162e7e73ce51eb1752f3325ec81e936ebef9f4047deffd53334bd9cf1988", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-30T20:09:19+00:00", "dispatched_at": "2026-12-30T20:05:45+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T20:08:46+00:00"}}
