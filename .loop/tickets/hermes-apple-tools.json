@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-apple-tools",
-  "stage": "stub",
+  "stage": "planning",
   "attempts": 0,
   "plan_rounds": 0,
   "review_rounds": 0,
@@ -37,7 +37,14 @@
     ],
     "priority": null
   },
-  "history": [],
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-30T18:49:09+00:00",
+      "by": "promote"
+    }
+  ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T12:29:27+00:00"
+  "at": "2026-12-30T18:49:09+00:00"
 }
