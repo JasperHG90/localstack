@@ -3,7 +3,7 @@
   "slug": "hermes-reads-signal-and-telegram",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "71282da58ceba18ab482bb46d1f01433542cfd729c8be6422235ecd5b2ddb544",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "b411a2567b776bbdaecec820ef9bde66a0d169f619c697389111a4d7afb88aeb",
+    "started_at": "2026-12-30T19:18:42+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "b411a2567b776bbdaecec820ef9bde66a0d169f619c697389111a4d7afb88aeb",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T19:18:31+00:00"
+  "at": "2026-12-30T19:18:42+00:00"
 }
