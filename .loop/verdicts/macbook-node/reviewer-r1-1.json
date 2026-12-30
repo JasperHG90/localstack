@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "A changed login agent is never reloaded. The role rewrites the plist, but 'Load the login agents' exits 0 when the label is already loaded, and nothing is notified. After a Lima version change (its path is in the plist) or any change to an agent's command, the old program keeps running until the next login while the run ends green.",
+      "anchor": "bootstrap/roles/macos_node/tasks/main.yml:128",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Unpacking and restarting hang on 'changed in this run', so a rerun does not repair or converge. Going back to an earlier Nomad version leaves the newer binary, because the old zip is still there and get_url reports no change. A run that stops after the download, or between a notify and flush_handlers, leaves Nomad (or an incomplete Lima folder) stale, and the next run is green or never unpacks.",
+      "anchor": "bootstrap/roles/macos_node/tasks/main.yml:70",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The comment on rebuilding the VM leaves out the launchctl bootout that macbook.md has. With the agent loaded, KeepAlive runs `limactl start sandbox` again, and Lima 2.3.2 then creates `sandbox` from its default template, which mounts the user's home. The next `just macbook` finds lima.yaml, skips the create and fails waiting for Docker.",
+      "anchor": "bootstrap/roles/macos_node/tasks/main.yml:109",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "User docs now say something false about a cluster node: Alloy runs on every node, its OTLP receiver is on every node, and Infra > Hosts lists every node. The Mac has none of these.",
+      "anchor": "docs/reference/monitoring.md:118",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "The task name says the Mac starts again after a power cut, but this MacBook does not support autorestart: pmset -g cap does not list it and pmset -g custom does not show it after the role ran.",
+      "anchor": "bootstrap/roles/macos_node/tasks/main.yml:26",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f8b34c88225be5afc1a240f39d1bdd01fdb2d4cb71c598e2162051b110a0bdc7",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T13:23:02+00:00",
+  "checklist": null
+}
