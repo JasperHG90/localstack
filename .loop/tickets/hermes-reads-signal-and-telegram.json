@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-reads-signal-and-telegram",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": {
-    "code": "finding-open-two-rounds",
-    "message": "finding plan-reviewer:p1 stayed open across two rounds",
-    "plan_hash": "4045e7e0ca0b5b60deeee787024e8c63aa40a03c8ff465d2fea63fe3820d828e",
-    "at": "2026-12-30T19:26:41+00:00",
-    "resign_eval": false
-  },
+  "blocker": null,
   "fix": null,
   "ask": "j-20261230T191714+0000-ad26fc85",
   "split": "j-20261230T192655+0000-52905cbc",
@@ -142,8 +136,14 @@
       "to": "blocked",
       "at": "2026-12-30T19:26:41+00:00",
       "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-30T19:29:39+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T19:29:19+00:00"
+  "at": "2026-12-30T19:29:39+00:00"
 }
