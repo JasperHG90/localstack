@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "macbook-node",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -74,7 +74,7 @@
   "split": "j-20261230T130412+0000-27a36e2c",
   "split_plan_hash": "48ba33df39e7177aff0c5055a7c86d14bc0d8e70f574b26d7e36b38fd6aaa307",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "3e5b60e414c8a975ba9584e0d4375564461167f1",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -264,8 +264,14 @@
       "to": "verifying",
       "at": "2026-12-30T13:30:22+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-30T13:35:34+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T13:35:18+00:00"
+  "at": "2026-12-30T13:35:34+00:00"
 }
