@@ -161,6 +161,28 @@
     dest: "{{ macos_hermes_dir }}/bin/ssh"
     mode: "0755"
 
+- name: Copy the sources of MacTools
+  become: false
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../applications/mac-tools"
+    dest: "{{ macos_hermes_root }}/"
+    mode: "0644"
+    directory_mode: "0755"
+
+# The key stays on the Mac: a new certificate would make a person allow everything again.
+- name: Build and sign MacTools
+  become: false
+  ansible.builtin.command:
+    argv:
+      - /bin/bash
+      - "{{ macos_hermes_root }}/mac-tools/build.sh"
+      - "{{ macos_hermes_root }}/mac-tools"
+      - "{{ macos_hermes_root }}/mac-tools-key"
+      - "{{ macos_hermes_tools_dest }}"
+      - "{{ macos_hermes_dir }}/src/.venv/bin/python"
+  register: macos_hermes_tools
+  changed_when: "'built' in macos_hermes_tools.stdout"
+
 # ssh takes these from the system, because Hermes passes it no file names.
 - name: Write the ssh settings for the runtime
   ansible.builtin.template:

@@ -252,6 +252,8 @@ resource "nomad_job" "hermes" {
         llm_proxy_port = local.llm_proxy_ports.hermes
       })
       ask_maintainer_yaml             = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_maintainer.yaml"))))
+      mac_tools_guard                 = trimspace(file("${path.module}/services/hermes/mac_tools_guard.py"))
+      mac_tools_guard_yaml            = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/mac_tools_guard.yaml"))))
       plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer

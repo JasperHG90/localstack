@@ -53,6 +53,9 @@ A person does this first, on the Mac:
 
 Then run `just macbook` in `bootstrap/`. It also lets Hermes's tunnel in on radxa.
 
+Last, a person allows Hermes the Mac's apps, once:
+[How to let Hermes use your Mac apps](../../docs/how-to/let-hermes-use-your-mac-apps.md).
+
 ## How it differs from the other nodes
 
 - **It is not in `cluster.ini`.** The playbooks for `all` install apt packages and Podman.

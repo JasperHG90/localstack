@@ -18,6 +18,10 @@ sources:
     resource: deployments/applications/services/hermes/ask_diagnostician.py
   - id: ask-maintainer
     resource: deployments/applications/services/hermes/ask_maintainer.py
+  - id: mac-tools
+    resource: applications/mac-tools
+  - id: mac-tools-guard
+    resource: deployments/applications/services/hermes/mac_tools_guard.py
   - id: github-token-refresher
     resource: deployments/applications/services/hermes/github_token_refresher.py
   - id: github-app-create
@@ -263,6 +267,23 @@ history. No model runs (spike:maintainer-reports-to-hermes/1).
   an hour, also when Telegram refused the text, and answers a repeat with 200 and
   `duplicate`. A sender needs a new id after a refusal.
 - **A wrong signature gives 404**, the same as an unknown route.
+
+## The Mac's apps
+
+Hermes reads the operator's apps through an MCP server, `mac`, that
+`/Applications/MacTools.app` starts
+([ADR 0081](/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md)).
+The source is `applications/mac-tools/`, and the role `macos_hermes` builds and signs it on
+the Mac.
+
+- **Calendar, Reminders and Contacts** go through Apple's own interfaces, in `main.swift`.
+- **Mail, Notes, Messages and WhatsApp** are databases that `server.py` opens read-only. Their
+  layout is not documented and can change with an update.
+- **Mail drafts and Spotify** go through AppleScript.
+- **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
+  `pre_tool_call` hook. Other sessions still see the tool names.
+- **The certificate is in `/opt/nomad/hermes/mac-tools-key/`.** Without it the next build makes
+  a new one, and a person has to allow everything again.
 
 ## Apply order and the links between roots
 
