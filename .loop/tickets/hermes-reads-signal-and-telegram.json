@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-reads-signal-and-telegram",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 2,
@@ -30,7 +30,7 @@
   "split": "j-20261230T192655+0000-52905cbc",
   "split_plan_hash": "e78c21b7aeddf62aef97c1fed92eb4b547ba784f9b222798395f0d02afc55503",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "72fb418e11b9cb6950bb31cbb9f47a016c5f58ed",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -186,8 +186,14 @@
       "to": "verifying",
       "at": "2026-12-30T21:38:44+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-30T21:46:03+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T21:45:29+00:00"
+  "at": "2026-12-30T21:46:03+00:00"
 }
