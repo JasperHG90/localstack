@@ -1,14 +1,40 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-apple-tools",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "19fb0c70e2ac2e3b857dd3586f5301c88c103c7053bc1f9831e4863986ca3471",
+    "tree": "a3786cade822b19e025f0148fb657b9b60e508a1",
+    "decisions": [
+      {
+        "finding": "reviewer:f8",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261230T202329+0000-ca5e1f35",
+        "paths": [
+          "applications/mac-tools/server.py",
+          "cli/tests/test_mac_tools.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f9",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261230T202329+0000-306f2ac7",
+        "paths": [
+          "applications/mac-tools/server.py"
+        ]
+      }
+    ],
+    "at": "2026-12-30T20:23:29+00:00"
+  },
   "ask": null,
   "split": "j-20261230T185910+0000-cc0090ad",
   "split_plan_hash": "bdb4ddde71e1f10567d3dceee86350f8bcff76bfa3734f5734edeab2b5325713",
@@ -221,8 +247,14 @@
       "to": "fixing",
       "at": "2026-12-30T20:18:13+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-30T20:23:29+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T20:22:57+00:00"
+  "at": "2026-12-30T20:23:29+00:00"
 }
