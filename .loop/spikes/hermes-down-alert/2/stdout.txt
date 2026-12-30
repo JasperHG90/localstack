@@ -1,0 +1,29 @@
+hermes-runtime runtime = 1 age 0 s
+hermes tunnel = 1 age 0 s
+hermes hermes = 1 age 0 s
+series at 0: 0
+alert: [{'name': 'HermesDown', 'enabled': True, 'last_triggered_at': 1798663201847864, 'last_satisfied_at': None}]
+== the form, through the running gateway
+--- 1
+Done — filled and submitted in a real headless Chromium. The form POSTed to /post and returned application/json:
+
+{
+  "args": {},
+  "headers": {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Cache-Control": "max-age=0",
+    "Content-Length": "88",
+    "Content-Type": "application/x-www-form-urlencoded",
+    "Host": "httpbin.org",
+    "Origin": "https://httpbin.org",
+    "Priority": "u=0, i",
+    "Referer": "https://httpbin.org/forms/post",
+    "Sec-Ch-Ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\"",
+    "Sec-Ch-Ua-Mobile": "?0",
+    "Sec-Ch-Ua-Platform": "\"Linux\"",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "same-origin",
+ 
