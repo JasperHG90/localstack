@@ -1,0 +1,79 @@
+ne checksum ok 1357fc8860ac45263678965876dd2827ab5d0a60d7ba41f086cdf102387810f1
+alloy checksum ok ebe3c181dd2af667980c0e51a1daff7d8131b632351fba7970b226fb7527b7aa
+otel checksum ok 7cfc362e71824d6103b8a2486b04223e50268083f6519568eb399bfc2c4358cd
+== node_exporter
+  node_cpu_seconds_total: 64
+  node_memory_MemAvailable_bytes: 0
+  node_memory_MemTotal_bytes: 0
+  node_filesystem_avail_bytes: 6
+  node_filesystem_size_bytes: 6
+  node_load1: 1
+  node_boot_time_seconds: 1
+  node_disk_read_bytes_total: 1
+  node_disk_written_bytes_total: 1
+  node_network_receive_bytes_total: 17
+  node_network_transmit_bytes_total: 17
+node_memory_active_bytes node_memory_compressed_bytes node_memory_free_bytes node_memory_inactive_bytes node_memory_internal_bytes node_memory_purgeable_bytes node_memory_swap_total_bytes node_memory_swap_used_bytes node_memory_swapped_in_bytes_total node_memory_swapped_out_bytes_total node_memory_total_bytes node_memory_wired_bytes 
+node_filesystem_size_bytes{device="/dev/disk1s1",device_error="",fstype="apfs",mountpoint="/System/Volumes/Data"} 4.99963174912e+11
+node_filesystem_size_bytes{device="/dev/disk1s2",device_error="",fstype="apfs",mountpoint="/System/Volumes/Preboot"} 4.99963174912e+11
+node_filesystem_size_bytes{device="/dev/disk1s4",device_error="",fstype="apfs",mountpoint="/System/Volumes/VM"} 4.99963174912e+11
+node_filesystem_size_bytes{device="/dev/disk1s5s1",device_error="",fstype="apfs",mountpoint="/"} 4.99963174912e+11
+node_filesystem_size_bytes{device="/dev/disk1s6",device_error="",fstype="apfs",mountpoint="/System/Volumes/Update"} 4.99963174912e+11
+node_filesystem_size_bytes{device="map auto_home",device_error="",fstype="autofs",mountpoint="/System/Volumes/Data/home"} 0
+node_power_supply_battery_health{power_supply="InternalBattery-0",state="Fair"} 0
+node_power_supply_battery_health{power_supply="InternalBattery-0",state="Good"} 1
+node_power_supply_battery_health{power_supply="InternalBattery-0",state="Poor"} 0
+node_power_supply_charged{power_supply="InternalBattery-0"} 1
+node_power_supply_charging{power_supply="InternalBattery-0"} 0
+node_power_supply_current_ampere{power_supply="InternalBattery-0"} 0
+node_power_supply_current_capacity{power_supply="InternalBattery-0"} 100
+node_power_supply_max_capacity{power_supply="InternalBattery-0"} 100
+node_power_supply_power_source_state{power_supply="InternalBattery-0",state="AC Power"} 1
+node_power_supply_power_source_state{power_supply="InternalBattery-0",state="Battery Power"} 0
+node_power_supply_power_source_state{power_supply="InternalBattery-0",state="Off Line"} 0
+node_power_supply_present{power_supply="InternalBattery-0"} 1
+== otel hostmetrics
+   2 Name: system.cpu.load_average.15m
+   2 Name: system.cpu.load_average.1m
+   2 Name: system.cpu.load_average.5m
+   2 Name: system.cpu.logical.count
+   2 Name: system.cpu.time
+   2 Name: system.filesystem.inodes.usage
+   2 Name: system.filesystem.usage
+   2 Name: system.memory.usage
+   2 Name: system.memory.utilization
+   2 Name: system.network.connections
+   2 Name: system.network.dropped
+   2 Name: system.network.errors
+   2 Name: system.network.io
+   2 Name: system.network.packets
+     -> Name: system.network.errors
+     -> Description: The number of errors encountered.
+     -> Unit: {errors}
+mountpoint: Str(/)
+mountpoint: Str(/dev)
+mountpoint: Str(/System/Volumes/Data)
+mountpoint: Str(/System/Volumes/Data/home)
+mountpoint: Str(/System/Volumes/Preboot)
+mountpoint: Str(/System/Volumes/Update)
+mountpoint: Str(/System/Volumes/VM)
+== alloy
+  ready 200
+124376
+  log lines read: 5
+== sources beside Nomad
+ 
+160 .
+352 ..
+627 nl.orangecluster.hermes-pf.log
+323039 nl.orangecluster.nomad.log
+2422 nl.orangecluster.sandbox.log
+  <key>Label</key><string>nl.orangecluster.hermes-pf</string>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>/sbin/pfctl -a com.apple/250.hermes -f /opt/nomad/etc/hermes.pf &amp;&amp; /sbin/pfctl -E</string>
+  <key>StandardErrorPath</key><string>/opt/nomad/log/nl.orangecluster.hermes-pf.log</string>
+_config
+sandbox
+nl.orangecluster.nomad.plist
+nl.orangecluster.sandbox.plist

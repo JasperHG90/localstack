@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "macbook-observability",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/macobs.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/macobs.sh",
+      "copy": "files/macobs.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "b1f5366ae694d131054f7fc98ebc42cd2020a5c9",
+  "fingerprint": "385671aba868bc3d382d901bf72f56b91e5655359f9a7f9270217beb9ecabb1f",
+  "started_at": "2026-12-30T20:04:36+00:00",
+  "finished_at": "2026-12-30T20:05:07+00:00",
+  "duration_seconds": 31.219,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}
