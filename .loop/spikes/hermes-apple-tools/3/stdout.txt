@@ -1,0 +1,123 @@
+== update by the playbook with a changed source, back again, and once more
+CDHash=b853af3b9729ebf537a283919fc124af741e864c
+   changed: TASK [macos_hermes : Copy the sources of MacTools] 
+   changed: TASK [macos_hermes : Build and sign MacTools] 
+   hermes_macbook             : ok=9    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+CDHash=7a62c27415f9b4ecbf907c7e1098ea088f379153
+the update meets the requirement of the build before it
+   changed: TASK [macos_hermes : Copy the sources of MacTools] 
+   changed: TASK [macos_hermes : Build and sign MacTools] 
+   hermes_macbook             : ok=9    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+   hermes_macbook             : ok=9    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+CDHash=9df735bb7455306af7015d833d7b6af16ecb78f3
+and so does the last build
+== the installed app over MCP, with HOME=/opt/data
+23 tools
+  permissions: ok in 0.0s: {"contacts": "not asked yet", "reminders": "not asked yet", "calendar": "not asked yet", "full_disk_access": "not allowed"}
+[12/30/26 20:48:38] INFO     Tool 'calendars' failed: 'Error       server.py:453
+                             executing tool calendars: macOS does               
+                             not allow Calendar yet (not asked                  
+                             yet). A person has to open MacTools                
+                             on the Mac.'                                       
+  calendars: refused in 0.0s: Error executing tool calendars: macOS does not allow Calendar yet (not asked yet). A person has to open MacTools on the Mac.
+                    INFO     Tool 'events' failed: 'Error          server.py:453
+                             executing tool events: macOS does not              
+                             allow Calendar yet (not asked yet). A              
+                             person has to open MacTools on the                 
+                             Mac.'                                              
+  events: refused in 0.0s: Error executing tool events: macOS does not allow Calendar yet (not asked yet). A person has to open MacTools on the Mac.
+                    INFO     Tool 'reminder_lists' failed: 'Error  server.py:453
+                             executing tool reminder_lists: macOS               
+                             does not allow Reminders yet (not                  
+                             asked yet). A person has to open                   
+                             MacTools on the Mac.'                              
+  reminder_lists: refused in 0.0s: Error executing tool reminder_lists: macOS does not allow Reminders yet (not asked yet). A person has to open MacTools on the Mac.
+                    INFO     Tool 'reminders' failed: 'Error       server.py:453
+                             executing tool reminders: macOS does               
+                             not allow Reminders yet (not asked                 
+                             yet). A person has to open MacTools                
+                             on the Mac.'                                       
+  reminders: refused in 0.0s: Error executing tool reminders: macOS does not allow Reminders yet (not asked yet). A person has to open MacTools on the Mac.
+                    INFO     Tool 'contacts' failed: 'Error        server.py:453
+                             executing tool contacts: macOS does                
+                             not allow Contacts yet (not asked                  
+                             yet). A person has to open MacTools                
+                             on the Mac.'                                       
+  contacts: refused in 0.0s: Error executing tool contacts: macOS does not allow Contacts yet (not asked yet). A person has to open MacTools on the Mac.
+                    INFO     Tool 'mail_search' failed: 'Error     server.py:453
+                             executing tool mail_search: macOS                  
+                             does not let MacTools read this yet.               
+                             A person has to turn on MacTools in                
+                             System Settings, Privacy & Security,               
+                             Full Disk Access.'                                 
+  mail_search: refused in 0.0s: Error executing tool mail_search: macOS does not let MacTools read this yet. A person has to turn on MacTools in System Settings, Privacy & Security, Full Disk Access.
+                    INFO     Tool 'mail_read' failed: 'Error       server.py:453
+                             executing tool mail_read: Mail has no              
+                             copy of this mail on the Mac, or no                
+                             mail has this id'                                  
+  mail_read: refused in 0.0s: Error executing tool mail_read: Mail has no copy of this mail on the Mac, or no mail has this id
+                    INFO     Tool 'notes_search' failed: 'Error    server.py:453
+                             executing tool notes_search: macOS                 
+                             does not let MacTools read this yet.               
+                             A person has to turn on MacTools in                
+                             System Settings, Privacy & Security,               
+                             Full Disk Access.'                                 
+  notes_search: refused in 0.0s: Error executing tool notes_search: macOS does not let MacTools read this yet. A person has to turn on MacTools in System Settings, Privacy & Security, Full Disk Access.
+                    INFO     Tool 'notes_read' failed: 'Error      server.py:453
+                             executing tool notes_read: macOS does              
+                             not let MacTools read this yet. A                  
+                             person has to turn on MacTools in                  
+                             System Settings, Privacy & Security,               
+                             Full Disk Access.'                                 
+  notes_read: refused in 0.0s: Error executing tool notes_read: macOS does not let MacTools read this yet. A person has to turn on MacTools in System Settings, Privacy & Security, Full Disk Access.
+                    INFO     Tool 'messages_chats' failed: 'Error  server.py:453
+                             executing tool messages_chats: macOS               
+                             does not let MacTools read this yet.               
+                             A person has to turn on MacTools in                
+                             System Settings, Privacy & Security,               
+                             Full Disk Access.'                                 
+  messages_chats: refused in 0.0s: Error executing tool messages_chats: macOS does not let MacTools read this yet. A person has to turn on MacTools in System Settings, Privacy & Security, Full Disk Access.
+                    INFO     Tool 'messages_read' failed: 'Error   server.py:453
+                             executing tool messages_read: macOS                
+                             does not let MacTools read this yet.               
+                             A person has to turn on MacTools in                
+                             System Settings, Privacy & Security,               
+                             Full Disk Access.'                                 
+  messages_read: refused in 0.0s: Error executing tool messages_read: macOS does not let MacTools read this yet. A person has to turn on MacTools in System Settings, Privacy & Security, Full Disk Access.
+                    INFO     Tool 'whatsapp_chats' failed: 'Error  server.py:453
+                             executing tool whatsapp_chats:                     
+                             ChatStorage.sqlite does not exist:                 
+                             the app was never opened on the Mac'               
+  whatsapp_chats: refused in 0.0s: Error executing tool whatsapp_chats: ChatStorage.sqlite does not exist: the app was never opened on the Mac
+                    INFO     Tool 'whatsapp_read' failed: 'Error   server.py:453
+                             executing tool whatsapp_read:                      
+                             ChatStorage.sqlite does not exist:                 
+                             the app was never opened on the Mac'               
+  whatsapp_read: refused in 0.0s: Error executing tool whatsapp_read: ChatStorage.sqlite does not exist: the app was never opened on the Mac
+[12/30/26 20:48:48] INFO     Tool 'files_list' failed: "Error      server.py:453
+                             executing tool files_list: macOS is                
+                             asking on the Mac's screen whether                 
+                             MacTools may open Documents. A person              
+                             has to allow it, or turn on Full Disk              
+                             Access for MacTools in System                      
+                             Settings."                                         
+  files_list: refused in 10.0s: Error executing tool files_list: macOS is asking on the Mac's screen whether MacTools may open Documents. A person has to allow it, or turn on Full Disk Access for MacToo
+[12/30/26 20:48:58] INFO     Tool 'files_read' failed: "Error      server.py:453
+                             executing tool files_read: macOS is                
+                             asking on the Mac's screen whether                 
+                             MacTools may open Documents. A person              
+                             has to allow it, or turn on Full Disk              
+                             Access for MacTools in System                      
+                             Settings."                                         
+  files_read: refused in 10.0s: Error executing tool files_read: macOS is asking on the Mac's screen whether MacTools may open Documents. A person has to allow it, or turn on Full Disk Access for MacToo
+[12/30/26 20:49:58] INFO     Tool 'spotify_now' failed: "Error     server.py:453
+                             executing tool spotify_now: the app                
+                             did not answer. macOS may be waiting               
+                             for a click on the Mac's screen"                   
+  spotify_now: refused in 60.0s: Error executing tool spotify_now: the app did not answer. macOS may be waiting for a click on the Mac's screen
+servers left without a client: 0
+== the running gateway
+2026-12-30 19:41:13,778 INFO tools.mcp_tool: MCP server 'mac' (stdio): registered 27 tool(s): mcp__mac__permissions, mcp__mac__calendars, mcp__mac__events, mcp__mac__create_event, mcp__mac__update_eve
+2
+--- 1
+Error: "The tools for the Mac's apps work only in the operator's Telegram chat."
