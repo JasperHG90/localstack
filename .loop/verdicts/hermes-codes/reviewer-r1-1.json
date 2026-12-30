@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "A Content-Length of -1 passes the size limit and makes the proxy read the body into memory until the sender stops, before any check of owner or refs. Code in the sandbox can use up the Mac's memory.",
+      "anchor": "deployments/applications/services/hermes/git_push_proxy.py:124",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The live record does not show the five chat tools on the live gateway, which r14 asks for. They ran through `hermes chat -t TOOLSET`, which picks the toolset by hand and bypasses the gateway and platform_toolsets.telegram.",
+      "anchor": ".loop/spikes/hermes-codes/2/README.md:34",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "Typo in a user doc: 'mememory' should be 'memory'.",
+      "anchor": "docs/reference/llm-gateway.md:180",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The proxy sets no timeout on the sandbox's side, no limit on connections, and reads a whole chunk of up to 512 MiB into memory, so many slow or large requests can still exhaust the Mac after f1 is fixed.",
+      "anchor": "deployments/applications/services/hermes/git_push_proxy.py:120",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "0f2263743fb94b840c8ea30535b8f36f0ea39ecd7aaa5620eb24f8ff1eebe2f2",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T18:51:22+00:00",
+  "checklist": null
+}
