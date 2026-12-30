@@ -1,0 +1,3 @@
+1934 with a listener: open 10 of 10
+1935 with a listener: open 0 of 10
+1934 without a listener: not open

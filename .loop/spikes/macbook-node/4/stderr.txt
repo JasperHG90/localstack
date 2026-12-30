@@ -1,0 +1,2 @@
+bash: line 7:  1799 Terminated: 15          perl -MIO::Socket::INET -e 'alarm 100; $s=IO::Socket::INET->new(LocalAddr=>"127.0.0.1",LocalPort=>$ARGV[0],Listen=>5,ReuseAddr=>1) or die "bind $ARGV[0]\n"; while($c=$s->accept){print $c "hello\n"; close $c}' $p
+bash: line 7:  1800 Terminated: 15          perl -MIO::Socket::INET -e 'alarm 100; $s=IO::Socket::INET->new(LocalAddr=>"127.0.0.1",LocalPort=>$ARGV[0],Listen=>5,ReuseAddr=>1) or die "bind $ARGV[0]\n"; while($c=$s->accept){print $c "hello\n"; close $c}' $p
