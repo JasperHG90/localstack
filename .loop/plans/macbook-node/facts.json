@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "macbook-node",
-  "plan_hash": "1a9679b707255c79d5debb5ae193d3c40a8808060dd63577c26bf61996667c37",
+  "plan_hash": "3833444f0f89eed7ff9f0bca420add2adbb5ca2f1beb45e0506774f5561653f3",
   "problems": [
     {
       "id": "P1",
@@ -10,12 +10,20 @@
     {
       "id": "P2",
       "text": "gVisor does not run on macOS itself, so the Mac needs a container engine that can use it."
+    },
+    {
+      "id": "P3",
+      "text": "The CLI reports healthy `system` jobs as degraded once a node is in another pool."
     }
   ],
   "goals": [
     {
       "id": "G1",
       "text": "The MacBook can run Hermes next to the Apple apps, and Hermes's runtime apart from them."
+    },
+    {
+      "id": "G2",
+      "text": "`localstack status` tells the truth about a cluster with more than one node pool."
     }
   ],
   "outcomes": [
@@ -32,6 +40,8 @@
       "touches": [
         "new:bootstrap/inventory/macbook.ini",
         "new:bootstrap/playbooks/configure_macbook.yml",
+        "new:bootstrap/roles/macos_node/tasks/main.yml",
+        "new:bootstrap/roles/macos_node/templates/nomad.hcl.j2",
         "bootstrap/justfile",
         "bootstrap/README.md",
         "new:.okf/nodes/macbook.md",
@@ -55,10 +65,27 @@
         0
       ],
       "touches": [
-        "new:bootstrap/playbooks/configure_macbook.yml",
+        "new:bootstrap/roles/macos_node/templates/sandbox.yaml.j2",
         "new:.okf/nodes/macbook.md"
       ],
       "checked_by": "a test job that reports gVisor's kernel, and a refused connection from it to the LAN",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The CLI judges a `system` job by the nodes of its own pool",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "cli/src/localstack_cli/api/health.py",
+        "cli/src/localstack_cli/api/nomad.py"
+      ],
+      "checked_by": "a test with nodes in two pools",
       "seen_by": "operator"
     }
   ]
