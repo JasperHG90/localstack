@@ -1,0 +1,50 @@
+== metrics of the dashboards: 11 node_*, 7 nomad_client_*
+missing in Prometheus: []
+missing in OpenObserve: []
+== Hosts page
+  system_cpu_time series: 4
+  system_cpu_load_average_15m series: 1
+  system_memory_usage series: 3
+  system_memory_utilization series: 3
+  system_filesystem_usage series: 3
+  system_network_io series: 34
+== logs of the last 15 minutes
+  nomad {'nomad_job': 'hermes-runtime', 'task': 'sshd', 'stream': 'stderr', 'lines': 47}
+  nomad {'nomad_job': 'hermes', 'task': 'hermes', 'stream': 'stderr', 'lines': 30}
+  nomad {'nomad_job': 'hermes', 'task': 'llm-token-proxy', 'stream': 'stderr', 'lines': 285}
+  nomad {'nomad_job': 'hermes', 'task': 'config', 'stream': 'stdout', 'lines': 3}
+  nomad {'nomad_job': 'macbook-observability', 'task': 'otel-hostmetrics', 'stream': 'stderr', 'lines': 12}
+  nomad {'task': 'alloy', 'stream': 'stderr', 'lines': 159}
+  nomad {'nomad_job': 'hermes', 'task': 'github-token-refresher', 'stream': 'stderr', 'lines': 19}
+  nomad {'nomad_job': 'hermes', 'task': 'ov-auth-proxy', 'stream': 'stderr', 'lines': 16}
+  nomad {'nomad_job': 'hermes', 'task': 'git-push-proxy', 'stream': 'stderr', 'lines': 9}
+  nomad {'nomad_job': 'macbook-observability', 'task': 'alloy', 'stream': 'stderr', 'lines': 15}
+  nomad {'nomad_job': 'hermes', 'task': 'dashboard', 'stream': 'stderr', 'lines': 2}
+  nomad {'nomad_job': 'hermes', 'task': 'dashboard', 'stream': 'stdout', 'lines': 2}
+  nomad {'nomad_job': 'hermes', 'task': 'hermes', 'stream': 'stdout', 'lines': 19}
+  journal {'unit': 'nl.orangecluster.nomad', 'lines': 159}
+== a span over loopback
+  sent: 200
+  found: [{'n': 1}]
+== alerts
+   NodeDown series now: []
+   NodeCPUHigh series now: []
+   NodeMemoryHigh series now: []
+   NodeDiskLow series now: ['orangepi4a']
+   HermesDown series now: []
+  HermesDown in OpenObserve: [{'name': 'HermesDown', 'enabled': True, 'last_satisfied_at': None}]
+== live series sent to OpenObserve: 2577 of 26063
+== second run of the playbook
+PLAY RECAP *********************************************************************
+firebat                    : ok=5    changed=0    unreachable=0    failed=0    skipped=1  
+hermes_macbook             : ok=40   changed=0    unreachable=0    failed=0    skipped=4  
+radxa                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0  
+
+== second plan, infrastructure
+No changes. Your infrastructure matches the configuration.
+== second plan, applications (the terraform_data run on every apply)
+  # terraform_data.openobserve_alerts must be replaced
+  # terraform_data.openobserve_alloy_token must be replaced
+  # terraform_data.openobserve_dashboards must be replaced
+  # terraform_data.openobserve_macbook_token must be replaced
+Plan: 4 to add, 0 to change, 4 to destroy.
