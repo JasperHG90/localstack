@@ -1,0 +1,14 @@
+R1 commit d8778557d325ba4ad5c7da02ec9717c7e7b72e66 on x86_64
+interfaces.built python.built whisper.built        5
+imports ok 18.1.1
+R2 health {"status": "ok", "platform": "hermes-agent", "version": "unknown"}
+R3 schema of the test copy|35
+R3 schema of the live data|33
+--- 3: Yes — it answered.
+--- 2: Tool: mcp__mac__calendars (no arguments). It was refused:
+
+"The tools for the Mac's apps work only in the operator's Telegram chat."
+
+executed: false. That's the gate on this channel — the mac tools only run in your Telegram chat, so on this api_server surface they refuse regardless of arguments. Ping me from Telegram and I'll list the calendars there.
+--- 1: 4.19.0-gvisor
+/usr/local/bin/browse
