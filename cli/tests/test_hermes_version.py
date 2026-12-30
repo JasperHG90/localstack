@@ -91,7 +91,8 @@ def test_platform_toolsets_name_only_known_toolsets() -> None:
     assert {name for name, _ in platforms} == {"a2a", "email", "telegram"}
     for name, entries in platforms:
         toolsets = re.findall(r"^    - (\S+)$", entries, re.M)
-        assert set(toolsets) <= KNOWN_TOOLSETS, (name, set(toolsets) - KNOWN_TOOLSETS)
+        known = KNOWN_TOOLSETS | set(settings()["mcp_servers"])
+        assert set(toolsets) <= known, (name, set(toolsets) - known)
         assert "file" in toolsets, name
 
 
@@ -103,8 +104,8 @@ def settings() -> dict[str, Any]:
 
 def test_only_telegram_gets_the_chat_tools() -> None:
     config = settings()
-    base = {"terminal", "web", "memory", "skills", "file", "cronjob"}
-    chat = {"session_search", "delegation", "todo", "vision", "tts"}
+    base = {"github", "terminal", "web", "memory", "skills", "file", "cronjob"}
+    chat = {"mac", "session_search", "delegation", "todo", "vision", "tts"}
     given = {name: sorted(tools) for name, tools in config["platform_toolsets"].items()}
     assert given == {
         "telegram": sorted(base | chat),

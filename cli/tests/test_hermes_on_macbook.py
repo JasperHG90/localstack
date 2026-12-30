@@ -14,6 +14,7 @@ import os
 import plistlib
 import re
 import shlex
+import shutil
 import socket
 import subprocess
 import sys
@@ -34,6 +35,7 @@ from tests.test_macbook_node import inventory
 BOOTSTRAP = REPO_ROOT / "bootstrap"
 ROLE = BOOTSTRAP / "roles" / "macos_hermes"
 RUNTIME = REPO_ROOT / "applications" / "hermes-runtime"
+MAC_TOOLS = REPO_ROOT / "applications" / "mac-tools"
 TUNNEL_PORTS = (9900, 8644)
 OPENVIKING_COMMIT = "9f150ece247ad683494ab172d738023bd6dc6170"
 Task = dict[str, Any]
@@ -107,6 +109,8 @@ def arguments(name: str) -> dict[str, Any]:
             "ov_auth_proxy_script": (files / "ov_auth_proxy.py").read_text(),
             "github_token_refresher_script": (files / "github_token_refresher.py").read_text(),
             "git_push_proxy_script": (files / "git_push_proxy.py").read_text(),
+            "mac_tools_guard": (files / "mac_tools_guard.py").read_text().strip(),
+            "mac_tools_guard_yaml": (files / "mac_tools_guard.yaml").read_text().strip(),
             "skills": {"research/demo": "# Demo\n\nIt | has a pipe.\n"},
         }
     return given
@@ -235,7 +239,8 @@ def test_no_container_path_is_left() -> None:
             assert not re.findall(gone, text), name
 
 
-def test_the_config_step_fills_the_data_folder(tmp_path: Path) -> None:
+def run_config_step(tmp_path: Path) -> Path:
+    """The data folder after the job's first task ran."""
     folders, data, stubs = nomad_folders(tmp_path), tmp_path / "data", tmp_path / "stubs"
     data.mkdir()
     stubs.mkdir()
@@ -252,7 +257,11 @@ def test_the_config_step_fills_the_data_folder(tmp_path: Path) -> None:
         cwd="/",
         check=True,
     )
+    return data
 
+
+def test_the_config_step_fills_the_data_folder(tmp_path: Path) -> None:
+    data = run_config_step(tmp_path)
     for name in (".env", "config.yaml", "SOUL.md"):
         assert (data / name).is_file(), name
     assert (data / ".env").stat().st_mode & 0o777 == 0o600
@@ -260,6 +269,108 @@ def test_the_config_step_fills_the_data_folder(tmp_path: Path) -> None:
     assert skill.read_text() == "# Demo\n\nIt | has a pipe.\n"
     for plugin in ("model-providers/agentgateway", "ask_diagnostician", "ask_maintainer"):
         assert (data / "plugins" / plugin / "__init__.py").is_file(), plugin
+
+
+def test_the_mac_guard_is_installed_and_enabled(tmp_path: Path) -> None:
+    """Hermes loads no plugin that `plugins.enabled` leaves out, and says nothing about it."""
+    data = run_config_step(tmp_path)
+    installed = data / "plugins" / "mac_tools_guard"
+    source = (SERVICES / "hermes" / "mac_tools_guard.py").read_text()
+    assert (installed / "__init__.py").read_text().strip() == source.strip()
+    assert yaml.safe_load((installed / "plugin.yaml").read_text())["name"] == "mac_tools_guard"
+    plugins = yaml.safe_load((data / "config.yaml").read_text())["plugins"]
+    assert {"mac_tools_guard", "ask_diagnostician", "ask_maintainer"} <= set(plugins["enabled"])
+    assert "mac_tools_guard" not in plugins["disabled"]
+
+
+def servers_of(platform: str) -> set[str]:
+    """Hermes 0.23.4: a list that names no MCP server gets every enabled one."""
+    enabled = {name for name, entry in config()["mcp_servers"].items() if entry["enabled"]}
+    listed = {name.removeprefix("mcp-") for name in config()["platform_toolsets"][platform]}
+    return enabled & listed or enabled
+
+
+def test_email_and_a2a_do_not_see_the_mac_server() -> None:
+    assert servers_of("telegram") == {"github", "mac"}
+    before = {"terminal", "web", "memory", "skills", "file", "cronjob"}
+    for platform in ("email", "a2a"):
+        assert servers_of(platform) == {"github"}
+        assert before <= set(config()["platform_toolsets"][platform])
+    chat = {"session_search", "delegation", "todo", "vision", "tts"}
+    assert before | chat <= set(config()["platform_toolsets"]["telegram"])
+
+
+def build_step() -> Task:
+    [step] = [t for t in role_tasks() if t["name"] == "Build and sign MacTools"]
+    return step
+
+
+def test_hermes_starts_the_mac_server_through_the_app() -> None:
+    entry = config()["mcp_servers"]["mac"]
+    dest = role_variables()["macos_hermes_tools_dest"]
+    assert entry["enabled"] is True
+    assert entry["command"] == f"{dest}/MacTools.app/Contents/MacOS/MacTools"
+    assert entry["args"] == ["serve"]
+    # Whatever this app starts may read everything, so it takes no program from its caller.
+    source = (MAC_TOOLS / "main.swift").read_text()
+    serve = source.split("func serve(")[1].split("\n}\n")[0]
+    assert source.count('case "serve": replaceSelf(with: [arguments[0], "serve-inner"])') == 1
+    assert source.count('case "serve-inner": serve()') == 1
+    assert "arguments[" not in serve and "CommandLine" not in serve
+    assert 'Bundle.main.path(forResource: "server", ofType: "py")' in serve
+    assert 'Bundle.main.object(forInfoDictionaryKey: "MacToolsPython")' in serve
+    assert '"HOME": String(cString: getpwuid(getuid()).pointee.pw_dir)' in serve
+    assert "ProcessInfo" not in serve
+
+
+STAND_INS = {
+    "swiftc": 'echo swiftc >>"$LOG"; while [ "$1" != -o ]; do shift; done; echo program >"$2"',
+    "security": 'if [ "$1" = list-keychains ] && [ $# = 3 ]; then echo \'    "/login"\'; fi',
+    "codesign": 'if [ "$2" = --sign ]; then echo "codesign $3" >>"$LOG"; fi',
+    "openssl": 'if [ "$1" = req ]; then echo certificate >>"$LOG"; fi; exec REAL "$@"',
+}
+
+
+def test_an_update_of_the_app_keeps_its_certificate(tmp_path: Path) -> None:
+    """macOS ties the permissions a person gave to the certificate."""
+    step = build_step()
+    assert step["become"] is False
+    stubs, log, dest = tmp_path / "stubs", tmp_path / "log", tmp_path / "Applications"
+    for folder in (stubs, dest):
+        folder.mkdir()
+    for name, body in STAND_INS.items():
+        real = shutil.which(name) or ""
+        (stubs / name).write_text(f"#!/bin/sh\n{body.replace('REAL', real)}\n")
+        (stubs / name).chmod(0o755)
+    shutil.copytree(MAC_TOOLS, tmp_path / "mac-tools")
+    given = role_variables() | {
+        "macos_hermes_root": str(tmp_path),
+        "macos_hermes_tools_dest": str(dest),
+    }
+    command = [jinja2.Template(a).render(given) for a in step["ansible.builtin.command"]["argv"]]
+
+    def build() -> tuple[bool, list[str]]:
+        log.write_text("")
+        path = f"{stubs}:{os.environ['PATH']}"
+        env = {"PATH": path, "MAC_TOOLS_BUILD_PATH": path, "LOG": str(log)}
+        out = subprocess.run(command, env=env, capture_output=True, text=True)
+        assert out.returncode == 0, out.stderr
+        changed = jinja2.Environment().compile_expression(step["changed_when"])
+        return bool(
+            changed(macos_hermes_tools={"stdout": out.stdout})
+        ), log.read_text().splitlines()
+
+    changed, [made, compiled, signed] = build()
+    assert (changed, made, compiled) == (True, "certificate", "swiftc")
+    assert re.fullmatch(r"codesign [0-9A-F]{40}", signed)
+    assert (dest / "MacTools.app/Contents/MacOS/MacTools").read_text() == "program\n"
+    assert (tmp_path / "mac-tools-key" / "key.pem").stat().st_mode & 0o077 == 0
+
+    assert build() == (False, [])
+
+    with (tmp_path / "mac-tools" / "main.swift").open("a") as source:
+        source.write("// changed\n")
+    assert build() == (True, ["swiftc", signed])
 
 
 def test_the_ssh_key_setting_names_the_hermes_tasks_file(tmp_path: Path) -> None:

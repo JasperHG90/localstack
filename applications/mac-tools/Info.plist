@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>nl.orangecluster.mac-tools</string>
+  <key>CFBundleName</key>
+  <string>MacTools</string>
+  <key>CFBundleExecutable</key>
+  <string>MacTools</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.0</string>
+  <key>MacToolsPython</key>
+  <string>PYTHON</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>Hermes reads your events, and adds and changes events you ask for.</string>
+  <key>NSRemindersFullAccessUsageDescription</key>
+  <string>Hermes reads your reminders, and adds and changes reminders you ask for.</string>
+  <key>NSContactsUsageDescription</key>
+  <string>Hermes looks up people in your contacts.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Hermes leaves drafts in Mail, and controls Spotify.</string>
+</dict>
+</plist>

@@ -27,7 +27,7 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer"]
+  enabled: ["ask_diagnostician", "ask_maintainer", "mac_tools_guard"]
   disabled: []
 
 # Above terminal.timeout and the 570 seconds that ask_diagnostician.py waits. The
@@ -138,8 +138,11 @@ gateway:
             deliver_only: true
             mirror_to_session: true
 
+# A list that names an MCP server gets only the ones it names. The plugin mac_tools_guard is
+# what keeps the rest, such as a cron job, from using `mac`.
 platform_toolsets:
   email:
+    - github
     - terminal
     - web
     - memory
@@ -147,6 +150,8 @@ platform_toolsets:
     - file
     - cronjob
   telegram:
+    - github
+    - mac
     - terminal
     - web
     - memory
@@ -160,6 +165,7 @@ platform_toolsets:
     - tts
   # Other agents. Without this entry they get Hermes's full default set.
   a2a:
+    - github
     - terminal
     - web
     - memory
@@ -178,6 +184,12 @@ mcp_servers:
       - "-c"
       - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat $${NOMAD_ALLOC_DIR}/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
     max_lifetime_seconds: 900
+    enabled: true
+  # The operator's calendar, mail, messages and more (applications/mac-tools). The app is what
+  # macOS gives the permissions to, so nothing may stand between it and the server.
+  mac:
+    command: "/Applications/MacTools.app/Contents/MacOS/MacTools"
+    args: ["serve"]
     enabled: true
 
 telegram:

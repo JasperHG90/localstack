@@ -41,6 +41,7 @@ and step with the arrow keys.
 - [Connect Claude Code to agentgateway](how-to/connect-claude-code-to-agentgateway.md)
 - [Add or remove an LLM guard policy](how-to/add-or-remove-an-llm-guard-policy.md)
 - [Send Hermes a task from another agent](how-to/send-hermes-a-task-from-another-agent.md)
+- [Let Hermes use your Mac apps](how-to/let-hermes-use-your-mac-apps.md)
 - [Ask the cluster maintainer](how-to/ask-the-cluster-maintainer.md)
 - [Deploy the cluster maintainer](how-to/deploy-the-cluster-maintainer.md)
 - [Sync repository folders to the ov-sync bucket](how-to/sync-repository-folders-to-the-ov-sync-bucket.md)

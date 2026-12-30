@@ -33,6 +33,9 @@ macos_hermes_sources:
     url: https://github.com/volcengine/OpenViking
     commit: 9f150ece247ad683494ab172d738023bd6dc6170
 
+# The app the Mac's permissions are given to. `mcp_servers.mac` in Hermes's config names it.
+macos_hermes_tools_dest: /Applications
+
 # HAProxy's node, the only address that may reach Hermes over the network.
 macos_hermes_edge_address: 192.168.2.30
 macos_hermes_tunnel_address: 192.168.2.50

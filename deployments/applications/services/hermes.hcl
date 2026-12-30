@@ -170,8 +170,8 @@ if [ -d model-providers ]; then
   echo "hermes: model-provider plugins synced"
 fi
 
-rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer
-cp -r ask_diagnostician ask_maintainer /opt/data/plugins/
+rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer /opt/data/plugins/mac_tools_guard
+cp -r ask_diagnostician ask_maintainer mac_tools_guard /opt/data/plugins/
 
 echo "hermes: config sync complete"
 EOF
@@ -272,6 +272,22 @@ ${ask_maintainer_yaml}
 EOF
 
         destination = "local/ask_maintainer/plugin.yaml"
+      }
+
+      template {
+        data = <<EOF
+${mac_tools_guard}
+EOF
+
+        destination = "local/mac_tools_guard/__init__.py"
+      }
+
+      template {
+        data = <<EOF
+${mac_tools_guard_yaml}
+EOF
+
+        destination = "local/mac_tools_guard/plugin.yaml"
       }
 
       # --- .env (secrets from Vault) ---
