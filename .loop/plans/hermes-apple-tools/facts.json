@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-apple-tools",
-  "plan_hash": "b7714e185075cbcd6e953a03065c97f537e8863ee988ae31c3de6cb66e9745aa",
+  "plan_hash": "bdb4ddde71e1f10567d3dceee86350f8bcff76bfa3734f5734edeab2b5325713",
   "problems": [
     {
       "id": "P1",
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "Hermes on Telegram reads the operator's apps, and writes only events, reminders and mail drafts",
+      "change": "Hermes on Telegram, and only there, reads the operator's apps, writes only events, reminders and mail drafts, and controls Spotify",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -32,13 +32,16 @@
       "touches": [
         "new:applications/mac-tools/server.py",
         "new:applications/mac-tools/main.swift",
+        "new:deployments/applications/services/hermes/mac_tools_guard.py",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
         "deployments/applications/services/hermes/config.yaml",
         "deployments/applications/services/hermes/SOUL.md",
         ".okf/components/hermes.md",
         "new:docs/how-to/let-hermes-use-your-mac-apps.md",
         "new:.okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md"
       ],
-      "checked_by": "tests of the readers on databases made for them, a test of the list of tools, and a live request to each tool",
+      "checked_by": "tests of the readers on databases made for them, a test of the list of tools, a test of the guard, and live calls from the gateway",
       "seen_by": "operator"
     },
     {
