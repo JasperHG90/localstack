@@ -1,0 +1,7 @@
+radxa loopback -> Mac: 000
+LAN -> radxa: 000  LAN -> Mac: 000
+a shell: refused
+radxa@192.168.2.50: Permission denied (publickey).
+second listener on a taken port: radxa@192.168.2.50: Permission denied (publickey).
+container -> Mac loopback 1934: 200
+left behind: 0

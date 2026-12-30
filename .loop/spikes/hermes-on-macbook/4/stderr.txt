@@ -1,0 +1,3 @@
+zsh:1: no matches found: /tmp/tunrig*
+radxa@192.168.2.50: Permission denied (publickey).
+zsh:1: no matches found: ^ssh.*tunrig
