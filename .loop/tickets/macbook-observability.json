@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "macbook-observability",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/macbook-observability",
+  "branch": "loop/macbook-observability",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -178,8 +178,14 @@
       "to": "ready",
       "at": "2026-12-30T20:10:02+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-30T21:02:25+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T20:12:07+00:00"
+  "at": "2026-12-30T21:02:25+00:00"
 }
