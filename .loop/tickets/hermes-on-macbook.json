@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-on-macbook",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 2,
   "review_rounds": 4,
@@ -29,7 +29,7 @@
   "split": "j-20261230T155345+0000-ef04b1d5",
   "split_plan_hash": "0a5ded3e82ed73093f1442cacfb0fef3eace69e91eb2228f90d8ef816fbfcfee",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "f1a3a3add36d7947e8115fcc579f892b01c73577",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -456,8 +456,14 @@
       "to": "verifying",
       "at": "2026-12-30T17:39:49+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-30T17:44:58+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T17:44:16+00:00"
+  "at": "2026-12-30T17:44:58+00:00"
 }
