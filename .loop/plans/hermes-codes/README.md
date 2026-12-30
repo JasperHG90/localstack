@@ -46,6 +46,7 @@ because Docker depends on it. `.okf/nodes/macbook.md` gets that step. The proxy
 was tried against GitHub on the Mac before this plan: an allowed branch, a 3 MB push in chunks and a
 delete went through, and `main`, a tag, an allowed branch together with `main`, and another owner were refused.
 ADR 0080 ships with the ticket, and ADR 0066 and 0078 get a line that names the new port.
+`SOUL.md` tells Hermes what the sandbox has and where it may push.
 
 **Chat tools.** `platform_toolsets.telegram` gains `session_search`, `delegation`, `todo`, `vision` and `tts`.
 Voice replies use the `say` command of macOS, so no text goes to a cloud voice service. Vision needs a
@@ -85,7 +86,7 @@ It works when Hermes, asked for it, builds a Go or Rust program, pushes a `herme
 - goal: G1
 - fixes: P2
 - needs: none
-- touches: `new:deployments/applications/services/hermes/git_push_proxy.py`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `bootstrap/roles/macos_node/templates/sandbox.yaml.j2`, `applications/hermes-runtime/start.sh`, `.okf/components/hermes.md`, `.okf/nodes/macbook.md`, `new:.okf/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md`
+- touches: `new:deployments/applications/services/hermes/git_push_proxy.py`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `bootstrap/roles/macos_node/templates/sandbox.yaml.j2`, `applications/hermes-runtime/start.sh`, `.okf/components/hermes.md`, `.okf/nodes/macbook.md`, `new:.okf/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md`, `.okf/decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md`, `.okf/decisions/0078-hermes-s-macbook-is-one-nomad-node-that-runs-native-jobs-and-gvisor-containers.md`, `deployments/applications/services/hermes/SOUL.md`
 - checked by: tests that push with git through the proxy to a local repository, and one live push
 - seen by: operator
 
@@ -99,7 +100,7 @@ It works when Hermes, asked for it, builds a Go or Rust program, pushes a `herme
 - seen by: operator
 
 ### O4: Hermes's fact memory and user profile hold twice as much
-- kind: support
+- kind: behaviour
 - goal: G2
 - fixes: P4
 - needs: none
