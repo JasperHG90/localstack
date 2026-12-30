@@ -1,0 +1,6 @@
+== groups with no running allocation, minutes in the last 12 hours
+hermes hermes firebat : 721 samples, zero: [('17:04', 9), ('17:20', 1)]
+hermes tunnel firebat : 163 samples, zero: [('17:20', 1)]
+hermes-runtime runtime firebat : 721 samples, zero: [('17:04', 8), ('17:20', 2), ('18:08', 1), ('18:37', 2)]
+== the query of the alert, now
+{"status":"success","data":{"resultType":"vector","result":[]}}
