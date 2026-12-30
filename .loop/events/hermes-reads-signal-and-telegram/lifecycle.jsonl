@@ -1,3 +1,4 @@
 {"at": "2026-12-30T19:17:59+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-30T19:18:28+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T19:18:42+00:00", "binds": "b411a2567b776bbdaecec820ef9bde66a0d169f619c697389111a4d7afb88aeb", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-30T19:20:49+00:00", "dispatched_at": "2026-12-30T19:18:42+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T19:20:18+00:00"}}
