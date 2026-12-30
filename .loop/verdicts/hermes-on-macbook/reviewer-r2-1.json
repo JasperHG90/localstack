@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The proxy closes the client's connection on a cut answer.",
+      "anchor": "deployments/applications/services/hermes/ov_auth_proxy.py:132",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "An empty helper line drops Apple's keychain helper before ours.",
+      "anchor": "deployments/applications/services/hermes/gitconfig:8",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "The radxa page lists the ufw rules that stay, and hermes.md no longer says that going back opens the firewall.",
+      "anchor": ".okf/nodes/radxa-dragon-q6a.md:83",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "One sentence is left. devcontainer.md still says each image recipe reads its tag from services.tf, with driftwatch as the only one that differs. The Hermes recipe's tag, 0.23.4-3, is now fixed in applications/hermes/justfile, so changing services.tf does nothing for it.",
+      "anchor": ".okf/components/devcontainer.md:145",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "99265da623ec784c955c57465c29eaf8abbea22062f19a8d779322ba105133bb",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T16:58:28+00:00",
+  "checklist": null
+}
