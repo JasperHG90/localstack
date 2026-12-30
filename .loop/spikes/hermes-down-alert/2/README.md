@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T20:41:25+00:00'
+  at: '2026-12-30T20:42:42+00:00'
 slug: hermes-down-alert
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-down-alert/2
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/downlive.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Live record for r5, first half. OpenObserve answers with 1 for each of the three groups (hermes/hermes, hermes/tunnel, hermes-runtime/runtime), and none is at 0. HermesDown exists once, is enabled, and was never satisfied; `last_triggered_at` is its last evaluation. Hermes submitted the form, but the script cut its answer after 900 characters, before the values: spike 3 repeats that part. The Mac was not switched off, and no alert was sent to Telegram.
 
 ## Files
 
