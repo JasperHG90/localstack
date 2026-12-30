@@ -781,6 +781,16 @@ def verdict(rules: list[str], source: str, port: int, interface: str = "en0") ->
     return "pass"
 
 
+def test_hermes_is_told_how_to_fill_in_a_web_form() -> None:
+    needed = ("/opt/browser/bin/python", "/usr/bin/chromium", "--no-sandbox", "Playwright")
+    [line] = [
+        line
+        for line in (SERVICES / "hermes" / "SOUL.md").read_text().splitlines()
+        if all(word in line for word in needed)
+    ]
+    assert all(word in line.lower() for word in ("click", "fill", "form"))
+
+
 def test_pf_admits_only_haproxys_node() -> None:
     lines = role_template("hermes.pf.j2").splitlines()
     rules = [line for line in lines if line and not line.startswith("#")]

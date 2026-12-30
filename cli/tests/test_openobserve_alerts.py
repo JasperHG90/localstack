@@ -56,6 +56,7 @@ NEW_ALERTS = {
     "AgentgatewayOllamaKeyIdle": ("cluster-health", "warning", "10m"),
     "AgentgatewayProviderDown": ("cluster-health", "critical", "5m"),
     "ClusterMaintainerDown": ("cluster-health", "critical", "5m"),
+    "HermesDown": ("cluster-health", "critical", "5m"),
     "LocalModelProviderDown": ("cluster-health", "critical", "5m"),
     "OpenVikingQueueBlocked": ("cluster-health", "warning", "0s"),
     "OpenVikingQueueErrors": ("cluster-health", "warning", "0s"),
@@ -72,6 +73,7 @@ USUAL_LABELS = {
     "node_cpu_seconds_total": {"instance", "job", "cpu", "mode"},
     "node_filesystem_avail_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
     "node_filesystem_size_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
+    "nomad_nomad_job_summary_running": {"instance", "job", "exported_job", "task_group"},
     "agentgateway_requests_total": {"instance", "job", "status", "caller", "upstream_key"},
     "openviking_queue_pending": {"instance", "job", "queue"},
     "openviking_queue_errors_total": {"instance", "job", "queue"},
@@ -350,6 +352,34 @@ def test_cluster_maintainer_down_fires_for_each_agent_that_is_down() -> None:
 
 
 Series = list[tuple[str, dict[str, str], float]]
+
+
+def test_hermes_down_fires_for_each_group_of_the_two_jobs() -> None:
+    groups = [("hermes", "hermes"), ("hermes", "tunnel"), ("hermes-runtime", "runtime")]
+
+    def fired(down: list[tuple[str, str]]) -> list[tuple[str, str]]:
+        counts = {group: 0.0 if group in down else 1.0 for group in groups}
+        counts["openviking", "server"] = 0.0
+        series = [
+            (
+                "nomad_nomad_job_summary_running",
+                {"job": "nomad", "exported_job": job, "task_group": group},
+                count,
+            )
+            for (job, group), count in counts.items()
+        ]
+        result = evaluate(_promql("HermesDown"), series)
+        assert isinstance(result, list)
+        found = [dict(labels) for labels, _ in result]
+        return sorted((labels["exported_job"], labels["task_group"]) for labels in found)
+
+    assert fired([]) == []
+    for group in groups:
+        assert fired([group]) == [group]
+    assert fired(groups) == groups
+    description = _alerts()["HermesDown"][1]["description"]
+    assert "{exported_job}" in description
+    assert "{task_group}" in description
 
 
 def _openviking(metric: str, label: str, values: dict[str, float], **more: str) -> Series:

@@ -76,3 +76,8 @@ depends on it.
 
 - agentgateway gets a build for the machine Hermes runs on.
 - A third port needs the same way in, or both machines join one private network.
+
+## Corrections
+
+- 2026-12-30: the alert `HermesDown` now reports a tunnel that has not run for five minutes,
+  also when the Mac is off. A tunnel that keeps failing and starting again may not set it off.
