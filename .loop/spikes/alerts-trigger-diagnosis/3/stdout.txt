@@ -1,0 +1,23 @@
+INFO destination telegram 200
+INFO destination slow 200
+INFO metrics ingest 200 {"code":200,"status":[{"name":"up","successful":12,"failed":0},{"name":"omlx_up","successful":1,"failed":0},{"name":"probe_quote","successful":1,"failed":0},{"name":"seaweedfs_volumeserver_disk_error_
+INFO 9 calls hang after 75 s
+INFO ordinary alert created at 75 reached Telegram at [85]
+[ok] an ordinary alert reaches Telegram while the calls hang: 9 hanging
+INFO client gave up after: []
+INFO Hang0 Telegram at [5] slow at [5]
+INFO Hang1 Telegram at [5] slow at [5]
+INFO HangSlowFirst Telegram at [905] slow at [5]
+INFO Ordinary Telegram at [85] slow at []
+2026-12-30T10:15:43.438119218+00:00 INFO openobserve_jobs::job::scheduler: [scheduler_watch_timeout] pausable job started
+2026-12-30T10:16:33.496849822+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a47e33a9ec28b734e79705-RPLRsii-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.496846655+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a778128449a4c1f82933aa-I2HziC3-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.496832364+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a574e1a02bd9c109624765-HMTqWX8-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.496820489+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a778128449a4a47cd0f6eb-t6LzsYG-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.496904822+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a47e33a9ec28c5fd12e34c-PuZ5g2Z-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.496906363+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a778128449a4e2ba9d73dd-x3PFabV-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.497021029+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a574e1a02bd9e10e85cae8-U5UwBrs-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.497034446+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a37d518474f077b5f262c0-DE3Lk8X-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.497561943+00:00 INFO search::datafusion::distributed_plan::remote_scan_exec: [trace_id 01a2c67395a574e1a02bd9d0e62050fd-9x3xpol-wal-up] flight->search: request node: http://172.17.0.2:5081, name: f99fca1eab8d, query_type: ui, is_super: false, is_querier: true, timeout: 600, files: 0
+2026-12-30T10:16:33.498332981+00:00 INFO openobserve_api_grpc::handler::grpc::flight: [trace_id 01a2c67395a47e33a9ec28b734e79705-RPLRsii-wal-up-luT0S27] flight->search: do_get, timeout: 600s
+2026-12-30T10:16:33.498333397+00:00 INFO openobserve_api_grpc::handler::grpc::flight: [trace_id 01a2c67395a574e1a02bd9c109624765-HMTqWX8-wal-up-Qjlc2AW] flight->search: do_get, timeout: 600s
