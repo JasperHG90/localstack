@@ -1,6 +1,9 @@
 ---
-# Makes the MacBook a Nomad client. Run it with `just macbook`. What a person must do
-# on the Mac first is in .okf/nodes/macbook.md.
+# Makes the MacBook a Nomad client and installs Hermes on it. Run it with `just macbook`.
+# What a person must do on the Mac first is in .okf/nodes/macbook.md.
+- name: Gather GitHub credentials
+  ansible.builtin.import_playbook: gather_github_credentials.yml
+
 - name: Configure the MacBook
   hosts: macbook
   become: true
@@ -9,3 +12,15 @@
     - role: macos_node
       vars:
         macos_node_server_address: "192.168.2.30"
+        macos_node_registry_user: "{{ hostvars[groups['manager'][0]].github_user }}"
+        macos_node_registry_token: "{{ hostvars[groups['manager'][0]].github_pat }}"
+    - role: macos_hermes
+
+- name: Let Hermes's tunnel in on agentgateway's node
+  hosts: radxa
+  become: true
+  gather_facts: false
+  roles:
+    - role: hermes_tunnel
+      vars:
+        hermes_tunnel_public_key: "{{ hostvars['hermes_macbook'].macos_hermes_tunnel_key.content | b64decode | trim }}"

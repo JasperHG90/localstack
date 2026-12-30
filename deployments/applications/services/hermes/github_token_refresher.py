@@ -9,7 +9,7 @@ left, so the file always holds a token with at least that much life.
 Traps: each read of the Vault path is a non-renewable lease that Vault revokes
 at GitHub when it ends, so the lease settings must stay at their defaults
 (spike:hermes-github-app-tokens/6). A failed read leaves the file as it is and
-retries; it never empties the file. Stdlib only: runs in python:3.13-alpine.
+retries; it never empties the file. Stdlib only.
 """
 
 import datetime
@@ -78,7 +78,7 @@ def run(addr, token_file, path, dest, margin, poll, timeout, mode):
 def main():
     env = os.environ
     run(addr=env.get("VAULT_ADDR", "http://127.0.0.1:8200"),
-        token_file=env.get("VAULT_TOKEN_FILE", "/secrets/vault_token"),
+        token_file=env["VAULT_TOKEN_FILE"],
         path=env.get("GH_VAULT_PATH", "github/token/hermes"),
         dest=env["GH_TOKEN_FILE"],
         margin=float(env.get("GH_MARGIN_SECONDS", "1200")),

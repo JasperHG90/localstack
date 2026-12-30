@@ -70,6 +70,10 @@ plugin "docker" {
     endpoint       = "unix://{{ macos_node_root }}/run/docker.sock"
     allow_runtimes = ["runsc"]
 
+    auth {
+      config = "{{ macos_node_root }}/etc/registry-login.json"
+    }
+
     # For Docker's own volumes. A path here is one in the VM, which has none of the Mac's.
     volumes {
       enabled = true

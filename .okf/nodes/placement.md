@@ -71,7 +71,8 @@ the inventory.
 
 Every service and batch job carries a `constraint` on
 `attr.unique.hostname`. Only `node-exporter`, `alloy` and `otel-hostmetrics`
-are `system` jobs and run on all five. Every node also carries an `alloy_data` volume, which holds
+are `system` jobs and run on all five. The MacBook's two jobs carry the node pool
+`macbook` instead. Every node also carries an `alloy_data` volume, which holds
 Alloy's read positions.
 
 | Node | Jobs | Host volumes |
@@ -80,7 +81,8 @@ Alloy's read positions.
 | [`orangepi4a`](/nodes/orangepi4a.md) | seaweedfs (with the ov-sync receiver as a sidecar), ov-dash, openobserve, openfga | `seaweedfs_data`, `openobserve_data` |
 | [`jetson-orin-nano`](/nodes/jetson-orin-nano.md) | embark, openobserve-watcher, openobserve-dataset-feeder | `embark_data`, `openobserve_watcher_state` |
 | [`ubuntu`](/nodes/ubuntu.md) | prometheus, registry, acme, dex, otel-postgres, backup-postgres, backup-s3 and restore-s3 | `prometheus_data`, `acme_lego_state` |
-| [`radxa-dragon-q6a`](/nodes/radxa-dragon-q6a.md) | hermes, hermes-runtime, agentgateway, llm-guard, openviking, dash, registry-ui, ov-sync-consumer, redis, nats and both oauth2-proxy jobs | `hermes_data`, `hermes_runtime_data`, `openviking_data_v2`, `openviking_data` (unused), `driftwatch_data` (unused), `registry_ui_data`, `nats_data`, `redis_data` |
+| [`radxa-dragon-q6a`](/nodes/radxa-dragon-q6a.md) | agentgateway, llm-guard, openviking, dash, registry-ui, ov-sync-consumer, redis, nats and both oauth2-proxy jobs | `hermes_data` and `hermes_runtime_data` (from before Hermes moved), `openviking_data_v2`, `openviking_data` (unused), `driftwatch_data` (unused), `registry_ui_data`, `nats_data`, `redis_data` |
+| [`hermes-macbook`](/nodes/macbook.md) | hermes, hermes-runtime | none: a folder on the Mac and a Docker volume in its VM |
 
 Why each node holds what it does, and what stops when it goes down, is on
 that node's page.

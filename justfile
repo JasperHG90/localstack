@@ -64,7 +64,7 @@ install_drawio:
     arch=$(dpkg --print-architecture)
     tmp=$(mktemp -d)
     gh release download "v$version" -R jgraph/drawio-desktop -p "drawio-$arch-$version.deb" -D "$tmp"
-    sudo apt-get install -y "$tmp/drawio-$arch-$version.deb" xvfb xauth
+    sudo apt-get install -y "$tmp/drawio-$arch-$version.deb" libasound2t64 xvfb xauth
     rm -rf "$tmp"
 
 # Unseal Vault server

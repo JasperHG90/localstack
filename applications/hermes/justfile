@@ -2,28 +2,17 @@ set shell := ["bash", "-uc"]
 
 set dotenv-filename := "../../.devcontainer/.env"
 
-# The tag comes from deployments/applications/services.tf, so the image this
-# builds is the one nomad_job.hermes runs.
-_services := "../../deployments/applications/services.tf"
-_tag := ```
-    grep -E '^\s*hermes_version\s*=' ../../deployments/applications/services.tf | head -1 | sed -E 's/.*"([^"]+)".*/\1/'
-    ```
+# Hermes runs natively on the MacBook now (bootstrap/roles/macos_hermes). This is the last
+# image radxa ran, kept for going back.
+_tag := "0.23.4-3"
 
 # Show the image the rebuild recipe would build, without building anything.
 show:
     @echo "image : ghcr.io/jasperhg90/hermes:{{ _tag }}"
 
-_check:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [ -z "{{ _tag }}" ]; then
-        echo "!! hermes_version is missing from {{ _services }}" >&2
-        exit 1
-    fi
-
 # Build and push the Hermes image (Hermes base, jq, faster-whisper, the
 # OpenViking plugin and the openviking_tools wrapper). Build context: this folder.
-rebuild: _check
+rebuild:
     #!/usr/bin/env bash
     set -euo pipefail
     image="ghcr.io/jasperhg90/hermes:{{ _tag }}"

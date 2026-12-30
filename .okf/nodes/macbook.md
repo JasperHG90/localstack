@@ -1,7 +1,7 @@
 ---
 type: node
 title: hermes-macbook, the Mac for Hermes
-description: "The MacBook (192.168.2.32) is an Intel Mac that runs Nomad as the logged-in user, so its jobs can use the Apple apps, and runs containers under gVisor in a Linux VM. It is alone in the node pool macbook, and a playbook of its own sets it up."
+description: "The MacBook (192.168.2.32) is an Intel Mac that runs Nomad as the logged-in user, so its jobs can use the Apple apps, and runs containers under gVisor in a Linux VM. Hermes and its runtime run here. It is alone in the node pool macbook, and a playbook of its own sets it up."
 tags: [node, macbook, macos, gvisor, hermes]
 status: stable
 sources:
@@ -11,11 +11,13 @@ sources:
     resource: bootstrap/playbooks/configure_macbook.yml
   - id: role
     resource: bootstrap/roles/macos_node
+  - id: hermes-role
+    resource: bootstrap/roles/macos_hermes
 ---
 
 # hermes-macbook, the Mac for Hermes
 
-The Mac is a node for [Hermes](/components/hermes.md), which still runs on radxa. [ADR
+The Mac runs [Hermes](/components/hermes.md) and its runtime, and nothing else. [ADR
 0078](/decisions/0078-hermes-s-macbook-is-one-nomad-node-that-runs-native-jobs-and-gvisor-containers.md)
 says why it is one node, and what that costs.
 
@@ -34,7 +36,8 @@ says why it is one node, and what that costs.
 | `nl.orangecluster.nomad` | the Nomad client, as `localstack` |
 | `nl.orangecluster.sandbox` | Lima, with the VM `sandbox`: Docker, whose default runtime is gVisor |
 
-Their logs are in `/opt/nomad/log/`. Both were back 70 seconds after a reboot
+`nl.orangecluster.hermes-pf` is a daemon that loads Hermes's firewall rules at boot. The
+logs are in `/opt/nomad/log/`. Both were back 70 seconds after a reboot
 (spike:macbook-node/1).
 
 ## Set it up
@@ -48,7 +51,7 @@ A person does this first, on the Mac:
 4. Turn FileVault off and automatic login on. With FileVault on, nothing here starts after a
    reboot until someone logs in.
 
-Then run `just macbook` in `bootstrap/`.
+Then run `just macbook` in `bootstrap/`. It also lets Hermes's tunnel in on radxa.
 
 ## How it differs from the other nodes
 
@@ -66,7 +69,12 @@ Then run `just macbook` in `bootstrap/`.
   and carry its usage texts. macOS then asks once.
 - **A container's `/secrets` and `/local` are empty.** Use a template with `env = true`.
 - **A changed `sandbox.yaml` does not reach the VM.** Deleting the VM rebuilds it, and deletes its
-  Docker volumes too: `launchctl bootout gui/$(id -u)/nl.orangecluster.sandbox`, then
+  Docker volumes too, `hermes_runtime_data` among them, which has the files of Hermes's
+  shell. Copy that out first: `launchctl bootout gui/$(id -u)/nl.orangecluster.sandbox`, then
   `/opt/nomad/lima-2.3.2/bin/limactl delete --force sandbox`, then `just macbook`.
+- **Apple's `rsync` stops halfway through a large copy to the Mac.** Two copies of Hermes's
+  data hung at 6.4 GB, and rsync 3.5.3 finished the same copy.
+- **Spotlight's indexing is off.** It kept the processor busy after the install, and the
+  Mac hot.
 - **A new VM needs its image.** Ubuntu removes a dated image after some months. Set a new address
   and checksum in the role's defaults then.

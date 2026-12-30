@@ -249,12 +249,12 @@
         "jobs": [
           {
             "name": "hermes",
-            "node": "radxa-dragon-q6a"
+            "node": "hermes-macbook"
           }
         ],
         "connect": {
           "protocol": "Telegram bot, plus an internal API gateway for skills",
-          "address": "@OrangeHermes on Telegram. Gateway: radxa-dragon-q6a:8642 (LAN-only).",
+          "address": "@OrangeHermes on Telegram. Gateway: 192.168.2.32:8642 (from HAProxy only).",
           "auth": "Message @OrangeHermes directly in Telegram. The gateway is for skill integrations, not general use.",
           "example": "Open your @OrangeHermes chat in Telegram. No host or port needed."
         }

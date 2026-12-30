@@ -1,0 +1,41 @@
+"""Turn a voice note into text: `transcribe.py AUDIO TEXTFILE`.
+
+whisper.cpp reads WAV only, and Telegram's notes are Ogg/Opus.
+"""
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import av
+
+WHISPER = "{{ macos_hermes_dir }}/bin/whisper-cli"
+MODEL = "{{ macos_hermes_root }}/downloads/ggml-base.bin"
+
+
+def to_wav(source: str, target: str) -> None:
+    with av.open(source) as audio, av.open(target, "w") as wav:
+        stream = wav.add_stream("pcm_s16le", rate=16000, layout="mono")
+        resampler = av.AudioResampler(format="s16", layout="mono", rate=16000)
+        for frame in [*audio.decode(audio=0), None]:
+            for part in resampler.resample(frame):
+                wav.mux(stream.encode(part))
+        wav.mux(stream.encode(None))
+
+
+def main(source: str, target: str) -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        wav = f"{folder}/note.wav"
+        to_wav(source, wav)
+        subprocess.run(
+            [WHISPER, "-m", MODEL, "-f", wav, "-l", "auto", "-t", "8", "-ng", "-nt"]
+            + ["-otxt", "-of", f"{folder}/note"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        Path(target).write_text(Path(f"{folder}/note.txt").read_text())
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

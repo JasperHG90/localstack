@@ -1,8 +1,8 @@
 ---
 type: node
 title: radxa-dragon-q6a, the application node
-description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: Hermes, agentgateway, llm-guard, OpenViking, dash, registry-ui, ov-sync-consumer, Redis, NATS and both oauth2-proxy gates. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
-tags: [node, radxa-dragon-q6a, radxa, arm64, hermes, agentgateway, openviking, redis, nats]
+description: "The Radxa Dragon Q6A (192.168.2.50) carries the application tier: agentgateway, llm-guard, OpenViking, dash, registry-ui, ov-sync-consumer, Redis, NATS and both oauth2-proxy gates. Several jobs reach each other over loopback and so cannot move alone, six host volumes hold the rest in place, and its memory was down to 598 MB free by September 2026."
+tags: [node, radxa-dragon-q6a, radxa, arm64, agentgateway, openviking, redis, nats]
 status: stable
 generated:
   by: claude-opus/5.5
@@ -18,8 +18,6 @@ sources:
     resource: deployments/applications/services.tf
   - id: infra-database
     resource: deployments/infrastructure/database.tf
-  - id: hermes-jobspec
-    resource: deployments/applications/services/hermes.hcl
   - id: openviking-jobspec
     resource: deployments/applications/services/openviking.hcl
   - id: redis-jobspec
@@ -53,8 +51,6 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 
 | Job | Ports | Why here |
 |---|---|---|
-| `hermes-runtime` (6000 MHz, 896 MB reserved and 3072 MB cap) | 2222, from this node only | Where Hermes's commands run, under gVisor. This node has the second Podman socket it needs. See [Hermes](/components/hermes.md#the-runtime). |
-| `hermes` (five tasks, 2000 MHz and 1536 MB for the gateway) | 8642, 9119, sidecars 1934 (open to the runtime's bridge) and 8093 on loopback | Deployed here in `669435d`. It stays with OpenViking, which it reaches on `192.168.2.50:1933` over `lo`. See [Hermes](/components/hermes.md). |
 | `agentgateway` (400 MHz and 512 MB, plus a 32 MB `model-sync` sidecar) | 8090, 8091, 8092 | The operator's choice, in the room Bifrost left. The Jetson is kept for embark. See [agentgateway](/components/agentgateway.md). |
 | `llm-guard` (100 MHz and 56 MB with its sidecar, 160 MB cap) | 8096, sidecar 8095, both on loopback | agentgateway calls it on loopback. See [llm-guard](/components/llm-guard.md). |
 | `openviking` (5000 MHz, 1536 MB) | 1933, sidecar 8094 on loopback | It was put beside Bifrost. Its calls now go through the edge, so the gateway does not tie it here. See [the OpenViking service](/components/openviking-service.md). |
@@ -67,6 +63,11 @@ Pinned by `value = "radxa-dragon-q6a"`, either literal in the jobspec or a
 
 The system jobs `node-exporter`, `alloy` and `otel-hostmetrics` run here too.
 
+Hermes and `hermes-runtime` ran here until 2026-12-30. `hermes_data` and
+`hermes_runtime_data` still hold their data from before the move
+([going back](/components/hermes.md#going-back-to-radxa)). Hermes's ssh tunnel ends here, on
+loopback 9900 and 8644, for agentgateway.
+
 Host volumes: `hermes_data` (1 to 5 GiB), `hermes_runtime_data` (1 to 20 GiB), `openviking_data_v2` and the unused
 `openviking_data` (1 to 10 GiB each),
 `driftwatch_data` (unused) and `registry_ui_data` (100 MiB to 1 GiB each), `nats_data`
@@ -78,8 +79,8 @@ Host volumes: `hermes_data` (1 to 5 GiB), `hermes_runtime_data` (1 to 20 GiB), `
 |---|---|
 | Worker base ports from `192.168.0.0/16` | `bootstrap/playbooks/configure_network.yml` |
 | `node_exporter_radxa` 9100 from `.47`, `redis` 6379 from `.46` and `.30` (not enforced: Podman DNAT, see [Redis](/components/redis.md)), `nats` 4222 and 8222 from the LAN and 7777 from `.47`, `oauth2_proxy` 4180 and 4181 from `.30` | `deployments/infrastructure/services.tf` |
-| `hermes` 8642 and 9119 from `.30`, `agentgateway` 8090 from `.30` and 8091 from `.47`, `dash` 8000 from `.50`, `openviking` 1933 from `.50`, `.30`, `.47` and `.29` | `deployments/applications/services.tf` |
-| Still live until someone deletes them: 8080 from the LAN (Bifrost), 8010 from `.50` and `.47` (driftwatch) | nothing, rules only add |
+| `agentgateway` 8090 from `.30` and 8091 from `.47`, `dash` 8000 from `.50`, `openviking` 1933 from `.50`, `.30`, `.47` and `.29` | `deployments/applications/services.tf` |
+| Still live until someone deletes them: 8080 from the LAN (Bifrost), 8010 from `.50` and `.47` (driftwatch), 8642 and 9119 from `.30` and 1934 from `10.89.50.0/24` (Hermes, until 2026-12-30) | nothing, rules only add |
 
 As a caller, `192.168.2.50` is admitted by embark (8000) on the Jetson, for
 agentgateway, by the Mac's LLM server, and by OpenObserve on orangepi4a.
@@ -90,7 +91,7 @@ that, but ufw does not filter 6379, so nothing blocks it either way.
 
 ## What dials it by literal address
 
-`local.agentgateway_host`. HAProxy's `agentgateway`, `dash`, `registryui`, `ovapi` and `hermesgw` backends.
+`local.agentgateway_host`. HAProxy's `agentgateway`, `dash`, `registryui` and `ovapi` backends.
 Prometheus's scrape targets.
 embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 `openviking_host`. The `*_host` values beside each `*_hostname` in
@@ -115,11 +116,12 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
   with `oauth2-proxy-registry-ui` dial `127.0.0.1`. The two proxies are in the infrastructure root and their
   upstreams are literals there, so moving either half breaks the pair with no
   plan error.
-- **Volumes hold the node full.** `openviking_data_v2` and `hermes_data` are
-  single-node-writer, so their jobs cannot move to make room. ov-dash went to
+- **A volume holds its job.** `openviking_data_v2` is
+  single-node-writer, so OpenViking cannot move to make room. ov-dash went to
   [orangepi4a](/nodes/orangepi4a.md) for that reason.
-- **Nomad has about 10 MB left to reserve here** since llm-guard came on
-  2026-12-21, while 3.8 GB was free. A job that asks for more waits forever, and
+- **Reservations fill the node before memory does.** On 2026-12-21 Nomad had about 10 MB
+  left to reserve while 3.8 GB was free. Hermes and its runtime left on 2026-12-30 and gave
+  back 2.7 GB. A job that asks for more waits forever, and
   its `terraform apply` hangs with it. Lower a reservation first, or set a small
   `memory` with a `memory_max`.
 - **The memory sum is read off jobspecs.** `redis.hcl` puts reservations at
@@ -137,12 +139,13 @@ embark's `redis_host`. The NATS exporter. Vault's Redis connection. ov-dash's
 
 ## If radxa-dragon-q6a goes down
 
-- Hermes, agentgateway and OpenViking stop, so no agent, no model call from
-  anywhere, CI and OpenObserve's judges included, and no context store.
+- agentgateway and OpenViking stop, so no model call from
+  anywhere, CI and OpenObserve's judges included, and no context store. Hermes on the
+  MacBook runs on and cannot answer.
   `openviking.lab` (ov-dash on orangepi4a)
   loads but cannot search.
-- `dash.lab`, `registry-ui.lab`, `agentgateway.lab`, `openviking-api.lab` and
-  `hermes-gateway.lab` stop answering.
+- `dash.lab`, `registry-ui.lab`, `agentgateway.lab` and `openviking-api.lab`
+  stop answering.
 - embark loses its Redis cache. NATS and ov-sync-consumer stop, so repo
   docs and local ovsq syncs stop reaching OpenViking until it is back. The
   OV_SYNC stream keeps the events on disk.

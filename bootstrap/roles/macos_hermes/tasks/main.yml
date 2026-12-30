@@ -1,0 +1,217 @@
+---
+- name: Create the folders Hermes is built in
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: staff
+    mode: "0755"
+  loop:
+    - "{{ macos_hermes_root }}"
+    - "{{ macos_hermes_root }}/downloads"
+    - "{{ macos_hermes_dir }}"
+    - "{{ macos_hermes_dir }}/bin"
+
+# The path the container had, because sessions and cron jobs have it stored.
+- name: Create Hermes's data folder
+  ansible.builtin.file:
+    path: "{{ macos_hermes_data }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: staff
+    mode: "0700"
+
+- name: Download the tools and the speech model
+  become: false
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "{{ macos_hermes_root }}/downloads/{{ item.file }}"
+    checksum: "sha256:{{ item.sha256 }}"
+    mode: "0644"
+  loop:
+    - file: "uv-{{ macos_hermes_uv_version }}.tar.gz"
+      url: "https://github.com/astral-sh/uv/releases/download/{{ macos_hermes_uv_version }}/uv-x86_64-apple-darwin.tar.gz"
+      sha256: "{{ macos_hermes_uv_sha256 }}"
+    - file: "node-{{ macos_hermes_node_version }}.tar.gz"
+      url: "https://nodejs.org/dist/v{{ macos_hermes_node_version }}/node-v{{ macos_hermes_node_version }}-darwin-x64.tar.gz"
+      sha256: "{{ macos_hermes_node_sha256 }}"
+    - file: ggml-base.bin
+      url: "{{ macos_hermes_whisper_model_url }}"
+      sha256: "{{ macos_hermes_whisper_model_sha256 }}"
+  loop_control:
+    label: "{{ item.file }}"
+
+- name: Unpack uv and Node
+  become: false
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      cd {{ macos_hermes_dir }}
+      [ "$(cat {{ item.name }}/.version 2>/dev/null)" = "{{ item.version }}" ] && exit 0
+      rm -rf {{ item.name }}
+      mkdir {{ item.name }}
+      tar xzf {{ macos_hermes_root }}/downloads/{{ item.name }}-{{ item.version }}.tar.gz -C {{ item.name }} --strip-components 1
+      echo {{ item.version }} > {{ item.name }}/.version
+      echo unpacked
+  loop:
+    - {name: uv, version: "{{ macos_hermes_uv_version }}"}
+    - {name: node, version: "{{ macos_hermes_node_version }}"}
+  loop_control:
+    label: "{{ item.name }}"
+  register: macos_hermes_unpacked
+  changed_when: "'unpacked' in macos_hermes_unpacked.stdout"
+
+- name: Fetch the sources
+  become: false
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      cd {{ macos_hermes_dir }}
+      [ "$(git -C {{ item.name }} rev-parse HEAD 2>/dev/null)" = "{{ item.commit }}" ] && exit 0
+      git init -q {{ item.name }}
+      git -C {{ item.name }} fetch -q --depth 1 {{ item.url }} {{ item.commit }}
+      git -C {{ item.name }} checkout -q -f {{ item.commit }}
+      echo fetched
+  loop: "{{ macos_hermes_sources }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: macos_hermes_fetched
+  changed_when: "'fetched' in macos_hermes_fetched.stdout"
+
+- name: Copy the OpenViking wrapper into Hermes
+  become: false
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../applications/hermes/openviking_tools"
+    dest: "{{ macos_hermes_dir }}/src/plugins/memory/"
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Copy the OpenViking plugin into Hermes
+  become: false
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      cd {{ macos_hermes_dir }}
+      diff -rq -x tests -x __pycache__ openviking/examples/hermes-plugin src/plugins/memory/openviking >/dev/null 2>&1 && exit 0
+      rm -rf src/plugins/memory/openviking
+      cp -R openviking/examples/hermes-plugin src/plugins/memory/openviking
+      rm -rf src/plugins/memory/openviking/tests
+      echo copied
+  register: macos_hermes_plugin
+  changed_when: "'copied' in macos_hermes_plugin.stdout"
+
+- name: Build Hermes and whisper.cpp
+  become: false
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      cd {{ macos_hermes_dir }}
+      [ "$(cat {{ item.name }}.built 2>/dev/null)" = "{{ item.pins }}" ] && exit 0
+      {{ item.build }}
+      echo "{{ item.pins }}" > {{ item.name }}.built
+      echo hermes-built
+  environment:
+    PATH: "{{ macos_hermes_dir }}/node/bin:{{ macos_hermes_dir }}/uv:/usr/bin:/bin:/usr/sbin:/sbin"
+    UV_CACHE_DIR: "{{ macos_hermes_root }}/downloads/uv-cache"
+    UV_PYTHON_INSTALL_DIR: "{{ macos_hermes_dir }}/python"
+    UV_NO_CONFIG: "1"
+    npm_config_cache: "{{ macos_hermes_root }}/downloads/npm-cache"
+  loop:
+    # `uv sync` removes what the lock file does not have, so PyAV comes after it.
+    - name: python
+      pins: "{{ macos_hermes_sources[0].commit }} {{ macos_hermes_python_version }} {{ macos_hermes_av_version }}"
+      build: |
+        cd src
+        uv sync --quiet --frozen --python {{ macos_hermes_python_version }} --extra all --extra messaging
+        uv pip install --quiet --only-binary :all: av=={{ macos_hermes_av_version }}
+        cd ..
+    - name: interfaces
+      pins: "{{ macos_hermes_sources[0].commit }} {{ macos_hermes_node_version }} {{ macos_hermes_pnpm_version }}"
+      build: |
+        npm install --global --silent pnpm@{{ macos_hermes_pnpm_version }}
+        cd src
+        node scripts/build/node-deps.mjs --source "$PWD" --workspace ui-tui --workspace web
+        .venv/bin/python -I scripts/generate_icons.py --source "$PWD" --out ../icons
+        node scripts/build/web.mjs --source "$PWD" --icons ../icons --out ../web
+        node scripts/build/tui.mjs --source "$PWD" --out ../tui
+        cd ..
+    - name: whisper
+      pins: "{{ macos_hermes_sources[1].commit }} {{ macos_hermes_cmake_version }}"
+      build: |
+        cmake() { uv tool run --quiet cmake@{{ macos_hermes_cmake_version }} "$@"; }
+        cmake -S whisper.cpp -B whisper.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF
+        cmake --build whisper.cpp/build -j 6 --target whisper-cli
+        cp whisper.cpp/build/bin/whisper-cli bin/whisper-cli
+  loop_control:
+    label: "{{ item.name }}"
+  register: macos_hermes_built
+  changed_when: "'hermes-built' in macos_hermes_built.stdout"
+
+- name: Write the voice note script
+  become: false
+  ansible.builtin.template:
+    src: transcribe.py.j2
+    dest: "{{ macos_hermes_dir }}/bin/transcribe.py"
+    mode: "0644"
+
+# ssh takes these from the system, because Hermes passes it no file names.
+- name: Write the ssh settings for the runtime
+  ansible.builtin.template:
+    src: hermes-runtime.conf.j2
+    dest: /etc/ssh/ssh_config.d/hermes-runtime.conf
+    owner: root
+    group: wheel
+    mode: "0644"
+
+- name: Make the tunnel's key
+  become: false
+  ansible.builtin.command:
+    cmd: ssh-keygen -q -t ed25519 -N "" -C hermes-tunnel -f {{ macos_hermes_root }}/tunnel_key
+    creates: "{{ macos_hermes_root }}/tunnel_key"
+
+- name: Write the host key the tunnel expects
+  ansible.builtin.copy:
+    content: "{{ macos_hermes_tunnel_address }} {{ macos_hermes_tunnel_host_key }}\n"
+    dest: "{{ macos_hermes_root }}/tunnel_known_hosts"
+    owner: root
+    group: wheel
+    mode: "0644"
+
+- name: Read the tunnel's public key
+  ansible.builtin.slurp:
+    src: "{{ macos_hermes_root }}/tunnel_key.pub"
+  register: macos_hermes_tunnel_key
+
+- name: Write the firewall rules
+  ansible.builtin.template:
+    src: hermes.pf.j2
+    dest: /opt/nomad/etc/hermes.pf
+    owner: root
+    group: wheel
+    mode: "0644"
+  register: macos_hermes_rules
+
+- name: Write the daemon that loads the firewall rules
+  ansible.builtin.template:
+    src: nl.orangecluster.hermes-pf.plist.j2
+    dest: /Library/LaunchDaemons/nl.orangecluster.hermes-pf.plist
+    owner: root
+    group: wheel
+    mode: "0644"
+  register: macos_hermes_daemon
+
+- name: Read the loaded firewall rules
+  ansible.builtin.command:
+    cmd: pfctl -q -a com.apple/250.hermes -s rules
+  register: macos_hermes_loaded
+  changed_when: false
+
+- name: Load the firewall rules
+  ansible.builtin.shell:
+    cmd: |
+      launchctl bootout system/nl.orangecluster.hermes-pf 2>/dev/null
+      launchctl bootstrap system /Library/LaunchDaemons/nl.orangecluster.hermes-pf.plist
+  when: >-
+    macos_hermes_rules is changed or macos_hermes_daemon is changed
+    or 'block' not in macos_hermes_loaded.stdout
+  changed_when: true

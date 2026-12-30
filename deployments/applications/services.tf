@@ -75,30 +75,6 @@ locals {
         "allow from 192.168.2.50 to any port 5080 proto tcp",
       ]
     }
-    # Hermes on radxa. A rule admitting .46 to 8642 was a since-removed job
-    # reaching the gateway; .46 is embark's now and nothing there dials 8642. These rules
-    # only add, so removing that line here left the ufw rule on radxa: delete
-    # it by hand with `sudo ufw delete allow from 192.168.2.46 to any port
-    # 8642 proto tcp`.
-    #
-    # 9119 is the dashboard Hermes Desktop signs into, reached only through
-    # HAProxy.
-    hermes = {
-      host     = "192.168.2.50"
-      ssh_user = "radxa"
-      rules = [
-        "allow from 192.168.2.30 to any port 8642 proto tcp",
-        "allow from 192.168.2.30 to any port 9119 proto tcp",
-      ]
-    }
-    # The runtime's bridge to Hermes's OpenViking proxy, which the LAN must not
-    # reach. The runtime's own SSH port is a published one, which ufw never
-    # sees; bootstrap/roles/gvisor_runtime guards it.
-    hermes_runtime = {
-      host     = "192.168.2.50"
-      ssh_user = "radxa"
-      rules    = ["allow from 10.89.50.0/24 to 192.168.2.50 port 1934 proto tcp"]
-    }
     # embark on jetson-orin-nano. Three named callers, not the cluster: embark
     # is reached through agentgateway (`embark/embedding`), so radxa is the only
     # node that dials the model routes and a direct consumer would have to be
@@ -167,12 +143,7 @@ locals {
     # /metrics.
     #
     # 192.168.2.50 is this same host, and it stays for the reason the `dash`
-    # entry above keeps its twin. Its caller used to be the colocated
-    # oauth2-proxy, which is gone; hermes now dials 192.168.2.50:1933 and
-    # reaches it over lo, because it runs `network_mode = "host"` on this node.
-    # So the rule admits nothing today. It is here in case that ever changes,
-    # and dropping it would trade a live single-caller grant for a comment,
-    # which is not a trip-wire.
+    # entry above keeps its twin: nothing here dials it over the network today.
     #
     # This port is NOT unauthenticated. Under auth_mode oidc every call needs a
     # Vault-signed token -- /api/v1/fs/ls without one is a 401 -- so the edge is
@@ -228,24 +199,26 @@ resource "null_resource" "firewall" {
 }
 
 locals {
-  hermes_runtime_host = "192.168.2.50"
+  hermes_runtime_host = "127.0.0.1"
   # The static port in services/hermes-runtime.hcl.
   hermes_runtime_ssh_port = 2222
+  # The role macos_hermes builds `macos_hermes_version` in a folder of this name.
+  hermes_version = "0.23.4"
+  hermes_install = "/opt/nomad/hermes/${local.hermes_version}"
 }
 
 ### Where Hermes's shell, files, Python and browser run: a gVisor sandbox with
 ### no credentials and no LAN. The node needs
-### bootstrap/playbooks/configure_gvisor.yml first.
+### `just macbook` in bootstrap/ first.
 resource "nomad_job" "hermes_runtime" {
   detach = false
 
   jobspec = templatefile("${path.module}/services/hermes-runtime.hcl", {
-    hostname        = "radxa-dragon-q6a"
-    host            = local.hermes_runtime_host
-    version         = "0.1.2"
+    version         = "0.1.3"
     ssh_secret      = vault_kv_secret_v2.hermes_runtime_host.path
     authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
-    ov_proxy        = "192.168.2.50:1934"
+    # The Mac, as its VM sees it.
+    ov_proxy = "192.168.5.2:1934"
   })
 }
 
@@ -256,9 +229,8 @@ resource "nomad_job" "hermes" {
     merge(local.llm_proxy_vars.hermes, {
       llm_proxy_placeholder = local.llm_proxy_placeholder
 
-      hermes_hostname = "radxa-dragon-q6a"
-      hermes_host     = "192.168.2.50"
-      hermes_version  = "0.23.4-3"
+      hermes_install = local.hermes_install
+      tunnel_dir     = "/opt/nomad/hermes"
 
       # Must equal the infrastructure root's `hermes_dashboard_redirect_url`
       # (oidc.tf) minus /auth/callback. Nothing links the two roots but this.
@@ -268,6 +240,7 @@ resource "nomad_job" "hermes" {
           hermes_dashboard_public_url = "https://hermes-gateway.lab.orangecluster.nl"
           runtime_host                = local.hermes_runtime_host
           runtime_ssh_port            = local.hermes_runtime_ssh_port
+          hermes_install              = local.hermes_install
         }
       ))))
       ask_diagnostician = templatefile("${path.module}/services/hermes/ask_diagnostician.py", {
@@ -291,7 +264,8 @@ resource "nomad_job" "hermes" {
 
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
       external_skills_jasperhg90_ref = "main"
-      openviking_host                = "192.168.2.50"
+      openviking_domain              = "openviking-api.lab.orangecluster.nl"
+      agentgateway_domain            = local.agentgateway_domain
       # Must equal the ov_account this job's identity-token role emits, set in
       # the INFRASTRUCTURE root (var.vault_openviking_workloads). Two roots,
       # two states, so nothing links them but this comment: change one and the
@@ -311,7 +285,7 @@ resource "nomad_job" "hermes" {
       github_token_refresher_script = file("${path.module}/services/hermes/github_token_refresher.py")
       # In the alloc dir every task of the job shares. The refresher writes it;
       # hermes's git credential helper and GitHub MCP wrapper read it.
-      github_token_file      = "/alloc/data/github-token"
+      github_token_file      = "$${NOMAD_ALLOC_DIR}/data/github-token"
       gitconfig              = file("${path.module}/services/hermes/gitconfig")
       runtime_ssh_secret     = vault_kv_secret_v2.hermes_runtime_client.path
       runtime_known_host     = "[${local.hermes_runtime_host}]:${local.hermes_runtime_ssh_port} ${trimspace(tls_private_key.hermes_runtime["host"].public_key_openssh)}"

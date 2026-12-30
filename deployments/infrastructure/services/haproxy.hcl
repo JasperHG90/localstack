@@ -210,7 +210,7 @@ backend ovdash
 backend hermesgw
     http-request set-header X-Forwarded-Proto https
     http-request set-header X-Forwarded-For %[src]
-    server hermesgw1 192.168.2.50:9119 check
+    server hermesgw1 192.168.2.32:9119 check
 
 # openobserve: straight to OpenObserve's 5080, with no proxy in front. It signs
 # people in itself, through Dex ("Login with SSO") or as root (ADR 0057). The

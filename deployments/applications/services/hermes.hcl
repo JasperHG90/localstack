@@ -1,29 +1,83 @@
+# Both programs of Hermes, the gateway and the dashboard, run the agent, so both get this.
+locals {
+  hermes_secrets = <<EOF
+{{- with secret "${telegram_secret}" }}
+TELEGRAM_BOT_TOKEN={{ .Data.data.bot_token }}
+{{- end }}
+{{- with secret "${email_secret}" }}
+EMAIL_PASSWORD={{ .Data.data.EMAIL_PASSWORD }}
+{{- end }}
+{{- with secret "${nomad_secret}" }}
+NOMAD_TOKEN={{ .Data.data.token }}
+{{- end }}
+OPENVIKING_API_KEY=${openviking_proxy_placeholder}
+OPENVIKING_ACCOUNT=${openviking_account}
+OPENVIKING_USER=${openviking_user}
+{{- with secret "${api_server_secret}" }}
+API_SERVER_KEY={{ .Data.data.key }}
+{{- end }}
+AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
+{{- with secret "${a2a_secret}" }}
+A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
+{{- end }}
+{{- with secret "${maintainer_report_secret}" }}
+WEBHOOK_SECRET={{ .Data.data.secret }}
+{{- end }}
+EOF
+
+  hermes_ssh_key = <<EOF
+{{- with secret "${runtime_ssh_secret}" }}{{ .Data.data.private_key }}{{ end }}
+EOF
+
+  hermes_env = {
+    # The image set these.
+    HOME                    = "/opt/data"
+    HERMES_WRITE_SAFE_ROOT  = "/opt/data"
+    HERMES_WEB_DIST         = "${hermes_install}/web"
+    HERMES_TUI_DIR          = "${hermes_install}/tui"
+    PYTHONUNBUFFERED        = "1"
+    PYTHONDONTWRITEBYTECODE = "1"
+    PATH                    = "${hermes_install}/src/.venv/bin:${hermes_install}/node/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    # The container had no local time, and the Mac has Dutch time.
+    TZ                = "UTC"
+    GIT_CONFIG_SYSTEM = "$${NOMAD_TASK_DIR}/gitconfig"
+
+    HERMES_HOME            = "/opt/data"
+    HERMES_YOLO_MODE       = "true"
+    OPENVIKING_ENDPOINT    = "http://127.0.0.1:${openviking_proxy_port}"
+    NOMAD_ADDR             = "http://192.168.2.30:4646"
+    CONSUL_ADDR            = "http://192.168.2.30:8500"
+    TELEGRAM_ALLOWED_USERS = "${telegram_allowed_users}"
+    TELEGRAM_HOME_CHANNEL  = "${telegram_allowed_users}"
+    EMAIL_ADDRESS          = "${hermes_email_address}"
+    EMAIL_IMAP_HOST        = "imap.gmail.com"
+    EMAIL_SMTP_HOST        = "smtp.gmail.com"
+    DIGEST_EMAIL           = "${hermes_digest_email}"
+    API_SERVER_ENABLED     = "true"
+    API_SERVER_HOST        = "0.0.0.0"
+    GATEWAY_HEALTH_TIMEOUT = "5"
+
+    # Other agents reach Hermes through agentgateway and the tunnel below. The
+    # reply timeout stays under HAProxy's 600s.
+    A2A_HOST          = "127.0.0.1"
+    A2A_PORT          = "9900"
+    A2A_TRUSTED_PEERS = "${a2a_callers}"
+    A2A_PUBLIC_URL    = "${a2a_public_url}"
+    A2A_AGENT_NAME    = "Hermes"
+    A2A_REPLY_TIMEOUT = "570"
+
+    HERMES_DASHBOARD_OIDC_ISSUER    = "${vault_oidc_issuer}"
+    HERMES_DASHBOARD_OIDC_CLIENT_ID = "${hermes_dashboard_oidc_client_id}"
+    HERMES_DASHBOARD_OIDC_SCOPES    = "openid email"
+  }
+}
+
 job "hermes" {
   datacenters = ["localstack"]
   type        = "service"
+  node_pool   = "macbook"
 
   group "hermes" {
-    # A new image takes about 1.5 minutes to pull on radxa, then the `config`
-    # prestart task runs for over a minute before `hermes` starts, so Nomad's
-    # default 5-minute healthy deadline failed the 0.21 and 0.22 deployments
-    # while every task ran fine.
-    update {
-      healthy_deadline  = "10m"
-      progress_deadline = "15m"
-    }
-
-    constraint {
-      attribute = "$${attr.unique.hostname}"
-      value     = "${hermes_hostname}"
-    }
-
-    volume "hermes_data_volume" {
-      type            = "host"
-      source          = "hermes_data"
-      access_mode     = "single-node-writer"
-      attachment_mode = "file-system"
-    }
-
     network {
       port "gateway" {
         static = 8642
@@ -37,16 +91,11 @@ job "hermes" {
     # The main Hermes entrypoint only copies defaults when files are MISSING,
     # so writing our files here ensures they take precedence.
     task "config" {
-      driver = "podman"
+      driver = "raw_exec"
 
       lifecycle {
         hook    = "prestart"
         sidecar = false
-      }
-
-      volume_mount {
-        volume      = "hermes_data_volume"
-        destination = "/opt/data"
       }
 
       # The job's OWN Vault role, not the default `nomad-workloads`. It carries
@@ -57,23 +106,9 @@ job "hermes" {
         role = "hermes"
       }
 
-      user = "0"
-
       config {
-        image      = "ghcr.io/jasperhg90/hermes:${hermes_version}"
-        entrypoint = ["/bin/sh"]
-        args       = ["/tmp/setup.sh"]
-
-        volumes = [
-          "local/hermes.env:/tmp/hermes/hermes.env",
-          "local/config.yaml:/tmp/hermes/config.yaml",
-          "local/SOUL.md:/tmp/hermes/SOUL.md",
-          "local/setup.sh:/tmp/setup.sh",
-          "local/skills-bundle.tsv:/tmp/hermes/skills-bundle.tsv:ro",
-          "local/model-providers:/tmp/hermes/model-providers:ro",
-          "local/ask_diagnostician:/tmp/hermes/ask_diagnostician:ro",
-          "local/ask_maintainer:/tmp/hermes/ask_maintainer:ro",
-        ]
+        command = "/bin/sh"
+        args    = ["$${NOMAD_TASK_DIR}/setup.sh"]
       }
 
       template {
@@ -84,21 +119,22 @@ set -e
 mkdir -p /opt/data/sessions /opt/data/memories /opt/data/cron \
          /opt/data/hooks /opt/data/logs /opt/data/skills /opt/data/plugins
 
-# Ensure ownership so subsequent hermes user processes can write
-HERMES_UID=$(id -u hermes 2>/dev/null || echo 1000)
-HERMES_GID=$(id -g hermes 2>/dev/null || echo 1000)
-chown -R $HERMES_UID:$HERMES_GID /opt/data 2>/dev/null || true
+cd "$NOMAD_TASK_DIR"
+cp hermes.env /opt/data/.env
+cp config.yaml /opt/data/config.yaml
+cp SOUL.md /opt/data/SOUL.md
+chmod 0600 /opt/data/.env /opt/data/config.yaml
 
-cp /tmp/hermes/hermes.env /opt/data/.env
-cp /tmp/hermes/config.yaml /opt/data/config.yaml
-cp /tmp/hermes/SOUL.md /opt/data/SOUL.md
+# The ssh settings that name this file are the role macos_hermes's.
+mkdir -p -m 0700 /opt/data/.ssh
+cp runtime_known_hosts /opt/data/.ssh/runtime_known_hosts
 
 # IaC-managed read-only skill library. Refreshed from scratch every deploy
 # so removed skills are pruned. Wired into config.yaml via
 # skills.external_dirs; the agent cannot modify files here (enforced by
 # Hermes: skill_manage refuses writes outside HERMES_HOME/skills).
 # Writable agent skills live in /opt/data/skills/ and are never touched here.
-if [ -f /tmp/hermes/skills-bundle.tsv ]; then
+if [ -f skills-bundle.tsv ]; then
   rm -rf /opt/data/skills-library
   mkdir -p /opt/data/skills-library
   while IFS='|' read -r path_b64 body_b64; do
@@ -106,11 +142,11 @@ if [ -f /tmp/hermes/skills-bundle.tsv ]; then
     skill_path=$(printf '%s' "$path_b64" | base64 -d)
     mkdir -p "/opt/data/skills-library/$skill_path"
     printf '%s' "$body_b64" | base64 -d > "/opt/data/skills-library/$skill_path/SKILL.md"
-  done < /tmp/hermes/skills-bundle.tsv
+  done < skills-bundle.tsv
 fi
 
 # External read-only library: JasperHG90/skills (public, refresh per deploy).
-# Tarball avoids needing git in the image. Failure here is non-fatal: the
+# Failure here is non-fatal: the
 # agent loses access to those skills but the deploy continues.
 EXT_JG_REF="${external_skills_jasperhg90_ref}"
 rm -rf /opt/data/skills-library-jasperhg90
@@ -125,18 +161,15 @@ fi
 # IaC-managed model-provider profiles (e.g. the LLM gateway). Auto-discovered
 # by the provider registry from $HERMES_HOME/plugins/model-providers/. Refreshed
 # each deploy so the profile stays in lockstep with config.yaml.
-if [ -d /tmp/hermes/model-providers ]; then
+if [ -d model-providers ]; then
   rm -rf /opt/data/plugins/model-providers
   mkdir -p /opt/data/plugins/model-providers
-  cp -r /tmp/hermes/model-providers/* /opt/data/plugins/model-providers/
+  cp -r model-providers/* /opt/data/plugins/model-providers/
   echo "hermes: model-provider plugins synced"
 fi
 
 rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer
-cp -r /tmp/hermes/ask_diagnostician /tmp/hermes/ask_maintainer /opt/data/plugins/
-
-# Final ownership pass — everything we just wrote
-chown -R $HERMES_UID:$HERMES_GID /opt/data 2>/dev/null || true
+cp -r ask_diagnostician ask_maintainer /opt/data/plugins/
 
 echo "hermes: config sync complete"
 EOF
@@ -280,6 +313,13 @@ EOF
       }
 
       template {
+        data        = <<EOF
+${runtime_known_host}
+EOF
+        destination = "local/runtime_known_hosts"
+      }
+
+      template {
         data        = <<-EOT
 ${soul_md}
 EOT
@@ -307,10 +347,6 @@ EOT
       }
     }
 
-    # ── Gateway: main Hermes agent process ──
-    # Uses the ORIGINAL entrypoint which creates dirs, syncs bundled skills,
-    # then runs `hermes gateway run`.
-
     # Hermes reads its OpenViking credential from the environment, and a running
     # process cannot have its environment changed. Vault identity tokens carry
     # no lease, so consul-template re-reads one every five minutes by default and
@@ -321,7 +357,7 @@ EOT
     # `change_mode = "noop"`, the proxy reads it per request, and Hermes holds a
     # constant endpoint for the life of the process.
     task "ov-auth-proxy" {
-      driver = "podman"
+      driver = "raw_exec"
 
       lifecycle {
         hook    = "prestart"
@@ -333,22 +369,13 @@ EOT
       }
 
       config {
-        image        = "docker.io/library/python:3.13-alpine"
-        network_mode = "host"
-        entrypoint   = ["python3"]
-        args         = ["/local/ov_auth_proxy.py"]
-
-        volumes = [
-          "local/ov_auth_proxy.py:/local/ov_auth_proxy.py:ro",
-        ]
+        command = "${hermes_install}/src/.venv/bin/python"
+        args    = ["-I", "-u", "$${NOMAD_TASK_DIR}/ov_auth_proxy.py"]
       }
 
       env {
-        OV_UPSTREAM   = "http://${openviking_host}:1933"
-        OV_TOKEN_FILE = "/secrets/ov_token"
-        # The runtime calls it across the sandbox bridge. ufw admits that
-        # bridge and nothing else.
-        OV_LISTEN_HOST = "0.0.0.0"
+        OV_UPSTREAM    = "https://${openviking_domain}"
+        OV_TOKEN_FILE  = "$${NOMAD_SECRETS_DIR}/ov_token"
         OV_LISTEN_PORT = "${openviking_proxy_port}"
       }
 
@@ -377,9 +404,10 @@ EOTOKEN
     }
 
     ### Adds this job's Vault token to its model calls, on
-    ### 127.0.0.1:${llm_proxy_port} (services/agentgateway/token_proxy.yaml).
+    ### 127.0.0.1:${llm_proxy_port}. agentgateway, which the other jobs use for this, has no
+    ### build for an Intel Mac.
     task "llm-token-proxy" {
-      driver = "podman"
+      driver = "raw_exec"
 
       lifecycle {
         hook    = "prestart"
@@ -391,16 +419,21 @@ EOTOKEN
       }
 
       config {
-        image        = "cr.agentgateway.dev/agentgateway:v${agentgateway_version}"
-        args         = ["-f", "/local/proxy.json"]
-        network_mode = "host"
+        command = "${hermes_install}/src/.venv/bin/python"
+        args    = ["-I", "-u", "$${NOMAD_TASK_DIR}/ov_auth_proxy.py"]
+      }
+
+      env {
+        OV_UPSTREAM    = "https://${agentgateway_domain}"
+        OV_TOKEN_FILE  = "$${NOMAD_SECRETS_DIR}/token"
+        OV_LISTEN_PORT = "${llm_proxy_port}"
       }
 
       template {
-        data        = <<EOF
-${llm_proxy_json}
-EOF
-        destination = "local/proxy.json"
+        data        = <<EOPROXY
+${ov_auth_proxy_script}
+EOPROXY
+        destination = "local/ov_auth_proxy.py"
       }
 
       ### noop: each poll mints a new token, and the proxy reads the new file by
@@ -413,7 +446,6 @@ EOF
         change_mode = "noop"
       }
 
-      ### 81 MiB peak with 6 parallel calls of 3 MB.
       resources {
         cpu    = 50
         memory = 96
@@ -427,7 +459,7 @@ EOF
     # so the file in the alloc dir always holds at least that. Only this task
     # can mint: the `hermes-github` role binds on the task name.
     task "github-token-refresher" {
-      driver = "podman"
+      driver = "raw_exec"
 
       lifecycle {
         hook    = "prestart"
@@ -439,19 +471,13 @@ EOF
       }
 
       config {
-        image        = "docker.io/library/python:3.13-alpine"
-        network_mode = "host"
-        entrypoint   = ["python3"]
-        args         = ["/local/github_token_refresher.py"]
-
-        volumes = [
-          "local/github_token_refresher.py:/local/github_token_refresher.py:ro",
-        ]
+        command = "${hermes_install}/src/.venv/bin/python"
+        args    = ["-I", "-u", "$${NOMAD_TASK_DIR}/github_token_refresher.py"]
       }
 
       env {
         VAULT_ADDR        = "http://192.168.2.30:8200"
-        VAULT_TOKEN_FILE  = "/secrets/vault_token"
+        VAULT_TOKEN_FILE  = "$${NOMAD_SECRETS_DIR}/vault_token"
         GH_VAULT_PATH     = "github/token/hermes"
         GH_TOKEN_FILE     = "${github_token_file}"
         GH_MARGIN_SECONDS = "1200"
@@ -471,17 +497,12 @@ EOREFRESHER
     }
 
     task "hermes" {
-      driver = "podman"
-
-      volume_mount {
-        volume      = "hermes_data_volume"
-        destination = "/opt/data"
-      }
+      driver = "raw_exec"
 
       service {
-        name    = "hermes"
-        port    = "gateway"
-        address = "${hermes_host}"
+        name     = "hermes"
+        port     = "gateway"
+        provider = "nomad"
 
         tags = ["http", "hermes", "agent"]
 
@@ -503,46 +524,24 @@ EOREFRESHER
 
 
       template {
-        data = <<EOF
-{{- with secret "${telegram_secret}" }}
-TELEGRAM_BOT_TOKEN={{ .Data.data.bot_token }}
-{{- end }}
-{{- with secret "${email_secret}" }}
-EMAIL_PASSWORD={{ .Data.data.EMAIL_PASSWORD }}
-{{- end }}
-{{- with secret "${nomad_secret}" }}
-NOMAD_TOKEN={{ .Data.data.token }}
-{{- end }}
-OPENVIKING_API_KEY=${openviking_proxy_placeholder}
-OPENVIKING_ACCOUNT=${openviking_account}
-OPENVIKING_USER=${openviking_user}
-{{- with secret "${api_server_secret}" }}
-API_SERVER_KEY={{ .Data.data.key }}
-{{- end }}
-AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
-{{- with secret "${a2a_secret}" }}
-A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
-{{- end }}
-{{- with secret "${maintainer_report_secret}" }}
-WEBHOOK_SECRET={{ .Data.data.secret }}
-{{- end }}
-EOF
-
+        data        = local.hermes_secrets
         destination = "secrets/file.env"
         env         = true
       }
 
-      # Prune bundled skills overridden by IaC skills-library, then run gateway.
-      # The base image's entrypoint runs skills_sync.py which copies bundled
-      # skills into /opt/data/skills/. Several of those collide with skills we
-      # ship via skills-library, and Hermes refuses to load ambiguous names —
-      # silently breaking cron jobs like hermes-watcher and cluster-watchdog.
-      # We invoke the prune AFTER entrypoint setup (entrypoint execs $@ if $1
-      # is on PATH) so the venv is active and skills_sync.py has already run.
+      # skills_sync.py copies Hermes's bundled skills into /opt/data/skills. Several
+      # collide with skills we ship via skills-library, and Hermes refuses to load
+      # ambiguous names, which silently breaks cron jobs like hermes-watcher and
+      # cluster-watchdog. So the prune comes after it. The image's start-up ran the first
+      # two scripts.
       template {
         data        = <<-EOT
           #!/bin/sh
           set -e
+          cd ${hermes_install}/src
+          python scripts/docker_config_migrate.py || echo "WARN: config migration failed"
+          python tools/skills_sync.py || echo "WARN: skills sync failed"
+          cd /opt/data
           if [ -d /opt/data/skills-library ]; then
             find /opt/data/skills-library -name SKILL.md \
               | sed -e 's|^/opt/data/skills-library/||' -e 's|/SKILL.md$||' \
@@ -556,7 +555,7 @@ EOF
           # The refresher starts alongside; give it a moment to write the
           # GitHub token before the MCP server first reads it.
           i=0
-          while [ ! -s ${github_token_file} ] && [ $i -lt 60 ]; do i=$((i+1)); sleep 1; done
+          while [ ! -s "${github_token_file}" ] && [ $i -lt 60 ]; do i=$((i+1)); sleep 1; done
           exec hermes gateway run
         EOT
         destination = "local/start-hermes.sh"
@@ -570,83 +569,21 @@ EOGITCONFIG
         destination = "local/gitconfig"
       }
 
-      # uid 10000 is the image's `hermes` user. ssh refuses a key that others
-      # can read.
       template {
-        data        = <<EOF
-{{- with secret "${runtime_ssh_secret}" }}{{ .Data.data.private_key }}{{ end }}
-EOF
+        data        = local.hermes_ssh_key
         destination = "secrets/runtime_key"
         perms       = "0400"
-        uid         = 10000
-        gid         = 10000
       }
 
-      template {
-        data        = <<EOF
-${runtime_known_host}
-EOF
-        destination = "local/ssh_known_hosts"
-      }
+      env = local.hermes_env
 
-      # Hermes shares one SSH connection and sets no keepalive. When the runtime
-      # restarts, the peer vanishes and every command hangs for 11 minutes.
-      template {
-        data        = <<EOF
-Host *
-  ServerAliveInterval 5
-  ServerAliveCountMax 3
-EOF
-        destination = "local/ssh_keepalive.conf"
-      }
-
-      env {
-        HERMES_HOME            = "/opt/data"
-        HERMES_YOLO_MODE       = "true"
-        OPENVIKING_ENDPOINT    = "http://127.0.0.1:${openviking_proxy_port}"
-        NOMAD_ADDR             = "http://192.168.2.30:4646"
-        CONSUL_ADDR            = "http://192.168.2.30:8500"
-        TELEGRAM_ALLOWED_USERS = "${telegram_allowed_users}"
-        TELEGRAM_HOME_CHANNEL  = "${telegram_allowed_users}"
-        EMAIL_ADDRESS          = "${hermes_email_address}"
-        EMAIL_IMAP_HOST        = "imap.gmail.com"
-        EMAIL_SMTP_HOST        = "smtp.gmail.com"
-        DIGEST_EMAIL           = "${hermes_digest_email}"
-        API_SERVER_ENABLED     = "true"
-        API_SERVER_HOST        = "0.0.0.0"
-        GATEWAY_HEALTH_TIMEOUT = "5"
-
-        # Other agents reach Hermes through agentgateway, which runs on this
-        # node. The reply timeout stays under HAProxy's 600s.
-        A2A_HOST          = "127.0.0.1"
-        A2A_PORT          = "9900"
-        A2A_TRUSTED_PEERS = "${a2a_callers}"
-        A2A_PUBLIC_URL    = "${a2a_public_url}"
-        A2A_AGENT_NAME    = "Hermes"
-        A2A_REPLY_TIMEOUT = "570"
-
-        # The dashboard is what Hermes Desktop connects to. s6 supervises it
-        # beside the gateway once HERMES_DASHBOARD is set. It binds 0.0.0.0:9119
-        # and refuses to start on that bind without an auth provider.
-        HERMES_DASHBOARD                = "1"
-        HERMES_DASHBOARD_OIDC_ISSUER    = "${vault_oidc_issuer}"
-        HERMES_DASHBOARD_OIDC_CLIENT_ID = "${hermes_dashboard_oidc_client_id}"
-        HERMES_DASHBOARD_OIDC_SCOPES    = "openid email"
-      }
+      # Nomad's default is SIGINT.
+      kill_signal  = "SIGTERM"
+      kill_timeout = "20s"
 
       config {
-        image        = "ghcr.io/jasperhg90/hermes:${hermes_version}"
-        args         = ["sh", "/local/start-hermes.sh"]
-        network_mode = "host"
-        shm_size     = "1g"
-        force_pull   = true
-
-        volumes = [
-          "local/start-hermes.sh:/local/start-hermes.sh:ro",
-          "local/gitconfig:/etc/gitconfig:ro",
-          "local/ssh_known_hosts:/etc/ssh/ssh_known_hosts:ro",
-          "local/ssh_keepalive.conf:/etc/ssh/ssh_config.d/keepalive.conf:ro",
-        ]
+        command = "/bin/sh"
+        args    = ["$${NOMAD_TASK_DIR}/start-hermes.sh"]
       }
 
       # The gateway and one voice transcription peak at 1.34 GB together. Shell,
@@ -654,6 +591,98 @@ EOF
       resources {
         cpu    = 2000
         memory = 1536
+      }
+    }
+
+    # What Hermes Desktop connects to. It refuses to start on 0.0.0.0 without an auth
+    # provider.
+    task "dashboard" {
+      driver = "raw_exec"
+
+      service {
+        name     = "hermes-dashboard"
+        port     = "dashboard"
+        provider = "nomad"
+
+        check {
+          type     = "tcp"
+          port     = "dashboard"
+          interval = "15s"
+          timeout  = "5s"
+        }
+      }
+
+      vault {
+        role = "hermes"
+      }
+
+      template {
+        data        = local.hermes_secrets
+        destination = "secrets/file.env"
+        env         = true
+      }
+
+      template {
+        data        = <<EOGITCONFIG
+${gitconfig}
+EOGITCONFIG
+        destination = "local/gitconfig"
+      }
+
+      env = local.hermes_env
+
+      kill_signal = "SIGTERM"
+
+      config {
+        command  = "${hermes_install}/src/.venv/bin/hermes"
+        args     = ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open"]
+        work_dir = "/opt/data"
+      }
+
+      resources {
+        cpu    = 500
+        memory = 512
+      }
+    }
+  }
+
+  # agentgateway dials Hermes's A2A and webhook listeners on its own loopback, and this
+  # brings them there (ADR 0075). The key can open these two and nothing else
+  # (bootstrap/roles/hermes_tunnel). A group of its own, so that a tunnel that is down
+  # leaves Hermes running.
+  group "tunnel" {
+    restart {
+      attempts = 10
+      interval = "5m"
+      delay    = "10s"
+      mode     = "delay"
+    }
+
+    task "tunnel" {
+      driver = "raw_exec"
+
+      config {
+        command = "/usr/bin/ssh"
+        args = [
+          "-F", "none", "-N", "-T",
+          "-i", "${tunnel_dir}/tunnel_key",
+          "-o", "IdentitiesOnly=yes",
+          "-o", "BatchMode=yes",
+          "-o", "StrictHostKeyChecking=yes",
+          "-o", "UserKnownHostsFile=${tunnel_dir}/tunnel_known_hosts",
+          "-o", "ConnectTimeout=10",
+          "-o", "ExitOnForwardFailure=yes",
+          "-o", "ServerAliveInterval=15",
+          "-o", "ServerAliveCountMax=3",
+          "-R", "127.0.0.1:9900:127.0.0.1:9900",
+          "-R", "127.0.0.1:8644:127.0.0.1:8644",
+          "hermes-tunnel@192.168.2.50",
+        ]
+      }
+
+      resources {
+        cpu    = 50
+        memory = 32
       }
     }
   }
