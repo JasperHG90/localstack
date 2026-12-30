@@ -7,6 +7,9 @@ inventory and a playbook of its own, because Nomad, Vault and Consul have no
 riscv64 build. See
 [How to deploy the cluster maintainer](../docs/how-to/deploy-the-cluster-maintainer.md).
 
+The MacBook has its own inventory and playbook too, because it is a Mac. Run
+`just macbook`. [Its page](../.okf/nodes/macbook.md) says what to do on the Mac first.
+
 ## Prerequisites
 
 ### Environment Variables

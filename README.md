@@ -4,7 +4,7 @@
 
 Infrastructure-as-code for a personal homelab cluster: an amd64 mini PC
 (firebat) as the manager, plus Orange Pi, Raspberry Pi, Jetson Orin Nano and
-Radxa boards as workers. One page per node is in
+Radxa boards as workers, and a MacBook for Hermes. One page per node is in
 [`.okf/nodes/`](./.okf/nodes/index.md). Built on the HashiCorp stack (Nomad,
 Vault, Consul) with Podman as the container runtime.
 

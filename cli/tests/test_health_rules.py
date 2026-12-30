@@ -13,9 +13,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import respx
 
 from localstack_cli.api.health import Health, eligible_nodes, judge, judge_all
-from localstack_cli.api.nomad import Job, Node, _parse_job
+from localstack_cli.api.nomad import Job, Node, _parse_job, job_statuses, list_nodes
 
 FIXTURES = Path(__file__).parent / "fixtures" / "capture"
 
@@ -239,6 +240,35 @@ def test_a_system_job_with_no_node_count_is_not_called_healthy() -> None:
 def test_a_running_system_job_with_no_node_count_is_also_unknown() -> None:
     """Not healthy either: 5 running against an unknown target proves nothing."""
     assert judge(jobs()["node-exporter"], 0).health is Health.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("pool", "running", "health", "counts"),
+    [
+        ("default", 5, Health.HEALTHY, "5/5"),
+        ("default", 4, Health.DEGRADED, "4/5"),
+        ("macbook", 1, Health.HEALTHY, "1/1"),
+        ("all", 6, Health.HEALTHY, "6/6"),
+        ("all", 5, Health.DEGRADED, "5/6"),
+    ],
+)
+@respx.mock
+def test_a_system_job_is_judged_by_the_nodes_of_its_pool(
+    pool: str, running: int, health: Health, counts: str
+) -> None:
+    node = {"Status": "ready", "SchedulingEligibility": "eligible", "Drain": False}
+    pools = ["default"] * 5 + ["macbook"]
+    respx.get("http://nomad/v1/nodes").respond(
+        json=[node | {"Name": f"n{i}", "NodePool": name} for i, name in enumerate(pools)]
+    )
+    job = {"Name": "exporter", "Type": "system", "Status": "running", "NodePool": pool}
+    respx.get("http://nomad/v1/jobs/statuses").respond(
+        json=[job | {"GroupCountSum": 1, "Allocs": [{"ClientStatus": "running"}] * running}]
+    )
+
+    [verdict] = judge_all(job_statuses("http://nomad", None), list_nodes("http://nomad", None))
+
+    assert (verdict.health, verdict.counts) == (health, counts)
 
 
 def test_only_system_jobs_need_the_node_count() -> None:

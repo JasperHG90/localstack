@@ -1,0 +1,100 @@
+# The Linux VM that Nomad's docker driver uses. Everything in it is sandbox: gVisor is
+# Docker's default runtime, and the VM reaches the internet and Hermes's OpenViking
+# proxy on the Mac, not the LAN.
+vmType: vz
+images:
+  - location: {{ macos_node_vm_image }}
+    arch: x86_64
+    digest: sha256:{{ macos_node_vm_image_sha256 }}
+cpus: 6
+memory: 6GiB
+disk: 60GiB
+
+# The VM sees no file of the Mac. Nomad's job folders hold the tokens of the native jobs,
+# so a container here gets its /local, /secrets and /alloc empty: hand it its inputs as
+# environment variables.
+mounts: []
+
+containerd:
+  system: false
+  user: false
+
+portForwards:
+  - guestSocket: /var/run/docker.sock
+    hostSocket: {{ macos_node_root }}/run/docker.sock
+
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      command -v runsc && command -v dockerd && exit 0
+      export DEBIAN_FRONTEND=noninteractive
+
+      mkdir -p /etc/nftables.d /etc/docker /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d
+      # 192.168.5.2 is the Mac as the VM sees it, loopback listeners included.
+      cat > /etc/nftables.d/sandbox-egress.nft <<'EOF'
+      table inet sandbox_egress
+      delete table inet sandbox_egress
+      table inet sandbox_egress {
+        chain fence {
+          ct state established,related accept
+          ip daddr 192.168.5.2 tcp dport 1934 accept
+          ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+          meta nfproto ipv6 drop
+        }
+        chain forward {
+          type filter hook forward priority -10; policy accept;
+          iifname "docker0" jump fence
+        }
+        chain output {
+          type filter hook output priority -10; policy accept;
+          oifname { "lo", "docker0" } accept
+          ip daddr 192.168.5.0/24 meta l4proto { tcp, udp } th dport 53 accept
+          udp dport 67 accept
+          jump fence
+        }
+        chain input {
+          type filter hook input priority -10; policy accept;
+          iifname "docker0" ct state new drop
+        }
+      }
+      EOF
+      cat > /etc/systemd/system/sandbox-egress.service <<'EOF'
+      [Unit]
+      Description=Firewall rules for the sandbox
+      Before=docker.service
+      [Service]
+      Type=oneshot
+      RemainAfterExit=true
+      ExecStart=/usr/sbin/nft -f /etc/nftables.d/sandbox-egress.nft
+      [Install]
+      WantedBy=multi-user.target
+      EOF
+      # Without the rules a container reaches the whole LAN.
+      cat > /etc/systemd/system/docker.service.d/sandbox-egress.conf <<'EOF'
+      [Unit]
+      Requires=sandbox-egress.service
+      After=sandbox-egress.service
+      EOF
+      printf '[Socket]\nSocketUser={{ '{{.User}}' }}\n' > /etc/systemd/system/docker.socket.d/override.conf
+      echo '{"default-runtime": "runsc", "runtimes": {"runsc": {"path": "/usr/bin/runsc"}}, "dns": ["1.1.1.1", "9.9.9.9"]}' \
+        > /etc/docker/daemon.json
+
+      curl -fsSL https://gvisor.dev/archive.key | gpg --dearmor --yes -o /usr/share/keyrings/gvisor.gpg
+      echo "deb [arch=amd64 signed-by=/usr/share/keyrings/gvisor.gpg] https://storage.googleapis.com/gvisor/releases {{ macos_node_gvisor_release }} main" \
+        > /etc/apt/sources.list.d/gvisor.list
+      apt-get update
+      apt-get install -y --no-install-recommends nftables "runsc={{ macos_node_gvisor_release }}*"
+      systemctl disable --now nftables.service
+      systemctl enable --now sandbox-egress.service
+      apt-get install -y --no-install-recommends docker.io
+      systemctl daemon-reload
+      systemctl restart docker.socket docker.service
+
+probes:
+  - description: Docker answers
+    script: |
+      #!/bin/bash
+      timeout 300s bash -c 'until docker info >/dev/null 2>&1; do sleep 3; done'
+    hint: See /var/log/cloud-init-output.log in the VM.
