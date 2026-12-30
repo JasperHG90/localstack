@@ -3,7 +3,7 @@
   "slug": "hermes-apple-tools",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "b7714e185075cbcd6e953a03065c97f537e8863ee988ae31c3de6cb66e9745aa",
-    "started_at": "2026-12-30T18:49:27+00:00",
+    "n": 2,
+    "binds": "bdb4ddde71e1f10567d3dceee86350f8bcff76bfa3734f5734edeab2b5325713",
+    "started_at": "2026-12-30T18:59:41+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "b7714e185075cbcd6e953a03065c97f537e8863ee988ae31c3de6cb66e9745aa",
+  "plan_hash": "bdb4ddde71e1f10567d3dceee86350f8bcff76bfa3734f5734edeab2b5325713",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -65,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T18:59:10+00:00"
+  "at": "2026-12-30T18:59:41+00:00"
 }

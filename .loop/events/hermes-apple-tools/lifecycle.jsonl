@@ -4,3 +4,6 @@
 {"at": "2026-12-30T18:49:09+00:00", "by": "promote", "from": "stub", "grant": "g32", "kind": "transition", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/agent", "step": "ticket-promote", "to": "planning"}
 {"at": "2026-12-30T18:49:27+00:00", "binds": "b7714e185075cbcd6e953a03065c97f537e8863ee988ae31c3de6cb66e9745aa", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-30T18:51:15+00:00", "dispatched_at": "2026-12-30T18:49:27+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T18:50:48+00:00"}}
+{"agent": "loop-eval-writer", "at": "2026-12-30T18:51:38+00:00", "hash": "1b9485f55053b318cedf7075fb17066d002a83c9247c5dd587bd8a224f71a044", "kind": "eval-written", "rows": 14, "schema_version": "1.0"}
+{"agent": "loop-eval-writer", "at": "2026-12-30T18:52:10+00:00", "hash": "18453bb734f5a66e4b893545202dc0058894620b158870854a37e684822ceacf", "kind": "eval-written", "rows": 14, "schema_version": "1.0"}
+{"at": "2026-12-30T18:59:41+00:00", "binds": "bdb4ddde71e1f10567d3dceee86350f8bcff76bfa3734f5734edeab2b5325713", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
