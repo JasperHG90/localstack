@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T15:46:45+00:00'
+  at: '2026-12-30T15:47:19+00:00'
 slug: hermes-on-macbook
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-on-macbook/3
@@ -24,7 +24,9 @@ for i in $(seq 40); do ssh -i /home/vscode/workspace/.ssh/id_rsa -o BatchMode=ye
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes. The image, built for amd64 on the devcontainer, ran under runsc with the job's capabilities. ssh login, commands and `browse` worked, Vault and the Mac's ssh were blocked, and a file in the Docker volume outlived the container. The login shell's environment held no key. Process 1's environment could not be read by the `agent` user, which is why the count there is 0.
+
+The image cannot be built inside the VM: a build under runsc loses what it installs. Build it elsewhere and push it. The keys stay visible to `docker inspect` in the VM.
 
 ## Files
 
