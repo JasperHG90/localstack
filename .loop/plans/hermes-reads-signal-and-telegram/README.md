@@ -25,15 +25,23 @@ more tools in the same MCP server, `mac`, with the same limits: only in the oper
 Hermes, and read only. No tool sends, deletes, or marks a chat as read.
 
 **Signal.** Signal Desktop is a linked device and keeps an encrypted database on the Mac. Its key is in the
-Keychain, under Signal's own name. `MacTools.app` asks for it when a person opens the app, and macOS remembers the
-answer for the app's signature. Without a person at the screen it never shows a question: the tool says what is
-missing. The database is opened read-only. Messages meant to be seen once are left out.
+Keychain, under Signal's own name. When a person opens `MacTools.app`, it asks for that key once and stores a copy as an item
+of its own, because an own item stays readable after an update of the app
+(spike:hermes-reads-signal-and-telegram/2). The tools read only the copy and never show a question. The database
+is opened read-only. Messages meant to be seen once are left out. Signal's real database has not been opened
+yet: that needs the click.
 
 **Telegram.** Telegram's own app encrypts its data in a format nobody documents, so the tools sign in as one more
 device of the operator, with the library Telethon. A person does this once in the Terminal, with an id and
 a key from my.telegram.org and the code Telegram sends. The session is a file that gives access to
-the whole account. It is kept on the Mac, readable by its user only, next to nothing of Hermes's, and the sandbox cannot
-reach it. The server has functions that read, and no others.
+the whole account. Only the Mac's user can read it, and the sandbox cannot reach it. The server has functions that read, and
+no others. Each call opens the session and closes it, because two of Hermes's processes start the server.
+
+Telegram sends its sign-in codes to a chat of its own (id 777000). With a code, text that steers Hermes could sign
+in elsewhere as the operator and write. So that chat is in no list and cannot be read, by id either.
+
+**Chats that are up to date.** Signal and WhatsApp get new messages only while they run, and nothing starts them after
+a reboot. When one is not running, its tools start it and say to ask again in a minute.
 
 **What a person has to do.** Link Signal with a phone, allow the Keychain question, sign in to Telegram. The how-to page
 for the Mac's apps gets both. Until then each tool says what is missing.
@@ -66,3 +74,4 @@ the missing step at once.
 - R1: The Python that MacTools runs has no build of SQLCipher or Telethon for an Intel Mac. It has both: spike:hermes-reads-signal-and-telegram/1.
 - R2: Asking for Signal's key without a person at the screen hangs instead of failing at once. It fails in half a second: spike:hermes-reads-signal-and-telegram/1.
 - R3: Signal Desktop has no database, or no key in the Keychain, that another program can find. It has both before a phone is linked: spike:hermes-reads-signal-and-telegram/1.
+- R4: An update of MacTools loses its access to Signal's key, so a person has to click again. An item of its own stays readable: spike:hermes-reads-signal-and-telegram/2.
