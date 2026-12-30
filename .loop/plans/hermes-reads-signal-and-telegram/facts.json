@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-reads-signal-and-telegram",
-  "plan_hash": "4045e7e0ca0b5b60deeee787024e8c63aa40a03c8ff465d2fea63fe3820d828e",
+  "plan_hash": "e78c21b7aeddf62aef97c1fed92eb4b547ba784f9b222798395f0d02afc55503",
   "problems": [
     {
       "id": "P1",
