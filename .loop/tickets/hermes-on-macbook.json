@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-on-macbook",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -339,8 +339,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "0a5ded3e82ed73093f1442cacfb0fef3eace69e91eb2228f90d8ef816fbfcfee",
   "intent": {
@@ -374,8 +374,14 @@
       "to": "verifying",
       "at": "2026-12-30T16:32:35+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-30T16:44:02+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T16:32:37+00:00"
+  "at": "2026-12-30T16:44:02+00:00"
 }
