@@ -115,8 +115,8 @@ bot swap will trip over.
 
 ## Sending traces
 
-Send traces to Alloy. It runs an OTLP receiver on every node but
-`hermes-macbook`, bound to loopback, and forwards what it gets to OpenObserve at
+Send traces to Alloy. It runs an OTLP receiver on every node, bound to
+loopback, and forwards what it gets to OpenObserve at
 `192.168.2.29:5080`, the cluster's only trace store:
 
 ```
@@ -157,7 +157,7 @@ Each label Alloy attaches is a column, and the line is in `body`.
 | Stream | Source | Columns to filter on |
 |---|---|---|
 | `nomad` | Nomad task stdout and stderr | `host`, `task`, `nomad_job`, `alloc_id`, `stream` |
-| `journal` | journald on each node | `host`, `unit`, `nodename`, `level` |
+| `journal` | journald on each node, and the files in `/opt/nomad/log` on `hermes-macbook`, which have no `level` | `host`, `unit`, `nodename`, `level` |
 
 Retention is 30 days. Loki also held these lines until it was removed on
 2026-12-11, and its copy was deleted with it.
@@ -289,11 +289,12 @@ OOM-killed.
 
 ## Infra > Hosts in OpenObserve
 
-OpenObserve's Infra > Hosts page lists every node but `hermes-macbook` by
-its Nomad name with CPU, memory, disk, load and network. The `otel-hostmetrics`
-system job sends six metrics for it: `system_cpu_time`, `system_cpu_load_average_15m`,
+OpenObserve's Infra > Hosts page lists every node by its Nomad name with CPU,
+memory, disk, load and network. The `otel-hostmetrics` system job sends six
+metrics for it: `system_cpu_time`, `system_cpu_load_average_15m`,
 `system_memory_usage`, `system_memory_utilization`, `system_filesystem_usage`
-and `system_network_io`, and nothing else.
+and `system_network_io`, and nothing else. On `hermes-macbook`, the job
+`macbook-observability` sends the same six.
 
 ## Infra > Databases in OpenObserve
 

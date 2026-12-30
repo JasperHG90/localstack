@@ -1,0 +1,13 @@
+# macOS has no MemTotal and no MemAvailable, which the dashboards and alerts on nodes read.
+# Available is what Activity Monitor does not count as used: app, wired and compressed memory.
+groups:
+  - name: macbook
+    rules:
+      - record: node_memory_MemTotal_bytes
+        expr: node_memory_total_bytes{job="node"}
+      - record: node_memory_MemAvailable_bytes
+        expr: >-
+          node_memory_total_bytes{job="node"}
+          - (node_memory_internal_bytes{job="node"} - node_memory_purgeable_bytes{job="node"})
+          - node_memory_wired_bytes{job="node"}
+          - node_memory_compressed_bytes{job="node"}

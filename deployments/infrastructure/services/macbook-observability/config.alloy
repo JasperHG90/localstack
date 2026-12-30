@@ -1,0 +1,201 @@
+// services/alloy.hcl without two parts: a Mac has no journald, and nothing here queries Postgres,
+// so no span needs that file's new name for firebat.
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+// ---- Nomad task logs ----
+local.file_match "nomad_alloc" {
+  path_targets = [{
+    __path__ = "/opt/nomad/data/alloc/*/alloc/logs/*.std*.[0-9]*",
+    job      = "nomad",
+    host     = "{{ env "node.unique.name" }}",
+  }]
+}
+
+discovery.relabel "nomad_alloc" {
+  targets = local.file_match.nomad_alloc.targets
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/opt/nomad/data/alloc/([^/]+)/alloc/logs/[^.]+\\.std(?:out|err)\\.[0-9]+"
+    target_label  = "alloc_id"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/opt/nomad/data/alloc/[^/]+/alloc/logs/([^.]+)\\.std(?:out|err)\\.[0-9]+"
+    target_label  = "task"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/opt/nomad/data/alloc/[^/]+/alloc/logs/[^.]+\\.(std(?:out|err))\\.[0-9]+"
+    target_label  = "stream"
+    replacement   = "$1"
+  }
+}
+
+loki.source.file "nomad_alloc" {
+  targets    = discovery.relabel.nomad_alloc.output
+  forward_to = [loki.enrich.nomad_job.receiver]
+}
+
+discovery.file "nomad_allocs" {
+  files            = ["{{ env "NOMAD_ALLOC_DIR" }}/nomad_allocs.json"]
+  refresh_interval = "15s"
+}
+
+loki.enrich "nomad_job" {
+  targets            = discovery.file.nomad_allocs.targets
+  target_match_label = "alloc_id"
+  labels_to_copy     = ["nomad_job"]
+  forward_to         = [loki.process.nomad_trace_id.receiver]
+}
+
+loki.process "nomad_trace_id" {
+  stage.regex {
+    expression = `(?:"trace_id":\s*"|\strace[._]id=)(?P<trace_id>[0-9a-f]{32})\b`
+  }
+
+  stage.regex {
+    expression = `(?:"span_id":\s*"|\sspan[._]id=)(?P<span_id>[0-9a-f]{16})\b`
+  }
+
+  stage.labels {
+    values = { trace_id = "", span_id = "" }
+  }
+
+  forward_to = [otelcol.receiver.loki.nomad.receiver]
+}
+
+// ---- the Mac's own agents ----
+// job is the journal's, so that one filter finds the agents of every node.
+local.file_match "agents" {
+  path_targets = [{
+    __path__ = "/opt/nomad/log/*.log",
+    job      = "journald",
+    host     = "{{ env "node.unique.name" }}",
+    nodename = "{{ env "node.unique.name" }}",
+  }]
+}
+
+discovery.relabel "agents" {
+  targets = local.file_match.agents.targets
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/opt/nomad/log/(.+)\\.log"
+    target_label  = "unit"
+    replacement   = "$1"
+  }
+}
+
+loki.source.file "agents" {
+  targets    = discovery.relabel.agents.output
+  forward_to = [otelcol.receiver.loki.journal.receiver]
+}
+
+// ---- OTLP traces ----
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "127.0.0.1:4319"
+  }
+
+  http {
+    endpoint = "127.0.0.1:4320"
+  }
+
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces = [otelcol.exporter.otlphttp.openobserve.input]
+  }
+}
+
+// ---- to OpenObserve ----
+local.file "openobserve_token" {
+  filename  = "{{ env "NOMAD_SECRETS_DIR" }}/openobserve_token"
+  is_secret = true
+}
+
+otelcol.auth.basic "openobserve" {
+  username = "alloy"
+  password = local.file.openobserve_token.content
+}
+
+otelcol.exporter.otlphttp "openobserve" {
+  client {
+    endpoint = "http://192.168.2.29:5080/api/default"
+    auth     = otelcol.auth.basic.openobserve.handler
+  }
+}
+
+otelcol.receiver.loki "nomad" {
+  output {
+    logs = [otelcol.processor.batch.nomad.input]
+  }
+}
+
+otelcol.processor.batch "nomad" {
+  timeout             = "5s"
+  send_batch_max_size = 2000
+
+  output {
+    logs = [otelcol.exporter.otlphttp.nomad.input]
+  }
+}
+
+otelcol.exporter.otlphttp "nomad" {
+  client {
+    endpoint = "http://192.168.2.29:5080/api/default"
+    auth     = otelcol.auth.basic.openobserve.handler
+    headers  = { "stream-name" = "nomad" }
+  }
+
+  retry_on_failure {
+    max_elapsed_time = "15m"
+  }
+
+  sending_queue {
+    queue_size = 1000
+  }
+}
+
+otelcol.receiver.loki "journal" {
+  output {
+    logs = [otelcol.processor.batch.journal.input]
+  }
+}
+
+otelcol.processor.batch "journal" {
+  timeout             = "5s"
+  send_batch_max_size = 2000
+
+  output {
+    logs = [otelcol.exporter.otlphttp.journal.input]
+  }
+}
+
+otelcol.exporter.otlphttp "journal" {
+  client {
+    endpoint = "http://192.168.2.29:5080/api/default"
+    auth     = otelcol.auth.basic.openobserve.handler
+    headers  = { "stream-name" = "journal" }
+  }
+
+  retry_on_failure {
+    max_elapsed_time = "15m"
+  }
+
+  sending_queue {
+    queue_size = 1000
+  }
+}

@@ -89,7 +89,9 @@ to OpenObserve only the metrics its dashboards and alerts query.
 metrics to OpenObserve for its Infra > Hosts page, and `otel-postgres` sends
 firebat's Postgres samples and metrics for its Infra > Databases page. A
 sidecar in the Alloy job asks Nomad for its node's allocations, so Alloy can
-label each task's log lines with the job that ran it. The operator reads every
+label each task's log lines with the job that ran it. On the MacBook,
+`macbook-observability` does the work of `node-exporter`, Alloy and
+`otel-hostmetrics`. The operator reads every
 dashboard, log, trace and alert in OpenObserve, which sends alerts to Telegram.
 Grafana, which used to query Prometheus and Loki, was removed on 2026-12-11.
 OpenFGA, on loopback beside OpenObserve, holds its role bindings in the

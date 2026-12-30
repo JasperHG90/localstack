@@ -52,8 +52,8 @@ How the `.tf` files inside a root are split is the local rule
 - every Nomad dynamic host volume, including those mounted by application
   jobs (`services.tf`)
 - the platform jobs: postgres, seaweedfs, haproxy, prometheus, alloy,
-  otel-hostmetrics, node-exporter, the two oauth2-proxy instances, nats, redis,
-  acme, the two backup jobs and `restore-s3`
+  otel-hostmetrics, node-exporter, macbook-observability, the two oauth2-proxy
+  instances, nats, redis, acme, the two backup jobs and `restore-s3`
 - Vault identity, the OIDC provider and every OIDC client (`identity.tf`,
   `oidc.tf`), and the machine roles Vault brokers (`machine_roles.tf`)
 - Vault's Redis database secrets engine and its `cache-*` roles (`database.tf`)

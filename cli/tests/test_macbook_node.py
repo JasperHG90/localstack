@@ -156,14 +156,31 @@ def test_nomad_and_the_vm_are_login_agents_of_the_user() -> None:
         assert plist["LimitLoadToSessionType"] == "Aqua"
 
 
+def looped(task: dict[str, Any]) -> list[Any]:
+    """The items a task runs for, or one None for a task without a loop."""
+    name = str(task.get("loop", "")).strip("{} ")
+    items: list[Any] = variables()[name] if name else [None]
+    return items
+
+
 def test_every_download_has_a_pinned_checksum() -> None:
-    downloads = [t["ansible.builtin.get_url"] for t in tasks() if "ansible.builtin.get_url" in t]
+    downloads = [
+        {
+            key: resolve(task["ansible.builtin.get_url"][key], variables(item=item))
+            for key in ("url", "checksum")
+        }
+        for task in tasks()
+        if "ansible.builtin.get_url" in task
+        for item in looped(task)
+    ]
     urls = " ".join(download["url"] for download in downloads)
+    for program in ("node_exporter", "otelcol-contrib", "alloy"):
+        assert f"/{program}" in urls
     assert "releases.hashicorp.com/nomad/" in urls
     assert "lima-vm/lima/releases" in urls
     pinned = re.compile(r"sha256:[0-9a-f]{64}")
     for download in downloads:
-        assert pinned.fullmatch(resolve(download["checksum"], variables())), download["url"]
+        assert pinned.fullmatch(download["checksum"]), download["url"]
     images = yaml.safe_load(template("sandbox.yaml.j2"))["images"]
     assert images
     for image in images:

@@ -756,6 +756,7 @@ resource "nomad_job" "prometheus" {
     "${path.module}/services/prometheus.hcl",
     {
       prometheus_yml           = local.prometheus_yml
+      prometheus_rules         = trimspace(file("${path.module}/services/prometheus/rules.yml"))
       openobserve_token_secret = vault_kv_secret_v2.prometheus_openobserve.path
     }
   )
@@ -808,6 +809,19 @@ resource "nomad_job" "otel_hostmetrics" {
       error_message = "services/otel-hostmetrics/config.yaml is not valid YAML."
     }
   }
+}
+
+### The MacBook's node exporter, Alloy and collector. `just macbook` in bootstrap/ installs the
+### programs first.
+resource "nomad_job" "macbook_observability" {
+  jobspec = templatefile("${path.module}/services/macbook-observability.hcl", {
+    otel_config = trimspace(templatefile("${path.module}/services/macbook-observability/otel.yaml", {
+      openobserve_token_secret = vault_kv_secret_v2.macbook_observability_openobserve.path
+    }))
+    alloy_config               = trimspace(file("${path.module}/services/macbook-observability/config.alloy"))
+    openobserve_token_secret   = vault_kv_secret_v2.macbook_observability_openobserve.path
+    nomad_alloc_targets_script = file("${path.module}/services/alloy/nomad_alloc_targets.py")
+  })
 }
 
 ### oauth2-proxy — OIDC forward-gate for the landing page (dash). Reusable

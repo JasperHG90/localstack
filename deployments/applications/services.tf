@@ -73,6 +73,7 @@ locals {
         "allow from 192.168.2.46 to any port 5080 proto tcp",
         "allow from 192.168.2.47 to any port 5080 proto tcp",
         "allow from 192.168.2.50 to any port 5080 proto tcp",
+        "allow from 192.168.2.32 to any port 5080 proto tcp",
       ]
     }
     # embark on jetson-orin-nano. Three named callers, not the cluster: embark

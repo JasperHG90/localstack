@@ -69,6 +69,7 @@
     - "{{ macos_node_root }}/data"
     - "{{ macos_node_root }}/log"
     - "{{ macos_node_root }}/run"
+    - "{{ macos_node_root }}/alloy-data"
 
 - name: Download Nomad
   ansible.builtin.get_url:
@@ -114,6 +115,46 @@
       echo unpacked
   register: macos_node_lima_unpacked
   changed_when: "'unpacked' in macos_node_lima_unpacked.stdout"
+
+- name: Create the folders of the monitoring programs
+  ansible.builtin.file:
+    path: "{{ macos_node_root }}/{{ item.name }}-{{ item.version }}"
+    state: directory
+    owner: root
+    group: wheel
+    mode: "0755"
+  loop: "{{ macos_node_observability }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Download the monitoring programs
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "{{ macos_node_root }}/{{ item.name }}-{{ item.version }}/{{ item.url | basename }}"
+    checksum: "sha256:{{ item.sha256 }}"
+    mode: "0644"
+  loop: "{{ macos_node_observability }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# macOS's tar reads zip files too.
+- name: Unpack the monitoring programs
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      [ -x {{ item.name }} ] && exit 0
+      new=$(mktemp -d ./unpack.XXXXXX)
+      tar xf {{ item.url | basename }} -C "$new"
+      chmod 755 "$new/{{ item.program }}"
+      mv "$new/{{ item.program }}" {{ item.name }}
+      rm -r "$new"
+      echo unpacked
+    chdir: "{{ macos_node_root }}/{{ item.name }}-{{ item.version }}"
+  loop: "{{ macos_node_observability }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: macos_node_observability_unpacked
+  changed_when: "'unpacked' in macos_node_observability_unpacked.stdout"
 
 # Read-only, for our own images. Every other node has the same login.
 - name: Write the login for ghcr.io
