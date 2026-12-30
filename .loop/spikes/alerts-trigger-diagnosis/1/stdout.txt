@@ -1,0 +1,50 @@
+== what each text in config.yaml becomes
+${WEBHOOK_SECRET_DIAGNOSTICIAN}          replace() in services.tf: False gives terraform: Error: Invalid function argument on main.tf line 2, in output "job": 2: value = templatefile("${path.module}/job.hcl", { config_yaml = trimspace(yamlencode(yamldecode(templatefile("${path.module}/conf
+$${WEBHOOK_SECRET_DIAGNOSTICIAN}         replace() in services.tf: False gives ${WEBHOOK_SECRET_DIAGNOSTICIAN}
+$$${WEBHOOK_SECRET_DIAGNOSTICIAN}        replace() in services.tf: False gives ${WEBHOOK_SECRET_DIAGNOSTICIAN}
+${env:WEBHOOK_SECRET_DIAGNOSTICIAN}      replace() in services.tf: False gives terraform: Error: Error in function call on main.tf line 2, in output "job": 2: value = templatefile("${path.module}/job.hcl", { config_yaml = trimspace(yamlencode(yamldecode(templatefile("${path.module}/config.
+$${env:WEBHOOK_SECRET_DIAGNOSTICIAN}     replace() in services.tf: False gives nomad: Error getting job struct: Error parsing job file from out.hcl: out.hcl:54,29-30: Extra characters after interpolation expression; Template interpolation doesn't expect a colon at this location. Did yo
+$$${env:WEBHOOK_SECRET_DIAGNOSTICIAN}    replace() in services.tf: False gives ${env:WEBHOOK_SECRET_DIAGNOSTICIAN}
+${WEBHOOK_SECRET_DIAGNOSTICIAN}          replace() in services.tf: True  gives terraform: Error: Invalid function argument on main.tf line 2, in output "job": 2: value = templatefile("${path.module}/job.hcl", { config_yaml = replace(trimspace(yamlencode(yamldecode(templatefile("${path.modu
+$${WEBHOOK_SECRET_DIAGNOSTICIAN}         replace() in services.tf: True  gives ${WEBHOOK_SECRET_DIAGNOSTICIAN}
+$$${WEBHOOK_SECRET_DIAGNOSTICIAN}        replace() in services.tf: True  gives $${WEBHOOK_SECRET_DIAGNOSTICIAN}
+${env:WEBHOOK_SECRET_DIAGNOSTICIAN}      replace() in services.tf: True  gives terraform: Error: Error in function call on main.tf line 2, in output "job": 2: value = templatefile("${path.module}/job.hcl", { config_yaml = replace(trimspace(yamlencode(yamldecode(templatefile("${path.module}
+$${env:WEBHOOK_SECRET_DIAGNOSTICIAN}     replace() in services.tf: True  gives ${env:WEBHOOK_SECRET_DIAGNOSTICIAN}
+$$${env:WEBHOOK_SECRET_DIAGNOSTICIAN}    replace() in services.tf: True  gives $${env:WEBHOOK_SECRET_DIAGNOSTICIAN}
+== in the lab's image
+ok   1 both routes load 
+ok   1 first route has no secret of its own and uses WEBHOOK_SECRET 
+ok   1 second route has no mirror_to_session 
+ok   2 the reference became the second secret 
+ok   2 no secret in the file 
+    chat session made: True messages: 0
+ok   1 the listener starts 
+ok   4 second secret on the first route is refused, nothing sent or stored 404
+ok   4 first secret on the second route is refused, nothing sent or stored 404
+ok   3 second secret on the second route is delivered 200
+ok   5 the diagnosis is not in the history 0
+ok   5 control: the maintainer's report is in the history ('user', '[Webhook delivery: cluster-maintainer]\nmaintainer one')
+ok   6 1500 hard characters reach the Telegram adapter unchanged, in one call 1500
+ok   5 no model ran 
+    Telegram messages for 1500 hard characters: 1, mode ['MarkdownV2'], lengths [1557]
+--- text given to Telegram, start
+Likely cause: `job {event_type}` ran out of memory\. \{\_\_raw\_\_\} \{text\} \{\{x\}\} $\{HOME\} "quoted" 'single' back\\slash
+
+*Next step*: raise _memory\_max_ in [the job](https://x.example/a_b?c=1&d=\(2\))\.
+*Heading*
+\- a\_b\_c \~x\~ \> y \| z \= 1 \+ 2 \- 3\!
+```
+error: {"code": 137}
+```
+<b\>tag</b\> & € 😀
+Line of a longer diagnosis, with a full stop\. Line of a longer diagnosis, with a full stop\. Line of a longer diagnosis, with a full stop\. Line of a longer diagnosis, with a full stop\. Line of a longer diagnosis, with a full stop\. Line of a longer diagnosis, with a full stop\. Line of a longer diagnosis, with a full stop
+---
+ok   6 1500 hard characters delivered by the real Telegram adapter 200
+    Telegram messages for 5000 characters: 2, mode ['MarkdownV2', 'MarkdownV2'], lengths [4079, 1174]
+ok   6 5000 characters delivered by the real Telegram adapter 200
+ok   5 the history still holds only the maintainer's report 
+== the second secret missing
+unset: route secret is the literal reference ${env:WEBHOOK_SECRET_DIAGNOSTICIAN}; webhook starts
+empty: route secret is blank; webhook does not start: [webhook] Route 'cluster-diagnostician' HMAC secret is missing, blank, or not a string. Set 's
+set: route secret is the secret; webhook starts
+failed: []

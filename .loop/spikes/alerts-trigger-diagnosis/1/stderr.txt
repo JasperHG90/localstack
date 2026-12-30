@@ -1,0 +1,7 @@
+telegram is enabled but TELEGRAM_BOT_TOKEN is set to a placeholder value ('1:x...'). Set a real bot token before starting the gateway. The adapter will NOT be started.
+[webhook] Invalid signature for route cluster-maintainer
+[webhook] Invalid signature for route cluster-diagnostician
+Config ref '${env:WEBHOOK_SECRET_DIAGNOSTICIAN}': WEBHOOK_SECRET_DIAGNOSTICIAN is not set (check ~/.hermes/.env); keeping the literal placeholder
+telegram is enabled but TELEGRAM_BOT_TOKEN is set to a placeholder value ('1:x...'). Set a real bot token before starting the gateway. The adapter will NOT be started.
+telegram is enabled but TELEGRAM_BOT_TOKEN is set to a placeholder value ('1:x...'). Set a real bot token before starting the gateway. The adapter will NOT be started.
+telegram is enabled but TELEGRAM_BOT_TOKEN is set to a placeholder value ('1:x...'). Set a real bot token before starting the gateway. The adapter will NOT be started.
