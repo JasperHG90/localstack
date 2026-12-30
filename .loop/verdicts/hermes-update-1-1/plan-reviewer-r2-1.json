@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The plan names plugins.disabled: hermes-mobile-app-connector, and 'no plugin more' is part of the success condition.",
+      "anchor": ".loop/plans/hermes-update-1-1/README.md:41",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The plan pins compression.prepare_ahead, delegation.max_iterations and goals.max_turns to the defaults of 0.23.4.",
+      "anchor": ".loop/plans/hermes-update-1-1/README.md:42",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "2a3816403f49d3ae46ee50af601135bca0fb5c4c2ef3c7983f40f8a756180c36"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T23:18:35+00:00",
+  "checklist": null
+}
