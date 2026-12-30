@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-on-macbook",
+  "plan_hash": "e9eac0c5ff23517d54dcd3228438d2fb7508f6d7e7c8e8fdd5efa70fa03ff8d1",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes runs on radxa, where it cannot reach the Apple apps and shares scarce memory."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes and its runtime run on the MacBook with their history and all their present functions."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes answers from the MacBook and runs its commands in the MacBook's sandbox",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes-runtime.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services.tf",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/services/haproxy.hcl",
+        "bootstrap/roles/gvisor_runtime/files/sandbox-egress.nft",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "a message on Telegram, an A2A task, a cron run and a shell command after the move",
+      "seen_by": "operator"
+    }
+  ]
+}
