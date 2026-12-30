@@ -11,3 +11,5 @@
 {"at": "2026-12-30T19:26:50+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T19:26:52+00:00", "kind": "spike-note", "n": 2, "replaced": true, "schema_version": "1.0"}
 {"at": "2026-12-30T19:26:59+00:00", "binds": "e78c21b7aeddf62aef97c1fed92eb4b547ba784f9b222798395f0d02afc55503", "kind": "round-start", "n": 3, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"agent": "loop-eval-writer", "at": "2026-12-30T19:27:24+00:00", "hash": "633f4c9ab4fcd313f9f4d724d370f8d0142826efa1e4dd81a7472abc45743056", "kind": "eval-written", "rows": 9, "schema_version": "1.0"}
+{"at": "2026-12-30T19:29:16+00:00", "dispatched_at": "2026-12-30T19:26:59+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T19:27:10+00:00"}}
