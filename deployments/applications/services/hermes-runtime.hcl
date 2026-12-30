@@ -46,7 +46,8 @@ job "hermes-runtime" {
       }
 
       env {
-        OV_PROXY = "${ov_proxy}"
+        OV_PROXY       = "${ov_proxy}"
+        GIT_PUSH_PROXY = "${git_push_proxy}"
       }
 
       config {
@@ -85,8 +86,8 @@ EOF
       # (nomad_scheduler_config, infrastructure root).
       resources {
         cpu        = 6000
-        memory     = 896
-        memory_max = 3072
+        memory     = 16384
+        memory_max = 18432
       }
     }
   }

@@ -7,6 +7,9 @@ config falls behind (spike:hermes-update/2, /3).
 
 import re
 from pathlib import Path
+from typing import Any
+
+import yaml
 
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -90,6 +93,30 @@ def test_platform_toolsets_name_only_known_toolsets() -> None:
         toolsets = re.findall(r"^    - (\S+)$", entries, re.M)
         assert set(toolsets) <= KNOWN_TOOLSETS, (name, set(toolsets) - KNOWN_TOOLSETS)
         assert "file" in toolsets, name
+
+
+def settings() -> dict[str, Any]:
+    text = (APPS / "services" / "hermes" / "config.yaml").read_text()
+    parsed: dict[str, Any] = yaml.safe_load(text.replace("${runtime_ssh_port}", "2222"))
+    return parsed
+
+
+def test_only_telegram_gets_the_chat_tools() -> None:
+    config = settings()
+    base = {"terminal", "web", "memory", "skills", "file", "cronjob"}
+    chat = {"session_search", "delegation", "todo", "vision", "tts"}
+    given = {name: sorted(tools) for name, tools in config["platform_toolsets"].items()}
+    assert given == {
+        "telegram": sorted(base | chat),
+        "email": sorted(base),
+        "a2a": sorted(base),
+    }
+    assert {"browser", "a2a"} <= set(config["agent"]["disabled_toolsets"])
+
+
+def test_memory_has_twice_the_room() -> None:
+    memory = settings()["memory"]
+    assert (memory["memory_char_limit"], memory["user_char_limit"]) == (4400, 2750)
 
 
 def test_skills_name_the_file_toolset_correctly() -> None:

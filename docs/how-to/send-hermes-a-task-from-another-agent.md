@@ -13,8 +13,8 @@ sources:
 
 Hand Hermes a task from a program instead of a chat. Hermes speaks A2A, a
 protocol agents use to send each other tasks, and agentgateway checks who is
-calling. A caller gets what your Telegram chat with Hermes gets: its tools and
-its saved memory.
+calling. A caller gets Hermes's saved memory and its main tools: shell, files,
+web, skills and cron. It cannot search your chats with Hermes.
 
 ## Prerequisites
 

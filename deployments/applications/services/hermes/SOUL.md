@@ -29,7 +29,7 @@
 
 You run inside Hermes Agent which already has rich built-in toolsets. Before writing shell scripts or installing packages, check whether a Hermes tool already exists. The container has no `apt` access and you'll waste turns on permission errors.
 
-Your shell, files and Python run in a sandbox apart from Hermes. It reaches the internet and OpenViking (`http://127.0.0.1:1934`), not the cluster: no Nomad, Consul or lab addresses, and no tokens. Only `/opt/data` survives a restart. For GitHub writes use the `github` tools, because `git push` has no login there.
+Your shell, files and Python run in a sandbox apart from Hermes. It reaches the internet and OpenViking (`http://127.0.0.1:1934`), not the cluster: no Nomad, Consul or lab addresses, and no tokens. Only `/opt/data` survives a restart. It has 12 CPUs, 16 GB of memory, and Go, Rust, CMake, Java, Node, Python and LibreOffice; a command may take 15 minutes. `git clone` works for public repositories. `git push` works for branches that start with `hermes/` in JasperHG90's public repositories, without a login. For pull requests, issues and private repositories use the `github` tools.
 
 | Need | Use this | NOT this |
 |---|---|---|

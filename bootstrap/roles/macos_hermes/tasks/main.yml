@@ -154,6 +154,13 @@
     dest: "{{ macos_hermes_dir }}/bin/transcribe.py"
     mode: "0644"
 
+- name: Install the ssh that keeps running commands alive
+  become: false
+  ansible.builtin.copy:
+    src: ssh
+    dest: "{{ macos_hermes_dir }}/bin/ssh"
+    mode: "0755"
+
 # ssh takes these from the system, because Hermes passes it no file names.
 - name: Write the ssh settings for the runtime
   ansible.builtin.template:

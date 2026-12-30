@@ -1,14 +1,14 @@
 # The Linux VM that Nomad's docker driver uses. Everything in it is sandbox: gVisor is
-# Docker's default runtime, and the VM reaches the internet and Hermes's OpenViking
-# proxy on the Mac, not the LAN.
+# Docker's default runtime, and the VM reaches the internet and Hermes's OpenViking and
+# git push proxies on the Mac, not the LAN.
 vmType: vz
 images:
   - location: {{ macos_node_vm_image }}
     arch: x86_64
     digest: sha256:{{ macos_node_vm_image_sha256 }}
-cpus: 6
-memory: 6GiB
-disk: 60GiB
+cpus: 12
+memory: 20GiB
+disk: 200GiB
 
 # The VM sees no file of the Mac. Nomad's job folders hold the tokens of the native jobs,
 # so a container here gets its /local, /secrets and /alloc empty: hand it its inputs as
@@ -39,7 +39,7 @@ provision:
       table inet sandbox_egress {
         chain fence {
           ct state established,related accept
-          ip daddr 192.168.5.2 tcp dport 1934 accept
+          ip daddr 192.168.5.2 tcp dport { 1934, 1936 } accept
           ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
           meta nfproto ipv6 drop
         }
