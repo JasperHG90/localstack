@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-reads-signal-and-telegram",
+  "plan_hash": "b411a2567b776bbdaecec820ef9bde66a0d169f619c697389111a4d7afb88aeb",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes cannot read the operator's Signal and Telegram chats."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes answers questions about the operator's own chats without being able to write in them."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes on Telegram reads the operator's Signal and Telegram chats, and leaves them unread and unanswered",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/mac-tools/server.py",
+        "new:applications/mac-tools/main.swift",
+        "bootstrap/roles/macos_hermes/tasks/main.yml",
+        "bootstrap/roles/macos_hermes/defaults/main.yml",
+        "deployments/applications/services/hermes/SOUL.md",
+        ".okf/components/hermes.md",
+        "new:docs/how-to/let-hermes-use-your-mac-apps.md"
+      ],
+      "checked_by": "tests on an encrypted Signal database and a stand-in for Telegram, both made for them, and a live call of each tool",
+      "seen_by": "operator"
+    }
+  ]
+}
