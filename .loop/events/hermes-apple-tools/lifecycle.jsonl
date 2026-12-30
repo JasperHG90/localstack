@@ -10,3 +10,4 @@
 {"agent": "loop-eval-writer", "at": "2026-12-30T19:00:37+00:00", "hash": "0350a97f3003ee238097a0772c1846a58b477c6740057f3cce657411dfd3900b", "kind": "eval-written", "rows": 16, "schema_version": "1.0"}
 {"at": "2026-12-30T19:00:39+00:00", "dispatched_at": "2026-12-30T18:59:41+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T19:00:25+00:00"}}
 {"at": "2026-12-30T19:02:00+00:00", "grant": "g32", "hash": "0350a97f3003ee238097a0772c1846a58b477c6740057f3cce657411dfd3900b", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
+{"at": "2026-12-30T19:02:02+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
