@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "slug": "macbook-observability",
+  "plan_hash": "46d4162e7e73ce51eb1752f3325ec81e936ebef9f4047deffd53334bd9cf1988",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The MacBook sends no metrics, so its load, memory and disk are unseen and no node alert covers it."
+    },
+    {
+      "id": "P2",
+      "text": "Logs of Hermes, its sandbox and the Mac's own agents are not in OpenObserve."
+    },
+    {
+      "id": "P3",
+      "text": "A program on the Mac has nowhere to send traces."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator watches the MacBook in the same places as every other node."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The node dashboards, the Hosts page and the four node alerts cover hermes-macbook",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/infrastructure/services/macbook-observability.hcl",
+        "deployments/infrastructure/services/prometheus/prometheus.yml",
+        "new:deployments/infrastructure/services/prometheus/rules.yml",
+        "deployments/infrastructure/services/prometheus.hcl",
+        "deployments/infrastructure/services.tf",
+        "deployments/infrastructure/secrets.tf",
+        "deployments/applications/secrets.tf",
+        "bootstrap/roles/macos_node/tasks/main.yml",
+        "bootstrap/roles/macos_node/defaults/main.yml",
+        "docs/reference/monitoring.md",
+        ".okf/nodes/macbook.md"
+      ],
+      "checked_by": "tests of the rendered job, scrape config and rules, and a live look at each metric in Prometheus and OpenObserve",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Logs of the Mac's jobs and agents are in OpenObserve with the usual columns",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/infrastructure/services/macbook-observability.hcl",
+        "deployments/infrastructure/services/alloy/nomad_alloc_targets.py",
+        "deployments/infrastructure/machine_roles.tf"
+      ],
+      "checked_by": "tests of the rendered Alloy config, and a live line of each source",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "A trace sent to loopback on the Mac arrives in OpenObserve",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/infrastructure/services/macbook-observability.hcl"
+      ],
+      "checked_by": "one test span, live",
+      "seen_by": "calling code"
+    }
+  ]
+}
