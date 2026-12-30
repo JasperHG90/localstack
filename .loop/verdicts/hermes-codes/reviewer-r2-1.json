@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "A Content-Length that is not plain digits, and a chunk size that is not plain hex, is refused before the body is read.",
+      "anchor": "deployments/applications/services/hermes/git_push_proxy.py:130",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "Spike 3 records each of the five chat tools used once in the running gateway.",
+      "anchor": ".loop/spikes/hermes-codes/3/README.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "The typo is gone.",
+      "anchor": "docs/reference/llm-gateway.md:180",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "The proxy copies in 1 MiB parts, drops a silent caller after 60 seconds and takes eight connections at most.",
+      "anchor": "deployments/applications/services/hermes/git_push_proxy.py:113",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "d0871ce3415a0098193b424235475818bfbfbe73ef417e3ee160b75f8e3603de",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T19:20:44+00:00",
+  "checklist": null
+}
