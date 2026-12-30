@@ -1,14 +1,39 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-down-alert",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "4511dee8d8ed9799a35e675b2d870bc23b100afb61bcf404e0c363699cc75de0",
+    "tree": "79b08bf39aca4df59256e2adcb169eeaa8041c86",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/openobserve.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0079-hermes-s-loopback-listeners-reach-agentgateway-through-a-restricted-ssh-tunnel.md"
+        ]
+      }
+    ],
+    "at": "2026-12-30T20:53:07+00:00"
+  },
   "ask": "j-20261230T195459+0000-14fa1c64",
   "split": null,
   "split_plan_hash": "36858413a5fb49c3f21f023e3fc385dc40e240335e8ed9fcc8800da2a61832f0",
@@ -129,8 +154,14 @@
       "to": "fixing",
       "at": "2026-12-30T20:48:22+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-30T20:53:07+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T20:52:49+00:00"
+  "at": "2026-12-30T20:53:07+00:00"
 }
