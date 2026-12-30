@@ -1,0 +1,9 @@
+1 identity imported.
+v1 designated => identifier "nl.orangecluster.signtest" and certificate leaf = H"CERT"
+a program started below it counts as the app: true
+v1 disclaimed, responsible for itself: true
+v2 designated => identifier "nl.orangecluster.signtest" and certificate leaf = H"CERT"
+a program started below it counts as the app: true
+v2 disclaimed, responsible for itself: true
+version 2 meets version 1's requirement
+keychain list as before
