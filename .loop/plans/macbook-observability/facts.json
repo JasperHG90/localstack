@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "macbook-observability",
-  "plan_hash": "46d4162e7e73ce51eb1752f3325ec81e936ebef9f4047deffd53334bd9cf1988",
+  "plan_hash": "b250fdf7e67a981372cd74215cd9f49de805113b01d80340641885e9af9fa0ab",
   "problems": [
     {
       "id": "P1",
@@ -43,6 +43,10 @@
         "deployments/applications/secrets.tf",
         "bootstrap/roles/macos_node/tasks/main.yml",
         "bootstrap/roles/macos_node/defaults/main.yml",
+        "bootstrap/roles/macos_hermes/templates/hermes.pf.j2",
+        "deployments/applications/services.tf",
+        "cli/tests/test_openobserve.py",
+        "deployments/applications/openobserve/dashboards/node-detail.json",
         "docs/reference/monitoring.md",
         ".okf/nodes/macbook.md"
       ],
@@ -57,11 +61,14 @@
       "goal_index": 0,
       "fixes": "P2",
       "fixes_index": 1,
-      "needs": [],
-      "needs_index": [],
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
       "touches": [
         "new:deployments/infrastructure/services/macbook-observability.hcl",
-        "deployments/infrastructure/services/alloy/nomad_alloc_targets.py",
         "deployments/infrastructure/machine_roles.tf"
       ],
       "checked_by": "tests of the rendered Alloy config, and a live line of each source",
@@ -75,8 +82,12 @@
       "goal_index": 0,
       "fixes": "P3",
       "fixes_index": 2,
-      "needs": [],
-      "needs_index": [],
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
       "touches": [
         "new:deployments/infrastructure/services/macbook-observability.hcl"
       ],
