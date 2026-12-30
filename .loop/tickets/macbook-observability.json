@@ -3,7 +3,7 @@
   "slug": "macbook-observability",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "b437c9aede35dfb01cf461768cb8e7aa4b45e69000da91fec06fa089277166a4",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "46d4162e7e73ce51eb1752f3325ec81e936ebef9f4047deffd53334bd9cf1988",
+    "started_at": "2026-12-30T20:05:45+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "46d4162e7e73ce51eb1752f3325ec81e936ebef9f4047deffd53334bd9cf1988",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T20:05:41+00:00"
+  "at": "2026-12-30T20:05:45+00:00"
 }
