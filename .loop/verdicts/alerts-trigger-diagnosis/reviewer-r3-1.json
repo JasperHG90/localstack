@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Copied log lines that hold a URL passed the filter, because links were removed first.",
+      "anchor": "applications/cluster-maintainer/internal/diagnostician/hermes.go:52",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The page said that OpenObserve writes to the one Telegram chat and nowhere else.",
+      "anchor": "docs/reference/monitoring.md:111",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "An update on its heading's own line was deleted, which left an empty next step or cause.",
+      "anchor": "applications/cluster-maintainer/internal/diagnostician/alerts.go:168",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "5fee9e633abcb93c30195bc6d21e3a2045876f4b8dea3f3ceb2b681ffffc1d3e",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T12:41:51+00:00",
+  "checklist": null
+}
