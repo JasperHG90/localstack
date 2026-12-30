@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "R4 is not settled. Spike 2 stored the app's own item in a keychain under /tmp where the partition check was not in force: build 2 still read the item after the partition list was set to a team neither build has, and after it named only build 1's hash. The real copy goes in the login keychain, where I expect the check to apply, so an own item may be tied to the build that made it and be lost on the next update. The new design rests on this.",
+      "anchor": ".loop/plans/hermes-reads-signal-and-telegram/README.md:28",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The tools now start Signal and WhatsApp when they are not running and say to ask again.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Chat 777000 is now in no list and cannot be read, by id either.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "4045e7e0ca0b5b60deeee787024e8c63aa40a03c8ff465d2fea63fe3820d828e"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T19:25:29+00:00",
+  "checklist": null
+}
