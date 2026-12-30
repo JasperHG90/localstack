@@ -1,0 +1,6 @@
+before radxa:19900 200 here:19900 200 mac:19900 200
+before radxa:19901 200 here:19901 200 mac:19901 200
+Status: Enabled for 0 days 00:00:00           Debug: Urgent
+after radxa:19900 200 here:19900 000 mac:19900 200
+after radxa:19901 000 here:19901 000 mac:19901 200
+ssh still works

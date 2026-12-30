@@ -1,1 +1,2 @@
 {"at": "2026-12-30T15:42:39+00:00", "command": "sleep 5; ssh -i /home/vscode/workspace/.ssh/id_rsa -o BatchMode=yes localstack@192.168.2.32 'bash hermes-rig/native.sh'", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-12-30T15:42:57+00:00", "command": "sleep 5; bash /tmp/claude-1000/s/239563633393/scratchpad/rig/pf.sh", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
