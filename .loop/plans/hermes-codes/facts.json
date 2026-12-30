@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-codes",
-  "plan_hash": "2cedacdc97d827c1b90981b27821579f33c5496f440292e9ce9d6a73706b6a01",
+  "plan_hash": "dd9e81192dea8a4ec071958011c603621efbb47d8c3774ff7ee6d12fdb1ba17f",
   "problems": [
     {
       "id": "P1",
@@ -71,7 +71,10 @@
         "applications/hermes-runtime/start.sh",
         ".okf/components/hermes.md",
         ".okf/nodes/macbook.md",
-        "new:.okf/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md"
+        "new:.okf/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md",
+        ".okf/decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md",
+        ".okf/decisions/0078-hermes-s-macbook-is-one-nomad-node-that-runs-native-jobs-and-gvisor-containers.md",
+        "deployments/applications/services/hermes/SOUL.md"
       ],
       "checked_by": "tests that push with git through the proxy to a local repository, and one live push",
       "seen_by": "operator"
@@ -97,7 +100,7 @@
     {
       "id": "O4",
       "change": "Hermes's fact memory and user profile hold twice as much",
-      "kind": "support",
+      "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
       "fixes": "P4",
