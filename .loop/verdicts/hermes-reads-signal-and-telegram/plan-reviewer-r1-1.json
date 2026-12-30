@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan assumes macOS remembers the Keychain answer 'for the app's signature', so it survives an update. For a login-keychain item, macOS also records the reader's partition, which for a self-signed app without a team id is expected to be a hash of that exact build. build.sh signs a new build on every change of main.swift, server.py or the Python path, so each update would lose Signal's key until a person is at the screen again. No risk lists this and no spike tested it.",
+      "anchor": ".loop/plans/hermes-reads-signal-and-telegram/README.md:28",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "Signal's database only gets new messages while Signal Desktop runs, and nothing in the plan starts it after a reboot. Signal turns on open-at-login by itself only on Windows. After a reboot the tool would give old messages as if they were current.",
+      "anchor": ".loop/plans/hermes-reads-signal-and-telegram/README.md:38",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "Reading every Telegram chat includes Telegram's own service chat (id 777000), where sign-in codes arrive. Hermes has a shell with internet and no approvals, so it, or text that steers it, can ask for a code, read it with the read tool and sign in as the operator with full write access. That breaks G1.",
+      "anchor": ".loop/plans/hermes-reads-signal-and-telegram/README.md:32",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "b411a2567b776bbdaecec820ef9bde66a0d169f619c697389111a4d7afb88aeb"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T19:20:18+00:00",
+  "checklist": null
+}
