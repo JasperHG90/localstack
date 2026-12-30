@@ -3,7 +3,7 @@
   "slug": "macbook-node",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "3f045820794b9128c5bdad5e25661e6bab0fa5fd15806744c39e42f90d007167",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "3833444f0f89eed7ff9f0bca420add2adbb5ca2f1beb45e0506774f5561653f3",
+    "started_at": "2026-12-30T12:58:08+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "3833444f0f89eed7ff9f0bca420add2adbb5ca2f1beb45e0506774f5561653f3",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T12:58:01+00:00"
+  "at": "2026-12-30T12:58:08+00:00"
 }
