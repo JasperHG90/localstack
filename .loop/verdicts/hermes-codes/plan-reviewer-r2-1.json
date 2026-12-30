@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The plan now changes the running VM's firewall in place and names the node page for the step.",
+      "anchor": "bootstrap/roles/macos_node/templates/sandbox.yaml.j2:42",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "O2 now needs none.",
+      "anchor": ".loop/plans/hermes-codes/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "P4 and O4 now cover the full memory, and O2 touches the new ADR 0080.",
+      "anchor": ".loop/plans/hermes-codes/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "O4 is marked support, but it serves no other outcome: it fixes its own problem P4, needs nothing, nothing needs it, and it can ship alone as a config change the operator notices. plan.split never counts a support outcome as a behaviour, so the label hides one from that decision.",
+      "anchor": ".loop/plans/hermes-codes/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "open",
+      "claim": "The prose says ADR 0066 and ADR 0078 get a line that names port 1936, but no outcome's touches lists either file. Both belong to O2.",
+      "anchor": ".loop/plans/hermes-codes/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "2cedacdc97d827c1b90981b27821579f33c5496f440292e9ce9d6a73706b6a01"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T18:31:15+00:00",
+  "checklist": null
+}
