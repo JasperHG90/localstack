@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "slug": "macbook-node",
+  "plan_hash": "3f045820794b9128c5bdad5e25661e6bab0fa5fd15806744c39e42f90d007167",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "No cluster node can reach the Apple apps, because every node runs Linux."
+    },
+    {
+      "id": "P2",
+      "text": "gVisor does not run on macOS, so the Mac alone cannot hold the runtime."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The MacBook can run Hermes next to the Apple apps, and Hermes's runtime apart from them."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A Nomad job on the macOS node reads a calendar event and a Vault secret",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:bootstrap/inventory/macbook.ini",
+        "new:bootstrap/playbooks/configure_macbook.yml",
+        "bootstrap/justfile",
+        "bootstrap/README.md",
+        "new:.okf/nodes/macbook.md",
+        ".okf/nodes/placement.md"
+      ],
+      "checked_by": "a test job in the Mac's node pool, run again after a reboot",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A Nomad job in the Mac's Linux VM runs under gVisor",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "bootstrap/inventory/cluster.ini",
+        "bootstrap/playbooks/configure_gvisor.yml",
+        "bootstrap/roles/gvisor_runtime/files/sandbox-egress.nft",
+        ".okf/nodes/placement.md"
+      ],
+      "checked_by": "a test job that reports gVisor's kernel, and a refused connection from it to the LAN",
+      "seen_by": "operator"
+    }
+  ]
+}
