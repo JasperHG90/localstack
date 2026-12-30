@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T20:42:40+00:00'
+  at: '2026-12-30T20:42:54+00:00'
 slug: hermes-down-alert
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-down-alert/3
@@ -24,7 +24,7 @@ printf '%s' 'Fill in the form at https://httpbin.org/forms/post with customer na
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Live record for r5, second half. Asked only to fill in and submit the form, with no interpreter, browser or library named, Hermes returned what the page received: the name, the size and the comment it was given. The job ran with the new line in SOUL.md.
 
 ## Files
 
