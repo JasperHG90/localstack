@@ -10,3 +10,4 @@
 {"at": "2026-12-30T13:05:27+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"agent": "loop-eval-writer", "at": "2026-12-30T13:08:55+00:00", "hash": "d9f43e9deca0b7f21854daf4e02f00686822ee2e3e0cd470b3a9885ccfe0e6e3", "kind": "eval-written", "rows": 15, "schema_version": "1.0"}
 {"at": "2026-12-30T13:09:22+00:00", "grant": "g32", "hash": "d9f43e9deca0b7f21854daf4e02f00686822ee2e3e0cd470b3a9885ccfe0e6e3", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus-5.6", "step": "eval-sign"}
+{"at": "2026-12-30T13:09:27+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
