@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T18:45:19+00:00'
+  at: '2026-12-30T18:45:29+00:00'
 slug: hermes-codes
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-codes/2
@@ -24,7 +24,13 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/liverun.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes, all of it, on 2026-12-30 with image 0.1.4 and this ticket's `config.yaml` live.
+
+- In the sandbox, over the ssh Hermes uses: a Go and a Rust program were built and ran, a Word file became a PDF, and no environment variable is named after a token, secret or key.
+- A push to `hermes/sandbox-check` reached GitHub and was deleted again. A push to `main` was refused with the reason.
+- `session_search`, `delegation`, `todo`, `vision` and `tts` each worked once.
+
+The chat tools ran through `hermes chat` on the Mac with the live config, not through Telegram, so a photo or a voice reply in Telegram itself is not shown here. The command of eleven minutes that the script starts had not ended when this was written.
 
 ## Files
 
