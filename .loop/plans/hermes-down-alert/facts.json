@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-down-alert",
+  "plan_hash": "4e389f2b8fca863606652bbbc3d44376e6260a341505a7d6ca0b5009b7c6c5a2",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "When Hermes or its sandbox stops, or the whole Mac does, the operator is not told."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes does not know that it can click and fill in forms on the web."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can rely on the Mac setup without looking after it, and Hermes uses all it can do."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Five minutes without a running hermes or hermes-runtime sends a Telegram alert",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/openobserve/alerts/cluster-health.json",
+        "deployments/infrastructure/services/prometheus/prometheus.yml",
+        "cli/tests/test_openobserve_alerts.py",
+        ".okf/nodes/macbook.md"
+      ],
+      "checked_by": "tests of the query and the relabelling, and one live look that the metric arrives in OpenObserve and the alert is there and quiet",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Hermes is told how to fill in a web form",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/SOUL.md"
+      ],
+      "checked_by": "a test of the text, and one form filled in through the live gateway",
+      "seen_by": "operator"
+    }
+  ]
+}
