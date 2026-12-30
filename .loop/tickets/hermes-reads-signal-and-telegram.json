@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-reads-signal-and-telegram",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 0,
@@ -150,8 +150,14 @@
       "to": "building",
       "at": "2026-12-30T21:14:33+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-30T21:20:26+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T21:20:15+00:00"
+  "at": "2026-12-30T21:20:26+00:00"
 }
