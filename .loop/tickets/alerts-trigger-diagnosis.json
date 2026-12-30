@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alerts-trigger-diagnosis",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -262,8 +262,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "217596acaca454a3bd31441cefac5590cec6513f01e75ec9a82de0f604c90f0d",
   "intent": {
@@ -295,8 +295,14 @@
       "to": "verifying",
       "at": "2026-12-30T11:17:46+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-30T11:35:40+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T11:17:48+00:00"
+  "at": "2026-12-30T11:35:40+00:00"
 }
