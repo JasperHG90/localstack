@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T19:26:48+00:00'
+  at: '2026-12-30T19:26:50+00:00'
 slug: hermes-reads-signal-and-telegram
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-reads-signal-and-telegram/3
@@ -24,7 +24,10 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/sigtry/partition.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+- **No.** With the test keychain in `~/Library/Keychains`, build 2 with the same certificate gets -25293 on the item build 1 stored. macOS ties the item to the exact build.
+- **The control works here:** with a list that holds only Signal's team, build 1 is refused too, and with its own hash added it reads again.
+- **This replaces the answer of spike 2,** whose keychain was in `/tmp`, where macOS does not apply this check.
+- **So the key cannot stay in the Keychain** unless a person clicks after every update. The app writes it to a file only the Mac's user can read.
 
 ## Files
 
