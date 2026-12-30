@@ -20,10 +20,302 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude",
+    "hash": "1746be8bc916de19ebb11343066511c5eb5580b0d098541564f973c183cd47f8",
+    "at": "2026-12-30T16:00:22+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "Both Hermes jobs run on the MacBook and nowhere else.",
+      "fails_when": "The new test fails: hermes.hcl or hermes-runtime.hcl, rendered with stand-in values and parsed by `nomad job run -output`, has NodePool other than `macbook`, or a job or group constraint on a hostname.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_both_jobs_are_in_the_macbook_pool -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "Neither job waits for a Consul agent, which the Mac does not have.",
+      "fails_when": "The new test fails: the parsed hermes or hermes-runtime job has a group or task service whose Provider is not `nomad` (empty means Consul), or has no service at all.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_every_service_is_in_nomads_own_catalog -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Hermes runs natively, under the task names and Vault roles it has today.",
+      "fails_when": "The new test fails: the parsed job's id is not `hermes`, a task's driver is not `raw_exec`, or one of these tasks is missing or has another Vault role: config, ov-auth-proxy and hermes with `hermes`; llm-token-proxy with `agentgateway-hermes`; github-token-refresher with `hermes-github`.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_hermes_is_native_with_its_task_names_and_vault_roles -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "Nomad, which is not root on the Mac, can start every task of the hermes job.",
+      "fails_when": "The new test fails: a task of the parsed hermes job sets `user`, a template sets `uid` or `gid`, or a task or group mounts a Nomad volume.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_no_task_of_hermes_needs_root -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "No part of the native job reads a path that existed only in the container.",
+      "fails_when": "The new test fails: an absolute path that starts with /secrets, /alloc, /local, /tmp/hermes, /tmp/setup.sh or /opt/hermes is left in a command, argument, env value or template of the rendered hermes job (config.yaml, gitconfig and start scripts included), or github_token_refresher.py has such a path as a default.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_no_container_path_is_left -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "The config step fills Hermes's data folder from the job's own files when it runs as a native process.",
+      "fails_when": "The new test fails. It runs the rendered config script with sh, with NOMAD_TASK_DIR and /opt/data pointed at temporary folders and curl replaced by a stub that fails. The script exits nonzero, or the data folder lacks .env, config.yaml, SOUL.md, a SKILL.md of skills-library with its original text, or the plugins model-providers/agentgateway, ask_diagnostician and ask_maintainer.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_config_step_fills_the_data_folder -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "Hermes's ssh key setting names the key file of the `hermes` task, not of the `config` task that writes config.yaml.",
+      "fails_when": "The new test fails: terminal.ssh_key, after Nomad's rendering in the task that writes config.yaml and Hermes's own ${VAR} expansion with the hermes task's environment, is not the path where the hermes task's runtime_key template lands, or that template's perms are not 0400.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_ssh_key_setting_names_the_hermes_tasks_file -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "The GitHub MCP server gets the token that github-token-refresher wrote.",
+      "fails_when": "The new test fails. It expands ${VAR} in the rendered mcp_servers.github entry with the hermes task's environment, as Hermes does at load, then runs the command with a stub npx and only PATH, HOME and the entry's own env, because Hermes 0.23.4 passes a server only a short list of its variables, and no NOMAD_* one. The stub does not see the content of the refresher's GH_TOKEN_FILE in GITHUB_PERSONAL_ACCESS_TOKEN.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_github_mcp_server_gets_the_refreshers_token -q",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "git gets the token that github-token-refresher wrote.",
+      "fails_when": "The new test fails: `git credential fill` for https://github.com, run with the rendered gitconfig and the git and NOMAD_* variables of the hermes task, does not print username x-access-token and the content of the refresher's GH_TOKEN_FILE as password; or neither the hermes task nor the role points git at that gitconfig.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_git_gets_the_refreshers_token -q",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "Cron jobs keep their times: Hermes works in UTC on a Mac with Dutch time.",
+      "fails_when": "The new test fails: `timezone` in the rendered config.yaml is not `UTC`, or a task of the hermes job or its .env sets HERMES_TIMEZONE to another value.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_hermes_works_in_utc -q",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "The native start does what the image's start-up did, in the same order.",
+      "fails_when": "The new test fails. It runs the rendered start script with stub programs in temporary folders. skills_sync.py does not run, a bundled skill that it adds and that skills-library also has is still there when the gateway starts, or `hermes gateway run` is not the last thing started.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_start_syncs_then_prunes_then_runs_the_gateway -q",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "The gateway and the dashboard have the environment that the image set.",
+      "fails_when": "The new test fails: for the hermes task or the dashboard task, HERMES_HOME, HOME or HERMES_WRITE_SAFE_ROOT is not /opt/data, or HERMES_WEB_DIST or HERMES_TUI_DIR is not a folder that the macos_hermes role builds. Values may come from the task's env or its start script.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_images_environment_is_kept -q",
+      "judgment": false
+    },
+    {
+      "id": "r13",
+      "behavior": "The dashboard is a task of its own on port 9119, with the Vault sign-in it has today.",
+      "fails_when": "The new test fails: no task other than `hermes` runs `hermes dashboard` with host 0.0.0.0, port 9119 and --no-open; that task lacks HERMES_DASHBOARD_OIDC_ISSUER, HERMES_DASHBOARD_OIDC_CLIENT_ID or HERMES_DASHBOARD_OIDC_SCOPES `openid email`; or a task still sets HERMES_DASHBOARD.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_dashboard_is_its_own_task -q",
+      "judgment": false
+    },
+    {
+      "id": "r14",
+      "behavior": "Voice notes go through whisper.cpp with the `base` model.",
+      "fails_when": "The new test fails: stt.provider in the rendered config.yaml does not name an entry of stt.providers with type `command`, or that command, with any wrapper script it calls, does not run the whisper-cli and the ggml-base.bin that the macos_hermes role installs.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_voice_notes_use_whisper_cpp_with_the_base_model -q",
+      "judgment": false
+    },
+    {
+      "id": "r16",
+      "behavior": "Only programs on the Mac, and its VM, can use the two proxies that add Hermes's tokens.",
+      "fails_when": "The new test fails: ov-auth-proxy or llm-token-proxy, started with the script and the environment of its rendered task, listens on any address other than 127.0.0.1, or on a port other than 1934 and 8093.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_both_token_proxies_listen_on_loopback -q",
+      "judgment": false
+    },
+    {
+      "id": "r17",
+      "behavior": "The proxy passes a streamed answer on as it arrives.",
+      "fails_when": "The new test fails: an upstream sends one server-sent event and holds the second back until the test has read the first through the proxy, and the first does not arrive within 5 seconds; or the whole body that the client reads differs from what the upstream sent.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_proxy_streams_an_answer -q",
+      "judgment": false
+    },
+    {
+      "id": "r18",
+      "behavior": "The proxy sends the job's own token and drops every credential the caller sent.",
+      "fails_when": "The new test fails: for a request with Authorization, x-api-key and x-goog-api-key, the upstream sees any of the caller's three values, or does not see `Bearer` with the token file's present content, also after the file changed.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_proxy_replaces_the_callers_credentials -q",
+      "judgment": false
+    },
+    {
+      "id": "r19",
+      "behavior": "Both proxies reach their service by its edge name over TLS, so radxa's firewall does not open and no token crosses the LAN in the clear.",
+      "fails_when": "The new test fails: the upstream in the rendered ov-auth-proxy task is not https://openviking-api.lab.orangecluster.nl, the one in llm-token-proxy is not https://agentgateway.lab.orangecluster.nl, or the proxy script turns certificate checks off.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_proxies_dial_the_edge_over_tls -q",
+      "judgment": false
+    },
+    {
+      "id": "r20",
+      "behavior": "The A2A listener and the webhook stay on the Mac's loopback, and radxa's loopback ports 9900 and 8644 lead to them.",
+      "fails_when": "The new test fails: A2A_HOST or the webhook's host is not 127.0.0.1, their ports are not 9900 and 8644, or no task in the pool `macbook` runs ssh to 192.168.2.50 with exactly the forwards -R 127.0.0.1:9900:127.0.0.1:9900 and -R 127.0.0.1:8644:127.0.0.1:8644.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_a2a_and_the_webhook_go_through_the_tunnel -q",
+      "judgment": false
+    },
+    {
+      "id": "r21",
+      "behavior": "The tunnel's key can open those two listeners on radxa and do nothing else there.",
+      "fails_when": "The new test fails: the options of the authorized_keys line that the repository writes for the tunnel's key lack `restrict`, `port-forwarding` or a `command` that gives no shell; its permitlisten values are not exactly 127.0.0.1:9900 and 127.0.0.1:8644; or it has no permitopen, or one other than 127.0.0.1:1 (`none` is not valid there, spike 4).",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_tunnels_key_is_restricted -q",
+      "judgment": false
+    },
+    {
+      "id": "r22",
+      "behavior": "The tunnel comes back by itself after a cut connection.",
+      "fails_when": "The new test fails: the ssh command lacks ExitOnForwardFailure=yes, or a ServerAliveInterval and ServerAliveCountMax that end a dead connection within 5 minutes; or nothing in the repository sets ClientAliveInterval and ClientAliveCountMax for radxa's sshd so that it frees the ports within 5 minutes.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_tunnel_recovers_from_a_cut_connection -q",
+      "judgment": false
+    },
+    {
+      "id": "r23",
+      "behavior": "A tunnel that keeps failing does not stop Hermes, and is tried again.",
+      "fails_when": "The new test fails: there is no tunnel task; it is in one group with the `hermes` task and the restart policy that applies to it does not have mode `delay`; or it is in a group or job of its own that has neither restart mode `delay` nor unlimited rescheduling.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_a_failing_tunnel_does_not_stop_hermes -q",
+      "judgment": false
+    },
+    {
+      "id": "r24",
+      "behavior": "The tunnel checks that it talks to radxa.",
+      "fails_when": "The new test fails: there is no tunnel task, or its ssh command or a config file it names sets StrictHostKeyChecking to `no` or UserKnownHostsFile to /dev/null, as the spike did.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_tunnel_checks_radxas_host_key -q",
+      "judgment": false
+    },
+    {
+      "id": "r25",
+      "behavior": "From the LAN only 192.168.2.30 reaches Hermes's API on 8642 and its dashboard on 9119.",
+      "fails_when": "The new test fails. It evaluates the pf rules that the macos_hermes role writes, in order and with `quick`. A new TCP connection to 8642 or 9119 from 192.168.2.30 or over lo0 is not passed, one from 192.168.2.50, another IPv4 address or an IPv6 address is not blocked, or a rule blocks ssh on port 22.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_pf_admits_only_haproxys_node -q",
+      "judgment": false
+    },
+    {
+      "id": "r26",
+      "behavior": "The pf rules are loaded at every boot, and Apple's own pf.conf stays as it is.",
+      "fails_when": "The new test fails: the role writes no plist to /Library/LaunchDaemons that has RunAtLoad true and whose command turns pf on (`pfctl -E`) and loads the rules file into an anchor below com.apple/; or a task of the role writes to /etc/pf.conf.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_pf_rules_load_at_boot -q",
+      "judgment": false
+    },
+    {
+      "id": "r27",
+      "behavior": "`just macbook` installs native Hermes too.",
+      "fails_when": "bootstrap/playbooks/configure_macbook.yml does not list the role macos_hermes, or ansible-playbook --syntax-check on it exits nonzero.",
+      "command": "cd bootstrap && grep -Eq 'role: *macos_hermes' playbooks/configure_macbook.yml && ansible-playbook -i inventory/macbook.ini playbooks/configure_macbook.yml --syntax-check",
+      "judgment": false
+    },
+    {
+      "id": "r28",
+      "behavior": "Everything the macos_hermes role downloads is pinned.",
+      "fails_when": "The new test fails: a get_url task has no `checksum` that resolves to sha256 and 64 hex digits; a git checkout, by module or in a shell task, is not at a full 40-digit commit; a shell task downloads with curl without checking a pinned SHA-256; or a Python or Node install does not use a lock file or exact versions.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_every_download_is_pinned -q",
+      "judgment": false
+    },
+    {
+      "id": "r29",
+      "behavior": "The Mac gets the same Hermes and the same OpenViking plugins as radxa had.",
+      "fails_when": "The new test fails: the role does not install Hermes 0.23.4 and the OpenViking plugin at commit 9f150ece247ad683494ab172d738023bd6dc6170, or does not copy applications/hermes/openviking_tools beside that plugin in plugins/memory.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_role_installs_the_same_hermes_and_plugins -q",
+      "judgment": false
+    },
+    {
+      "id": "r30",
+      "behavior": "Hermes's data is a real folder /opt/data that the Mac's user owns.",
+      "fails_when": "The new test fails: the macos_hermes role has no file task with path /opt/data that resolves to state `directory` and owner `ansible_user`.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_role_makes_the_data_folder -q",
+      "judgment": false
+    },
+    {
+      "id": "r31",
+      "behavior": "Spotlight's indexing stays off on the Mac.",
+      "fails_when": "The new test fails: no task of the macos_node role runs `mdutil` with `-i off` for all volumes (`-a`).",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_spotlight_indexing_is_off -q",
+      "judgment": false
+    },
+    {
+      "id": "r32",
+      "behavior": "The runtime runs under the docker driver with the limits it has today.",
+      "fails_when": "The new test fails: a task of the parsed hermes-runtime job has a driver other than `docker`, or sets a `runtime` other than runsc; or the sshd task lacks cap_drop [ALL], cap_add of exactly SETUID, SETGID, SYS_CHROOT and FOWNER, security_opt no-new-privileges, pids_limit 4096 or memory_max 3072, or is privileged or on the host network.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_runtime_keeps_its_limits_under_docker -q",
+      "judgment": false
+    },
+    {
+      "id": "r33",
+      "behavior": "The runtime's ssh port is reachable from the Mac only, and Hermes dials it there.",
+      "fails_when": "The new test fails: the parsed job's port `ssh` is not static 2222 on host_network `loopback`, or terminal.ssh_host in the rendered config.yaml is not 127.0.0.1 with ssh_port 2222.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_runtimes_port_is_on_loopback -q",
+      "judgment": false
+    },
+    {
+      "id": "r34",
+      "behavior": "The runtime's files are in a Docker volume and no folder of the VM or the Mac is mounted.",
+      "fails_when": "The new test fails: the sshd task does not mount exactly one source, a named Docker volume, at /opt/data; a task mounts a host path; or the group still asks for the host volume hermes_runtime_data.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_runtimes_data_is_a_docker_volume -q",
+      "judgment": false
+    },
+    {
+      "id": "r35",
+      "behavior": "The runtime's keys arrive as environment variables and are written to files that sshd accepts.",
+      "fails_when": "The new test fails. It makes a key pair, encodes it as the job's template does, and runs start.sh with its absolute paths pointed at a temporary folder and stubs for sshd, setpriv and socat. host_key or authorized_keys differs from the original, `ssh-keygen -y` cannot read host_key, or host_key's mode is not 0600.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_start_writes_the_keys_from_the_environment -q",
+      "judgment": false
+    },
+    {
+      "id": "r36",
+      "behavior": "A login in the runtime does not see the keys in its environment.",
+      "fails_when": "The new test fails: in the run of start.sh that r35 describes, the environment in which the sshd or socat stub starts holds the host key, plain or encoded, or a variable that carried a key.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_start_drops_the_keys_from_the_environment -q",
+      "judgment": false
+    },
+    {
+      "id": "r37",
+      "behavior": "The sandbox reaches OpenViking through Hermes's proxy on the Mac.",
+      "fails_when": "The new test fails: OV_PROXY in the rendered hermes-runtime job is not 192.168.5.2:1934.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_sandbox_dials_the_macs_openviking_proxy -q",
+      "judgment": false
+    },
+    {
+      "id": "r38",
+      "behavior": "The runtime image is built for the Mac's processor, under a new tag, so radxa's image stays for going back.",
+      "fails_when": "The rebuild recipe in applications/hermes-runtime/justfile does not build for linux/amd64 alone, or `just show` there prints no tag or still prints 0.1.2, the tag of radxa's arm64 image.",
+      "command": "cd applications/hermes-runtime && just --show rebuild | grep -q 'linux/amd64' && ! just --show rebuild | grep -q 'arm64' && just show | grep -Eq 'hermes-runtime:[0-9]' && ! just show | grep -Eq 'hermes-runtime:0\\.1\\.2$'",
+      "judgment": false
+    },
+    {
+      "id": "r39",
+      "behavior": "The edge sends the Hermes dashboard's visitors to the Mac.",
+      "fails_when": "The new test fails: the `backend hermesgw` block of haproxy.hcl does not have exactly one server, at port 9119 of the ansible_host in bootstrap/inventory/macbook.ini.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_edge_dials_the_mac_for_the_dashboard -q",
+      "judgment": false
+    },
+    {
+      "id": "r40",
+      "behavior": "The dash tile and the edge route table say that Hermes is on the Mac.",
+      "fails_when": "The new test fails: the `hermes` tile in tiles.json contains `radxa` or its job's node is not `hermes-macbook`, or the hermes-gateway row in docs/reference/edge-routes.md does not give 192.168.2.32 and 9119.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_tile_and_the_route_table_name_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r41",
+      "behavior": "Hermes's ssh to the runtime still accepts only the runtime's pinned host key and still notices within 15 seconds that the runtime went away.",
+      "fails_when": "The host key line or the keepalive settings (ServerAliveInterval 5, ServerAliveCountMax 3) no longer reach a file that macOS's ssh reads when Hermes starts it. Hermes passes StrictHostKeyChecking=accept-new and no file names, and ssh takes the user's home from the account, not from HOME.",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r42",
+      "behavior": "The knowledge pages describe Hermes on the Mac.",
+      "fails_when": ".okf/components/hermes.md or .okf/nodes/macbook.md still says that Hermes or its runtime runs on radxa, or one of these is not described: the native tasks, the tunnel, the pf rules, the Docker volume that is lost when the VM is rebuilt, and how to go back to radxa.",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -71,5 +363,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T15:56:06+00:00"
+  "at": "2026-12-30T16:00:22+00:00"
 }
