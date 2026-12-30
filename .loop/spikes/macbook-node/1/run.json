@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "macbook-node",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/draft/spike/run.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/draft/spike/run.sh",
+      "copy": "files/run.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/draft/spike/macbook-spike.nomad.hcl",
+      "copy": "files/macbook-spike.nomad.hcl"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/draft/spike/main.swift",
+      "copy": "files/main.swift"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/draft/spike/Info.plist",
+      "copy": "files/Info.plist"
+    }
+  ],
+  "where": "worktree",
+  "head": "40832f3ba0d2446a97cb80fe76457876927c486f",
+  "fingerprint": "baf143746573632a2de0bc70b83bf6a7bc6eed3a3391e6750289a2db6ec7aec5",
+  "started_at": "2026-12-30T12:57:01+00:00",
+  "finished_at": "2026-12-30T12:57:25+00:00",
+  "duration_seconds": 23.152,
+  "timeout_seconds": 110.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

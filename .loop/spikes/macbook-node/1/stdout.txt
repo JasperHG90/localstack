@@ -1,0 +1,21 @@
+Job registration successful
+== disclaim-calendar: ok
+granted=true lists=some  events_next_30_days=some
+== disclaim-reminders: ok
+granted=true lists=some 
+== gvisor: ok
+/alloc
+/local
+/secrets
+ls: cannot access '/Users': No such file or directory
+LAN blocked
+== mail: ok
+some
+== notes: ok
+some
+== vault: ok
+localstack
+vault says: jwt-nomad-macbook-spike
+== seconds from boot to the first job Nomad could take after the last reboot
+70
+FileVault is Off.
