@@ -31,6 +31,19 @@
     or macos_node_sleep.stdout is not search('SleepDisabled\s+1')
   changed_when: true
 
+- name: Read whether Spotlight indexes
+  ansible.builtin.command:
+    cmd: mdutil -a -s
+  register: macos_node_spotlight
+  changed_when: false
+
+# It kept the processor busy and the Mac hot, and nobody searches here.
+- name: Turn Spotlight's indexing off
+  ansible.builtin.command:
+    cmd: mdutil -a -i off
+  when: "'Indexing enabled' in macos_node_spotlight.stdout"
+  changed_when: true
+
 - name: Create the root-owned folders
   ansible.builtin.file:
     path: "{{ item }}"
@@ -101,6 +114,16 @@
       echo unpacked
   register: macos_node_lima_unpacked
   changed_when: "'unpacked' in macos_node_lima_unpacked.stdout"
+
+# Read-only, for our own images. Every other node has the same login.
+- name: Write the login for ghcr.io
+  ansible.builtin.copy:
+    content: '{"auths": {"ghcr.io": {"auth": "{{ (macos_node_registry_user ~ ":" ~ macos_node_registry_token) | b64encode }}"}}}'
+    dest: "{{ macos_node_root }}/etc/registry-login.json"
+    owner: "{{ ansible_user }}"
+    group: staff
+    mode: "0600"
+  no_log: true
 
 - name: Write Nomad's configuration
   ansible.builtin.template:

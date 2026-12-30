@@ -110,7 +110,12 @@ def test_the_mac_is_only_in_its_own_inventory() -> None:
     assert name not in cluster
     assert not re.search(rf"{re.escape(address)}\b", cluster)
     plays = yaml.safe_load((BOOTSTRAP / "playbooks" / "configure_macbook.yml").read_text())
-    assert [play["hosts"] for play in plays] == ["macbook"]
+    for play in plays:
+        roles = [role["role"] for role in play.get("roles", [])]
+        if any(role.startswith("macos_") for role in roles):
+            assert play["hosts"] == "macbook"
+        else:
+            assert play.get("hosts") != "macbook"
 
 
 def test_the_client_joins_the_macbook_pool() -> None:

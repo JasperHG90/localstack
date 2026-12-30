@@ -110,10 +110,9 @@ def test_hermes_loads_the_tools_and_waits_for_a_whole_diagnosis() -> None:
     config = yaml.safe_load(text)
     job = (SERVICES / "hermes.hcl").read_text()
     assert config["plugins"]["enabled"] == ["ask_diagnostician", "ask_maintainer"]
-    copy = "cp -r /tmp/hermes/ask_diagnostician /tmp/hermes/ask_maintainer /opt/data/plugins/\n"
+    copy = "cp -r ask_diagnostician ask_maintainer /opt/data/plugins/\n"
     assert copy in job
     for name in config["plugins"]["enabled"]:
-        assert f'"local/{name}:/tmp/hermes/{name}:ro"' in job
         assert re.search(rf'\$\{{{name}\}}\nEOF\n\n +destination = "local/{name}/__init__.py"', job)
         assert re.search(
             rf'\$\{{{name}_yaml\}}\nEOF\n\n +destination = "local/{name}/plugin.yaml"', job

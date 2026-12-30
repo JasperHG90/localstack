@@ -1,0 +1,6 @@
+# Hermes keeps one connection to its runtime and sets no keepalive. When the runtime
+# restarts, every command would hang for 11 minutes. The hermes job writes the key file.
+Match host 127.0.0.1 user agent
+  ServerAliveInterval 5
+  ServerAliveCountMax 3
+  UserKnownHostsFile {{ macos_hermes_data }}/.ssh/runtime_known_hosts

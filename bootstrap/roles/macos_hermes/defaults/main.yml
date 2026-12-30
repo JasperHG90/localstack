@@ -1,0 +1,39 @@
+---
+# `hermes_version` in deployments/applications/services.tf names the same folder. A new
+# version gets a folder of its own, so the running one is left alone.
+macos_hermes_version: 0.23.4
+macos_hermes_root: /opt/nomad/hermes
+macos_hermes_dir: "{{ macos_hermes_root }}/{{ macos_hermes_version }}"
+macos_hermes_data: /opt/data
+
+macos_hermes_uv_version: 0.13.5
+macos_hermes_uv_sha256: b0f52b0e3945b4107d89024ea38e625683011fbfc05a0d98f9fa2d6dcee28c66
+macos_hermes_node_version: 26.12.1
+macos_hermes_node_sha256: b85c2ea4420ad0bc4abf2dc6cf1f55130ed681f1cabf60cf3f526e4c9e2712ff
+macos_hermes_python_version: 3.14.9
+# Hermes's pm/lock.json names this one, and its build refuses another.
+macos_hermes_pnpm_version: 12.15.0
+macos_hermes_cmake_version: 4.5.2
+# Reads Telegram's Ogg voice notes. 19 breaks on them.
+macos_hermes_av_version: 18.1.0
+macos_hermes_whisper_model_url: https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin
+macos_hermes_whisper_model_sha256: 60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe
+
+macos_hermes_sources:
+  # Tag v0.23.4
+  - name: src
+    url: https://github.com/NousResearch/hermes-agent
+    commit: 8fc0374447313e276f6b9a2764bfc750190c966a
+  # Tag v1.9.6
+  - name: whisper.cpp
+    url: https://github.com/ggml-org/whisper.cpp
+    commit: 96ec4d9823e9d0211944172da35f9f29134af990
+  # The plugin applications/hermes/Dockerfile pins too.
+  - name: openviking
+    url: https://github.com/volcengine/OpenViking
+    commit: 9f150ece247ad683494ab172d738023bd6dc6170
+
+# HAProxy's node, the only address that may reach Hermes over the network.
+macos_hermes_edge_address: 192.168.2.30
+macos_hermes_tunnel_address: 192.168.2.50
+macos_hermes_tunnel_host_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGOsDXULpxSWeqHfJZHE7qWzthlaBTSj6RrfUuSjGhZ2

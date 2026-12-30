@@ -50,12 +50,17 @@ memory:
   # viking_* tools reach OpenViking (hermes/openviking_tools in this repo).
   provider: "openviking_tools"
 
-# Voice notes: faster-whisper is baked into the image. The `base` model
-# downloads on first use to /opt/data/.cache, so it survives restarts.
+# The host has Dutch time, and the cron jobs were written for UTC.
+timezone: "UTC"
+
+# Voice notes go through whisper.cpp, which the role macos_hermes builds. faster-whisper
+# has no build for an Intel Mac.
 stt:
-  provider: "local"
-  local:
-    model: "base"
+  provider: "whisper-cpp"
+  providers:
+    whisper-cpp:
+      type: "command"
+      command: "${hermes_install}/src/.venv/bin/python -I ${hermes_install}/bin/transcribe.py {input_path} {output_path}"
 
 # v0.22 prunes ended sessions idle for 90 days by default; keep them, as 0.21 did.
 sessions:
@@ -70,7 +75,9 @@ terminal:
   ssh_host: "${runtime_host}"
   ssh_port: ${runtime_ssh_port}
   ssh_user: "agent"
-  ssh_key: "/secrets/runtime_key"
+  # Nomad fills this in: Hermes reads this section in a chat turn without filling in $${...}.
+  # Backticks, because yamlencode escapes a double quote.
+  ssh_key: "{{ env `NOMAD_ALLOC_DIR` }}/../hermes/secrets/runtime_key"
   # Never copy the runtime's edits of synced skills back into Hermes.
   sync_back_max_bytes: 0
 
@@ -150,7 +157,7 @@ mcp_servers:
     command: "sh"
     args:
       - "-c"
-      - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat /alloc/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
+      - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat $${NOMAD_ALLOC_DIR}/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
     max_lifetime_seconds: 900
     enabled: true
 

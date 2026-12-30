@@ -382,23 +382,22 @@ def test_jobspec_reads_token_file() -> None:
     assert "GH_TOKEN=" not in spec
 
     token_file = search(r'github_token_file\s*=\s*"([^"]+)"', services)
-    assert token_file.startswith("/alloc/")
+    assert token_file == "$${NOMAD_ALLOC_DIR}/data/github-token"
     assert 'file("${path.module}/services/hermes/github_token_refresher.py")' in services
     assert 'file("${path.module}/services/hermes/gitconfig")' in services
 
     hermes = block(spec, 'task "hermes" {')
-    assert "local/gitconfig:/etc/gitconfig:ro" in hermes
     assert "${gitconfig}" in hermes
     gitconfig = (HERMES_DIR / "gitconfig").read_text()
     assert '[credential "https://github.com"]' in gitconfig
     assert "username = x-access-token" in gitconfig
-    assert f"password=$(cat {token_file})" in gitconfig
+    assert 'password=$(cat {{ env "NOMAD_ALLOC_DIR" }}/data/github-token)' in gitconfig
 
     # templatefile unescapes only $${; a $$( would reach sh as the PID.
     assert "$$(" not in (HERMES_DIR / "config.yaml").read_text()
     github = config["mcp_servers"]["github"]
     assert github["command"] == "sh"
-    assert f"$(cat {token_file})" in github["args"][-1]
+    assert "$(cat ${NOMAD_ALLOC_DIR}/data/github-token)" in github["args"][-1]
     assert "exec npx -y @modelcontextprotocol/server-github" in github["args"][-1]
     assert "env" not in github
     # The file always holds 20 minutes; a respawn every 15 keeps the server's copy live.

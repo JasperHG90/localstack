@@ -1,0 +1,42 @@
+---
+# sshd here runs without PAM and then refuses a locked password, which is the default.
+# With `*` no password works, and the key does.
+- name: Create the tunnel's user
+  ansible.builtin.user:
+    name: "{{ hermes_tunnel_user }}"
+    system: true
+    password: "*"
+    shell: /usr/sbin/nologin
+    home: "/var/lib/{{ hermes_tunnel_user }}"
+
+- name: Create the folder for its key
+  ansible.builtin.file:
+    path: "/var/lib/{{ hermes_tunnel_user }}/.ssh"
+    state: directory
+    owner: "{{ hermes_tunnel_user }}"
+    group: "{{ hermes_tunnel_user }}"
+    mode: "0700"
+
+# `permitopen` has no value for nothing, so it names a port where nothing listens.
+- name: Let the MacBook's key open the two listeners and nothing else
+  ansible.builtin.copy:
+    content: >-
+      restrict,port-forwarding,{% for port in hermes_tunnel_ports %}permitlisten="127.0.0.1:{{ port }}",{% endfor
+      %}permitopen="127.0.0.1:1",command="/bin/false" {{ hermes_tunnel_public_key }}
+    dest: "/var/lib/{{ hermes_tunnel_user }}/.ssh/authorized_keys"
+    owner: "{{ hermes_tunnel_user }}"
+    group: "{{ hermes_tunnel_user }}"
+    mode: "0600"
+
+# Without this a cut connection keeps the two ports for hours, and the next one is refused.
+- name: Drop a dead tunnel
+  ansible.builtin.blockinfile:
+    path: /etc/ssh/sshd_config
+    marker: "# {mark} hermes-tunnel"
+    block: |
+      Match User {{ hermes_tunnel_user }}
+        ClientAliveInterval 15
+        ClientAliveCountMax 3
+      Match all
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload sshd

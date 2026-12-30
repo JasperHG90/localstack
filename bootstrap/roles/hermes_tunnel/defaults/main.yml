@@ -1,0 +1,4 @@
+---
+hermes_tunnel_user: hermes-tunnel
+# Hermes's A2A and webhook listeners, which agentgateway dials on its own loopback.
+hermes_tunnel_ports: [9900, 8644]

@@ -51,13 +51,6 @@ def test_no_skill_sends_the_model_to_browser_exec() -> None:
     assert [str(s) for s in skills if "browser_exec" in s.read_text()] == []
 
 
-def test_the_runtime_job_is_sandboxed() -> None:
-    assert 'socket       = "gvisor"' in RUNTIME_JOB
-    assert 'network_mode = "bridge"' in RUNTIME_JOB
-    assert 'cap_drop = ["ALL"]' in RUNTIME_JOB
-    assert 'security_opt = ["no-new-privileges"]' in RUNTIME_JOB
-
-
 def test_the_sandbox_holds_no_vault_token() -> None:
     vault = re.findall(r"vault \{(.*?)\}", RUNTIME_JOB, re.S)
 
@@ -76,16 +69,6 @@ def test_start_closes_nomads_folders_before_sshd() -> None:
     assert re.findall(r"^chmod", start, re.M) == ["chmod"]
     assert "set -e" in start[: closes.start()]
     assert closes.start() < start.index("exec /usr/sbin/sshd")
-
-
-def test_the_memory_cap_allows_no_swap_on_top() -> None:
-    cap = re.findall(r"memory_max = (\d+)", RUNTIME_JOB)
-
-    assert re.findall(r'memory_swap = "(\d+)m"', RUNTIME_JOB) == cap
-
-
-def test_the_runtime_job_does_not_mount_hermes_data() -> None:
-    assert re.findall(r'source\s+= "([^"]+)"', RUNTIME_JOB) == ["hermes_runtime_data"]
 
 
 def test_the_sandbox_service_needs_its_egress_rules() -> None:

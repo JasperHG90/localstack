@@ -31,7 +31,7 @@ to the HTTPS URL.
 | `registry-ui.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 4181 |
 | `openviking-api.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 1933 |
 | `openviking.lab.orangecluster.nl` | orangepi4a (192.168.2.29) | 4182 |
-| `hermes-gateway.lab.orangecluster.nl` | radxa-dragon-q6a (192.168.2.50) | 9119 |
+| `hermes-gateway.lab.orangecluster.nl` | hermes-macbook (192.168.2.32) | 9119 |
 | `openobserve.lab.orangecluster.nl` | orangepi4a (192.168.2.29) | 5080 (OpenObserve, no proxy in front) |
 | `dex.lab.orangecluster.nl` | ubuntu (192.168.2.47) | 5556 (Dex, OpenObserve's sign-in through Vault) |
 

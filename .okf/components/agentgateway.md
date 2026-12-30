@@ -96,8 +96,9 @@ node.
 
 The `hermes-a2a` route in `gateway.yaml` lets other agents send Hermes tasks at
 `/a2a/hermes`. It checks the same Vault tokens as a model call, then the caller's
-name against `hermes_a2a_callers`. Hermes listens on radxa's loopback, port 9900,
-and knows only its own static tokens. Terraform makes one per caller and the
+name against `hermes_a2a_callers`. Hermes runs on the MacBook, and
+its ssh tunnel listens on radxa's loopback, port 9900
+([the tunnel](/components/hermes.md#the-tunnel)). It knows only its own static tokens. Terraform makes one per caller and the
 route swaps it in for the Vault token, so no caller holds one.
 
 Hermes answers `ListTasks` with every caller's tasks, so the route passes five
@@ -170,9 +171,9 @@ argument, so no agent was seen passing on a key it had read. The runs are in
   another. Only `GET /v1/models` skips the rule, because a GET with a body
   reaches a provider too. Both were seen on the real image, and closed.
 - **A sidecar asks for no credential.** Any process on the node can call
-  `127.0.0.1:8093` as hermes, `:8094` as openviking or `:8095` as llm-guard, so on radxa the caller
-  name in a trace says which port was used. The older `ov-auth-proxy` has the
-  same property.
+  `:8094` as openviking or `:8095` as llm-guard on radxa, and `:8093` as hermes on the
+  MacBook, so the caller name in a trace says which port was used. Hermes's sidecar is the
+  Python `ov-auth-proxy`, because agentgateway has no build for an Intel Mac.
 - **It ends when it cannot read Vault's keys at start.** The `restart` block keeps
   trying every 20 seconds or so. Once running, it does not need Vault.
 - **radxa is full on paper.** On 2026-12-21 Nomad had 66 MB left to reserve

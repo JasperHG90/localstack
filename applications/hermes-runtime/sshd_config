@@ -1,8 +1,6 @@
 Port 2222
 HostKey /etc/sandbox/host_key
 AuthorizedKeysFile /etc/sandbox/authorized_keys
-# Nomad's bind mounts are not owned the way StrictModes wants.
-StrictModes no
 AllowUsers agent
 PasswordAuthentication no
 KbdInteractiveAuthentication no
