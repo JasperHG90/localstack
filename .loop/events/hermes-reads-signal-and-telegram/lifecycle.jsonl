@@ -4,3 +4,7 @@
 {"at": "2026-12-30T19:20:49+00:00", "dispatched_at": "2026-12-30T19:18:42+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T19:20:18+00:00"}}
 {"at": "2026-12-30T19:24:40+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T19:25:00+00:00", "binds": "4045e7e0ca0b5b60deeee787024e8c63aa40a03c8ff465d2fea63fe3820d828e", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"agent": "loop-eval-writer", "at": "2026-12-30T19:25:58+00:00", "hash": "63091e5f0a823135a020c12ebbd729c12ccb7248183ce4d54c474c330b561989", "kind": "eval-written", "rows": 9, "schema_version": "1.0"}
+{"agent": "loop-eval-writer", "at": "2026-12-30T19:26:18+00:00", "hash": "a90ef063def38582175e5a148e068f0967471cab70c84e4afae9680583d21fad", "kind": "eval-written", "rows": 9, "schema_version": "1.0"}
+{"at": "2026-12-30T19:26:41+00:00", "code": "finding-open-two-rounds", "from": "planning", "kind": "block", "message": "finding plan-reviewer:p1 stayed open across two rounds", "notified": false, "schema_version": "1.0"}
+{"at": "2026-12-30T19:26:41+00:00", "dispatched_at": "2026-12-30T19:25:00+00:00", "kind": "round-close", "n": 2, "outcome": "blocked", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T19:25:29+00:00"}}

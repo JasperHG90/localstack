@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-reads-signal-and-telegram",
-  "stage": "planning",
+  "stage": "blocked",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "finding-open-two-rounds",
+    "message": "finding plan-reviewer:p1 stayed open across two rounds",
+    "plan_hash": "4045e7e0ca0b5b60deeee787024e8c63aa40a03c8ff465d2fea63fe3820d828e",
+    "at": "2026-12-30T19:26:41+00:00",
+    "resign_eval": false
+  },
   "fix": null,
   "ask": "j-20261230T191714+0000-ad26fc85",
   "split": "j-20261230T192447+0000-d68a7135",
@@ -45,8 +51,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "blocked"
   },
   "plan_hash": "4045e7e0ca0b5b60deeee787024e8c63aa40a03c8ff465d2fea63fe3820d828e",
   "intent": {
@@ -62,8 +68,14 @@
       "to": "planning",
       "at": "2026-12-30T19:17:59+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-30T19:26:41+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T19:25:00+00:00"
+  "at": "2026-12-30T19:26:41+00:00"
 }
