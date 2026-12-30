@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "4511dee8d8ed9799a35e675b2d870bc23b100afb61bcf404e0c363699cc75de0",
+  "slug": "hermes-down-alert",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_openobserve_alerts.py::test_hermes_down_fires_for_each_group_of_the_two_jobs -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest 'tests/test_openobserve_alerts.py::test_alert_settings_match_its_grafana_rule[HermesDown]' -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dashboards.py::test_keep_list_sends_nomads_running_allocations tests/test_openobserve_dashboards.py::test_keep_list_equals_the_metrics_dashboards_and_alerts_query tests/test_openobserve_dashboards.py::test_scoped_keep_sends_every_other_name_from_any_job tests/test_openobserve_dashboards.py::test_le_drop_thins_only_the_seaweedfs_buckets -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 4,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r4",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_hermes_is_told_how_to_fill_in_a_web_form -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-30T20:52:49+00:00",
+  "commit": null,
+  "by": "process:loopctl/4.1.0"
+}
