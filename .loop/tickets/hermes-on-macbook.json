@@ -3,7 +3,7 @@
   "slug": "hermes-on-macbook",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "d269f491a9b32076eb9465b07608671a15bd4f7bcb6f07d109111e48c894e165",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "1ab2936afc95333f1f7bf0b3dcb6578470d1709f371fcff036b8c8c7fdf2c73d",
+    "started_at": "2026-12-30T15:47:28+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "1ab2936afc95333f1f7bf0b3dcb6578470d1709f371fcff036b8c8c7fdf2c73d",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T15:47:22+00:00"
+  "at": "2026-12-30T15:47:28+00:00"
 }
