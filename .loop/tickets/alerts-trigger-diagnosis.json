@@ -1,14 +1,31 @@
 {
   "schema_version": "1.0",
   "slug": "alerts-trigger-diagnosis",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "5fee9e633abcb93c30195bc6d21e3a2045876f4b8dea3f3ceb2b681ffffc1d3e",
+    "tree": "567c76f9265a00e84e4a08367fcf0beda04da378",
+    "decisions": [
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261230T122453+0000-a9d8fa00",
+        "paths": [
+          "applications/cluster-maintainer/internal/diagnostician/alerts.go",
+          "applications/cluster-maintainer/internal/diagnostician/alerts_test.go"
+        ]
+      }
+    ],
+    "at": "2026-12-30T12:24:53+00:00"
+  },
   "ask": "j-20261230T094911+0000-6552f8c9",
   "split": "j-20261230T103757+0000-b4e13c32",
   "split_plan_hash": "217596acaca454a3bd31441cefac5590cec6513f01e75ec9a82de0f604c90f0d",
@@ -315,8 +332,14 @@
       "to": "fixing",
       "at": "2026-12-30T12:08:38+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-30T12:24:53+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T12:24:41+00:00"
+  "at": "2026-12-30T12:24:53+00:00"
 }
