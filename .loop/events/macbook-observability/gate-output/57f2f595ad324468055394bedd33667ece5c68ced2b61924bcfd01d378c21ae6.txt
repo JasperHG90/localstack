@@ -1,0 +1,206 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/vscode/workspace.worktrees/macbook-observability/cli
+configfile: pyproject.toml
+testpaths: tests
+plugins: respx-0.23.1, textual-snapshot-1.0.0, asyncio-1.4.0, syrupy-5.5.3, anyio-4.14.2
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 2309 items / 27 deselected / 2282 selected
+
+tests/api/test_grants.py ............                                    [  0%]
+tests/api/test_haproxy.py ...............                                [  1%]
+tests/api/test_secrets.py ........                                       [  1%]
+tests/api/test_services.py ........................                      [  2%]
+tests/api/test_status.py .....                                           [  2%]
+tests/api/test_vault_reads.py .........                                  [  3%]
+tests/auth/test_broker.py ...................                            [  4%]
+tests/auth/test_session.py ..........................                    [  5%]
+tests/auth/test_vault.py ..............................                  [  6%]
+tests/auth/test_vault_token_file.py ...............                      [  7%]
+tests/commands/test_auth_commands.py ................................... [  8%]
+........                                                                 [  9%]
+tests/commands/test_breakglass.py .....................                  [  9%]
+tests/commands/test_breakglass_probes.py ..........                      [ 10%]
+tests/commands/test_breakglass_runbook_facts.py ............             [ 10%]
+tests/commands/test_deps.py ..............                               [ 11%]
+tests/commands/test_monitor_command.py .....                             [ 11%]
+tests/commands/test_read_commands.py ................................... [ 13%]
+.                                                                        [ 13%]
+tests/commands/test_token_command.py ........                            [ 13%]
+tests/commands/test_token_s3_command.py ......                           [ 13%]
+tests/test_agent_tooling.py ..................................           [ 15%]
+tests/test_agentgateway.py ........................................      [ 17%]
+tests/test_agentgateway_agent_action.py .......                          [ 17%]
+tests/test_agentgateway_model_sync.py ................                   [ 18%]
+tests/test_alloy.py .................................................... [ 20%]
+....................                                                     [ 21%]
+tests/test_api_consul.py ..........                                      [ 21%]
+tests/test_api_nomad.py ..............                                   [ 22%]
+tests/test_api_vault.py .....                                            [ 22%]
+tests/test_ask_hermes_skill.py .......                                   [ 22%]
+tests/test_backup_coverage.py .............                              [ 23%]
+tests/test_bootstrap_dns_fallback.py ...                                 [ 23%]
+tests/test_bootstrap_hashicorp_key.py ......                             [ 23%]
+tests/test_branding.py ...........                                       [ 24%]
+tests/test_check_openviking_config.py ..........                         [ 24%]
+tests/test_ci_workflow.py ........                                       [ 25%]
+tests/test_cluster_c4.py ...F                                            [ 25%]
+tests/test_cluster_maintainer.py .....................                   [ 26%]
+tests/test_config.py ......                                              [ 26%]
+tests/test_devcontainer_path.py ...                                      [ 26%]
+tests/test_devcontainer_volumes.py ........                              [ 26%]
+tests/test_dex.py .....................                                  [ 27%]
+tests/test_docs_index.py ..                                              [ 28%]
+tests/test_env_example.py .                                              [ 28%]
+tests/test_export_drawio.py .................                            [ 28%]
+tests/test_grafana_removed.py .............                              [ 29%]
+tests/test_health_rules.py .............................                 [ 30%]
+tests/test_hermes_a2a.py ................                                [ 31%]
+tests/test_hermes_asks_diagnostician.py ...........                      [ 31%]
+tests/test_hermes_asks_maintainer.py ............                        [ 32%]
+tests/test_hermes_gateway_session.py ......                              [ 32%]
+tests/test_hermes_git_push.py .................................          [ 34%]
+tests/test_hermes_github_tokens.py .........                             [ 34%]
+tests/test_hermes_on_macbook.py ........................................ [ 36%]
+............                                                             [ 36%]
+tests/test_hermes_openviking_tools.py .................................  [ 38%]
+tests/test_hermes_runtime.py .........                                   [ 38%]
+tests/test_hermes_save_skill.py ............                             [ 39%]
+tests/test_hermes_version.py ...........                                 [ 39%]
+tests/test_how_to_skeleton.py .......................................... [ 41%]
+...........................                                              [ 42%]
+tests/test_install.py ...........                                        [ 43%]
+tests/test_jobspec_bucket_refs.py ..........                             [ 43%]
+tests/test_jobspec_images.py ........................................... [ 45%]
+............                                                             [ 45%]
+tests/test_justfile_env.py ....                                          [ 46%]
+tests/test_lab_auth_action.py .............                              [ 46%]
+tests/test_lazy.py .......                                               [ 46%]
+tests/test_local_ov_sync.py .....                                        [ 47%]
+tests/test_loki_removed.py ...............                               [ 47%]
+tests/test_loop_board_sync.py ....................................github-token-refresher: wrote a new token, 8s to live
+...... [ 49%]
+.....                                                                    [ 49%]
+tests/test_mac_tools.py ..........................................       [ 51%]
+tests/test_macbook_node.py ....F...........                              [ 52%]
+tests/test_macbook_observability.py ...........                          [ 52%]
+tests/test_main.py ......                                                [ 53%]
+tests/test_maintainer_report.py .....                                    [ 53%]
+tests/test_monitor_guardrails.py .........                               [ 53%]
+tests/test_monitor_tui.py ....................                           [ 54%]
+tests/test_no_inline_config_docs.py .................................... [ 56%]
+......................................................                   [ 58%]
+tests/test_no_memex.py ...                                               [ 58%]
+tests/test_no_minio.py ..                                                [ 58%]
+tests/test_no_ov_carry_over.py ....                                      [ 59%]
+tests/test_nomad_alloc_targets.py .......                                [ 59%]
+tests/test_nomad_deploy_policy.py ..........                             [ 59%]
+tests/test_observability_s3_clients.py ..                                [ 59%]
+tests/test_onboard_repo_skill.py ...                                     [ 59%]
+tests/test_openfga.py ............                                       [ 60%]
+tests/test_openobserve.py .............................................. [ 62%]
+.........                                                                [ 62%]
+tests/test_openobserve_admin_role.py ........                            [ 63%]
+tests/test_openobserve_agent_mapping.py ......................           [ 64%]
+tests/test_openobserve_alerts.py ....................................... [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.........................................                                [ 74%]
+tests/test_openobserve_dashboards.py ................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+...................................                                      [ 83%]
+tests/test_openobserve_dataset_feeder.py .........................       [ 84%]
+tests/test_openobserve_db_metrics.py ..........................          [ 85%]
+tests/test_openobserve_evals.py .................................        [ 87%]
+tests/test_openobserve_providers.py ..............................       [ 88%]
+tests/test_openobserve_tool_calls.py ...............                     [ 89%]
+tests/test_openobserve_watcher.py ...................                    [ 89%]
+tests/test_openviking_db_tracing.py ....                                 [ 90%]
+tests/test_openviking_keep_paid_results.py ....                          [ 90%]
+tests/test_openviking_sync_action.py .............                       [ 90%]
+tests/test_openviking_version.py ..                                      [ 90%]
+tests/test_otel_hostmetrics.py ..........................                [ 92%]
+tests/test_ov_fresh_instance.py .....                                    [ 92%]
+tests/test_platforms.py ..........                                       [ 92%]
+tests/test_postgres_dynamic_credentials.py ..................            [ 93%]
+tests/test_pre_commit_files.py ...                                       [ 93%]
+tests/test_read_guardrails.py ........                                   [ 93%]
+tests/test_registry_s3.py ...                                            [ 94%]
+tests/test_restore_s3.py .........                                       [ 94%]
+tests/test_s3_cutover.py .....                                           [ 94%]
+tests/test_seaweedfs_buckets.py ..........                               [ 95%]
+tests/test_seaweedfs_iam_config.py ..............                        [ 95%]
+tests/test_seaweedfs_jobspec.py .................                        [ 96%]
+tests/test_seed_worktree.py ......                                       [ 96%]
+tests/test_setup_ov_sync_ci_skill.py ...                                 [ 96%]
+tests/test_shims.py ....................                                 [ 97%]
+tests/test_status.py ..............                                      [ 98%]
+tests/test_tempo_removed.py ..........                                   [ 98%]
+tests/test_tf_validate.py ........                                       [ 99%]
+tests/test_versions.py ..................                                [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_every_nomad_job_has_containers ______________________
+
+    def test_every_nomad_job_has_containers() -> None:
+        jobs = deployed_jobs()
+        assert "hermes" in jobs and "seaweedfs" in jobs, "job parser found nothing"
+        drawn = set().union(*(vertex_ids(n) for n in CONTAINER_DIAGRAMS))
+        missing = jobs - drawn
+>       assert not missing, f"nomad_job resources with no box: {sorted(missing)}"
+E       AssertionError: nomad_job resources with no box: ['macbook_observability']
+E       assert not {'macbook_observability'}
+
+tests/test_cluster_c4.py:127: AssertionError
+__________________ test_every_download_has_a_pinned_checksum ___________________
+
+    def test_every_download_has_a_pinned_checksum() -> None:
+        downloads = [t["ansible.builtin.get_url"] for t in tasks() if "ansible.builtin.get_url" in t]
+        urls = " ".join(download["url"] for download in downloads)
+        assert "releases.hashicorp.com/nomad/" in urls
+        assert "lima-vm/lima/releases" in urls
+        pinned = re.compile(r"sha256:[0-9a-f]{64}")
+        for download in downloads:
+>           assert pinned.fullmatch(resolve(download["checksum"], variables())), download["url"]
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_macbook_node.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_macbook_node.py:56: in resolve
+    return environment().from_string(value).render(scope) if isinstance(value, str) else value
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/jinja2/environment.py:1295: in render
+    self.environment.handle_exception()
+.venv/lib/python3.12/site-packages/jinja2/environment.py:942: in handle_exception
+    raise rewrite_traceback_stack(source=source)
+<template>:1: in top-level template code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <jinja2.environment.Environment object at 0xffffa20a3bf0>
+obj = Undefined, attribute = 'sha256'
+
+    def getattr(self, obj: t.Any, attribute: str) -> t.Any:
+        """Get an item or attribute of an object but prefer the attribute.
+        Unlike :meth:`getitem` the attribute *must* be a string.
+        """
+        try:
+>           return getattr(obj, attribute)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E           jinja2.exceptions.UndefinedError: 'item' is undefined
+
+.venv/lib/python3.12/site-packages/jinja2/environment.py:490: UndefinedError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/lib/python3.12/getpass.py:62: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_cluster_c4.py::test_every_nomad_job_has_containers - Assert...
+FAILED tests/test_macbook_node.py::test_every_download_has_a_pinned_checksum
+==== 2 failed, 2280 passed, 27 deselected, 15 warnings in 215.70s (0:03:35) ====
