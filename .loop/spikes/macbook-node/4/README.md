@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T13:03:38+00:00'
+  at: '2026-12-30T13:04:02+00:00'
 slug: macbook-node
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike macbook-node/4
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/draft/spike/port1934.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes. With one fresh listener on each port, a container reached 1934 ten times out of ten and 1935 never. It explains the one `blocked Mac 1934` in macbook-node/3. Together with macbook-node/2 and macbook-node/3 it settles R3 and R4.
 
 ## Files
 
