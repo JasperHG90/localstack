@@ -1,0 +1,19 @@
+build 1 adds: 0
+build 1 reads: 0 secret
+build 2 reads: 0 secret
+build other reads: -25293 -
+== the item's lists:
+            description: partition check
+== Signal's own item:
+keychain: "/private/tmp/partition.cuEUxz/k.keychain-db"
+    0x00000007 <blob>="partition check"
+    "svce"<blob>="partition check"
+== partition list teamid:U68MSDN6DR
+build 1 reads: 0 secret
+build 2 reads: 0 secret
+keychain: "/private/tmp/partition.cuEUxz/k.keychain-db"
+    0x00000007 <blob>="partition check"
+    "svce"<blob>="partition check"
+== partition list teamid:U68MSDN6DR,cdhash:1615ca3e3326d10
+build 1 reads: 0 secret
+build 2 reads: 0 secret
