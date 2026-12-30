@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alerts-trigger-diagnosis",
-  "plan_hash": "664b78b6555f952f96f1a3c2c2a052218f9a0a60ec367ca01472a364dc6855b0",
+  "plan_hash": "217596acaca454a3bd31441cefac5590cec6513f01e75ec9a82de0f604c90f0d",
   "problems": [
     {
       "id": "P1",
@@ -37,9 +37,17 @@
         "applications/cluster-maintainer/internal/server/server.go",
         "applications/cluster-maintainer/compose.yaml",
         "applications/cluster-maintainer/compose.live.yaml",
+        "applications/cluster-maintainer/compose.board.yaml",
+        "applications/cluster-maintainer/justfile",
+        "applications/cluster-maintainer/images_test.py",
+        "applications/cluster-maintainer/local_test.py",
+        "applications/cluster-maintainer/cmd/fakes/world.go",
+        "new:applications/cluster-maintainer/internal/report/report.go",
         "applications/cluster-maintainer/README.md",
         "deployments/applications/openobserve/alerts/telegram.json",
         "deployments/applications/openobserve/alerts/cluster-health.json",
+        "deployments/applications/openobserve/alerts/backups.json",
+        "deployments/applications/openobserve/alerts/retrieval-quality.json",
         "scripts/openobserve_push_alerts.sh",
         "deployments/applications/variables.tf",
         "deployments/applications/secrets.tf",
@@ -52,7 +60,9 @@
         "cli/tests/test_cluster_maintainer.py",
         "docs/reference/llm-gateway.md",
         ".okf/components/openobserve.md",
-        ".okf/components/hermes.md"
+        ".okf/components/hermes.md",
+        "new:.okf/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md",
+        "new:.okf/proposals/alerts-trigger-a-diagnosis.md"
       ],
       "checked_by": "tests of the diagnostician against a made-up model and webhook, tests of the alert files and routes, and a test alert after the deploy",
       "seen_by": "operator"
