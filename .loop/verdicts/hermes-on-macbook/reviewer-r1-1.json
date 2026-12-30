@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "When the upstream closes before it has sent its whole Content-Length body, the proxy stops writing but keeps the client's connection open, so the client waits for the missing bytes until its own timeout. The old proxy closed the connection at once.",
+      "anchor": "deployments/applications/services/hermes/ov_auth_proxy.py:126",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "On the Mac git asks Apple's osxkeychain helper before the gitconfig's own, and hands it every token that worked. An hourly GitHub token so ends up in the keychain and is offered first after it expired. An empty `helper =` line before ours stops that.",
+      "anchor": "deployments/applications/services/hermes/gitconfig:7",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The pages say radxa's firewall closes with this change, but Terraform only adds ufw rules. 8642 and 9119 from .30 and 1934 from the sandbox bridge stay on radxa. The radxa page's list of rules still live leaves them out, and hermes.md says going back opens the firewall again.",
+      "anchor": ".okf/nodes/radxa-dragon-q6a.md:83",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "Text outside the edited pages is now false: the C4 diagram puts Hermes and its runtime on radxa, devcontainer.md says every image recipe builds arm64 and that Hermes's reads its tag from services.tf, and the refresher's docstring says it runs in python:3.13-alpine.",
+      "anchor": ".okf/architecture/cluster-c4/ai.drawio:22",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "08fe5f371e0a63181f6981b6161799acc764c79df6fc901e82fef632f7e7c0f6",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T16:43:28+00:00",
+  "checklist": null
+}
