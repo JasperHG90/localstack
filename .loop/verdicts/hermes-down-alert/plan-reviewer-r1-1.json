@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "O1 passes the metric on 'for these two jobs only', but the remote_write rule cannot say that today. It matches [__name__, job], and job is 'nomad' for every series of this metric; the Nomad job name is in exported_job. ADR 0048 (stable) says the keep MUST be one rule over [__name__, job], and tests in cli/tests/test_openobserve_dashboards.py enforce that, plus exactly one drop rule over [__name__, le]. So the plan as written breaks an accepted decision and existing tests, and neither the prose nor O1's touches names the decision or that test file.",
+      "anchor": "deployments/infrastructure/services/prometheus/prometheus.yml:27",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "4e389f2b8fca863606652bbbc3d44376e6260a341505a7d6ca0b5009b7c6c5a2"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T19:57:16+00:00",
+  "checklist": null
+}
