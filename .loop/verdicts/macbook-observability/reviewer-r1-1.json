@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Four knowledge pages still describe the cluster without this job. placement.md says only node-exporter, alloy and otel-hostmetrics are system jobs, that the MacBook has two jobs, and its table lists only hermes and hermes-runtime. macbook.md says the Mac runs Hermes and its runtime 'and nothing else'. terraform-roots.md leaves the job out of the infrastructure root's platform jobs. orangepi4a.md says port 5080 is open to all five node addresses, now six.",
+      "anchor": ".okf/nodes/placement.md:73",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The header says config.alloy holds the parts of alloy.hcl a Mac can have and names only journald as missing, but it also leaves out otelcol.processor.transform, which renames firebat's address in database spans. A Postgres client on the Mac would not show in the Databases page's host panels. Copy the processor, or name the omission and its reason in the header.",
+      "anchor": "deployments/infrastructure/services/macbook-observability/config.alloy:1",
+      "category": "design",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "5a99712edaee6cfccf7c4d6b2cb17a99a92c553ed3d0c3e8e7bd8b6af1e5a3bb",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T21:21:09+00:00",
+  "checklist": null
+}
