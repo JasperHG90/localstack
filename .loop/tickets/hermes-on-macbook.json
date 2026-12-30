@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/hermes-on-macbook",
   "branch": "loop/hermes-on-macbook",
-  "stamps": [],
+  "stamps": [
+    "08fe5f371e0a63181f6981b6161799acc764c79df6fc901e82fef632f7e7c0f6"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "1746be8bc916de19ebb11343066511c5eb5580b0d098541564f973c183cd47f8",
@@ -369,5 +371,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T16:00:33+00:00"
+  "at": "2026-12-30T16:32:05+00:00"
 }
