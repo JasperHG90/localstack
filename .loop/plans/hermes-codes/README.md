@@ -39,10 +39,13 @@ be higher than the command's.
 of the operator, private ones too. So a new task of the `hermes` job,
 `git-push-proxy`, holds the token, listens on the Mac's loopback, and passes on only pushes to branches under
 `hermes/` in the operator's public repositories. git in the sandbox sends pushes there through
-`pushInsteadOf`; clones go to GitHub as before. The VM's firewall opens port 1936 next to 1934. The proxy
+`pushInsteadOf`; clones go to GitHub as before. The VM's firewall opens port 1936 next to 1934. The
+template only shapes a new VM, so the running one gets the rule by hand: write the new
+`sandbox-egress.nft` in the VM and load it with `nft -f`, without restarting the service,
+because Docker depends on it. `.okf/nodes/macbook.md` gets that step. The proxy
 was tried against GitHub on the Mac before this plan: an allowed branch, a 3 MB push in chunks and a
 delete went through, and `main`, a tag, an allowed branch together with `main`, and another owner were refused.
-A draft ADR 0080 ships with the ticket.
+ADR 0080 ships with the ticket, and ADR 0066 and 0078 get a line that names the new port.
 
 **Chat tools.** `platform_toolsets.telegram` gains `session_search`, `delegation`, `todo`, `vision` and `tts`.
 Voice replies use the `say` command of macOS, so no text goes to a cloud voice service. Vision needs a
@@ -59,6 +62,7 @@ It works when Hermes, asked for it, builds a Go or Rust program, pushes a `herme
 - P1: The sandbox is too small, lacks compilers and stops long commands, so Hermes cannot build real projects.
 - P2: Hermes cannot push a commit from the sandbox.
 - P3: On Telegram Hermes has no search in older chats, no subagents, no to-do list, no images and no voice.
+- P4: Hermes's fact memory is full, so it cannot remember anything new without dropping something.
 
 ## Goals
 
@@ -80,18 +84,27 @@ It works when Hermes, asked for it, builds a Go or Rust program, pushes a `herme
 - kind: behaviour
 - goal: G1
 - fixes: P2
-- needs: O1
-- touches: `new:deployments/applications/services/hermes/git_push_proxy.py`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `bootstrap/roles/macos_node/templates/sandbox.yaml.j2`, `applications/hermes-runtime/start.sh`, `.okf/components/hermes.md`
+- needs: none
+- touches: `new:deployments/applications/services/hermes/git_push_proxy.py`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services.tf`, `bootstrap/roles/macos_node/templates/sandbox.yaml.j2`, `applications/hermes-runtime/start.sh`, `.okf/components/hermes.md`, `.okf/nodes/macbook.md`, `new:.okf/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md`
 - checked by: tests that push with git through the proxy to a local repository, and one live push
 - seen by: operator
 
-### O3: Telegram has chat search, subagents, a to-do list, images and voice, and memory has room
+### O3: Telegram has chat search, subagents, a to-do list, images and voice
 - kind: behaviour
 - goal: G2
 - fixes: P3
 - needs: none
 - touches: `deployments/applications/services/hermes/config.yaml`, `cli/tests/test_hermes_version.py`, `.okf/components/hermes.md`
 - checked by: a test of the toolsets per platform, and one request for each on the live gateway
+- seen by: operator
+
+### O4: Hermes's fact memory and user profile hold twice as much
+- kind: support
+- goal: G2
+- fixes: P4
+- needs: none
+- touches: `deployments/applications/services/hermes/config.yaml`
+- checked by: a test of the two limits
 - seen by: operator
 
 ## Could invalidate this plan
