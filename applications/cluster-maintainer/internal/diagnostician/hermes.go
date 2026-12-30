@@ -31,6 +31,13 @@ func reply(ctx context.Context, caller, answer string) string {
 	if slices.Contains(trusted, caller) {
 		return answer
 	}
+	return filtered(ctx, answer, func(part string) string { return part })
+}
+
+// filtered returns the cause and the next step of answer as clean leaves them. It
+// looks for a copy before and after: cleaning can break a copied line up, and can
+// join words into one.
+func filtered(ctx context.Context, answer string, clean func(string) string) string {
 	at := heading.FindAllStringSubmatchIndex(answer, -1)
 	var names []string
 	for _, m := range at {
@@ -42,10 +49,13 @@ func reply(ctx context.Context, caller, answer string) string {
 	seen := seenBy(ctx)
 	part := func(text string) string {
 		text = strings.Trim(text, " \t\r\n#*_")
-		if secrets.Found(text) || seen.copiedIn(text) {
-			return noPart
+		cleaned := clean(text)
+		for _, version := range []string{text, cleaned} {
+			if secrets.Found(version) || seen.copiedIn(version) {
+				return noPart
+			}
 		}
-		return text
+		return cleaned
 	}
 	return "Cause: " + part(answer[at[0][1]:at[1][0]]) + "\n\nNext step: " + part(answer[at[2][1]:])
 }

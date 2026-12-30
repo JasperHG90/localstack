@@ -288,6 +288,7 @@ resource "nomad_job" "hermes" {
       a2a_callers    = join(",", var.hermes_a2a_callers)
 
       maintainer_report_secret = vault_kv_secret_v2.hermes_maintainer_report.path
+      diagnosis_report_secret  = vault_kv_secret_v2.hermes_diagnosis_report.path
 
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
       external_skills_jasperhg90_ref = "main"

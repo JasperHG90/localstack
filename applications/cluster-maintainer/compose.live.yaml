@@ -10,6 +10,7 @@ services:
       <<: *model
       EMBEDDING_MODEL: embark/embedding
       OPENOBSERVE_URL: https://openobserve.lab.orangecluster.nl/api/default
+      REPORT_URL: https://agentgateway.lab.orangecluster.nl/webhooks/cluster-diagnostician
     volumes: [./local/live/diagnostician:/secrets:ro]
 
   maintainer:

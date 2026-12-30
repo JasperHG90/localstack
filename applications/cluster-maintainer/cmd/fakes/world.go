@@ -2,11 +2,18 @@ package main
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -194,22 +201,39 @@ func next(script []call, messages []message) map[string]any {
 		}
 	}
 	if done >= len(script) {
-		return map[string]any{"role": "assistant", "content": "This answer comes from a fake model. The last tool said: " + strings.TrimSpace(last)}
+		return map[string]any{"role": "assistant", "content": "Cause: This answer comes from a fake model.\nEvidence: The last tool said: " + strings.TrimSpace(last) + "\nNext step: Nothing."}
 	}
 	return map[string]any{"role": "assistant", "content": "", "tool_calls": []any{map[string]any{
 		"id": "call", "type": "function", "function": map[string]string{"name": script[done].tool, "arguments": script[done].args},
 	}}}
 }
 
-// hermes prints the reports it gets.
+// hermes prints the reports it gets. Each route has a secret of its own.
 func hermes(mux *http.ServeMux) {
-	mux.HandleFunc("POST /webhooks/cluster-maintainer", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("POST /webhooks/{route}", func(w http.ResponseWriter, r *http.Request) {
+		route := r.PathValue("route")
+		body, err := io.ReadAll(r.Body)
+		if err != nil || !signed(r.Header, body, route) {
+			http.Error(w, "no such route, or a wrong signature", http.StatusNotFound)
+			return
+		}
 		var report struct{ Text string }
-		if err := json.NewDecoder(r.Body).Decode(&report); err != nil {
+		if err := json.Unmarshal(body, &report); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-		log.Print("Hermes got a report\n" + report.Text)
+		log.Printf("Hermes got a report on %s\n%s", route, report.Text)
 		answer(w, map[string]string{"status": "delivered"})
 	})
+}
+
+func signed(header http.Header, body []byte, route string) bool {
+	secret, err := os.ReadFile(filepath.Join("/secrets", filepath.Base(route)))
+	if err != nil {
+		log.Print(err)
+		return false
+	}
+	sum := hmac.New(sha256.New, bytes.TrimSpace(secret))
+	fmt.Fprintf(sum, "%s.%s", header.Get("X-Webhook-Timestamp"), body)
+	return hmac.Equal([]byte(header.Get("X-Webhook-Signature-V2")), []byte(hex.EncodeToString(sum.Sum(nil))))
 }

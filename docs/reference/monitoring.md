@@ -14,6 +14,7 @@ sources:
   - resource: scripts/openobserve_push_dashboards.sh
   - resource: deployments/applications/openobserve/alerts
   - resource: scripts/openobserve_push_alerts.sh
+  - resource: applications/cluster-maintainer/internal/diagnostician/alerts.go
   - resource: deployments/applications/openobserve/gen_ai/agent_mapping.json
   - resource: deployments/applications/openobserve/gen_ai/model_pricing.json
   - resource: scripts/openobserve_push_genai_settings.sh
@@ -74,6 +75,23 @@ the chat id from the applications root's `telegram_alert_chat_id` variable,
 set in its `vars/prod.tfvars`. An alert edited in the OpenObserve UI goes back
 to its file on the next apply.
 
+A critical alert also starts a diagnosis. Some minutes after the alert, Hermes
+sends you a message in its own chat, "Diagnosis of what OpenObserve raised",
+with the alerts it covers, a likely cause and a next step. It can end with a
+component whose update may help, and the words to start that update with.
+
+| Rule | Value |
+|---|---|
+| Alerts that start one | those whose text starts with `[critical]`, when they fire |
+| Wait for other alerts, which join the same diagnosis | 2 minutes |
+| The same alert, for the same node or job, starts another | after 4 hours |
+| Diagnoses at once | one, of at most 8 minutes |
+
+Hermes does not keep the diagnosis in its chat history, so it cannot answer a
+question about it. Ask Hermes what is wrong instead, and it gets a new diagnosis.
+None comes when the gateway or the cluster maintainer's board is down while the
+alert fires. When one fails, the message says so.
+
 When OpenObserve itself is down, its alerts stop. The periodic job
 `openobserve-watcher` checks it every five minutes and posts
 `[watcher] OpenObserve is down` and `[watcher] OpenObserve is back` to the
@@ -90,8 +108,8 @@ before that apply.
 
 Two separate things scope this bot, and each has its own enforcer.
 
-**Outbound is the chat id.** OpenObserve and the watcher write to that one
-chat and nowhere else, so nobody but the operator ever receives an alert. This
+**Outbound is the chat id.** With this bot's token OpenObserve and the watcher
+write to that one chat only, so nobody but the operator gets its messages. This
 is the half the repo controls: the applications root's
 `telegram_alert_chat_id` variable.
 

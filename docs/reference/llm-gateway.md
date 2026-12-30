@@ -24,6 +24,7 @@ the HAProxy edge. Jobs, GitHub workflows and laptops all call the same name.
 | `https://agentgateway.lab.orangecluster.nl/a2a/hermes` | [Hermes, for other agents](#hermes-over-a2a) |
 | `https://agentgateway.lab.orangecluster.nl/a2a/cluster-maintainer`, `/a2a/cluster-diagnostician` | [the cluster maintainer](#the-cluster-maintainer-over-a2a) |
 | `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-maintainer` | the cluster maintainer's signed reports for Hermes. No other program can use it |
+| `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-diagnostician` | the diagnostician's signed reports on alerts, for Hermes. No other program can use it |
 | `https://agentgateway.lab.orangecluster.nl/ui/` | the UI, read-only. Sign in through Vault as a member of `developer` or `admin` |
 | `192.168.2.50:8091/metrics` | metrics, for Prometheus only |
 
@@ -191,7 +192,7 @@ refusals as Hermes's. Send the header `A2A-Version: 1.0`.
 | Address | Agent | Callers |
 |---|---|---|
 | `/a2a/cluster-maintainer` | the orchestrator, which asks the other agents | every name in `agentgateway_callers` |
-| `/a2a/cluster-diagnostician` | the diagnostician, for a diagnosis only | `operator`, `hermes` |
+| `/a2a/cluster-diagnostician` | the diagnostician, for a diagnosis only | `operator`, `hermes`, and `openobserve`, which can only hand in alerts |
 
 What the orchestrator does with a message depends on who sends it:
 
@@ -205,6 +206,9 @@ What the orchestrator does with a message depends on who sends it:
 A report holds what the last check or update filed. It is empty after the
 orchestrator restarts, until the next one ends. The components are the names in
 `applications/cluster-maintainer/internal/components/components.yaml`.
+
+Critical alerts reach the diagnostician by themselves: see [Where alerts
+go](monitoring.md#where-alerts-go).
 
 From the diagnostician `hermes` gets the cause and the next step, without the
 log lines. Hermes asks with its tools `ask_diagnostician` and `ask_maintainer`,

@@ -26,6 +26,7 @@ func startWith(t *testing.T, memory *Memory, set map[string]string) *httptest.Se
 		"CALLERS_FILE": testkit.TokenFile(t, testkit.Callers), "MODEL": "m", "EMBEDDING_MODEL": "e",
 		"GATEWAY_TOKEN_FILE": testkit.TokenFile(t, "model-token"), "PROXY_SOCKET": "/nonexistent", "MEMORY_DIR": t.TempDir(),
 		"OPENOBSERVE_URL": "http://127.0.0.1:1", "OPENOBSERVE_LOGIN_FILE": testkit.TokenFile(t, "user:password"),
+		"REPORT_URL": "http://127.0.0.1:1", "REPORT_SECRET_FILE": testkit.TokenFile(t, "report-secret"),
 	}
 	maps.Copy(given, set)
 	env, err := settings.Load(func(name string) string { return given[name] }, Settings)

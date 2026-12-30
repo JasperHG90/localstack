@@ -6,7 +6,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [node] Node {instance} is DOWN. node-exporter on {instance} unreachable for 5m. Check power, network, ufw, systemd unit.",
     "pending_period_sec": 300,
@@ -70,7 +71,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [nomad] Nomad server on firebat unreachable. Cluster control plane is down. Inspect `systemctl status nomad` on firebat.",
     "pending_period_sec": 300,
@@ -102,7 +104,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [consul] Consul on firebat unreachable. Service discovery + Vault auth depend on this. Check the consul agent.",
     "pending_period_sec": 300,
@@ -134,7 +137,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [postgres] Postgres on firebat is unreachable. postgres_exporter pg_up=0 for 5m. Check postgres alloc, port 5432, disk on firebat.",
     "pending_period_sec": 300,
@@ -166,7 +170,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [postgres] Postgres exporter scrape is failing. Prometheus cannot scrape postgres-exporter on firebat:9187 for 5m (up=0). This fires when the scrape itself times out or the exporter is down - PostgresDown (pg_up) stays silent in that case because pg_up is absent without a successful scrape. Check the exporter sidecar alloc, the listen binding on 192.168.2.30:9187, and firebat ufw (allow 192.168.2.47 to 9187, known to drift after a ufw apply).",
     "pending_period_sec": 300,
@@ -198,7 +203,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [seaweedfs] SeaweedFS is unreachable on orangepi4a. Prometheus cannot scrape SeaweedFS metrics on 192.168.2.29:9327 for 5m. Every bucket is then down: OpenObserve cannot flush, OpenViking loses its blob store and the registry cannot serve a blob. Check the seaweedfs alloc and the seaweedfs_data host volume.",
     "pending_period_sec": 300,
@@ -230,7 +236,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [seaweedfs] SeaweedFS reports a disk error. The volume server marks a disk in error, so writes to its volumes fail. Check the seaweedfs alloc and the seaweedfs_data volume on orangepi4a.",
     "pending_period_sec": 300,
@@ -262,7 +269,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [haproxy] HAProxy on firebat appears down. Stats endpoint (8404) unreachable for 6m while Prometheus is up. Ingress is broken.",
     "pending_period_sec": 300,
@@ -294,7 +302,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [prometheus] Prometheus is not scraping itself, or its samples stopped arriving. OpenObserve has no up sample from job prometheus in the last 5m, so Prometheus is down or remote_write stopped delivering. If you see this, alerting is also at risk. Check Prometheus alloc on ubuntu.",
     "pending_period_sec": 180,
@@ -422,7 +431,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [agentgateway] The LLM gateway agentgateway is unreachable. Prometheus could not scrape 192.168.2.50:8091 for 5m. Every model call from hermes, OpenViking, OpenObserve and CI fails. Check the agentgateway alloc on radxa-dragon-q6a.",
     "pending_period_sec": 300,
@@ -454,7 +464,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [agentgateway] Every model call on {upstream_key} fails. At least 3 calls on that provider key failed in 10m, after retries, and none succeeded. Check the provider's status and the key in Vault under default/agentgateway/providers.",
     "pending_period_sec": 300,
@@ -550,7 +561,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [cluster_maintainer] The cluster maintainer's {instance} is unreachable. Prometheus could not scrape it on 192.168.2.48 for 5m, so agentgateway answers its callers 503. If NodeDown fires for orange-pi-rv2 too, the board is down. Otherwise run docker compose -p cluster-maintainer ps on the board.",
     "pending_period_sec": 300,
@@ -582,7 +594,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [omlx] Local model provider oMLX on 192.168.2.14 is down. For 5m Prometheus could not scrape its exporter on 192.168.2.14:9101, or the exporter reports oMLX not answering (omlx_up 0) or not ready (omlx_ready 0). Requests agentgateway sends to provider local fail. Check the oMLX server and its exporter on that host.",
     "pending_period_sec": 300,
@@ -646,7 +659,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [prometheus] Scrape job {job} has zero targets. The {job} Prometheus scrape job sent no up sample for 6m while Prometheus is up (no targets, or all dropped before scrape). This silently disables all per-target down-alerts for that job. Inspect http://192.168.2.47:9090/targets.",
     "pending_period_sec": 600,
@@ -678,7 +692,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [openviking] OpenViking is unreachable. Prometheus cannot scrape OpenViking on 192.168.2.50:1933 and has not for 50m. This covers a dead or wedged process and the no-data case OpenVikingNotReady cannot see, because a stale readiness gauge leaves that rule's min() with an empty vector. Check the openviking alloc on radxa-dragon-q6a.",
     "pending_period_sec": 3000,

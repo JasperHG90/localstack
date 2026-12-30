@@ -1,5 +1,6 @@
 """Run the whole system on this machine against its fakes. Run it with `just test-local`."""
 
+import hmac
 import json
 import os
 import subprocess
@@ -151,7 +152,63 @@ class TestLocalOrchestratorRunsACheck(unittest.TestCase):
         while report not in (got := just("logs", "--no-log-prefix", "fakes")):
             self.assertLess(time.monotonic(), deadline + 60, got)
             time.sleep(2)
-        self.assertEqual(got.count("Hermes got a report"), 1)
+        self.assertEqual(got.count("Hermes got a report on cluster-maintainer\n"), 1)
+
+
+class TestLocalAlertGivesOneDiagnosis(unittest.TestCase):
+    REPORT = "Hermes got a report on cluster-diagnostician\n"
+
+    def test(self) -> None:
+        just("up")
+        before = self.hermes().count(self.REPORT)
+        # Each run is another alert, since one alert starts one diagnosis in four hours.
+        node = f"node-{uuid.uuid4().hex[:8]}"
+        for status in ("firing", "firing", "resolved"):
+            self.assertIn(
+                "firing" if status == "resolved" else "taken",
+                self.alert(f"[{status}] NodeDown\n[critical] [node] Node {node} is DOWN."),
+            )
+        # The diagnostician waits two minutes for other alerts.
+        deadline = time.monotonic() + 180
+        while self.hermes().count(self.REPORT) == before:
+            self.assertLess(time.monotonic(), deadline, self.hermes())
+            time.sleep(2)
+        got = self.hermes()
+        self.assertEqual(got.count(self.REPORT), before + 1)
+        self.assertIn(
+            f"- NodeDown: Node {node} is DOWN.\n\n"
+            "Cause: This answer comes from a fake model.\n\nNext step: Nothing.",
+            got,
+        )
+        self.assertNotIn("cluster-maintainer\nDiagnosis", got)
+
+        self.assertIn("200 OK", self.post("cluster-diagnostician"))
+        self.assertIn("404 Not Found", self.post("cluster-maintainer"))
+
+    def hermes(self) -> str:
+        return just("logs", "--no-log-prefix", "fakes")
+
+    def alert(self, text: str) -> str:
+        result = run(
+            "docker", "compose", "-p", PROJECT, "-f", "compose.yaml", "run", "--rm", "-T",
+            "ask", "ask", "http://diagnostician:8080/", "/secrets/openobserve-token", text,
+            LOCAL_GROUP=str(os.getgid()),
+        )  # fmt: skip
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result.stdout
+
+    def post(self, route: str) -> str:
+        """Signed with the diagnostician's secret."""
+        secret = Path("local/fakes/diagnostician/report-secret").read_bytes().strip()
+        body, now = '{"text": "signed by the test"}', str(int(time.time()))
+        signature = hmac.new(secret, f"{now}.{body}".encode(), "sha256").hexdigest()
+        result = run(
+            "docker", "run", "--rm", f"--network={PROJECT}_outside", "alpine",
+            "wget", "-S", "-O-", f"--header=X-Webhook-Timestamp: {now}",
+            f"--header=X-Webhook-Signature-V2: {signature}", f"--post-data={body}",
+            f"http://fakes:8000/webhooks/{route}",
+        )  # fmt: skip
+        return result.stdout + result.stderr
 
 
 class TestLocalOrchestratorChecksOnSchedule(unittest.TestCase):

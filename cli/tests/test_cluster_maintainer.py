@@ -23,6 +23,7 @@ PLAYBOOK = BOOTSTRAP / "playbooks" / "configure_cluster_maintainer.yml"
 PROGRAMS = {"diagnostician", "maintainer", "orchestrator"}
 CHAT = "ollama/deepseek-v4.1-flash:1214"
 GATEWAY = "agentgateway.lab.orangecluster.nl:443"
+REPORT_ROUTES = {"hermes-maintainer-report", "hermes-diagnosis-report"}
 
 
 def compose(*profiles: str) -> dict[str, Any]:
@@ -153,10 +154,10 @@ def test_gateway_lets_each_caller_reach_only_its_own_agents(tmp_path: Path) -> N
     assert {"hermes", "operator"} < set(known)
     callers = {
         "cluster-maintainer-a2a": sorted(known),
-        "cluster-diagnostician-a2a": ["hermes", "operator"],
+        "cluster-diagnostician-a2a": ["hermes", "openobserve", "operator"],
     }
-    # test_maintainer_report.py holds what the report's route lets through.
-    assert set(found) == {"hermes-a2a", "hermes-maintainer-report", *callers}
+    # test_maintainer_report.py holds what the reports' routes let through.
+    assert set(found) == {"hermes-a2a", *REPORT_ROUTES, *callers}
     for name, allowed in callers.items():
         policies = found[name]["policies"]
         assert policies["jwtAuth"] == found["hermes-a2a"]["policies"]["jwtAuth"]
@@ -166,6 +167,21 @@ def test_gateway_lets_each_caller_reach_only_its_own_agents(tmp_path: Path) -> N
             "require": f"jwt.gateway_caller in {json.dumps(allowed, separators=(',', ':'))}"
         }
         assert rules[1:] == found["hermes-a2a"]["policies"]["authorization"]["rules"][1:]
+
+
+def test_openobserve_reaches_the_diagnostician_as_itself(tmp_path: Path) -> None:
+    """The diagnostician takes alerts from the caller of this name only, and gives
+    it no question (ADR 0077)."""
+    policies = routes(tmp_path)["cluster-diagnostician-a2a"]["policies"]
+    assert policies["authorization"]["rules"][0] == {
+        "require": 'jwt.gateway_caller in ["hermes","openobserve","operator"]'
+    }
+    [credential] = policies["backendAuth"]["credentials"]
+    own = json.loads(re.match(r"\{.*?\}", credential["expression"])[0])  # type: ignore[index]
+    assert own["openobserve"] == "$CLUSTER_A2A_DIAGNOSTICIAN_OPENOBSERVE"
+    assert list(own.values()).count(own["openobserve"]) == 1
+    program = (APP / "internal" / "diagnostician" / "alerts.go").read_text()
+    assert 'const alerter = "openobserve"' in program
 
 
 def test_gateway_shows_another_token_per_caller_and_agent(tmp_path: Path) -> None:
@@ -189,6 +205,7 @@ def test_gateway_shows_another_token_per_caller_and_agent(tmp_path: Path) -> Non
         )
     assert sorted(tokens) == [
         "$CLUSTER_A2A_DIAGNOSTICIAN_HERMES",
+        "$CLUSTER_A2A_DIAGNOSTICIAN_OPENOBSERVE",
         "$CLUSTER_A2A_DIAGNOSTICIAN_OPERATOR",
         "$CLUSTER_A2A_ORCHESTRATOR_HERMES",
         "$CLUSTER_A2A_ORCHESTRATOR_OPERATOR",
@@ -228,7 +245,7 @@ def test_gateway_and_programs_hold_the_same_token_and_no_two_share_one(tmp_path:
         for line in lines.splitlines()
     ]
     tokens = [token for _, _, token in known]
-    assert len(tokens) == len(set(tokens)) == 7
+    assert len(tokens) == len(set(tokens)) == 8
     assert loaded["gateway"] == {
         f"CLUSTER_A2A_{program}_{caller}".upper(): token
         for program, caller, token in known

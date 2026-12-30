@@ -123,6 +123,17 @@ routes:
       - require: 'request.method == "POST"'
   backends:
   - host: 127.0.0.1:8644
+# The diagnostician's report on an alert, the same way.
+- name: hermes-diagnosis-report
+  gateways: default
+  matches:
+  - path: {exact: /webhooks/cluster-diagnostician}
+  policies:
+    authorization:
+      rules:
+      - require: 'request.method == "POST"'
+  backends:
+  - host: 127.0.0.1:8644
 # The cluster maintainer's agents, on the RISC-V board. They refuse ListTasks
 # themselves too, because this rule compares `method` by its exact name and Go does
 # not. Callers that share the token of `agent` can open each other's task by its id.

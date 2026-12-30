@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Push the Telegram destination, its message template and every alert in a
+# Push the alert destinations, their message templates and every alert in a
 # folder to OpenObserve, so the files in git win. Run by
 # terraform_data.openobserve_alerts (deployments/applications/services.tf) on
 # every apply, for the same reason the dashboards are: OpenObserve keeps them in
 # its own database, where Terraform cannot see a UI edit or a wiped volume.
 #
-# The folder holds telegram.json ({template, destination}) and alert files,
-# each a JSON list of alert bodies as POST /api/v2/default/alerts takes them.
+# The folder holds a file per destination, telegram.json and diagnostician.json
+# (each {template, destination}), and alert files, each a JSON list of alert
+# bodies as POST /api/v2/default/alerts takes them.
 # The tunnel, the root login and the health wait work as in
 # openobserve_push_dashboards.sh.
 #
@@ -130,18 +131,23 @@ push_named() {
   as_root -X PUT --data @"$file" "$url/$name" >/dev/null
 }
 
-fill "$alerts_dir/telegram.json" >"$dir/telegram.json"
-jq '.template' "$dir/telegram.json" >"$dir/template.json"
-jq '.destination' "$dir/telegram.json" >"$dir/destination.json"
-push_named templates "$dir/template.json"
-push_named destinations "$dir/destination.json"
+is_destination() { jq -e 'type == "object"' "$1" >/dev/null; }
+
+shopt -s nullglob
+for source in "$alerts_dir"/*.json; do
+  is_destination "$source" || continue
+  fill "$source" >"$dir/filled.json"
+  jq '.template' "$dir/filled.json" >"$dir/template.json"
+  jq '.destination' "$dir/filled.json" >"$dir/destination.json"
+  push_named templates "$dir/template.json"
+  push_named destinations "$dir/destination.json"
+done
 
 alerts_url=http://localhost/api/v2/default/alerts
 alert="$dir/alert.json"
 
-shopt -s nullglob
 for source in "$alerts_dir"/*.json; do
-  [ "$(basename "$source")" = telegram.json ] && continue
+  is_destination "$source" && continue
   fill "$source" >"$dir/alerts.json"
   count=$(jq -er 'length' "$dir/alerts.json")
   for i in $(seq 0 $((count - 1))); do

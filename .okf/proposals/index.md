@@ -3,6 +3,7 @@
 Designs and plans that were not built, or were superseded, kept with their reasoning.
 
 - [Agents acting on behalf of a person through Vault](agents-acting-on-behalf-of-a-person-through-vault.md): Unbuilt design for on-behalf-of (OBO) agent calls on Community Vault: the agent trades a person's ID token at a dedicated jwt-obo mount, mints a per-agent identity token naming both, and the service checks both, since Vault cannot intersect their rights.
+- [Alerts trigger a diagnosis](alerts-trigger-a-diagnosis.md): How a critical OpenObserve alert reaches the diagnostician, how Hermes delivers the result to Telegram, and what was tried first.
 - [Credential Rotation: TAILSCALE_AUTH_KEY & GITHUB_PAT](bootstrap-credential-rotation.md): Unbuilt plan for `just rotate_tailscale` and `just rotate_github`: a `rotate_secrets.yml` playbook that writes the new value to Vault and pushes it to every host that consumes it.
 - [Building our own OpenViking dashboard](openviking-dashboard.md): Superseded proposal for a dashboard that held each person's OpenViking key server-side. Vault identity tokens removed the key, the dashboard was built as ov-dash, and only the search and retrieval findings still stand.
 - [Short-lived Postgres credentials from Vault](postgres-dynamic-credentials.md): Built for Bifrost on 2026-12-12. The S2 spike's findings for R3: how a Vault-minted Postgres user does an app's real work, the SET ROLE statement that makes revocation work, what a pool does when the lease expires, the runbook, and what the spike left running.

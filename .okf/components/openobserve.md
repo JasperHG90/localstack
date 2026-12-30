@@ -1007,14 +1007,32 @@ without HAVING always returns a row and would never fire
 (spike:backup-missed-alert/1). Each run costs under 0.5 s and about 30 MiB
 (spike:backup-missed-alert/2).
 `terraform_data.openobserve_alerts` runs
-`scripts/openobserve_push_alerts.sh` on every apply. It pushes the `telegram`
-template and destination from `telegram.json`, then each alert. The
-destination POSTs JSON to the Telegram Bot API through OrangeClusterAlertBot,
+`scripts/openobserve_push_alerts.sh` on every apply. It pushes the
+template and destination from `telegram.json` and from `diagnostician.json`, then
+each alert. The `telegram` destination POSTs JSON to the Telegram Bot API through OrangeClusterAlertBot,
 with the token read from Vault at `default/alerting/telegram` and the chat from
 `var.telegram_alert_chat_id`. Each message reads
 `[OpenObserve] [firing] NodeDown` and then the alert's `description`, which
 holds its severity, component and the text of its Grafana original, with each
 series' labels filled in.
+
+Each `[critical]` alert has a second destination, `diagnostician`
+([ADR 0077](/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md)).
+It POSTs an A2A `SendMessage` to the job's own gateway proxy on
+`127.0.0.1:18080`, which adds OpenObserve's Vault token, and agentgateway passes it
+to the [cluster maintainer's](../../applications/cluster-maintainer/README.md)
+diagnostician. That one answers at once and reports through
+[Hermes](/components/hermes.md).
+
+- **`telegram` stays first.** OpenObserve calls the destinations in order and
+  waits over 900 seconds for each (spike:alerts-trigger-diagnosis/3).
+- **A failed second destination is not tried again** when Telegram took the alert.
+  The alert then gets no diagnosis until it repeats
+  (spike:alerts-trigger-diagnosis/2).
+- **A recovered alert calls both too**, with its labels unfilled. Only
+  `{alert_status}` tells it apart.
+- **A `"`, a backslash or a line break in a description breaks the JSON** of both
+  templates. The same characters in a label's value are escaped.
 
 The traps (spike:openobserve-alerts/1, /3, /6, /7, /8):
 
