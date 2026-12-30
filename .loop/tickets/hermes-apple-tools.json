@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-apple-tools",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
@@ -39,7 +39,7 @@
   "split": "j-20261230T185910+0000-cc0090ad",
   "split_plan_hash": "bdb4ddde71e1f10567d3dceee86350f8bcff76bfa3734f5734edeab2b5325713",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "01ab9d089e26cdb9f9a02ed2f38e3eea25b30052",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -253,8 +253,14 @@
       "to": "verifying",
       "at": "2026-12-30T20:23:29+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-30T20:29:35+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T20:28:56+00:00"
+  "at": "2026-12-30T20:29:35+00:00"
 }
