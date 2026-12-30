@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T15:42:39+00:00'
+  at: '2026-12-30T15:47:14+00:00'
 slug: hermes-on-macbook
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-on-macbook/1
@@ -24,7 +24,11 @@ sleep 5; ssh -i /home/vscode/workspace/.ssh/id_rsa -o BatchMode=yes localstack@1
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes. Built from tag v0.23.4 and its lock with Python 3.14.9, Node 26.12.1 and pnpm 12.15.0 (`rig.sh`, plus the web and terminal UI builds from upstream's Dockerfile), it runs on macOS 26.7 Intel. The `openviking_tools` provider loads, the dashboard answers 200, and the gateway runs with an empty profile in 278 MB. OpenViking and the model gateway answer by their edge names; the gateway's 403 is its answer without a token.
+
+faster-whisper has no Intel Mac build. An `stt.providers` entry of `type: command` with PyAV 18.1.0 and whisper.cpp v1.9.6 transcribed an Ogg/Opus note correctly through Hermes's own `transcribe_audio`.
+
+Not shown: real messages, real data, cron, A2A, or a model call. agentgateway has no Intel Mac build, so the token sidecar needs another form. Settles R1.
 
 ## Files
 
