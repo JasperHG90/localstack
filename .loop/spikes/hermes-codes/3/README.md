@@ -6,7 +6,7 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T19:10:30+00:00'
+  at: '2026-12-30T19:13:22+00:00'
 slug: hermes-codes
 n: 3
 outcome_written: true
@@ -24,7 +24,7 @@ WAIT=1 bash /tmp/claude-1000/s/239563633393/scratchpad/gwtools.sh
 
 ## Outcome
 
-Run on the live job, applied from the worktree with the ssh wrapper and the fixes of review round 1 except that git_push_proxy.py is applied as fixed too.
+Run on the live job, applied from the worktree with the ssh wrapper and the fixed `git_push_proxy.py` (review round 1). A Terraform plan afterwards showed no difference with the worktree.
 
 - **In the running gateway, through its API:** session_search, delegation, todo, vision and terminal each worked once. `text_to_speech` worked in a cron job of the same gateway, because the API leaves voice out.
 - **Telegram:** Hermes's own rule (`_get_platform_tools`) on the live config gives a Telegram chat all five new toolsets. A chat sent on Telegram itself needs the operator.
