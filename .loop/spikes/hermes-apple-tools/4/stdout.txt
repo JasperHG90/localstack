@@ -1,0 +1,108 @@
+== update by the playbook with a changed source, back again, and once more
+CDHash=9df735bb7455306af7015d833d7b6af16ecb78f3
+   changed: TASK [macos_hermes : Copy the sources of MacTools] 
+   changed: TASK [macos_hermes : Build and sign MacTools] 
+   hermes_macbook             : ok=9    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+CDHash=5e5f74720ee7c85f99cbc2af9c8d89f5f459bbc0
+the update meets the requirement of the build before it
+   changed: TASK [macos_hermes : Copy the sources of MacTools] 
+   changed: TASK [macos_hermes : Build and sign MacTools] 
+   hermes_macbook             : ok=9    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+   hermes_macbook             : ok=9    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+CDHash=9d1ca1653d97fc6832fba8e62fe1d8a2255c55c0
+and so does the last build
+== the installed app over MCP, with HOME=/opt/data
+23 tools
+  permissions: ok in 0.0s: {"reminders": "not asked yet", "contacts": "not asked yet", "calendar": "not asked yet", "full_disk_access": "not allowed"}
+                             executing tool calendars: macOS does               
+                             not allow Calendar yet (not asked                  
+                             yet). A person has to open MacTools                
+                             on the Mac.'                                       
+  calendars: refused in 0.0s: Error executing tool calendars: macOS does not allow Calendar yet (not asked yet). A person has to open MacTools on the Mac.
+                             executing tool events: macOS does not              
+                             allow Calendar yet (not asked yet). A              
+                             person has to open MacTools on the                 
+                             Mac.'                                              
+  events: refused in 0.0s: Error executing tool events: macOS does not allow Calendar yet (not asked yet). A person has to open MacTools on the Mac.
+                             executing tool reminder_lists: macOS               
+                             does not allow Reminders yet (not                  
+                             asked yet). A person has to open                   
+                             MacTools on the Mac.'                              
+  reminder_lists: refused in 0.0s: Error executing tool reminder_lists: macOS does not allow Reminders yet (not asked yet). A person has to open MacTools on the Mac.
+                             executing tool reminders: macOS does               
+                             not allow Reminders yet (not asked                 
+                             yet). A person has to open MacTools                
+                             on the Mac.'                                       
+  reminders: refused in 0.0s: Error executing tool reminders: macOS does not allow Reminders yet (not asked yet). A person has to open MacTools on the Mac.
+                             executing tool contacts: macOS does                
+                             not allow Contacts yet (not asked                  
+                             yet). A person has to open MacTools                
+                             on the Mac.'                                       
+  contacts: refused in 0.0s: Error executing tool contacts: macOS does not allow Contacts yet (not asked yet). A person has to open MacTools on the Mac.
+                             executing tool mail_search: macOS                  
+                             does not let MacTools open Mail. A                 
+                             person has to turn on Full Disk                    
+                             Access for MacTools in System                      
+                             Settings.'                                         
+  mail_search: refused in 0.0s: Error executing tool mail_search: macOS does not let MacTools open Mail. A person has to turn on Full Disk Access for MacTools in System Settings.
+                             executing tool mail_read: macOS does               
+                             not let MacTools open Mail. A person               
+                             has to turn on Full Disk Access for                
+                             MacTools in System Settings.'                      
+  mail_read: refused in 0.0s: Error executing tool mail_read: macOS does not let MacTools open Mail. A person has to turn on Full Disk Access for MacTools in System Settings.
+                             executing tool notes_search: macOS                 
+                             does not let MacTools open                         
+                             group.com.apple.notes. A person has                
+                             to turn on Full Disk Access for                    
+                             MacTools in System Settings.'                      
+  notes_search: refused in 0.0s: Error executing tool notes_search: macOS does not let MacTools open group.com.apple.notes. A person has to turn on Full Disk Access for MacTools in System Settings.
+                             executing tool notes_read: macOS does              
+                             not let MacTools open                              
+                             group.com.apple.notes. A person has                
+                             to turn on Full Disk Access for                    
+                             MacTools in System Settings.'                      
+  notes_read: refused in 0.0s: Error executing tool notes_read: macOS does not let MacTools open group.com.apple.notes. A person has to turn on Full Disk Access for MacTools in System Settings.
+                             executing tool messages_chats: macOS               
+                             does not let MacTools open Messages.               
+                             A person has to turn on Full Disk                  
+                             Access for MacTools in System                      
+                             Settings.'                                         
+  messages_chats: refused in 0.0s: Error executing tool messages_chats: macOS does not let MacTools open Messages. A person has to turn on Full Disk Access for MacTools in System Settings.
+                             executing tool messages_read: macOS                
+                             does not let MacTools open Messages.               
+                             A person has to turn on Full Disk                  
+                             Access for MacTools in System                      
+                             Settings.'                                         
+  messages_read: refused in 0.0s: Error executing tool messages_read: macOS does not let MacTools open Messages. A person has to turn on Full Disk Access for MacTools in System Settings.
+                             executing tool whatsapp_chats:                     
+                             ChatStorage.sqlite does not exist:                 
+                             the app was never opened on the Mac'               
+  whatsapp_chats: refused in 0.0s: Error executing tool whatsapp_chats: ChatStorage.sqlite does not exist: the app was never opened on the Mac
+                             executing tool whatsapp_read:                      
+                             ChatStorage.sqlite does not exist:                 
+                             the app was never opened on the Mac'               
+  whatsapp_read: refused in 0.0s: Error executing tool whatsapp_read: ChatStorage.sqlite does not exist: the app was never opened on the Mac
+                             executing tool files_list: macOS is                
+                             asking on the Mac's screen whether                 
+                             MacTools may open Documents. A person              
+                             has to allow it, or turn on Full Disk              
+                             Access for MacTools in System                      
+                             Settings."                                         
+  files_list: refused in 10.0s: Error executing tool files_list: macOS is asking on the Mac's screen whether MacTools may open Documents. A person has to allow it, or turn on Full Disk Access for MacToo
+                             executing tool files_read: macOS is                
+                             asking on the Mac's screen whether                 
+                             MacTools may open Documents. A person              
+                             has to allow it, or turn on Full Disk              
+                             Access for MacTools in System                      
+                             Settings."                                         
+  files_read: refused in 10.0s: Error executing tool files_read: macOS is asking on the Mac's screen whether MacTools may open Documents. A person has to allow it, or turn on Full Disk Access for MacToo
+                             executing tool spotify_now: the app                
+                             did not answer. macOS may be waiting               
+                             for a click on the Mac's screen"                   
+  spotify_now: refused in 60.0s: Error executing tool spotify_now: the app did not answer. macOS may be waiting for a click on the Mac's screen
+servers left without a client: 0
+== the running gateway
+2026-12-30 19:41:13,778 INFO tools.mcp_tool: MCP server 'mac' (stdio): registered 27 tool(s): mcp__mac__permissions, mcp__mac__calendars, mcp__mac__events, mcp__mac__create_event, mcp__mac__update_eve
+0
+--- 1
+{"error": "The tools for the Mac's apps work only in the operator's Telegram chat."}
