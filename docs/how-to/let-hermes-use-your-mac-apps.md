@@ -1,5 +1,5 @@
 ---
-description: "Allow Hermes on the MacBook to read your calendar, reminders, contacts, mail, notes, messages, WhatsApp and files, and check that it can."
+description: "Allow Hermes on the MacBook to read your calendar, reminders, contacts, mail, notes, chats and files, and check that it can."
 sources:
   - resource: applications/mac-tools
   - resource: bootstrap/roles/macos_hermes/tasks/main.yml
@@ -21,7 +21,7 @@ You do this once: an update of the app keeps the permissions.
   account goes there as Microsoft Exchange. Hermes sees only what is in Apple's own Mail,
   Calendar and Contacts, so an account that is only in Outlook stays out of its reach.
 - Your messages, if Hermes should read them: sign in to Messages.
-- The phone with your WhatsApp, if Hermes should read it.
+- The phone with your WhatsApp, Signal or Telegram, for the ones Hermes should read.
 
 ## Directions
 
@@ -39,12 +39,34 @@ Turn on MacTools in that list. If it is missing, press the plus button and pick 
 from Applications. This lets Hermes read mail, notes, messages, WhatsApp and your Desktop,
 Documents and Downloads folders.
 
-### Step 3: Link WhatsApp
+### Step 3: Link Signal
+
+Open Signal on the Mac and scan its code with your phone, under Linked devices. Then open
+MacTools again. macOS asks whether MacTools may use `Signal Safe Storage`: type the Mac's
+password and choose Always Allow. Skip this step if Hermes should not read Signal.
+
+### Step 4: Link WhatsApp
 
 Open WhatsApp on the Mac and scan its code with your phone, under Linked devices. Wait until
 your chats show. Skip this step if Hermes should not read WhatsApp.
 
-### Step 4: Ask Hermes
+### Step 5: Sign in to Telegram
+
+First turn on a password for your account, on your phone under Settings, Privacy and
+Security, Two-Step Verification. Without it, anyone who reads a code from Telegram can sign
+in as you, and codes can also arrive by SMS or mail, which Hermes reads.
+
+Make an app at [my.telegram.org](https://my.telegram.org), under API development tools. Then
+run this in the Terminal on the Mac, and give it the `api_id` and `api_hash` of that app,
+your phone number, the code and your password:
+
+```sh
+/Applications/MacTools.app/Contents/MacOS/MacTools telegram
+```
+
+You should see `Signed in`. Skip this step if Hermes should not read your own Telegram chats.
+
+### Step 6: Ask Hermes
 
 Send Hermes this on Telegram:
 

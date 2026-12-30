@@ -79,3 +79,11 @@ app, but every job and tool on the Mac would get it.
 
 - Hermes can ask for approval in Telegram before a single tool runs.
 - A job without a person in the chat has to read these apps.
+
+## Corrections
+
+- 2026-12-30: the server also reads Signal and the operator's own Telegram chats. That adds two
+  files in `~/Library/Application Support/MacTools`, which only the Mac's user can read:
+  `signal-secret`, which opens Signal's database, and `telegram.session`, which gives access to
+  the whole Telegram account. A program that runs as that user, outside the sandbox, can use
+  both. The operator can end the Telegram session on their phone, under Devices.
