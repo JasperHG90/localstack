@@ -1,0 +1,14 @@
+== in the running gateway
+session_search: FOUND 20
+delegation: 391
+todo: 1
+vision: PLUM 482
+terminal: short
+== what a Telegram chat gets, by Hermes's own rule on the live config
+cronjob delegation diagnostician file github maintainer memory session_search skills terminal todo tts vision web
+== voice, in a cron job of the running gateway, because its API leaves voice out
+Created job: 46d91fdbd603
+/opt/data/cache/audio/tts_20261230_185848_758592.m4a
+== eleven minutes in one chat, while the chats above go idle and are closed
+1798657150 1798657810 long-command-done  It ran in the foreground — not moved to the background.
+idle chats closed meanwhile: 3
