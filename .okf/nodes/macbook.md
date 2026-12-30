@@ -59,7 +59,8 @@ Last, a person allows Hermes the Mac's apps, once:
 ## How it differs from the other nodes
 
 - **It is not in `cluster.ini`.** The playbooks for `all` install apt packages and Podman.
-- **`system` jobs skip it.** They run in the pool `default`, so nothing watches the Mac yet.
+- **`system` jobs skip it.** They run in the pool `default`, so nothing watches the Mac itself yet. The alert
+  `HermesDown` fires when a group of the jobs here has not run for five minutes.
 - **It has no Consul agent.** Nomad has the server's address, and no job here is in Consul.
 - **It has the `docker` driver and no Podman.**
 - **A container port needs the host network `loopback`.** The VM does not have the Mac's LAN

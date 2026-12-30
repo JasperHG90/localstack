@@ -266,6 +266,10 @@ cannot reach one of its two agents for 5 minutes. Their board is in "Node
 Detail" as `orange-pi-rv2`, and the alerts on nodes, such as `NodeDown`, cover
 it.
 
+`HermesDown` fires when a group of the jobs `hermes` or `hermes-runtime` has not
+run for 5 minutes. It uses the count that Nomad's server keeps, so it also fires
+when the MacBook is off.
+
 Prometheus remote-writes to OpenObserve only the metric names these dashboards
 and the OpenObserve alerts query, within 3,000 live series. The keep rule in
 `deployments/infrastructure/services/prometheus/prometheus.yml` lists them. Embark's HTTP
