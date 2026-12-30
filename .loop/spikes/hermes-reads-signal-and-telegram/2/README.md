@@ -6,7 +6,7 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T19:24:40+00:00'
+  at: '2026-12-30T19:26:52+00:00'
 slug: hermes-reads-signal-and-telegram
 n: 2
 outcome_written: true
@@ -24,9 +24,7 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/sigtry/partition.sh
 
 ## Outcome
 
-- **Yes.** Build 1 of a self-signed program added an item with `SecItemAdd`. Build 2, with other code and the same certificate and identifier, read it with interaction off. A program with another signature got -25293.
-- **Not settled:** whether macOS's "Always Allow" on an item of another app, such as Signal's, survives an update of MacTools. The test's partition lists did not show or change anything, so they prove nothing.
-- **So the plan does not depend on it.** A person allows the question once, when they open the app, and the app stores its own copy of the key. The tools read only that copy.
+**Wrong test, see spike:hermes-reads-signal-and-telegram/3.** Build 2 read the item of build 1, but the keychain was in `/tmp`, where macOS does not check which build asks: a list that excluded both builds stopped neither. In the folder of the login keychain, build 2 is refused.
 
 ## Files
 
