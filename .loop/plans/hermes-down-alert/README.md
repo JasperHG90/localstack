@@ -24,13 +24,18 @@ The operator asked for the setup on the Mac to be finished, tool integrations in
 
 **Nobody hears it when the Mac stops.** The Mac runs no node exporter and no Alloy, so no alert covers it, and
 its Nomad metrics are not scraped. Nomad's server already reports for each job how many allocations run, and
-Prometheus stores that. An alert in OpenObserve, `HermesDown`, fires when `hermes` or `hermes-runtime` has had
-none for five minutes. Prometheus must pass that one metric on to OpenObserve, for these two jobs only. The
-alert goes through the other bot, so it also arrives when Hermes itself is dead.
+Prometheus stores that. An alert in OpenObserve, `HermesDown`, fires for each group of the jobs `hermes`
+(`hermes` and `tunnel`) and `hermes-runtime` (`runtime`) that has had none for five minutes. The alert goes
+through the other bot, so it also arrives when Hermes itself is dead.
+
+Prometheus must pass the metric `nomad_nomad_job_summary_running` on to OpenObserve. Its name joins the one
+keep rule, for every job, because ADR 0048 lets that rule look at the name and the scrape job only. The
+plan's reviewer counted 133 more live series, 2,427 of the 3,000 that are allowed.
 
 **Web automation works, and Hermes does not know it.** The browser tool in the sandbox only reads pages. A
 Playwright script run with `/opt/browser/bin/python` can click and fill in forms, which was tried on
-2026-12-30. `SOUL.md` gets that sentence.
+2026-12-30. It has to start `/usr/bin/chromium` with `--no-sandbox`, as `browse` does. `SOUL.md` gets that
+sentence.
 
 Not in this ticket: metrics or logs of the Mac itself (CPU, disk, temperature).
 
@@ -45,12 +50,12 @@ Not in this ticket: metrics or logs of the Mac itself (CPU, disk, temperature).
 
 ## Outcomes
 
-### O1: Five minutes without a running hermes or hermes-runtime sends a Telegram alert
+### O1: Five minutes without a running group of hermes or hermes-runtime sends a Telegram alert
 - kind: behaviour
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/infrastructure/services/prometheus/prometheus.yml`, `cli/tests/test_openobserve_alerts.py`, `.okf/nodes/macbook.md`
+- touches: `deployments/applications/openobserve/alerts/cluster-health.json`, `deployments/infrastructure/services/prometheus/prometheus.yml`, `cli/tests/test_openobserve_alerts.py`, `cli/tests/test_openobserve_dashboards.py`, `.okf/nodes/macbook.md`, `docs/reference/monitoring.md`
 - checked by: tests of the query and the relabelling, and one live look that the metric arrives in OpenObserve and the alert is there and quiet
 - seen by: operator
 

@@ -3,7 +3,7 @@
   "slug": "hermes-down-alert",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "4e389f2b8fca863606652bbbc3d44376e6260a341505a7d6ca0b5009b7c6c5a2",
-    "started_at": "2026-12-30T19:55:51+00:00",
+    "n": 2,
+    "binds": "36858413a5fb49c3f21f023e3fc385dc40e240335e8ed9fcc8800da2a61832f0",
+    "started_at": "2026-12-30T19:57:55+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "4e389f2b8fca863606652bbbc3d44376e6260a341505a7d6ca0b5009b7c6c5a2",
+  "plan_hash": "36858413a5fb49c3f21f023e3fc385dc40e240335e8ed9fcc8800da2a61832f0",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -65,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T19:57:51+00:00"
+  "at": "2026-12-30T19:57:55+00:00"
 }
