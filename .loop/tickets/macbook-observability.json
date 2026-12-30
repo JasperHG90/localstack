@@ -1,14 +1,44 @@
 {
   "schema_version": "1.0",
   "slug": "macbook-observability",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "6a5c2b4bb45a594de5c6bc0430ea7cf39528306e35d8d4a5bac41deda1539ae7",
+    "tree": "c33897ec60e0549d4cd0f1b6380689f6194e2431",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/observability-pipeline.md",
+          ".okf/components/terraform-roots.md",
+          ".okf/nodes/macbook.md",
+          ".okf/nodes/orangepi4a.md",
+          ".okf/nodes/placement.md",
+          "docs/how-to/send-traces-to-openobserve.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261230T212711+0000-87f378bd",
+        "paths": [
+          "deployments/infrastructure/services/macbook-observability/config.alloy"
+        ]
+      }
+    ],
+    "at": "2026-12-30T21:27:11+00:00"
+  },
   "ask": "j-20261230T200233+0000-274ac3df",
   "split": null,
   "split_plan_hash": "b250fdf7e67a981372cd74215cd9f49de805113b01d80340641885e9af9fa0ab",
@@ -200,8 +230,14 @@
       "to": "fixing",
       "at": "2026-12-30T21:21:25+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-30T21:27:11+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T21:26:50+00:00"
+  "at": "2026-12-30T21:27:11+00:00"
 }
