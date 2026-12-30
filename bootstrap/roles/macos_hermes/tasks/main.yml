@@ -117,13 +117,14 @@
     UV_NO_CONFIG: "1"
     npm_config_cache: "{{ macos_hermes_root }}/downloads/npm-cache"
   loop:
-    # `uv sync` removes what the lock file does not have, so PyAV comes after it.
+    # `uv sync` removes what the lock file does not have, so the packages it lacks come after it.
     - name: python
-      pins: "{{ macos_hermes_sources[0].commit }} {{ macos_hermes_python_version }} {{ macos_hermes_av_version }}"
+      pins: "{{ macos_hermes_sources[0].commit }} {{ macos_hermes_python_version }} {{ macos_hermes_av_version }} {{ macos_hermes_sqlcipher_version }} {{ macos_hermes_telethon_version }}"
       build: |
         cd src
         uv sync --quiet --frozen --python {{ macos_hermes_python_version }} --extra all --extra messaging
         uv pip install --quiet --only-binary :all: av=={{ macos_hermes_av_version }}
+        uv pip install --quiet --only-binary sqlcipher3 sqlcipher3=={{ macos_hermes_sqlcipher_version }} telethon=={{ macos_hermes_telethon_version }} pyaes==1.6.1 rsa==4.9.1
         cd ..
     - name: interfaces
       pins: "{{ macos_hermes_sources[0].commit }} {{ macos_hermes_node_version }} {{ macos_hermes_pnpm_version }}"

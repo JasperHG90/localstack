@@ -16,6 +16,9 @@ macos_hermes_pnpm_version: 12.15.0
 macos_hermes_cmake_version: 4.5.2
 # Reads Telegram's Ogg voice notes. 19 breaks on them.
 macos_hermes_av_version: 18.1.0
+# For the Signal and Telegram tools of applications/mac-tools.
+macos_hermes_sqlcipher_version: 0.7.0
+macos_hermes_telethon_version: 1.46.0
 macos_hermes_whisper_model_url: https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin
 macos_hermes_whisper_model_sha256: 60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe
 

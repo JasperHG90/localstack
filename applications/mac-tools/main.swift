@@ -4,6 +4,7 @@
 //   MacTools serve           starts itself again as its own responsible process, then runs the MCP
 //                            server in this bundle, whose file access macOS judges as MacTools
 //   MacTools call ACTION     one request: JSON on stdin, JSON on stdout
+//   MacTools telegram        for a person in the Terminal: signs in to Telegram
 //
 // macOS counts a program Nomad starts as part of Nomad and refuses it Calendar without asking
 // (spike:macbook-node/1). There is no action that deletes anything.
@@ -11,6 +12,7 @@ import AppKit
 import Contacts
 import EventKit
 import Foundation
+import Security
 
 @_silgen_name("responsibility_spawnattrs_setdisclaim")
 func setDisclaim(_ attributes: UnsafeMutablePointer<posix_spawnattr_t?>, _ disclaim: Int32) -> Int32
@@ -92,8 +94,27 @@ func askForEverything() {
     let script = "tell application id \"\(app)\" to count windows"
     NSAppleScript(source: script)?.executeAndReturnError(nil)
   }
+  copySignalSecret()
   let settings = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
   NSWorkspace.shared.open(URL(string: settings)!)
+}
+
+/// server.py opens Signal's database with this. The Keychain would ask a person again after every
+/// update of this app, because it ties a self-signed one to its exact build
+/// (spike:hermes-reads-signal-and-telegram/3).
+func copySignalSecret() {
+  let item: [CFString: Any] = [
+    kSecClass: kSecClassGenericPassword, kSecAttrService: "Signal Safe Storage", kSecReturnData: true,
+  ]
+  var found: CFTypeRef?
+  guard SecItemCopyMatching(item as CFDictionary, &found) == errSecSuccess, let secret = found as? Data
+  else { return }
+  let folder = NSHomeDirectory() + "/Library/Application Support/MacTools"
+  try? FileManager.default.createDirectory(
+    atPath: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+  let file = open(folder + "/signal-secret", O_WRONLY | O_CREAT | O_TRUNC, 0o600)
+  guard file >= 0 else { return }
+  try? FileHandle(fileDescriptor: file, closeOnDealloc: true).write(contentsOf: secret)
 }
 
 // MARK: calendar
@@ -294,12 +315,25 @@ func call(_ action: String) {
   FileHandle.standardOutput.write(try! JSONSerialization.data(withJSONObject: result))
 }
 
-/// Runs only the server this app was built with: whatever starts here gets the app's permissions.
-func serve() -> Never {
-  let server = Process()
+func bundled() -> (python: String, script: String) {
   guard let script = Bundle.main.path(forResource: "server", ofType: "py"),
     let python = Bundle.main.object(forInfoDictionaryKey: "MacToolsPython") as? String
   else { exit(72) }
+  return (python, script)
+}
+
+/// In place of this process, because a child could not read from the Terminal.
+func signInToTelegram() -> Never {
+  let (python, script) = bundled()
+  let command: [String] = [python, "-I", script, "telegram"]
+  execv(python, command.map { strdup($0) } + [nil])
+  exit(72)
+}
+
+/// Runs only the server this app was built with: whatever starts here gets the app's permissions.
+func serve() -> Never {
+  let server = Process()
+  let (python, script) = bundled()
   server.executableURL = URL(fileURLWithPath: python)
   server.arguments = ["-I", script]
   // Nomad gives Hermes a home of its own. The data is in the user's.
@@ -321,6 +355,7 @@ let arguments = CommandLine.arguments
 switch arguments.count > 1 ? arguments[1] : "" {
 case "serve": replaceSelf(with: [arguments[0], "serve-inner"])
 case "serve-inner": serve()
+case "telegram": signInToTelegram()
 case "call": call(arguments.count > 2 ? arguments[2] : "")
 default: askForEverything()
 }

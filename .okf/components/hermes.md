@@ -277,8 +277,15 @@ The source is `applications/mac-tools/`, and the role `macos_hermes` builds and 
 the Mac.
 
 - **Calendar, Reminders and Contacts** go through Apple's own interfaces, in `main.swift`.
-- **Mail, Notes, Messages and WhatsApp** are databases that `server.py` opens read-only. Their
-  layout is not documented and can change with an update.
+- **Mail, Notes, Messages, WhatsApp and Signal** are databases that `server.py` opens read-only.
+  Their layout is not documented and can change with an update.
+- **WhatsApp and Signal get messages only while they run.** The tools start one that does not
+  run, and tell Hermes to ask again.
+- **Signal's database is encrypted.** The app copies the secret of its key from the Keychain to
+  `~/Library/Application Support/MacTools/signal-secret` when a person opens it. The Keychain
+  itself would ask again after every update of the app (spike:hermes-reads-signal-and-telegram/3).
+- **Telegram is a sign-in of its own,** with Telethon. Its session file is in the same folder and
+  opens the whole account. The chat with Telegram's sign-in codes (777000) cannot be read.
 - **Mail drafts and Spotify** go through AppleScript.
 - **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
   `pre_tool_call` hook. Other sessions still see the tool names.

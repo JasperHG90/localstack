@@ -317,8 +317,10 @@ def test_hermes_starts_the_mac_server_through_the_app() -> None:
     assert source.count('case "serve": replaceSelf(with: [arguments[0], "serve-inner"])') == 1
     assert source.count('case "serve-inner": serve()') == 1
     assert "arguments[" not in serve and "CommandLine" not in serve
-    assert 'Bundle.main.path(forResource: "server", ofType: "py")' in serve
-    assert 'Bundle.main.object(forInfoDictionaryKey: "MacToolsPython")' in serve
+    assert "let (python, script) = bundled()" in serve
+    bundled = source.split("func bundled(")[1].split("\n}\n")[0]
+    assert 'Bundle.main.path(forResource: "server", ofType: "py")' in bundled
+    assert 'Bundle.main.object(forInfoDictionaryKey: "MacToolsPython")' in bundled
     assert '"HOME": String(cString: getpwuid(getuid()).pointee.pw_dir)' in serve
     assert "ProcessInfo" not in serve
 
