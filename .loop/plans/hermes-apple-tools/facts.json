@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-apple-tools",
+  "plan_hash": "b7714e185075cbcd6e953a03065c97f537e8863ee988ae31c3de6cb66e9745aa",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes cannot see or use the operator's apps on the Mac it runs on."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes works with the operator's apps within the limits the operator set."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes on Telegram reads the operator's apps, and writes only events, reminders and mail drafts",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "new:applications/mac-tools/server.py",
+        "new:applications/mac-tools/main.swift",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes/SOUL.md",
+        ".okf/components/hermes.md",
+        "new:docs/how-to/let-hermes-use-your-mac-apps.md",
+        "new:.okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md"
+      ],
+      "checked_by": "tests of the readers on databases made for them, a test of the list of tools, and a live request to each tool",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The playbook builds, signs and installs MacTools.app, and an update keeps its permissions",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "bootstrap/roles/macos_hermes/tasks/main.yml",
+        "bootstrap/roles/macos_hermes/defaults/main.yml",
+        "new:applications/mac-tools/build.sh",
+        "new:applications/mac-tools/Info.plist"
+      ],
+      "checked_by": "a test of the role, and two builds on the Mac with the same identity",
+      "seen_by": "operator"
+    }
+  ]
+}
