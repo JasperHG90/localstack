@@ -35,3 +35,4 @@
 {"at": "2026-12-30T17:39:36+00:00", "by": "delegated:jasperginn@gmail.com/claude-code", "edge": "blocked->ready", "grant": "g32", "kind": "override", "reason": "One more review round for f5 only: a non-blocking docs sentence in .okf/components/hermes.md, corrected after round 3. Round 3 also covered two bugs that only the live switch could show.", "schema_version": "1.0", "step": "ticket-override"}
 {"at": "2026-12-30T17:39:36+00:00", "kind": "unblock", "schema_version": "1.0"}
 {"at": "2026-12-30T17:39:47+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-30T17:39:49+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
