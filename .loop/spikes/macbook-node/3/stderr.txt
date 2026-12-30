@@ -1,0 +1,3 @@
+Connection to 127.0.0.1 port 1934 [tcp/xaapi] succeeded!
+Connection to 127.0.0.1 port 1935 [tcp/macromedia-fcs] succeeded!
+Connection to 127.0.0.1 port 4646 [tcp/*] succeeded!

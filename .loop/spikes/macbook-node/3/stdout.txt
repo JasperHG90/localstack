@@ -1,0 +1,21 @@
+Mac listens on 1934
+Mac listens on 1935
+Mac listens on 4646
+Job registration successful
+kernel: Linux version 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016
+input from Vault as env: jwt-nomad-macbook-sandbox
+files in /secrets: 0
+blocked Mac 1934
+open    internet
+blocked Mac Nomad
+blocked Vault
+blocked Mac Nomad by LAN address
+blocked Mac 1935
+blocked Mac ssh
+blocked Nomad
+blocked OpenViking
+== the VM
+runtime of the job: runsc (empty: the default, overlayfs); Docker's default: runsc
+mounts from the Mac: 0
+job folders in the VM: 15, files in them: 0
+files there on the Mac: 4

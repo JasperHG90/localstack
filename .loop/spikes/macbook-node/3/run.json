@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "macbook-node",
+  "n": 3,
+  "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/draft/spike/sandbox.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/draft/spike/sandbox.sh",
+      "copy": "files/sandbox.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/draft/spike/sandbox.nomad.hcl",
+      "copy": "files/sandbox.nomad.hcl"
+    }
+  ],
+  "where": "worktree",
+  "head": "40832f3ba0d2446a97cb80fe76457876927c486f",
+  "fingerprint": "baf143746573632a2de0bc70b83bf6a7bc6eed3a3391e6750289a2db6ec7aec5",
+  "started_at": "2026-12-30T13:02:40+00:00",
+  "finished_at": "2026-12-30T13:02:57+00:00",
+  "duration_seconds": 17.03,
+  "timeout_seconds": 110.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}
