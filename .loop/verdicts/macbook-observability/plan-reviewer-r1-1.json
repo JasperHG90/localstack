@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "OpenObserve's firewall drops the Mac. ufw on 192.168.2.29 admits five node addresses to 5080 and 192.168.2.32 is not one, so the collector's metrics, all logs and all traces time out. The plan and its touches do not name this change.",
+      "anchor": "deployments/applications/services.tf:67",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The touches miss files the prose changes: no pf rules file is listed for the 9100 rule, and O2 and O3 leave out the job's registration, the token copy and the program installs that each needs to ship.",
+      "anchor": ".loop/plans/macbook-observability/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The dashboards do not all work unchanged. Node Detail's Disk I/O panel keeps only devices named sd*, nvme*n* or mmcblk*, and the Mac's only device is disk0, so the panel stays empty for it.",
+      "anchor": "deployments/applications/openobserve/dashboards/node-detail.json",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "46d4162e7e73ce51eb1752f3325ec81e936ebef9f4047deffd53334bd9cf1988"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T20:08:46+00:00",
+  "checklist": null
+}
