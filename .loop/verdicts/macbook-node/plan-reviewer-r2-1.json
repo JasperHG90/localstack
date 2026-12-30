@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Spike 2 shows a Nomad container on kernel 4.19.0-gvisor and the port check with listeners. Spike 3 shows Docker's default runtime is runsc. Spike 4 shows port 1934 open 10 of 10 and 1935 open 0 of 10.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The VM now mounts nothing of the Mac. Spike 3 found no mount from the Mac and no files in the VM's job folders. The plan lists the risk as R4 and states the price.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "O3 is now a behaviour, and the decision record is in O1's touches.",
+      "anchor": null,
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "48ba33df39e7177aff0c5055a7c86d14bc0d8e70f574b26d7e36b38fd6aaa307"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T13:05:04+00:00",
+  "checklist": null
+}
