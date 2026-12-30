@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Copied log lines that hold a URL passed the filter, because links were removed first.",
+      "anchor": "applications/cluster-maintainer/internal/diagnostician/hermes.go:52",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The page said that OpenObserve writes to the one Telegram chat and nowhere else.",
+      "anchor": "docs/reference/monitoring.md:111",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "updateLine now also matches at the start of a part, and runs on the cause too. A next step written on its heading's line as 'Next step: Update: alloy' is deleted: the report has an empty next step and no suggested update.",
+      "anchor": "applications/cluster-maintainer/internal/diagnostician/alerts.go:171",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7cd4c60f7df5928089d457387cf72f36ba8fb1825ad459614a03be37050f1afc",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T12:08:05+00:00",
+  "checklist": null
+}
