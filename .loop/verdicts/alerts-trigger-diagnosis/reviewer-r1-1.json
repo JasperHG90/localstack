@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "diagnose removes links before the filter for Hermes runs, so a copied log line that holds a URL is cut into pieces too short to count as a copy, and is posted. The same answer to Hermes's own question is withheld.",
+      "anchor": "applications/cluster-maintainer/internal/diagnostician/alerts.go:153",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The page still says that OpenObserve writes to the one Telegram chat and nowhere else. A critical alert now also goes to the diagnostician.",
+      "anchor": "docs/reference/monitoring.md:111",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "48921b8ac1360ebf5321030fb95c246186173ebd44f299738682e79a62172e0d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T11:35:08+00:00",
+  "checklist": null
+}
