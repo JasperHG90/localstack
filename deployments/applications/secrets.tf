@@ -560,6 +560,25 @@ resource "terraform_data" "openobserve_otel_hostmetrics_token" {
   }
 }
 
+### Same shape and ordering, for the MacBook's agents.
+resource "terraform_data" "openobserve_macbook_token" {
+  triggers_replace = timestamp()
+
+  depends_on = [nomad_job.openobserve, null_resource.firewall, terraform_data.openobserve_alloy_token]
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_ingest_token.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      "default/macbook-observability/openobserve",
+      "alloy",
+    ])
+  }
+}
+
 ### The Postgres collector's copy of Alloy's token. Its job runs in this root,
 ### so this root writes the placeholder the mint script patches (ADR 0044):
 ### `vault kv patch` fails on a path that does not exist.

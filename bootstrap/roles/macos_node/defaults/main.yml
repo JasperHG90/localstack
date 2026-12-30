@@ -11,6 +11,24 @@ macos_node_vm_image_sha256: ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f
 # The release configure_gvisor.yml gives radxa. Only a new VM installs it.
 macos_node_gvisor_release: "20261207"
 macos_node_root: /opt/nomad
+# What the job macbook-observability runs. Alloy and the collector have the versions of the
+# other nodes. `program` is the file's name inside the archive.
+macos_node_observability:
+  - name: node_exporter
+    version: 1.13.1
+    url: https://github.com/prometheus/node_exporter/releases/download/v1.13.1/node_exporter-1.13.1.darwin-amd64.tar.gz
+    sha256: 1357fc8860ac45263678965876dd2827ab5d0a60d7ba41f086cdf102387810f1
+    program: node_exporter-1.13.1.darwin-amd64/node_exporter
+  - name: otelcol-contrib
+    version: 0.166.0
+    url: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.166.0/otelcol-contrib_0.166.0_darwin_amd64.tar.gz
+    sha256: 7cfc362e71824d6103b8a2486b04223e50268083f6519568eb399bfc2c4358cd
+    program: otelcol-contrib
+  - name: alloy
+    version: 1.19.2
+    url: https://github.com/grafana/alloy/releases/download/v1.19.2/alloy-darwin-amd64.zip
+    sha256: ebe3c181dd2af667980c0e51a1daff7d8131b632351fba7970b226fb7527b7aa
+    program: alloy-darwin-amd64
 macos_node_pool: macbook
 # `files` is what the agent reads when it starts: a change to one loads the agent again.
 macos_node_agents:

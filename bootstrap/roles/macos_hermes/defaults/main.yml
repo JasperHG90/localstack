@@ -39,4 +39,5 @@ macos_hermes_tools_dest: /Applications
 # HAProxy's node, the only address that may reach Hermes over the network.
 macos_hermes_edge_address: 192.168.2.30
 macos_hermes_tunnel_address: 192.168.2.50
+macos_hermes_prometheus_address: 192.168.2.47
 macos_hermes_tunnel_host_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGOsDXULpxSWeqHfJZHE7qWzthlaBTSj6RrfUuSjGhZ2

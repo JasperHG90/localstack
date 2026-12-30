@@ -913,7 +913,7 @@ OpenObserve answers 401 and Prometheus drops those batches.
 
 ## Firewall
 
-`openobserve` in the applications root admits all five node addresses to
+`openobserve` in the applications root admits all six node addresses to
 5080, because Alloy runs on every node and exports from each. A node missing
 from the list drops its spans with no error, and
 `cli/tests/test_openobserve.py` fails if one goes missing.

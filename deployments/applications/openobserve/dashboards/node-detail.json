@@ -370,7 +370,7 @@
           "queryType": "promql",
           "queries": [
             {
-              "query": "sum by (instance) (rate(node_disk_read_bytes_total{device=~\"sd[a-z]|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[1m]))",
+              "query": "sum by (instance) (rate(node_disk_read_bytes_total{device=~\"disk[0-9]+|sd[a-z]|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[1m]))",
               "vrlFunctionQuery": "",
               "customQuery": true,
               "fields": {
@@ -398,7 +398,7 @@
               "joins": []
             },
             {
-              "query": "-sum by (instance) (rate(node_disk_written_bytes_total{device=~\"sd[a-z]|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[1m]))",
+              "query": "-sum by (instance) (rate(node_disk_written_bytes_total{device=~\"disk[0-9]+|sd[a-z]|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[1m]))",
               "vrlFunctionQuery": "",
               "customQuery": true,
               "fields": {

@@ -17,8 +17,8 @@ sources:
 
 # hermes-macbook, the Mac for Hermes
 
-The Mac runs [Hermes](/components/hermes.md) and its runtime, and nothing else. [ADR
-0078](/decisions/0078-hermes-s-macbook-is-one-nomad-node-that-runs-native-jobs-and-gvisor-containers.md)
+The Mac runs [Hermes](/components/hermes.md) and its runtime, and the job that watches
+the Mac. [ADR 0078](/decisions/0078-hermes-s-macbook-is-one-nomad-node-that-runs-native-jobs-and-gvisor-containers.md)
 says why it is one node, and what that costs.
 
 | Fact | Value | Source |
@@ -59,8 +59,13 @@ Last, a person allows Hermes the Mac's apps, once:
 ## How it differs from the other nodes
 
 - **It is not in `cluster.ini`.** The playbooks for `all` install apt packages and Podman.
-- **`system` jobs skip it.** They run in the pool `default`, so nothing watches the Mac itself yet. The alert
-  `HermesDown` fires when a group of the jobs here has not run for five minutes.
+- **`system` jobs skip it.** They run in the pool `default`. The job `macbook-observability` does
+  here what `node-exporter`, `alloy` and `otel-hostmetrics` do on the other nodes. It runs
+  natively, because a container would measure the VM. The alert `HermesDown` fires when a group
+  of Hermes's jobs has not run for five minutes.
+- **macOS has no `MemAvailable`.** Two recording rules in Prometheus
+  (`deployments/infrastructure/services/prometheus/rules.yml`) make the Linux names, so the
+  dashboards and alerts need no case for the Mac.
 - **It has no Consul agent.** Nomad has the server's address, and no job here is in Consul.
 - **It has the `docker` driver and no Podman.**
 - **A container port needs the host network `loopback`.** The VM does not have the Mac's LAN

@@ -709,6 +709,20 @@ def test_keep_list_equals_the_metrics_dashboards_and_alerts_query() -> None:
     assert set(kept) == charted | alerted
 
 
+def test_disk_io_counts_the_macs_disk0() -> None:
+    [panel] = [
+        panel
+        for panel in _promql_panels(_load(DASHBOARDS / "node-detail.json"))
+        if panel["title"] == "Disk I/O bytes"
+    ]
+    assert len(panel["queries"]) == 2
+    for query in panel["queries"]:
+        [devices] = re.findall(r'device=~"([^"]+)"', query["query"])
+        for name in ("disk0", "sda", "nvme0n1", "mmcblk0"):
+            assert re.fullmatch(devices, name), name
+        assert not re.fullmatch(devices, "disk0s1")
+
+
 def test_keep_list_sends_nomads_running_allocations() -> None:
     assert _scoped_keep()["nomad_nomad_job_summary_running"] == ".*"
 

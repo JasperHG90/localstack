@@ -802,6 +802,16 @@ def test_pf_admits_only_haproxys_node() -> None:
     assert verdict(rules, "203.0.113.9", 22) == "pass"
 
 
+def test_pf_admits_only_prometheus_to_node_exporter() -> None:
+    lines = role_template("hermes.pf.j2").splitlines()
+    rules = [line for line in lines if line and not line.startswith("#")]
+    assert verdict(rules, "192.168.2.47", 9100) == "pass"
+    for stranger in ("192.168.2.30", "203.0.113.9", "2001:db8::9"):
+        assert verdict(rules, stranger, 9100) == "block"
+    for port in (8642, 9119):
+        assert verdict(rules, "192.168.2.47", port) == "block"
+
+
 def test_the_pf_rules_load_at_boot() -> None:
     written = [
         t["ansible.builtin.template"] for t in role_tasks() if "ansible.builtin.template" in t

@@ -359,6 +359,25 @@ resource "nomad_acl_policy" "alloy_nomad_allocs" {
   EOT
 }
 
+resource "nomad_acl_policy" "macbook_nomad_allocs" {
+  provider    = nomad.manage
+  name        = "macbook-nomad-allocs"
+  description = "Lets the macbook-observability job's nomad-allocs task list allocations"
+
+  job_acl {
+    namespace = "default"
+    job_id    = "macbook-observability"
+    group     = "observability"
+    task      = "nomad-allocs"
+  }
+
+  rules_hcl = <<-EOT
+    namespace "default" {
+      capabilities = ["read-job"]
+    }
+  EOT
+}
+
 ### --- redis cache consumers ------------------------------------------------
 
 ### One `vault_policy` and one `jwt_auth_backend_role` per consumer, keyed off
