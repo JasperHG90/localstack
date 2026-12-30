@@ -1,0 +1,6 @@
+permissions {'reminders': 'not asked yet', 'contacts': 'not asked yet', 'calendar': 'not asked yet', 'full_disk_access': 'allowed'} 0.4s
+mail (68, 'read', 68, 'without text', 6, 'missing', 0) 2.3s
+notes (100, 'without text', 0, 'text starts with title', 87) 0.3s
+messages (100, 'messages', 756, 'empty without attachment', 1) 0.1s
+whatsapp REFUSED ChatStorage.sqlite does not exist: the app was never opened on the Mac
+files 0 0.0s
