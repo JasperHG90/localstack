@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-on-macbook",
-  "plan_hash": "1ab2936afc95333f1f7bf0b3dcb6578470d1709f371fcff036b8c8c7fdf2c73d",
+  "plan_hash": "0a5ded3e82ed73093f1442cacfb0fef3eace69e91eb2228f90d8ef816fbfcfee",
   "problems": [
     {
       "id": "P1",
@@ -24,24 +24,23 @@
       "fixes": "P1",
       "fixes_index": 0,
       "needs": [
-        "O2",
-        "O3"
+        "O2"
       ],
       "needs_index": [
-        1,
-        2
+        1
       ],
       "touches": [
         "deployments/applications/services/hermes.hcl",
         "deployments/applications/services/hermes-runtime.hcl",
         "deployments/applications/services/hermes/config.yaml",
         "deployments/applications/services/hermes/ov_auth_proxy.py",
+        "deployments/applications/services/hermes/gitconfig",
         "deployments/applications/services.tf",
         "applications/hermes-runtime/justfile",
         "applications/hermes-runtime/start.sh",
         ".okf/components/hermes.md"
       ],
-      "checked_by": "a Telegram message, an email, a cron run, a voice note and a shell command after the switch and after a reboot",
+      "checked_by": "a Telegram message, an email, a cron run, a voice note and a shell command after the switch and after a reboot, and the next run time of every cron job before and after",
       "seen_by": "operator"
     },
     {
@@ -72,14 +71,16 @@
       "fixes": "P1",
       "fixes_index": 0,
       "needs": [
-        "O2"
+        "O1"
       ],
       "needs_index": [
-        1
+        0
       ],
       "touches": [
         "deployments/infrastructure/services/haproxy.hcl",
-        "deployments/applications/services/agentgateway/gateway.yaml",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/dash/tiles.json",
         "docs/reference/edge-routes.md"
       ],
       "checked_by": "a dashboard sign-in, an A2A task and a test report",
