@@ -1,30 +1,14 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-on-macbook",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": {
-    "round": 2,
-    "fingerprint": "1c71391a396819cf993b2f09f961f6dd7a69fea8fdf08f1d0a3f7548971e5efd",
-    "tree": "c5783673c04a8517717d749c7038c24e13825b9d",
-    "decisions": [
-      {
-        "finding": "reviewer:f4",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": null,
-        "paths": [
-          ".okf/components/devcontainer.md"
-        ]
-      }
-    ],
-    "at": "2026-12-30T17:02:54+00:00"
-  },
+  "fix": null,
   "ask": null,
   "split": "j-20261230T155345+0000-ef04b1d5",
   "split_plan_hash": "0a5ded3e82ed73093f1442cacfb0fef3eace69e91eb2228f90d8ef816fbfcfee",
@@ -359,8 +343,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "0a5ded3e82ed73093f1442cacfb0fef3eace69e91eb2228f90d8ef816fbfcfee",
   "intent": {
@@ -418,8 +402,14 @@
       "to": "verifying",
       "at": "2026-12-30T17:02:54+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-30T17:35:03+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T17:26:41+00:00"
+  "at": "2026-12-30T17:35:03+00:00"
 }
