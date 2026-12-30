@@ -1,0 +1,22 @@
+build 1 adds: 0
+build 1 reads: 0 secret
+build 2 reads: -25293 -
+build other reads: -25293 -
+keychain: "/Users/localstack/Library/Keychains/partition-check.keychain-db"
+    0x00000007 <blob>="partition check"
+    "svce"<blob>="partition check"
+== partition list teamid:U68MSDN6DR
+build 1 reads: -25293 -
+build 2 reads: -25293 -
+keychain: "/Users/localstack/Library/Keychains/partition-check.keychain-db"
+    0x00000007 <blob>="partition check"
+    "svce"<blob>="partition check"
+== partition list cdhash:d0dead5744e0f85b6a38f76f217891ae4
+build 1 reads: 0 secret
+build 2 reads: -25293 -
+keychain: "/Users/localstack/Library/Keychains/partition-check.keychain-db"
+    0x00000007 <blob>="partition check"
+    "svce"<blob>="partition check"
+== partition list teamid:U68MSDN6DR,cdhash:d0dead5744e0f85
+build 1 reads: 0 secret
+build 2 reads: -25293 -
