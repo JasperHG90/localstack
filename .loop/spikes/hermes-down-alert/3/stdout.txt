@@ -1,0 +1,15 @@
+--- 1
+Submitted and read back the response. The "form" part of the returned JSON:
+
+```
+{
+  "comments": "copper lantern 8823",
+  "custemail": "",
+  "custname": "Test Person",
+  "custtel": "",
+  "delivery": "",
+  "size": "medium"
+}
+```
+
+(Phone, email, delivery time and toppings were left empty as not requested; httpbin returns those keys blank.)
