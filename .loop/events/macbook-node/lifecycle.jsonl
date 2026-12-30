@@ -8,3 +8,5 @@
 {"at": "2026-12-30T13:04:23+00:00", "binds": "48ba33df39e7177aff0c5055a7c86d14bc0d8e70f574b26d7e36b38fd6aaa307", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2026-12-30T13:05:25+00:00", "dispatched_at": "2026-12-30T13:04:23+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T13:05:04+00:00"}}
 {"at": "2026-12-30T13:05:27+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
+{"agent": "loop-eval-writer", "at": "2026-12-30T13:08:55+00:00", "hash": "d9f43e9deca0b7f21854daf4e02f00686822ee2e3e0cd470b3a9885ccfe0e6e3", "kind": "eval-written", "rows": 15, "schema_version": "1.0"}
+{"at": "2026-12-30T13:09:22+00:00", "grant": "g32", "hash": "d9f43e9deca0b7f21854daf4e02f00686822ee2e3e0cd470b3a9885ccfe0e6e3", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude-opus-5.6", "step": "eval-sign"}
