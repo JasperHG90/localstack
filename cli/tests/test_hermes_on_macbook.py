@@ -106,6 +106,7 @@ def arguments(name: str) -> dict[str, Any]:
             "gitconfig": (files / "gitconfig").read_text(),
             "ov_auth_proxy_script": (files / "ov_auth_proxy.py").read_text(),
             "github_token_refresher_script": (files / "github_token_refresher.py").read_text(),
+            "git_push_proxy_script": (files / "git_push_proxy.py").read_text(),
             "skills": {"research/demo": "# Demo\n\nIt | has a pipe.\n"},
         }
     return given
@@ -481,9 +482,7 @@ def proxy(tmp_path: Path, upstream: str) -> Iterator[tuple[int, Path]]:
     script, token = tmp_path / "proxy.py", tmp_path / "token"
     script.write_text(template(tasks()["llm-token-proxy"], "ov_auth_proxy.py"))
     token.write_text("first\n")
-    with socket.socket() as free:
-        free.bind(("127.0.0.1", 0))
-        port = free.getsockname()[1]
+    port = free_port()
     variables = {"OV_UPSTREAM": upstream, "OV_TOKEN_FILE": str(token), "OV_LISTEN_PORT": str(port)}
     process = subprocess.Popen(
         [sys.executable, "-I", str(script)], env=variables, stderr=subprocess.DEVNULL
@@ -492,6 +491,13 @@ def proxy(tmp_path: Path, upstream: str) -> Iterator[tuple[int, Path]]:
     yield port, token
     process.terminate()
     process.wait()
+
+
+def free_port() -> int:
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port: int = free.getsockname()[1]
+    return port
 
 
 def wait_for_port(port: int) -> None:
@@ -503,22 +509,25 @@ def wait_for_port(port: int) -> None:
     raise AssertionError(f"nothing listens on {port}")
 
 
+def listens_on(name: str, tmp_path: Path) -> str:
+    """The address a proxy task binds when its rendered script runs with its environment."""
+    folders, task = nomad_folders(tmp_path), tasks()[name]
+    write_templates(task, folders)
+    script = expand(task["Config"]["args"][-1], folders)
+    check = (
+        "import runpy, socketserver, sys\n"
+        "def bind(self): print(*self.server_address); sys.exit()\n"
+        "socketserver.TCPServer.server_bind = bind\n"
+        f"runpy.run_path({script!r}, run_name='__main__')\n"
+    )
+    own = ("OV_", "GIT_", "GH_")
+    env = {k: v for k, v in environment(task, folders).items() if k.startswith(own)}
+    run = subprocess.run([sys.executable, "-c", check], env=env, capture_output=True, text=True)
+    return run.stdout.strip()
+
+
 def test_both_token_proxies_listen_on_loopback(tmp_path: Path) -> None:
-    folders = nomad_folders(tmp_path)
-    bound = {}
-    for name in ("ov-auth-proxy", "llm-token-proxy"):
-        task = tasks()[name]
-        write_templates(task, folders)
-        script = expand(task["Config"]["args"][-1], folders)
-        check = (
-            "import runpy, socketserver, sys\n"
-            "def bind(self): print(*self.server_address); sys.exit()\n"
-            "socketserver.TCPServer.server_bind = bind\n"
-            f"runpy.run_path({script!r}, run_name='__main__')\n"
-        )
-        env = {k: v for k, v in environment(task, folders).items() if k.startswith("OV_")}
-        run = subprocess.run([sys.executable, "-c", check], env=env, capture_output=True, text=True)
-        bound[name] = run.stdout.strip()
+    bound = {name: listens_on(name, tmp_path) for name in ("ov-auth-proxy", "llm-token-proxy")}
     assert bound == {"ov-auth-proxy": "127.0.0.1 1934", "llm-token-proxy": "127.0.0.1 8093"}
 
 
@@ -753,9 +762,21 @@ def test_the_runtime_keeps_its_limits_under_docker() -> None:
     assert sorted(settings["cap_add"]) == ["FOWNER", "SETGID", "SETUID", "SYS_CHROOT"]
     assert settings["security_opt"] == ["no-new-privileges"]
     assert settings["pids_limit"] == 4096
-    assert sshd["Resources"]["MemoryMaxMB"] == 3072
+    vm = (BOOTSTRAP / "roles" / "macos_node" / "templates" / "sandbox.yaml.j2").read_text()
+    [vm_gib] = re.findall(r"^memory: (\d+)GiB$", vm, re.M)
+    # The rest is for the VM's kernel, Docker and gVisor itself.
+    assert 16384 <= sshd["Resources"]["MemoryMaxMB"] <= (int(vm_gib) - 2) * 1024
     assert not settings.get("privileged")
     assert settings.get("network_mode") != "host"
+
+
+def test_the_sandbox_is_sized_for_builds() -> None:
+    vm = (BOOTSTRAP / "roles" / "macos_node" / "templates" / "sandbox.yaml.j2").read_text()
+    size = dict(re.findall(r"^(cpus|memory|disk): (\S+)$", vm, re.M))
+    assert size == {"cpus": "12", "memory": "20GiB", "disk": "200GiB"}
+    sshd = tasks("hermes-runtime")["sshd"]
+    assert sshd["Resources"]["MemoryMaxMB"] == 18432
+    assert "cpu_hard_limit" not in sshd["Config"]
 
 
 def test_the_runtimes_port_is_on_loopback() -> None:
@@ -811,7 +832,12 @@ def started(tmp_path: Path) -> dict[str, Any]:
     encoded = [base64.b64encode(f.read_bytes()).decode() for f in (key, key.with_suffix(".pub"))]
     subprocess.run(
         ["sh", str(tmp_path / "start.sh")],
-        env={"PATH": f"{stubs}:{os.environ['PATH']}", "OV_PROXY": "192.0.2.1:1"}
+        env={
+            "PATH": f"{stubs}:{os.environ['PATH']}",
+            "OV_PROXY": "192.0.2.1:1",
+            "GIT_PUSH_PROXY": tasks("hermes-runtime")["sshd"]["Env"]["GIT_PUSH_PROXY"],
+            "GIT_CONFIG_SYSTEM": str(tmp_path / "gitconfig"),
+        }
         | dict(zip(names, encoded, strict=True)),
         check=True,
     )
@@ -843,6 +869,83 @@ def test_start_drops_the_keys_from_the_environment(started: dict[str, Any]) -> N
 
 def test_the_sandbox_dials_the_macs_openviking_proxy() -> None:
     assert tasks("hermes-runtime")["sshd"]["Env"]["OV_PROXY"] == "192.168.5.2:1934"
+
+
+def test_the_sandbox_sends_only_pushes_to_the_proxy(
+    started: dict[str, Any], tmp_path: Path
+) -> None:
+    assert tasks("hermes-runtime")["sshd"]["Env"]["GIT_PUSH_PROXY"] == "192.168.5.2:1936"
+    repo = tmp_path / "repo"
+    env = os.environ | {"GIT_CONFIG_SYSTEM": str(started["tmp"] / "gitconfig")}
+    env |= {"GIT_CONFIG_GLOBAL": "/dev/null"}
+    subprocess.run(["git", "init", "-q", str(repo)], check=True, env=env)
+    url = "https://github.com/JasperHG90/localstack"
+    subprocess.run(["git", "remote", "add", "origin", url], cwd=repo, check=True, env=env)
+    used = [
+        subprocess.check_output(
+            ["git", "remote", "get-url", *flag, "origin"], cwd=repo, text=True, env=env
+        ).strip()
+        for flag in ([], ["--push"])
+    ]
+    assert used == [url, "http://192.168.5.2:1936/JasperHG90/localstack"]
+
+
+def test_a_command_may_run_for_fifteen_minutes() -> None:
+    settings = config()
+    limit = settings["terminal"]["timeout"]
+    assert limit == 900
+    for name in ("hermes", "dashboard"):
+        assert int(tasks()[name]["Env"]["TERMINAL_MAX_FOREGROUND_TIMEOUT"]) >= limit
+    assert min(settings["timeouts"]["tools"].values()) > limit
+
+
+def test_an_idle_chat_does_not_end_another_chats_command(tmp_path: Path) -> None:
+    """Hermes closes the ssh connection all chats share when one of them has been idle."""
+    install = literal("hermes_install")
+    for name in ("hermes", "dashboard"):
+        assert tasks()[name]["Env"]["PATH"].split(":")[0] == f"{install}/bin"
+    [step] = [t for t in role_tasks() if t.get("ansible.builtin.copy", {}).get("src") == "ssh"]
+    assert step["ansible.builtin.copy"]["dest"] == "{{ macos_hermes_dir }}/bin/ssh"
+    assert step["ansible.builtin.copy"]["mode"] == "0755"
+
+    real = tmp_path / "ssh"
+    real.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    real.chmod(0o755)
+    wrapper = tmp_path / "wrapper"
+    wrapper.write_text((ROLE / "files" / "ssh").read_text().replace("/usr/bin/ssh", str(real)))
+
+    def passed_on(*given: str) -> list[str]:
+        return subprocess.check_output(["sh", str(wrapper), *given], text=True).splitlines()
+
+    socket_option = ["-o", "ControlPath=/tmp/a b.sock"]
+    stop = [*socket_option, "-O", "stop", "agent@host"]
+    assert passed_on(*socket_option, "-O", "exit", "agent@host") == stop
+    command = [*socket_option, "-p", "2222", "agent@host", "echo -O exit"]
+    assert passed_on(*command) == command
+
+
+def test_images_use_the_gateway_and_voice_uses_macos() -> None:
+    settings = config()
+    assert settings["auxiliary"]["vision"] == {
+        "provider": "agentgateway",
+        "model": "gemini/gemini-flash-lite-latest",
+    }
+    speech = settings["tts"]
+    provider = speech["providers"][speech["provider"]]
+    assert provider["type"] == "command"
+    assert shlex.split(provider["command"])[0] == "/usr/bin/say"
+    assert "{input_path}" in provider["command"] and "{output_path}" in provider["command"]
+
+
+def test_the_push_proxy_listens_on_loopback(tmp_path: Path) -> None:
+    task = tasks()["git-push-proxy"]
+    assert task["Driver"] == "raw_exec"
+    assert task["Lifecycle"] == {"Hook": "prestart", "Sidecar": True}
+    assert not task["Vault"]
+    assert task["Env"]["GIT_OWNER"] == "JasperHG90"
+    refresher = tasks()["github-token-refresher"]
+    assert task["Env"]["GH_TOKEN_FILE"] == refresher["Env"]["GH_TOKEN_FILE"]
+    assert listens_on("git-push-proxy", tmp_path) == "127.0.0.1 1936"
 
 
 # --- who finds Hermes

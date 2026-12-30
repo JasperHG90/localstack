@@ -1,0 +1,11 @@
+#!/bin/sh
+# ssh for Hermes, first in its PATH.
+#
+# All chats share one ssh connection to the sandbox. When one has been idle for five minutes,
+# Hermes 0.23.4 closes that connection with `-O exit` (tools/environments/ssh.py, cleanup),
+# which ends the command another chat is running. `-O stop` lets running commands finish, and the
+# next command opens a new connection.
+if [ "$3" = -O ] && [ "$4" = exit ]; then
+  exec /usr/bin/ssh "$1" "$2" -O stop "$5"
+fi
+exec /usr/bin/ssh "$@"

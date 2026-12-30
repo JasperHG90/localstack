@@ -214,11 +214,12 @@ resource "nomad_job" "hermes_runtime" {
   detach = false
 
   jobspec = templatefile("${path.module}/services/hermes-runtime.hcl", {
-    version         = "0.1.3"
+    version         = "0.1.4"
     ssh_secret      = vault_kv_secret_v2.hermes_runtime_host.path
     authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
     # The Mac, as its VM sees it.
-    ov_proxy = "192.168.5.2:1934"
+    ov_proxy       = "192.168.5.2:1934"
+    git_push_proxy = "192.168.5.2:1936"
   })
 }
 
@@ -282,6 +283,8 @@ resource "nomad_job" "hermes" {
       # and substitutes the real token, so this value never reaches OpenViking.
       openviking_proxy_placeholder  = "unused-the-sidecar-supplies-the-token"
       ov_auth_proxy_script          = file("${path.module}/services/hermes/ov_auth_proxy.py")
+      git_push_proxy_port           = 1936
+      git_push_proxy_script         = file("${path.module}/services/hermes/git_push_proxy.py")
       github_token_refresher_script = file("${path.module}/services/hermes/github_token_refresher.py")
       # In the alloc dir every task of the job shares. The refresher writes it;
       # hermes's git credential helper and GitHub MCP wrapper read it.

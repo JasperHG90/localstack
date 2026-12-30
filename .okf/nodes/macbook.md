@@ -68,10 +68,17 @@ Then run `just macbook` in `bootstrap/`. It also lets Hermes's tunnel in on radx
   wants them. The program has to start itself again with `responsibility_spawnattrs_setdisclaim`
   and carry its usage texts. macOS then asks once.
 - **A container's `/secrets` and `/local` are empty.** Use a template with `env = true`.
-- **A changed `sandbox.yaml` does not reach the VM.** Deleting the VM rebuilds it, and deletes its
+- **A changed `sandbox.yaml` does not reach the VM.** To change its size, run
+  `launchctl bootout gui/$(id -u)/nl.orangecluster.sandbox`, then
+  `/opt/nomad/lima-2.3.2/bin/limactl edit --tty=false --cpus 12 --memory 20 --disk 200 sandbox`,
+  then `just macbook`. That keeps its files. A disk can only grow. Deleting the VM rebuilds it, and deletes its
   Docker volumes too, `hermes_runtime_data` among them, which has the files of Hermes's
   shell. Copy that out first: `launchctl bootout gui/$(id -u)/nl.orangecluster.sandbox`, then
   `/opt/nomad/lima-2.3.2/bin/limactl delete --force sandbox`, then `just macbook`.
+- **A changed firewall rule in `sandbox.yaml.j2` does not reach a VM that exists.** The
+  provision script stops early there. Write the new `/etc/nftables.d/sandbox-egress.nft` in
+  the VM and load it with `sudo nft -f /etc/nftables.d/sandbox-egress.nft`. Do not restart
+  `sandbox-egress.service`: Docker depends on it and restarts too.
 - **Apple's `rsync` stops halfway through a large copy to the Mac.** Two copies of Hermes's
   data hung at 6.4 GB, and rsync 3.5.3 finished the same copy.
 - **Spotlight's indexing is off.** It kept the processor busy after the install, and the

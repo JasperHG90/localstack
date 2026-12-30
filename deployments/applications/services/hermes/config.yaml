@@ -30,11 +30,12 @@ plugins:
   enabled: ["ask_diagnostician", "ask_maintainer"]
   disabled: []
 
-# Above the 570 seconds that ask_diagnostician.py waits. The default is 420.
+# Above terminal.timeout and the 570 seconds that ask_diagnostician.py waits. The
+# default is 420.
 timeouts:
   tools:
-    sequential_call: 600
-    concurrent_batch: 600
+    sequential_call: 960
+    concurrent_batch: 960
 
 skills:
   external_dirs:
@@ -44,8 +45,8 @@ skills:
 memory:
   memory_enabled: true
   user_profile_enabled: true
-  memory_char_limit: 2200
-  user_char_limit: 1375
+  memory_char_limit: 4400
+  user_char_limit: 2750
   # The upstream openviking provider with recall and capture off: only the
   # viking_* tools reach OpenViking (hermes/openviking_tools in this repo).
   provider: "openviking_tools"
@@ -62,6 +63,15 @@ stt:
       type: "command"
       command: "${hermes_install}/src/.venv/bin/python -I ${hermes_install}/bin/transcribe.py {input_path} {output_path}"
 
+# macOS speaks, so no text goes to a cloud voice service.
+tts:
+  provider: "macos"
+  providers:
+    macos:
+      type: "command"
+      command: "/usr/bin/say -f {input_path} -o {output_path} --file-format=m4af --data-format=aac"
+      output_format: "m4a"
+
 # v0.22 prunes ended sessions idle for 90 days by default; keep them, as 0.21 did.
 sessions:
   auto_prune: false
@@ -71,7 +81,8 @@ sessions:
 terminal:
   backend: "ssh"
   cwd: "/opt/data"
-  timeout: 180
+  # TERMINAL_MAX_FOREGROUND_TIMEOUT in hermes.hcl has to allow this much.
+  timeout: 900
   ssh_host: "${runtime_host}"
   ssh_port: ${runtime_ssh_port}
   ssh_user: "agent"
@@ -91,6 +102,9 @@ approvals:
   mode: "off"
 
 auxiliary:
+  vision:
+    provider: "agentgateway"
+    model: "gemini/gemini-flash-lite-latest"
   compression:
     provider: "agentgateway"
     model: "ollama/gemma4:31b"
@@ -139,6 +153,11 @@ platform_toolsets:
     - skills
     - file
     - cronjob
+    - session_search
+    - delegation
+    - todo
+    - vision
+    - tts
   # Other agents. Without this entry they get Hermes's full default set.
   a2a:
     - terminal

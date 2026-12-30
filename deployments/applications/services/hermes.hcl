@@ -37,7 +37,7 @@ EOF
     HERMES_TUI_DIR          = "${hermes_install}/tui"
     PYTHONUNBUFFERED        = "1"
     PYTHONDONTWRITEBYTECODE = "1"
-    PATH                    = "${hermes_install}/src/.venv/bin:${hermes_install}/node/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    PATH                    = "${hermes_install}/bin:${hermes_install}/src/.venv/bin:${hermes_install}/node/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
     # The container had no local time, and the Mac has Dutch time.
     TZ                = "UTC"
     GIT_CONFIG_SYSTEM = "$${NOMAD_TASK_DIR}/gitconfig"
@@ -56,6 +56,8 @@ EOF
     API_SERVER_ENABLED     = "true"
     API_SERVER_HOST        = "0.0.0.0"
     GATEWAY_HEALTH_TIMEOUT = "5"
+    # At least terminal.timeout in config.yaml. Hermes's own cap is 600.
+    TERMINAL_MAX_FOREGROUND_TIMEOUT = "900"
 
     # Other agents reach Hermes through agentgateway and the tunnel below. The
     # reply timeout stays under HAProxy's 600s.
@@ -493,6 +495,39 @@ EOREFRESHER
       resources {
         cpu    = 50
         memory = 32
+      }
+    }
+
+    # The sandbox pushes through this, so it needs no token (ADR 0080).
+    task "git-push-proxy" {
+      driver = "raw_exec"
+
+      lifecycle {
+        hook    = "prestart"
+        sidecar = true
+      }
+
+      config {
+        command = "${hermes_install}/src/.venv/bin/python"
+        args    = ["-I", "-u", "$${NOMAD_TASK_DIR}/git_push_proxy.py"]
+      }
+
+      env {
+        GH_TOKEN_FILE   = "${github_token_file}"
+        GIT_OWNER       = "JasperHG90"
+        GIT_LISTEN_PORT = "${git_push_proxy_port}"
+      }
+
+      template {
+        data        = <<EOPUSH
+${git_push_proxy_script}
+EOPUSH
+        destination = "local/git_push_proxy.py"
+      }
+
+      resources {
+        cpu    = 100
+        memory = 64
       }
     }
 

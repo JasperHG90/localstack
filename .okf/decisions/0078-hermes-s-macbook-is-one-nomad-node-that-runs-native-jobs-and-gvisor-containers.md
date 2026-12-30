@@ -85,3 +85,8 @@ Requirements:
 
 - Someone other than the operator may submit jobs. The pool then needs an access rule.
 - macOS stops running on this Mac. Version 26 is the last one for Intel.
+
+## Corrections
+
+- 2026-12-30: a container also reaches port 1936 on the Mac, Hermes's git push proxy
+  ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).

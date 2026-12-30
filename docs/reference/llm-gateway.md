@@ -177,8 +177,9 @@ holds `operator`. A new name must also be in `agentgateway_callers`, which
 [Callers](#callers) describes. Applying a change restarts Hermes and
 agentgateway.
 
-A caller gets the tools and the saved memory of the operator's Telegram chat,
-so list only agents the operator runs. `SendMessage` waits up to 570 seconds
+A caller gets the shell, file, web, memory, skill and cron tools, and the saved
+memory of the operator's Telegram chat, so list only agents the operator runs.
+Chat search, subagents, the to-do list, images and voice are for Telegram only. `SendMessage` waits up to 570 seconds
 for the reply. Hermes takes five messages per conversation and replaces email
 addresses in its replies with `[redacted-email]`.
 

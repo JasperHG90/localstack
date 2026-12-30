@@ -197,7 +197,7 @@ def test_containers_run_only_under_runsc() -> None:
     assert 'allow_runtimes = ["runsc"]' in docker
 
 
-def test_containers_reach_only_port_1934_of_the_private_ranges() -> None:
+def test_containers_reach_only_the_two_proxies_of_the_private_ranges() -> None:
     table = block(vm_file("/etc/nftables.d/sandbox-egress.nft"), "table inet sandbox_egress {")
     forward = lines(block(table, "chain forward"))
     assert forward[0].startswith("type filter hook forward")
@@ -207,7 +207,7 @@ def test_containers_reach_only_port_1934_of_the_private_ranges() -> None:
     accepts = [rule for rule in fence if rule.endswith("accept")]
     assert accepts == [
         "ct state established,related accept",
-        "ip daddr 192.168.5.2 tcp dport 1934 accept",
+        "ip daddr 192.168.5.2 tcp dport { 1934, 1936 } accept",
     ]
     [private] = [rule for rule in fence if rule.startswith("ip daddr {")]
     assert private.endswith("} drop")

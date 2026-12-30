@@ -23,4 +23,11 @@ as_agent="setpriv --reuid=10000 --regid=10000 --clear-groups"
 if [ -n "$OV_PROXY" ]; then
   $as_agent socat TCP-LISTEN:1934,bind=127.0.0.1,fork,reuseaddr "TCP:$OV_PROXY" &
 fi
+
+# Clones go to GitHub. Pushes go to the proxy on the Mac, which holds the token.
+if [ -n "$GIT_PUSH_PROXY" ]; then
+  git config --system "url.http://$GIT_PUSH_PROXY/.pushInsteadOf" https://github.com/
+  git config --system user.name Hermes
+  git config --system user.email hermes@localhost
+fi
 exec /usr/sbin/sshd -D -e

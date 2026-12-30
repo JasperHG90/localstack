@@ -84,6 +84,7 @@ version gets a folder of its own.
 | `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934, for Hermes and for the runtime, and forwards to OpenViking's edge name with a fresh bearer token from `secrets/ov_token` |
 | `llm-token-proxy` | prestart sidecar | The same script on 127.0.0.1:8093, for model calls to agentgateway. agentgateway has no build for an Intel Mac |
 | `github-token-refresher` | prestart sidecar | Keeps an hourly GitHub App token in a file |
+| `git-push-proxy` | prestart sidecar | Listens on 127.0.0.1:1936 and sends the runtime's `git push` to GitHub with that token, for `hermes/` branches of the operator's public repositories |
 | `hermes` | main | Runs `start-hermes.sh`: Hermes's config migration, `skills_sync.py`, a prune of clashing bundled skills, then `hermes gateway run` |
 | `dashboard` | main | `hermes dashboard`. It runs the agent too, for Hermes Desktop, so it gets the same environment and reads the `hermes` task's key file |
 | `tunnel` | main, a group of its own | An ssh tunnel to radxa ([below](#the-tunnel)) |
@@ -161,12 +162,21 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 
 - **Where.** An amd64 container in the Mac's VM `sandbox`, whose Docker runs everything under
   gVisor ([the node](/nodes/macbook.md)).
-- **Memory.** 896 MB reserved, 3072 MB cap. The cap works because
+- **Size.** It may use all 12 CPUs and 200 GB of the VM's disk, so that Hermes can build
+  code. 16 GB of memory is reserved, and the cap is 18 GB of the VM's 20. The cap works because
   `nomad_scheduler_config.cluster` turns memory oversubscription on.
-- **Network.** Out to the internet and to `192.168.5.2:1934`, which is Hermes's OpenViking
-  proxy on the Mac. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays
+- **Network.** Out to the internet and to two ports of `192.168.5.2`, the Mac: 1934 is
+  Hermes's OpenViking proxy and 1936 its git push proxy. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays
   `127.0.0.1:1934` inside the sandbox to that proxy, so scripts keep the address they always
   used.
+- **Tools.** Python, Node, Go, Rust, CMake, a JDK, SQLite, ffmpeg, and LibreOffice with
+  Python libraries for Word, Excel and PowerPoint files. A command may take 15 minutes.
+- **One ssh connection for all chats.** Hermes closes it when any chat has been idle for five
+  minutes, which ended the command of another chat. `bin/ssh`, first in Hermes's `PATH`, turns
+  that `-O exit` into `-O stop`, so running commands finish.
+- **git.** Clones go to GitHub without a login, so only public repositories work.
+  `start.sh` sends pushes to `git-push-proxy`, which holds the token
+  ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
 - **Keys.** The VM has none of the Mac's files, so the host key and Hermes's public key come
   as environment variables. `start.sh` writes them to files and drops the variables.
 - **ssh settings.** Hermes passes ssh no file names, so the keepalive and the known host come
