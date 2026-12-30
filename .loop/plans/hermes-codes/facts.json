@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-codes",
+  "plan_hash": "2ae06b75565ce716e61e7ea349e78f7ac15976dd89d844f85ff5037274aeec9c",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The sandbox is too small, lacks compilers and stops long commands, so Hermes cannot build real projects."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes cannot push a commit from the sandbox."
+    },
+    {
+      "id": "P3",
+      "text": "On Telegram Hermes has no search in older chats, no subagents, no to-do list, no images and no voice."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes does coding work from the first clone to a pushed branch."
+    },
+    {
+      "id": "G2",
+      "text": "Hermes on Telegram has the tools it ships with, except the ones switched off for safety."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The sandbox has the size, the tools and the time for real builds",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "bootstrap/roles/macos_node/templates/sandbox.yaml.j2",
+        "deployments/applications/services/hermes-runtime.hcl",
+        "applications/hermes-runtime/Dockerfile",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        ".okf/nodes/macbook.md"
+      ],
+      "checked_by": "tests of the rendered jobs, and a live build in Go and Rust",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A push from the sandbox reaches a hermes/ branch of a public repository, and nothing else",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:deployments/applications/services/hermes/git_push_proxy.py",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
+        "bootstrap/roles/macos_node/templates/sandbox.yaml.j2",
+        "applications/hermes-runtime/start.sh",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests that push with git through the proxy to a local repository, and one live push",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Telegram has chat search, subagents, a to-do list, images and voice, and memory has room",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/config.yaml",
+        "cli/tests/test_hermes_version.py",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "a test of the toolsets per platform, and one request for each on the live gateway",
+      "seen_by": "operator"
+    }
+  ]
+}
