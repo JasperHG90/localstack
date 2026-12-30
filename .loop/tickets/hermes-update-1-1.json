@@ -3,7 +3,7 @@
   "slug": "hermes-update-1-1",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "6f01d1dc34bf31ce596c761ff042be8e3e4b673818717316e339cad9de1043e3",
-    "started_at": "2026-12-30T23:13:31+00:00",
+    "n": 2,
+    "binds": "2a3816403f49d3ae46ee50af601135bca0fb5c4c2ef3c7983f40f8a756180c36",
+    "started_at": "2026-12-30T23:17:59+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "6f01d1dc34bf31ce596c761ff042be8e3e4b673818717316e339cad9de1043e3",
+  "plan_hash": "2a3816403f49d3ae46ee50af601135bca0fb5c4c2ef3c7983f40f8a756180c36",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -65,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T23:17:50+00:00"
+  "at": "2026-12-30T23:18:00+00:00"
 }
