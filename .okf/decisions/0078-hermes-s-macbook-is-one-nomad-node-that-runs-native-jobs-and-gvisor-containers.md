@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-30T13:11:01Z
-status: draft
+status: stable
 sources:
   - resource: "bootstrap/roles/macos_node"
   - resource: "bootstrap/playbooks/configure_macbook.yml"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md
   - /decisions/0072-the-cluster-maintainer-runs-on-a-risc-v-board-outside-nomad.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-30T15:09:04Z
 ---
 
 # ADR 0078: Hermes's MacBook is one Nomad node that runs native jobs and gVisor containers
