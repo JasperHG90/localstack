@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-on-macbook",
+  "n": 1,
+  "command": "sleep 5; ssh -i /home/vscode/workspace/.ssh/id_rsa -o BatchMode=yes localstack@192.168.2.32 'bash hermes-rig/native.sh'",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/rig/native.sh",
+      "copy": "files/native.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/rig/rig.sh",
+      "copy": "files/rig.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "779817f88f30b23ce8a205293e519c4ed24c80bc",
+  "fingerprint": "148b3aafa34818d8f52028965611502997a4b740f6dee13caa38d86a93f1db41",
+  "started_at": "2026-12-30T15:42:07+00:00",
+  "finished_at": "2026-12-30T15:42:38+00:00",
+  "duration_seconds": 31.529,
+  "timeout_seconds": 100.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

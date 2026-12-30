@@ -1,0 +1,10 @@
+python 3.14.9 x86_64 26.7
+import telegram ok
+import mcp ok
+import aiohttp ok
+memory OpenVikingToolsProvider
+voice {'success': True, 'transcript': 'Remind me tomorrow to buy milk.', 'provider': 'whisper-cpp'}
+dashboard 200
+gateway runs, 278044 KB
+openviking-api 200
+agentgateway 403
