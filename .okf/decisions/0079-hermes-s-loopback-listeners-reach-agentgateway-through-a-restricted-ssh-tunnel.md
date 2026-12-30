@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-30T16:24:32Z
-status: draft
+status: stable
 sources:
   - resource: "bootstrap/roles/hermes_tunnel"
   - resource: "bootstrap/roles/macos_hermes"
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md
   - /decisions/0078-hermes-s-macbook-is-one-nomad-node-that-runs-native-jobs-and-gvisor-containers.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-30T17:49:28Z
 ---
 
 # ADR 0079: Hermes's loopback listeners reach agentgateway through a restricted ssh tunnel
