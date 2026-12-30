@@ -1,0 +1,22 @@
+== in the sandbox, over ssh as Hermes gets it
+cpus 12 memory 18G
+go program ran
+rust program ran
+push address: url.http://192.168.5.2:1936/.pushinsteadof https://github.com/
+== allowed
+ * [new branch]      HEAD -> hermes/sandbox-check
+GitHub has the commit
+== main
+remote: push to a branch that starts with hermes/, not to refs/heads/main
+== delete
+ - [deleted]         hermes/sandbox-check
+token variables: 0
+t.pdf: PDF document, version 1.7, 1 page(s) (zip d
+== chat tools, with the live config
+session_search: FOUND 10
+delegation: 391
+todo: 1
+vision: PLUM 482
+tts: /opt/data/cache/audio/tts_20261230_184514_658914.m4a
+ ISO Media, Apple iTunes ALAC/AAC-LC (.M4A) Audio
+hermes/ branches left on GitHub: 0
