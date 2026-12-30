@@ -10,3 +10,4 @@
 {"at": "2026-12-30T19:26:41+00:00", "dispatched_at": "2026-12-30T19:25:00+00:00", "kind": "round-close", "n": 2, "outcome": "blocked", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T19:25:29+00:00"}}
 {"at": "2026-12-30T19:26:50+00:00", "kind": "spike-note", "n": 3, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T19:26:52+00:00", "kind": "spike-note", "n": 2, "replaced": true, "schema_version": "1.0"}
+{"at": "2026-12-30T19:26:59+00:00", "binds": "e78c21b7aeddf62aef97c1fed92eb4b547ba784f9b222798395f0d02afc55503", "kind": "round-start", "n": 3, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
