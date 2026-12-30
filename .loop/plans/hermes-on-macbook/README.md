@@ -33,16 +33,25 @@ dashboard becomes a task of its own, because s6 ran it in the image.
 
 Three parts change form (spike:hermes-on-macbook/1). Voice notes go through whisper.cpp with the same
 `base` model. The `llm-token-proxy` sidecar becomes the Python proxy `ov-auth-proxy` already is, which
-has to pass a streamed answer on as it comes. OpenViking is reached by its edge name, so radxa's
-firewall does not open.
+has to pass a streamed answer on as it comes. Both proxies listen on 127.0.0.1 only, as they add
+Hermes's token for any caller; the sandbox still reaches the OpenViking one (spike:hermes-on-macbook/5).
+OpenViking is reached by its edge name, so radxa's firewall does not open.
+
+The container ran in UTC and the Mac has Dutch time, so `config.yaml` sets the timezone to UTC, and the
+next run time of every cron job is compared before and after the switch. The native job also does what
+the image's start-up did: `skills_sync.py`, `HOME` and the paths of the two built UIs. Task names stay,
+because the Vault role `hermes-github` binds on one. The Mac has no Consul agent, so both jobs register
+with Nomad's own service catalog.
 
 **The runtime** is an amd64 image under the `docker` driver (spike:hermes-on-macbook/3), with its keys as
 environment variables, its data in a Docker volume and its port on loopback.
 
-**Who finds Hermes** follows: HAProxy to 9119, and agentgateway to A2A on 9900 and the webhook on 8644.
-The last two used loopback on radxa and now cross the LAN as plain HTTP, like the dashboard does. Hermes still
-checks the token and the signature. pf admits only .30 to 8642 and 9119, and only .50 to 9900 and 8644
-(spike:hermes-on-macbook/2). A LaunchDaemon loads the rules at boot.
+**Who finds Hermes** follows. HAProxy dials the Mac for the dashboard on 9119. pf admits only .30 to 9119 and
+8642 (spike:hermes-on-macbook/2), and a LaunchDaemon loads the rules at boot. A2A on 9900 and the webhook
+on 8644 stay on loopback, as ADR 0075 requires: a task on the Mac keeps an ssh tunnel to radxa that
+listens on the same two loopback ports there, so agentgateway's config does not change. Its key can do
+nothing else (spike:hermes-on-macbook/5). While Hermes still runs on radxa those ports are taken and the
+tunnel refuses to start.
 
 **The switch.** `hermes_data` is 17 GB, 8.4 GB of it `home/.cache`, and `hermes_runtime_data` 1.1 GB. A
 first copy runs while Hermes works on radxa. Then the radxa jobs stop, a second copy takes the rest, and
@@ -72,9 +81,9 @@ Not in this ticket: tools for Apple apps, and monitoring of the Mac.
 - kind: behaviour
 - goal: G1
 - fixes: P1
-- needs: O2, O3
-- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes-runtime.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes/ov_auth_proxy.py`, `deployments/applications/services.tf`, `applications/hermes-runtime/justfile`, `applications/hermes-runtime/start.sh`, `.okf/components/hermes.md`
-- checked by: a Telegram message, an email, a cron run, a voice note and a shell command after the switch and after a reboot
+- needs: O2
+- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes-runtime.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes/ov_auth_proxy.py`, `deployments/applications/services/hermes/gitconfig`, `deployments/applications/services.tf`, `applications/hermes-runtime/justfile`, `applications/hermes-runtime/start.sh`, `.okf/components/hermes.md`
+- checked by: a Telegram message, an email, a cron run, a voice note and a shell command after the switch and after a reboot, and the next run time of every cron job before and after
 - seen by: operator
 
 ### O2: Ansible installs native Hermes and its firewall rules on the MacBook
@@ -90,13 +99,13 @@ Not in this ticket: tools for Apple apps, and monitoring of the Mac.
 - kind: support
 - goal: G1
 - fixes: P1
-- needs: O2
-- touches: `deployments/infrastructure/services/haproxy.hcl`, `deployments/applications/services/agentgateway/gateway.yaml`, `docs/reference/edge-routes.md`
+- needs: O1
+- touches: `deployments/infrastructure/services/haproxy.hcl`, `deployments/applications/secrets.tf`, `deployments/applications/services.tf`, `deployments/applications/services/dash/tiles.json`, `docs/reference/edge-routes.md`
 - checked by: a dashboard sign-in, an A2A task and a test report
 - seen by: calling code
 
 ## Could invalidate this plan
 
 - R1: Hermes 0.23.4 or one of its native parts does not run on an Intel Mac. It does, with whisper.cpp in place of faster-whisper (spike:hermes-on-macbook/1).
-- R2: The webhook and A2A listeners cannot leave loopback safely, because they rely on it today. pf admits only the named caller (spike:hermes-on-macbook/2).
+- R2: The webhook and A2A listeners cannot leave loopback safely, because they rely on it today. They stay on loopback, through a restricted ssh tunnel (spike:hermes-on-macbook/5).
 - R3: The runtime image does not work for amd64 under the Mac's gVisor, or loses its data. It works and keeps it (spike:hermes-on-macbook/3).
