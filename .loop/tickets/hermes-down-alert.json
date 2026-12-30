@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-down-alert",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -87,8 +87,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "36858413a5fb49c3f21f023e3fc385dc40e240335e8ed9fcc8800da2a61832f0",
   "intent": {
@@ -122,8 +122,14 @@
       "to": "verifying",
       "at": "2026-12-30T20:42:57+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-30T20:48:22+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T20:42:59+00:00"
+  "at": "2026-12-30T20:48:22+00:00"
 }
