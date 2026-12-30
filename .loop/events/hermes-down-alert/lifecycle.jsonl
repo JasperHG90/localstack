@@ -1,3 +1,4 @@
 {"at": "2026-12-30T19:55:14+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-30T19:55:37+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
 {"at": "2026-12-30T19:55:39+00:00", "by": "delegated:jasperginn@gmail.com/agent", "grant": "g32", "kind": "keep-whole", "reason": "The second outcome is one sentence in SOUL.md and one test. A ticket of its own would cost more than the change.", "schema_version": "1.0", "step": "plan-keep-whole"}
+{"at": "2026-12-30T19:55:51+00:00", "binds": "4e389f2b8fca863606652bbbc3d44376e6260a341505a7d6ca0b5009b7c6c5a2", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
