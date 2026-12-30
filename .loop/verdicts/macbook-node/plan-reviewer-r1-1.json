@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "R3 is called settled, but the spike does not show that the container ran under gVisor or that port 1934 is reachable. The job's `dmesg | head -2` printed nothing, where gVisor's kernel log was expected, and the draft's separate fence run printed an empty `kernel:` line and `blocked 192.168.5.2:1934`. The wider port check is not in the spike's output.",
+      "anchor": ".loop/spikes/macbook-node/1/stdout.txt:6",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "Unlisted risk: the VM mounts Nomad's whole alloc folder read-write. On one node that folder also holds the native Hermes job's files, its secrets/ folder with the Vault and Nomad tokens included. A gVisor escape into the VM could read those tokens and change files that Hermes runs as the logged-in user, so leaving out the home folder does not give the separation the plan claims.",
+      "anchor": ".loop/plans/macbook-node/README.md:36",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The Outcomes do not match the prose. O3 is `support`, but it needs nothing, serves no other outcome, has its own problem and goal, and the operator sees it: it can ship alone, so it is a `behaviour`. The decision record the prose says ships with this ticket is in no outcome's touches.",
+      "anchor": ".loop/plans/macbook-node/README.md:113",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "3833444f0f89eed7ff9f0bca420add2adbb5ca2f1beb45e0506774f5561653f3"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T12:59:36+00:00",
+  "checklist": null
+}
