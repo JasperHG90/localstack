@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-codes",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 0,
@@ -179,8 +179,14 @@
       "to": "building",
       "at": "2026-12-30T18:32:31+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-30T18:39:26+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-30T18:38:44+00:00"
+  "at": "2026-12-30T18:39:26+00:00"
 }
