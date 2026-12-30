@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan says plugins that install themselves are turned off, but names no switch, and the ones the spike set (plugins.auto_apply, plugins.auto_update_check_hours) do not stop v1.1.2's default-plugin installer. Every gateway start fetches and enables the official hermes-mobile-app-connector, whose tools then join every platform, email and a2a included. That breaks 'the same tools per platform'.",
+      "anchor": ".loop/plans/hermes-update-1-1/README.md:35",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The list of new defaults to turn off is incomplete. v1.1.2 also turns on compression.prepare_ahead, removes the 250-step cap on subagents (delegation is on in Telegram), and raises goals.max_turns from 20 to 250. All three can spend more model requests, and the plan promises that behaviour stays as it is.",
+      "anchor": ".loop/plans/hermes-update-1-1/README.md:34",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "6f01d1dc34bf31ce596c761ff042be8e3e4b673818717316e339cad9de1043e3"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T23:16:47+00:00",
+  "checklist": null
+}
