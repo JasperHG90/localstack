@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "OpenObserve's firewall drops the Mac on 5080.",
+      "anchor": "deployments/applications/services.tf:67",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The touches miss the pf file, and O2 and O3 leave out what they need to ship.",
+      "anchor": ".loop/plans/macbook-observability/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "resolved",
+      "claim": "Node Detail's Disk I/O panel leaves out the Mac's disk0.",
+      "anchor": "deployments/applications/openobserve/dashboards/node-detail.json",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "b250fdf7e67a981372cd74215cd9f49de805113b01d80340641885e9af9fa0ab"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T20:09:41+00:00",
+  "checklist": null
+}
