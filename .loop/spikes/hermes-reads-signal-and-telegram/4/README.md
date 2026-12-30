@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-30T21:19:34+00:00'
+  at: '2026-12-30T21:19:43+00:00'
 slug: hermes-reads-signal-and-telegram
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-reads-signal-and-telegram/4
@@ -24,7 +24,13 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/chatlive.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The record for r9.
+
+- **Setup:** the playbook had installed the pinned packages in the Python that MacTools runs. This second run changed 0 on each host.
+- **Tools:** the installed app lists 27 tools. Each of the four new ones ended within two seconds in a text that names the missing step, with no wait on a Keychain question.
+- **Guard:** the running gateway has the new tools, and its API got the guard's refusal for `telegram_chats`.
+- **The tree it ran from** was this ticket's plus the uncommitted Ansible and Terraform files of macbook-observability, which already runs live, so that this branch did not undo its firewall rule.
+- **Not proven:** reading a real Signal or Telegram chat. That needs the operator to link Signal, open MacTools, and sign in to Telegram.
 
 ## Files
 
