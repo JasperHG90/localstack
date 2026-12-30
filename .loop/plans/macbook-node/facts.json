@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "macbook-node",
-  "plan_hash": "3f045820794b9128c5bdad5e25661e6bab0fa5fd15806744c39e42f90d007167",
+  "plan_hash": "1a9679b707255c79d5debb5ae193d3c40a8808060dd63577c26bf61996667c37",
   "problems": [
     {
       "id": "P1",
@@ -9,7 +9,7 @@
     },
     {
       "id": "P2",
-      "text": "gVisor does not run on macOS, so the Mac alone cannot hold the runtime."
+      "text": "gVisor does not run on macOS itself, so the Mac needs a container engine that can use it."
     }
   ],
   "goals": [
@@ -21,7 +21,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "A Nomad job on the macOS node reads a calendar event and a Vault secret",
+      "change": "A Nomad job on the Mac reads a calendar event and a Vault secret",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -42,7 +42,7 @@
     },
     {
       "id": "O2",
-      "change": "A Nomad job in the Mac's Linux VM runs under gVisor",
+      "change": "A Nomad container job on the Mac runs under gVisor",
       "kind": "support",
       "goal": "G1",
       "goal_index": 0,
@@ -55,10 +55,8 @@
         0
       ],
       "touches": [
-        "bootstrap/inventory/cluster.ini",
-        "bootstrap/playbooks/configure_gvisor.yml",
-        "bootstrap/roles/gvisor_runtime/files/sandbox-egress.nft",
-        ".okf/nodes/placement.md"
+        "new:bootstrap/playbooks/configure_macbook.yml",
+        "new:.okf/nodes/macbook.md"
       ],
       "checked_by": "a test job that reports gVisor's kernel, and a refused connection from it to the LAN",
       "seen_by": "operator"
