@@ -1,0 +1,7 @@
+radxa loopback -> Mac: 200
+LAN -> radxa: 000  LAN -> Mac: 000
+a shell: refused
+another listener: Error: remote port forwarding failed for listen port 19901
+second listener on a taken port: Error: remote port forwarding failed for listen port 19900
+container -> Mac loopback 1934: 200
+key file restored
