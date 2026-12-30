@@ -32,14 +32,18 @@ official builds for Intel Macs, pinned by checksum, the collector and Alloy in t
   `hermes-macbook`. macOS has no `node_memory_MemTotal_bytes` or `node_memory_MemAvailable_bytes`, so two
   recording rules in Prometheus make them from the Mac's own names. Available is the total without app
   memory, wired and compressed memory, which is how Activity Monitor counts. The dashboards and the alerts
-  `NodeDown`, `NodeCPUHigh`, `NodeMemoryHigh` and `NodeDiskLow` then work unchanged. Node exporter leaves out
+  `NodeDown`, `NodeCPUHigh`, `NodeMemoryHigh` and `NodeDiskLow` then work unchanged, but for one panel:
+  disk I/O in "Node Detail" lists devices by name, and gets the Mac's `disk0`. Node exporter leaves out
   the volumes that share one disk, so a full disk gives one alert, and the battery's serial number.
 - **Hosts page.** The collector sends the same six metrics as `otel-hostmetrics`, with `os.type` darwin.
 - **Logs.** Alloy sends the logs of the Mac's jobs, Hermes and the sandbox included, to the stream `nomad`
   with the same columns, `nomad_job` too. The Mac has no journald: the logs of the Nomad agent and of the
   VM go to the stream `journal`, with their names as `unit`.
 - **Traces.** Alloy listens for OTLP on loopback 4319 and 4320, as on every node.
-- **Firewall.** pf lets only 192.168.2.47 reach 9100.
+- **Firewall.** pf on the Mac lets only 192.168.2.47 reach 9100. ufw on 192.168.2.29 admits the Mac to
+  OpenObserve's port 5080, which it drops today.
+
+The Mac has no Consul agent, so the job registers no Consul service.
 
 Not in this ticket: macOS's unified log (very large), temperature sensors (node exporter has none on a Mac),
 and the inside of the VM beyond what Nomad reports for its containers.
@@ -61,7 +65,7 @@ and the inside of the VM beyond what Nomad reports for its containers.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `new:deployments/infrastructure/services/macbook-observability.hcl`, `deployments/infrastructure/services/prometheus/prometheus.yml`, `new:deployments/infrastructure/services/prometheus/rules.yml`, `deployments/infrastructure/services/prometheus.hcl`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/secrets.tf`, `deployments/applications/secrets.tf`, `bootstrap/roles/macos_node/tasks/main.yml`, `bootstrap/roles/macos_node/defaults/main.yml`, `docs/reference/monitoring.md`, `.okf/nodes/macbook.md`
+- touches: `new:deployments/infrastructure/services/macbook-observability.hcl`, `deployments/infrastructure/services/prometheus/prometheus.yml`, `new:deployments/infrastructure/services/prometheus/rules.yml`, `deployments/infrastructure/services/prometheus.hcl`, `deployments/infrastructure/services.tf`, `deployments/infrastructure/secrets.tf`, `deployments/applications/secrets.tf`, `bootstrap/roles/macos_node/tasks/main.yml`, `bootstrap/roles/macos_node/defaults/main.yml`, `bootstrap/roles/macos_hermes/templates/hermes.pf.j2`, `deployments/applications/services.tf`, `cli/tests/test_openobserve.py`, `deployments/applications/openobserve/dashboards/node-detail.json`, `docs/reference/monitoring.md`, `.okf/nodes/macbook.md`
 - checked by: tests of the rendered job, scrape config and rules, and a live look at each metric in Prometheus and OpenObserve
 - seen by: operator
 
@@ -69,8 +73,8 @@ and the inside of the VM beyond what Nomad reports for its containers.
 - kind: behaviour
 - goal: G1
 - fixes: P2
-- needs: none
-- touches: `new:deployments/infrastructure/services/macbook-observability.hcl`, `deployments/infrastructure/services/alloy/nomad_alloc_targets.py`, `deployments/infrastructure/machine_roles.tf`
+- needs: O1
+- touches: `new:deployments/infrastructure/services/macbook-observability.hcl`, `deployments/infrastructure/machine_roles.tf`
 - checked by: tests of the rendered Alloy config, and a live line of each source
 - seen by: operator
 
@@ -78,7 +82,7 @@ and the inside of the VM beyond what Nomad reports for its containers.
 - kind: behaviour
 - goal: G1
 - fixes: P3
-- needs: none
+- needs: O1
 - touches: `new:deployments/infrastructure/services/macbook-observability.hcl`
 - checked by: one test span, live
 - seen by: calling code
