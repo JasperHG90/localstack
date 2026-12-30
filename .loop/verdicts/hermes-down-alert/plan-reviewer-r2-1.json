@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The metric name now joins the one keep rule for every job, which fits ADR 0048 and its tests, and O1's touches name the dashboards test file and the monitoring page.",
+      "anchor": "deployments/infrastructure/services/prometheus/prometheus.yml:27",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "36858413a5fb49c3f21f023e3fc385dc40e240335e8ed9fcc8800da2a61832f0"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T19:58:06+00:00",
+  "checklist": null
+}
