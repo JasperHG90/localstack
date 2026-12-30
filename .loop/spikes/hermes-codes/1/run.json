@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-codes",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/pushspike.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/pushspike.sh",
+      "copy": "files/pushspike.sh"
+    },
+    {
+      "source": "/home/vscode/workspace.worktrees/bigger-sandbox/deployments/applications/services/hermes/git_push_proxy.py",
+      "copy": "files/git_push_proxy.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "b875965379dd44828fc61644f2d9e95417add900",
+  "fingerprint": "312e572109bb2f255822dd018b976e90b4267a231e4a3f809faab283a2b0aaf5",
+  "started_at": "2026-12-30T18:22:21+00:00",
+  "finished_at": "2026-12-30T18:22:42+00:00",
+  "duration_seconds": 21.313,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

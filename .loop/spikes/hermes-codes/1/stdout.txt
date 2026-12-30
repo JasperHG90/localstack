@@ -1,0 +1,39 @@
+== allowed branch
+remote: Create a pull request for 'hermes/push-check' on GitHub by visiting:        
+remote:      https://github.com/JasperHG90/localstack/pull/new/hermes/push-check        
+To http://127.0.0.1:1936/JasperHG90/localstack
+ * [new branch]      HEAD -> hermes/push-check
+== main
+
+fatal: the remote end hung up unexpectedly
+fatal: the remote end hung up unexpectedly
+error: failed to push some refs to 'http://127.0.0.1:1936/JasperHG90/localstack'
+== both at once
+
+fatal: the remote end hung up unexpectedly
+fatal: the remote end hung up unexpectedly
+error: failed to push some refs to 'http://127.0.0.1:1936/JasperHG90/localstack'
+== tag
+
+fatal: the remote end hung up unexpectedly
+fatal: the remote end hung up unexpectedly
+error: failed to push some refs to 'http://127.0.0.1:1936/JasperHG90/localstack'
+== another owner
+remote: only repositories of JasperHG90 can be pushed to
+fatal: unable to access 'http://127.0.0.1:1936/octocat/Hello-World/': The requested URL returned error: 403
+== delete
+To http://127.0.0.1:1936/JasperHG90/localstack
+ - [deleted]         hermes/push-check
+== 3 MB, in chunks
+remote: Create a pull request for 'hermes/push-check-big' on GitHub by visiting:        
+remote:      https://github.com/JasperHG90/localstack/pull/new/hermes/push-check-big        
+To http://127.0.0.1:1936/JasperHG90/localstack
+ * [new branch]      HEAD -> hermes/push-check-big
+== delete it
+To http://127.0.0.1:1936/JasperHG90/localstack
+ - [deleted]         hermes/push-check-big
+fetch through the proxy: this address only takes git pushes
+ 403
+== refused in the log
+5
+branches left: 0
