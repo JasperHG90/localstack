@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The component page still says cluster-health.json and retrieval-quality.json hold 29 alerts, nine of them newer than Grafana's. HermesDown makes it 30 and ten, and the page does not name it.",
+      "anchor": ".okf/components/openobserve.md:998",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "ADR 0079 still lists as an accepted risk that nothing watches the Mac, so nobody is told when the tunnel is down. HermesDown now covers the tunnel group; the record needs a dated line under ## Corrections.",
+      "anchor": ".okf/decisions/0079-hermes-s-loopback-listeners-reach-agentgateway-through-a-restricted-ssh-tunnel.md:73",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "95bf13a2b7d8a0db40adc4ec85eb181654e7e11342b64592d2f73a71d9647d93",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-30T20:48:10+00:00",
+  "checklist": null
+}
