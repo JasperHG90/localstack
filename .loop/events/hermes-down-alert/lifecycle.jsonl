@@ -4,3 +4,4 @@
 {"at": "2026-12-30T19:55:51+00:00", "binds": "4e389f2b8fca863606652bbbc3d44376e6260a341505a7d6ca0b5009b7c6c5a2", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"agent": "loop-eval-writer", "at": "2026-12-30T19:56:38+00:00", "hash": "923a04eb38defdf721e7d106aa500fb9bd253df50212c9ffe3b3810bbfcd33ac", "kind": "eval-written", "rows": 5, "schema_version": "1.0"}
 {"at": "2026-12-30T19:57:46+00:00", "dispatched_at": "2026-12-30T19:55:51+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-30T19:57:16+00:00"}}
+{"at": "2026-12-30T19:57:48+00:00", "kind": "spike-note", "n": 1, "replaced": true, "schema_version": "1.0"}
