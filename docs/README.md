@@ -42,6 +42,8 @@ and step with the arrow keys.
 - [Add or remove an LLM guard policy](how-to/add-or-remove-an-llm-guard-policy.md)
 - [Send Hermes a task from another agent](how-to/send-hermes-a-task-from-another-agent.md)
 - [Let Hermes use your Mac apps](how-to/let-hermes-use-your-mac-apps.md)
+- [Hand a GitHub issue to Hermes](how-to/hand-a-github-issue-to-hermes.md)
+- [Turn on GitHub triage](how-to/turn-on-github-triage.md)
 - [Ask the cluster maintainer](how-to/ask-the-cluster-maintainer.md)
 - [Deploy the cluster maintainer](how-to/deploy-the-cluster-maintainer.md)
 - [Sync repository folders to the ov-sync bucket](how-to/sync-repository-folders-to-the-ov-sync-bucket.md)

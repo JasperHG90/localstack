@@ -797,6 +797,18 @@ resource "vault_kv_secret_v2" "hermes_diagnosis_report" {
   data_json = jsonencode({ secret = random_id.cluster_diagnosis_report.b64_url })
 }
 
+### GitHub signs its events with this. The operator pastes it into the App's settings
+### (docs/how-to/turn-on-github-triage.md).
+resource "random_id" "github_triage" {
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "hermes_github_triage" {
+  mount     = var.secret_mount
+  name      = "default/hermes/github-triage"
+  data_json = jsonencode({ secret = random_id.github_triage.b64_url })
+}
+
 ### The same tokens for agentgateway, which shows them to the programs.
 resource "vault_kv_secret_v2" "agentgateway_cluster_maintainer_a2a" {
   mount = var.secret_mount

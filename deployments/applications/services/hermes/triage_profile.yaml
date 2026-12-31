@@ -1,0 +1,60 @@
+# The Hermes profile that reads GitHub issues (ADR 0083). A profile has its own prompt, memory,
+# plugins and secrets. This one gets nothing about the operator, because strangers write issues.
+# Its Telegram messages and the operator's commands go through the main profile.
+model:
+  provider: "agentgateway"
+  default: "ollama/deepseek-v4.1-flash:1214"
+  context_length: 128000
+
+fallback_model:
+  provider: "agentgateway"
+  model: "gemini/gemini-flash-lite-latest"
+
+agent:
+  max_turns: 90
+  reasoning_effort: "medium"
+  # A turn that is no triage, such as a cron job's report to this profile, gets Hermes's default
+  # tools. The plugin refuses them all, and this keeps the dangerous ones out as well.
+  disabled_toolsets:
+    - a2a
+    - browser
+    - code_execution
+    - computer_use
+    - connections
+    - cronjob
+    - delegation
+    - file
+    - kanban
+    - memory
+    - session_search
+    - skills
+    - terminal
+    - web
+
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+
+plugins:
+  enabled: ["github_triage"]
+  disabled: ["hermes-mobile-app-connector"]
+  auto_apply: false
+  auto_update_check_hours: 0
+
+security:
+  allow_lazy_installs: false
+
+cron:
+  proactive: false
+
+approvals:
+  mode: "off"
+
+mcp_servers:
+  github:
+    command: "sh"
+    args:
+      - "-c"
+      - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat $${NOMAD_ALLOC_DIR}/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
+    max_lifetime_seconds: 900
+    enabled: true

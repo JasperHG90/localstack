@@ -84,6 +84,23 @@ The [host firewall](/components/host-firewall.md) has the rest of the rule
 picture. Because firebat filters nothing that arrives on `tailscale0`, the
 tailnet policy is the only network control for a tailnet peer.
 
+## The one public path
+
+The role publishes `/webhooks/github-triage` with Funnel, on port 8443 of firebat's
+tailnet name, and sends it to agentgateway on radxa
+([ADR 0083](/decisions/0083-github-reaches-hermes-through-one-public-path.md)).
+
+- **The version matters.** One request from the internet can keep a CPU core busy
+  for good on versions before 1.98.9 and on 1.100.x
+  (spike:hermes-triages-github-issues/2). The role installs Tailscale without a
+  version and never upgrades it, so it reads the version and refuses Funnel on an
+  unsafe one. firebat ran 1.106.6 on 2026-12-31.
+- **The backend repeats the path.** Funnel takes the public path off and puts the
+  backend's own path in its place.
+- **Port 8443, because HAProxy has 443** on the same node.
+- **The setting outlives the play.** Taking the variables out of the playbook does
+  not close the path. `tailscale funnel reset` on firebat does.
+
 ## CI runners on the tailnet
 
 The `lab-auth` action (`.github/actions/lab-auth/action.yml`) joins a GitHub

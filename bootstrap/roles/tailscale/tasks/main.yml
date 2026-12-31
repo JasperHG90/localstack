@@ -66,3 +66,31 @@
     tailscale_status.rc != 0 or
     (tailscale_status.stdout | from_json).BackendState != "Running"
   changed_when: true
+
+# Funnel makes one path public (ADR 0083).
+- name: Read the Tailscale version
+  ansible.builtin.command:
+    cmd: tailscale version
+  register: tailscale_version
+  changed_when: false
+  when: tailscale_funnel_path is defined
+
+- name: Refuse Funnel on a version that one request can hang
+  ansible.builtin.assert:
+    that: >-
+      (tailscale_version.stdout_lines | first | default('0', true)) in ['1.98.9', '1.98.10']
+      or (tailscale_version.stdout_lines | first | default('0', true)) is version('1.102.0', '>=')
+    fail_msg: >-
+      On this Tailscale version one request from the internet can keep a CPU core busy for good.
+      Run `apt-get install --only-upgrade tailscale` on this node and play this again.
+  when: tailscale_funnel_path is defined
+
+# Without the tailnet's permission this command waits for it and prints the link that gives it.
+- name: Publish the path with Funnel
+  ansible.builtin.command:
+    cmd: >-
+      timeout 60 tailscale funnel --bg --https=8443
+      --set-path={{ tailscale_funnel_path }}
+      {{ tailscale_funnel_backend }}{{ tailscale_funnel_path }}
+  changed_when: true
+  when: tailscale_funnel_path is defined

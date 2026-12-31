@@ -43,7 +43,8 @@ def test_hermes_delivers_a_diagnosis_without_remembering_it() -> None:
     """A model wrote it from the logs, and Hermes stores a mirrored text as the
     operator's own words (ADR 0077)."""
     routes = _webhook()["extra"]["routes"]
-    assert set(routes) == {PATH.rsplit("/", 1)[1], DIAGNOSIS.rsplit("/", 1)[1]}
+    others = {"github-triage"}  # test_hermes_github_triage.py
+    assert set(routes) - others == {PATH.rsplit("/", 1)[1], DIAGNOSIS.rsplit("/", 1)[1]}
     route = dict(routes[DIAGNOSIS.rsplit("/", 1)[1]])
     assert route.pop("secret")
     assert route == {
@@ -112,7 +113,11 @@ def test_hermes_does_not_start_without_the_diagnosis_secret(tmp_path: Path) -> N
     def start(**env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["sh", str(script)],
-            env={"PATH": f"{tmp_path}:/usr/bin:/bin", **env},
+            env={
+                "PATH": f"{tmp_path}:/usr/bin:/bin",
+                "GITHUB_TRIAGE_WEBHOOK_SECRET": "a-Real_value",
+                **env,
+            },
             capture_output=True,
             text=True,
             timeout=30,
@@ -146,6 +151,7 @@ def test_the_gateway_passes_a_diagnosis_on_one_path_and_method(tmp_path: Path) -
     assert [m for r in found.values() for m in r["matches"]] == [
         {"path": {"exact": PATH}},
         {"path": {"exact": DIAGNOSIS}},
+        {"path": {"exact": "/webhooks/github-triage"}},
     ]
     maintainer, diagnosis = found["hermes-maintainer-report"], found["hermes-diagnosis-report"]
     assert diagnosis["policies"] == maintainer["policies"]

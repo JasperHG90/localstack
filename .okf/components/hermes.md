@@ -22,6 +22,10 @@ sources:
     resource: applications/mac-tools
   - id: mac-tools-guard
     resource: deployments/applications/services/hermes/mac_tools_guard.py
+  - id: github-triage
+    resource: deployments/applications/services/hermes/github_triage.py
+  - id: triage-profile
+    resource: deployments/applications/services/hermes/triage_profile.yaml
   - id: github-token-refresher
     resource: deployments/applications/services/hermes/github_token_refresher.py
   - id: github-app-create
@@ -301,6 +305,49 @@ mirrored text as a message of the operator.
   `duplicate`. A sender needs a new id after a refusal.
 - **A wrong signature gives 404**, the same as an unknown route.
 
+## GitHub issues
+
+The label `Hermes` on an issue starts a triage
+([ADR 0083](/decisions/0083-github-reaches-hermes-through-one-public-path.md)).
+GitHub's event reaches the webhook route `github-triage`, whose filters take only
+that label from the operator. The prompt holds the repository and the issue number.
+The model reads the rest itself, and hands in a draft. The plugin `github_triage`
+does what must not depend on the model:
+
+- **It limits every run that a webhook starts.** Such a run can read an issue, the
+  issues and the files of the event's own repository, and hand in one draft. The
+  plugin blocks all else, so a new tool is blocked until someone adds it.
+- **It looks inside `tool_call`.** Hermes offers the tools of plugins and MCP
+  servers only through that wrapper. A guard that blocks it blocks every triage,
+  and one that passes it unread lets every tool through.
+- **It refuses `..` in a file path.** The GitHub server pastes the path into the URL
+  as it is, so `../../other/contents/x` would read another repository.
+- **It sends the draft itself, without a parse mode.** Hermes's own send helper
+  stores the text in the operator's chat as the operator's words, and Telegram's
+  Markdown hides where a link leads.
+- **It refuses text that does not show**, so the operator sees every character that
+  GitHub gets.
+- **It looks before it posts again.** GitHub can answer with an error after it took a
+  comment. So a second approval first reads the issue's new comments.
+- **It posts the kept text.** `/triage approve ID` runs code and no model. The
+  drafts are in `github_triage.db` in Hermes's data folder.
+
+The run has a Hermes profile of its own, `triage` (`triage_profile.yaml`), which
+`gateway.profile_routes` picks for this route. In the main profile its prompt held
+`MEMORY.md`, `USER.md` and `SOUL.md`, so a hostile issue could ask for them. The profile
+has none of these, and its `.env` holds only the placeholder for the model key and Nomad's
+folder. It is the same process and macOS user as the rest of Hermes, so what keeps the run
+off the operator's files is the plugin's list of tools. Other turns can start in this
+profile: a cron job can deliver to `bot-chat:triage`, and that turn had a shell on the
+Mac itself. So the plugin refuses every tool there outside a triage, and the profile
+turns the dangerous toolsets off. The plugin is in both profiles,
+because the operator's command runs in the main one, and both use the main one's
+`github_triage.db`.
+
+Two more facts shape it. GitHub does not send a missed event again. Events that the
+filters drop still count toward the route's `rate_limit`, which is 300 a minute for
+that reason (spike:hermes-triages-github-issues/1).
+
 ## The Mac's apps
 
 Hermes reads the operator's apps through an MCP server, `mac`, that
@@ -519,7 +566,7 @@ to 33, so there is no restore point for a rollback to `0.22.2-3`.
 `hermes-on-macbook` (2026-12-30) moved both jobs from radxa to the MacBook and made
 Hermes native. `hermes-update-1-1` (2026-12-31) moved it to hermes-agent v1.1.2, which can ask
 before one tool runs (`approvals.tools`), and set the new defaults that act unasked to what
-0.23.4 did.
+0.23.4 did. `hermes-triages-github-issues` (2026-12-31) added the triage of GitHub issues.
 
 ## Related concepts
 
