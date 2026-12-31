@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "price-local-and-jev-models",
+  "plan_hash": "ea08b90aeef6b3f0dd22e30018c6eb8c745655062653fd9aaee5b897f5ea7653",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "OpenObserve counts 30.9 million tokens of the Mac's models and Jev as unpriced, so its cost figures and data health panel are wrong."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Every model the gateway served in the last day has a price in OpenObserve."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The Mac's two models are priced at $0 and every Jev version at its list price, and the docs say so",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/openobserve/gen_ai/model_pricing.json",
+        "cli/tests/test_openobserve_agent_mapping.py",
+        "docs/reference/monitoring.md",
+        ".okf/components/openobserve.md"
+      ],
+      "checked_by": "pytest on the patterns and prices; after the apply, the cost status of new spans",
+      "seen_by": "operator"
+    }
+  ]
+}
