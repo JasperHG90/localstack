@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy OpenViking tool calls and guarded prompts from traces into two datasets.
+"""Copy OpenViking tool calls, guarded prompts and loop judgements from traces into datasets.
 
 OpenObserve cannot link spans to a dataset, and its eval jobs have never scored
 these spans on their own: the scheduled tool_calls pipeline writes them, and
@@ -24,6 +24,11 @@ title. A run compares with the newest items, so an old text can return. The trac
 the prompt as the caller sent it, so two kinds are left out, because a dataset
 keeps its items for good: one in which the gateway masked a secret, and one that hit
 the "secrets" policy, such as a plain password no pattern matches.
+
+A loop judgement is one question the loop harness put to a decision model, with the
+model's answer as the output. The same question about the same state is a new judgement
+each time, so nothing is compared by text. The gateway masks secrets in the trace of
+such a call, and a judgement that held one is left out.
 
 Nomad reads this file inside a jobspec, so it must not hold a dollar sign or
 percent sign followed by a brace, or two opening braces in a row.
@@ -76,6 +81,29 @@ ONLY_HITS = "openviking"
 # Claude Code's auto mode sends the whole chat as one message to a second model that
 # judges its next step. Each user message in it was scored when it was typed.
 TRANSCRIPT = "<transcript>"
+
+# llm-guard and OpenObserve's scorers ask decision models too, so a loop call is known by
+# the question it got an answer to. In the span the answers are JSON inside a JSON
+# string, hence the backslashes. A name in the input would also match a call that quotes one.
+QUESTIONS = (
+    "review.again",
+    "review.repeat",
+    "review.hides-defect",
+    "review.reviewers",
+    "ask.route",
+    "plan.split",
+)
+ANSWERED = " OR ".join(
+    f"strpos(gen_ai_output_messages, '\\\"{name}\\\":') > 0" for name in QUESTIONS
+)
+JUDGEMENTS = f"""
+SELECT span_id, trace_id, _timestamp, gateway_caller, gen_ai_request_model,
+       gen_ai_input_messages, gen_ai_output_messages
+FROM "default"
+WHERE url_path LIKE '%/systemone' AND ({ANSWERED})
+ORDER BY _timestamp, span_id
+"""
+MASKED = "<masked>"
 
 Json = dict[str, Any]
 
@@ -178,6 +206,28 @@ def prompt_item(row: Json) -> Json:
     }
 
 
+def judgement_item(span: Json) -> Json:
+    asked, answers = (
+        json.loads(json.loads(span[field])[0]["content"])
+        for field in ("gen_ai_input_messages", "gen_ai_output_messages")
+    )
+    name = next(name for name in QUESTIONS if name in answers)
+    caller = span.get("gateway_caller") or "unknown"
+    return {
+        "entryPoint": "manual",
+        "input": {"state": asked["state"], "question": asked["questions"][name]},
+        "expectedOutput": answers[name],
+        "tags": [name, caller],
+        "metadata": {
+            "span_id": span["span_id"],
+            "trace_id": span["trace_id"],
+            "called_at": span["_timestamp"],
+            "caller": caller,
+            "model": span.get("gen_ai_request_model"),
+        },
+    }
+
+
 def add(name: str, found: int, items: dict[str, Json]) -> bool:
     """Post the items, keyed by span, that the dataset lacks. False when one failed."""
     path = f"datasets/{dataset_id(name)}/items"
@@ -187,14 +237,15 @@ def add(name: str, found: int, items: dict[str, Json]) -> bool:
     for span, body in items.items():
         if span in spans:
             continue
-        # Only a prompt has its text here. The first verdict stays, even after a policy change.
-        if body.get("input") in texts:
+        text = body.get("input")
+        # Only a prompt is text here. The first verdict stays, even after a policy change.
+        if isinstance(text, str) and text in texts:
             left_out += 1
             continue
         try:
             added += call(path, body)["created"]
-            if "input" in body:
-                texts.add(body["input"])
+            if isinstance(text, str):
+                texts.add(text)
         except OSError as error:
             reason = error.read(300) if isinstance(error, urllib.error.HTTPError) else b""
             if b"input cannot be empty" in reason:
@@ -223,6 +274,15 @@ def main() -> None:
         and (p.get("hits") or p.get("caller") != ONLY_HITS)
     }
     done &= add(os.environ["GUARD_DATASET"], len(prompts), kept)
+
+    start = end - int(os.environ["LOOP_LOOKBACK_HOURS"]) * HOUR_MICROSECONDS
+    judgements = rows(JUDGEMENTS, start, end)
+    unmasked = {
+        j["span_id"]: judgement_item(j)
+        for j in judgements
+        if MASKED not in j["gen_ai_input_messages"] + j["gen_ai_output_messages"]
+    }
+    done &= add(os.environ["LOOP_DATASET"], len(judgements), unmasked)
     if not done:
         sys.exit(1)
 

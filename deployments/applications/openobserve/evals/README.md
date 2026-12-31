@@ -65,7 +65,8 @@ unknown operator without complaint and then scores every span.
 A named set of items to evaluate against later. Only the definition is here;
 the items are data, added from traces in OpenObserve. Nomad job
 `openobserve-dataset-feeder` fills `viking_search_calls` with every OpenViking
-tool call.
+tool call, `guard_prompts` with the prompts llm-guard scored, and
+`loop_judgements` with the judgements loop harnesses ask through agentgateway.
 
 | Key | Meaning |
 |---|---|

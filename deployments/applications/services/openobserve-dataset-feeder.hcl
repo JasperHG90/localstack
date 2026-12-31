@@ -64,6 +64,8 @@ EOF
         GUARD_DATASET   = "${guard_dataset}"
         ### Shorter: every prompt is in it, and a run reads all items this new.
         GUARD_LOOKBACK_HOURS = "24"
+        LOOP_DATASET         = "${loop_dataset}"
+        LOOP_LOOKBACK_HOURS  = "168"
       }
 
       resources {

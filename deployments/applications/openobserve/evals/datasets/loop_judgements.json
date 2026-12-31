@@ -1,0 +1,7 @@
+{
+  "name": "loop_judgements",
+  "description": "Every judgement a loop harness asked through agentgateway, one item per call: the state and the question as input, the decision model's answer as output. Tagged with the question (such as plan.split) and the caller. The output is the model's guess: correct it to label an item. Left out: calls without an answer and judgements with a masked secret. Filled every 5 minutes by Nomad job openobserve-dataset-feeder.",
+  "tags": [
+    "loop-harness"
+  ]
+}

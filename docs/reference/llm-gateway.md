@@ -276,6 +276,36 @@ table replaced by `<masked>`. The formats missed above are missed here too, such
 as a BSN in its own JSON field. `gateway_masked` stays `false`. The answers are
 stored unmasked. Calls to `/v1/decisions` show no input or output.
 
+## Loop judgements
+
+A loop harness asks a decision model small questions, such as `plan.split`.
+OpenObserve's dataset `loop_judgements` gets each one that went through the gateway
+within about five minutes: the state and the question as input, the answer as output,
+with the question and the caller as tags. The answer is the model's guess until a
+person corrects it. A call without an answer or with a masked secret is left out.
+
+A repository joins with a provider in its `.loop/config.toml`, in place of `url`,
+`api_key_env` and `model` under `[judgements]`:
+
+```toml
+[[judgements.provider]]
+name = "agentgateway"
+url = "https://agentgateway.lab.orangecluster.nl/v1/systemone"
+api_key_env = "AGENTGATEWAY_API_KEY"
+model = "typesafe/jev-latest"
+default = true
+```
+
+`AGENTGATEWAY_API_KEY` must be set where loopctl runs, to a
+[key](../how-to/give-a-client-an-agentgateway-key.md) that may use the model.
+Without it loopctl sends nothing and takes its fallback answer.
+
+To check that judgements arrive, run a loop step that asks one, such as
+`loopctl plan lint` on a plan that changed since its last lint, for a ticket in
+planning. `loopctl judgements list` shows whether
+it was answered. After ten minutes, open the dataset in OpenObserve: the newest item
+has the tag `plan.split`, and the `trace_id` in its metadata opens the call.
+
 ## Logs and analytics
 
 The Analytics and Logs pages at `https://agentgateway.lab.orangecluster.nl/ui/`
