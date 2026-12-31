@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T12:44:48+00:00'
+  at: '2026-12-31T12:49:13+00:00'
 slug: hermes-reads-aloud
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-reads-aloud/1
@@ -24,7 +24,12 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/long-spike.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Ran the installed shortcut on the Mac, muted, with an invented text of 5931 characters.
+
+- It spoke for the whole 30 seconds of the check. The speaker was off once for 0.03 seconds, two seconds in, and no audio deadline was missed.
+- After the program was interrupted, the speaker went off within about two seconds.
+
+This settles R1 for taking and stopping a long text. Not covered: a long text to its very end, which takes several minutes. That belongs to O1's check on the Mac.
 
 ## Files
 
