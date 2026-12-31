@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "price-local-and-jev-models",
+  "n": 1,
+  "command": "python3 /tmp/claude-1000/s/846737983433/scratchpad/price_unit.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/846737983433/scratchpad/price_unit.py",
+      "copy": "files/price_unit.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "48e3dc69acc250a70c0783c57924551eb2353022",
+  "fingerprint": "fc40399aa53f286dfb3dccff8dc970a78172f1993319d84caef86f6b573a5c25",
+  "started_at": "2026-12-31T13:04:20+00:00",
+  "finished_at": "2026-12-31T13:04:36+00:00",
+  "duration_seconds": 15.418,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

@@ -1,0 +1,13 @@
+built-in definitions that name jev: []
+spans before the push: 200
+definition: 201
+spans after the push: 200
+before jev-1.14.0 cost None status unpriced
+before jev-1.16.0 cost None status unpriced
+before jev-latest cost None status unpriced
+before jev-mini cost None status unpriced
+after  jev-1.14.0 cost 0.042 status None
+after  jev-1.16.0 cost 0.042 status None
+after  jev-latest cost 0.042 status None
+after  jev-mini cost None status unpriced
+1,000,000 input tokens at 4.2e-08 cost $0.042, so the unit is per token: True
