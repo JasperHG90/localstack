@@ -957,6 +957,12 @@ def shortcuts_list() -> Any:
     return [name for name, _ in folder_shortcuts()]
 
 
+def ended(code: int) -> str:
+    if code < 0:
+        return f"{signal.Signals(-code).name} ended Apple's shortcuts program without a word"
+    return f"Apple's shortcuts program ended with status {code} without a word"
+
+
 def shortcuts_run(name: str, text: str = "") -> Row:
     """Run one shortcut from shortcuts_list, by its exact name, only when the operator wants it now.
     `text` is its input, a few hundred characters at most. The operator is asked first."""
@@ -971,7 +977,9 @@ def shortcuts_run(name: str, text: str = "") -> Row:
     with tempfile.TemporaryDirectory() as folder:
         given, output = Path(folder, "input.txt"), Path(folder, "output.txt")
         command = [SHORTCUTS, "run", found[0], "--output-path", str(output)]
-        command += ["--output-type", "public.utf8-plain-text"]
+        # With public.utf8-plain-text the program crashes when a shortcut gives back its text
+        # (spike:shortcuts-take-text/1).
+        command += ["--output-type", "public.plain-text"]
         if text:
             given.write_text(text)
             command += ["--input-path", str(given)]
@@ -983,7 +991,10 @@ def shortcuts_run(name: str, text: str = "") -> Row:
                 "for a person at the Mac. Do not run it again before the operator has looked."
             ) from error
         if done.returncode:
-            raise Refused(f"the shortcut failed: {done.stderr.strip()}")
+            raise Refused(
+                f"the shortcut failed: {done.stderr.strip() or ended(done.returncode)}. It may have "
+                "done its work, so ask the operator before you run it again."
+            )
         return {"ran": name, "output": cut(output.read_text()) if output.exists() else ""}
 
 
