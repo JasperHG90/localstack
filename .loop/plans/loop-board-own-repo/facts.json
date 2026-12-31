@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "slug": "loop-board-own-repo",
+  "plan_hash": "d18b06d671efbfea7e46f5e26925dc6e5f3817ac28f538b82c308f95174eb69d",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The board sync can be used by this repository only, and a second repository would need its own copy of the script."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "One copy of the board sync serves every repository, this one included."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The hourly sync here runs the reusable workflow and updates the same board and issues",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        ".github/workflows/loop-board-sync.yaml",
+        "scripts/loop_board_sync.py",
+        "cli/tests/test_loop_board_sync.py"
+      ],
+      "checked_by": "a test of the caller's triggers, permissions and secret, and a dispatched run whose log ends with the count of tickets in sync",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The docs and a decision record name the new repository as the owner of the sync",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "docs/how-to/set-up-the-loop-board.md",
+        "docs/reference/github-actions.md",
+        ".okf/decisions/"
+      ],
+      "checked_by": "kmctl check and the how-to skeleton test",
+      "seen_by": "operator"
+    }
+  ]
+}
