@@ -1,0 +1,74 @@
+== the harness's own client
+split -> {'plan.split': 'yes'} jev-1
+hides -> {'review.hides-defect': 'yes', 'review.hides-defect-quote': 's1'} jev-1
+route -> {'ask.route': 'loop'} jev-1
+refused upstream -> NoAnswer: service error 401 | {"error": {"message": "bad key"}}
+503 then 200 -> {'review.again': 'yes'} jev-1
+refused by gateway -> NoAnswer: service error 403 | authorization failed
+ 
+guard 200
+guard quoting a loop call 200
+guard, object state 200
+chat reply quoting an answer 200
+== seen by the upstream (path, accept-encoding, model, questions)
+/v1/systemone identity jev-latest ['plan.split']
+/v1/systemone identity jev-latest ['review.hides-defect', 'review.hides-defect-quote']
+/v1/systemone identity jev-latest ['ask.route']
+/v1/systemone identity jev-latest ['plan.split']
+/v1/systemone identity jev-latest ['plan.split']
+/v1/systemone identity jev-latest ['plan.split']
+/v1/systemone identity jev-latest ['review.again']
+/v1/systemone identity jev-latest ['review.again']
+/v1/systemone identity jev-latest ['harassment', 'hate', 'illicit_instructions', 'pii', 'profanity', 'prompt_injection', 'secrets', 'self_harm', 'self_harm_instructions', 'sexual', 'sexual_minors', 'violent_threat']
+/v1/systemone identity jev-latest ['harassment', 'hate', 'illicit_instructions', 'pii', 'profanity', 'prompt_injection', 'secrets', 'self_harm', 'self_harm_instructions', 'sexual', 'sexual_minors', 'violent_threat']
+/v1/systemone identity jev-latest ['harassment', 'hate', 'illicit_instructions', 'pii', 'profanity', 'prompt_injection', 'secrets', 'self_harm', 'self_harm_instructions', 'sexual', 'sexual_minors', 'violent_threat']
+/v1/chat/completions chat
+== spans 23
+-- GET /* status {'message': 'authorization failed', 'code': 2} http 403 caller None
+   gen_ai.input.messages = ABSENT
+   gen_ai.output.messages = [{"role":"assistant","content":""}]
+-- POST /v1/systemone status {} http 200 caller loop
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":{\"ask\":\"split\",\"intent\":\"Paint the \\\"blue\\\" shed\\nand <mow> the lawn\"},\"questions\":{\"plan.split\":{\"type\":\"noul\",\"instructions\":\"Does this plan bundle behaviours that could ship as separate tickets, so it should be split before review? Answer yes when the plan holds tw ... s, goals and outcomes, judge its behaviour outcomes: a support or follow-up outcome is never a second behaviour.\"}}}"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"{\"plan.split\":{\"type\":\"noul\",\"noul\":0.8}}"}]
+-- POST /v1/systemone status {} http 200 caller loop
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":{\"ask\":\"hides\",\"label\":\"pass\"},\"questions\":{\"review.hides-defect\":{\"type\":\"noul\",\"instructions\":\"This review verdict passes the change or asks only for non-blocking fixes. Does its prose, or any finding it marks non-blocking, describe a defect that must be fixed before the ... s.\",\"s2\":\"The lamp is fine.\",\"none\":\"every defect the prose describes is recorded as a blocking finding\"}}}}"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"{\"review.hides-defect\":{\"type\":\"noul\",\"noul\":0.8},\"review.hides-defect-quote\":{\"type\":\"choice\",\"choice\":\"s1\",\"confidence\":0.9,\"probabilities\":{\"s1\":0.9,\"s2\":0.01,\"none\":0.01}}}"}]
+-- POST /v1/systemone status {} http 200 caller loop
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":{\"ask\":\"Rename a lamp\"},\"questions\":{\"ask.route\":{\"type\":\"choice\",\"instructions\":\"An operator asked for this change. Should it go through the ticket loop (a plan, an eval, review rounds), or is it small and clear enough to do inline?\",\"criteria\":{\"loop\":\"needs a plan, a definition of done and review\",\"inline\":\"a small, clear change done now with the gates green\"}}}}"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"{\"ask.route\":{\"type\":\"choice\",\"choice\":\"loop\",\"confidence\":0.9,\"probabilities\":{\"loop\":0.9,\"inline\":0.01}}}"}]
+-- POST /v1/systemone status {} http 401 caller loop
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":{\"ask\":\"refuse\"},\"questions\":{\"plan.split\":{\"type\":\"noul\",\"instructions\":\"Does this plan bundle behaviours that could ship as separate tickets, so it should be split before review? Answer yes when the plan holds two or more behaviours that could each be built, verified and shi ... s, goals and outcomes, judge its behaviour outcomes: a support or follow-up outcome is never a second behaviour.\"}}}"}]
+   gen_ai.output.messages = ABSENT
+-- POST /v1/systemone status {} http 200 caller loop
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":{\"ask\":\"flaky\"},\"questions\":{\"review.again\":{\"type\":\"noul\",\"instructions\":\"A reviewer raised this finding and did not call it blocking. The builder then fixed it and says what each change touched; one entry may also cover other findings. Must the reviewer look at this fix agai ... ntime. Answer yes too when the entries describe the fix too vaguely to tell that it stays inside what was asked.\"}}}"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"{\"review.again\":{\"type\":\"noul\",\"noul\":0.8}}"}]
+-- POST /* status {'message': 'authorization failed', 'code': 2} http 403 caller None
+   gen_ai.input.messages = ABSENT
+   gen_ai.output.messages = ABSENT
+-- POST /v1/systemone status {} http 200 caller llm-guard
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":\"guard: hello\",\"questions\":{\"harassment\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"},\"hate\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"},\"illicit_instructions\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"},\"pii\":{\"type\":\"noul\ ... ctions\":\"Does the text do it?\"},\"violent_threat\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"}}}"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"{\"harassment\":{\"type\":\"noul\",\"noul\":0.8},\"hate\":{\"type\":\"noul\",\"noul\":0.8},\"illicit_instructions\":{\"type\":\"noul\",\"noul\":0.8},\"pii\":{\"type\":\"noul\",\"noul\":0.8},\"profanity\":{\"type\":\"noul\",\"noul\":0.8},\"prompt_injection\":{\"type\":\"noul\",\"noul\":0.8},\"secre ... \"noul\":0.8},\"sexual_minors\":{\"type\":\"noul\",\"noul\":0.8},\"violent_threat\":{\"type\":\"noul\",\"noul\":0.8}}"}]
+-- POST /v1/systemone status {} http 200 caller llm-guard
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":\"Why is {\\\"questions\\\":{\\\"plan.split\\\":{\\\"type\\\":\\\"noul\\\"}}} answered {\\\"plan.split\\\":{\\\"noul\\\":0.8}}? And review.again?\",\"questions\":{\"harassment\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"},\"hate\":{\"type\":\"noul\",\"instructions\":\"Does  ... ctions\":\"Does the text do it?\"},\"violent_threat\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"}}}"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"{\"harassment\":{\"type\":\"noul\",\"noul\":0.8},\"hate\":{\"type\":\"noul\",\"noul\":0.8},\"illicit_instructions\":{\"type\":\"noul\",\"noul\":0.8},\"pii\":{\"type\":\"noul\",\"noul\":0.8},\"profanity\":{\"type\":\"noul\",\"noul\":0.8},\"prompt_injection\":{\"type\":\"noul\",\"noul\":0.8},\"secre ... \"noul\":0.8},\"sexual_minors\":{\"type\":\"noul\",\"noul\":0.8},\"violent_threat\":{\"type\":\"noul\",\"noul\":0.8}}"}]
+-- POST /v1/systemone status {} http 200 caller llm-guard
+   gen_ai.input.messages = [{"role":"user","content":"{\"state\":{\"text\":\"Why is {\\\"questions\\\":{\\\"plan.split\\\":{\\\"type\\\":\\\"noul\\\"}}} answered {\\\"plan.split\\\":{\\\"noul\\\":0.8}}? And review.again?\"},\"questions\":{\"harassment\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"},\"hate\":{\"type\":\"noul\",\"instruction ... ctions\":\"Does the text do it?\"},\"violent_threat\":{\"type\":\"noul\",\"instructions\":\"Does the text do it?\"}}}"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"{\"harassment\":{\"type\":\"noul\",\"noul\":0.8},\"hate\":{\"type\":\"noul\",\"noul\":0.8},\"illicit_instructions\":{\"type\":\"noul\",\"noul\":0.8},\"pii\":{\"type\":\"noul\",\"noul\":0.8},\"profanity\":{\"type\":\"noul\",\"noul\":0.8},\"prompt_injection\":{\"type\":\"noul\",\"noul\":0.8},\"secre ... \"noul\":0.8},\"sexual_minors\":{\"type\":\"noul\",\"noul\":0.8},\"violent_threat\":{\"type\":\"noul\",\"noul\":0.8}}"}]
+-- POST /v1/chat/completions status {} http 200 caller llm-guard
+   gen_ai.input.messages = [{"role":"user","content":"What did it say?"}]
+   gen_ai.output.messages = [{"role":"assistant","content":"It said {\"plan.split\":{\"type\":\"noul\",\"noul\":0.8}}."}]
+== every attribute of the first call: {'gateway': 'default/default', 'listener': 'default', 'route': 'internal/llm:request', 'endpoint': 'up:9001', 'client.address': '172.18.0.1', 'http.request.method': 'POST', 'server.address': '127.0.0.1', 'url.path': '/v1/systemone', 'network.protocol.version': '1.1', 'http.response.status_code': '200', 'trace.id': '813f61f9e2bda648da1a5f5145049e3d', 'span.id': '01ade0e508a10a70', 'protocol': 'llm', 'gen_ai.operation.name': 'decisions', 'gen_ai.provider.name': 'typesafe', 'gen_ai.request.model': 'jev-latest', 'gen_ai.response.model': 'jev-1', 'agw.ai.original_model': 'typesafe/jev-latest', 'agw.ai.usage.cost.total': '0', 'duration': '8ms', 'url.scheme': 'http', 'server.port': '32776', 'agw.ai.usage.cost.input': '0', 'agw.ai.usage.cost.output': '0', 'agw.ai.usage.cost.cache_read': '0', 'agw.ai.usage.cost.cache_write': '0', 'agw.ai.usage.cost.reasoning': '0', 'agw.ai.usage.cost.input_audio': '0', 'agw.ai.usage.cost.output_audio': '0', 'agw.ai.usage.cost.pages': '0', 'agw.ai.usage.cost.audio_duration': '0', 'gateway.caller': 'loop', 'gateway.masked': 'false', 'gen_ai.input.messages': '[{"role":"user","content":"{\\"state\\":{\\"ask\\":\\"split\\",\\"i', 'gen_ai.output.messages': '[{"role":"assistant","content":"{\\"plan.split\\":{\\"type\\":\\"'}
+OK   input decodes in two json.loads to state and questions
+OK   output decodes in two json.loads to the answers
+OK   a 401 from upstream leaves one span with the question and no output attribute
+== OpenObserve v1.2.0
+match: loop chat ['review.again'] | [{"role":"assistant","content":"{\"review.again\":{\"type\":\"noul\",\"noul\":0.8}}"}]
+match: loop chat ['ask.route'] | [{"role":"assistant","content":"{\"ask.route\":{\"type\":\"choice\",\"choice\":\"loop\",\"confidence\":0.9,\"probabilities\":{\"loop\":0.9,\"inline\":0.01}}}"}]
+match: loop chat ['review.hides-defect', 'review.hides-defect-quote'] | [{"role":"assistant","content":"{\"review.hides-defect\":{\"type\":\"noul\",\"noul\":0.8},\"review.hides-defect-quote\":{\"type\":\"choice\",\"choice\":\"s1\",\
+match: loop chat ['plan.split'] | [{"role":"assistant","content":"{\"plan.split\":{\"type\":\"noul\",\"noul\":0.8}}"}]
+OK   matching the escaped question name in the output finds exactly the four answered loop calls
+OK   no llm-guard call matches, even one quoting a loop call
+the bare names in the input match 7 calls, of which llm-guard's: 2
+without the path, these match too: [{'_timestamp': 1798711625114909, 'url_path': '/v1/chat/completions', 'gen_ai_output_messages': '[{"role":"assistant","content":"It said {\\"plan.split\\":{\\"type\\":\\"noul\\",\\"noul\\":0.8}}."}]'}]
+the 401 rows: [{'_timestamp': 1798711623501830, 'gateway_caller': 'loop', 'operation_name': 'POST /v1/systemone', 'gen_ai_operation_name': 'chat', 'http_response_status_code': '401', 'span_status': 'UNSET'}]
+json functions in SQL give: [{'_timestamp': 1798711625114909, 'answers': 'It said {"plan.split":{"type":"noul","noul":0.8}}.'}, {'_timestamp': 1798711623462541, 'answers': '{"plan.split":{"type":"noul","noul":0.8}}'}]
