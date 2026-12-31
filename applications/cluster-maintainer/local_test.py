@@ -1,5 +1,6 @@
 """Run the whole system on this machine against its fakes. Run it with `just test-local`."""
 
+import base64
 import hmac
 import json
 import os
@@ -201,11 +202,12 @@ class TestLocalAlertGivesOneDiagnosis(unittest.TestCase):
         """Signed with the diagnostician's secret."""
         secret = Path("local/fakes/diagnostician/report-secret").read_bytes().strip()
         body, now = '{"text": "signed by the test"}', str(int(time.time()))
-        signature = hmac.new(secret, f"{now}.{body}".encode(), "sha256").hexdigest()
+        mac = hmac.new(secret, f"test.{now}.{body}".encode(), "sha256").digest()
+        signature = base64.b64encode(mac).decode()
         result = run(
             "docker", "run", "--rm", f"--network={PROJECT}_outside", "alpine",
-            "wget", "-S", "-O-", f"--header=X-Webhook-Timestamp: {now}",
-            f"--header=X-Webhook-Signature-V2: {signature}", f"--post-data={body}",
+            "wget", "-S", "-O-", "--header=webhook-id: test", f"--header=webhook-timestamp: {now}",
+            f"--header=webhook-signature: v1,{signature}", f"--post-data={body}",
             f"http://fakes:8000/webhooks/{route}",
         )  # fmt: skip
         return result.stdout + result.stderr

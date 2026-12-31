@@ -16,7 +16,7 @@ related:
 
 # Alerts trigger a diagnosis
 
-> Built on 2026-12-30 and not deployed yet. [ADR
+> Built on 2026-12-30 and deployed on 2026-12-31. [ADR
 > 0077](/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md)
 > holds the choice and its limits. How it works now is in the
 > [README](../../applications/cluster-maintainer/README.md), [Hermes's
@@ -47,8 +47,9 @@ cause with a next step some minutes later.
 3. Hermes loads a second route with a secret of its own, and delivers without
    writing to the history (spike:alerts-trigger-diagnosis/1).
 
-The way through the real proxy and gateway was not tried. A test alert after the
-deploy covers it.
+The way through the real proxy and gateway was not tried before the deploy. On
+2026-12-31 the MacBook went down for an update. Five alerts gave one diagnosis,
+which reached Telegram once Hermes was back.
 
 ## Work
 

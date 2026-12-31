@@ -219,6 +219,9 @@ Hermes 1.1.2 moved `state.db` from schema 33 to 35 at its first start, and nobod
    app, and this builds it again for the old one.
 5. Apply `deployments/applications`.
 
+Hermes 0.23.4 remembers a report's id also when Telegram refused the text. The senders keep
+one id for all tries, so on 0.23.4 a report that Telegram refuses once is lost.
+
 ## Going back to radxa
 
 Hermes's old data is still on radxa, as it was at the move. What happened since then is only
@@ -229,6 +232,8 @@ on the Mac.
 2. Revert the commit of `hermes-on-macbook`, and apply both Terraform roots. This also
    puts back radxa's firewall rules, if someone deleted them. The images `hermes:0.23.4-3` and `hermes-runtime:0.1.2` are
    still in the registry.
+
+That Hermes is 0.23.4 too, so it also loses a report that Telegram refuses once.
 
 ## Other agents
 
@@ -296,9 +301,17 @@ mirrored text as a message of the operator.
   without a value.
 - **Links in a report can be clicked.** Hermes turns Markdown into Telegram's own
   format, so the diagnostician takes links out.
-- **A failed delivery burns its id.** Hermes remembers a request's `webhook-id` for
-  an hour, also when Telegram refused the text, and answers a repeat with 200 and
-  `duplicate`. A sender needs a new id after a refusal.
+- **One signed id serves all tries of a report.** Hermes answers a repeated id with
+  200 and `duplicate` for an hour, also after a restart. It forgets the id when the
+  delivery failed, so the next try is sent. It uses our `webhook-id` only with the
+  Standard Webhooks signature (`webhook-signature`), which covers it. For
+  `X-Webhook-Signature-V2` it makes an id from the timestamp and the body, so each try
+  counts as a new report (spike:reports-arrive-once/1).
+- **A report can still get lost.** If agentgateway gives up while Hermes is still
+  sending, the next try gets `duplicate`, and nobody sends the text again when Telegram
+  then refuses it. The same happens when Hermes stops during a send.
+- **A report can still arrive twice** when Telegram took the text and its answer to Hermes
+  got lost.
 - **A wrong signature gives 404**, the same as an unknown route.
 
 ## The Mac's apps
