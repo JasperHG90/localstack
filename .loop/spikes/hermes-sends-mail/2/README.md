@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T12:41:55+00:00'
+  at: '2026-12-31T12:43:03+00:00'
 slug: hermes-sends-mail
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-sends-mail/2
@@ -24,7 +24,12 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/deny-spike.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Ran Hermes 1.1.2's own code on the Mac, in an empty home, without any plugin, with a stand-in tool that only counts.
+
+- With `allow`, the model's direct call and its call through `tool_call` both send. This shows that the harness reaches the tool.
+- With `deny`, Hermes blocks both calls and names the rule. The registry call that a plugin's `dispatch_tool` makes still sends.
+
+This settles R3 when the rule is in the configuration before the server has the tool. The check covers `approvals.mode: off`, which this Hermes uses.
 
 ## Files
 
