@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "slug": "reports-arrive-once",
+  "plan_hash": "cd03df57b8b221708c1bf5b374a2f56f462235df220c42a3ce9eb56da48a9e45",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A report whose answer gets lost reaches the operator twice."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes's page and the proposal on alerts describe a state that has passed."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator gets each report once, and can trust what the pages say about it."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Every try of a report carries one id that Hermes checks and remembers",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/report/report.go",
+        "applications/cluster-maintainer/cmd/fakes/world.go",
+        "applications/cluster-maintainer/local_test.py"
+      ],
+      "checked_by": "Go tests with a Hermes that checks the signature over the id and forgets the id of a failed delivery, and the local test of one alert",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The pages say how repeats work now, and that the alert diagnosis is deployed",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/hermes.md",
+        ".okf/proposals/alerts-trigger-a-diagnosis.md",
+        ".okf/decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md"
+      ],
+      "checked_by": "the reviewer, and kmctl check",
+      "seen_by": "operator"
+    }
+  ]
+}
