@@ -49,7 +49,7 @@ Attachments are not part of this. An ADR records the exception to ADR 0081.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/mac-tools/server.py`, `deployments/applications/services/hermes/mac_tools_guard.py`, `deployments/applications/services/hermes/config.yaml`
+- touches: `applications/mac-tools/server.py`, `deployments/applications/services/hermes/mac_tools_guard.py`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes/SOUL.md`
 - checked by: tests of the card, the tap and the refusals, and one mail to the operator on the Mac
 - seen by: operator
 
@@ -58,7 +58,7 @@ Attachments are not part of this. An ADR records the exception to ADR 0081.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `docs/how-to/let-hermes-use-your-mac-apps.md`, `.okf/components/hermes.md`
+- touches: `docs/how-to/let-hermes-use-your-mac-apps.md`, `.okf/components/hermes.md`, `.okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md`, `new:.okf/decisions/0084-hermes-sends-a-mail-after-the-operator-taps-send.md`
 - checked by: review
 - seen by: operator
 
@@ -71,3 +71,7 @@ Attachments are not part of this. An ADR records the exception to ADR 0081.
 - R2: The model could reach the sending tool by another way, such as `tool_call` or a cron job. A hook that blocks the
   tool stops both a direct call and one through `tool_call`, while the plugin can still run it. The existing guard
   already refuses cron jobs and every chat but the operator's: spike:hermes-sends-mail/1.
+- R3: The model could send without a card when the plugin does not load, or when the server with the new tool arrives
+  before the plugin. `approvals.tools` gets `deny` for the sending tool. That stops the model without any plugin, also
+  through `tool_call`, while the plugin can still run the tool: spike:hermes-sends-mail/2. The configuration and the
+  plugin go to the Mac before the server does.
