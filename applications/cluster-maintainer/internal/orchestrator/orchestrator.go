@@ -87,7 +87,7 @@ func (o *Orchestrator) Tools() ([]tool.BaseTool, error) {
 }
 
 type updateInput struct {
-	Component string `json:"component" jsonschema:"required,description=Its name alone, such as alloy"`
+	Component string `json:"component" jsonschema:"required,description=Its name alone. Example: alloy"`
 }
 
 type diagnoseInput struct {
