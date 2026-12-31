@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T10:30:06+00:00'
+  at: '2026-12-31T10:30:16+00:00'
 slug: mac-tools-window
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mac-tools-window/2
@@ -24,7 +24,9 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes, in one run that ended with exit 0. The app built and was signed without Xcode, its window opened with all five sections filled in, and the copy kept the four permissions that MacTools reports. The window also showed Mail and Spotify as allowed. The help now ends at the end of a sentence.
+
+This settles R1 and R2. The buttons that ask macOS are not tried, because every permission was given already.
 
 ## Files
 
