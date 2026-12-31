@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T00:20:36+00:00'
+  at: '2026-12-31T00:20:46+00:00'
 slug: hermes-shortcuts-memos-maps
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-shortcuts-memos-maps/1
@@ -24,7 +24,9 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+R1 settled. A program without a window, started over ssh, found both landmarks and got time and distance by car, on foot, by bicycle and by public transport. It asked for no permission.
+
+A made-up address also gave a place, so the tool must return the name and address it matched for both ends, and Hermes must show them. It has not been tried from the server that MacTools starts, and not how many requests Apple allows.
 
 ## Files
 
