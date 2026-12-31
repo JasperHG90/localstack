@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T13:13:59+00:00'
+  at: '2026-12-31T13:14:04+00:00'
 slug: hermes-reads-aloud
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-reads-aloud/3
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/239563633393/scratchpad/ratio-spike.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Ran the last ten sentences of the long text in the same way. The speaker's times above give Siri's pace: about 37 seconds for ten sentences, where `say` needs 42. Ninety sentences then need about 330 seconds, and spike 2 spoke for 339. The numbers spoken aloud in the sentences differ in length, so this is an estimate.
 
 ## Files
 
