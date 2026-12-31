@@ -1,0 +1,28 @@
+ok   no grants: POST experiments: 403
+grants:
+  dataset:<agent dataset id>=AllowGet
+  dataset:<agent dataset id>=AllowPut
+  score_config:_all_default=AllowPost
+  scorer:_all_default=AllowPost
+  scorer:_all_default=AllowGet
+  experiment:_all_default=AllowPost
+  experiment:_all_default=AllowGet
+  provider:<provider id>=AllowGet
+ok   create score config: 200
+ok   create scorer: 200
+ok   add item 0: 200
+ok   add item 1: 200
+ok   add item 2: 200
+ok   fake-a preview, planned calls (task, judge): [3, 3]
+ok   fake-a POST experiments (creates and starts): 200
+ok   fake-a GET experiment: (200, 'completed', 'completed', 3)
+ok   fake-a mean score: 0.25
+ok   fake-a per-row scores: [0.25, 0.25, 0.25]
+ok   fake-b preview, planned calls (task, judge): [3, 3]
+ok   fake-b POST experiments (creates and starts): 200
+ok   fake-b GET experiment: (200, 'completed', 'completed', 3)
+ok   fake-b mean score: 0.75
+ok   fake-b per-row scores: [0.75, 0.75, 0.75]
+ok   compare without AllowList on experiments: 403
+  + experiment:_all_default=AllowList
+ok   compare (baseline, candidate, rows in common): (200, 0.25, 0.75, 3)
