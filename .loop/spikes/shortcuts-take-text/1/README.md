@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T11:30:44+00:00'
+  at: '2026-12-31T11:31:18+00:00'
 slug: shortcuts-take-text
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike shortcuts-take-text/1
@@ -24,7 +24,7 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+It settles R1. On macOS 26.7.5 `public.utf8-plain-text` ended with a bus error (exit 138) in both runs, printed nothing and left no output file. `public.plain-text` ended with 0 in all three runs, and its output was byte for byte the input, with accents, an emoji and a line break in UTF-8. A run without text gives no output, so nothing was converted and nothing crashed: that is why Hermes saw it work without text.
 
 ## Files
 
