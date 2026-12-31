@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-shortcuts-memos-maps",
-  "stage": "ready",
-  "attempts": 1,
+  "stage": "building",
+  "attempts": 2,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
@@ -243,8 +243,14 @@
       "to": "ready",
       "at": "2026-12-31T01:22:03+00:00",
       "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-31T01:22:09+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T01:22:03+00:00"
+  "at": "2026-12-31T01:22:09+00:00"
 }
