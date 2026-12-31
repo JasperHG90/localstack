@@ -41,10 +41,6 @@ The operator acts on it in the chat, for example "draft a reply to the mail from
 The brief is not stored in the chat (`attach_to_session` stays off): Hermes would store it as the operator's own words, and
 strangers' mail shaped that text.
 
-The three housekeeping jobs for memory, insights and projects deliver nothing when they succeed, and still report a
-failure to Telegram (`deliver: local` with `failure_deliver: telegram`). The meeting digest stays. That takes the weekday
-messages before 07:30 from five to three.
-
 The plugin decides by what a job can do, so a new or changed job cannot get around it:
 
 - It finds the job with `ctx.current_cron_execution()`, and refuses when there is none, or when Hermes's record of the run
@@ -60,8 +56,9 @@ The plugin decides by what a job can do, so a new or changed job cannot get arou
 - No model may change or run the brief's job itself, except in the operator's Telegram chat.
 
 Hermes puts a tool result over 50,000 characters, or the largest ones when one round of calls passes 200,000, in a file
-in the sandbox. So MacTools cuts each answer at 30,000 characters and says so, and the plugin allows a scheduled job six
-`mac` calls in one round (`api_request_id`). That is at most 180,000.
+in the sandbox. Hermes wraps MacTools's JSON in JSON again, so each quote and backslash grows. MacTools measures an answer
+as Hermes will hold it, wrapped twice, cuts it at 30,000 characters and says so. The plugin allows a scheduled job six
+`mac` calls in one round (`api_request_id`). With Hermes's own few hundred characters for each, that stays under 185,000.
 
 One gap stays: the dashboard, the API and the command line change jobs without the plugin. No model reaches them,
 because `computer_use` is off for all of Hermes. The next run of the brief notices such a change, but a new reader could
@@ -70,16 +67,16 @@ take the last answer before that.
 Link previews are off for all of Hermes's Telegram messages, and the brief holds no links: a link that a mail made the
 job write could carry private text out.
 
-Hermes's `/cron add` cannot name toolsets. A script of ours creates or updates the job with Hermes's own Python.
+Hermes's `/cron add` cannot name toolsets. A script of ours creates or updates the job with Hermes's own Python. It runs
+after the plugin and the setting for link previews are live.
 
-An evening message and watching a thing until a date are not in this ticket.
+Fewer messages from the other morning jobs, an evening message, and watching a thing until a date are not in this ticket.
 
 ## Problems
 
 - P1: The morning brief does not know the operator's day, mail, chats or voice memos.
-- P2: Five scheduled messages arrive on a weekday morning.
-- P3: A scheduled job with a terminal can find what Hermes read on the Mac, through `session_search`.
-- P4: ADR 0081 forbids what the operator now allows.
+- P2: A scheduled job with a terminal can find what Hermes read on the Mac, through `session_search`.
+- P3: ADR 0081 forbids what the operator now allows.
 
 ## Goals
 
@@ -91,10 +88,10 @@ An evening message and watching a thing until a date are not in this ticket.
 ### O1: The plugin lets only a job that can do nothing else read the Mac, and keeps its text from other jobs
 - kind: behaviour
 - goal: G2
-- fixes: P3
+- fixes: P2
 - needs: none
 - touches: `deployments/applications/services/hermes/mac_tools_guard.py`, `applications/mac-tools/server.py`, `cli/tests/test_mac_tools.py`
-- checked by: tests with job records that each break one condition, a test of each limit on size, and a test for `session_search` and `context_from`
+- checked by: tests with job records that each break one condition, a test of the size limits through Hermes's wrapping with quotes and short lines, and a test for `session_search` and `context_from`
 - seen by: operator
 
 ### O2: The operator gets a morning message about their Mac
@@ -106,19 +103,10 @@ An evening message and watching a thing until a date are not in this ticket.
 - checked by: tests of the job's record against the plugin, and one live run recorded with counts and states only
 - seen by: operator
 
-### O3: The housekeeping jobs report only failures
-- kind: support
-- goal: G1
-- fixes: P2
-- needs: O2
-- touches: `new:applications/hermes/morning_brief.py`
-- checked by: the jobs' records after the change, and their next run
-- seen by: operator
-
-### O4: A decision record says which scheduled jobs may read the Mac
+### O3: A decision record says which scheduled jobs may read the Mac
 - kind: support
 - goal: G2
-- fixes: P4
+- fixes: P3
 - needs: O1
 - touches: `new:.okf/decisions/0088-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md`, `.okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md`, `.okf/components/hermes.md`
 - checked by: `kmctl check`

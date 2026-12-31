@@ -3,7 +3,7 @@
   "slug": "hermes-morning-brief",
   "stage": "blocked",
   "attempts": 0,
-  "plan_rounds": 2,
+  "plan_rounds": 3,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -36,9 +36,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 2,
-    "binds": "85720568bbc4a6750aad69c802f4121cd82efc51ec71f6ad18d0afa030d084ec",
-    "started_at": "2026-12-31T21:10:03+00:00",
+    "n": 3,
+    "binds": "c94a6ef4b3f39e8144be95399ea1f0666eb58a076403a0091ef858fc3dd00fbb",
+    "started_at": "2026-12-31T21:13:27+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -51,10 +51,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "blocked"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "85720568bbc4a6750aad69c802f4121cd82efc51ec71f6ad18d0afa030d084ec",
+  "plan_hash": "c94a6ef4b3f39e8144be95399ea1f0666eb58a076403a0091ef858fc3dd00fbb",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -78,5 +78,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T21:12:29+00:00"
+  "at": "2026-12-31T21:13:27+00:00"
 }
