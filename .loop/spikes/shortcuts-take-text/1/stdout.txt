@@ -1,0 +1,6 @@
+26.7.5
+public.utf8-plain-text: exit 138, printed 0 bytes, output missing
+public.plain-text: exit 0, printed 0 bytes, output same
+public.utf8-plain-text: exit 138, printed 0 bytes, output missing
+public.plain-text: exit 0, printed 0 bytes, output same
+public.plain-text: exit 0, printed 0 bytes, output same
