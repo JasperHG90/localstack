@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-sends-mail",
+  "plan_hash": "5aa0b0ec1cdab44ebc9b277ee922972ee090ca6bf56a58695eedbace9b754c6a",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes cannot send a mail that the operator wants sent."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes sends a mail when the operator has read all of it and said yes, and at no other time."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A tap on Send sends exactly the mail on the card, once",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/mac-tools/server.py",
+        "deployments/applications/services/hermes/mac_tools_guard.py",
+        "deployments/applications/services/hermes/config.yaml"
+      ],
+      "checked_by": "tests of the card, the tap and the refusals, and one mail to the operator on the Mac",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The pages and a decision record say when Hermes may send",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "docs/how-to/let-hermes-use-your-mac-apps.md",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "review",
+      "seen_by": "operator"
+    }
+  ]
+}
