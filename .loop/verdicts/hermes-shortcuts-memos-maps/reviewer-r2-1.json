@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The filler and the cut are fixed, but Hermes's masking can still hide a whole input that the guard lets through. A text between BEGIN and END PRIVATE KEY lines shows only as [REDACTED PRIVATE KEY], and a sentence as the value of a JSON password key shows as its first six and last four characters. ADR 0082 says the question MUST show the whole input, and names only a masked part of phone numbers and secrets as a risk.",
+      "anchor": "deployments/applications/services/hermes/mac_tools_guard.py:35",
+      "category": "contract",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "transcribe.py now gets TMPDIR in the folder that speech() removes.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "Committed tests now run save_part and speech.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "bb5a41a5271d7f6a3effc3a30eb2b940a84880a49cac91e44b0b3429f51c2be2",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T01:19:49+00:00",
+  "checklist": null
+}
