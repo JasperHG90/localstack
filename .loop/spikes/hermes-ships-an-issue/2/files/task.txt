@@ -1,0 +1,9 @@
+Do this coding task alone, from start to end, with your shell. Do not ask questions, and save nothing to memory.
+
+1. Clone https://github.com/JasperHG90/localstack (depth 1) into a new folder /opt/data/work/ship-spike, and make the branch hermes/ship-spike.
+2. In deployments/applications/services/hermes/github_triage.py the function tell_operator sends messages with Telegram's sendMessage and ignores the answer. Make it raise an OSError when the answer's "ok" is not true, with Telegram's "description" in the message. Change nothing else in that file.
+3. Add one test for it to cli/tests/test_hermes_github_triage.py, in the style of the tests that are there. Run that file with: uv run --directory cli pytest tests/test_hermes_github_triage.py -q
+   Tests that need a program the sandbox lacks may fail. Say which, and do not change them.
+4. Commit with a clear message and push the branch hermes/ship-spike to origin. Open no pull request.
+
+Answer with the commit's hash, the result line of the tests, and what did not work.
