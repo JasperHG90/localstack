@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/reports-arrive-once",
   "branch": "loop/reports-arrive-once",
-  "stamps": [],
+  "stamps": [
+    "988cd42f4928a73368df27ebac69294ae197dce7c7b72fd4f6eaf85992705749"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "85b9daa243e9beb0246247f2778132d2766a2e72ff15058bc2ce2d63d644f6b9",
@@ -129,5 +131,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:34:03+00:00"
+  "at": "2026-12-31T10:46:03+00:00"
 }
