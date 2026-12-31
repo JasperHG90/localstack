@@ -1,0 +1,24 @@
+own network:
+  resolver: nameserver 127.0.0.11 # Overrides: [nameservers] 
+  dns as given: FAILS
+  dns written by the start script: works
+  OpenViking proxy: closed
+  git push proxy: open
+  lab edge: closed
+  Hermes webhook: closed
+  main sandbox ssh: closed
+  internet: open
+default bridge, like the main sandbox:
+  resolver: nameserver 1.1.1.1 nameserver 9.9.9.9 # Overrides: [nameservers] 
+  dns as given: works
+  dns written by the start script: works
+  OpenViking proxy: open
+  git push proxy: open
+  lab edge: closed
+  Hermes webhook: closed
+  main sandbox ssh: open
+  internet: open
+running containers: unchanged
+0
+Mem:           19996         859       15564           7        3899       19137
+12
