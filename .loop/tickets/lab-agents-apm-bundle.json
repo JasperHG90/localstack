@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "lab-agents-apm-bundle",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20261231T094839+0000-84b3d6c3",
   "split_plan_hash": "ef77726b8160868e936fff6d467ea8e92232da7b0262aa6b5dc1e96ebc494c64",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "6522fbfe7775f7c246d416a4a30381cd58414862",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -205,8 +205,14 @@
       "to": "verifying",
       "at": "2026-12-31T10:24:42+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T10:25:23+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:25:11+00:00"
+  "at": "2026-12-31T10:25:23+00:00"
 }
