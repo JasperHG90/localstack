@@ -21,7 +21,8 @@
   "branch": "loop/mac-tools-window",
   "stamps": [
     "8d7e232f7cf059b7f9ed43a5fbcd15fd5764a180657e792ba78b40efdad7ad56",
-    "b7867027db2e1a93a602b1f109c782bdfb09e533c11a9740b1a194525e29e1e1"
+    "b7867027db2e1a93a602b1f109c782bdfb09e533c11a9740b1a194525e29e1e1",
+    "33b9c7762b9e6aeca3c5e84f32abbe586d14b9a917a5d04202ea4e5a9964872b"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -202,5 +203,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:17:44+00:00"
+  "at": "2026-12-31T11:24:05+00:00"
 }
