@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-morning-brief",
+  "plan_hash": "93687d6797cd4b29edba58fbd1127bd89861765fb614e5deb2353c42e07c389c",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The morning brief does not know the operator's day, mail, chats or voice memos."
+    },
+    {
+      "id": "P2",
+      "text": "Five scheduled messages arrive on a weekday morning."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "One message in the morning tells the operator what needs them."
+    },
+    {
+      "id": "G2",
+      "text": "What Hermes reads on the Mac in a scheduled job goes only to the operator's Telegram."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A scheduled job that can only read the Mac and only reach the operator may use the reading tools",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/mac_tools_guard.py",
+        "cli/tests/test_mac_tools.py"
+      ],
+      "checked_by": "tests with job records that each break one condition, and one live run",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The morning message covers the Mac and replaces the other morning reports",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/hermes/register-cron.sh",
+        "deployments/applications/services/hermes/config.yaml",
+        "docs/how-to/let-hermes-use-your-mac-apps.md"
+      ],
+      "checked_by": "one live run, recorded with counts and states only",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The decision records say which scheduled jobs may read the Mac",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/hermes.md",
+        ".okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md"
+      ],
+      "checked_by": "`kmctl check`",
+      "seen_by": "operator"
+    }
+  ]
+}
