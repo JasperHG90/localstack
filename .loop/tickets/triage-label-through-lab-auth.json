@@ -1,14 +1,80 @@
 {
   "schema_version": "1.0",
   "slug": "triage-label-through-lab-auth",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "101be7ffb5a5d4c7c8ada010df74b52c9b6346ce40f5ec85762307a4df428734",
+    "tree": "eced0e92014ae8fcff041da23d197e735f90a85a",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261231T203937+0000-42c57d68",
+        "paths": [
+          ".github/workflows/hermes-event.yaml"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261231T203937+0000-a7f07dd8",
+        "paths": [
+          ".github/actions/lab-auth/README.md",
+          ".github/actions/lab-auth/action.yml",
+          "docs/reference/github-actions.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261231T203937+0000-8ae957d9",
+        "paths": [
+          "cli/tests/test_hermes_github_triage.py",
+          "deployments/applications/services/hermes/config.yaml"
+        ]
+      },
+      {
+        "finding": "reviewer:f5",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/hand-a-github-issue-to-hermes.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f6",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261231T203937+0000-091cb702",
+        "paths": [
+          ".okf/components/hermes.md",
+          ".okf/decisions/0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md",
+          "deployments/infrastructure/machine_roles.tf"
+        ]
+      }
+    ],
+    "at": "2026-12-31T20:39:37+00:00"
+  },
   "ask": "j-20261231T200604+0000-04cc5c74",
   "split": "j-20261231T201315+0000-6c09945e",
   "split_plan_hash": "ee046b2bdc0159aaef592a9369ea30ff27e3d59d0dc07d66534818f0f97353ba",
@@ -148,8 +214,14 @@
       "to": "fixing",
       "at": "2026-12-31T20:32:07+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-31T20:39:37+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T20:39:03+00:00"
+  "at": "2026-12-31T20:39:37+00:00"
 }
