@@ -321,7 +321,7 @@ mirrored text as a message of the operator.
 ## GitHub issues
 
 The label `Hermes` on an issue starts a triage
-([ADR 0084](/decisions/0084-github-reaches-hermes-through-one-public-path.md)).
+([ADR 0085](/decisions/0085-github-reaches-hermes-through-one-public-path.md)).
 GitHub's event reaches the webhook route `github-triage`, whose filters take only
 that label from the operator. The prompt holds the repository and the issue number.
 The model reads the rest itself, and hands in a draft. The plugin `github_triage`

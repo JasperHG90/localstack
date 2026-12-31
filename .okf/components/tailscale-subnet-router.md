@@ -88,7 +88,7 @@ tailnet policy is the only network control for a tailnet peer.
 
 The role publishes `/webhooks/github-triage` with Funnel, on port 8443 of firebat's
 tailnet name, and sends it to agentgateway on radxa
-([ADR 0084](/decisions/0084-github-reaches-hermes-through-one-public-path.md)).
+([ADR 0085](/decisions/0085-github-reaches-hermes-through-one-public-path.md)).
 
 - **The version matters.** One request from the internet can keep a CPU core busy
   for good on versions before 1.98.9 and on 1.100.x

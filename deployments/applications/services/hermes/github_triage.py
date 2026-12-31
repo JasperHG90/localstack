@@ -1,4 +1,4 @@
-"""Triage of a GitHub issue that the operator gave the label `Hermes` (ADR 0084).
+"""Triage of a GitHub issue that the operator gave the label `Hermes` (ADR 0085).
 
 Anyone can write an issue, so its text may try to steer the model. The run that reads it can
 only read the issue's own repository and hand in one draft. The repository and the issue come

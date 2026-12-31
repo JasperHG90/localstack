@@ -83,3 +83,4 @@ Rejected:
 ## Corrections
 
 - 2026-12-27: the limit to open tickets and to a description and a link is superseded by [ADR 0074](0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md).
+- 2026-12-31: the script `scripts/loop_board_sync.py` is now `loop_board_sync.py` in [JasperHG90/loop-board](https://github.com/JasperHG90/loop-board), as [ADR 0084](0084-the-loop-board-sync-has-its-own-public-repository.md) records.

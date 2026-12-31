@@ -14,6 +14,7 @@ import json
 import os
 import plistlib
 import re
+import select
 import sqlite3
 import subprocess
 import sys
@@ -687,6 +688,41 @@ def test_a_shortcut_in_the_hermes_folder_runs_by_its_identifier(
     assert [call[1] for call in asked_of(shortcuts) if call[0] == "run"] == [LIGHTS, NAMESAKE]
 
 
+def test_a_shortcut_with_text_is_asked_for_plain_text(registered: Tools, shortcuts: Path) -> None:
+    (shortcuts / "folder").write_text(f"Lights ({LIGHTS})\n")
+    registered["shortcuts_run"](name="Lights", text="on")
+    asked = asked_of(shortcuts)[-1]
+    assert asked[asked.index("--output-type") + 1] == "public.plain-text"
+
+
+@pytest.mark.parametrize(
+    ("ending", "said"),
+    [
+        ("os.kill(os.getpid(), signal.SIGBUS)", "SIGBUS"),
+        ("sys.exit(3)", "status 3"),
+        ("sys.exit('no such shortcut')", "no such shortcut"),
+    ],
+)
+def test_a_shortcuts_program_that_dies_silently_says_how_it_ended(
+    registered: Tools,
+    server: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    ending: str,
+    said: str,
+) -> None:
+    body = f"""
+import os, signal
+if sys.argv[1] == "list":
+    print("Lights ({LIGHTS})")
+else:
+    {ending}
+"""
+    monkeypatch.setattr(server, "SHORTCUTS", program(tmp_path / "command", body))
+    with pytest.raises(ToolError, match=said):
+        registered["shortcuts_run"](name="Lights", text="on")
+
+
 @pytest.mark.parametrize(
     ("folder", "name", "said"),
     [
@@ -928,6 +964,18 @@ def test_the_parts_of_a_recording_join_without_a_gap(
     assert heard == list(range(100))
 
 
+def _ends(pid: int) -> bool:
+    try:
+        process = os.pidfd_open(pid)
+    except ProcessLookupError:
+        return True
+    try:
+        # Linux makes the descriptor readable when the process ends.
+        return bool(select.select([process], [], [], 10)[0])
+    finally:
+        os.close(process)
+
+
 def test_a_hung_speech_to_text_ends_and_leaves_no_speech_behind(
     tmp_path: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -946,8 +994,8 @@ def test_a_hung_speech_to_text_ends_and_leaves_no_speech_behind(
         server.speech(Path("a.m4a"), 0, 900)
     copy, child = (tmp_path / "started").read_text().split()
     assert not Path(copy).exists()
-    state = Path(f"/proc/{child}/stat")
-    assert not state.exists() or state.read_text().rsplit(")", 1)[1].split()[0] == "Z"
+    # The server waits only for the process it started, so this one may still be dying.
+    assert _ends(int(child))
 
 
 # --- Maps

@@ -13,39 +13,8 @@ permissions:
   contents: read
   issues: write
 
-# Two runs at once would each open an issue for the same new ticket.
-concurrency:
-  group: loop-board-sync
-  cancel-in-progress: false
-
 jobs:
   sync:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: loop-state
-          path: loop-state
-          persist-credentials: false
-          sparse-checkout: |
-            .loop/archive
-            .loop/evals
-            .loop/events
-            .loop/plans
-            .loop/reflections
-            .loop/spikes
-            .loop/tickets
-            .loop/verdicts
-      - uses: astral-sh/setup-uv@v6
-      - name: Sync issues and board
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          LOOP_BOARD_TOKEN: ${{ secrets.LOOP_BOARD_TOKEN }}
-        run: >-
-          uv run --locked --no-dev --project cli
-          python scripts/loop_board_sync.py loop-state
-          --repo "$GITHUB_REPOSITORY" --project "localstack loop"
+    uses: JasperHG90/loop-board/.github/workflows/sync.yaml@f9f484f8bf087356620cacb5f83f898c11810bce
+    secrets:
+      LOOP_BOARD_TOKEN: ${{ secrets.LOOP_BOARD_TOKEN }}

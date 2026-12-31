@@ -182,7 +182,7 @@ gateway:
             prompt: "{text}"
             deliver: "telegram"
             deliver_only: true
-          # GitHub's events, from the internet (ADR 0084). The one route that runs a model.
+          # GitHub's events, from the internet (ADR 0085). The one route that runs a model.
           # The plugin github_triage limits what that run can do, and sends its draft.
           github-triage:
             secret: "$$${env:GITHUB_TRIAGE_WEBHOOK_SECRET}"

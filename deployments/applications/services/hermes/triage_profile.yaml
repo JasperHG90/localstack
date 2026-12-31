@@ -1,4 +1,4 @@
-# The Hermes profile that reads GitHub issues (ADR 0084). A profile has its own prompt, memory,
+# The Hermes profile that reads GitHub issues (ADR 0085). A profile has its own prompt, memory,
 # plugins and secrets. This one gets nothing about the operator, because strangers write issues.
 # Its Telegram messages and the operator's commands go through the main profile.
 model:

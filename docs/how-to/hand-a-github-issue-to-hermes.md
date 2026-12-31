@@ -67,7 +67,7 @@ same command again. It does not post a comment that is already there.
 
 ## Additional resources
 
-- [ADR 0084](../../.okf/decisions/0084-github-reaches-hermes-through-one-public-path.md):
+- [ADR 0085](../../.okf/decisions/0085-github-reaches-hermes-through-one-public-path.md):
   why it works this way, and the risks.
 - [Hermes, the agent gateway](../../.okf/components/hermes.md#github-issues): how
   the triage is built.

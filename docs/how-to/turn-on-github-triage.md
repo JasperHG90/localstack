@@ -88,5 +88,5 @@ with a test issue. You should get a draft on Telegram.
 ## Additional resources
 
 - [What the lab serves to the internet](../reference/edge-routes.md#open-to-the-internet)
-- [ADR 0084](../../.okf/decisions/0084-github-reaches-hermes-through-one-public-path.md):
+- [ADR 0085](../../.okf/decisions/0085-github-reaches-hermes-through-one-public-path.md):
   why the path is public, and what protects it.

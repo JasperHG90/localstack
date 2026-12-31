@@ -2,7 +2,6 @@
 description: "Give the hourly sync a token, and it builds the board and both of its views."
 stale_after: 2027-03-27
 sources:
-  - resource: scripts/loop_board_sync.py
   - resource: .github/workflows/loop-board-sync.yaml
 ---
 
@@ -11,7 +10,8 @@ sources:
 ## Introduction
 
 The board shows every loop ticket in two views: Kanban, by stage, and Roadmap,
-by Now, Next or Later. A workflow builds all of it from the code.
+by Now, Next or Later. The workflow of
+[loop-board](https://github.com/JasperHG90/loop-board) builds all of it.
 Follow these steps to set it up, and again when the token expires. To rebuild a
 board that was closed or deleted, do Step 3 only.
 
@@ -53,5 +53,6 @@ the rest, or repeat this step until the two numbers match. Your
 
 ## Additional resources
 
+- [Set up the board for another repository](https://github.com/JasperHG90/loop-board#set-up-a-repository)
 - [Loop board sync reference](../reference/github-actions.md#loop-board-sync-workflow)
 - [Why GitHub mirrors the loop one way](../../.okf/decisions/0073-github-mirrors-the-loop-s-tickets-one-way.md)

@@ -1,6 +1,6 @@
 ---
 type: decision
-title: "ADR 0084: GitHub reaches Hermes through one public path"
+title: "ADR 0085: GitHub reaches Hermes through one public path"
 description: "Tailscale Funnel publishes one webhook path, so a label on an issue starts a Hermes triage that posts only what the operator approves."
 tags: [decision]
 generated:
@@ -18,7 +18,7 @@ verified:
     at: 2026-12-31T13:27:37Z
 ---
 
-# ADR 0084: GitHub reaches Hermes through one public path
+# ADR 0085: GitHub reaches Hermes through one public path
 
 ## Context
 
