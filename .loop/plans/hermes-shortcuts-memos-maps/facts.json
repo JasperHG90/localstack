@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-shortcuts-memos-maps",
+  "plan_hash": "e5d27a2fb8670cc30aec2ecd31a01791b2641ce8c66865ec4e144e24cee5d49b",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes cannot start the operator's own automations, such as lights or a Focus."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes cannot use what the operator recorded in Voice Memos."
+    },
+    {
+      "id": "P3",
+      "text": "Hermes cannot tell how long a trip takes."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes can use Shortcuts, Voice Memos and Maps within the limits of ADR 0081."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes runs a shortcut from the folder Hermes and refuses every other",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/mac-tools/server.py",
+        "deployments/applications/services/hermes/config.yaml",
+        "docs/how-to/let-hermes-use-your-mac-apps.md"
+      ],
+      "checked_by": "tests with a stand-in for the shortcuts command",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Hermes finds a voice memo and gives its text",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/mac-tools/server.py"
+      ],
+      "checked_by": "tests with an invented recordings database and a stand-in for whisper",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Hermes gives time and distance between two places",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/mac-tools/main.swift",
+        "applications/mac-tools/server.py"
+      ],
+      "checked_by": "a live call on the Mac for each way to travel",
+      "seen_by": "operator"
+    }
+  ]
+}
