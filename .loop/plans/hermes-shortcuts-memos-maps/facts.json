@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-shortcuts-memos-maps",
-  "plan_hash": "e5d27a2fb8670cc30aec2ecd31a01791b2641ce8c66865ec4e144e24cee5d49b",
+  "plan_hash": "1702121ae102d49fbd26fc84dc25045ea0c3e9e7d2d675c394050ba334d12f66",
   "problems": [
     {
       "id": "P1",
@@ -36,6 +36,7 @@
       "touches": [
         "applications/mac-tools/server.py",
         "deployments/applications/services/hermes/config.yaml",
+        ".okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md",
         "docs/how-to/let-hermes-use-your-mac-apps.md"
       ],
       "checked_by": "tests with a stand-in for the shortcuts command",
