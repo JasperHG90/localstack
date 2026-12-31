@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-31T13:33:08Z
-status: draft
+status: stable
 sources:
   - resource: "applications/cluster-maintainer/internal/analyst"
   - resource: "applications/cluster-maintainer/compose.board.yaml"
@@ -17,6 +17,9 @@ related:
   - /decisions/0070-cluster-maintainer-programs-limit-themselves-with-landlock-and-seccomp.md
   - /decisions/0072-the-cluster-maintainer-runs-on-a-risc-v-board-outside-nomad.md
   - /decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-31T14:44:49Z
 ---
 
 # ADR 0086: The trace analyst is a program of its own
