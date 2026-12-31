@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-triages-github-issues",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261231T092706+0000-3b07196c",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "6f24eb24a168ef11b839994450d4a76fc04c2d6f521d56acc41c28a504d2e9d3",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-31T09:31:42+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T09:31:42+00:00"
+}
