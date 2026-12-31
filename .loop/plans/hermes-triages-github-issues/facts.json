@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-triages-github-issues",
-  "plan_hash": "2fb4a4c746ba87d501b340a4796c807861149edd221d17b1372c3c10491fa644",
+  "plan_hash": "7bfa6bd638923eae528fd2bce41b54717d870d4c95d00f33cb11601e05f94024",
   "problems": [
     {
       "id": "P1",
@@ -63,7 +63,7 @@
         "docs/reference/edge-routes.md",
         "new:.okf/decisions/0083-github-reaches-hermes-through-one-public-path.md"
       ],
-      "checked_by": "tests of the route's filters and secret, and requests from outside the tailnet to that path and to others",
+      "checked_by": "tests of the route's filters and secret and of the role's version check, and requests from outside the tailnet to that path, to paths below it and to others",
       "seen_by": "nobody"
     },
     {
@@ -81,7 +81,7 @@
         "new:cli/tests/test_hermes_github_triage.py",
         "deployments/applications/services/hermes/config.yaml"
       ],
-      "checked_by": "tests that the hook refuses every other tool and a read of another repository",
+      "checked_by": "tests that the hook refuses every tool it does not name, cron jobs and subagents among them, and a read of another repository",
       "seen_by": "nobody"
     }
   ]
