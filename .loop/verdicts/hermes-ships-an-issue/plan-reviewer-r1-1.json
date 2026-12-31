@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan says strangers' text never reaches the run that has a shell. No hook can hold that: the shell has open internet, so it can fetch the public issue and its comments. The plan also does not list what a steered run can reach: OpenViking through 127.0.0.1:1934 with Hermes's token, and the main Hermes's files in the shared /opt/data, while every push is public at once. A separate profile does not separate any of this. The plan needs a mitigation or the operator's acceptance as a listed risk.",
+      "anchor": ".loop/plans/hermes-ships-an-issue/README.md:40",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "The plan breaks an accepted rule without saying so. ADR 0085 says nothing reaches GitHub before the operator approved that exact text, and names Hermes changing code as a reason to revisit it. Here the commits, the pull request's text and the answers to comments go out unread. The plan names no new decision record and no outcome lists one.",
+      "anchor": ".okf/decisions/0085-github-reaches-hermes-through-one-public-path.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The touches of O1 miss files that the prose says change. The signing key of its own is made in deployments/applications/secrets.tf, and its path, the ship plugin and the ship profile with the runtime's host and port reach hermes.hcl only through deployments/applications/services.tf. Neither file is listed.",
+      "anchor": "deployments/applications/services.tf:248",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "53cf7db8073c1f78ea8cce3b02b815a2026f04df04ea25c775fdc151b745c8a6"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T21:12:40+00:00",
+  "checklist": null
+}
