@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
@@ -29,7 +29,7 @@
   "split": "j-20261231T112443+0000-c67633b7",
   "split_plan_hash": "a31bc404c428babe44c408cb832973aa682d1f2e38ef02c8566d8c978cafae4a",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "cbebf9ef28d65eaa5541d5ddb17e4b6b75598980",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -400,8 +400,14 @@
       "to": "verifying",
       "at": "2026-12-31T14:32:52+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T14:39:32+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T14:38:50+00:00"
+  "at": "2026-12-31T14:39:32+00:00"
 }
