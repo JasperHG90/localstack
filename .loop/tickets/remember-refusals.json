@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/remember-refusals",
   "branch": "loop/remember-refusals",
-  "stamps": [],
+  "stamps": [
+    "d59ea57a5ee9f9a71359f28d3411a8b488545e2adc81a5ff0253215112f84605"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "8c70a355587fa9ed65074b10f715e62637d4484eae46daba1dca8e09a6c0fa1b",
@@ -185,5 +187,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:28:45+00:00"
+  "at": "2026-12-31T11:50:20+00:00"
 }
