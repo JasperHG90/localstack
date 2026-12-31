@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T09:48:02+00:00'
+  at: '2026-12-31T09:48:31+00:00'
 slug: lab-agents-apm-bundle
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike lab-agents-apm-bundle/1
@@ -24,7 +24,9 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Settles the risk. From a local path, apm-cli 0.39.3 writes SKILL.md and the script to `.claude/skills/` for the target claude and to `.agents/skills/` for the target opencode. opencode's docs list `.agents/skills` as a folder it reads. A second install with `--frozen` passes too. opencode itself was not run.
+
+Seen by hand, not in this run: a global install for opencode writes to `~/.config/opencode/skills/`, and one for claude writes to `$CLAUDE_CONFIG_DIR/skills/`, even when HOME points elsewhere. A test that installs globally must set CLAUDE_CONFIG_DIR too, or stay at project scope.
 
 ## Files
 
