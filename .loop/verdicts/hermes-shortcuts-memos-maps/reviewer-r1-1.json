@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The question before shortcuts_run can hide what it approves. Hermes 1.1.2 shows only the first 600 characters of the arguments, keys sorted, and the server silently drops arguments it does not know. So a filler argument that sorts before `name` pushes the shortcut's name off the card, and the end of a long `text` is never shown. ADR 0082 says the question MUST show the name and the input.",
+      "anchor": "applications/mac-tools/server.py:960",
+      "category": "contract",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "When speech to text takes over 240 seconds, killpg sends SIGKILL to transcribe.py too, so its own TemporaryDirectory with note.wav (up to 15 minutes of private speech, about 29 MB) is never removed.",
+      "anchor": "applications/mac-tools/server.py:1062",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "No committed test runs save_part or speech: r9 and r10 replace speech whole. A wrong boundary, a lost kill of the process group or a wrong transcribe path would pass the gates.",
+      "anchor": "cli/tests/test_mac_tools.py:826",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "0e124532386d4409ba3938d3a50fb01484e65f673d300dfe14bec081c3f1a56a",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T01:10:28+00:00",
+  "checklist": null
+}
