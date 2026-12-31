@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The comment says the secret goes to Python through its environment. It does not: only the Vault token does, and Python reads the signing secret from Vault itself.",
+      "anchor": ".github/workflows/hermes-event.yaml:24",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "ADR 0087's accepted risk says that after the signing key is read, Hermes still takes only the operator's label. Whoever holds the key signs the body, and sender.login is in the body, so they can forge the operator's label for any issue. Only the approval on Telegram still holds. The record also says Tailscale on firebat no longer answers the internet, but it never did.",
+      "anchor": ".okf/decisions/0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md:67",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "Three places still say a vault-role must be a key of var.vault_ci_callers, or that the login works only for a workflow listed there. hermes-event is not in that variable. The places are action.yml:10, the action's README.md:27 and the inputs table in docs/reference/github-actions.md:44.",
+      "anchor": ".github/actions/lab-auth/action.yml:10",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "Text about the removed path remains. The rate_limit comment says GitHub sends the issue events of every repository and ignored ones count, but now only the owner's Hermes label sends anything. The test file still has the heading 'the public path' over the gateway test.",
+      "anchor": "deployments/applications/services/hermes/config.yaml:166",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "The how-to dropped what to do when no message comes. If the workflow is green but the run in Hermes is lost, starting the job again sends the same body, Hermes answers duplicate, and the job is green again with no triage. The reader has to remove the label and add it again, and the page now says so only for a triage that ended without a draft.",
+      "anchor": "docs/how-to/hand-a-github-issue-to-hermes.md:59",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f6",
+      "disposition": "open",
+      "claim": "hermes.md and ADR 0087 describe hermes-event.yaml but do not name it in sources, which CLAUDE.md asks for so that review_due lists them when it changes. Two edited lines were also left unwrapped: hermes.md's 'The route's filters take only' and machine_roles.tf:607.",
+      "anchor": ".okf/components/hermes.md:9",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f5f8b08ee1fa198abf5dcf030ac37d518657425f1aa8c989bb236fac164cad5d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T20:31:49+00:00",
+  "checklist": null
+}
