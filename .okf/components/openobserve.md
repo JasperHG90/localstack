@@ -563,7 +563,7 @@ another chat span has two.
 
 The job signs in as service account `dataset-feeder@lab.orangecluster.nl`, whose
 role `dataset_feeder` lists datasets, reads the `default` traces stream and writes
-those two datasets. Scorers and the log streams answer it 403.
+its three datasets. Scorers and the log streams answer it 403.
 `scripts/openobserve_mint_service_login.sh` makes both and puts the token in
 `default/openobserve-dataset-feeder/openobserve`. OpenObserve shows a token only
 when it makes or rotates one. To rotate, set `token` there to `unset` and apply.
@@ -585,6 +585,29 @@ sets it on every later call. A text already among the newest items is skipped to
 because Hermes sends each message to a second model for a title. It keeps its first
 verdict, even after a policy change. Checked live on 2026-12-21: the
 item list returns the metadata, and later runs added no item twice.
+
+**The loop judgements.** The same job copies each judgement a loop harness asked
+through agentgateway in the last 7 days into dataset `loop_judgements`, as a `manual`
+item: the state and the question as input, the answer as output, the question's name
+and the caller as tags. A repository joins by its own config, see
+[the gateway reference](../../docs/reference/llm-gateway.md#loop-judgements).
+
+- **How a loop call is told apart.** By the name of an answered question, one of
+  loopctl's six, on a `/systemone` call. llm-guard and OpenObserve's scorers ask
+  decision models too, so neither the model nor the caller tells. OpenObserve stores
+  the operation as `chat`. A name in the input also matches a call that quotes one
+  (spike:loop-judgements-dataset/1). When loopctl gets a new question, add its name to
+  `QUESTIONS` in `feed.py`.
+- **What is left out.** A call without an answer, a judgement whose text holds
+  `<masked>`, since `gateway_masked` stays `false` on a decision call, and
+  `review.hides-defect-quote`, which decides nothing.
+- **What an item does not say.** Whether the loop used the answer: loopctl stops
+  waiting after 5 seconds, and the gateway may still finish the call. The right
+  answer is not there either. The loop's ledger holds labels, and a span has no
+  judgement id to join them on.
+
+The query is tested on SQLite and was tried on OpenObserve's open source build. It has
+not yet met a judgement on the live system.
 
 **The shadow guard is off.** Both its eval jobs are paused since 2026-12-21, because
 [llm-guard](/components/llm-guard.md) checks the same prompts at the gateway. Since
