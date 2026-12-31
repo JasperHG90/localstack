@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "trace-analyst",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20261231T094620+0000-1219d821",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "833dd3f13596cb2c530032f1cd67735f0629a1dd4f87694dcdd54b7c6020d584",
+  "intent": {
+    "epic": "trace-analyst",
+    "depends_on": [],
+    "priority": 1
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2026-12-31T09:55:57+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T09:55:57+00:00"
+}
