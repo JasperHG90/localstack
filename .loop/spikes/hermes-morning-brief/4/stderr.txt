@@ -1,0 +1,1 @@
+<stdin>:264: DeprecationWarning: hermes_state.SessionDB is deprecated and is removed in v1.3.0; use persistence_assembly.open_persistence(profile_scope()), or open_persistence_reader(...) for read_only instead (https://hermes-agent.nousresearch.com/docs/developer-guide/plugins#hermes_state-deprecated-use-the-storage-interface).

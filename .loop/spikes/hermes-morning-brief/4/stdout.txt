@@ -1,0 +1,12 @@
+ok   the job's agent has the memory provider: ['openviking_tools']
+ok   memory: the lab's provider sends nothing of the turn: []
+ok   memory: control, the upstream provider does send it: ['/api/v1/sessions/local-probe/commit', '/api/v1/sessions/local-probe/messages/batch']
+ok   mirror into the Telegram session: off unless the job sets attach_to_session
+FAIL session_search in another job does not find the brief's session
+live: enabled agent jobs 10 | with a terminal 9 | with a terminal and session_search 6
+FAIL Hermes itself keeps the answer from a job that names this one in context_from
+ok   a mac result of 50000 characters is not copied to the sandbox: 0
+FAIL a longer one is not copied to a sandbox that another job left open: 50001
+ok   four such results in one turn are not copied
+characters copied when one turn holds five of them: 99998
+not as wanted: ["session_search in another job does not find the brief's session", 'Hermes itself keeps the answer from a job that names this one in context_from', 'a longer one is not copied to a sandbox that another job left open']
