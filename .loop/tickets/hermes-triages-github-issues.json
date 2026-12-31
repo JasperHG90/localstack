@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-triages-github-issues",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -60,8 +60,14 @@
       "to": "planning",
       "at": "2026-12-31T09:31:42+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-31T09:47:54+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T09:47:45+00:00"
+  "at": "2026-12-31T09:47:54+00:00"
 }
