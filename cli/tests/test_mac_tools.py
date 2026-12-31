@@ -687,6 +687,41 @@ def test_a_shortcut_in_the_hermes_folder_runs_by_its_identifier(
     assert [call[1] for call in asked_of(shortcuts) if call[0] == "run"] == [LIGHTS, NAMESAKE]
 
 
+def test_a_shortcut_with_text_is_asked_for_plain_text(registered: Tools, shortcuts: Path) -> None:
+    (shortcuts / "folder").write_text(f"Lights ({LIGHTS})\n")
+    registered["shortcuts_run"](name="Lights", text="on")
+    asked = asked_of(shortcuts)[-1]
+    assert asked[asked.index("--output-type") + 1] == "public.plain-text"
+
+
+@pytest.mark.parametrize(
+    ("ending", "said"),
+    [
+        ("os.kill(os.getpid(), signal.SIGBUS)", "SIGBUS"),
+        ("sys.exit(3)", "status 3"),
+        ("sys.exit('no such shortcut')", "no such shortcut"),
+    ],
+)
+def test_a_shortcuts_program_that_dies_silently_says_how_it_ended(
+    registered: Tools,
+    server: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    ending: str,
+    said: str,
+) -> None:
+    body = f"""
+import os, signal
+if sys.argv[1] == "list":
+    print("Lights ({LIGHTS})")
+else:
+    {ending}
+"""
+    monkeypatch.setattr(server, "SHORTCUTS", program(tmp_path / "command", body))
+    with pytest.raises(ToolError, match=said):
+        registered["shortcuts_run"](name="Lights", text="on")
+
+
 @pytest.mark.parametrize(
     ("folder", "name", "said"),
     [
