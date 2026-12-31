@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-ships-an-issue",
-  "plan_hash": "53cf7db8073c1f78ea8cce3b02b815a2026f04df04ea25c775fdc151b745c8a6",
+  "plan_hash": "a2136238d7377c744dfbe7339d3bb417bad8c99e82adf93c8b278ac47b304aec",
   "problems": [
     {
       "id": "P1",
@@ -34,7 +34,13 @@
         "new:deployments/applications/services/hermes/github_ship.py",
         "new:deployments/applications/services/hermes/ship_profile.yaml",
         "deployments/applications/services/hermes/config.yaml",
-        "deployments/applications/services/hermes.hcl"
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes-runtime.hcl",
+        "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf",
+        "applications/hermes-runtime/start.sh",
+        "bootstrap/roles/macos_node/templates/sandbox.yaml.j2",
+        "new:.okf/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md"
       ],
       "checked_by": "tests of the command, the guard and the tool that opens the pull request, and a live issue in localstack",
       "seen_by": "operator"
