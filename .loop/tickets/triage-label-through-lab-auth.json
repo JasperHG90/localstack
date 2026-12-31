@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "triage-label-through-lab-auth",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -79,7 +79,7 @@
   "split": "j-20261231T201315+0000-6c09945e",
   "split_plan_hash": "ee046b2bdc0159aaef592a9369ea30ff27e3d59d0dc07d66534818f0f97353ba",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "26891b14677f6fb32424c2effadee598f81b243c",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -220,8 +220,14 @@
       "to": "verifying",
       "at": "2026-12-31T20:39:37+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T20:49:41+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T20:48:14+00:00"
+  "at": "2026-12-31T20:49:41+00:00"
 }
