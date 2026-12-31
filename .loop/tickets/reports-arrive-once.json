@@ -3,7 +3,7 @@
   "slug": "reports-arrive-once",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "8732da7766cac130e2893b617652b68d45554721cfd7395a7e9453687f15b4d7",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "cd03df57b8b221708c1bf5b374a2f56f462235df220c42a3ce9eb56da48a9e45",
+    "started_at": "2026-12-31T10:30:56+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "cd03df57b8b221708c1bf5b374a2f56f462235df220c42a3ce9eb56da48a9e45",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:30:53+00:00"
+  "at": "2026-12-31T10:30:56+00:00"
 }
