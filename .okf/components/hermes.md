@@ -287,13 +287,18 @@ Hermes sends the text to the operator's Telegram and adds it to that chat's
 history. No model runs (spike:maintainer-reports-to-hermes/1).
 
 The diagnostician reports on alerts to a second route, `cluster-diagnostician`
-([ADR 0077](/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md)).
-A model wrote that text, so this route has no `mirror_to_session`: Hermes stores a
-mirrored text as a message of the operator.
+([ADR
+0077](/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md)).
+A model wrote that text, so this route has no `mirror_to_session`: Hermes stores
+a mirrored text as a message of the operator. The analyst's daily report on the
+AI traces comes on a third route, `cluster-analyst`, for which the same holds
+([ADR 0086](/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md)).
 
 - **Each route needs its own secret.** With the first one's, the diagnostician
   could sign for the route that does mirror. `config.yaml` names it as
-  `$$${env:DIAGNOSIS_WEBHOOK_SECRET}`: Terraform and Nomad each take one dollar off.
+  `$$${env:DIAGNOSIS_WEBHOOK_SECRET}`, and the analyst's as
+  `$$${env:TRACES_WEBHOOK_SECRET}`: Terraform and Nomad each take one dollar
+  off.
 - **A missing secret fails quietly.** When the variable is unset, Hermes takes the
   reference itself as the secret, and that text is in git. When it is empty, the
   webhook does not start, and the maintainer's reports stop too

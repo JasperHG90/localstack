@@ -4,12 +4,14 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"os"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/orchestrator"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/schedule"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
@@ -28,9 +30,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	at, err := orchestrator.ParseCheckTime(env["CHECK_AT"])
+	at, err := schedule.ParseWeekly(env["CHECK_AT"])
 	if err != nil {
-		return err
+		return fmt.Errorf("CHECK_AT=%w", err)
 	}
 	listener, err := server.Listen(env["LISTEN_ADDR"])
 	if err != nil {

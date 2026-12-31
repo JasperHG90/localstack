@@ -1,5 +1,5 @@
-# The images of the cluster maintainer: diagnostician, maintainer, orchestrator and
-# proxy are what gets deployed. The *-attack and peer targets are for `just test-sandbox`, and
+# The images of the cluster maintainer: diagnostician, analyst, maintainer, orchestrator
+# and proxy are what gets deployed. The *-attack and peer targets are for `just test-sandbox`, and
 # fakes is for running the others on a laptop.
 ARG GRAFEO=v0.6.4
 
@@ -58,15 +58,22 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     link='-linkmode external -extldflags -Wl,-rpath,/usr/local/lib/grafeo'; \
     [ $TARGETARCH != riscv64 ] || link='-linkmode external -extldflags -static'; \
     tags=grafeo,netgo,osusergo; \
-    go build -trimpath -tags $tags -ldflags="-s -w $link" -o /out/ ./cmd/diagnostician \
+    go build -trimpath -tags $tags -ldflags="-s -w $link" -o /out/ ./cmd/diagnostician ./cmd/analyst \
     && go test -c -trimpath -tags $tags -ldflags="$link" -o /out/diagnostician.test ./cmd/diagnostician \
-    && go test -c -trimpath -tags $tags -ldflags="$link" -o /out/memory.test ./internal/diagnostician
+    && go test -c -trimpath -tags $tags -ldflags="$link" -o /out/analyst.test ./cmd/analyst \
+    && go test -c -trimpath -tags $tags -ldflags="$link" -o /out/memory.test ./internal/memory
 
 FROM gcr.io/distroless/cc-debian13:nonroot AS diagnostician
 COPY --from=memory /usr/local/lib/grafeo/ /usr/local/lib/grafeo/
 COPY --from=memory /out/diagnostician /diagnostician
 COPY --from=source --chown=65532:65532 /empty /data
 ENTRYPOINT ["/diagnostician"]
+
+FROM gcr.io/distroless/cc-debian13:nonroot AS analyst
+COPY --from=memory /usr/local/lib/grafeo/ /usr/local/lib/grafeo/
+COPY --from=memory /out/analyst /analyst
+COPY --from=source --chown=65532:65532 /empty /data
+ENTRYPOINT ["/analyst"]
 
 FROM gcr.io/distroless/static-debian13:nonroot AS maintainer
 COPY --from=plain /out/maintainer /maintainer
@@ -83,6 +90,11 @@ ENTRYPOINT ["/proxy"]
 
 FROM diagnostician AS diagnostician-attack
 COPY --from=memory /out/diagnostician.test /attack
+COPY --from=memory /out/memory.test /memory
+COPY --from=plain /out/peer /peer
+
+FROM analyst AS analyst-attack
+COPY --from=memory /out/analyst.test /attack
 COPY --from=memory /out/memory.test /memory
 COPY --from=plain /out/peer /peer
 

@@ -125,6 +125,9 @@ type Config struct {
 	// Reply returns what a caller gets of the model's answer, which is also all that
 	// its conversation keeps. Without it the caller gets everything.
 	Reply func(ctx context.Context, caller, answer string) string
+	// Opening is what a new conversation starts with, as if the caller had sent it. It may
+	// be nil, or return nothing.
+	Opening func() string
 	// Footer stands under each answer of the model. The conversation does not keep it,
 	// so that the model does not learn to write one. It may be nil.
 	Footer func() string
@@ -262,6 +265,11 @@ func (e *executor) ask(ctx context.Context, call *a2asrv.ExecutorContext) (strin
 	messages, err := e.Conversations.Messages(session)
 	if err != nil {
 		slog.Error("conversation not loaded", "error", err)
+	}
+	if len(messages) == 0 && e.Opening != nil {
+		if opening := e.Opening(); opening != "" {
+			messages = append(messages, schema.UserMessage(opening))
+		}
 	}
 	messages = append(messages, schema.UserMessage(text.String()))
 	ctx, err = e.Begin(ctx, session, messages)

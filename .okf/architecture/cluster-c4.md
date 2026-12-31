@@ -79,33 +79,33 @@ agents send Hermes tasks through agentgateway
 
 ![Container diagram: observability](cluster-c4/observability.drawio.png)
 
-Purple boxes are outside services. OpenObserve is the only trace store.
-Every producer sends spans to Alloy on its own node, and Alloy forwards each
-span to OpenObserve. Alloy also sends every
-log line to OpenObserve, the only log store since Loki was removed on
-2026-12-11. Prometheus remote-writes
-to OpenObserve only the metrics its dashboards and alerts query.
-`otel-hostmetrics` sends each node's CPU, memory, filesystem, load and network
-metrics to OpenObserve for its Infra > Hosts page, and `otel-postgres` sends
-firebat's Postgres samples and metrics for its Infra > Databases page. A
-sidecar in the Alloy job asks Nomad for its node's allocations, so Alloy can
-label each task's log lines with the job that ran it. On the MacBook,
-`macbook-observability` does the work of `node-exporter`, Alloy and
-`otel-hostmetrics`. The operator reads every
+Purple boxes are outside services. OpenObserve is the only trace store. Every
+producer sends spans to Alloy on its own node, and Alloy forwards each span to
+OpenObserve. Alloy also sends every log line to OpenObserve, the only log store
+since Loki was removed on 2026-12-11. Prometheus remote-writes to OpenObserve
+only the metrics its dashboards and alerts query. `otel-hostmetrics` sends each
+node's CPU, memory, filesystem, load and network metrics to OpenObserve for its
+Infra > Hosts page, and `otel-postgres` sends firebat's Postgres samples and
+metrics for its Infra > Databases page. A sidecar in the Alloy job asks Nomad
+for its node's allocations, so Alloy can label each task's log lines with the
+job that ran it. On the MacBook, `macbook-observability` does the work of
+`node-exporter`, Alloy and `otel-hostmetrics`. The operator reads every
 dashboard, log, trace and alert in OpenObserve, which sends alerts to Telegram.
 Grafana, which used to query Prometheus and Loki, was removed on 2026-12-11.
 OpenFGA, on loopback beside OpenObserve, holds its role bindings in the
-PostgreSQL drawn on the data diagram.
-`openobserve-watcher` checks OpenObserve's health from jetson-orin-nano and
-messages Telegram when it goes down or comes back, since OpenObserve's own
-alerts stop with it.
-`openobserve-dataset-feeder`, also on jetson-orin-nano, copies OpenViking tool
-calls, the prompts llm-guard scored and the loop harness's judgements from the
-traces into three OpenObserve datasets every 5 minutes.
-Prometheus also scrapes Nomad, Consul,
-HAProxy, PostgreSQL, SeaweedFS, OpenObserve, agentgateway, OpenViking
-and the oMLX exporter on 192.168.2.14, outside the cluster. Those
-arrows are left out to keep the diagram readable.
+PostgreSQL drawn on the data diagram. `openobserve-watcher` checks OpenObserve's
+health from jetson-orin-nano and messages Telegram when it goes down or comes
+back, since OpenObserve's own alerts stop with it. `openobserve-dataset-feeder`,
+also on jetson-orin-nano, copies OpenViking tool calls, the prompts llm-guard
+scored and the loop harness's judgements from the traces into three OpenObserve
+datasets every 5 minutes. The analyst reads the AI traces in OpenObserve every
+day and reports on them through Hermes. It is not drawn, because it is no Nomad
+job: it runs with the rest of the cluster maintainer on
+[orange-pi-rv2](/nodes/orange-pi-rv2.md), and the [cluster maintainer's
+README](../../applications/cluster-maintainer/README.md) has its diagrams.
+Prometheus also scrapes Nomad, Consul, HAProxy, PostgreSQL, SeaweedFS,
+OpenObserve, agentgateway, OpenViking and the oMLX exporter on 192.168.2.14,
+outside the cluster. Those arrows are left out to keep the diagram readable.
 
 ## Depicts
 

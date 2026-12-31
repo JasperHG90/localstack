@@ -17,6 +17,7 @@ import (
 	"github.com/a2aproject/a2a-go/v2/a2aclient"
 	"github.com/a2aproject/a2a-go/v2/a2asrv"
 
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/schedule"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
@@ -201,7 +202,7 @@ func TestTheCheckStartsAtItsWeekdayAndHour(t *testing.T) {
 	time.Local = time.FixedZone("elsewhere", 5*60*60)
 	defer func() { time.Local = local }()
 
-	at, err := ParseCheckTime("Mon 06:00")
+	at, err := schedule.ParseWeekly("Mon 06:00")
 	if err != nil {
 		t.Fatal(err)
 	}

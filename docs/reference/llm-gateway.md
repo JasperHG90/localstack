@@ -22,9 +22,10 @@ the HAProxy edge. Jobs, GitHub workflows and laptops all call the same name.
 | `https://agentgateway.lab.orangecluster.nl/anthropic` | Anthropic's API, for Claude Code |
 | `https://agentgateway.lab.orangecluster.nl/typesafe` | Typesafe's decision API |
 | `https://agentgateway.lab.orangecluster.nl/a2a/hermes` | [Hermes, for other agents](#hermes-over-a2a) |
-| `https://agentgateway.lab.orangecluster.nl/a2a/cluster-maintainer`, `/a2a/cluster-diagnostician` | [the cluster maintainer](#the-cluster-maintainer-over-a2a) |
+| `https://agentgateway.lab.orangecluster.nl/a2a/cluster-maintainer`, `/a2a/cluster-diagnostician`, `/a2a/cluster-analyst` | [the cluster maintainer](#the-cluster-maintainer-over-a2a) |
 | `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-maintainer` | the cluster maintainer's signed reports for Hermes. No other program can use it |
 | `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-diagnostician` | the diagnostician's signed reports on alerts, for Hermes. No other program can use it |
+| `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-analyst` | the analyst's signed daily reports on the AI traces, for Hermes. No other program can use it |
 | `https://agentgateway.lab.orangecluster.nl/ui/` | the UI, read-only. Sign in through Vault as a member of `developer` or `admin` |
 | `192.168.2.50:8091/metrics` | metrics, for Prometheus only |
 
@@ -84,7 +85,7 @@ calls `agentgateway.lab.orangecluster.nl`:
 | `operator`, a person's machine | token | all five |
 | `leo` | virtual key | `local/`, `ollama/` |
 | `local-dev`, apps in development on a person's machine | virtual key | `local/`, `ollama/`, `typesafe/` |
-| `cluster-diagnostician` | virtual key | `ollama/deepseek-v4.1-flash:1214`, `embark/embedding` |
+| `cluster-analyst`, `cluster-diagnostician` | virtual key each | `ollama/deepseek-v4.1-flash:1214`, `embark/embedding` |
 | `cluster-maintainer`, `cluster-orchestrator` | virtual key each | `ollama/deepseek-v4.1-flash:1214` |
 
 Token callers are in `agentgateway_callers` in
@@ -194,6 +195,7 @@ refusals as Hermes's. Send the header `A2A-Version: 1.0`.
 |---|---|---|
 | `/a2a/cluster-maintainer` | the orchestrator, which asks the other agents | every name in `agentgateway_callers` |
 | `/a2a/cluster-diagnostician` | the diagnostician, for a diagnosis only | `operator`, `hermes`, and `openobserve`, which can only hand in alerts |
+| `/a2a/cluster-analyst` | the analyst, for questions about the AI traces | `operator` |
 
 What the orchestrator does with a message depends on who sends it:
 

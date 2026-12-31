@@ -39,6 +39,25 @@ services:
       - diagnostician-proxy:/sock:ro
       - memory:/data
 
+  analyst:
+    <<: *agent
+    image: cluster-maintainer-analyst:local
+    depends_on: [analyst-proxy]
+    environment:
+      <<: *settings
+      PUBLIC_URL: http://analyst:8080
+      EMBEDDING_MODEL: fake
+      MEMORY_DIR: /data
+      OPENOBSERVE_URL: http://fakes:8000/api/default
+      OPENOBSERVE_LOGIN_FILE: /secrets/openobserve-login
+      REPORT_AT: "${REPORT_AT:-05:00}"
+      REPORT_URL: http://fakes:8000/webhooks/cluster-analyst
+      REPORT_SECRET_FILE: /secrets/report-secret
+    volumes:
+      - ./local/fakes/analyst:/secrets:ro
+      - analyst-proxy:/sock:ro
+      - analyst-memory:/data
+
   maintainer:
     <<: *agent
     image: cluster-maintainer-maintainer:local
@@ -82,6 +101,10 @@ services:
       ALLOWED_HOSTS: fakes:8000
     volumes: [diagnostician-proxy:/sock]
 
+  analyst-proxy:
+    <<: *proxy
+    volumes: [analyst-proxy:/sock]
+
   maintainer-proxy:
     <<: *proxy
     volumes: [maintainer-proxy:/sock]
@@ -115,6 +138,8 @@ networks:
 
 volumes:
   memory:
+  analyst-memory:
   diagnostician-proxy:
+  analyst-proxy:
   maintainer-proxy:
   orchestrator-proxy:

@@ -2,7 +2,7 @@
   "version": 8,
   "dashboardId": "",
   "title": "Cluster maintainer",
-  "description": "The cluster maintainer's orchestrator and diagnostician on the RISC-V board 192.168.2.48. A task is one question or one update, counted when it ends. The weekly check counts only in the panel on the maintainer's work. Up is 0 when the program or the board is down. The programs' logs stay on the board, so there is no log panel. The maintainer has no port, so it is not here. Pushed from git on every apply: edits made here are overwritten.",
+  "description": "The cluster maintainer's orchestrator, diagnostician and analyst on the RISC-V board 192.168.2.48. A task is one question or one update, counted when it ends. The weekly check counts only in the panel on the maintainer's work. Up is 0 when the program or the board is down. The programs' logs stay on the board, so there is no log panel. The maintainer has no port, so it is not here. Pushed from git on every apply: edits made here are overwritten.",
   "role": "",
   "owner": "",
   "created": "2026-12-27T00:00:00Z",

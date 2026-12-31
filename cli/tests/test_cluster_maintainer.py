@@ -20,10 +20,11 @@ from tests.test_agentgateway import APPS, INFRA, REPO_ROOT, SERVICES, _block, _c
 APP = REPO_ROOT / "applications" / "cluster-maintainer"
 BOOTSTRAP = REPO_ROOT / "bootstrap"
 PLAYBOOK = BOOTSTRAP / "playbooks" / "configure_cluster_maintainer.yml"
-PROGRAMS = {"diagnostician", "maintainer", "orchestrator"}
+PROGRAMS = {"analyst", "diagnostician", "maintainer", "orchestrator"}
 CHAT = "ollama/deepseek-v4.1-flash:1214"
 GATEWAY = "agentgateway.lab.orangecluster.nl:443"
-REPORT_ROUTES = {"hermes-maintainer-report", "hermes-diagnosis-report"}
+OPENOBSERVE = "openobserve.lab.orangecluster.nl:443"
+REPORT_ROUTES = {"hermes-maintainer-report", "hermes-diagnosis-report", "hermes-trace-report"}
 
 
 def compose(*profiles: str) -> dict[str, Any]:
@@ -132,9 +133,10 @@ def test_compose_leaves_the_agents_no_way_out_but_their_proxy() -> None:
         for program in PROGRAMS
     }
     assert hosts == {
+        "analyst": {GATEWAY, OPENOBSERVE},
         "diagnostician": {
             GATEWAY,
-            "openobserve.lab.orangecluster.nl:443",
+            OPENOBSERVE,
             "nomad.lab.orangecluster.nl:443",
         },
         "maintainer": {GATEWAY, "api.github.com:443", "codeload.github.com:443"},
@@ -155,6 +157,7 @@ def test_gateway_lets_each_caller_reach_only_its_own_agents(tmp_path: Path) -> N
     callers = {
         "cluster-maintainer-a2a": sorted(known),
         "cluster-diagnostician-a2a": ["hermes", "openobserve", "operator"],
+        "cluster-analyst-a2a": ["operator"],
     }
     # test_maintainer_report.py holds what the reports' routes let through.
     assert set(found) == {"hermes-a2a", *REPORT_ROUTES, *callers}
@@ -187,7 +190,7 @@ def test_openobserve_reaches_the_diagnostician_as_itself(tmp_path: Path) -> None
 def test_gateway_shows_another_token_per_caller_and_agent(tmp_path: Path) -> None:
     found = routes(tmp_path)
     tokens: list[str] = []
-    for name in ("cluster-maintainer-a2a", "cluster-diagnostician-a2a"):
+    for name in ("cluster-maintainer-a2a", "cluster-diagnostician-a2a", "cluster-analyst-a2a"):
         [credential] = found[name]["policies"]["backendAuth"]["credentials"]
         assert credential["location"] == {"header": {"name": "authorization", "prefix": "Bearer "}}
         shown, by = re.fullmatch(r"(\{.*?\})(.*)", credential["expression"]).groups()  # type: ignore[union-attr]
@@ -201,9 +204,11 @@ def test_gateway_shows_another_token_per_caller_and_agent(tmp_path: Path) -> Non
                 "cluster-maintainer-a2a": ".with(own, jwt.gateway_caller in own ? "
                 'own[jwt.gateway_caller] : "$CLUSTER_A2A_ORCHESTRATOR_AGENT")',
                 "cluster-diagnostician-a2a": "[jwt.gateway_caller]",
+                "cluster-analyst-a2a": "[jwt.gateway_caller]",
             }[name]
         )
     assert sorted(tokens) == [
+        "$CLUSTER_A2A_ANALYST_OPERATOR",
         "$CLUSTER_A2A_DIAGNOSTICIAN_HERMES",
         "$CLUSTER_A2A_DIAGNOSTICIAN_OPENOBSERVE",
         "$CLUSTER_A2A_DIAGNOSTICIAN_OPERATOR",
@@ -245,7 +250,7 @@ def test_gateway_and_programs_hold_the_same_token_and_no_two_share_one(tmp_path:
         for line in lines.splitlines()
     ]
     tokens = [token for _, _, token in known]
-    assert len(tokens) == len(set(tokens)) == 8
+    assert len(tokens) == len(set(tokens)) == 9
     assert loaded["gateway"] == {
         f"CLUSTER_A2A_{program}_{caller}".upper(): token
         for program, caller, token in known
@@ -328,19 +333,24 @@ def test_credentials_for_nomad_only_read() -> None:
     assert re.search(r"policies\s+= \[nomad_acl_policy\.dash_read\.name\]", token)
 
 
-def test_credentials_go_to_one_program_each() -> None:
+def owned_secrets() -> dict[str, set[str]]:
+    """The Vault secrets that the playbook puts in each program's folder."""
     [sort] = [t for t in play()["tasks"] if t["name"] == "Sort the credentials by program"]
     text = sort["ansible.builtin.set_fact"]["credentials"]
     parts = re.split(r"\{'program': '(\w+)'\}", text)
-    owned = dict(zip(parts[1::2], parts[0::2], strict=False))
-    assert set(owned) == PROGRAMS
-    assert set(re.findall(r"found\.(\w+)", owned["diagnostician"])) == {
-        "diagnostician",
-        "openobserve",
-        "nomad",
+    return {
+        program: {a or b for a, b in re.findall(r"found(?:\.(\w+)|\['([\w-]+)'\])", part)}
+        for program, part in zip(parts[1::2], parts[0::2], strict=False)
     }
-    assert set(re.findall(r"found\.(\w+)", owned["orchestrator"])) == {"orchestrator"}
-    assert set(re.findall(r"found\.(\w+)", owned["maintainer"])) == {"maintainer", "github"}
+
+
+def test_credentials_go_to_one_program_each() -> None:
+    assert owned_secrets() == {
+        "diagnostician": {"diagnostician", "openobserve", "nomad"},
+        "analyst": {"analyst", "openobserve-analyst"},
+        "orchestrator": {"orchestrator"},
+        "maintainer": {"maintainer", "github"},
+    }
     for program, service in ((p, compose("maintainer")["services"][p]) for p in PROGRAMS):
         [secrets] = [v for v in service["volumes"] if v["target"] == "/secrets"]
         assert secrets["source"] == f"/etc/cluster-maintainer/{program}"
@@ -411,7 +421,7 @@ def test_metrics_of_the_board_and_the_agents_are_for_prometheus_only() -> None:
 
 
 def test_gateway_passes_no_request_for_the_metrics(tmp_path: Path) -> None:
-    for name in ("cluster-maintainer-a2a", "cluster-diagnostician-a2a"):
+    for name in ("cluster-maintainer-a2a", "cluster-diagnostician-a2a", "cluster-analyst-a2a"):
         [_, rule] = routes(tmp_path)[name]["policies"]["authorization"]["rules"]
         gets = [part for part in rule["require"].split(" || ") if '"POST"' not in part]
         assert gets == [
@@ -434,3 +444,146 @@ def test_the_board_hides_every_credential_from_the_output() -> None:
     ):
         [task] = [t for t in play()["tasks"] if t["name"] == name]
         assert task["no_log"] is True, name
+
+
+# ---- the analyst ----
+
+
+def test_the_analyst_runs_apart_on_the_board() -> None:
+    config = compose("maintainer")
+    services = config["services"]
+    analyst, other = services["analyst"], services["diagnostician"]
+    assert list(analyst["networks"]) == ["agents"]
+    proxy = services["analyst-proxy"]["environment"]
+    assert set(proxy["ALLOWED_HOSTS"].split(",")) == {GATEWAY, OPENOBSERVE}
+    assert analyst["environment"]["MODEL"] == CHAT
+
+    def mounted(service: dict[str, Any], target: str) -> dict[str, Any]:
+        [volume] = [v for v in service["volumes"] if v["target"] == target]
+        found: dict[str, Any] = volume
+        return found
+
+    assert mounted(analyst, "/data")["type"] == "volume"
+    assert mounted(analyst, "/data")["source"] != mounted(other, "/data")["source"]
+    secrets = mounted(analyst, "/secrets")
+    assert (secrets["source"], secrets["read_only"]) == ("/etc/cluster-maintainer/analyst", True)
+    sockets = [s for s in services if mounted_at(services[s], "/sock") == "analyst-proxy"]
+    assert sorted(sockets) == ["analyst", "analyst-proxy"]
+    for limit in ("read_only", "cap_drop", "security_opt", "mem_limit", "restart", "logging"):
+        assert analyst[limit] == other[limit], limit
+        assert services["analyst-proxy"][limit] == services["diagnostician-proxy"][limit], limit
+
+
+def mounted_at(service: dict[str, Any], target: str) -> str | None:
+    return next((v["source"] for v in service["volumes"] if v["target"] == target), None)
+
+
+def test_the_analysts_image_is_attacked_before_it_ships() -> None:
+    dockerfile = (APP / "Dockerfile").read_text()
+    targets = re.findall(r"^FROM .* AS (\S+)$", dockerfile, re.M)
+    assert {"analyst", "analyst-attack"} <= set(targets)
+    assert "\nFROM analyst AS analyst-attack\n" in dockerfile
+    [memory] = re.findall(r"^FROM source AS memory$.*?(?=^FROM )", dockerfile, re.M | re.S)
+    assert re.search(r"tags=grafeo\b", memory)
+    [build] = re.findall(r"go build .*", memory)
+    assert "-tags $tags" in build and "./cmd/analyst" in build
+    assert dockerfile.count("./cmd/analyst ") == 2  # the program and its attack
+
+    recipe = re.search(
+        r"^test-sandbox-on .*?(?=^\S*#|^\w)", (APP / "justfile").read_text() + "\nx", re.M | re.S
+    )
+    assert recipe
+    head, body = recipe[0].split("\n", 1)
+    built = re.search(r'_build PLATFORM "([^"]*)"', head)
+    assert built and {"analyst", "analyst-attack"} <= set(built[1].split())
+    copied = re.search(r"for name in (.*?); do", body)
+    assert copied
+    listed = subprocess.run(
+        ["bash", "-c", f"echo {copied[1]}"], capture_output=True, text=True, check=True
+    )
+    assert set(listed.stdout.split()) == set(built[1].split())
+
+    attacks = (APP / "images_test.py").read_text()
+    names = re.search(r"^WITH_MEMORY = (\(.*\))$", attacks, re.M)
+    assert names and "analyst" in names[1]
+    assert re.search(r"^PROGRAMS = \(\*WITH_MEMORY,", attacks, re.M)
+    assert 'self.refuses_faults("analyst", "/analyst")' in attacks
+
+
+def test_the_analysts_login_reads_traces_and_scores_only() -> None:
+    secrets = (APPS / "secrets.tf").read_text()
+    login = _block(secrets, 'resource "terraform_data" "openobserve_cluster_analyst_login" {')
+    assert re.findall(r'"([\w:]+=Allow\w+)"', login) == [
+        "traces:default=AllowGet",
+        "logs:_llm_scores=AllowGet",
+    ]
+    user = "cluster-analyst@lab.orangecluster.nl"
+    path = "vault_kv_secret_v2.openobserve_cluster_analyst_login.name"
+    assert f'"{user}"' in login and path in login
+    assert secrets.count(user) == 1
+    assert secrets.count(path) == 1
+    assert secrets.count('"default/cluster-maintainer/openobserve-analyst"') == 1
+    diagnostician = _block(
+        secrets, 'resource "terraform_data" "openobserve_cluster_diagnostician_login" {'
+    )
+    assert "traces:" not in diagnostician
+
+
+def test_the_analysts_credentials_go_to_it_alone() -> None:
+    [read] = [t for t in play()["tasks"] if t["name"] == "Read the credentials from Vault"]
+    own = {"analyst", "openobserve-analyst"}
+    assert own <= set(read["loop"])
+    owned = owned_secrets()
+    assert owned["analyst"] == own
+    for program, secrets in owned.items():
+        assert program == "analyst" or not own & secrets, program
+    routes = play()["vars"]["routes"]
+    assert [r["program"] for r in routes].count("analyst") == 1
+    for field in ("port", "container"):
+        values = [r[field] for r in routes]
+        assert len(values) == len(set(values)), field
+
+
+def test_the_analysts_gateway_key_is_its_own(tmp_path: Path) -> None:
+    config = _block((APPS / "variables.tf").read_text(), 'variable "agentgateway_virtual_keys" {')
+    keys = _console(tmp_path, config, "var.agentgateway_virtual_keys")
+    environment = compose()["services"]["analyst"]["environment"]
+    assert sorted(keys["cluster-analyst"]) == sorted(
+        [environment["MODEL"], environment["EMBEDDING_MODEL"]]
+    )
+    package = APP / "internal" / "analyst"
+    name = re.search(r'^const Name = "(.*)"$', (package / "handler.go").read_text(), re.M)
+    assert name and name[1] == "cluster-analyst"
+    assert "gateway_caller <> '` + Name + `'" in (package / "traces.go").read_text()
+
+
+def test_only_the_operator_reaches_the_analyst(tmp_path: Path) -> None:
+    found = routes(tmp_path)
+    url = compose()["services"]["analyst"]["environment"]["PUBLIC_URL"]
+    path = url.removeprefix("https://agentgateway.lab.orangecluster.nl")
+    [route] = [r for r in found.values() if r["matches"] == [{"path": {"pathPrefix": path}}]]
+    [port] = [r["port"] for r in play()["vars"]["routes"] if r["program"] == "analyst"]
+    assert route["backends"] == [{"host": f"192.168.2.48:{port}"}]
+    policies = route["policies"]
+    assert policies["jwtAuth"] == found["hermes-a2a"]["policies"]["jwtAuth"]
+    who, what = policies["authorization"]["rules"]
+    assert who == {"require": 'jwt.gateway_caller in ["operator"]'}
+    assert what == found["hermes-a2a"]["policies"]["authorization"]["rules"][1]
+    assert "ListTasks" not in what["require"]
+    [credential] = policies["backendAuth"]["credentials"]
+    [token] = json.loads(re.match(r"\{.*?\}", credential["expression"])[0]).values()  # type: ignore[index]
+    others = json.dumps([r for r in found.values() if r is not route])
+    assert token == "$CLUSTER_A2A_ANALYST_OPERATOR"
+    assert token not in others
+
+
+def test_the_reference_names_the_analysts_addresses() -> None:
+    reference = (REPO_ROOT / "docs" / "reference" / "llm-gateway.md").read_text()
+    host = "https://agentgateway.lab.orangecluster.nl"
+    board = (APP / "compose.board.yaml").read_text()
+    live = yaml.safe_load((APP / "compose.live.yaml").read_text())
+    public = re.search(rf"PUBLIC_URL: {host}(\S+analyst)$", board, re.M)
+    assert public
+    report = live["services"]["analyst"]["environment"]["REPORT_URL"].removeprefix(host)
+    for path in (public[1], report):
+        assert f"{path}`" in reference, path

@@ -12,7 +12,8 @@ RUN = uuid.uuid4().hex[:8]
 TAG = os.environ.get("TAG", "local")
 NETWORK = f"cm-{RUN}"
 SECRETS, FORBIDDEN = f"cm-{RUN}-secrets", f"cm-{RUN}-forbidden"
-PROGRAMS = ("diagnostician", "maintainer")
+WITH_MEMORY = ("diagnostician", "analyst")
+PROGRAMS = (*WITH_MEMORY, "maintainer")
 
 # What a deployment must give each program, and nothing more.
 LIMITS = [
@@ -36,6 +37,15 @@ SETTINGS = {
         "MEMORY_DIR": "/data",
         "OPENOBSERVE_URL": "http://peer:8000",
         "OPENOBSERVE_LOGIN_FILE": "/secrets/login",
+        "REPORT_URL": "http://peer:8000",
+        "REPORT_SECRET_FILE": "/secrets/token",
+    },
+    "analyst": {
+        "EMBEDDING_MODEL": "e",
+        "MEMORY_DIR": "/data",
+        "OPENOBSERVE_URL": "http://peer:8000",
+        "OPENOBSERVE_LOGIN_FILE": "/secrets/login",
+        "REPORT_AT": "05:00",
         "REPORT_URL": "http://peer:8000",
         "REPORT_SECRET_FILE": "/secrets/token",
     },
@@ -105,8 +115,8 @@ def program_args(program: str) -> list[str]:
         "-v",
         f"cm-{RUN}-{program}-proxy:/sock:ro",
     ]
-    if program == "diagnostician":
-        args += ["-v", f"cm-{RUN}-data:/data"]
+    if program in WITH_MEMORY:
+        args += ["-v", f"cm-{RUN}-{program}-data:/data"]
     return args
 
 
@@ -209,7 +219,7 @@ class TestProxyAllowsOnlyTheListedHosts(ImageTest):
                     "filters",
                 ).stdout
                 self.assertEqual(set(filters.split()), {"2"}, filters)
-                if program == "diagnostician":
+                if program in WITH_MEMORY:
                     self.assertIn("the model says all is well", asked.stdout)
                 else:
                     # It asks GitHub first, which this proxy does not list.
@@ -218,12 +228,14 @@ class TestProxyAllowsOnlyTheListedHosts(ImageTest):
 
 class TestMemoryWorksInTheImage(ImageTest):
     def test(self) -> None:
-        self.attack("diagnostician", "memory", "TestMemoryInsideTheImage")
+        for program in WITH_MEMORY:
+            self.attack(program, "memory", "TestMemoryInsideTheImage")
 
 
 class TestRefusesToStartWithoutItsLimits(ImageTest):
     def test(self) -> None:
         self.refuses_faults("diagnostician", "/diagnostician")
+        self.refuses_faults("analyst", "/analyst")
         self.refuses_faults("maintainer", "/maintainer")
         self.refuses_faults("maintainer", "/maintainer", "check")
 

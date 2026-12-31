@@ -15,7 +15,9 @@ from tests.test_agentgateway import APPS, INFRA, REPO_ROOT, SERVICES, _block, _g
 
 PATH = "/webhooks/cluster-maintainer"
 DIAGNOSIS = "/webhooks/cluster-diagnostician"
+TRACES = "/webhooks/cluster-analyst"
 SECRET = "DIAGNOSIS_WEBHOOK_SECRET"
+TRACES_SECRET = "TRACES_WEBHOOK_SECRET"
 BOARD = REPO_ROOT / "applications" / "cluster-maintainer"
 PLAYBOOK = REPO_ROOT / "bootstrap" / "playbooks" / "configure_cluster_maintainer.yml"
 
@@ -43,8 +45,22 @@ def test_hermes_delivers_a_diagnosis_without_remembering_it() -> None:
     """A model wrote it from the logs, and Hermes stores a mirrored text as the
     operator's own words (ADR 0077)."""
     routes = _webhook()["extra"]["routes"]
-    assert set(routes) == {PATH.rsplit("/", 1)[1], DIAGNOSIS.rsplit("/", 1)[1]}
     route = dict(routes[DIAGNOSIS.rsplit("/", 1)[1]])
+    assert route.pop("secret")
+    assert route == {
+        "signature": "generic",
+        "prompt": "{text}",
+        "deliver": "telegram",
+        "deliver_only": True,
+    }
+
+
+def test_hermes_delivers_a_trace_report_without_remembering_it() -> None:
+    """A model wrote it from the traces, so the same holds (ADR 0077)."""
+    routes = _webhook()["extra"]["routes"]
+    assert set(routes) == {path.rsplit("/", 1)[1] for path in (PATH, DIAGNOSIS, TRACES)}
+    live = yaml.safe_load((BOARD / "compose.live.yaml").read_text())["services"]
+    route = dict(routes[live["analyst"]["environment"]["REPORT_URL"].rsplit("/", 1)[1]])
     assert route.pop("secret")
     assert route == {
         "signature": "generic",
@@ -83,6 +99,28 @@ def test_the_diagnosis_route_has_a_secret_of_its_own() -> None:
     assert re.search(r"\(found\.diagnostician\s*\|[^+]*'program': 'diagnostician'", copied)
 
 
+def test_the_trace_report_has_a_secret_of_its_own() -> None:
+    route = _webhook()["extra"]["routes"][TRACES.rsplit("/", 1)[1]]
+    assert route["secret"] == f"$$${{env:{TRACES_SECRET}}}"
+
+    secrets = (APPS / "secrets.tf").read_text()
+    source = "random_id.cluster_trace_report.b64_url"
+    assert "byte_length = 32" in _block(secrets, 'resource "random_id" "cluster_trace_report" {')
+    assert source in _block(secrets, 'resource "vault_kv_secret_v2" "hermes_trace_report" {')
+    board = _block(secrets, 'resource "vault_kv_secret_v2" "cluster_maintainer" {')
+    assert f'each.key != "analyst" ? {{}} : {{ report-secret = {source} }}' in board
+    assert secrets.count(source) == 2
+
+    job = (SERVICES / "hermes.hcl").read_text()
+    read = '{{- with secret "${trace_report_secret}" }}'
+    assert job.count(f"{read}\n{TRACES_SECRET}={{{{ .Data.data.secret }}}}") == 1
+    given = re.search(r"trace_report_secret\s+= (.*)", (APPS / "services.tf").read_text())
+    assert given and given[1] == "vault_kv_secret_v2.hermes_trace_report.path"
+
+    base = yaml.safe_load((BOARD / "compose.yaml").read_text())["services"]
+    assert base["analyst"]["environment"]["REPORT_SECRET_FILE"] == "/secrets/report-secret"
+
+
 def _start_script() -> str:
     """The start script as Nomad writes it."""
     job = (SERVICES / "hermes.hcl").read_text()
@@ -95,7 +133,7 @@ def _start_script() -> str:
     return body
 
 
-def test_hermes_does_not_start_without_the_diagnosis_secret(tmp_path: Path) -> None:
+def _refuses_to_start_without(name: str, tmp_path: Path) -> None:
     """Unset, Hermes takes the text from git as the secret. Empty, its webhook does
     not start, and the maintainer's reports stop too (spike:alerts-trigger-diagnosis/1)."""
     (tmp_path / "src").mkdir()
@@ -105,9 +143,9 @@ def test_hermes_does_not_start_without_the_diagnosis_secret(tmp_path: Path) -> N
     body = _start_script().replace("${github_token_file}", str(token))
     body = body.replace("${hermes_install}", str(tmp_path))
     script.write_text(body.replace("/opt/data", str(tmp_path)))
-    for name, line in {"hermes": 'echo "started: $*"', "python": ":"}.items():
-        (tmp_path / name).write_text(f"#!/bin/sh\n{line}\n")
-        (tmp_path / name).chmod(0o755)
+    for program, line in {"hermes": 'echo "started: $*"', "python": ":"}.items():
+        (tmp_path / program).write_text(f"#!/bin/sh\n{line}\n")
+        (tmp_path / program).chmod(0o755)
 
     def start(**env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -118,13 +156,22 @@ def test_hermes_does_not_start_without_the_diagnosis_secret(tmp_path: Path) -> N
             timeout=30,
         )
 
-    for env in ({}, {SECRET: ""}, {SECRET: f"${{env:{SECRET}}}"}):
-        refused = start(**env)
+    others = {one: "a-Real_value" for one in (SECRET, TRACES_SECRET) if one != name}
+    for env in ({}, {name: ""}, {name: f"${{env:{name}}}"}):
+        refused = start(**others, **env)
         assert refused.returncode != 0, env
         assert "started" not in refused.stdout
-        assert SECRET in refused.stderr
-    started = start(**{SECRET: "a-Real_value"})
+        assert name in refused.stderr
+    started = start(**others, **{name: "a-Real_value"})
     assert (started.returncode, started.stdout) == (0, "started: gateway run\n"), started.stderr
+
+
+def test_hermes_does_not_start_without_the_diagnosis_secret(tmp_path: Path) -> None:
+    _refuses_to_start_without(SECRET, tmp_path)
+
+
+def test_hermes_does_not_start_without_the_trace_report_secret(tmp_path: Path) -> None:
+    _refuses_to_start_without(TRACES_SECRET, tmp_path)
 
 
 def _webhook_routes(tmp_path: Path) -> dict[str, dict[str, Any]]:
@@ -143,10 +190,7 @@ def test_the_gateway_passes_on_one_path_and_method(tmp_path: Path) -> None:
 
 def test_the_gateway_passes_a_diagnosis_on_one_path_and_method(tmp_path: Path) -> None:
     found = _webhook_routes(tmp_path)
-    assert [m for r in found.values() for m in r["matches"]] == [
-        {"path": {"exact": PATH}},
-        {"path": {"exact": DIAGNOSIS}},
-    ]
+    assert found["hermes-diagnosis-report"]["matches"] == [{"path": {"exact": DIAGNOSIS}}]
     maintainer, diagnosis = found["hermes-maintainer-report"], found["hermes-diagnosis-report"]
     assert diagnosis["policies"] == maintainer["policies"]
     live = yaml.safe_load((BOARD / "compose.live.yaml").read_text())["services"]
@@ -154,6 +198,18 @@ def test_the_gateway_passes_a_diagnosis_on_one_path_and_method(tmp_path: Path) -
     assert url == f"https://agentgateway.lab.orangecluster.nl{DIAGNOSIS}"
     allowed = live["diagnostician-proxy"]["environment"]["ALLOWED_HOSTS"].split(",")
     assert "agentgateway.lab.orangecluster.nl:443" in allowed
+
+
+def test_the_gateway_passes_a_trace_report_on_one_path_and_method(tmp_path: Path) -> None:
+    live = yaml.safe_load((BOARD / "compose.live.yaml").read_text())["services"]
+    url = live["analyst"]["environment"]["REPORT_URL"]
+    host = "https://agentgateway.lab.orangecluster.nl"
+    assert url == f"{host}{TRACES}"
+    found = _webhook_routes(tmp_path)
+    matches = [m for r in found.values() for m in r["matches"]]
+    assert matches == [{"path": {"exact": path}} for path in (PATH, DIAGNOSIS, TRACES)]
+    [route] = [r for r in found.values() if r["matches"] == [{"path": {"exact": TRACES}}]]
+    assert route["policies"] == found["hermes-maintainer-report"]["policies"]
 
 
 def test_the_board_sends_it_there() -> None:

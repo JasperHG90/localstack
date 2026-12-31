@@ -17,6 +17,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/shown"
 )
 
 // Cluster is what the diagnostician reads. OpenObserve holds the logs of every task
@@ -73,14 +74,14 @@ func (c *Cluster) nomadStatus(ctx context.Context, in statusInput) (any, error) 
 	}
 	var nodes []nodeStatus
 	if err := c.Nomad.GetJSON(ctx, "/v1/nodes", nil, &nodes); err != nil {
-		return nil, failed(ctx, err)
+		return nil, shown.Failed(ctx, err)
 	}
 	var jobs []struct {
 		Name, Type, Status string
 		JobSummary         struct{ Summary map[string]map[string]int }
 	}
 	if err := c.Nomad.GetJSON(ctx, "/v1/jobs", nil, &jobs); err != nil {
-		return nil, failed(ctx, err)
+		return nil, shown.Failed(ctx, err)
 	}
 	out := struct {
 		Nodes []nodeStatus
@@ -120,7 +121,7 @@ type nomadAlloc struct {
 func (c *Cluster) nomadJob(ctx context.Context, job string) (any, error) {
 	var allocs []nomadAlloc
 	if err := c.Nomad.GetJSON(ctx, "/v1/job/"+url.PathEscape(job)+"/allocations", nil, &allocs); err != nil {
-		return nil, failed(ctx, err)
+		return nil, shown.Failed(ctx, err)
 	}
 	if len(allocs) == 0 {
 		return "no allocations for a job with that exact name", nil
@@ -134,7 +135,7 @@ func (c *Cluster) nomadJob(ctx context.Context, job string) (any, error) {
 		for name, state := range a.TaskStates {
 			t := taskStatus{State: state.State, Failed: state.Failed, Restarts: state.Restarts}
 			for _, e := range state.Events[max(0, len(state.Events)-5):] {
-				seenBy(ctx).add(e.DisplayMessage)
+				shown.By(ctx).Add(e.DisplayMessage)
 				t.Events = append(t.Events, api.Clip(fmt.Sprintf("%s %s: %s", stamp(e.Time), e.Type, e.DisplayMessage), 400))
 			}
 			tasks[name] = t
@@ -207,7 +208,7 @@ func (c *Cluster) searchLogs(ctx context.Context, in logsInput) (any, error) {
 	}
 	hits, err := c.logLines(ctx, sql, in)
 	if err != nil {
-		return nil, failed(ctx, err)
+		return nil, shown.Failed(ctx, err)
 	}
 	if len(hits) == 0 {
 		return "no lines match in this window. That is no proof of health: check that the host still ships lines at all", nil
@@ -220,7 +221,7 @@ func (c *Cluster) searchLogs(ctx context.Context, in logsInput) (any, error) {
 		}
 		if line, ok := hit["body"].(string); ok {
 			hit["body"] = api.Clip(line, 1000)
-			seenBy(ctx).add(line)
+			shown.By(ctx).Add(line)
 		}
 	}
 	return hits, nil
@@ -273,7 +274,7 @@ func (c *Cluster) Known(ctx context.Context, kind, name string) error {
 		return fmt.Errorf("%s:%s may not exist: it is not in %s. Use its exact name", kind, name, strings.Join(looked, ", "))
 	}
 	for _, err := range failures {
-		failed(ctx, err)
+		shown.Failed(ctx, err)
 	}
 	return fmt.Errorf("could not check that %s:%s exists: %w", kind, name, errors.Join(failures...))
 }
@@ -333,12 +334,12 @@ func (c *Cluster) queryMetrics(ctx context.Context, in metricsInput) (any, error
 	}
 	series, err := c.series(ctx, path, query)
 	if err != nil {
-		return nil, failed(ctx, err)
+		return nil, shown.Failed(ctx, err)
 	}
 	if series == "" {
 		return "no series match. Either the condition is false, or OpenObserve does not hold this metric", nil
 	}
-	seenBy(ctx).add(series)
+	shown.By(ctx).Add(series)
 	return series, nil
 }
 

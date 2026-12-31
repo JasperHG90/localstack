@@ -772,6 +772,7 @@ resource "vault_kv_secret_v2" "cluster_maintainer" {
     },
     each.key != "orchestrator" ? {} : { report-secret = random_id.cluster_maintainer_report.b64_url },
     each.key != "diagnostician" ? {} : { report-secret = random_id.cluster_diagnosis_report.b64_url },
+    each.key != "analyst" ? {} : { report-secret = random_id.cluster_trace_report.b64_url },
   ))
 }
 
@@ -797,6 +798,17 @@ resource "vault_kv_secret_v2" "hermes_diagnosis_report" {
   mount     = var.secret_mount
   name      = "default/hermes/diagnosis-report"
   data_json = jsonencode({ secret = random_id.cluster_diagnosis_report.b64_url })
+}
+
+### The analyst signs with a third one: a trace can steer its report too.
+resource "random_id" "cluster_trace_report" {
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "hermes_trace_report" {
+  mount     = var.secret_mount
+  name      = "default/hermes/trace-report"
+  data_json = jsonencode({ secret = random_id.cluster_trace_report.b64_url })
 }
 
 ### The same tokens for agentgateway, which shows them to the programs.
@@ -847,6 +859,48 @@ resource "terraform_data" "openobserve_cluster_diagnostician_login" {
       "logs:nomad=AllowGet",
       "logs:journal=AllowGet",
       "metrics:_all_default=AllowGet",
+    ])
+  }
+}
+
+### The analyst's OpenObserve login. It reads the traces, which hold every gateway
+### caller's prompts, and the scores that evaluations gave them. Nothing else.
+resource "vault_kv_secret_v2" "openobserve_cluster_analyst_login" {
+  mount = var.secret_mount
+  name  = "default/cluster-maintainer/openobserve-analyst"
+  data_json = jsonencode({
+    user  = "unset"
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
+resource "terraform_data" "openobserve_cluster_analyst_login" {
+  triggers_replace = timestamp()
+
+  provisioner "local-exec" {
+    command = join(" ", [
+      "${abspath(path.root)}/../../scripts/openobserve_mint_service_login.sh",
+      "orangepi@192.168.2.29",
+      "${abspath(path.root)}/../../.ssh/id_rsa",
+      var.secret_mount,
+      vault_kv_secret_v2.openobserve_root.name,
+      vault_kv_secret_v2.openobserve_cluster_analyst_login.name,
+      "cluster-analyst@lab.orangecluster.nl",
+      "cluster_analyst",
+      "traces:default=AllowGet",
+      "logs:_llm_scores=AllowGet",
     ])
   }
 }

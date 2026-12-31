@@ -9,7 +9,6 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -17,6 +16,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory/memorytest"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
@@ -137,10 +137,9 @@ func (o *outside) run(t *testing.T, do func()) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	graph := &factGraph{sessions: map[string]string{}}
-	export := filepath.Join(t.TempDir(), "facts.json")
+	_, facts := memorytest.New(t)
 	synctest.Test(t, func(t *testing.T) {
-		if o.handler, err = NewHandler(t.Context(), env, &Memory{graph: graph, export: export}); err != nil {
+		if o.handler, err = NewHandler(t.Context(), env, facts); err != nil {
 			t.Fatal(err)
 		}
 		do()

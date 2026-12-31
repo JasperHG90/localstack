@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/analyst"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/orchestrator"
@@ -132,6 +133,40 @@ func TestOrchestratorRefusesABadCheckTime(t *testing.T) {
 		env := append(complete(orchestrator.Settings), "CHECK_AT="+at)
 		if out := start(t, "orchestrator", env); !strings.Contains(out, "CHECK_AT") {
 			t.Errorf("CHECK_AT=%q: %s", at, out)
+		}
+	}
+}
+
+func TestAnalystSharesNoAgentPackage(t *testing.T) {
+	agents := []string{"analyst", "diagnostician", "maintainer", "orchestrator"}
+	for _, program := range agents {
+		deps := dependencies(t, program)
+		for _, agent := range agents {
+			if held := slices.Contains(deps, module+"/internal/"+agent); held != (agent == program) {
+				t.Errorf("%s holds the code of the %s: %v", program, agent, held)
+			}
+		}
+		remembers := slices.ContainsFunc(deps, func(dep string) bool { return strings.Contains(dep, "grafeo") })
+		if want := program == "analyst" || program == "diagnostician"; remembers != want {
+			t.Errorf("%s holds the memory library: %v", program, remembers)
+		}
+	}
+}
+
+func TestAnalystRefusesWhatIsNotItsOwn(t *testing.T) {
+	for _, name := range []string{"GITHUB_TOKEN_FILE", "GITHUB_REPO", "NOMAD_TOKEN_FILE", "DIAGNOSTICIAN_TOKEN_FILE", "MAINTAINER_TOKEN_FILE"} {
+		env := append(complete(analyst.Settings), "REPORT_AT=05:00", name+"=/run/x")
+		if out := start(t, "analyst", env); !strings.Contains(out, name+" is set, and this program must not have it") {
+			t.Errorf("started with %s: %s", name, out)
+		}
+	}
+}
+
+func TestAnalystRefusesABadReportTime(t *testing.T) {
+	for _, at := range []string{"", "25:00", "Mon 06:00"} {
+		env := append(complete(analyst.Settings), "REPORT_AT="+at)
+		if out := start(t, "analyst", env); !strings.Contains(out, "REPORT_AT") {
+			t.Errorf("REPORT_AT=%q: %s", at, out)
 		}
 	}
 }

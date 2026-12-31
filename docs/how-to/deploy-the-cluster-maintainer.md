@@ -48,7 +48,7 @@ for up to a minute.
 ### Step 2: Store a GitHub token
 
 The maintainer program files issues and draft pull requests, and stays off until
-it has a token. The other two run without it. Make a fine-grained token on
+it has a token. The others run without it. Make a fine-grained token on
 GitHub that can only read this repository. `DRY_RUN` is on, so the program
 prints what it would file. Then store it, and paste the token when the command
 waits:

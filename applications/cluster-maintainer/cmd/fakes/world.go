@@ -21,8 +21,19 @@ import (
 // crash is the one problem on the fake cluster.
 const crash = "web was killed: out of memory, limit 64 MiB"
 
+// traced has every column that the analyst asks for, for each of its queries.
+var traced = map[string]any{
+	"caller": "hermes", "agent": "hermes", "model": "fake", "tool": "viking_search", "status": "403", "session": "s-1",
+	"calls": 12, "failed": 3, "tokens": 4096, "times": 5, "maybe_errors": 2, "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+	"arguments": `{"query":"oranges"}`, "result": "error: no index",
+}
+
 func openObserve(mux *http.ServeMux) {
-	mux.HandleFunc("POST /api/default/_search", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("POST /api/default/_search", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("type") == "traces" {
+			answer(w, map[string]any{"hits": []any{traced}})
+			return
+		}
 		answer(w, map[string]any{"hits": []any{map[string]any{
 			"_timestamp": time.Now().UnixMicro(), "host": "node-1", "nomad_job": "web", "task": "web", "body": crash,
 		}}})
@@ -117,6 +128,10 @@ var (
 		{"query_metrics", `{"query":"up"}`},
 		{"search_logs", `{"stream":"nomad"}`},
 	}
+	traceQuestion = []call{
+		{"recall", `{"query":"what is normal?"}`},
+		{"model_calls", `{"failed":true}`},
+	}
 	updateCheck = []call{
 		{"list_updates", `{}`},
 		{"release_notes", `{"component":"alloy"}`},
@@ -155,6 +170,8 @@ func model(mux *http.ServeMux) {
 		script := diagnosis
 		for _, tool := range in.Tools {
 			switch tool.Function.Name {
+			case traceQuestion[1].tool:
+				script = traceQuestion
 			case updateCheck[0].tool:
 				script = updateCheck
 			case "start_update_check":

@@ -20,6 +20,15 @@ services:
     # The forwarder on the board needs an address that stays.
     networks: {agents: {ipv4_address: 172.30.0.11}}
 
+  analyst:
+    <<: *board
+    image: cluster-maintainer-analyst:riscv64
+    environment:
+      <<: *model
+      PUBLIC_URL: https://agentgateway.lab.orangecluster.nl/a2a/cluster-analyst
+    volumes: [/etc/cluster-maintainer/analyst:/secrets:ro]
+    networks: {agents: {ipv4_address: 172.30.0.12}}
+
   # It needs a GitHub token, so it starts only with its profile.
   maintainer:
     <<: *board
@@ -45,6 +54,10 @@ services:
     image: cluster-maintainer-proxy:riscv64
     environment:
       ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,openobserve.lab.orangecluster.nl:443,nomad.lab.orangecluster.nl:443
+
+  analyst-proxy:
+    <<: *board
+    image: cluster-maintainer-proxy:riscv64
 
   maintainer-proxy:
     <<: *board

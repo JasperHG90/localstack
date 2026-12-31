@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
@@ -19,7 +20,7 @@ func start(t *testing.T, modelURL string) *httptest.Server {
 	return startWith(t, testMemory(t), map[string]string{"MODEL_URL": modelURL})
 }
 
-func startWith(t *testing.T, memory *Memory, set map[string]string) *httptest.Server {
+func startWith(t *testing.T, facts *memory.Memory, set map[string]string) *httptest.Server {
 	t.Helper()
 	given := map[string]string{
 		"LISTEN_ADDR": "127.0.0.1:0", "PUBLIC_URL": "https://gateway.test/diagnose",
@@ -33,7 +34,7 @@ func startWith(t *testing.T, memory *Memory, set map[string]string) *httptest.Se
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler, err := NewHandler(context.Background(), env, memory)
+	handler, err := NewHandler(context.Background(), env, facts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,8 +72,8 @@ func TestEveryGatewayCallNamesItsConversation(t *testing.T) {
 		}
 		return testkit.CallTool("query_metrics", `{"query":"up"}`)
 	})
-	memory := testMemory(t)
-	srv := startWith(t, memory, map[string]string{"MODEL_URL": model.URL + "/v1"})
+	facts := testMemory(t)
+	srv := startWith(t, facts, map[string]string{"MODEL_URL": model.URL + "/v1"})
 	ask := func(caller, conversation string) []string {
 		t.Helper()
 		before := len(model.Sessions)
@@ -93,7 +94,7 @@ func TestEveryGatewayCallNamesItsConversation(t *testing.T) {
 			t.Errorf("%s in %q: %q", c.caller, c.conversation, got)
 		}
 	}
-	memory.Embed(api.WithSession(t.Context(), "talk"), []string{"a fact"})
+	facts.Embed(api.WithSession(t.Context(), "talk"), []string{"a fact"})
 	if got := model.Sessions[len(model.Sessions)-1]; got != "talk" {
 		t.Errorf("the embedding call: %q", got)
 	}

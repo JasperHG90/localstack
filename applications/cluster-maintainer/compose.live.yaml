@@ -13,6 +13,14 @@ services:
       REPORT_URL: https://agentgateway.lab.orangecluster.nl/webhooks/cluster-diagnostician
     volumes: [./local/live/diagnostician:/secrets:ro]
 
+  analyst:
+    environment:
+      <<: *model
+      EMBEDDING_MODEL: embark/embedding
+      OPENOBSERVE_URL: https://openobserve.lab.orangecluster.nl/api/default
+      REPORT_URL: https://agentgateway.lab.orangecluster.nl/webhooks/cluster-analyst
+    volumes: [./local/live/analyst:/secrets:ro]
+
   maintainer:
     environment:
       <<: *model
@@ -27,6 +35,10 @@ services:
     volumes: [./local/live/orchestrator:/secrets:ro]
 
   diagnostician-proxy:
+    environment:
+      ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,openobserve.lab.orangecluster.nl:443
+
+  analyst-proxy:
     environment:
       ALLOWED_HOSTS: agentgateway.lab.orangecluster.nl:443,openobserve.lab.orangecluster.nl:443
 

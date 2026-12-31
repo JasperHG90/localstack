@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -17,17 +16,10 @@ import (
 	"time"
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory/memorytest"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/shown"
 )
-
-// noEntities is a graph that has seen no job or node yet, so that each is looked up.
-type noEntities struct{ *factGraph }
-
-func (g noEntities) read(query string, params map[string]any, out any) error {
-	if strings.Contains(query, "(e:Entity {key: $key})") {
-		return nil
-	}
-	return g.factGraph.read(query, params, out)
-}
 
 // places is a cluster in which each place knows its own names, or fails with a body.
 type places struct {
@@ -39,8 +31,8 @@ type places struct {
 	down  map[string]string
 
 	paths, queries []string
-	graph          *factGraph
-	memory         *Memory
+	graph          *memorytest.Graph
+	memory         *memory.Memory
 	cluster        *Cluster
 }
 
@@ -86,28 +78,28 @@ func (p *places) start(t *testing.T) *places {
 	client := &http.Client{Timeout: 5 * time.Second}
 	nomad := api.New(srv.URL, client)
 	p.cluster = &Cluster{OpenObserve: api.New(srv.URL, client), Nomad: &nomad}
-	p.graph = &factGraph{sessions: map[string]string{}}
-	p.memory = &Memory{
-		graph: noEntities{p.graph}, export: filepath.Join(t.TempDir(), "facts.json"), Known: p.cluster.Known,
-		Embed: func(context.Context, []string) ([][]float32, error) { return nil, errors.New("away") },
-	}
+	p.graph, p.memory = memorytest.New(t)
+	p.graph.Unseen = true
+	p.memory.Terms, p.memory.Known = Terms, p.cluster.Known
+	p.memory.Embed = func(context.Context, []string) ([][]float32, error) { return nil, errors.New("away") }
 	return p
 }
 
 func newTask() context.Context {
-	return context.WithValue(context.Background(), taskKey{}, &memoryTask{session: "s"})
+	ctx, _ := memory.Begin(context.Background(), "s")
+	return ctx
 }
 
-func about(names ...string) rememberInput {
-	return rememberInput{Text: "It is fine.", Evidence: "seen", About: names}
+func about(names ...string) memory.Note {
+	return memory.Note{Text: "It is fine.", Evidence: "seen", About: names}
 }
 
 // remember returns the refusal, and "" when the fact was saved.
-func (p *places) remember(t *testing.T, ctx context.Context, in rememberInput) string {
+func (p *places) remember(t *testing.T, ctx context.Context, in memory.Note) string {
 	t.Helper()
-	before := len(p.graph.facts)
-	_, err := p.memory.remember(ctx, in)
-	if saved := len(p.graph.facts) > before; saved != (err == nil) {
+	before := len(p.graph.Facts)
+	_, err := p.memory.Remember(ctx, in)
+	if saved := len(p.graph.Facts) > before; saved != (err == nil) {
 		t.Errorf("%v: saved is %v, and the answer is %v", in.About, saved, err)
 	}
 	if err != nil {
@@ -261,7 +253,9 @@ func TestALookupIsNotShownText(t *testing.T) {
 }
 
 func TestTheSchemaStatesEveryLimit(t *testing.T) {
-	tools, err := (&Memory{}).Tools()
+	_, facts := memorytest.New(t)
+	facts.Terms = Terms
+	tools, err := facts.Tools()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -296,24 +290,24 @@ func TestOneRefusalListsEveryProblem(t *testing.T) {
 	const line = "the disk of tenant blue ran full"
 	p := (&places{}).start(t)
 	ctx := newTask()
-	seenBy(ctx).add(line)
-	refusal := p.remember(t, ctx, rememberInput{
+	shown.By(ctx).Add(line)
+	refusal := p.remember(t, ctx, memory.Note{
 		Text: line + strings.Repeat("a", 601-len(line)), Evidence: strings.Repeat("a", 1001), About: []string{"job:typo", "node:typo", "web"},
 	})
 	holds(t, "everything", refusal, []string{"text has 601", "evidence has 1001", "repeat log text", "job:typo", "node:typo", `"web" must be`}, nil)
-	refusal = p.remember(t, newTask(), rememberInput{Text: "x", Fix: strings.Repeat("a", 601), About: []string{"job:typo"}})
+	refusal = p.remember(t, newTask(), memory.Note{Text: "x", Fix: strings.Repeat("a", 601), About: []string{"job:typo"}})
 	holds(t, "no evidence", refusal, []string{"evidence is missing", "fix has 601"}, nil)
 }
 
 func TestLimitsCountCharacters(t *testing.T) {
 	p := (&places{nomad: []string{"web"}}).start(t)
-	input := func(text, evidence, fix int) rememberInput {
-		return rememberInput{Text: strings.Repeat("é", text), Evidence: strings.Repeat("é", evidence), Fix: strings.Repeat("é", fix), About: []string{"job:web"}}
+	input := func(text, evidence, fix int) memory.Note {
+		return memory.Note{Text: strings.Repeat("é", text), Evidence: strings.Repeat("é", evidence), Fix: strings.Repeat("é", fix), About: []string{"job:web"}}
 	}
 	if refusal := p.remember(t, newTask(), input(600, 1000, 600)); refusal != "" {
 		t.Error(refusal)
 	}
-	for want, in := range map[string]rememberInput{
+	for want, in := range map[string]memory.Note{
 		"text has 601": input(601, 1, 1), "evidence has 1001": input(1, 1001, 1), "fix has 601": input(1, 1, 601),
 	} {
 		holds(t, want, p.remember(t, newTask(), in), []string{want}, nil)
@@ -324,17 +318,17 @@ func TestSecretsAndCopiesAreRefusedAmongOtherProblems(t *testing.T) {
 	const line = "the disk of tenant blue ran full"
 	token := "ghp_" + strings.Repeat("a1", 20)
 	for name, c := range map[string]struct {
-		in   rememberInput
+		in   memory.Note
 		want string
 	}{
-		"a secret in text":     {rememberInput{Text: token, Evidence: "x"}, "secret"},
-		"a secret in evidence": {rememberInput{Text: "x", Evidence: token}, "secret"},
-		"a secret in fix":      {rememberInput{Text: "x", Evidence: "x", Fix: token}, "secret"},
-		"a copy in text":       {rememberInput{Text: line, Evidence: "x"}, "repeat log text"},
-		"a copy in fix":        {rememberInput{Text: "x", Evidence: "x", Fix: line}, "repeat log text"},
+		"a secret in text":     {memory.Note{Text: token, Evidence: "x"}, "secret"},
+		"a secret in evidence": {memory.Note{Text: "x", Evidence: token}, "secret"},
+		"a secret in fix":      {memory.Note{Text: "x", Evidence: "x", Fix: token}, "secret"},
+		"a copy in text":       {memory.Note{Text: line, Evidence: "x"}, "repeat log text"},
+		"a copy in fix":        {memory.Note{Text: "x", Evidence: "x", Fix: line}, "repeat log text"},
 	} {
 		p, ctx := (&places{}).start(t), newTask()
-		seenBy(ctx).add(line)
+		shown.By(ctx).Add(line)
 		c.in.About = []string{"job:typo"}
 		holds(t, name, p.remember(t, ctx, c.in), []string{c.want, "job:typo"}, []string{token})
 	}
@@ -349,5 +343,13 @@ func TestTooManyEntriesAreNotLookedUp(t *testing.T) {
 	holds(t, "six entries", p.remember(t, newTask(), about(names...)), []string{"about has 6"}, nil)
 	if len(p.paths) != 0 {
 		t.Errorf("looked up %v", p.paths)
+	}
+}
+
+func TestTheDiagnosticianKeepsItsOwnKinds(t *testing.T) {
+	p := (&places{nomad: []string{"web"}, logs: []string{"hermes", "viking_search", "x"}}).start(t)
+	p.saves(t, "job:web")
+	for _, name := range []string{"agent:hermes", "tool:viking_search", "model:x"} {
+		p.refuses(t, name, []string{"must be job:<name> or node:<name>"}, nil)
 	}
 }

@@ -1,6 +1,6 @@
 //go:build grafeo
 
-package diagnostician
+package memory
 
 import (
 	"encoding/json"
@@ -14,7 +14,7 @@ const memoryLimit uint64 = 256 << 20
 
 type grafeoGraph struct{ db *grafeo.Database }
 
-func openGraph(path string) (graph, error) {
+func openGraph(path string) (Graph, error) {
 	limit := memoryLimit
 	db, err := grafeo.OpenWithOptions(path, &grafeo.Options{MemoryLimit: &limit})
 	if err != nil {
@@ -23,7 +23,7 @@ func openGraph(path string) (graph, error) {
 	return grafeoGraph{db}, nil
 }
 
-func (g grafeoGraph) write(params map[string]any, statements ...string) error {
+func (g grafeoGraph) Write(params map[string]any, statements ...string) error {
 	body, err := json.Marshal(params)
 	if err != nil {
 		return err
@@ -41,7 +41,7 @@ func (g grafeoGraph) write(params map[string]any, statements ...string) error {
 	return tx.Commit()
 }
 
-func (g grafeoGraph) read(query string, params map[string]any, out any) error {
+func (g grafeoGraph) Read(query string, params map[string]any, out any) error {
 	body, err := json.Marshal(params)
 	if err != nil {
 		return err
@@ -56,4 +56,4 @@ func (g grafeoGraph) read(query string, params map[string]any, out any) error {
 	return json.Unmarshal(body, out)
 }
 
-func (g grafeoGraph) close() error { return g.db.Close() }
+func (g grafeoGraph) Close() error { return g.db.Close() }

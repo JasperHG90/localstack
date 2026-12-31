@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 PROJECT = f"cm-{uuid.uuid4().hex[:8]}"
-AGENTS = ("diagnostician", "maintainer", "orchestrator")
+AGENTS = ("analyst", "diagnostician", "maintainer", "orchestrator")
 
 
 def run(*args: str, **env: str) -> subprocess.CompletedProcess[str]:
@@ -224,6 +224,25 @@ class TestLocalOrchestratorChecksOnSchedule(unittest.TestCase):
         self.assertEqual(tasks_from_orchestrator("maintainer", project), 0)
         time.sleep((at + timedelta(minutes=1) - datetime.now(UTC)).total_seconds())
         self.assertEqual(tasks_from_orchestrator("maintainer", project), 1)
+
+
+class TestLocalAnalystReportsOnSchedule(unittest.TestCase):
+    REPORT = "Hermes got a report on cluster-analyst\nAI traces, 24 hours to "
+
+    def test(self) -> None:
+        project = f"{PROJECT}-traces"
+        self.addCleanup(just, "down", "-v", project=project)
+        at = datetime.now(UTC).replace(second=0) + timedelta(minutes=2)
+        just("up", project=project, REPORT_AT=at.strftime("%H:%M"))
+        self.assertLess(datetime.now(UTC), at, "the programs started too late")
+        self.assertNotIn(self.REPORT, just("logs", "fakes", project=project))
+        time.sleep((at + timedelta(minutes=1) - datetime.now(UTC)).total_seconds())
+        got = just("logs", "--no-log-prefix", "fakes", project=project)
+        self.assertEqual(got.count(self.REPORT), 1, got)
+        answer = just(
+            "ask", "what did you report?", "analyst", project=project, REPORT_AT=at.strftime("%H:%M")
+        )  # fmt: skip
+        self.assertIn("This answer comes from a fake model", answer)
 
 
 class TestNoAgentHoldsAnotherCallersToken(unittest.TestCase):

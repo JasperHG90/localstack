@@ -33,16 +33,18 @@ says why it runs there, and why without Nomad.
 
 | Container | Reached on | Holds |
 |---|---|---|
-| `orchestrator` | port 8080, from agentgateway's and Prometheus's nodes only | its gateway key, a token for each of the other two, the secret that signs its reports |
+| `orchestrator` | port 8080, from agentgateway's and Prometheus's nodes only | its gateway key, a token for the diagnostician and one for the maintainer, the secret that signs its reports |
 | `diagnostician` | port 8081, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login, a Nomad token that only reads, the secret that signs its reports on alerts |
+| `analyst` | port 8082, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login for traces and scores, the secret that signs its daily report |
 | `maintainer` | the orchestrator only | its gateway key, a GitHub token. It is off while Vault holds no such token |
 | one proxy per program | a Unix socket | nothing |
 
 `prometheus-node-exporter`, Ubuntu's package, runs beside them as a systemd
 service on port 9100, which it opens to Prometheus's node (`192.168.2.47`) only.
 
-Three programs and their proxies peaked at 28 MiB together while they answered
-six questions (spike:cluster-maintainer-deploy/1).
+The orchestrator, the diagnostician, the maintainer and their proxies peaked at
+28 MiB together while they answered six questions
+(spike:cluster-maintainer-deploy/1). That was before the analyst.
 
 ## How it differs from a cluster node
 
@@ -56,14 +58,14 @@ six questions (spike:cluster-maintainer-deploy/1).
 - **No Consul.** agentgateway holds the board's address as text
   (`cluster_maintainer_routes` in `deployments/applications/services.tf`).
 - **No published ports.** The programs are on a Docker network without a way
-  out, for which Docker publishes nothing. systemd listens on 8080 and 8081,
-  refuses every address but `192.168.2.50` (agentgateway) and `192.168.2.47`
-  (Prometheus), and forwards to the container.
+  out, for which Docker publishes nothing. systemd listens on 8080, 8081 and
+  8082, refuses every address but `192.168.2.50` (agentgateway) and
+  `192.168.2.47` (Prometheus), and forwards to the container.
 - **Metrics as on a cluster node, set up by the playbook.** Prometheus scrapes
   the board in its job `node`, so `NodeDown` and the other alerts on nodes cover
-  it. Its job `cluster_maintainer` reads `/metrics` on the two agents, which asks
-  for no token and holds counts only, and `ClusterMaintainerDown` fires when one
-  is down.
+  it. Its job `cluster_maintainer` reads `/metrics` on the three agents with a
+  port, which asks for no token and holds counts only, and
+  `ClusterMaintainerDown` fires when one is down.
 - **No log shipping.** The programs' logs stay in Docker on the board. A release
   note can steer the maintainer's words, and the diagnostician would read them in
   OpenObserve. What the maintainer did reaches the operator as a report through

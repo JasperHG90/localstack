@@ -1,6 +1,6 @@
 //go:build grafeo
 
-package diagnostician
+package memory
 
 import (
 	"context"
@@ -22,14 +22,14 @@ func TestMemoryInsideTheImage(t *testing.T) {
 	if err != nil || usage.LimitBytes != memoryLimit {
 		t.Errorf("the memory limit is %+v, want %d: %v", usage, memoryLimit, err)
 	}
-	task := context.WithValue(context.Background(), taskKey{}, &memoryTask{session: "operator/1"})
-	if _, err := m.remember(task, rememberInput{Text: "registry fails when the disk is full", Evidence: "a log line at 10:00", About: []string{"job:registry"}}); err != nil {
+	task, _ := Begin(context.Background(), "operator/1")
+	if _, err := m.Remember(task, Note{Text: "registry fails when the disk is full", Evidence: "a log line at 10:00", About: []string{"job:registry"}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := m.graph.close(); err != nil {
+	if err := m.Close(); err != nil {
 		t.Fatal(err)
 	}
-	found, err := openTest(t, "/data").recall(context.Background(), recallInput{Query: "disk"})
+	found, err := openTest(t, "/data").Recall(context.Background(), Query{Query: "disk"})
 	if facts, _ := found.([]Fact); err != nil || len(facts) != 1 {
 		t.Errorf("after the reopen: %v %v", found, err)
 	}
