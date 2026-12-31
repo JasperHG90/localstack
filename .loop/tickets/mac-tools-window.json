@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mac-tools-window",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -50,7 +50,7 @@
   "split": "j-20261231T103647+0000-820d9132",
   "split_plan_hash": "17209f9e33d79de0a7ddc07da562c6cb5e1ea006ddc557b228748de8d5a7d5a4",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "6127e7297365ddb554daddc1f9f7598d35f157d1",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -243,8 +243,14 @@
       "to": "verifying",
       "at": "2026-12-31T11:27:51+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T11:58:35+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:57:43+00:00"
+  "at": "2026-12-31T11:58:35+00:00"
 }
