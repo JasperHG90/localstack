@@ -29,6 +29,9 @@ DIAGNOSIS_WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- with secret "${trace_report_secret}" }}
 TRACES_WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- end }}
+{{- with secret "${github_triage_secret}" }}
+GITHUB_TRIAGE_WEBHOOK_SECRET={{ .Data.data.secret }}
+{{- end }}
 EOF
 
   hermes_ssh_key = <<EOF
@@ -176,8 +179,16 @@ if [ -d model-providers ]; then
   echo "hermes: model-provider plugins synced"
 fi
 
-rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer /opt/data/plugins/mac_tools_guard
-cp -r ask_diagnostician ask_maintainer mac_tools_guard /opt/data/plugins/
+rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
+       /opt/data/plugins/github_triage /opt/data/plugins/mac_tools_guard
+cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
+
+rm -rf /opt/data/profiles/triage/plugins
+mkdir -p /opt/data/profiles/triage/plugins
+cp -r github_triage model-providers /opt/data/profiles/triage/plugins/
+cp triage_profile.yaml /opt/data/profiles/triage/config.yaml
+cp triage.env /opt/data/profiles/triage/.env
+chmod 0600 /opt/data/profiles/triage/.env /opt/data/profiles/triage/config.yaml
 
 echo "hermes: config sync complete"
 EOF
@@ -282,6 +293,22 @@ EOF
 
       template {
         data = <<EOF
+${github_triage}
+EOF
+
+        destination = "local/github_triage/__init__.py"
+      }
+
+      template {
+        data = <<EOF
+${github_triage_yaml}
+EOF
+
+        destination = "local/github_triage/plugin.yaml"
+      }
+
+      template {
+        data = <<EOF
 ${mac_tools_guard}
 EOF
 
@@ -334,6 +361,24 @@ ${config_yaml}
 EOF
 
         destination = "local/config.yaml"
+      }
+
+      # A profile gets no other variable of the job.
+      template {
+        data = <<EOF
+AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
+NOMAD_ALLOC_DIR={{ env "NOMAD_ALLOC_DIR" }}
+EOF
+
+        destination = "local/triage.env"
+      }
+
+      template {
+        data = <<EOF
+${triage_profile_yaml}
+EOF
+
+        destination = "local/triage_profile.yaml"
       }
 
       template {
@@ -602,6 +647,9 @@ EOPUSH
           esac
           case "$TRACES_WEBHOOK_SECRET" in
             "" | "$"*) echo "TRACES_WEBHOOK_SECRET has no value" >&2; exit 1 ;;
+          esac
+          case "$GITHUB_TRIAGE_WEBHOOK_SECRET" in
+            "" | "$"*) echo "GITHUB_TRIAGE_WEBHOOK_SECRET has no value" >&2; exit 1 ;;
           esac
           cd ${hermes_install}/src
           python scripts/docker_config_migrate.py || echo "WARN: config migration failed"

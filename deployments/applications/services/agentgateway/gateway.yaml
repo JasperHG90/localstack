@@ -145,6 +145,18 @@ routes:
       - require: 'request.method == "POST"'
   backends:
   - host: 127.0.0.1:8644
+# GitHub's issue events, from the internet through Tailscale Funnel on firebat (ADR 0085).
+# Funnel also passes on every path below this one, so the match must stay exact.
+- name: hermes-github-triage
+  gateways: default
+  matches:
+  - path: {exact: /webhooks/github-triage}
+  policies:
+    authorization:
+      rules:
+      - require: 'request.method == "POST"'
+  backends:
+  - host: 127.0.0.1:8644
 # The cluster maintainer's agents, on the RISC-V board. They refuse ListTasks
 # themselves too, because this rule compares `method` by its exact name and Go does
 # not. Callers that share the token of `agent` can open each other's task by its id.

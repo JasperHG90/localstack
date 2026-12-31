@@ -81,7 +81,11 @@ def config_yaml() -> str:
         "runtime_ssh_port": "2222",
         "hermes_install": literal("hermes_install"),
     }
-    text = (SERVICES / "hermes" / "config.yaml").read_text()
+    return filled_yaml("config.yaml", given)
+
+
+def filled_yaml(name: str, given: dict[str, str]) -> str:
+    text = (SERVICES / "hermes" / name).read_text()
     filled = re.sub(r"(?<!\$)\$\{(\w+)\}", lambda m: given[m.group(1)], text)
     return json.dumps(yaml.safe_load(filled.replace("$${", "${")), indent=1)
 
@@ -110,6 +114,9 @@ def arguments(name: str) -> dict[str, Any]:
             "ov_auth_proxy_script": (files / "ov_auth_proxy.py").read_text(),
             "github_token_refresher_script": (files / "github_token_refresher.py").read_text(),
             "git_push_proxy_script": (files / "git_push_proxy.py").read_text(),
+            "triage_profile_yaml": filled_yaml("triage_profile.yaml", {}),
+            "github_triage": (files / "github_triage.py").read_text().strip(),
+            "github_triage_yaml": (files / "github_triage.yaml").read_text().strip(),
             "mac_tools_guard": (files / "mac_tools_guard.py").read_text().strip(),
             "mac_tools_guard_yaml": (files / "mac_tools_guard.yaml").read_text().strip(),
             "skills": {"research/demo": "# Demo\n\nIt | has a pipe.\n"},
@@ -528,7 +535,12 @@ def test_the_start_syncs_then_prunes_then_runs_the_gateway(tmp_path: Path) -> No
     script.write_text(moved.replace("/opt/data", str(data)))
     path = task["Env"]["PATH"].replace(literal("hermes_install"), str(install))
 
-    env = folders | {"PATH": path, "DIAGNOSIS_WEBHOOK_SECRET": "x", "TRACES_WEBHOOK_SECRET": "x"}
+    env = folders | {
+        "PATH": path,
+        "DIAGNOSIS_WEBHOOK_SECRET": "x",
+        "TRACES_WEBHOOK_SECRET": "x",
+        "GITHUB_TRIAGE_WEBHOOK_SECRET": "x",
+    }
     subprocess.run(["sh", str(script)], env=env, check=True)
 
     lines = log.read_text().splitlines()
@@ -985,7 +997,9 @@ def started(tmp_path: Path) -> dict[str, Any]:
     key = tmp_path / "key"
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
     for name in ("sshd", "socat"):
-        (stubs / name).write_text(f"#!/bin/sh\nenv > {tmp_path}/{name}.env\n")
+        env = tmp_path / f"{name}.env"
+        # The rename makes the file complete as soon as the loop below sees it.
+        (stubs / name).write_text(f"#!/bin/sh\nenv > {env}.part\nmv {env}.part {env}\n")
     (stubs / "setpriv").write_text(
         '#!/bin/sh\nwhile case $1 in --*) true;; *) false;; esac; do shift; done\nexec "$@"\n'
     )

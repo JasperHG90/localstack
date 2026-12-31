@@ -245,6 +245,7 @@ resource "nomad_job" "hermes" {
           hermes_install              = local.hermes_install
         }
       ))))
+      triage_profile_yaml = trimspace(yamlencode(yamldecode(templatefile("${path.module}/services/hermes/triage_profile.yaml", {}))))
       ask_diagnostician = templatefile("${path.module}/services/hermes/ask_diagnostician.py", {
         llm_proxy_port = local.llm_proxy_ports.hermes
       })
@@ -253,6 +254,8 @@ resource "nomad_job" "hermes" {
         llm_proxy_port = local.llm_proxy_ports.hermes
       })
       ask_maintainer_yaml             = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_maintainer.yaml"))))
+      github_triage                   = trimspace(file("${path.module}/services/hermes/github_triage.py"))
+      github_triage_yaml              = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/github_triage.yaml"))))
       mac_tools_guard                 = trimspace(file("${path.module}/services/hermes/mac_tools_guard.py"))
       mac_tools_guard_yaml            = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/mac_tools_guard.yaml"))))
       plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
@@ -267,6 +270,7 @@ resource "nomad_job" "hermes" {
       maintainer_report_secret = vault_kv_secret_v2.hermes_maintainer_report.path
       diagnosis_report_secret  = vault_kv_secret_v2.hermes_diagnosis_report.path
       trace_report_secret      = vault_kv_secret_v2.hermes_trace_report.path
+      github_triage_secret     = vault_kv_secret_v2.hermes_github_triage.path
 
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
       external_skills_jasperhg90_ref = "main"

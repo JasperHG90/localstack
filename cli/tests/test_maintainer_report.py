@@ -16,6 +16,7 @@ from tests.test_agentgateway import APPS, INFRA, REPO_ROOT, SERVICES, _block, _g
 PATH = "/webhooks/cluster-maintainer"
 DIAGNOSIS = "/webhooks/cluster-diagnostician"
 TRACES = "/webhooks/cluster-analyst"
+TRIAGE = "/webhooks/github-triage"
 SECRET = "DIAGNOSIS_WEBHOOK_SECRET"
 TRACES_SECRET = "TRACES_WEBHOOK_SECRET"
 BOARD = REPO_ROOT / "applications" / "cluster-maintainer"
@@ -58,7 +59,9 @@ def test_hermes_delivers_a_diagnosis_without_remembering_it() -> None:
 def test_hermes_delivers_a_trace_report_without_remembering_it() -> None:
     """A model wrote it from the traces, so the same holds (ADR 0077)."""
     routes = _webhook()["extra"]["routes"]
-    assert set(routes) == {path.rsplit("/", 1)[1] for path in (PATH, DIAGNOSIS, TRACES)}
+    others = {"github-triage"}  # test_hermes_github_triage.py
+    reports = {path.rsplit("/", 1)[1] for path in (PATH, DIAGNOSIS, TRACES)}
+    assert set(routes) - others == reports
     live = yaml.safe_load((BOARD / "compose.live.yaml").read_text())["services"]
     route = dict(routes[live["analyst"]["environment"]["REPORT_URL"].rsplit("/", 1)[1]])
     assert route.pop("secret")
@@ -150,7 +153,11 @@ def _refuses_to_start_without(name: str, tmp_path: Path) -> None:
     def start(**env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["sh", str(script)],
-            env={"PATH": f"{tmp_path}:/usr/bin:/bin", **env},
+            env={
+                "PATH": f"{tmp_path}:/usr/bin:/bin",
+                "GITHUB_TRIAGE_WEBHOOK_SECRET": "a-Real_value",
+                **env,
+            },
             capture_output=True,
             text=True,
             timeout=30,
@@ -207,7 +214,7 @@ def test_the_gateway_passes_a_trace_report_on_one_path_and_method(tmp_path: Path
     assert url == f"{host}{TRACES}"
     found = _webhook_routes(tmp_path)
     matches = [m for r in found.values() for m in r["matches"]]
-    assert matches == [{"path": {"exact": path}} for path in (PATH, DIAGNOSIS, TRACES)]
+    assert matches == [{"path": {"exact": path}} for path in (PATH, DIAGNOSIS, TRACES, TRIAGE)]
     [route] = [r for r in found.values() if r["matches"] == [{"path": {"exact": TRACES}}]]
     assert route["policies"] == found["hermes-maintainer-report"]["policies"]
 
