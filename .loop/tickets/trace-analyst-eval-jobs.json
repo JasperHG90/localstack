@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "slug": "trace-analyst-eval-jobs",
+  "stage": "stub",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": null,
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "076a3df16e518ea7d6f7261938d88ea584c76f25cd745ba7840c7ba210d66890",
+  "intent": {
+    "epic": "trace-analyst",
+    "depends_on": [
+      "trace-analyst-evals"
+    ],
+    "priority": 3
+  },
+  "history": [],
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T14:49:52+00:00"
+}
