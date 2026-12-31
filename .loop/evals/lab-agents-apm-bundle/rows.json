@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "One project-scope `apm install` of packages/lab-agents puts the ask-agent skill, script included, where Claude Code and where opencode read skills.",
+      "fails_when": "after an install from the local path into a git repository under tmp_path, with justfile's pinned apm-cli and CLAUDE_CONFIG_DIR set under tmp_path, SKILL.md or ask_agent.py is missing from .claude/skills/ask-agent/ for target claude or from .agents/skills/ask-agent/ for target opencode, or differs from the package's copy. The builder writes this test, parametrized over the two targets.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_the_package_installs_for_each_harness -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "A message to hermes, cluster-maintainer or cluster-diagnostician reaches that agent word for word, and its reply is printed.",
+      "fails_when": "for any of the three names, the fake gateway does not get exactly one SendMessage on the path /a2a/<name> with `Authorization: Bearer gateway-token` and `A2A-Version: 1.0`, the text part differs from standard input (quotes, backticks, $HOME and a newline included), or stdout is not JSON holding the contextId, state and reply the gateway returned. The builder writes this test, parametrized over the three names.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_a_message_arrives_word_for_word_and_the_reply_comes_back -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "`--context` continues a conversation.",
+      "fails_when": "two calls with `--context ctx-1` do not both send contextId ctx-1, or they send the same messageId. The builder carries this test over from test_ask_hermes_skill.py.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_a_conversation_continues_under_a_new_message_id -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "A completed task with no reply is an error that names the agent asked.",
+      "fails_when": "the gateway answers TASK_STATE_COMPLETED with no artifact and the script exits 0, or stderr lacks `returned no reply`, or stderr names Hermes when cluster-maintainer was asked. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_an_empty_reply_is_an_error -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "A task the agent gave up on is an error, and its text is still shown.",
+      "fails_when": "the gateway answers HTTP 200 with TASK_STATE_FAILED and the status message `[agent did not reply in time]`, and the script exits 0 or that text is not the `reply` on stdout. The builder carries this test over.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_a_failed_task_is_an_error -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "When the reply is lost, the error names the conversation, so the agent can ask later instead of sending the message again.",
+      "fails_when": "the gateway drops the connection after reading the message and the script exits 0, prints a Traceback, or leaves the contextId it sent out of stderr. The builder carries this test over.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_a_lost_reply_names_the_conversation -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "A refused call shows its HTTP status and never the token.",
+      "fails_when": "the gateway answers 403 and the script exits 0, stderr lacks `HTTP 403`, or `gateway-token` appears in stdout or stderr. The builder carries this test over.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_a_refused_call_shows_its_status -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "Without a login, nothing is sent.",
+      "fails_when": "`localstack token vault` exits 1 with `permission denied` and the script exits 0, hides that text, or the gateway gets a call. The builder carries this test over.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_no_login_sends_nothing -q",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "This repository installs the package from its local path, at the content it holds now.",
+      "fails_when": "apm.yml does not list ./packages/lab-agents under dependencies.apm, or apm.lock.yaml has no entry with that local_path, or the lock's deployed_file_hashes for .claude/skills/ask-agent/SKILL.md or ask_agent.py differ from the sha256 of the package's file. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py::test_apm_installs_the_lab_agents_package -q",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "The ask-hermes skill is gone, and nothing still points to it.",
+      "fails_when": ".claude/skills/ask-hermes/SKILL.md or ask_hermes.py exists, or a tracked file outside .loop/, other than the test itself, contains `ask-hermes` or `ask_hermes`. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_agent_tooling.py::test_ask_hermes_is_gone -q",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "The how-to shows how to install the package from GitHub for each harness.",
+      "fails_when": "docs/how-to/ask-the-lab-agents-from-a-coding-agent.md is missing, or its fenced `apm install` commands that name JasperHG90/localstack/packages/lab-agents do not cover both the target claude and the target opencode. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_ask_agent_skill.py::test_the_how_to_shows_the_install_for_each_harness -q",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "SKILL.md tells the agent to ask the operator before it starts a check or an update, or makes Hermes send, post, delete or schedule something.",
+      "fails_when": "SKILL.md leaves out any of those six actions, or words the rule so that the agent may act first and tell the operator later.",
+      "judgment": true
+    },
+    {
+      "id": "r13",
+      "behavior": "SKILL.md says that `check` and `update` answer `Started.` at once and that the report comes later on Telegram.",
+      "fails_when": "SKILL.md does not say so, or tells the agent to wait or poll for the report in the A2A reply.",
+      "judgment": true
+    }
+  ]
+}
