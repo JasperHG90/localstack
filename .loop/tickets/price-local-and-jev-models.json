@@ -21,7 +21,8 @@
   "branch": "loop/price-local-and-jev-models",
   "stamps": [
     "124913231ff51f38540c74f15d0feb7e7234b2aba2571be5fd6d5b2fad71f25e",
-    "b23fbb8de681da812788fdd868fbed9435b7ea783c64cf08fb1a953343c9d1dc"
+    "b23fbb8de681da812788fdd868fbed9435b7ea783c64cf08fb1a953343c9d1dc",
+    "423107cefc7cb6a8468bece021bc550aa6cc93295a023f77b43f4e05f5e94f50"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -137,5 +138,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T13:27:13+00:00"
+  "at": "2026-12-31T13:35:57+00:00"
 }
