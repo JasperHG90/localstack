@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-judgements-dataset",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261231T100752+0000-1b24e935",
   "split_plan_hash": "8860dcb81c00b7dffe5f1d3e084d3a7c31b3e40b62fb6f52531898b3142681f8",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "5026591f8fcd16a65896d0d3a382a8d380afb73b",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -205,8 +205,14 @@
       "to": "verifying",
       "at": "2026-12-31T10:29:24+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T10:40:40+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:40:00+00:00"
+  "at": "2026-12-31T10:40:40+00:00"
 }
