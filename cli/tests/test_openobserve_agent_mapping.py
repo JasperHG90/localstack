@@ -54,6 +54,7 @@ OLLAMA_CLOUD_MODELS = {
     "clef:27b",
     "gemma4:31b",
 }
+MAC_MODELS = {"Qwen4-35B-A3B-3bit", "d1-2B-MLX-4bit"}
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
 ROOT_PASSWORD = "Root-Pass_w0rd-for-tests"
@@ -143,14 +144,45 @@ def _pricing() -> dict[str, dict[str, Any]]:
     return loaded
 
 
-def test_pricing_covers_the_ollama_cloud_and_embark_models() -> None:
+def _free() -> dict[str, dict[str, Any]]:
+    return {model: d for model, d in _pricing().items() if model != "jev"}
+
+
+def test_pricing_covers_every_free_model_the_gateway_serves() -> None:
     embark = set(json.loads(EMBARK_MODELS.read_text()))
     assert embark == {"embedding", "reranker"}
-    assert set(_pricing()) == OLLAMA_CLOUD_MODELS | embark
+    assert set(_free()) == OLLAMA_CLOUD_MODELS | embark | MAC_MODELS
+
+
+def test_pricing_mac_models_are_free() -> None:
+    for model in MAC_MODELS:
+        for name in (model, f"local/{model}"):
+            matching = [d for d in _pricing().values() if re.search(d["match_pattern"], name)]
+            assert len(matching) == 1, name
+            assert matching[0]["enabled"] is True, name
+            assert matching[0]["tiers"][0]["prices"] == {"input": 0, "output": 0}, name
+
+
+def test_pricing_one_definition_covers_every_jev_version() -> None:
+    versions = ["latest", "preview", "1.13.0", "1.14.0", "1.16.0", "2.0.0"]
+    names = [f"{prefix}jev-{version}" for prefix in ("", "typesafe/") for version in versions]
+    for name in names:
+        matching = [m for m, d in _pricing().items() if re.search(d["match_pattern"], name)]
+        assert matching == ["jev"], name
+    for name in ("jev", "jev-mini", "jev-1.14.0-mini", "xjev-1.14.0", "a/b/jev-1.14.0"):
+        assert not [m for m, d in _pricing().items() if re.search(d["match_pattern"], name)], name
+
+
+def test_pricing_jev_is_at_list_price() -> None:
+    # OpenObserve's prices are per token (spike:price-local-and-jev-models/1).
+    assert _pricing()["jev"]["enabled"] is True
+    (tier,) = _pricing()["jev"]["tiers"]
+    assert tier["prices"]["input"] * 1_000_000 == pytest.approx(0.042)
+    assert tier["prices"]["output"] == 0
 
 
 def test_pricing_patterns_match_the_whole_model_name_with_an_optional_provider() -> None:
-    for model, definition in _pricing().items():
+    for model, definition in _free().items():
         pattern = re.compile(definition["match_pattern"])
         assert pattern.fullmatch(model), model
         assert pattern.fullmatch(f"ollama/{model}"), model
@@ -164,10 +196,10 @@ def test_pricing_covers_the_dated_deepseek_tag() -> None:
     assert pattern.search("deepseek-v4.1-flash:1214")
 
 
-def test_pricing_tiers_are_all_zero_and_definitions_are_enabled() -> None:
+def test_pricing_free_tiers_are_all_zero_and_definitions_are_enabled() -> None:
     names = [d["name"] for d in _pricing().values()]
     assert len(set(names)) == len(names), "POST refuses a taken name"
-    for model, definition in _pricing().items():
+    for model, definition in _free().items():
         assert definition["enabled"] is True, model
         assert definition["tiers"], model
         for tier in definition["tiers"]:
@@ -519,6 +551,17 @@ def test_pricing_push_creates_a_missing_definition_and_accepts_201(fake: _Fake) 
     assert post["path"] == MODELS_API
     assert post["body"] == _pricing()["gemma4:31b"]
     assert not fake.requests("PUT", MODELS_API)
+
+
+def test_pricing_push_sends_the_jev_price_once(fake: _Fake) -> None:
+    def sent() -> list[dict[str, Any]]:
+        result = fake.run()
+        assert result.returncode == 0, result.stderr
+        requests = fake.requests("POST", MODELS_API) + fake.requests("PUT", MODELS_API)
+        return [r["body"] for r in requests if r["body"]["name"] == "TypeSafe jev"]
+
+    assert sent() == [_pricing()["jev"]]
+    assert sent() == []
 
 
 def test_pricing_push_updates_a_definition_that_differs(fake: _Fake) -> None:

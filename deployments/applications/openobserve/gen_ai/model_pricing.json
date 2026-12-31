@@ -118,5 +118,50 @@
         }
       }
     ]
+  },
+  "Qwen4-35B-A3B-3bit": {
+    "name": "Lab self-hosted Qwen4-35B-A3B-3bit",
+    "match_pattern": "^(?:[^/]+/)?Qwen4\\-35B\\-A3B\\-3bit$",
+    "enabled": true,
+    "description": "Runs on the operator's Mac, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "d1-2B-MLX-4bit": {
+    "name": "Lab self-hosted d1-2B-MLX-4bit",
+    "match_pattern": "^(?:[^/]+/)?d1\\-2B\\-MLX\\-4bit$",
+    "enabled": true,
+    "description": "Runs on the operator's Mac, no per-token cost",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    ]
+  },
+  "jev": {
+    "name": "TypeSafe jev",
+    "match_pattern": "^(?:[^/]+/)?jev\\-(?:latest|preview|\\d+(?:\\.\\d+)*)$",
+    "enabled": true,
+    "description": "List price of $0.042 per million input tokens, output is free",
+    "tiers": [
+      {
+        "name": "Default",
+        "prices": {
+          "input": 4.2e-08,
+          "output": 0
+        }
+      }
+    ]
   }
 }

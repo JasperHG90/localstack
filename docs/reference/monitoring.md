@@ -245,13 +245,15 @@ first push get them. To check, open a session in which the agent used a tool
 more than 10 minutes ago: its Tool calls figure is above 0 and Tool Hotspots
 names the tools.
 
-Models with no per-token cost, the Ollama Cloud models and embark's
-`embedding` and `reranker`, are priced at $0 by
-`deployments/applications/openobserve/gen_ai/model_pricing.json`, which the
-same script pushes on every apply. A model missing from that file shows as
-unpriced: when Ollama Cloud starts serving a new model, add an entry
-for it, with its `match_pattern` built as the others are, and apply. Gemini
-and Typesafe keep OpenObserve's built-in prices. Spans stored before a push
+Models with no per-token cost, the Ollama Cloud models, embark's `embedding` and
+`reranker` and the two models on the Mac, are priced at $0 by
+`deployments/applications/openobserve/gen_ai/model_pricing.json`, which the same
+script pushes on every apply. It also prices every version of Typesafe's Jev at
+$0.042 per million input tokens with free output, because OpenObserve has no
+price for it. The numbers in the file are per token. A model missing from the
+file shows as unpriced: when Ollama Cloud or the Mac starts serving a new model,
+add an entry for it, with its `match_pattern` built as the others are, and
+apply. Gemini keeps OpenObserve's built-in prices. Spans stored before a push
 keep their old status.
 
 ## Metrics dashboards in OpenObserve
