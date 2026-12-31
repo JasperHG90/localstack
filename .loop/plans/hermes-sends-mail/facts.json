@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-sends-mail",
-  "plan_hash": "5aa0b0ec1cdab44ebc9b277ee922972ee090ca6bf56a58695eedbace9b754c6a",
+  "plan_hash": "1f4cb67844878e7428a7488925add9714e86f21ccd74f1b75551bf54873bba2a",
   "problems": [
     {
       "id": "P1",
@@ -28,7 +28,8 @@
       "touches": [
         "applications/mac-tools/server.py",
         "deployments/applications/services/hermes/mac_tools_guard.py",
-        "deployments/applications/services/hermes/config.yaml"
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes/SOUL.md"
       ],
       "checked_by": "tests of the card, the tap and the refusals, and one mail to the operator on the Mac",
       "seen_by": "operator"
@@ -49,7 +50,9 @@
       ],
       "touches": [
         "docs/how-to/let-hermes-use-your-mac-apps.md",
-        ".okf/components/hermes.md"
+        ".okf/components/hermes.md",
+        ".okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md",
+        "new:.okf/decisions/0084-hermes-sends-a-mail-after-the-operator-taps-send.md"
       ],
       "checked_by": "review",
       "seen_by": "operator"
