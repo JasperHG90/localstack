@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-ships-an-issue",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
@@ -30,7 +30,7 @@
   "split": "j-20261231T211603+0000-cc981c95",
   "split_plan_hash": "a2136238d7377c744dfbe7339d3bb417bad8c99e82adf93c8b278ac47b304aec",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "759eab7d2c4a8fecf3620729b538ea9c2c84d3bd",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -230,8 +230,14 @@
       "to": "verifying",
       "at": "2026-12-31T22:27:05+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T22:34:54+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T22:34:02+00:00"
+  "at": "2026-12-31T22:34:54+00:00"
 }
