@@ -6,12 +6,15 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-31T11:39:57Z
-status: draft
+status: stable
 sources:
   - resource: ".github/workflows/loop-board-sync.yaml"
 related:
   - /decisions/0073-github-mirrors-the-loop-s-tickets-one-way.md
   - /decisions/0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-31T13:07:34Z
 ---
 
 # ADR 0084: The loop board sync has its own public repository
