@@ -1,0 +1,22 @@
+sources: worktree a71b48548ce5bc9b, Mac a71b48548ce5bc9b
+before: tools 33 {"calendar": "allowed", "reminders": "allowed", "contacts": "allowed", "full_disk_access": "allowed"}
+front: Finder -> MacTools | window process: 1
+during: {"contacts": "allowed", "calendar": "allowed", "reminders": "allowed", "full_disk_access": "allowed"}
+permissions: ['Calendar', 'Read events, add and change them', 'allowed', 'Reminders', 'Read reminders, add and change them', 'allowed', 'Contacts', 'Look people up', 'allowed', 'Full Disk Access', 'Read mail, notes, chats, voice memos and files', 'allowed', 'Mail', 'Leave drafts', 'allowed', 'Spotify', 'See and control the music', 'closed', '[button]']
+chats: ['Signal', 'Since 2026-12-30', 'set up', 'Telegram', 'Signs in through the Terminal', 'not set up', '[button]', '[button]']
+tools in window: 33 all: True marks: ['shortcuts_run']
+shortcuts in window: 1 from server: 1
+about: ['Version', '1.0, built 31 Dec 2026 at 11:44', 'Signed by', 'MacTools signing, until 25 Dec 2046 at 20:39']
+after close: window process: 0 {"calendar": "allowed", "reminders": "allowed", "contacts": "allowed", "full_disk_access": "allowed"}
+maps: 49 minutes; seen during it: ['accessory', 'no app']
+file signal-secret: there
+file telegram.json: missing
+file telegram.session: missing
+subject= /CN=MacTools signing
+notAfter=Dec 25 19:39:55 2046 GMT
+built Dec 31 11:44:22 2026
+1.0
+Spotify running: 0
+before: Spotify / See and control the music / closed
+buttons: 1
+after: Spotify / See and control the music / allowed, buttons 0

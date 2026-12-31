@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "mac-tools-window",
+  "n": 5,
+  "command": "/tmp/claude-1000/s/239563633393/scratchpad/live-all.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/live-all.sh",
+      "copy": "files/live-all.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/live-window.sh",
+      "copy": "files/live-window.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/press.js",
+      "copy": "files/press.js"
+    }
+  ],
+  "where": "worktree",
+  "head": "27c1c2ee997ce3dbdff1d5fa1b9582fabccc940f",
+  "fingerprint": "075ed7712fb9246360fb32c5d2e093a064fbcc9fc592bad8db1e167cbb74384f",
+  "started_at": "2026-12-31T10:58:42+00:00",
+  "finished_at": "2026-12-31T10:59:11+00:00",
+  "duration_seconds": 29.274,
+  "timeout_seconds": 115.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}
