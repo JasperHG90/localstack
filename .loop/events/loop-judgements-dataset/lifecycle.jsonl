@@ -6,3 +6,4 @@
 {"agent": "loop-eval-writer", "at": "2026-12-31T10:12:43+00:00", "hash": "590f046a31f969d1a4acaca18f59a664f91df0d9b6efd6bd9705782becf4c359", "kind": "eval-written", "rows": 17, "schema_version": "1.0"}
 {"at": "2026-12-31T10:13:15+00:00", "grant": "g34", "hash": "590f046a31f969d1a4acaca18f59a664f91df0d9b6efd6bd9705782becf4c359", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/planner", "step": "eval-sign"}
 {"at": "2026-12-31T10:13:38+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2026-12-31T10:29:19+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
