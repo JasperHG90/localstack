@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "TestExperimentTextIsMasked never puts a secret in a model's output or in a judge's reasoning, which row r10 requires. The fake's experiment result has neither field, so a change that passes them on unmasked would stay green.",
+      "anchor": "applications/cluster-maintainer/internal/analyst/evals_test.go:441",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The r16 test does not seed what the row names: no dataset item tagged analyst_ and no prompt in the folder, and the score config and scorer are seeded before the first run instead of before the second.",
+      "anchor": "cli/tests/test_openobserve_evals.py:498",
+      "category": "test-mismatch",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "No test covers an experiment whose answers are completed while its scoring still runs. With the ScoringStatus check removed from running(), no test of the analyst package newly fails, so a half-scored mean could be given as final (row r9).",
+      "anchor": "applications/cluster-maintainer/internal/analyst/evals.go:555",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "No test covers two tool calls at once. With the lock removed from copyItems, or from budget.spend, no test newly fails, although these locks are all that holds the 200 items and 300 calls when calls overlap.",
+      "anchor": "applications/cluster-maintainer/internal/analyst/evals.go:332",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "copyItems checks only the gateway's pattern, while the report also uses secrets.Found. A generic sk- key, a private key without its END line and a cut JWT are each copied for good and then sent to a model. caller and made_by go into the item's metadata with no check.",
+      "anchor": "applications/cluster-maintainer/internal/analyst/evals.go:360",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f6",
+      "disposition": "open",
+      "claim": "The docs give 100 calls per experiment and 300 a day as hard maximums. The plan says that OpenObserve's own retries are not in that count, and spike 1 did not measure them. The README, the how-to and ADR 0087 leave this out.",
+      "anchor": "docs/how-to/ask-the-cluster-maintainer.md:114",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f7",
+      "disposition": "open",
+      "claim": "The evals README calls each item a masked copy. Code masks nothing in an item: it copies the text as it is, or leaves the call out when the pattern matches.",
+      "anchor": "deployments/applications/openobserve/evals/README.md:78",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "264a908020c837dd9e3d4cc11a1a98eaf5e0526b53cbb17b5e6362ffe79f3cb8",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T21:22:59+00:00",
+  "checklist": null
+}
