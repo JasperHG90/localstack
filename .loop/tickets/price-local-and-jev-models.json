@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "price-local-and-jev-models",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -66,7 +66,7 @@
   "split": "j-20261231T122914+0000-12d1132c",
   "split_plan_hash": "ea08b90aeef6b3f0dd22e30018c6eb8c745655062653fd9aaee5b897f5ea7653",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "00cf0458a368d6fcac0a3542d6dc04f145caf855",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -194,8 +194,14 @@
       "to": "verifying",
       "at": "2026-12-31T13:36:15+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T13:45:54+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T13:45:10+00:00"
+  "at": "2026-12-31T13:45:54+00:00"
 }
