@@ -20,10 +20,148 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/agent",
+    "hash": "88bba2cdd056f62c4279185340de6b5e980dd4d3b0a30585dc141439e971834a",
+    "at": "2026-12-31T20:23:09+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "The scheduled report run has no tool that writes to OpenObserve, and a conversation with the operator has them.",
+      "fails_when": "The new Go test TestOnlyAConversationCanWrite is missing or fails. It runs one daily report and one A2A conversation on the same Analyst. It must fail when a model request of the report offers any tool besides model_calls, tool_calls, scores, recall and remember. It must fail when the fake model calls each of the new tools by name during the report and OpenObserve gets any request other than POST /_search. It must also fail when the conversation's first model request offers no tool to make a score config, a scorer, a saved prompt or a dataset item, to run an experiment, or to run the playground.",
+      "command": "just maintainer_go_test 'TestOnlyAConversationCanWrite'",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The agent makes score configs, scorers, saved prompts and experiments only under names that start with analyst_, and changes nothing else.",
+      "fails_when": "The new Go test TestEveryObjectGetsThePrefix is missing or fails. In a conversation the fake model makes one of each kind, named relevance and then viking_search_hit. It must fail when a name in a create request to OpenObserve does not start with analyst_, when a new prompt does not carry the analyst's folder id in both the query (folder) and the body (folderId), when any PUT, PATCH or DELETE or any request under eval_jobs is sent, or when an id from the model that holds a slash, a question mark or .. reaches a path at OpenObserve.",
+      "command": "just maintainer_go_test 'TestEveryObjectGetsThePrefix'",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "Code copies a dataset item from the span itself, by trace id, into analyst_items, and neither takes its text from the model nor shows it to the model.",
+      "fails_when": "The new Go test TestCodeCopiesTheItem is missing or fails. The fake OpenObserve holds a model call with a long prompt and a tool call with long arguments. It must fail when the item sent to the dataset analyst_items lacks the span's whole input, when the input schema of the copying tool has a field for the text of an item, when a trace id with a quote is neither refused nor written in the SQL as one escaped string literal, when the span is read from another stream than default with type=traces, or when a later model request holds the copied prompt.",
+      "command": "just maintainer_go_test 'TestCodeCopiesTheItem'",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "An item in which the analyst's pattern finds a secret stays out of the dataset.",
+      "fails_when": "The new Go test TestAnItemWithASecretIsLeftOut is missing or fails. Two spans are copied, one of them with a made-up secret, once near the start of its text and once after 50,000 characters. It must fail when an item is made from the span with the secret, masked or not, when the secret is in any request to OpenObserve or the model, when the clean span is not copied, or when the tool's answer does not say that one item was left out.",
+      "command": "just maintainer_go_test 'TestAnItemWithASecretIsLeftOut'",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The dataset never holds more than 200 items in all.",
+      "fails_when": "The new Go test TestTheDatasetStopsAt200Items is missing or fails. The fake dataset holds 199 items under other tags than the new ones, and the fake model asks to copy three more spans. It must fail when more or fewer than one item is added, when a further copy after a restart of the program's parts adds one, or when the refusal does not name the limit of 200.",
+      "command": "just maintainer_go_test 'TestTheDatasetStopsAt200Items'",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "Trace text goes only to models under ollama/ through the provider agentgateway, for the task, the judge and the playground.",
+      "fails_when": "The new Go test TestOnlyOllamaModelsGetTheText is missing or fails. The fake OpenObserve has the providers agentgateway and agentgateway decisions. It must fail when a scorer, a saved prompt, an experiment or a playground run with the model gemini/x, typesafe/x, local/x, x/ollama/y or Ollama/x is sent to OpenObserve. It must fail when an experiment starts with a stored scorer that uses the provider agentgateway decisions or a model outside ollama/, or with a stored prompt whose model is outside ollama/. It must also fail when any request names another provider id than agentgateway's, or when ollama/deepseek-v4.1-flash is refused for the task or the judge.",
+      "command": "just maintainer_go_test 'TestOnlyOllamaModelsGetTheText'",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "Code asks OpenObserve for the number of calls before an experiment starts, and refuses one over 100.",
+      "fails_when": "The new Go test TestAnExperimentIsCountedBeforeItRuns is missing or fails. It must fail when POST experiments is sent without an earlier POST experiments/preview for the same dataset version, filter, task and scorers, when an experiment starts whose preview adds up to 101 calls over task and judge (such as 51 and 50), when one of exactly 100 is refused, when one starts although the preview failed or gave no call count, or when the refusal does not name the count and the limit.",
+      "command": "just maintainer_go_test 'TestAnExperimentIsCountedBeforeItRuns'",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "Experiments and playground runs together make at most 300 calls a day, and a restart does not reset the count.",
+      "fails_when": "The new Go test TestTheDayLimitSurvivesARestart is missing or fails. It uses a fake clock (synctest). Two experiments of 100 calls, one of 99 and one playground run bring the day to 300, and the program's parts are then made again on the same MEMORY_DIR. It must fail when any of these four is refused, when a further playground run or experiment on that UTC day reaches OpenObserve, when an experiment that was refused used up part of the 300, when a file that cannot be parsed counts as zero calls, or when an experiment two days later is refused.",
+      "command": "just maintainer_go_test 'TestTheDayLimitSurvivesARestart'",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "An experiment the operator asks for ends in both scores and the number of items, as OpenObserve measured them.",
+      "fails_when": "The new Go test TestTheOperatorGetsTheMeasuredScores is missing or fails. In a conversation the fake model makes a score config, a scorer and a saved prompt, copies three items, and runs a baseline and a candidate. The fake OpenObserve answers as v1.2.0 did in spike:trace-analyst-evals/1: 422 on provider_id in a task, running at first, then means of 0.25 and 0.75. It must fail when the model does not get both means, the number of items scored in each run and the ids of the runs, when a run that is not completed is given to it as a final score, or when a run that scored 2 of 3 items does not show that one is missing.",
+      "command": "just maintainer_go_test 'TestTheOperatorGetsTheMeasuredScores'",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "What OpenObserve answers about an experiment or a playground run is masked before the model sees it.",
+      "fails_when": "The new Go test TestExperimentTextIsMasked is missing or fails. The fake OpenObserve puts a made-up secret in turn in a model's output, in a judge's reasoning, in a playground answer and in the body of an HTTP 500 to each write. It must fail when any request to the fake model holds the secret.",
+      "command": "just maintainer_go_test 'TestExperimentTextIsMasked'",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "The digest says how many of OpenObserve's calls the analyst's own experiments made.",
+      "fails_when": "The new Go test TestTheDigestCountsItsOwnExperiments is missing or fails. It uses a fake clock (synctest). An experiment of 6 calls ran at 19:00 UTC, one of 4 calls ran 30 hours before the report, and the report runs at 05:00 UTC. The traces show 50 calls of the caller openobserve. It must fail when the digest in the model request lacks the 6 for the last 24 hours in a field of its own, when that number holds the older 4, or when the 50 of openobserve is changed or missing.",
+      "command": "just maintainer_go_test 'TestTheDigestCountsItsOwnExperiments'",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "The analyst's card and instructions say what it can make now, and who starts it.",
+      "fails_when": "The new Go test TestTheAnalystSaysWhatItCanMake is missing or fails. It must fail when the card still says Changes nothing or does not name experiments, or when the system message of a conversation still says You can only read. It must also fail when the report's model request does not say that it may propose an experiment with the number of model calls it takes and that only the operator starts one.",
+      "command": "just maintainer_go_test 'TestTheAnalystSaysWhatItCanMake'",
+      "judgment": false
+    },
+    {
+      "id": "r13",
+      "behavior": "The analyst's OpenObserve login holds exactly the grants it needs, and none that changes the operator's evals.",
+      "fails_when": "In cli/tests/test_cluster_maintainer.py the new test test_the_analysts_login_cannot_change_the_operators_evals is missing or fails, or test_the_analysts_login_reads_traces_and_scores_only fails. The second must compare every grant in secrets.tf, those with @ or an interpolation too, with one written-out list: traces:default and logs:_llm_scores AllowGet; dataset:@analyst_items AllowGet and AllowPut; score_config:_all_default AllowPost; scorer:_all_default AllowPost and AllowGet; experiment:_all_default AllowPost, AllowGet and AllowList; provider:@agentgateway AllowGet; the analyst's prompt folder AllowPost, AllowGet, AllowPut and AllowList; playground:_all_default AllowPost. The only others the list may hold are AllowList on _all_default, to look up an id by name. The first must fail when any grant is AllowPut or AllowDelete on an _all_default object, when one names an eval_job, the provider agentgateway decisions or another dataset, or when the login does not depend on terraform_data.openobserve_evals, which makes the dataset and the folder.",
+      "command": "uv run --directory cli pytest tests/test_cluster_maintainer.py::test_the_analysts_login_cannot_change_the_operators_evals tests/test_cluster_maintainer.py::test_the_analysts_login_reads_traces_and_scores_only -q | grep -E '^2 passed'",
+      "judgment": false
+    },
+    {
+      "id": "r14",
+      "behavior": "The mint script turns the name of a provider and of a prompt folder into the id that the role gets.",
+      "fails_when": "The new test test_login_finds_a_provider_and_a_prompt_folder_by_name in cli/tests/test_openobserve_dataset_feeder.py is missing or fails. It runs scripts/openobserve_mint_service_login.sh against the stand-ins, which also hold a provider agentgateway decisions listed before agentgateway, and a second prompt folder. It must fail when the grants the role gets for provider:@agentgateway and pfolder:@NAME are not on the ids of exactly those two, or when a grant sent to OpenObserve still holds an @.",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dataset_feeder.py::test_login_finds_a_provider_and_a_prompt_folder_by_name -q | grep -E '^1 passed'",
+      "judgment": false
+    },
+    {
+      "id": "r15",
+      "behavior": "The mint script stops with a clear error when a provider or a prompt folder does not exist.",
+      "fails_when": "The new test test_login_stops_when_a_provider_or_prompt_folder_is_missing in cli/tests/test_openobserve_dataset_feeder.py is missing or fails. It must fail when, with either one missing, the script exits 0, when its error does not hold the missing name and whether it is a provider or a prompt folder, or when it made an account, changed a role or rotated a token before it stopped.",
+      "command": "uv run --directory cli pytest tests/test_openobserve_dataset_feeder.py -k test_login_stops_when_a_provider_or_prompt_folder_is_missing -q | grep -E '^[12] passed'",
+      "judgment": false
+    },
+    {
+      "id": "r16",
+      "behavior": "An apply makes the analyst's dataset and prompt folder once, and leaves alone what the analyst made.",
+      "fails_when": "The new test test_push_makes_the_analysts_place_once_and_leaves_its_objects_alone in cli/tests/test_openobserve_evals.py is missing or fails. It runs scripts/openobserve_push_evals.sh twice with the files in git against the fake OpenObserve. Before the second run the fake gets a score config, a scorer and a dataset item whose names or tags start with analyst_, and a prompt in the folder. It must fail when the first run does not make the dataset analyst_items and the prompt folder that the grants in secrets.tf name, or when the second run sends any request other than GET.",
+      "command": "uv run --directory cli pytest tests/test_openobserve_evals.py::test_push_makes_the_analysts_place_once_and_leaves_its_objects_alone -q | grep -E '^1 passed'",
+      "judgment": false
+    },
+    {
+      "id": "r17",
+      "behavior": "A new decision record that amends ADR 0086 is in the knowledge bundle and in its index.",
+      "fails_when": "No file in .okf/decisions/ has a name that ends in -the-trace-analyst-makes-its-own-evals.md, that file does not link the record 0086-the-trace-analyst-is-a-program-of-its-own.md, .okf/decisions/index.md does not link the new file, or kmctl check fails.",
+      "command": "f=$(ls .okf/decisions/*-the-trace-analyst-makes-its-own-evals.md) && grep -q '0086-the-trace-analyst-is-a-program-of-its-own.md' \"$f\" && grep -q \"$(basename \"$f\")\" .okf/decisions/index.md && kmctl check",
+      "judgment": false
+    },
+    {
+      "id": "r18",
+      "behavior": "The decision record states what the operator allowed and what holds the agent back.",
+      "fails_when": "The record leaves out one of these: which requirement of ADR 0086 it amends, and the new grants; that the report run MUST NOT get a tool that writes; that the operator allowed on 2026-12-31 whole masked prompts and tool calls to go to any ollama model outside the lab, which is wider than ADR 0086, and the masked copies to stay in OpenObserve until deleted; that the role MUST NOT hold AllowPut or AllowDelete on _all_default; that only code holds the prefix, the models and the limits of 200 items, 100 calls and 300 calls a day; that text in a trace can steer a conversation; or a rejected alternative.",
+      "command": null,
+      "judgment": true
+    },
+    {
+      "id": "r19",
+      "behavior": "The docs tell the operator how to ask for an experiment, what it may cost and how to delete the copied text.",
+      "fails_when": "One of these is missing or wrong. applications/cluster-maintainer/README.md: what the analyst can make, its limits and models, and how to delete an item, with what the build saw on a local OpenObserve about whether the text stays in the results of an experiment that used it, and the step that deletes those results if it does. .okf/components/openobserve.md: the login's grants, the dataset and the prompt folder. docs/how-to/ask-the-cluster-maintainer.md: how the operator asks for an experiment. It also fails when one of these pages, .okf/nodes/orange-pi-rv2.md or the evals README still says that the analyst changes nothing or that its login only reads.",
+      "command": null,
+      "judgment": true
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -77,5 +215,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T20:19:45+00:00"
+  "at": "2026-12-31T20:23:09+00:00"
 }
