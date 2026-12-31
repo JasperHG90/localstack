@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst-evals",
-  "stage": "planning",
+  "stage": "blocked",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "finding-open-two-rounds",
+    "message": "finding plan-reviewer:p3 stayed open across two rounds",
+    "plan_hash": "53c8e13e0fe39b4ddc2255a733c004e5729d8d1aedf51159f03f69e1d0036acd",
+    "at": "2026-12-31T14:50:57+00:00",
+    "resign_eval": false
+  },
   "fix": null,
   "ask": "j-20261231T094620+0000-1219d821",
   "split": "j-20261231T144955+0000-9dcaa3b8",
@@ -45,8 +51,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "blocked"
   },
   "plan_hash": "53c8e13e0fe39b4ddc2255a733c004e5729d8d1aedf51159f03f69e1d0036acd",
   "intent": {
@@ -62,8 +68,14 @@
       "to": "planning",
       "at": "2026-12-31T09:56:09+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-31T14:50:57+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T14:50:08+00:00"
+  "at": "2026-12-31T14:50:57+00:00"
 }
