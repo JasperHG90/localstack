@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-triages-github-issues",
+  "plan_hash": "2fb4a4c746ba87d501b340a4796c807861149edd221d17b1372c3c10491fa644",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes learns of a GitHub issue only when the operator tells it in a chat."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator hands an issue in any repository to Hermes with one label, and decides what Hermes posts."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The label `Hermes` gives a triage draft on Telegram, and only an approved draft is posted to the issue",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2",
+        "O3"
+      ],
+      "needs_index": [
+        1,
+        2
+      ],
+      "touches": [
+        "new:deployments/applications/services/hermes/github_triage.py",
+        "new:cli/tests/test_hermes_github_triage.py",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
+        ".okf/components/hermes.md",
+        "new:docs/how-to/hand-a-github-issue-to-hermes.md"
+      ],
+      "checked_by": "tests of the plugin against a made-up GitHub and Telegram, and a test issue after the deploy",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "GitHub's signed events for the App reach Hermes's triage route, and nothing else in the lab is public",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "bootstrap/roles/tailscale/tasks/main.yml",
+        "bootstrap/playbooks/configure_tailscale.yml",
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/secrets.tf",
+        "scripts/github_app_manifest.json",
+        "docs/reference/edge-routes.md",
+        "new:.okf/decisions/0083-github-reaches-hermes-through-one-public-path.md"
+      ],
+      "checked_by": "tests of the route's filters and secret, and requests from outside the tailnet to that path and to others",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O3",
+      "change": "A triage run can only read the issue's own repository and hand in a draft",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:deployments/applications/services/hermes/github_triage.py",
+        "new:cli/tests/test_hermes_github_triage.py",
+        "deployments/applications/services/hermes/config.yaml"
+      ],
+      "checked_by": "tests that the hook refuses every other tool and a read of another repository",
+      "seen_by": "nobody"
+    }
+  ]
+}
