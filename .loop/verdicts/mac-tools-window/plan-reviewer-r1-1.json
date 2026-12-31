@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The Intent promises two things that no outcome lists: the About part (version, build time, certificate name and end date) and the list of shortcuts in the folder Hermes. O2 covers only the tools from the server's own list, and the shortcuts come from /usr/bin/shortcuts. As the facts stand, both could be left out and every outcome would still hold.",
+      "anchor": ".loop/plans/mac-tools-window/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "O2 is marked support, but it serves no other outcome: it fixes its own problem P2, the operator sees it, and it could ship as its own change after O1. That makes it a behaviour with needs: O1. G1 speaks only of checking and completing access, so it does not cover P2 either.",
+      "anchor": ".loop/plans/mac-tools-window/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "R1 is marked settled, but the spikes do not answer its second half, whether the window comes to the front. They also opened a copy with `open -n`, which forces a new instance, so they do not show that a normal open gives a window while Hermes's `MacTools serve` runs from the same bundle. The plan does not list that risk, although the operator's note asks how the window coexists with the server.",
+      "anchor": ".loop/spikes/mac-tools-window/2/files/win-spike.sh:9",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "52ddeafaed4526632a9b3cd006c3e1837274adcdb84ee373ea4a5627ce97c9c0"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T10:32:03+00:00",
+  "checklist": null
+}
