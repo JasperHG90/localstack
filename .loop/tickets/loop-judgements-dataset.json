@@ -3,7 +3,7 @@
   "slug": "loop-judgements-dataset",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "ae8285fe8e700e3afb5a7e76e672f9d35d0a8385bf369283e0a1e94c86bba9f4",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "8860dcb81c00b7dffe5f1d3e084d3a7c31b3e40b62fb6f52531898b3142681f8",
+    "started_at": "2026-12-31T10:08:07+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "8860dcb81c00b7dffe5f1d3e084d3a7c31b3e40b62fb6f52531898b3142681f8",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:07:53+00:00"
+  "at": "2026-12-31T10:08:07+00:00"
 }
