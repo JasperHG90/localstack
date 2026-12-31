@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T11:28:33+00:00'
+  at: '2026-12-31T11:29:13+00:00'
 slug: loop-board-own-repo
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike loop-board-own-repo/1
@@ -24,7 +24,7 @@ gh api repos/github/docs/contents/content/actions/reference/workflows-and-action
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+GitHub's contexts reference documents both properties and shows a reusable workflow that checks out its own source with them. That settles the risk on paper. The dispatched run in O1 proves it live. They do not exist on GitHub Enterprise Server, which this repository does not use.
 
 ## Files
 
