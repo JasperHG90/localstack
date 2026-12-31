@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-own-repo",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -114,8 +114,14 @@
       "to": "planning",
       "at": "2026-12-31T11:27:35+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2026-12-31T11:33:23+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:33:10+00:00"
+  "at": "2026-12-31T11:33:23+00:00"
 }
