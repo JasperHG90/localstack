@@ -2,8 +2,10 @@
 package clustermaintainer_test
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -38,6 +40,24 @@ func TestProgramsDoNotShareAgentPackages(t *testing.T) {
 	for _, dep := range dependencies(t, "maintainer") {
 		if strings.Contains(dep, "grafeo") {
 			t.Errorf("the maintainer holds the memory library: %s", dep)
+		}
+	}
+}
+
+// A comma ends a description in a jsonschema tag, and the model never sees the rest.
+func TestNoToolDescriptionIsCutShort(t *testing.T) {
+	files, err := filepath.Glob("internal/*/*.go")
+	if err != nil || len(files) == 0 {
+		t.Fatal(files, err)
+	}
+	cut := regexp.MustCompile(`jsonschema:"[^"]*description=[^",]*,[^"]*"`)
+	for _, file := range files {
+		code, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, tag := range cut.FindAllString(string(code), -1) {
+			t.Errorf("%s: %s", file, tag)
 		}
 	}
 }

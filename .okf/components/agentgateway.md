@@ -113,7 +113,7 @@ It matches the exact path, because Hermes serves more on that port.
 
 `hermes-github-triage` passes GitHub's events on, at `/webhooks/github-triage`.
 Tailscale Funnel makes that path public
-([ADR 0083](/decisions/0083-github-reaches-hermes-through-one-public-path.md)).
+([ADR 0084](/decisions/0084-github-reaches-hermes-through-one-public-path.md)).
 Funnel also passes on every path below it, so only the exact match here keeps the
 rest of port 8090 private.
 

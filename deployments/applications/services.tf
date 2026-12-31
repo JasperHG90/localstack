@@ -513,10 +513,11 @@ locals {
   # Named in openobserve/evals/datasets/, one file each.
   openviking_calls_dataset = "viking_search_calls"
   guard_prompts_dataset    = "guard_prompts"
+  loop_judgements_dataset  = "loop_judgements"
 }
 
-### Copies OpenViking tool calls and the prompts llm-guard scored from the traces
-### into two datasets, every 5 minutes, because OpenObserve cannot link spans to one.
+### Copies OpenViking tool calls, the prompts llm-guard scored and the loop harness's
+### judgements from the traces into three datasets, every 5 minutes, because OpenObserve cannot link spans to one.
 resource "nomad_job" "openobserve_dataset_feeder" {
   depends_on = [terraform_data.openobserve_dataset_feeder_login]
 
@@ -528,6 +529,7 @@ resource "nomad_job" "openobserve_dataset_feeder" {
       openobserve_url = "https://openobserve.lab.orangecluster.nl"
       dataset         = local.openviking_calls_dataset
       guard_dataset   = local.guard_prompts_dataset
+      loop_dataset    = local.loop_judgements_dataset
     }
   )
 }

@@ -89,3 +89,9 @@ Requirements:
 
 - Hermes can mark a delivered message as another program's words.
 - Another program wants to send reports the same way.
+
+## Corrections
+
+- 2026-12-31: a gateway that fails after Hermes delivered no longer gives a second report.
+  All tries of a report carry one id, which the signature covers. A report can still
+  arrive twice when Telegram took the text and its answer to Hermes got lost.

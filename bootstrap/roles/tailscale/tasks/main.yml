@@ -67,7 +67,7 @@
     (tailscale_status.stdout | from_json).BackendState != "Running"
   changed_when: true
 
-# Funnel makes one path public (ADR 0083).
+# Funnel makes one path public (ADR 0084).
 - name: Read the Tailscale version
   ansible.builtin.command:
     cmd: tailscale version

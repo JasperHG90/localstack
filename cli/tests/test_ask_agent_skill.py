@@ -1,7 +1,9 @@
-"""The ask-hermes skill: what its script sends, prints and refuses to hide."""
+"""The lab-agents package: where it installs, and what its script sends, prints and
+refuses to hide."""
 
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -14,9 +16,11 @@ import pytest
 
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SKILL = REPO_ROOT / ".claude" / "skills" / "ask-hermes"
-SCRIPT = (SKILL / "ask_hermes.py").read_text()
-ADDRESS = "https://agentgateway.lab.orangecluster.nl/a2a/hermes"
+PACKAGE = REPO_ROOT / "packages" / "lab-agents"
+SKILL = PACKAGE / ".apm" / "skills" / "ask-agent"
+HOW_TO = REPO_ROOT / "docs" / "how-to" / "ask-the-lab-agents-from-a-coding-agent.md"
+GATEWAY = "https://agentgateway.lab.orangecluster.nl"
+AGENTS = ["hermes", "cluster-maintainer", "cluster-diagnostician"]
 REPLY = {
     "contextId": "ctx-1",
     "status": {"state": "TASK_STATE_COMPLETED"},
@@ -36,7 +40,7 @@ class FakeGateway(HTTPServer):
     task: dict[str, Any] = REPLY
     status = 200
     drop = False
-    calls: list[tuple[str | None, dict[str, Any]]]
+    calls: list[tuple[str, dict[str, str], dict[str, Any]]]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -47,7 +51,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        self.server.calls.append((self.headers["Authorization"], body))
+        self.server.calls.append((self.path, dict(self.headers), body))
         if self.server.drop:
             return
         self.send_response(self.server.status)
@@ -66,11 +70,17 @@ def gateway() -> Iterator[FakeGateway]:
 
 
 def ask(
-    tmp_path: Path, gateway: FakeGateway, text: str, *arguments: str, login: str = LOGIN
+    tmp_path: Path,
+    gateway: FakeGateway,
+    text: str,
+    *arguments: str,
+    agent: str = "hermes",
+    login: str = LOGIN,
 ) -> subprocess.CompletedProcess[str]:
-    assert SCRIPT.count(ADDRESS) == 1
-    script = tmp_path / "ask_hermes.py"
-    script.write_text(SCRIPT.replace(ADDRESS, f"http://127.0.0.1:{gateway.server_port}/"))
+    source = (SKILL / "ask_agent.py").read_text()
+    assert source.count(GATEWAY) == 1
+    script = tmp_path / "ask_agent.py"
+    script.write_text(source.replace(GATEWAY, f"http://127.0.0.1:{gateway.server_port}"))
     commands = {
         "localstack": login,
         "vault": VAULT,
@@ -79,7 +89,7 @@ def ask(
         (tmp_path / name).write_text(f"#!/bin/sh\n{line}\n")
         (tmp_path / name).chmod(0o755)
     return subprocess.run(
-        [sys.executable, str(script), *arguments],
+        [sys.executable, str(script), agent, *arguments],
         input=text,
         env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"},
         capture_output=True,
@@ -88,19 +98,49 @@ def ask(
     )
 
 
+@pytest.mark.parametrize("target, skills", [("claude", ".claude"), ("opencode", ".agents")])
+def test_the_package_installs_for_each_harness(tmp_path: Path, target: str, skills: str) -> None:
+    """At project scope: a global install writes to the real user's folders."""
+    pinned = re.search(r'^apm := "(.+)"$', (REPO_ROOT / "justfile").read_text(), re.MULTILINE)
+    assert pinned is not None
+    project = tmp_path / "project"
+    project.mkdir()
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    done = subprocess.run(
+        [*pinned.group(1).split(), "install", "--target", target, str(PACKAGE)],
+        cwd=project,
+        env={
+            **os.environ,
+            "APM_HOME": str(tmp_path / "apm"),
+            "CLAUDE_CONFIG_DIR": str(tmp_path / "claude"),
+        },
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+
+    for name in ["SKILL.md", "ask_agent.py"]:
+        installed = project / skills / "skills" / "ask-agent" / name
+        assert installed.read_bytes() == (SKILL / name).read_bytes()
+
+
+@pytest.mark.parametrize("agent", AGENTS)
 def test_a_message_arrives_word_for_word_and_the_reply_comes_back(
-    tmp_path: Path, gateway: FakeGateway
+    tmp_path: Path, gateway: FakeGateway, agent: str
 ) -> None:
     text = 'What\'s `2 + 2`?\nSay "$HOME" too.'
-    done = ask(tmp_path, gateway, text)
+    done = ask(tmp_path, gateway, text, agent=agent)
 
     assert json.loads(done.stdout) == {
         "contextId": "ctx-1",
         "state": "TASK_STATE_COMPLETED",
         "reply": "four",
     }
-    [(authorization, call)] = gateway.calls
-    assert authorization == "Bearer gateway-token"
+    [(path, headers, call)] = gateway.calls
+    assert path == f"/a2a/{agent}"
+    assert headers["Authorization"] == "Bearer gateway-token"
+    assert headers["A2A-Version"] == "1.0"
     assert call["method"] == "SendMessage"
     assert call["params"]["message"]["parts"] == [{"text": text}]
     assert call["params"]["message"]["contextId"]
@@ -113,21 +153,22 @@ def test_a_conversation_continues_under_a_new_message_id(
     for _ in range(2):
         ask(tmp_path, gateway, "go on", "--context", "ctx-1")
 
-    first, second = (call["params"]["message"] for _, call in gateway.calls)
+    first, second = (call["params"]["message"] for _, _, call in gateway.calls)
     assert first["contextId"] == second["contextId"] == "ctx-1"
     assert first["messageId"] != second["messageId"]
 
 
-def test_a_dropped_message_is_an_error(tmp_path: Path, gateway: FakeGateway) -> None:
+def test_an_empty_reply_is_an_error(tmp_path: Path, gateway: FakeGateway) -> None:
     """Hermes answers completed and empty while it starts."""
     gateway.task = {"contextId": "ctx-1", "status": {"state": "TASK_STATE_COMPLETED"}}
-    done = ask(tmp_path, gateway, "hello")
+    done = ask(tmp_path, gateway, "hello", agent="cluster-maintainer")
 
     assert done.returncode != 0
-    assert "Hermes returned no reply" in done.stderr
+    assert "cluster-maintainer returned no reply" in done.stderr
+    assert "hermes" not in done.stderr.lower()
 
 
-def test_a_task_hermes_gave_up_on_is_an_error(tmp_path: Path, gateway: FakeGateway) -> None:
+def test_a_failed_task_is_an_error(tmp_path: Path, gateway: FakeGateway) -> None:
     """Hermes answers its own timeout with HTTP 200 and this text."""
     message = {"parts": [{"text": "[agent did not reply in time]"}]}
     gateway.task = {
@@ -144,7 +185,7 @@ def test_a_lost_reply_names_the_conversation(tmp_path: Path, gateway: FakeGatewa
     gateway.drop = True
     done = ask(tmp_path, gateway, "hello")
 
-    [(_, call)] = gateway.calls
+    [(_, _, call)] = gateway.calls
     assert done.returncode != 0
     assert "Traceback" not in done.stderr
     assert call["params"]["message"]["contextId"] in done.stderr
@@ -165,3 +206,20 @@ def test_no_login_sends_nothing(tmp_path: Path, gateway: FakeGateway) -> None:
     assert done.returncode != 0
     assert "permission denied" in done.stderr
     assert gateway.calls == []
+
+
+def test_the_how_to_shows_the_install_for_each_harness() -> None:
+    blocks = re.findall(r"^```sh\n(.*?)^```", HOW_TO.read_text(), re.MULTILINE | re.DOTALL)
+    commands = "\n".join(blocks).replace("\\\n", " ").splitlines()
+    installs = [
+        line
+        for line in commands
+        if "apm install" in line and "JasperHG90/localstack/packages/lab-agents" in line
+    ]
+    targets = {
+        name
+        for line in installs
+        for names in re.findall(r"--target[ =](\S+)", line)
+        for name in names.split(",")
+    }
+    assert {"claude", "opencode"} <= targets

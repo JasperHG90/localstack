@@ -6,7 +6,7 @@ import (
 	"compress/gzip"
 	"crypto/hmac"
 	"crypto/sha256"
-	"encoding/hex"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -234,6 +234,6 @@ func signed(header http.Header, body []byte, route string) bool {
 		return false
 	}
 	sum := hmac.New(sha256.New, bytes.TrimSpace(secret))
-	fmt.Fprintf(sum, "%s.%s", header.Get("X-Webhook-Timestamp"), body)
-	return hmac.Equal([]byte(header.Get("X-Webhook-Signature-V2")), []byte(hex.EncodeToString(sum.Sum(nil))))
+	fmt.Fprintf(sum, "%s.%s.%s", header.Get("webhook-id"), header.Get("webhook-timestamp"), body)
+	return hmac.Equal([]byte(header.Get("webhook-signature")), []byte("v1,"+base64.StdEncoding.EncodeToString(sum.Sum(nil))))
 }

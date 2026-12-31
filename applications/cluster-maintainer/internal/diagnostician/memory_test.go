@@ -23,7 +23,12 @@ func openTest(t *testing.T, dir string) *Memory {
 	}
 	t.Cleanup(func() { m.graph.close() })
 	m.Embed = byTopic
-	m.Known = func(_ context.Context, kind, name string) (bool, error) { return name != "typo", nil }
+	m.Known = func(_ context.Context, kind, name string) error {
+		if name == "typo" {
+			return errors.New(kind + ":typo may not exist")
+		}
+		return nil
+	}
 	return m
 }
 
@@ -137,5 +142,36 @@ func TestAConversationSurvivesARestart(t *testing.T) {
 	testkit.RPC(t, serveWith(t, model, newFakeCluster(t), openTest(t, dir)), "hermes", "SendMessage", testkit.Question("and now?"))
 	if last := model.Requests[len(model.Requests)-1]; !strings.Contains(last, "it's about openviking") {
 		t.Error("the conversation was lost")
+	}
+}
+
+func TestACorrectedFactIsSavedAtTheSecondTry(t *testing.T) {
+	dir := t.TempDir()
+	m := openTest(t, dir)
+	task := &memoryTask{session: "hermes/1"}
+	ctx := context.WithValue(context.Background(), taskKey{}, task)
+	in := rememberInput{Text: "the disk is full " + strings.Repeat("a", 600), Evidence: "x", About: []string{"job:typo"}}
+	_, err := m.remember(ctx, in)
+	if err == nil || !strings.Contains(err.Error(), "text has 617") || !strings.Contains(err.Error(), "job:typo") {
+		t.Fatalf("the refusal lacks a problem: %v", err)
+	}
+	find := func() []Fact {
+		t.Helper()
+		out, err := m.recall(context.Background(), recallInput{Query: "disk"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		facts, _ := out.([]Fact)
+		return facts
+	}
+	if _, err := os.Stat(filepath.Join(dir, "facts.json")); err == nil || len(find()) != 0 || task.saved != 0 {
+		t.Errorf("the refused fact was saved: %v, %d of the task's facts used", find(), task.saved)
+	}
+	in.Text, in.About = "the disk is full", []string{"job:registry"}
+	if _, err := m.remember(ctx, in); err != nil {
+		t.Fatal(err)
+	}
+	if got := find(); len(got) != 1 || got[0].Text != in.Text {
+		t.Errorf("the corrected fact is not there: %+v", got)
 	}
 }

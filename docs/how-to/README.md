@@ -8,6 +8,7 @@
 - [How to add or remove an LLM guard policy](add-or-remove-an-llm-guard-policy.md): Add, change or remove one of the questions llm-guard asks about every prompt.
 - [How to apply a backup infrastructure change](apply-a-backup-infrastructure-change.md): Apply a Terraform change to the GCS backup bucket, its service account, IAM or key.
 - [How to ask the cluster maintainer](ask-the-cluster-maintainer.md): Ask the cluster maintainer what is wrong with the cluster or what its last update check found, over A2A through agentgateway.
+- [How to ask the lab's agents from a coding agent](ask-the-lab-agents-from-a-coding-agent.md): Give Claude Code or opencode a skill to ask Hermes, the cluster maintainer and the cluster diagnostician, in every project on your machine.
 - [How to authenticate a GitHub workflow to the lab](authenticate-a-github-workflow-to-the-lab.md): Let a workflow in one of your repositories join the tailnet and get a short-lived Vault token through the lab-auth action.
 - [How to call OpenViking from the CLI](call-openviking-from-the-cli.md): Make an authenticated call to the OpenViking API from a shell with a Vault identity token.
 - [How to add, remove, or reorder a dash tile](change-a-dash-tile.md): Add, remove or reorder the tiles and headings https://dash.lab.orangecluster.nl shows.

@@ -1,9 +1,7 @@
 package diagnostician
 
 import (
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -28,24 +26,22 @@ const diagnosisSecret = "a-secret-that-only-this-route-shares"
 // outside is everything the diagnostician can reach, without a socket, so that a
 // test can have a clock of its own.
 type outside struct {
-	line    string                            // the one log line of the cluster
-	calls   []string                          // that the model makes before it answers
-	answer  func(question string) string      // of the model
-	takes   time.Duration                     // until the model answers
-	fails   func(question string) error       // of the model's gateway. It may be nil
-	webhook func(try int) (code int, e error) // It may be nil, and then accepts
+	line   string                       // the one log line of the cluster
+	calls  []string                     // that the model makes before it answers
+	answer func(question string) string // of the model
+	takes  time.Duration                // until the model answers
+	fails  func(question string) error  // of the model's gateway. It may be nil
+	hermes testkit.Hermes
 
-	t         *testing.T
-	handler   http.Handler
-	mu        sync.Mutex
-	hosts     []string
-	models    []string    // the requests to the model that start a run
-	tools     [][]string  // offered in each of them
-	began     []time.Time // when each of them came
-	running   int
-	most      int      // model calls at once
-	posts     []string // the webhook-id of each try
-	delivered []string
+	t       *testing.T
+	handler http.Handler
+	mu      sync.Mutex
+	hosts   []string
+	models  []string    // the requests to the model that start a run
+	tools   [][]string  // offered in each of them
+	began   []time.Time // when each of them came
+	running int
+	most    int // model calls at once
 }
 
 func (o *outside) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -65,7 +61,8 @@ func (o *outside) RoundTrip(r *http.Request) (*http.Response, error) {
 	case "openobserve.test/api/default/_search":
 		return reply(http.StatusOK, map[string]any{"hits": []any{map[string]any{"host": "radxa", "nomad_job": "web", "body": o.line}}})
 	case "hermes.test/webhooks/cluster-diagnostician":
-		return o.hermes(r, body, reply)
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		return o.hermes.RoundTrip(r)
 	}
 	return nil, fmt.Errorf("nothing is at %s", r.URL)
 }
@@ -118,34 +115,11 @@ func (o *outside) model(body string, reply func(int, any) (*http.Response, error
 	}})
 }
 
-func (o *outside) hermes(r *http.Request, body []byte, reply func(int, any) (*http.Response, error)) (*http.Response, error) {
-	sum := hmac.New(sha256.New, []byte(diagnosisSecret))
-	sum.Write([]byte(r.Header.Get("X-Webhook-Timestamp") + "." + string(body)))
-	if r.Method != http.MethodPost || r.Header.Get("X-Webhook-Signature-V2") != hex.EncodeToString(sum.Sum(nil)) {
-		o.t.Error("a report with a wrong signature")
-		return reply(http.StatusNotFound, nil)
-	}
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	o.posts = append(o.posts, r.Header.Get("webhook-id"))
-	if o.webhook != nil {
-		if code, err := o.webhook(len(o.posts)); err != nil || code != http.StatusOK {
-			return &http.Response{StatusCode: code, Header: http.Header{}, Body: http.NoBody, Request: r}, err
-		}
-	}
-	var report struct{ Text string }
-	if err := json.Unmarshal(body, &report); err != nil {
-		return nil, err
-	}
-	o.delivered = append(o.delivered, report.Text)
-	return reply(http.StatusOK, map[string]string{"status": "delivered"})
-}
-
 // run gives do the real handler, with o for the rest of the world, on a clock that
 // jumps. It returns once every diagnosis and report has ended.
 func (o *outside) run(t *testing.T, do func()) {
 	t.Helper()
-	o.t = t
+	o.t, o.hermes.Secret = t, diagnosisSecret
 	if o.answer == nil {
 		o.answer = func(string) string { return good }
 	}
@@ -201,23 +175,23 @@ func (o *outside) alert(status, name, description string) string {
 // report returns the one report.
 func (o *outside) report(t *testing.T) string {
 	t.Helper()
-	if len(o.delivered) != 1 {
-		t.Fatalf("%d reports: %q", len(o.delivered), o.delivered)
+	if len(o.hermes.Delivered()) != 1 {
+		t.Fatalf("%d reports: %q", len(o.hermes.Delivered()), o.hermes.Delivered())
 	}
-	return o.delivered[0]
+	return o.hermes.Delivered()[0]
 }
 
 // soFar returns how many diagnoses began and how many reports arrived.
 func (o *outside) soFar() (int, int) {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	return len(o.models), len(o.delivered)
+	return len(o.models), len(o.hermes.Delivered())
 }
 
 func (o *outside) counts(t *testing.T, diagnoses int) {
 	t.Helper()
-	if len(o.models) != diagnoses || len(o.delivered) != diagnoses {
-		t.Errorf("%d diagnoses and %d reports, not %d: %q", len(o.models), len(o.delivered), diagnoses, o.models)
+	if len(o.models) != diagnoses || len(o.hermes.Delivered()) != diagnoses {
+		t.Errorf("%d diagnoses and %d reports, not %d: %q", len(o.models), len(o.hermes.Delivered()), diagnoses, o.models)
 	}
 }
 
@@ -333,8 +307,8 @@ func TestOnlyOpenObserveHandsInAlertsAndNothingElse(t *testing.T) {
 			got := o.send(caller, "[firing] NodeDown\n[critical] [node] "+nodeDown)
 			holds(t, caller, got, []string{"The web job needs more than its limit allows."}, nil)
 		})
-		if len(o.models) != 1 || len(o.delivered) != 0 {
-			t.Errorf("%s started alert work: %q", caller, o.delivered)
+		if len(o.models) != 1 || len(o.hermes.Delivered()) != 0 {
+			t.Errorf("%s started alert work: %q", caller, o.hermes.Delivered())
 		}
 	}
 }
@@ -363,8 +337,8 @@ func TestADiagnosisIsSentOnceAndSigned(t *testing.T) {
 	o := &outside{}
 	o.run(t, func() { o.alert("firing", "NodeDown", nodeDown) })
 	holds(t, "the report", o.report(t), []string{"Cause: The web job needs more than its limit allows.", "Next step: Give it 128 MiB."}, nil)
-	if len(o.posts) != 1 {
-		t.Errorf("%d tries", len(o.posts))
+	if o.hermes.Asked() != 1 {
+		t.Errorf("%d tries", o.hermes.Asked())
 	}
 }
 
@@ -465,22 +439,35 @@ func TestADiagnosisThatHangsIsReportedAsFailed(t *testing.T) {
 	holds(t, "the report", o.report(t), []string{"failed"}, nil)
 }
 
-func TestARefusedDiagnosisReportIsSentAgain(t *testing.T) {
-	o := &outside{webhook: func(try int) (int, error) {
-		if try == 1 {
-			return http.StatusServiceUnavailable, nil
-		}
-		return http.StatusOK, nil
-	}}
+func TestARefusedDiagnosisIsSentAgainWithTheSameID(t *testing.T) {
+	o := &outside{hermes: testkit.Hermes{Outcomes: []string{testkit.Refused}}}
 	o.run(t, func() { o.alert("firing", "NodeDown", nodeDown) })
 	o.report(t)
-	if len(o.posts) != 2 || o.posts[0] == o.posts[1] {
-		t.Errorf("the ids %q", o.posts)
+	if ids := o.hermes.IDs(); len(ids) != 2 || ids[0] != ids[1] {
+		t.Errorf("the ids %q", ids)
+	}
+}
+
+func TestALostAnswerGivesTheOperatorOneDiagnosis(t *testing.T) {
+	deliveredOnce(t, testkit.LostAnswer)
+}
+
+func TestAGatewayErrorAfterDeliveryGivesOneDiagnosis(t *testing.T) {
+	deliveredOnce(t, testkit.GatewayError)
+}
+
+func deliveredOnce(t *testing.T, outcome string) {
+	t.Helper()
+	o := &outside{hermes: testkit.Hermes{Outcomes: []string{outcome}}}
+	o.run(t, func() { o.alert("firing", "NodeDown", nodeDown) })
+	o.report(t)
+	if o.hermes.Asked() != 2 {
+		t.Errorf("Hermes was asked %d times", o.hermes.Asked())
 	}
 }
 
 func TestAnUnreachableHermesDoesNotHoldUpTheNextDiagnosis(t *testing.T) {
-	o := &outside{webhook: func(int) (int, error) { return 0, errors.New("connection refused") }}
+	o := &outside{hermes: testkit.Hermes{Outcomes: slices.Repeat([]string{testkit.Unreachable}, 1000)}}
 	o.run(t, func() {
 		o.alert("firing", "First", "One broke.")
 		time.Sleep(10 * time.Minute)

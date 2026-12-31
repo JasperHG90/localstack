@@ -28,6 +28,7 @@ JOBSPEC = APPS / "services" / "openobserve-dataset-feeder.hcl"
 SCRIPT = APPS / "services" / "openobserve-dataset-feeder" / "feed.py"
 DATASET = "viking_search_calls"
 GUARD_DATASET = "guard_prompts"
+LOOP_DATASET = "loop_judgements"
 
 
 class _OpenObserve:
@@ -36,6 +37,8 @@ class _OpenObserve:
         self.items: dict[str, dict[str, Any]] = {}
         self.prompts: list[dict[str, Any]] = []
         self.guard_items: list[dict[str, Any]] = []
+        self.judgements: list[dict[str, Any]] = []
+        self.loop_items: list[dict[str, Any]] = []
         self.refused: set[str] = set()
         self.dropped: set[str] = set()
         self.empty: set[str] = set()
@@ -58,9 +61,13 @@ class _OpenObserve:
 
             def do_GET(self) -> None:
                 url = urlsplit(self.path)
-                if url.path == "/api/default/datasets/8/items":
+                manual = {
+                    "/api/default/datasets/8/items": fake.guard_items,
+                    "/api/default/datasets/9/items": fake.loop_items,
+                }
+                if url.path in manual:
                     start = int(parse_qs(url.query)["from"][0])
-                    self._answer({"list": fake.guard_items[::-1][start : start + 50]})
+                    self._answer({"list": manual[url.path][::-1][start : start + 50]})
                     return
                 if url.path == "/api/default/datasets/7/items":
                     asked = parse_qs(url.query)
@@ -70,9 +77,8 @@ class _OpenObserve:
                     self._answer({"list": [{"sourceSpanId": span} for span in newest]})
                     return
                 assert self.path == "/api/default/datasets"
-                self._answer(
-                    {"list": [{"id": "7", "name": DATASET}, {"id": "8", "name": GUARD_DATASET}]}
-                )
+                names = {"7": DATASET, "8": GUARD_DATASET, "9": LOOP_DATASET}
+                self._answer({"list": [{"id": i, "name": name} for i, name in names.items()]})
 
             def do_POST(self) -> None:
                 body = json.loads(self.rfile.read(int(self.headers["content-length"])))
@@ -81,10 +87,16 @@ class _OpenObserve:
                     fake.queries.append(query)
                     start = query["from"]
                     held = fake.prompts if "guard_verdict" in query["sql"] else fake.spans
+                    if "/systemone" in query["sql"]:
+                        held = fake.judgements
                     self._answer({"hits": held[start : start + query["size"]]})
                     return
                 if self.path == "/api/default/datasets/8/items":
                     fake.guard_items.append(body)
+                    self._answer({"created": True})
+                    return
+                if self.path == "/api/default/datasets/9/items":
+                    fake.loop_items.append(body)
                     self._answer({"created": True})
                     return
                 assert self.path == "/api/default/datasets/7/items"
@@ -115,6 +127,8 @@ class _OpenObserve:
             "LOOKBACK_HOURS": "24",
             "GUARD_DATASET": GUARD_DATASET,
             "GUARD_LOOKBACK_HOURS": "2",
+            "LOOP_DATASET": LOOP_DATASET,
+            "LOOP_LOOKBACK_HOURS": "3",
         }
         return subprocess.run(
             [sys.executable, str(SCRIPT)], env=env, capture_output=True, text=True, timeout=60
@@ -195,7 +209,7 @@ def test_feed_an_input_openobserve_finds_empty_does_not_fail_the_run(
 
 def test_feed_asks_for_every_openviking_tool_in_the_window(openobserve: _OpenObserve) -> None:
     openobserve.run()
-    query, guard = openobserve.queries
+    query, guard, _ = openobserve.queries
     assert guard["end_time"] - guard["start_time"] == 2 * 3_600_000_000
     assert "LIKE '%viking%'" in query["sql"]
     assert query["end_time"] - query["start_time"] == 24 * 3_600_000_000
@@ -422,6 +436,211 @@ def test_dashboard_says_what_happened_to_each_call(spans: sqlite3.Connection) ->
     assert counts["passed, no new prompt"] == counts["passed, caller is not checked"] == 1
 
 
+QUESTIONS = (
+    "review.again",
+    "review.repeat",
+    "review.hides-defect",
+    "review.reviewers",
+    "ask.route",
+    "plan.split",
+)
+YES = {"type": "noul", "noul": 0.8}
+QUOTE = "review.hides-defect-quote"
+
+
+def _decision(
+    span_id: str, answers: dict[str, Any] | None, state: Any = "a plan", **fields: Any
+) -> dict[str, Any]:
+    """A decision call's span, as agentgateway writes it (spike:loop-judgements-dataset/1)."""
+
+    def message(role: str, content: Any) -> str:
+        inner = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
+        message = [{"role": role, "content": inner}]
+        return json.dumps(message, ensure_ascii=False, separators=(",", ":"))
+
+    questions = {name: {"type": "noul", "instructions": f"{name}?"} for name in answers or YES}
+    return {
+        "span_id": span_id,
+        "trace_id": f"trace of {span_id}",
+        "_timestamp": 1000,
+        "url_path": "/v1/systemone",
+        "gen_ai_operation_name": "chat",
+        "gen_ai_request_model": "typesafe/jev-latest",
+        "gateway_caller": "local-dev",
+        "gateway_masked": "false",
+        "gen_ai_input_messages": message("user", {"state": state, "questions": questions}),
+        "gen_ai_output_messages": answers and message("assistant", answers),
+        **fields,
+    }
+
+
+def _judgements(*stored: dict[str, Any]) -> list[dict[str, Any]]:
+    """What the feeder's own query finds among the stored spans."""
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.create_function("strpos", 2, lambda text, part: text and text.find(part) + 1)
+    columns = list(_decision("", YES))
+    db.execute(f'CREATE TABLE "default" ({", ".join(columns)})')
+    db.executemany(
+        f'INSERT INTO "default" VALUES ({", ".join("?" * len(columns))})',
+        [[span[column] for column in columns] for span in stored],
+    )
+    found = [dict(row) for row in db.execute(runpy.run_path(str(SCRIPT))["JUDGEMENTS"])]
+    db.close()
+    return found
+
+
+def _found(*stored: dict[str, Any]) -> list[str]:
+    return [row["span_id"] for row in _judgements(*stored, _decision("real", {"plan.split": YES}))]
+
+
+QUOTED = {"questions": {"plan.split": {"type": "noul"}}, "answers": {"plan.split": YES}}
+
+
+def test_judgement_query_finds_all_six_questions() -> None:
+    found = _judgements(*(_decision(name, {name: YES}) for name in QUESTIONS))
+    assert sorted(row["span_id"] for row in found) == sorted(QUESTIONS)
+
+
+def test_judgement_query_leaves_out_llm_guard_calls_that_quote_one() -> None:
+    policies = APPS / "services" / "llm-guard" / "policies"
+    answers = {policy.stem: YES for policy in policies.iterdir()}
+    assert answers
+    states = ("hello", QUOTED, json.dumps(QUOTED))
+    calls = [_decision(f"guard {n}", answers, state) for n, state in enumerate(states)]
+    assert _found(*calls) == ["real"]
+
+
+def test_judgement_query_leaves_out_scorer_calls_that_quote_one() -> None:
+    calls = [_decision(f"scorer {n}", {"score": YES}, s) for n, s in enumerate((QUOTED, "text"))]
+    assert _found(*calls, _decision("quoted text", {"score": YES}, json.dumps(QUOTED))) == ["real"]
+
+
+def test_judgement_query_leaves_out_a_chat_reply_that_quotes_an_answer() -> None:
+    assert _found(_decision("chat", {"plan.split": YES}, url_path="/v1/chat/completions")) == [
+        "real"
+    ]
+
+
+def test_judgement_query_leaves_out_a_call_without_an_answer() -> None:
+    assert _found(_decision("refused", None)) == ["real"]
+
+
+def test_feed_adds_a_judgement_with_its_state_question_and_answer(
+    openobserve: _OpenObserve,
+) -> None:
+    state = {"plan": 'say "één"\nand <this>', "goals": [1, {"id": "G1"}]}
+    openobserve.judgements = _judgements(_decision("s", {"plan.split": YES}, state))
+    result = openobserve.run()
+    assert result.returncode == 0, result.stderr
+    (item,) = openobserve.loop_items
+    assert item["entryPoint"] == "manual"
+    assert item["input"] == {
+        "state": state,
+        "question": {"type": "noul", "instructions": "plan.split?"},
+    }
+    assert item["expectedOutput"] == YES
+
+
+def test_feed_names_the_question_model_caller_and_span_of_a_judgement(
+    openobserve: _OpenObserve,
+) -> None:
+    openobserve.judgements = _judgements(_decision("s", {"plan.split": YES}))
+    openobserve.run()
+    (item,) = openobserve.loop_items
+    assert item["tags"] == ["plan.split", "local-dev"]
+    assert item["metadata"] == {
+        "span_id": "s",
+        "trace_id": "trace of s",
+        "called_at": 1000,
+        "caller": "local-dev",
+        "model": "typesafe/jev-latest",
+    }
+
+
+def test_feed_keeps_the_same_judgement_asked_twice(openobserve: _OpenObserve) -> None:
+    for spans, items in ((("a", "b"), 2), (("a", "b", "c"), 3)):
+        openobserve.judgements = _judgements(*(_decision(s, {"plan.split": YES}) for s in spans))
+        result = openobserve.run()
+        assert result.returncode == 0, result.stderr
+        assert len(openobserve.loop_items) == items
+
+
+def test_feed_second_run_adds_no_judgement_again(openobserve: _OpenObserve) -> None:
+    calls = [_decision(f"s{n}", {"ask.route": YES}, f"ask {n}") for n in range(120)]
+    openobserve.judgements = _judgements(*calls)
+    for _ in range(2):
+        result = openobserve.run()
+        assert result.returncode == 0, result.stderr
+        assert len(openobserve.loop_items) == 120
+
+
+def test_the_quote_companion_gets_no_item(openobserve: _OpenObserve) -> None:
+    quote = {"type": "choice", "choice": "s7", "probabilities": {"s7": 0.9}}
+    openobserve.judgements = _judgements(
+        _decision("both", {QUOTE: quote, "review.hides-defect": YES}),
+        _decision("quote only", {QUOTE: quote}),
+    )
+    result = openobserve.run()
+    assert result.returncode == 0, result.stderr
+    (item,) = openobserve.loop_items
+    assert item["metadata"]["span_id"] == "both"
+    assert item["tags"] == ["review.hides-defect", "local-dev"]
+    assert item["expectedOutput"] == YES
+
+
+def test_a_judgement_that_holds_masked_text_is_left_out(openobserve: _OpenObserve) -> None:
+    openobserve.judgements = _judgements(
+        _decision("in state", {"plan.split": YES}, {"plan": "key <masked>"}),
+        _decision("in answer", {"review.repeat": {"type": "choice", "choice": "<masked>"}}),
+        _decision("clean", {"plan.split": YES}),
+    )
+    result = openobserve.run()
+    assert result.returncode == 0, result.stderr
+    assert [item["metadata"]["span_id"] for item in openobserve.loop_items] == ["clean"]
+
+
+def test_feed_fills_all_three_datasets_in_one_run(openobserve: _OpenObserve) -> None:
+    openobserve.spans, openobserve.prompts = [_span(1)], [_prompt(2)]
+    openobserve.judgements = _judgements(_decision("s3", {"plan.split": YES}))
+    result = openobserve.run()
+    assert result.returncode == 0, result.stderr
+    assert list(openobserve.items) == ["s1"]
+    assert [item["metadata"]["span_id"] for item in openobserve.guard_items] == ["c2"]
+    assert [item["metadata"]["span_id"] for item in openobserve.loop_items] == ["s3"]
+
+
+def test_feed_looks_back_for_judgements_past_a_failed_run(openobserve: _OpenObserve) -> None:
+    openobserve.run()
+    (query,) = (q for q in openobserve.queries if "/systemone" in q["sql"])
+    assert query["end_time"] - query["start_time"] == 3 * 3_600_000_000
+    hours = re.search(r'LOOP_LOOKBACK_HOURS\s*=\s*"(\d+)"', JOBSPEC.read_text())
+    assert hours and int(hours[1]) >= 1
+
+
+def test_job_fills_the_loop_judgements_dataset_in_git() -> None:
+    file = APPS / "openobserve" / "evals" / "datasets" / "loop_judgements.json"
+    assert json.loads(file.read_text())["name"] == LOOP_DATASET
+    services = (APPS / "services.tf").read_text()
+    assert re.search(rf'loop_judgements_dataset\s*= "{LOOP_DATASET}"', services)
+    assert re.search(r"loop_dataset\s*= local\.loop_judgements_dataset", services)
+    assert re.search(r'LOOP_DATASET\s*= "\$\{loop_dataset\}"', JOBSPEC.read_text())
+    assert 'os.environ["LOOP_DATASET"]' in SCRIPT.read_text()
+
+
+def test_feeder_login_may_write_the_loop_judgements_dataset() -> None:
+    services = (APPS / "services.tf").read_text()
+    names = dict(re.findall(r'(\w+_dataset)\s*= "(\w+)"', services))
+    secrets = (APPS / "secrets.tf").read_text()
+    login = secrets.split('"terraform_data" "openobserve_dataset_feeder_login"')[1]
+    grants = re.findall(r'"dataset:@\$\{local\.(\w+)\}=(\w+)"', login.split('\nresource "')[0])
+    assert {(names[local], permission) for local, permission in grants} == {
+        (dataset, permission)
+        for dataset in (DATASET, GUARD_DATASET, LOOP_DATASET)
+        for permission in ("AllowGet", "AllowPut")
+    }
+
+
 def test_feed_fails_on_an_unknown_dataset_and_keeps_the_token_out_of_its_output(
     openobserve: _OpenObserve,
 ) -> None:
@@ -446,7 +665,11 @@ def test_job_runs_every_five_minutes_and_looks_back_further() -> None:
 
 def test_job_datasets_are_the_ones_in_git() -> None:
     services = (APPS / "services.tf").read_text()
-    for local, dataset in (("openviking_calls", DATASET), ("guard_prompts", GUARD_DATASET)):
+    for local, dataset in (
+        ("openviking_calls", DATASET),
+        ("guard_prompts", GUARD_DATASET),
+        ("loop_judgements", LOOP_DATASET),
+    ):
         name = re.search(rf'{local}_dataset\s*= "(\w+)"', services)
         assert name
         file = APPS / "openobserve" / "evals" / "datasets" / f"{name[1]}.json"

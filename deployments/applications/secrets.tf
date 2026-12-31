@@ -622,7 +622,7 @@ resource "terraform_data" "openobserve_otel_postgres_token" {
 }
 
 ### The openobserve-dataset-feeder job's login: a service account that may read
-### traces and write one dataset. Placeholders, which the script below replaces.
+### traces and write three datasets. Placeholders, which the script below replaces.
 resource "vault_kv_secret_v2" "openobserve_dataset_feeder_login" {
   mount = var.secret_mount
   name  = "default/openobserve-dataset-feeder/openobserve"
@@ -666,6 +666,8 @@ resource "terraform_data" "openobserve_dataset_feeder_login" {
       "dataset:@${local.openviking_calls_dataset}=AllowPut",
       "dataset:@${local.guard_prompts_dataset}=AllowGet",
       "dataset:@${local.guard_prompts_dataset}=AllowPut",
+      "dataset:@${local.loop_judgements_dataset}=AllowGet",
+      "dataset:@${local.loop_judgements_dataset}=AllowPut",
     ])
   }
 }

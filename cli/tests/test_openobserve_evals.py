@@ -75,7 +75,7 @@ def _guard(kind: str) -> dict[str, dict[str, Any]]:
 
 def test_files_hold_one_of_each_kind_for_viking_search() -> None:
     names = {
-        kind: [_load(f)["name"] for f in _files(kind) if not f.stem.startswith("guard_")]
+        kind: [_load(f)["name"] for f in _files(kind) if not f.stem.startswith(("guard_", "loop_"))]
         for kind in KINDS
     }
     assert names == {
@@ -388,7 +388,7 @@ sys.exit(22)
 
 def _viking_only(target: Path) -> Path:
     """One file of each kind, so a test can follow a single object."""
-    shutil.copytree(EVALS, target, ignore=shutil.ignore_patterns("guard_*"))
+    shutil.copytree(EVALS, target, ignore=shutil.ignore_patterns("guard_*", "loop_*"))
     return target
 
 

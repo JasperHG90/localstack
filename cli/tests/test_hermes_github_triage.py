@@ -1,5 +1,5 @@
 """The label `Hermes` on a GitHub issue: the public path, the run that may only read, the draft
-on Telegram and the operator's decision (ADR 0083).
+on Telegram and the operator's decision (ADR 0084).
 
 GitHub, Telegram and Hermes are made up here. The real Hermes and the real Funnel code were
 tried in spikes hermes-triages-github-issues/1 to 3.

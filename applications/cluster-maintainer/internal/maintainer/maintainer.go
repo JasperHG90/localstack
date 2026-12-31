@@ -171,7 +171,7 @@ func (m *Maintainer) component(name string) (components.Component, error) {
 
 type notesInput struct {
 	Component string `json:"component" jsonschema:"required"`
-	Version   string `json:"version,omitempty" jsonschema:"description=One version to read in full. Leave out for all of them, shortened."`
+	Version   string `json:"version,omitempty" jsonschema:"description=One version to read in full. Leave out for all of them in short form."`
 }
 
 func (m *Maintainer) releaseNotes(ctx context.Context, in notesInput) (any, error) {
