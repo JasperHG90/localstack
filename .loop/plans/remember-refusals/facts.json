@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slug": "remember-refusals",
+  "plan_hash": "11cf6b274289ddf33978864c03a9c150842235fa1ce87debe1d07349c3398a50",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "remember refuses facts about jobs and nodes that exist, because it looks only for recent log lines under the exact name."
+    },
+    {
+      "id": "P2",
+      "text": "The model learns the limits of remember only by breaking them, one refusal at a time."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A confirmed fact about something real is saved at the first or second try."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "remember accepts periodic jobs, quiet jobs and the board outside Nomad, and still refuses a name nothing knows",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/diagnostician/tools.go",
+        "applications/cluster-maintainer/internal/diagnostician/memory.go",
+        "applications/cluster-maintainer/internal/diagnostician/diagnostician_test.go"
+      ],
+      "checked_by": "Go tests with a fake Nomad and OpenObserve for each kind of name, a typo, and a source that is down",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O2",
+      "change": "The tool's description states every limit, and one refusal lists everything wrong with the input",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/cluster-maintainer/internal/diagnostician/memory.go",
+        "applications/cluster-maintainer/internal/diagnostician/memory_test.go"
+      ],
+      "checked_by": "Go tests on the description and on an input that breaks several rules at once",
+      "seen_by": "calling code"
+    }
+  ]
+}
