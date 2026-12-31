@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-reads-aloud",
+  "n": 2,
+  "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/full-spike.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/full-spike.sh",
+      "copy": "files/full-spike.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "48e3dc69acc250a70c0783c57924551eb2353022",
+  "fingerprint": "fc40399aa53f286dfb3dccff8dc970a78172f1993319d84caef86f6b573a5c25",
+  "started_at": "2026-12-31T13:05:59+00:00",
+  "finished_at": "2026-12-31T13:11:54+00:00",
+  "duration_seconds": 354.893,
+  "timeout_seconds": 590.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

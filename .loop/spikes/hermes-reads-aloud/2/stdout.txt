@@ -1,0 +1,8 @@
+characters:     5931
+say needs: estimated duration: 385 seconds
+exit 0 after 343 seconds
+speaker on  14:06:07.767
+speaker off 14:06:09.786
+speaker on  14:06:09.802
+speaker off 14:11:48.725
+missed deadlines 0
