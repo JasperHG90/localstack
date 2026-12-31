@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "README.md said every skill apm.yml installs is pinned to a commit, which was false for ask-agent. It now names ask-agent as the one that comes from this repository.",
+      "anchor": "README.md:171",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "709c647fe3ffe7a70a78dfe8fcddde24b516e6dab3691aceb56861c263b2365c",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T10:25:03+00:00",
+  "checklist": null
+}
