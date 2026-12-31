@@ -1,0 +1,75 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+llm-guard (gofmt, go vet, go test).......................................Passed
+cluster-maintainer (gofmt, go vet, go test)..............................Failed
+- hook id: cluster-maintainer-go
+- exit code: 1
+
+  # github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/maintainer.test
+  /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: mapping output file failed: no space left on device
+  # github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician.test
+  /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: mapping output file failed: no space left on device
+  # github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent.test
+  /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: mapping output file failed: no space left on device
+  # github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/orchestrator.test
+  /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: mapping output file failed: no space left on device
+  # github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/orchestrator.test
+  /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: running gcc failed: exit status 1
+  /usr/bin/gcc -s -Wl,--build-id=0xe55eddf0a882abb5806e0e805c561c6585562964 -o $WORK/b362/orchestrator.test -Wl,--export-dynamic-symbol=_cgo_panic -Wl,--export-dynamic-symbol=_cgo_topofstack -Wl,--export-dynamic-symbol=crosscall2 -Wl,--compress-debug-sections=zlib /tmp/go-link-4052064734/go.o /tmp/go-link-4052064734/000000.o /tmp/go-link-4052064734/000001.o /tmp/go-link-4052064734/000002.o /tmp/go-link-4052064734/000003.o /tmp/go-link-4052064734/000004.o /tmp/go-link-4052064734/000005.o /tmp/go-link-4052064734/000006.o /tmp/go-link-4052064734/000007.o /tmp/go-link-4052064734/000008.o /tmp/go-link-4052064734/000009.o /tmp/go-link-4052064734/000010.o /tmp/go-link-4052064734/000011.o /tmp/go-link-4052064734/000012.o /tmp/go-link-4052064734/000013.o /tmp/go-link-4052064734/000014.o /tmp/go-link-4052064734/000015.o /tmp/go-link-4052064734/000016.o /tmp/go-link-4052064734/000017.o /tmp/go-link-4052064734/000018.o /tmp/go-link-4052064734/000019.o /tmp/go-link-4052064734/000020.o /tmp/go-link-4052064734/000021.o /tmp/go-link-4052064734/000022.o /tmp/go-link-4052064734/000023.o /tmp/go-link-4052064734/000024.o -O2 -g -lresolv -O2 -g -lpthread -O2 -g -no-pie
+  /usr/bin/ld: final link failed: No space left on device
+  collect2: error: ld returned 1 exit status
+
+  WARNING: sonic/ast only supports (go1.17~1.26 and amd64 CPU) or (go1.20~1.26 and arm64 CPU), but your environment is not suitable and will fallback to encoding/json
+  --- FAIL: TestMaintainerRefusesClusterSettings (3.55s)
+      programs_test.go:82: exit status 1 # github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/maintainer
+          /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: running gcc failed: exit status 1
+          /usr/bin/gcc -Wl,--build-id=0xe27d40dcfca98fb8b489a728ce37d197df6e150f -o $WORK/b001/exe/a.out -Wl,--export-dynamic-symbol=_cgo_panic -Wl,--export-dynamic-symbol=_cgo_topofstack -Wl,--export-dynamic-symbol=crosscall2 -Wl,--compress-debug-sections=zlib /tmp/go-link-3557162553/go.o /tmp/go-link-3557162553/000000.o /tmp/go-link-3557162553/000001.o /tmp/go-link-3557162553/000002.o /tmp/go-link-3557162553/000003.o /tmp/go-link-3557162553/000004.o /tmp/go-link-3557162553/000005.o /tmp/go-link-3557162553/000006.o /tmp/go-link-3557162553/000007.o /tmp/go-link-3557162553/000008.o /tmp/go-link-3557162553/000009.o /tmp/go-link-3557162553/000010.o /tmp/go-link-3557162553/000011.o /tmp/go-link-3557162553/000012.o /tmp/go-link-3557162553/000013.o /tmp/go-link-3557162553/000014.o /tmp/go-link-3557162553/000015.o /tmp/go-link-3557162553/000016.o /tmp/go-link-3557162553/000017.o /tmp/go-link-3557162553/000018.o /tmp/go-link-3557162553/000019.o /tmp/go-link-3557162553/000020.o /tmp/go-link-3557162553/000021.o /tmp/go-link-3557162553/000022.o /tmp/go-link-3557162553/000023.o /tmp/go-link-3557162553/000024.o /tmp/go-link-3557162553/000025.o /tmp/go-link-3557162553/000026.o /tmp/go-link-3557162553/000027.o -O2 -g -lresolv -O2 -g -lpthread -O2 -g -O2 -g -no-pie
+          /usr/bin/ld: final link failed: No space left on device
+          collect2: error: ld returned 1 exit status
+          
+  --- FAIL: TestOrchestratorRefusesTheOthersCredentials (2.83s)
+      programs_test.go:104: exit status 1 # github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/orchestrator
+          /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: running gcc failed: exit status 1
+          /usr/bin/gcc -Wl,--build-id=0x24f741cab3f39e925079909929be090859ec748f -o $WORK/b001/exe/a.out -Wl,--export-dynamic-symbol=_cgo_panic -Wl,--export-dynamic-symbol=_cgo_topofstack -Wl,--export-dynamic-symbol=crosscall2 -Wl,--compress-debug-sections=zlib /tmp/go-link-1933121075/go.o /tmp/go-link-1933121075/000000.o /tmp/go-link-1933121075/000001.o /tmp/go-link-1933121075/000002.o /tmp/go-link-1933121075/000003.o /tmp/go-link-1933121075/000004.o /tmp/go-link-1933121075/000005.o /tmp/go-link-1933121075/000006.o /tmp/go-link-1933121075/000007.o /tmp/go-link-1933121075/000008.o /tmp/go-link-1933121075/000009.o /tmp/go-link-1933121075/000010.o /tmp/go-link-1933121075/000011.o /tmp/go-link-1933121075/000012.o /tmp/go-link-1933121075/000013.o /tmp/go-link-1933121075/000014.o /tmp/go-link-1933121075/000015.o /tmp/go-link-1933121075/000016.o /tmp/go-link-1933121075/000017.o /tmp/go-link-1933121075/000018.o /tmp/go-link-1933121075/000019.o /tmp/go-link-1933121075/000020.o /tmp/go-link-1933121075/000021.o /tmp/go-link-1933121075/000022.o /tmp/go-link-1933121075/000023.o /tmp/go-link-1933121075/000024.o -O2 -g -lresolv -O2 -g -lpthread -O2 -g -no-pie
+          /usr/bin/ld: final link failed: No space left on device
+          collect2: error: ld returned 1 exit status
+          
+  FAIL
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer	16.816s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/diagnostician	0.010s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/fakes	0.012s
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/maintainer [build failed]
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/orchestrator [build failed]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/proxy	0.017s
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent [build failed]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api	0.012s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components	[no test files]
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician [build failed]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer	0.210s
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/orchestrator [build failed]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/report	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox	0.004s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox/attack	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox/peer	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/secrets	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit	[no test files]
+  FAIL
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 43 with exit code 1
