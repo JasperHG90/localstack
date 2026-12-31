@@ -1,0 +1,23 @@
+name: shared
+on: workflow_call
+permissions: {}
+jobs:
+  send:
+    if: github.event.label.name == 'Hermes' && github.actor_id == github.repository_owner_id
+    runs-on: ubuntu-latest
+    environment: lab
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: JasperHG90/localstack/.github/actions/lab-auth@main
+      - shell: bash
+        run: |
+          set -euo pipefail
+          jwt=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=probe-only" | jq -er .value)
+          echo "::add-mask::$jwt"
+          p=$(cut -d. -f2 <<<"$jwt" | tr '_-' '/+'); while [ $(( ${#p} % 4 )) -ne 0 ]; do p="$p="; done
+          base64 -d <<<"$p" | jq -c '{repository,repository_owner_id,event_name,actor_id,ref,environment,workflow_ref,job_workflow_ref}'
+          jq -c '{action,label:.label.name,sender:.sender.login,issue:.issue.number,repo:.repository.full_name}' "$GITHUB_EVENT_PATH"
+          wc -c < "$GITHUB_EVENT_PATH"
+          curl -s -m 15 -w ' %{http_code}\n' -X POST -H 'X-GitHub-Event: issues' -H 'X-Hub-Signature-256: sha256=00' --data-binary @"$GITHUB_EVENT_PATH" https://agentgateway.lab.orangecluster.nl/webhooks/github-triage

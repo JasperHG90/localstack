@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "triage-label-through-lab-auth",
+  "n": 1,
+  "command": "gh api repos/JasperHG90/lab-auth-probe/actions/runs/53031217569/jobs --jq '.jobs[0]|\"\\(.id) \\(.conclusion) \\(.started_at) \\(.completed_at)\"' && gh api repos/JasperHG90/lab-auth-probe/actions/jobs/$(gh api repos/JasperHG90/lab-auth-probe/actions/runs/53031217569/jobs --jq '.jobs[0].id')/logs | cut -c30- | grep -E '^\\{|^[0-9]+$'",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/726457985712/scratchpad/probe/.github/workflows/shared.yaml",
+      "copy": "files/shared.yaml"
+    },
+    {
+      "source": "/tmp/claude-1000/s/726457985712/scratchpad/probe/.github/workflows/hermes.yaml",
+      "copy": "files/hermes.yaml"
+    }
+  ],
+  "where": "worktree",
+  "head": "36687e4652f628b7735b09572b4c3dbf026d0dbd",
+  "fingerprint": "edeac153538fcbfcf7dbbb5b00751f6eed60978649b9583be28823c51e26b19c",
+  "started_at": "2026-12-31T20:12:45+00:00",
+  "finished_at": "2026-12-31T20:12:47+00:00",
+  "duration_seconds": 1.968,
+  "timeout_seconds": 60.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}
