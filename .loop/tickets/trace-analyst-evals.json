@@ -1,14 +1,31 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst-evals",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "010cad587eca8ada671e2280429cfa79fbf04c4996290245e4f07c73bd1ac992",
+    "tree": "ed2b807de5a1d63571ac3eed49b42a6591298a1f",
+    "decisions": [
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261231T215848+0000-1d299ebb",
+        "paths": [
+          "applications/cluster-maintainer/internal/analyst/evals_test.go",
+          "deployments/applications/openobserve/evals/README.md"
+        ]
+      }
+    ],
+    "at": "2026-12-31T21:58:48+00:00"
+  },
   "ask": "j-20261231T094620+0000-1219d821",
   "split": "j-20261231T201832+0000-e578f0ee",
   "split_plan_hash": "57a6a63e4db9b385c577e0596074c2d72b217c6d8c5a0c1bde4ac257f53e4332",
@@ -248,8 +265,14 @@
       "to": "fixing",
       "at": "2026-12-31T21:52:20+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-31T21:58:48+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T21:58:26+00:00"
+  "at": "2026-12-31T21:58:48+00:00"
 }
