@@ -1,0 +1,4 @@
+newspaper PDFs fetched from the sandbox, in the logs kept: 10
+daily-brief-daily: enabled True | terminal True | last delivery error False | delivered 18, with PDF 9, oldest to newest ---------PPPPPPPPP | attachment trouble near a delivery 0 | days since the newest 0
+weekly-brief-sunday: enabled True | terminal True | last delivery error False | delivered 3, with PDF 1, oldest to newest --P | attachment trouble near a delivery 0 | days since the newest 4
+not as wanted: nothing
