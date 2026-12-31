@@ -1,0 +1,5 @@
+text "The lamp is on" | error: False | answer: {"ran": "Say on the Mac", "output": "The lamp is on"} | same: True
+text "één 🎉\ntwo" | error: False | answer: {"ran": "Say on the Mac", "output": "één 🎉\ntwo"} | same: True
+installed server: 40251e95ad491b6e
+Thu Dec 31 11:15:40 2026     /Applications/MacTools.app/Contents/MacOS/MacTools serve-inner
+Dec 31 13:03:10 2026 built
