@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-triages-github-issues",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 3,
@@ -41,7 +41,7 @@
   "split": "j-20261231T094459+0000-84050226",
   "split_plan_hash": "7bfa6bd638923eae528fd2bce41b54717d870d4c95d00f33cb11601e05f94024",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "44b806e28cb8a27063f2ab49bd44c140df505b3d",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -279,8 +279,14 @@
       "to": "verifying",
       "at": "2026-12-31T12:19:03+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T12:38:54+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T12:36:15+00:00"
+  "at": "2026-12-31T12:38:55+00:00"
 }
