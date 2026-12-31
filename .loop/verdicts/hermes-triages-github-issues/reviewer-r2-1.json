@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Hidden characters passed the draft check. BLANK now refuses them, and clean() strips U+FE0F before the draft is kept and shown.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "A 5xx after GitHub took the comment led to a second comment. post() now reads the issue's comments first, under a lock.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "A draft that was never sent was lost. It now stays waiting after any error.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "A redirected POST was reported as posted. The opener now follows no redirect and the reply says the draft was not fully posted.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "resolved",
+      "claim": "The triage run's prompt held the operator's memory and profile. The run now has its own profile without them.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f6",
+      "disposition": "open",
+      "claim": "The triage profile sets no terminal backend, so Hermes takes the default, a shell on the Mac itself, and the guard lets every tool through outside a webhook session. A cron job of the main profile that delivers to bot-chat:triage starts a turn in the triage profile with terminal, execute_code and file tools outside the sandbox. That shell read the main profile's .env.",
+      "anchor": "deployments/applications/services/hermes/triage_profile.yaml:16",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f7",
+      "disposition": "open",
+      "claim": "The setup script copies the plugins into the triage profile without removing the old ones first, as it does for the main profile, so a file or model provider that a later deploy drops stays and is still loaded there.",
+      "anchor": "deployments/applications/services/hermes.hcl:184",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f130e2771fa1adee7592713af778a300d60628c19184cc46856dc23500e5f052",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T12:05:22+00:00",
+  "checklist": null
+}
