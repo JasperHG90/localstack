@@ -8,3 +8,4 @@
 {"at": "2026-12-31T14:50:57+00:00", "code": "finding-open-two-rounds", "from": "planning", "kind": "block", "message": "finding plan-reviewer:p3 stayed open across two rounds", "notified": false, "schema_version": "1.0"}
 {"at": "2026-12-31T14:50:57+00:00", "dispatched_at": "2026-12-31T14:50:08+00:00", "kind": "round-close", "n": 2, "outcome": "blocked", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-31T14:50:40+00:00"}}
 {"at": "2026-12-31T20:18:39+00:00", "binds": "57a6a63e4db9b385c577e0596074c2d72b217c6d8c5a0c1bde4ac257f53e4332", "kind": "round-start", "n": 3, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-31T20:19:43+00:00", "dispatched_at": "2026-12-31T20:18:39+00:00", "kind": "round-close", "n": 3, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-31T20:19:29+00:00"}}
