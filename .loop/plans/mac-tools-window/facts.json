@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "mac-tools-window",
+  "plan_hash": "0b6db852ef51d08738abf0d67a0c623f84a2f2e32cdf83bf37d5d9d1a26dfd85",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The operator cannot see which permissions and chat links Hermes has, or which are missing."
+    },
+    {
+      "id": "P2",
+      "text": "The operator cannot see on the Mac what Hermes can do there."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator can check and complete MacTools's access from one window."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Opening MacTools shows each permission and chat link, with a button for the next step",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/mac-tools/window.swift",
+        "applications/mac-tools/main.swift",
+        "applications/mac-tools/server.py",
+        "applications/mac-tools/build.sh",
+        "docs/how-to/let-hermes-use-your-mac-apps.md",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests of the source and of the server's answer, and the states read from the open window on the Mac",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The window lists the tools Hermes has, from the server's own list",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/mac-tools/server.py",
+        "new:applications/mac-tools/window.swift"
+      ],
+      "checked_by": "a test that compares the answer with the tools the server registers",
+      "seen_by": "operator"
+    }
+  ]
+}
