@@ -3,7 +3,7 @@
   "slug": "price-local-and-jev-models",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,7 +28,26 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "ea08b90aeef6b3f0dd22e30018c6eb8c745655062653fd9aaee5b897f5ea7653",
+    "started_at": "2026-12-31T12:29:25+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
   "plan_hash": "ea08b90aeef6b3f0dd22e30018c6eb8c745655062653fd9aaee5b897f5ea7653",
   "intent": {
     "epic": null,
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T12:29:14+00:00"
+  "at": "2026-12-31T12:29:25+00:00"
 }
