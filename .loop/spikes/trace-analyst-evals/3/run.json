@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "slug": "trace-analyst-evals",
+  "n": 3,
+  "command": "uv run --no-project python /tmp/claude-1000/s/846737983433/scratchpad/spike-evaljobs/r3.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/846737983433/scratchpad/spike-evaljobs/r3.py",
+      "copy": "files/r3.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/846737983433/scratchpad/spike-evaljobs/jobs.py",
+      "copy": "files/jobs.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/846737983433/scratchpad/spike-evaljobs/common_objs.py",
+      "copy": "files/common_objs.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/846737983433/scratchpad/spike-evaljobs/o2.py",
+      "copy": "files/o2.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/846737983433/scratchpad/spike-evaljobs/stack.py",
+      "copy": "files/stack.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/846737983433/scratchpad/spike-evaljobs/fake_model.py",
+      "copy": "files/fake_model.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "27c1c2ee997ce3dbdff1d5fa1b9582fabccc940f",
+  "fingerprint": "427c6c212bdda27117c18bfe242ee7764c92a35a173d1e6da7c6c23bdf8a74e6",
+  "started_at": "2026-12-31T11:02:18+00:00",
+  "finished_at": "2026-12-31T11:03:39+00:00",
+  "duration_seconds": 81.022,
+  "timeout_seconds": 200.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

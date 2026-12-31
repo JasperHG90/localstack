@@ -1,0 +1,71 @@
+== 1. a job the login makes itself
+ok   create: 200
+     status after create: draft
+ok   sampling and filter kept as sent: ('rate', 0.25, {'version': 2, 'conditions': {'filterType': 'group', 'logicalOperator': 'AND', 'conditions': [{'filterType': 'condition', 'column': 'gen_ai_operation_name', 'operator': '=', 'value': 'chat', 'values': [], 'logicalOperator': 'AND'}]}})
+ok   own job, no grant on its id: PUT : 403
+ok   own job, no grant on its id: POST /activate: 403
+ok   own job, no grant on its id: POST /pause: 403
+ok   own job, no grant on its id: POST /resume: 403
+ok   own job, no grant on its id: POST /archive: 403
+ok   own job, no grant on its id: DELETE : 403
+   root grants AllowPut on its id
+ok   own job, AllowPut on its id: PUT : 200
+ok   own job, AllowPut on its id: POST /activate: 200
+ok   own job, AllowPut on its id: POST /pause: 200
+ok   own job, AllowPut on its id: POST /resume: 200
+ok   own job, AllowPut on its id: POST /archive: 200
+ok   own job, AllowPut on its id: DELETE : 403
+ok   own job, AllowDelete on its id: DELETE: 200
+== 2. a job slot root makes once, a prompt folder, the playground
+ok   steps that fail with all grants: []
+ok   the slot scored an ingested span: [('success', 0.75)]
+     after about 1 s
+ok   scores after pause and another span: 1
+ok   versions of its prompt: 2
+ok   label 'candidate' on its prompt: 200
+ok   protected label 'production' on its prompt: 403
+ok   experiment with its saved prompt, version 2: 200
+      completed {"type": "prompt_ref", "id": "7544357418109501440", "version": 2, "providerId": "7544357317270044672", "paramsOverrides": null}
+      model saw version 2: True
+ok   experiment with the operator's prompt: 403
+ok   archive its prompt: 200
+== 3. the operator's job and prompt, same login
+ok   operator's job: PUT : 403
+ok   operator's job: POST /activate: 403
+ok   operator's job: POST /pause: 403
+ok   operator's job: POST /resume: 403
+ok   operator's job: POST /archive: 403
+ok   operator's job: DELETE : 403
+ok   operator's job: POST /manual_eval: 403
+ok   operator's job: GET : 403
+ok   operator's prompt: GET: 403
+ok   operator's prompt: PATCH  {'description': 'x'}: 403
+ok   operator's prompt: PATCH  {'folderId': '<analyst folder>'}: 403
+ok   operator's prompt: POST /versions: 403
+ok   operator's prompt: PUT /labels/candidate: 403
+ok   operator's prompt: PUT /labels/production: 403
+ok   operator's prompt: DELETE /labels/latest: 403
+ok   operator's prompt: POST /archive: 403
+ok   make a prompt in the default folder: 403
+ok   same, folder in the query only: 403
+ok   operator's job untouched: ('active', 1, 1.0)
+ok   operator's prompt untouched: 1
+== 4. which steps break without each grant
+     traces:default=AllowGet -> ['PUT slot 403', 'activate 403', 'pause 400']
+     scorer:_all_default=AllowGet -> ['activate 403', 'pause 400', 'playground score 404']
+     eval_job:<slot id>=AllowPut -> ['PUT slot 403', 'activate 403', 'pause 403']
+     eval_job:<slot id>=AllowGet -> ['read job 403']
+     pfolder:<folder id>=AllowPost -> ['new prompt 403']
+     pfolder:<folder id>=AllowGet -> ['read prompt 403']
+     pfolder:<folder id>=AllowPut -> ['new version 403']
+     pfolder:<folder id>=AllowList -> ['list prompts 403']
+     playground:_all_default=AllowPost -> ['playground run 403', 'playground score 403']
+     provider:<provider id>=AllowGet -> ['activate 403', 'pause 400', 'playground run 403', 'playground score 403']
+     logs:_llm_scores=AllowGet -> ['read scores 403']
+== 5. what AllowPut on _all_default would open
+     pause operator's job: 200  add version to operator's prompt: 200
+== 6. manual_eval on its own slot for a target that does not exist
+     retries in 5 s before: 0  call: 200
+     after: 366
+     after root deletes the job: 435
+     after a restart: 0
