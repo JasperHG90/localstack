@@ -3,7 +3,7 @@
   "slug": "hermes-shortcuts-memos-maps",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "1702121ae102d49fbd26fc84dc25045ea0c3e9e7d2d675c394050ba334d12f66",
-    "started_at": "2026-12-31T00:29:56+00:00",
+    "n": 2,
+    "binds": "20b53a827835393348306cd1f13d3dd26e0804269c5f3d57c48f8b467650da50",
+    "started_at": "2026-12-31T00:33:49+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "1702121ae102d49fbd26fc84dc25045ea0c3e9e7d2d675c394050ba334d12f66",
+  "plan_hash": "20b53a827835393348306cd1f13d3dd26e0804269c5f3d57c48f8b467650da50",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -65,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T00:33:43+00:00"
+  "at": "2026-12-31T00:33:49+00:00"
 }

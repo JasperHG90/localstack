@@ -25,12 +25,17 @@ Maps. They join the `mac` server of MacTools, which holds the macOS permissions 
 - **Shortcuts.** Hermes lists and runs the shortcuts in one folder, `Hermes`, that the operator fills. The
   server looks up the folder at each call, and refuses all else. Hermes gives the name, so that the question to
   the operator shows it. The server runs the shortcut by its identifier, and refuses a name that is in the
-  folder twice. A shortcut that waits for a person is stopped after a limit, and Hermes says why.
+  folder twice. After two minutes without an answer the tool stops waiting, and says that the
+  shortcut may still finish.
   A shortcut can send or delete, which ADR 0081 forbids its tools. So `approvals.tools` asks the operator in
   Telegram before each run, and a new decision record allows this one exception, with the operator's
-  approval in advance of further records (2026-12-30).
+  approval in advance of further records (2026-12-30). The question also offers Session and Always. Those are
+  the operator's own choice to skip it for that name and input, also after they edit the shortcut. The record
+  and the user page say so. Where nobody can answer, such as in a cron job, the run is blocked.
 - **Voice Memos.** Hermes finds recordings by title and date and gets their text. Speech to text runs on the
-  Mac with the whisper.cpp that Hermes has already. Nothing is changed or deleted. A recording that is only in
+  Mac with the whisper.cpp that Hermes has already. Nothing is changed or deleted. One call gives
+  15 minutes of a recording and names the next part, because Hermes waits 300 seconds for a tool and the server
+  cuts long text (spike:hermes-shortcuts-memos-maps/3). A recording that is only in
   iCloud is named as not downloaded.
 - **Maps.** Hermes looks up a place, and gets time and distance between two places by car, on foot, by
   bicycle or by public transport. It takes addresses, not the Mac's location. For public transport Apple gives
@@ -56,7 +61,7 @@ It works when each tool answers on the Mac, or names the step the operator still
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/mac-tools/server.py`, `deployments/applications/services/hermes/config.yaml`, `.okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md`, `docs/how-to/let-hermes-use-your-mac-apps.md`
+- touches: `applications/mac-tools/server.py`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes/SOUL.md`, `new:.okf/decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md`, `.okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md`, `docs/how-to/let-hermes-use-your-mac-apps.md`
 - checked by: tests with a stand-in for the shortcuts command
 - seen by: operator
 
