@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "slug": "loop-board-own-repo",
+  "n": 1,
+  "command": "gh api repos/github/docs/contents/content/actions/reference/workflows-and-actions/contexts.md -H 'Accept: application/vnd.github.raw' > contexts.md && grep -n 'job.workflow_sha` |' contexts.md && grep -n 'job.workflow_repository` |' contexts.md && grep -n 'check out its own source code' contexts.md",
+  "scripts": [],
+  "where": "worktree",
+  "head": "d2d560af5a23240d1a36f14477d67c2a54cd8ea7",
+  "fingerprint": "756a1a36757254ce422f5a3a212c9b8fb4591cbb4c3565eec3ae9f7abdaa52b9",
+  "started_at": "2026-12-31T11:28:31+00:00",
+  "finished_at": "2026-12-31T11:28:31+00:00",
+  "duration_seconds": 0.331,
+  "timeout_seconds": 60.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}
