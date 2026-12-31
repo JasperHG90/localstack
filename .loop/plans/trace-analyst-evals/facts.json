@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst-evals",
-  "plan_hash": "dda1ff937ae61131acaecbe97c010892b43d15a48f0792ad3603ddf95d3d21c7",
+  "plan_hash": "69bc6c8c9489e90079a86e10d6724da561482c5d458f7d0ecd3c501ede9694b4",
   "problems": [
     {
       "id": "P1",
