@@ -1,2 +1,3 @@
 {"at": "2026-12-31T09:55:57+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-31T11:11:28+00:00", "kind": "spike-note", "n": 1, "replaced": false, "schema_version": "1.0"}
+{"at": "2026-12-31T11:18:25+00:00", "by": "human:jasperginn@gmail.com", "kind": "accept-risk", "reason": "Trace text may go to ollama/deepseek-v4.1-flash", "risk": 3, "schema_version": "1.0"}

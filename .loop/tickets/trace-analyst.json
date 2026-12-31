@@ -25,7 +25,14 @@
   "budget_base": null,
   "signed_rows": [],
   "resigns": [],
-  "accepted_risks": [],
+  "accepted_risks": [
+    {
+      "risk_hash": "d4aa28d3cc7b4b8801b903f7f5da5f523c4171c1941ef0008ef4a424b9eb9480",
+      "reason": "Trace text may go to ollama/deepseek-v4.1-flash",
+      "by": "human:jasperginn@gmail.com",
+      "at": "2026-12-31T11:18:25+00:00"
+    }
+  ],
   "waivers": [],
   "overrides": [],
   "round": null,
@@ -44,5 +51,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:06:04+00:00"
+  "at": "2026-12-31T11:18:25+00:00"
 }
