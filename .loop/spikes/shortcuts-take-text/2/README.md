@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T12:04:41+00:00'
+  at: '2026-12-31T12:13:32+00:00'
 slug: shortcuts-take-text
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike shortcuts-take-text/2
@@ -24,7 +24,9 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+It holds, and it is the live record for eval row r3. The installed app was built from this ticket's `server.py` on top of `mac-tools-window`. A client of its own called `shortcuts_run` over MCP, as Hermes does, with two invented texts, one with accents, an emoji and a line break. Both runs ended without an error and gave the text back unchanged.
+
+Hermes itself still ran the copy of MacTools that it started at 11:15, before the install. It takes the new one after `/reload mcp now` in its chat, or a restart.
 
 ## Files
 
