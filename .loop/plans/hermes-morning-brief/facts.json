@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-morning-brief",
-  "plan_hash": "85720568bbc4a6750aad69c802f4121cd82efc51ec71f6ad18d0afa030d084ec",
+  "plan_hash": "c94a6ef4b3f39e8144be95399ea1f0666eb58a076403a0091ef858fc3dd00fbb",
   "problems": [
     {
       "id": "P1",
@@ -9,14 +9,10 @@
     },
     {
       "id": "P2",
-      "text": "Five scheduled messages arrive on a weekday morning."
-    },
-    {
-      "id": "P3",
       "text": "A scheduled job with a terminal can find what Hermes read on the Mac, through `session_search`."
     },
     {
-      "id": "P4",
+      "id": "P3",
       "text": "ADR 0081 forbids what the operator now allows."
     }
   ],
@@ -37,8 +33,8 @@
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P3",
-      "fixes_index": 2,
+      "fixes": "P2",
+      "fixes_index": 1,
       "needs": [],
       "needs_index": [],
       "touches": [
@@ -46,7 +42,7 @@
         "applications/mac-tools/server.py",
         "cli/tests/test_mac_tools.py"
       ],
-      "checked_by": "tests with job records that each break one condition, a test of each limit on size, and a test for `session_search` and `context_from`",
+      "checked_by": "tests with job records that each break one condition, a test of the size limits through Hermes's wrapping with quotes and short lines, and a test for `session_search` and `context_from`",
       "seen_by": "operator"
     },
     {
@@ -73,32 +69,12 @@
     },
     {
       "id": "O3",
-      "change": "The housekeeping jobs report only failures",
-      "kind": "support",
-      "goal": "G1",
-      "goal_index": 0,
-      "fixes": "P2",
-      "fixes_index": 1,
-      "needs": [
-        "O2"
-      ],
-      "needs_index": [
-        1
-      ],
-      "touches": [
-        "new:applications/hermes/morning_brief.py"
-      ],
-      "checked_by": "the jobs' records after the change, and their next run",
-      "seen_by": "operator"
-    },
-    {
-      "id": "O4",
       "change": "A decision record says which scheduled jobs may read the Mac",
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P4",
-      "fixes_index": 3,
+      "fixes": "P3",
+      "fixes_index": 2,
       "needs": [
         "O1"
       ],
