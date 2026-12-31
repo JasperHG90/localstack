@@ -1,0 +1,6 @@
+nonsense gives a place
+both places found
+cycle 135 min, 41 km
+transit 93 min, 57 km
+walk 699 min, 39 km
+car 36 min, 42 km
