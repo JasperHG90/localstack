@@ -456,3 +456,4 @@
 {"at": "2026-12-31T09:46:25+00:00", "judgement": "j-20261231T093618+0000-0e2bbfd4", "kind": "judgement-link", "schema_version": "1.0", "ticket": "lab-agents-apm-bundle"}
 {"at": "2026-12-31T09:55:28+00:00", "judgement": "j-20261231T094620+0000-1219d821", "kind": "judgement-link", "schema_version": "1.0", "ticket": "loop-judgements-dataset"}
 {"at": "2026-12-31T09:55:57+00:00", "judgement": "j-20261231T094620+0000-1219d821", "kind": "judgement-link", "schema_version": "1.0", "ticket": "trace-analyst"}
+{"at": "2026-12-31T09:56:09+00:00", "judgement": "j-20261231T094620+0000-1219d821", "kind": "judgement-link", "schema_version": "1.0", "ticket": "trace-analyst-evals"}
