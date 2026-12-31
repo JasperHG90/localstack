@@ -45,6 +45,7 @@ The repo is three deploy layers, plus a CLI and some supporting code:
 | Applications | `deployments/applications/` | Terraform: databases and roles, SeaweedFS buckets, Vault KV secrets, the registry, OpenObserve and the application jobs |
 | CLI | `cli/` | Python: the `localstack` cockpit. `login`, `logout`, `whoami`, `env`, `token`, `config`, `breakglass`, `deps`, `monitor`, `status`, `service`, `secret` and `vault grants` |
 | Application code | `applications/` | One folder per app with its source, tests, Dockerfile, README and justfile (such as dash and `ov-sync-consumer`), database migrations, and two small experiments. Jobspecs and the files Terraform reads stay in `deployments/` |
+| Agent packages | `packages/` | APM packages for coding agents. `lab-agents` lets Claude Code and opencode [ask Hermes and the cluster maintainer](docs/how-to/ask-the-lab-agents-from-a-coding-agent.md) |
 | CI | `.github/` | The `lab-auth`, `openviking-sync` and `agentgateway-agent` actions and the workflows that use them |
 | Scripts | `scripts/` | Checks and one-off tools the recipes and hooks call |
 
@@ -167,7 +168,8 @@ That installs the kmctl CLI (`just kmctl`), installs the APM dependencies in
 are missing (`just kmctl-init`). `just kmctl-check` confirms it worked.
 
 `apm.yml` also carries the rest of the agent tooling: the skills, rules and
-subagents in `.claude/`, each pinned to a commit. APM cannot install two
+subagents in `.claude/`, each pinned to a commit. Only the `ask-agent` skill
+comes from this repository, out of `packages/lab-agents`. APM cannot install two
 things. The `slop-scan-for-docs` rule is a plain `.md` in a third-party repo,
 so it is committed in `.claude/rules/`. The caveman plugin needs a marketplace,
 so add it by hand:

@@ -39,6 +39,8 @@ APM_RULES = [
 SUBAGENTS = ["adversarial-reviewer", "feature-planner"]
 # sha256 of the copy aim installed from athola/claude-night-market at b226e39.
 SLOP_SCAN_SHA256 = "ccce6d06e1707ea75cc0c25a3a06f163b4faa778b4d9b6d9833681cabd74c486"
+# In this repository, so its content is pinned by the commit.
+LAB_AGENTS = "./packages/lab-agents"
 INSTALLER_PATHS = [
     ".agents/skills/adhd/SKILL.md",
     ".mcp.json",
@@ -93,8 +95,37 @@ def test_apm_declares_the_tooling(path: str) -> None:
 
 
 def test_apm_declares_the_tooling_pinned() -> None:
-    unpinned = [dep for dep in apm_dependencies() if not re.search(r"#[\w.-]+$", dep)]
+    remote = [dep for dep in apm_dependencies() if dep != LAB_AGENTS]
+    unpinned = [dep for dep in remote if not re.search(r"#[\w.-]+$", dep)]
     assert unpinned == []
+
+
+def test_apm_installs_the_lab_agents_package() -> None:
+    """A stale lock makes `just kmctl-install-frozen` refuse: run `just kmctl-install`."""
+    assert LAB_AGENTS in apm_dependencies()
+    lock = yaml.safe_load((root() / "apm.lock.yaml").read_text())
+    [entry] = [dep for dep in lock["dependencies"] if dep.get("local_path") == LAB_AGENTS]
+    skill = root() / "packages" / "lab-agents" / ".apm" / "skills" / "ask-agent"
+    for name in ["SKILL.md", "ask_agent.py"]:
+        digest = hashlib.sha256((skill / name).read_bytes()).hexdigest()
+        locked = entry["deployed_file_hashes"][f".claude/skills/ask-agent/{name}"]
+        assert locked == f"sha256:{digest}", f"{name} changed since the last install"
+
+
+def test_ask_hermes_is_gone() -> None:
+    """The ask-agent skill took its place."""
+    old = root() / ".claude" / "skills" / "ask-hermes"
+    assert not (old / "SKILL.md").exists()
+    assert not (old / "ask_hermes.py").exists()
+    this_test = Path(__file__).resolve().relative_to(root().resolve())
+    found = subprocess.run(
+        ["git", "grep", "-lE", "ask[-_]hermes", "--", ".", ":!.loop", f":!{this_test}"],
+        cwd=root(),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert found.returncode == 1, found.stdout + found.stderr
 
 
 @pytest.mark.parametrize("path", ["apm.yml", ".mcp.json"])

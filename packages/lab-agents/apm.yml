@@ -1,0 +1,5 @@
+# The skill that lets a coding agent ask the lab's agents over A2A. Install it with
+# docs/how-to/ask-the-lab-agents-from-a-coding-agent.md.
+name: lab-agents
+version: 0.1.0
+description: A skill to ask Hermes, the cluster maintainer and the cluster diagnostician over A2A.

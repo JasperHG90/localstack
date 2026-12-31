@@ -74,8 +74,9 @@ a new `messageId`. Without it, Hermes starts a new conversation.
 
 ## Additional resources
 
-- The `ask-hermes` skill in `.claude/skills/` does these steps for Claude Code:
-  tell it "ask Hermes ...".
+- [How to ask the lab's agents from a coding
+  agent](ask-the-lab-agents-from-a-coding-agent.md): a skill that does these
+  steps for Claude Code and opencode.
 - [LLM gateway reference](../reference/llm-gateway.md#hermes-over-a2a): the
   methods Hermes's address takes and who may call it.
 - [Hermes, the agent gateway](../../.okf/components/hermes.md): how Hermes is
