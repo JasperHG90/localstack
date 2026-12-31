@@ -1,84 +1,14 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": {
-    "round": 1,
-    "fingerprint": "61e391be59dc70ff8912f2fd125549bae8cf408f350efc218d1c4995b92c5ecc",
-    "tree": "1ccca2ae4fbeb2361703c7174e2474d550d23a71",
-    "decisions": [
-      {
-        "finding": "reviewer:f1",
-        "outcome": "sent-back",
-        "by": "blocking",
-        "judgement": null,
-        "paths": [
-          "applications/cluster-maintainer/internal/analyst/handler.go",
-          "applications/cluster-maintainer/internal/analyst/report_test.go",
-          "applications/cluster-maintainer/internal/memory/memory.go",
-          "applications/cluster-maintainer/internal/memory/memory_test.go",
-          "applications/cluster-maintainer/internal/memory/memorytest/memorytest.go"
-        ]
-      },
-      {
-        "finding": "reviewer:f2",
-        "outcome": "sent-back",
-        "by": "blocking",
-        "judgement": null,
-        "paths": [
-          "applications/cluster-maintainer/internal/analyst/report.go",
-          "applications/cluster-maintainer/internal/analyst/report_test.go",
-          "applications/cluster-maintainer/internal/analyst/tools.go",
-          "applications/cluster-maintainer/internal/analyst/traces.go"
-        ]
-      },
-      {
-        "finding": "reviewer:f3",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": "j-20261231T141949+0000-43f0256c",
-        "paths": [
-          ".okf/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md",
-          "applications/cluster-maintainer/internal/analyst/traces.go"
-        ]
-      },
-      {
-        "finding": "reviewer:f4",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": "j-20261231T141949+0000-87b65bad",
-        "paths": [
-          "applications/cluster-maintainer/internal/analyst/traces.go",
-          "applications/cluster-maintainer/internal/analyst/traces_test.go"
-        ]
-      },
-      {
-        "finding": "reviewer:f5",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": "j-20261231T141949+0000-71ca3938",
-        "paths": [
-          "deployments/applications/openobserve/dashboards/cluster-maintainer.json"
-        ]
-      },
-      {
-        "finding": "reviewer:f6",
-        "outcome": "sent-back",
-        "by": "fallback",
-        "judgement": "j-20261231T141949+0000-0dda3d12",
-        "paths": [
-          "applications/cluster-maintainer/internal/analyst/traces_test.go"
-        ]
-      }
-    ],
-    "at": "2026-12-31T14:19:49+00:00"
-  },
+  "fix": null,
   "ask": "j-20261231T094620+0000-1219d821",
   "split": "j-20261231T112443+0000-c67633b7",
   "split_plan_hash": "a31bc404c428babe44c408cb832973aa682d1f2e38ef02c8566d8c978cafae4a",
@@ -396,8 +326,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "a31bc404c428babe44c408cb832973aa682d1f2e38ef02c8566d8c978cafae4a",
   "intent": {
@@ -441,8 +371,14 @@
       "to": "verifying",
       "at": "2026-12-31T14:19:49+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-31T14:27:20+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T14:19:55+00:00"
+  "at": "2026-12-31T14:27:20+00:00"
 }
