@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "reports-arrive-once",
+  "n": 1,
+  "command": "sh /tmp/claude-1000/s/475945622556/scratchpad/spike-once/run.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/475945622556/scratchpad/spike-once/run.sh",
+      "copy": "files/run.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/475945622556/scratchpad/spike-once/check.py",
+      "copy": "files/check.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "27c1c2ee997ce3dbdff1d5fa1b9582fabccc940f",
+  "fingerprint": "427c6c212bdda27117c18bfe242ee7764c92a35a173d1e6da7c6c23bdf8a74e6",
+  "started_at": "2026-12-31T10:29:55+00:00",
+  "finished_at": "2026-12-31T10:30:16+00:00",
+  "duration_seconds": 21.151,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

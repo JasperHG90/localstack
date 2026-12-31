@@ -1,0 +1,14 @@
+sha256:94c0bbd5970f019a1b0e32df816beb8851cec572a437acb40aae00e3f598827a
+ok   the webhook starts 
+ok   cluster-maintainer: v2, same id, two timestamps: sent 2x [(200, 'delivered'), (200, 'delivered')]
+ok   cluster-maintainer: standard, same id, two timestamps: sent 1x [(200, 'delivered'), (200, 'duplicate')]
+ok   cluster-diagnostician: v2, same id, two timestamps: sent 2x [(200, 'delivered'), (200, 'delivered')]
+ok   cluster-diagnostician: standard, same id, two timestamps: sent 1x [(200, 'delivered'), (200, 'duplicate')]
+ok   a new id is sent again (200, 'delivered')
+ok   the webhook starts 
+ok   the id is still known after a restart (200, 'duplicate')
+ok   the other route's secret is refused (404, '')
+ok   another id than the signed one is refused (404, '')
+ok   a signature of 301 seconds ago is refused (404, '')
+    Telegram refuses the text, same id twice: [(502, ''), (502, '')]
+failed: []
