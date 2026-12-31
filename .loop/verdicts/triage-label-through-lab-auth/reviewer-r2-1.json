@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The comment on where the secret comes from was wrong.",
+      "anchor": ".github/workflows/hermes-event.yaml:24",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "ADR 0087's accepted risk was wrong about what a holder of the key can do, and the record implied that the public path had been open.",
+      "anchor": ".okf/decisions/0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md:70",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "Three places said a vault-role must come from var.vault_ci_callers.",
+      "anchor": ".github/actions/lab-auth/action.yml:10",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "The rate_limit comment and a test heading described the removed path.",
+      "anchor": "deployments/applications/services/hermes/config.yaml:166",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "resolved",
+      "claim": "The how-to did not say what to do when no message comes after a green job.",
+      "anchor": "docs/how-to/hand-a-github-issue-to-hermes.md:59",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f6",
+      "disposition": "resolved",
+      "claim": "Sources did not name hermes-event.yaml, and two lines were not wrapped.",
+      "anchor": ".okf/components/hermes.md:27",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "101be7ffb5a5d4c7c8ada010df74b52c9b6346ce40f5ec85762307a4df428734",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T20:47:29+00:00",
+  "checklist": null
+}
