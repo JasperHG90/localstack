@@ -7,8 +7,9 @@ description: >-
 inputs:
   vault-role:
     description: >-
-      Vault role on the jwt-github mount, a key of var.vault_ci_callers. Leave
-      empty to only join the tailnet: no Vault login, no VAULT_TOKEN.
+      Vault role on the jwt-github mount: a key of var.vault_ci_callers, or
+      hermes-event in hermes-event.yaml. Leave empty to only join the tailnet:
+      no Vault login, no VAULT_TOKEN.
     default: ''
   vault-addr:
     description: Vault address, reached through the tailnet's subnet route.

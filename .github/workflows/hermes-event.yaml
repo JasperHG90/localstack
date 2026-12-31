@@ -1,0 +1,63 @@
+name: hermes-event
+
+# Sends the event that started the calling workflow to Hermes in the lab. One Vault
+# role covers every repository of the operator, because it accepts only this file on
+# main (ADR 0087). So a repository calls it by its full path at main, localstack too.
+on: workflow_call
+
+permissions: {}
+
+jobs:
+  send:
+    # GitHub starts the run for every label and for everyone who may set one.
+    if: github.event.label.name == 'Hermes' && github.actor_id == github.repository_owner_id
+    runs-on: ubuntu-latest
+    environment: lab
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: JasperHG90/localstack/.github/actions/lab-auth@main
+        with:
+          vault-role: hermes-event
+
+      # Hermes checks GitHub's signature, which is an HMAC over the exact bytes. Python
+      # reads the secret from Vault itself, so no command line or step output holds it.
+      - name: Sign the event and send it to Hermes
+        shell: python
+        env:
+          EVENT: ${{ github.event_name }}
+          HERMES: https://agentgateway.lab.orangecluster.nl/webhooks/github-triage
+        run: |
+          import hashlib, hmac, json, os, sys, urllib.error, urllib.request
+
+          def answer(request):
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      return response.status, json.load(response)
+              except urllib.error.HTTPError as error:
+                  return error.code, error.read(300)
+              except OSError as error:
+                  return 0, error
+
+          status, found = answer(urllib.request.Request(
+              os.environ["VAULT_ADDR"] + "/v1/secret/data/default/hermes/github-triage",
+              headers={"X-Vault-Token": os.environ["VAULT_TOKEN"]},
+          ))
+          if status != 200:
+              sys.exit(f"::error::Vault refused the secret of Hermes's webhook: {status}")
+          secret = found["data"]["data"]["secret"]
+          print(f"::add-mask::{secret}")
+
+          with open(os.environ["GITHUB_EVENT_PATH"], "rb") as file:
+              event = file.read()
+          signature = hmac.new(secret.encode(), event, hashlib.sha256).hexdigest()
+          status, reply = answer(urllib.request.Request(os.environ["HERMES"], event, {
+              "Content-Type": "application/json",
+              "X-GitHub-Event": os.environ["EVENT"],
+              "X-Hub-Signature-256": f"sha256={signature}",
+          }))
+          print(status, reply)
+          # Hermes answers 200 to an event that its filters drop, and to one it already has.
+          if not isinstance(reply, dict) or reply.get("status") not in ("accepted", "duplicate"):
+              sys.exit("::error::Hermes did not take the event")

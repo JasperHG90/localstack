@@ -184,6 +184,11 @@ job's GitHub OIDC token, audience `vault.io`
   `localstack-claude`, an `any_ref` caller with `agentgateway` set.
   `cli/tests/test_lab_auth_action.py` renders the roles with Terraform and
   fails if one drops a claim.
+- `hermes-event` is the one role for every repository. It binds `job_workflow_ref`,
+  the shared file `hermes-event.yaml` on `main`, with the operator's
+  `repository_owner_id` and `actor_id` and Environment `lab`. It reads only the key
+  that signs Hermes's events
+  ([ADR 0087](/decisions/0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md)).
 - No role binds on `sub`, because repositories created after mid-2026 put
   immutable numeric IDs in it.
 - Tokens live 300 seconds, at most 600, and carry Vault's `default` policy.
