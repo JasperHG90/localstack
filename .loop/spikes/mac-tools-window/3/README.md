@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T10:35:20+00:00'
+  at: '2026-12-31T10:36:41+00:00'
 slug: mac-tools-window
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mac-tools-window/3
@@ -24,7 +24,9 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+A normal open started a second process with the window while `serve` ran from the same app. `serve` kept answering with all four permissions, also after the window closed, and only the window's process ended.
+
+The window did not come to the front: the front app was a dialog of Shortcuts. Two more opens by hand, with Shortcuts in front, left the window behind it as well. The app was marked `LSUIElement`, a background app. Spike 4 tries it without that mark.
 
 ## Files
 
