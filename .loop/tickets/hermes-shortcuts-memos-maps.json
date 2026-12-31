@@ -1,19 +1,13 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-shortcuts-memos-maps",
-  "stage": "blocked",
+  "stage": "ready",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": {
-    "code": "finding-open-two-rounds",
-    "message": "finding reviewer:f1 stayed open across two rounds",
-    "plan_hash": "20b53a827835393348306cd1f13d3dd26e0804269c5f3d57c48f8b467650da50",
-    "at": "2026-12-31T01:20:24+00:00",
-    "resign_eval": false
-  },
+  "blocker": null,
   "fix": {
     "round": 1,
     "fingerprint": "bb5a41a5271d7f6a3effc3a30eb2b940a84880a49cac91e44b0b3429f51c2be2",
@@ -243,8 +237,14 @@
       "to": "blocked",
       "at": "2026-12-31T01:20:24+00:00",
       "by": "review close"
+    },
+    {
+      "from": "blocked",
+      "to": "ready",
+      "at": "2026-12-31T01:22:03+00:00",
+      "by": "unblock"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T01:20:24+00:00"
+  "at": "2026-12-31T01:22:03+00:00"
 }
