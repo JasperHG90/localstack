@@ -32,23 +32,40 @@ The operator asked for this on 2026-12-31 in the style of Claude Ship, and confi
 
 Assumed, because the operator did not answer it: the build starts after they approve the plan on
 Telegram. The triage's draft gets a second command, `/triage build ID`, beside `approve`, which only
-posts it. `build` posts the draft and starts a run in a third Hermes profile. That run gets a shell in
-the sandbox and the text that the operator approved. It never gets the issue's own text, because
-strangers can write issues.
+posts it. `build` posts the draft, unless `approve` already did, and starts a run in a third Hermes
+profile. The run gets a shell, the text that the operator approved, the repository and the number.
 
-The plugin starts the run through a webhook route on Hermes's own loopback, signed with a key of its
-own, so the run is limited by a guard as the triage is. The run hands its branch to a tool of the
-plugin, and code opens the pull request with the repository and the issue from the store.
+**What a stranger can do.** Strangers can write issues. The plugin never hands the run an issue's text,
+or a comment of anyone but the operator. But a shell with internet can look up a public issue, and the
+approved plan is a model's text about one. So the run may be steered, and the design limits what that
+costs. It gets a second sandbox of its own: the same image, a disk of its own, and a network that
+reaches the internet and the git push proxy, and nothing else on the Mac or the LAN. OpenViking, the
+main sandbox's files and every token are out of reach. What is left is what ADR 0080 accepted: it can
+write to `hermes/` branches, which are public.
 
-To follow a pull request, the plugin asks GitHub about the open pull requests that Hermes itself
-opened: failed checks on the last commit, and new comments and reviews. The number of questions grows
-with Hermes's open pull requests and not with the repositories, and the lab needs no other way in. Only
-the operator's comments count. Anyone else's text never reaches the run. After three tries at the same
-failed check Hermes stops and tells the operator.
+**Starting a run.** The plugin posts to a webhook route on Hermes's own loopback, signed with a key of
+its own, with an id in each body, because Hermes drops a body that it has seen. A guard limits the run
+as it does the triage: the shell and files of its sandbox, file reads in its own repository, and the
+plugin's tool. The branch is always `hermes/issue-N`. When the run has pushed it, the tool opens the
+pull request with the repository, number and branch from the store. A run that ends without one is told
+to the operator.
+
+**Following a pull request.** The plugin asks GitHub about the open pull requests that Hermes opened:
+failed workflow runs on the last commit, and new comments and reviews of the operator. The number of
+questions grows with Hermes's open pull requests and not with the repositories, and the lab needs no
+other way in. Only the gateway asks, because the dashboard loads the same plugins. One run at a time
+works on a pull request. What arrives meanwhile waits, and a run that did not start is tried again at
+the next look. After three runs in a row for a failed check of the same name Hermes stops and tells the
+operator. A pass, or a comment of the operator, sets the count back.
+
+**The rule this changes.** ADR 0085 says that nothing reaches GitHub before the operator approved that
+exact text. The commits, the pull request's text and Hermes's answers there go out unread, because the
+operator asked for that. A new decision record replaces the rule for those, and says what the second
+sandbox is for. The triage's comment keeps the rule.
 
 Left out: private repositories, because the push proxy refuses them (ADR 0080), changes to workflow
 files, because the App may not write them, and the loop harness, which needs a terminal that is local
-to Hermes (ADR 0066). In those cases Hermes says so on Telegram and keeps the draft.
+to Hermes (ADR 0066). For a private repository Hermes says so on Telegram and keeps the draft.
 
 ## Problems
 
@@ -66,7 +83,7 @@ to Hermes (ADR 0066). In those cases Hermes says so on Telegram and keeps the dr
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `deployments/applications/services/hermes/github_triage.py`, `new:deployments/applications/services/hermes/github_ship.py`, `new:deployments/applications/services/hermes/ship_profile.yaml`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes.hcl`
+- touches: `deployments/applications/services/hermes/github_triage.py`, `new:deployments/applications/services/hermes/github_ship.py`, `new:deployments/applications/services/hermes/ship_profile.yaml`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes-runtime.hcl`, `deployments/applications/services.tf`, `deployments/applications/secrets.tf`, `applications/hermes-runtime/start.sh`, `bootstrap/roles/macos_node/templates/sandbox.yaml.j2`, `new:.okf/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md`
 - checked by: tests of the command, the guard and the tool that opens the pull request, and a live issue in localstack
 - seen by: operator
 
@@ -92,3 +109,8 @@ to Hermes (ADR 0066). In those cases Hermes says so on Telegram and keeps the dr
   push from the sandbox within one run.
   Settled by spike:hermes-ships-an-issue/2: the live Hermes did all of it for a small change in 88
   seconds, and the diff was right. The sandbox has no terraform, so the checks on GitHub are the judge.
+- R3: The run that builds a stranger's issue may not be separable from OpenViking and from the main
+  sandbox's files, because the VM's firewall knows only one network.
+  Settled by spike:hermes-ships-an-issue/3: a second container on a fenced network of its own reached
+  the internet and the push proxy and nothing else. The fence has to be loaded before the network is
+  made, and the start script has to write a nameserver.
