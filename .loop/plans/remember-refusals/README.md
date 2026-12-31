@@ -48,17 +48,22 @@ come the logs, as today, then the metric `up`: by `job` for a job, and by `insta
 and at least one place answered is it refused, and the refusal says where it looked. When none
 answered, the error says so, as today.
 
-The lookups must not count as text the model was shown. Today `Known` searches through `searchLogs`,
+What a lookup finds must not count as text the model was shown. An error that reaches the model still
+does. Today `Known` searches through `searchLogs`,
 which adds the line it finds to what the copy check compares with, though the model never saw it.
 The name goes into the metrics query as a quoted string, so it cannot change the query.
 
 **Limits the model cannot see.** The 600 characters, the 1000 for evidence, the three facts per task
 and the rule on copied words are in the code and not in the tool's description. They go in the
-descriptions of the fields and the tool. A refusal names the field and its length.
+descriptions of the fields and the tool. A refusal names the field and its length. The code counts
+bytes where the text says characters, so it now counts characters.
 
 **One problem at a time.** One session was refused three times for copied text, then for a name. The
 checks run one after another and stop at the first. The checks on the input now all run, and one
 refusal lists everything that is wrong.
+
+Both outcomes stay in one ticket: they change the same function, `remember`, and the second decides
+how the first one's refusals are reported.
 
 What does not change: the limits themselves, the check on secrets, the check on copied text, and a
 typo in a name is still refused.
@@ -82,12 +87,12 @@ traces names a job or node that exists.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/cluster-maintainer/internal/diagnostician/tools.go`, `applications/cluster-maintainer/internal/diagnostician/memory.go`, `applications/cluster-maintainer/internal/diagnostician/diagnostician_test.go`
+- touches: `applications/cluster-maintainer/internal/diagnostician/tools.go`, `applications/cluster-maintainer/internal/diagnostician/memory.go`, `applications/cluster-maintainer/internal/diagnostician/diagnostician_test.go`, `applications/cluster-maintainer/internal/diagnostician/openobserve_test.go`
 - checked by: Go tests with a fake Nomad and OpenObserve for each kind of name, a typo, and a source that is down
 - seen by: calling code
 
 ### O2: The tool's description states every limit, and one refusal lists everything wrong with the input
-- kind: support
+- kind: behaviour
 - goal: G1
 - fixes: P2
 - needs: none

@@ -3,7 +3,7 @@
   "slug": "remember-refusals",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "11cf6b274289ddf33978864c03a9c150842235fa1ce87debe1d07349c3398a50",
-    "started_at": "2026-12-31T11:21:38+00:00",
+    "n": 2,
+    "binds": "7a1386a0834e7100eb4b2cbd8a14a826818efcade1e225773d28df04484c564f",
+    "started_at": "2026-12-31T11:23:22+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "11cf6b274289ddf33978864c03a9c150842235fa1ce87debe1d07349c3398a50",
+  "plan_hash": "7a1386a0834e7100eb4b2cbd8a14a826818efcade1e225773d28df04484c564f",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:23:13+00:00"
+  "at": "2026-12-31T11:23:22+00:00"
 }
