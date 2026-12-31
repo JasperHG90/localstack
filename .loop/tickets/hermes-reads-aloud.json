@@ -3,7 +3,7 @@
   "slug": "hermes-reads-aloud",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "bb2ab51728c9f7d7f0a8aa4f213510293147fd25a844348f0409916e5698e85a",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "ffbf0bb2c70a7572804ea5ebadad98c1272de4552af2fc8060320303fcefa6be",
+    "started_at": "2026-12-31T13:04:08+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "ffbf0bb2c70a7572804ea5ebadad98c1272de4552af2fc8060320303fcefa6be",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T13:00:29+00:00"
+  "at": "2026-12-31T13:04:08+00:00"
 }
