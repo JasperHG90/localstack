@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst-evals",
-  "plan_hash": "831736ff6d95fa0e1420db45dcffd3959a823f3ca745b3bd401b409312dd767d",
+  "plan_hash": "29f187d1725511eddddf871cd68672729af8dbe36402960fe3567d00637285dc",
   "problems": [
     {
       "id": "P1",
@@ -26,6 +26,8 @@
       "needs": [],
       "needs_index": [],
       "touches": [
+        "new:deployments/applications/openobserve/evals/datasets/analyst_items.json",
+        "scripts/openobserve_mint_service_login.sh",
         "deployments/applications/secrets.tf",
         "deployments/applications/variables.tf",
         "applications/cluster-maintainer/README.md",
