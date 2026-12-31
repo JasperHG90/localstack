@@ -1,0 +1,17 @@
+#!/usr/bin/python3 -I
+"""Stands in for ssh: runs the command as another "machine", with its own host name and its own files at SPIKE_SHARED."""
+import json, os, sys, time
+args = sys.argv[1:]
+if "-O" in args or "--" not in args:
+    sys.exit(0)
+at = args.index("--")
+target, command = args[at + 1], " ".join(args[at + 2:])
+with open(os.environ["SPIKE_WORK"] + "/ssh.jsonl", "a") as f:
+    f.write(json.dumps({"t": time.time(), "target": target, "flags": args[:at], "command": command}) + "\n")
+if target.endswith("@down-box"):
+    sys.stderr.write("Connection refused\n")
+    sys.exit(255)
+sandbox, shared = os.environ["SPIKE_SANDBOX"], os.environ["SPIKE_SHARED"]
+inside = {"PATH": "/usr/bin:/bin", "HOME": shared + "/home", "LANG": "C.UTF-8"}
+os.execve("/usr/bin/unshare", ["unshare", "-m", "-u", "/bin/sh", "-c",
+          'hostname "$1" && mount --bind "$2" "$3" && cd "$3/home" && exec /bin/bash -c "$4"', "sh", target.split("@")[-1], sandbox, shared, command], inside)

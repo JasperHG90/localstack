@@ -1,0 +1,85 @@
+
+== main: backend ssh
+NOTE    main terminal: {"output": "left=[] pwd=[WORK/shared]\nmain-box\non-SANDBOX", "exit_code": 0, "error": null, "cwd": "WORK/shared/sub"}
+NOTE    main terminal: {"output": "left=[main] pwd=[WORK/shared/sub]", "exit_code": 0, "error": null}
+NOTE    main terminal: {"output": "Background process started", "session_id": "proc_7d29d788962e", "pid": 462906, "exit_code": 0, "error": null, "hint": "background=true without notify_on_complete=true means this process runs SILENTLY — you will not be told when 
+NOTE    main read_file: {"content": "1|on-SANDBOX", "total_lines": 1, "file_size": 11, "truncated": false, "is_binary": false, "is_image": false, "not_found": false}
+NOTE    main write_file: {"bytes_written": 9, "dirs_created": true, "verified": true, "lint": {"status": "skipped", "message": "No linter for files"}, "resolved_path": "WORK/shared/main_write", "files_modified": ["WORK/shared/main_write"]}
+NOTE    main patch: {"success": true, "diff": "--- a/WORK/shared/main_write\n+++ b/WORK/shared/main_write\n@@ -1 +1 @@\n-old text\n+new text\n", "files_modified": ["WORK/shared/main_write"], "lint": {"status": "skipped", "message": "No linter for files"}, "res
+NOTE    main search_files: {"total_count": 1, "matches": [{"path": "WORK/shared/where", "line": 1, "content": "on-SANDBOX"}], "complete": "Complete: 1 result rows in 1 files in the requested search scope under WORK/shared. Hidden and gitignored files were not verifie
+NOTE    main execute_code: {"status": "success", "output": "code runs on main-box on-SANDBOX\n\n{'output': 'main-box', 'exit_code': 0, 'error': None}\n{'content': '1|on-SANDBOX', 'total_lines': 1, 'file_size': 11, 'truncated': False, 'is_binary': False, 'is_image': F
+PASS  main: terminal, background, write_file, execute_code and its inner terminal ran over ssh  [host []]
+PASS  main: read_file, search_files and execute_code saw the sandbox's file only
+PASS  main: patch changed the sandbox's file
+PASS  main: it used its own profile's ssh settings  [{'main@main-box'}]
+NOTE  hook: {'tool': 'terminal', 'home': 'home', 'process_env': 'ssh', 'platform': 'webhook', 'session': 'agent:main:webhook:webhook:webhook:v2:WyJkZW...', 'backend': 'ssh', 'host': 'main-box', 'cache_key': 'session:agent:main:webhook:webhook:webhook:v...', 'planned': ['ssh'], 'blocked': False}
+
+== ship: backend ssh
+NOTE    ship terminal: {"output": "left=[] pwd=[WORK/shared]\nship-box\non-SANDBOX", "exit_code": 0, "error": null, "cwd": "WORK/shared/sub"}
+NOTE    ship terminal: {"output": "left=[ship] pwd=[WORK/shared/sub]", "exit_code": 0, "error": null}
+NOTE    ship terminal: {"output": "Background process started", "session_id": "proc_a5470e1db9be", "pid": 463951, "exit_code": 0, "error": null, "hint": "background=true without notify_on_complete=true means this process runs SILENTLY — you will not be told when 
+NOTE    ship read_file: {"content": "1|on-SANDBOX", "total_lines": 1, "file_size": 11, "truncated": false, "is_binary": false, "is_image": false, "not_found": false}
+NOTE    ship write_file: {"bytes_written": 9, "dirs_created": true, "verified": true, "lint": {"status": "skipped", "message": "No linter for files"}, "resolved_path": "WORK/shared/ship_write", "files_modified": ["WORK/shared/ship_write"]}
+NOTE    ship patch: {"success": true, "diff": "--- a/WORK/shared/ship_write\n+++ b/WORK/shared/ship_write\n@@ -1 +1 @@\n-old text\n+new text\n", "files_modified": ["WORK/shared/ship_write"], "lint": {"status": "skipped", "message": "No linter for files"}, "res
+NOTE    ship search_files: {"total_count": 1, "matches": [{"path": "WORK/shared/where", "line": 1, "content": "on-SANDBOX"}], "complete": "Complete: 1 result rows in 1 files in the requested search scope under WORK/shared. Hidden and gitignored files were not verifie
+NOTE    ship execute_code: {"status": "success", "output": "code runs on ship-box on-SANDBOX\n\n{'output': 'ship-box', 'exit_code': 0, 'error': None}\n{'content': '1|on-SANDBOX', 'total_lines': 1, 'file_size': 11, 'truncated': False, 'is_binary': False, 'is_image': F
+PASS  ship: terminal, background, write_file, execute_code and its inner terminal ran over ssh  [host []]
+PASS  ship: read_file, search_files and execute_code saw the sandbox's file only
+PASS  ship: patch changed the sandbox's file
+PASS  ship: it used its own profile's ssh settings  [{'ship@ship-box'}]
+NOTE  hook: {'tool': 'terminal', 'home': 'ship', 'process_env': 'ssh', 'platform': 'webhook', 'session': 'agent:ship:webhook:webhook:webhook:v2:WyJkZW...', 'backend': 'ssh', 'host': 'ship-box', 'cache_key': 'profile:ship:session:agent:ship:webhook:webh...', 'planned': ['ssh'], 'blocked': False}
+
+== ship again: what two runs share
+NOTE    ship2 terminal: {"output": "left=[] pwd=[WORK/shared]\nship-box\non-SANDBOX", "exit_code": 0, "error": null, "cwd": "WORK/shared/sub"}
+NOTE    ship2 terminal: {"output": "left=[ship2] pwd=[WORK/shared/sub]", "exit_code": 0, "error": null}
+PASS  a second run gets an environment of its own (another cache key)
+PASS  shell variables and folder of the first run are gone, within a run they stay
+PASS  the first run's files are still in the sandbox
+
+== plain: no terminal section, the main profile still on ssh
+NOTE    plain terminal: {"output": "left=[] pwd=[WORK]\ndfb30ea69d48\non-HOST", "exit_code": 0, "error": null, "cwd": "WORK/shared/sub"}
+NOTE    plain terminal: {"output": "left=[plain] pwd=[WORK/shared/sub]", "exit_code": 0, "error": null}
+NOTE    plain terminal: {"output": "Background process started", "session_id": "proc_296b06ff5ac8", "pid": 465783, "exit_code": 0, "error": null, "hint": "background=true without notify_on_complete=true means this process runs SILENTLY — you will not be told when 
+NOTE    plain read_file: {"content": "1|on-HOST", "total_lines": 1, "file_size": 8, "truncated": false, "is_binary": false, "is_image": false, "not_found": false}
+NOTE    plain write_file: {"bytes_written": 9, "dirs_created": true, "verified": true, "lint": {"status": "skipped", "message": "No linter for files"}, "resolved_path": "WORK/shared/plain_write", "files_modified": ["WORK/shared/plain_write"]}
+NOTE    plain patch: {"success": true, "diff": "--- a/WORK/shared/plain_write\n+++ b/WORK/shared/plain_write\n@@ -1 +1 @@\n-old text\n+new text\n", "files_modified": ["WORK/shared/plain_write"], "lint": {"status": "skipped", "message": "No linter for files"}, "
+NOTE    plain search_files: {"total_count": 1, "matches": [{"path": "WORK/shared/where", "line": 1, "content": "on-HOST"}], "complete": "Complete: 1 result rows in 1 files in the requested search scope under WORK/shared. Hidden and gitignored files were not verified."
+NOTE    plain execute_code: {"status": "success", "output": "code runs on dfb30ea69d48 on-HOST\n\n{'output': 'dfb30ea69d48', 'exit_code': 0, 'error': None}\n{'content': '1|on-HOST', 'total_lines': 1, 'file_size': 8, 'truncated': False, 'is_binary': False, 'is_image': 
+PASS  control: without the section everything runs on Hermes's own machine  [host ['plain_term', 'plain_bg', 'plain_write', 'plain_code', 'plain_codeterm']]
+NOTE  hook: {'tool': 'terminal', 'home': 'plain', 'process_env': 'ssh', 'platform': 'webhook', 'session': 'agent:plain:webhook:webhook:webhook:v2:WyJkZ...', 'backend': 'local', 'host': '', 'cache_key': 'profile:plain:session:agent:plain:webhook:we...', 'planned': ['local'], 'blocked': False}
+
+== a hook that refuses when the backend of the turn is not ssh
+PASS  plain: the hook stops every tool before it runs
+PASS  ship: the same hook lets all of it through, over ssh
+
+== wrong or missing settings, without the hook
+TIMEOUT waiting for the run nohost
+NOTE    nohost: 3 model requests, offered of the shell and file tools: ['execute_code'], results: ["Tool 'terminal' does not exist in this session. Available tools: delegate_task, execute_code, tool_call, tool_describe, tool_search, video_read", "Tool 'terminal' does not exist in this session. Available tools: delegate_task, execute_code, tool_call, tool_describe, tool_search, video_read"]
+PASS  nohost: nothing ran on Hermes's machine  [0 results, host []]
+NOTE    down terminal: {"output": "", "exit_code": -1, "status": "degraded", "reason": "SSH connection failed: Connection refused", "retry_hint": "Check that down-box is up, sshd is running on port 2222, and ship can log in with the configured key, then
+NOTE    down read_file: {"error": "SSH connection failed: Connection refused"}
+NOTE    down execute_code: {"error": "[TOOL_ERROR] Tool execution failed: EnvironmentConnectionError: SSH connection failed: Connection refused"}
+PASS  down: nothing ran on Hermes's machine  [8 results, host []]
+TIMEOUT waiting for the run typo
+NOTE    typo: 3 model requests, offered of the shell and file tools: ['execute_code'], results: ["Tool 'terminal' does not exist in this session. Available tools: delegate_task, execute_code, tool_call, tool_describe, tool_search, video_read", "Tool 'terminal' does not exist in this session. Available tools: delegate_task, execute_code, tool_call, tool_describe, tool_search, video_read"]
+PASS  typo: nothing ran on Hermes's machine  [0 results, host []]
+TIMEOUT waiting for the run broken
+NOTE    broken: no model request was made
+PASS  broken: nothing ran on Hermes's machine  [0 results, host []]
+PASS  nohost: execute_code, which is still offered, fails and does not fall back to the host  [{"error": "[TOOL_ERROR] Tool execution failed: ValueError: SSH environment requires ssh_host and ssh_user to be configured"}]
+PASS  typo: execute_code, which is still offered, fails and does not fall back to the host  [{"error": "[TOOL_ERROR] Tool execution failed: ValueError: Unknown environment type: shh. Use 'local', 'docker', 'modal', 'daytona', 'vercel_sandbox', 'ssh', 'device'"}]
+
+== the three at once
+PASS  side by side, ship and main stay on ssh and plain on the host
+
+== a subagent and a cron job that a run starts
+PASS  child of ship ran over ssh  [host False, sandbox True]
+PASS  job of ship ran over ssh  [host False, sandbox True]
+PASS  child of plain ran on the host (control)  [host True, sandbox False]
+PASS  job of plain ran on the host (control)  [host True, sandbox False]
+NOTE  hook in the cron jobs: [('ship', 'ssh', 'home:WORK/home/profiles/ship'), ('plain', 'local', 'home:WORK/home/profiles/plain')]
+
+== a second start, with the backend pinned for the whole process (HERMES_MANAGED_DIR)
+PASS  plain, still without a section, now runs everything over ssh  [{'pin@pin-box'}]
+
+26 of 26 checks hold
