@@ -1,0 +1,5 @@
+26.7.5
+/Library/Developer/CommandLineTools
+built
+/Applications/MacTools.app 33 {"calendar": "allowed", "reminders": "allowed", "contacts": "allowed", "full_disk_access": "allowed"}
+~/mac-tools-spike/out/MacTools.app 33 {"calendar": "allowed", "reminders": "allowed", "contacts": "allowed", "full_disk_access": "allowed"}
