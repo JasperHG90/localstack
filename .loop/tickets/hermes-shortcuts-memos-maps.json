@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-shortcuts-memos-maps",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 2,
   "plan_rounds": 2,
   "review_rounds": 3,
@@ -53,7 +53,7 @@
   "split": "j-20261231T003343+0000-ef292dec",
   "split_plan_hash": "20b53a827835393348306cd1f13d3dd26e0804269c5f3d57c48f8b467650da50",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "400ee321e77abb6a2519c9cb1f210bda41779f58",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -256,8 +256,14 @@
       "to": "verifying",
       "at": "2026-12-31T01:27:28+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T01:29:29+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T01:28:56+00:00"
+  "at": "2026-12-31T01:29:29+00:00"
 }
