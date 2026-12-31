@@ -15,7 +15,6 @@ sources:
   - resource: .github/workflows/claude-ollama.yaml
   - resource: deployments/applications/variables.tf
   - resource: .github/workflows/loop-board-sync.yaml
-  - resource: scripts/loop_board_sync.py
 ---
 
 # GitHub Actions
@@ -261,9 +260,11 @@ gets a review from an `@claude` comment.
 ### Loop board sync workflow
 
 `.github/workflows/loop-board-sync.yaml` runs every hour and on
-`workflow_dispatch`. It reads the `loop-state` branch and makes this
-repository's issues and one project match the loop's tickets. A ticket is open
-when its stage is not `done` and it was not dropped.
+`workflow_dispatch`. It calls the reusable workflow of
+[loop-board](https://github.com/JasperHG90/loop-board), pinned to a commit, which
+holds the script and its tests. The sync reads the `loop-state` branch and makes
+this repository's issues and one project match the loop's tickets. A ticket is
+open when its stage is not `done` and it was not dropped.
 
 The project is the open one titled `localstack loop`, on the account that owns
 the board token. A run creates what is missing: the project, its fields, and two
