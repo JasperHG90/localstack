@@ -82,3 +82,7 @@ The rules:
 ## Supersedes
 
 - The limit to open tickets and to a description and a link of [ADR 0073](0073-github-mirrors-the-loop-s-tickets-one-way.md): done and dropped tickets need an issue too, and an issue has to list the ticket's records.
+
+## Corrections
+
+- 2026-12-31: the script `scripts/loop_board_sync.py` is now `loop_board_sync.py` in [JasperHG90/loop-board](https://github.com/JasperHG90/loop-board), as [ADR 0084](0084-the-loop-board-sync-has-its-own-public-repository.md) records.
