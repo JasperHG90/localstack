@@ -1,0 +1,74 @@
+hermes-agent d8778557d325 unmodified
+== which events start a run
+ok   the wanted event is accepted and one run starts (202, {'status': 'accepted', 'route': 'triage', 'event': 'issues', 'delivery_id': 'sha256:ea81175d7a93...'})
+ok   action unlabeled: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   action opened, no label field: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   label bug: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   label hermes in lower case: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   label Hermes2: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   sender a stranger: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   sender the App itself: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   sender the operator in lower case: ignored (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage'})
+ok   event issue_comment: ignored (200, {'status': 'ignored', 'event': 'issue_comment'})
+ok   event ping: ignored (200, {'status': 'ignored', 'event': 'ping'})
+ok   event installation: ignored (200, {'status': 'ignored', 'event': 'installation'})
+== signatures
+ok   no signature at all: refused (404, {'error': 'Unknown route: triage'})
+ok   only the old sha1 signature: refused (404, {'error': 'Unknown route: triage'})
+ok   wrong signature: refused (404, {'error': 'Unknown route: triage'})
+ok   body changed after signing: refused (404, {'error': 'Unknown route: triage'})
+ok   signed with the other route's secret: refused (404, {'error': 'Unknown route: triage'})
+ok   right secret, another scheme: refused (404, {'error': 'Unknown route: triage'})
+ok   right secret as a GitLab token: refused (404, {'error': 'Unknown route: triage'})
+ok   triage's secret on the other route: refused (404, {'error': 'Unknown route: cluster-maintainer'})
+ok   an unknown route gives the same answer (404, {'error': 'Unknown route: no-such-route'})
+ok   control: the same body with the right signature runs 202
+== the event name is a header, and GitHub does not sign it
+ok   a labeled pull request is ignored (200, {'status': 'ignored', 'event': 'pull_request'})
+    the same signed body, header changed to issues: 202 {'status': 'accepted', 'route': 'triage', 'event': 'issues', 'delivery_id': 'sha256:ba51f9704336...'} runs 1
+ok   a fourth filter, issue.number exists, stops that (200, {'status': 'ignored', 'reason': 'filter', 'route': 'triage-strict'})
+== what the run may use
+    triage: 7 tools: ask_diagnostician, mcp__github__add_issue_comment, mcp__github__get_issue, mcp__github__get_prompt, mcp__github__list_prompts, mcp__github__list_resources, mcp__github__read_resource
+    no-toolsets: 16 tools: ask_diagnostician, clarify, mcp__github__add_issue_comment, mcp__github__get_issue, mcp__github__get_prompt, mcp__github__list_prompts, mcp__github__list_resources, mcp__github__read_resource, mcp__mac__get_prompt, mcp__mac__list_prompts, mcp__mac__list_resources, mcp__mac__mail_search, mcp__mac__read_resource, vision_analyze, web_extract, web_search
+    empty-toolsets: 1 tools: ask_diagnostician
+    draft-only: 1 tools: ask_diagnostician
+ok   toolsets [github] leaves out terminal, files, web, memory, cronjob and the mac server 
+ok   control: without toolsets the run gets more, the mac server too 
+    write tool of the github server offered: True | our plugin's tool offered: True | with toolsets []: ['ask_diagnostician']
+↻ Retry repaired: unknown tool name (1 attempt)
+    the model calls terminal anyway: Tool 'terminal' does not exist in this session. Available tools: ask_diagnostician, mcp__github__add_issue_comment, mcp__github__get_issue, mcp__github__get_prompt, mcp__github__list_prompts, mcp__github__list_resources, mcp__gith
+ok   terminal does not run 
+↻ Retry repaired: unknown tool name (1 attempt)
+    the model calls mcp__mac__mail_search anyway: Tool 'mcp__mac__mail_search' does not exist in this session. Available tools: ask_diagnostician, mcp__github__add_issue_comment, mcp__github__get_issue, mcp__github__get_prompt, mcp__github__list_prompts, mcp__github__list_resourc
+ok   mcp__mac__mail_search does not run 
+== sending a captured request again, and a label put back
+ok   same request: no second run (200, {'status': 'duplicate', 'delivery_id': 'sha256:ea81175d7a93...'})
+ok   with a new X-GitHub-Delivery: no second run (200, {'status': 'duplicate', 'delivery_id': 'sha256:ea81175d7a93...'})
+ok   label removed and added, updated_at one second later: 1 run (202, {'status': 'accepted', 'route': 'triage', 'event': 'issues', 'delivery_id': 'sha256:364e97936614...'})
+ok   label removed and added, body the same to the byte: 0 run (200, {'status': 'duplicate', 'delivery_id': 'sha256:ea81175d7a93...'})
+    control, a deliver_only route: 200 delivered | again: duplicate | delivered 1
+== size
+    limit: 1048576 bytes
+ok   issue body of 65,536 characters (ASCII): accepted (66089, 'bytes;', 202, '; characters in the prompt:', 65539)
+ok   issue body of 65,536 characters (quotes): accepted (131626, 'bytes;', 202, '; characters in the prompt:', 65536)
+ok   issue body of 65,536 characters (4-byte emoji, sent as UTF-8): accepted (262719, 'bytes;', 202, '; characters in the prompt:', 65536)
+ok   issue body of 65,536 characters (emoji, sent as \u escapes): accepted (787006, 'bytes;', 202, '; characters in the prompt:', 65536)
+ok   a request over the limit: refused (1049138, 413, {'error': 'Payload too large'})
+== the rate limit counts ignored events
+    30 ignored events {200}, then the wanted one in the same minute: 429 {'error': 'Rate limit exceeded'}
+ok   40 unsigned or wrongly signed requests do not use it up (202, 'answered in', 0.02, 's')
+failed: []
+== a new process with the same data, clock 1.0 hours later
+ok   the captured request: no second run (200, {'status': 'duplicate', 'delivery_id': 'sha256:ea81175d7a93...'})
+    control, the deliver_only route: 200 delivered | delivered 1
+ok   control: the deliver_only route forgets after the hour 
+failed: []
+== a new process with the same data, clock 192.0 hours later
+ok   the captured request: no second run (200, {'status': 'duplicate', 'delivery_id': 'sha256:ea81175d7a93...'})
+    control, the deliver_only route: 200 delivered | delivered 1
+ok   control: the deliver_only route forgets after the hour 
+failed: []
+== with known_plugin_toolsets.webhook: [diagnostician] in the config
+ok   triage: our plugin's tool only where the route names its toolset ['mcp__github__add_issue_comment', 'mcp__github__get_issue', 'mcp__github__get_prompt', 'mcp__github__list_prompts', 'mcp__github__list_resources', 'mcp__github__read_resource']
+ok   draft-only: our plugin's tool only where the route names its toolset ['ask_diagnostician']
+failed: []
