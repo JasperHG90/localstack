@@ -1,0 +1,31 @@
+tools 33
+search: [{"name": "Rijksmuseum", "address": "Museumstraat 1, 1071 XX Amsterdam, Netherlands"}]
+car {"by": "car", "km": 42.3, "to": {"address": "Domplein 9, 3512 JC Utrecht, Netherlands", "name": "Domtoren"}, "from": {"address": "Museumstraat 1, 1071 XX Amsterdam, Netherlands", "name": "Rijksmuseum"}, "minutes": 36}
+walk {"from": {"address": "Museumstraat 1, 1071 XX Amsterdam, Netherlands", "name": "Rijksmuseum"}, "km": 39.5, "to": {"name": "Domtoren", "address": "Domplein 9, 3512 JC Utrecht, Netherlands"}, "minutes": 700, "by": "walk"}
+cycle {"to": {"address": "Domplein 9, 3512 JC Utrecht, Netherlands", "name": "Domtoren"}, "from": {"address": "Museumstraat 1, 1071 XX Amsterdam, Netherlands", "name": "Rijksmuseum"}, "minutes": 136, "by": "cycle", "km": 41.2}
+transit {"to": {"name": "Domtoren", "address": "Domplein 9, 3512 JC Utrecht, Netherlands"}, "minutes": 94, "from": {"address": "Museumstraat 1, 1071 XX Amsterdam, Netherlands", "name": "Rijksmuseum"}, "by": "transit", "km": 58, "note": "the time only: Apple gives no lines or stops here"}
+plane: ERROR Error executing tool maps_travel: by is one of car, walk, cycle, transit
+shortcuts in the folder: 0
+not in the folder: ERROR Error executing tool shortcuts_run: no shortcut has this name in the folder Hermes. The operator has to put it there, in the Shortcuts app on the Mac.
+memos: 0
+read: ERROR Error executing tool voice_memos_read: no recording has this id
+gateway registered: registered 37 tool
+rule in the running config:
+    "mcp__mac__shortcuts_run": "ask"
+calendars -> 5 items
+events -> 31 items
+reminder_lists -> 10 items
+reminders -> 90 items
+contacts -> 25 items
+mail_search -> 25 items
+mail_read -> fields ['attachments', 'cc', 'date', 'from', 'subject', 'text', 'to', 'whole'], text 1147
+notes_search -> 25 items
+notes_search -> 0 items
+notes_read -> fields ['changed', 'text', 'title'], text 1690
+messages_chats -> 25 items
+messages_read -> 3 items
+whatsapp_chats -> Error executing tool whatsapp_chats: ChatStorage.sqlite does not exist: the app was never opened on the Mac
+signal_chats -> Error executing tool signal_chats: Signal has no chats. A person has to link it with a phone.
+telegram_chats -> Error executing tool telegram_chats: The operator has to sign in to Telegram on the Mac once: /Applications/MacTools.app/Contents/MacOS/MacTools telegram
+files_list -> 0 items
+spotify_now -> fields ['state'], text 0
