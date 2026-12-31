@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "O2 was marked support though it can ship alone. It is now a behaviour in the plan and in facts.json.",
+      "anchor": ".loop/plans/remember-refusals/README.md",
+      "category": "premise",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "7a1386a0834e7100eb4b2cbd8a14a826818efcade1e225773d28df04484c564f"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T11:23:37+00:00",
+  "checklist": null
+}
