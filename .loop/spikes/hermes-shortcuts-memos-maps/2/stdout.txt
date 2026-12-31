@@ -1,0 +1,12 @@
+Hermes's session 100003; login session 100003
+-- login session
+session type Aqua
+list exit 0
+Error: The operation couldn’t be completed. Couldn’t find shortcut
+ls: /Users/localstack/Library/Group Containers/group.com.apple.VoiceMemos.shared: Operation not permitted
+-- system daemon
+session type System
+Error: Couldn’t communicate with a helper application.
+list exit 1
+Error: The operation couldn’t be completed. Couldn’t find shortcut
+ls: /Users/localstack/Library/Group Containers/group.com.apple.VoiceMemos.shared: Operation not permitted
