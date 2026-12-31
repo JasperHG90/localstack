@@ -11,7 +11,8 @@ and to put a change on the board,
   your Telegram through Hermes. Any other agent can ask it for the last report.
 - **diagnostician** answers questions such as "why does openviking keep
   restarting?" from the logs and metrics in OpenObserve. It changes nothing and
-  remembers confirmed causes in a Grafeo graph.
+  remembers confirmed causes in a Grafeo graph. A critical alert also starts a
+  diagnosis, which Hermes sends to your Telegram.
 - **maintainer** compares pinned versions with upstream releases, reads the
   release notes, files issues and opens draft pull requests on this repository.
   It never merges.
@@ -26,6 +27,13 @@ words of its model, which a release note could steer. The report holds that answ
 Hermes may ask the diagnostician, and gets the cause and the next step only: it
 has a GitHub token of its own. The maintainer refuses it, since a caller that
 can read logs could carry them into a public issue.
+
+OpenObserve hands the diagnostician its critical alerts, and can do nothing else
+there. The diagnostician waits two minutes for others, looks into them together,
+and its code sends the cause and the next step to Hermes. The text passes the same
+filter as an answer to Hermes, and loses its links. Hermes delivers it without
+keeping it, because a log line can steer what the model writes ([ADR
+0077](../../.okf/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md)).
 
 Only your messages reach the orchestrator's model. Another agent gets the last
 report and whether the maintainer is working, whatever it writes. Hermes can
@@ -58,7 +66,8 @@ flowchart TB
   agents -- "Ask for the last report<br/>[A2A over HTTP]" --> sys
   op -- "Reviews and merges pull requests on<br/>[HTTPS]" --> gh
   sys -- "Requests completions and embeddings from<br/>[JSON/HTTPS]" --> gw
-  sys -- "Sends reports on its work to<br/>[Signed webhook/HTTPS]" --> hermes
+  oo -- "Hands in critical alerts<br/>[A2A over HTTP]" --> sys
+  sys -- "Sends reports on its work and on alerts to<br/>[Signed webhook/HTTPS]" --> hermes
   sys -- "Queries logs and metrics from<br/>[SQL and PromQL/HTTPS]" --> oo
   sys -. "Reads job state from, if configured<br/>[JSON/HTTPS]" .-> nomad
   sys -- "Reads the repository and releases from, files issues and draft pull requests on<br/>[REST/HTTPS]" --> gh
@@ -105,6 +114,8 @@ flowchart TB
   opx -- "Forwards completion requests to<br/>[HTTPS]" --> gw
   opx -- "Forwards reports, through agentgateway, to<br/>[Signed webhook/HTTPS]" --> hermes
   op -- "Reviews and merges pull requests on<br/>[HTTPS]" --> gh
+  oo -- "Hands in critical alerts, through agentgateway<br/>[A2A over HTTP]" --> diag
+  dpx -- "Forwards reports on alerts, through agentgateway, to<br/>[Signed webhook/HTTPS]" --> hermes
   diag -- "Reads and writes causes and conversations in<br/>[embedded C library]" --> db
   diag -- "Sends every outgoing request through<br/>[HTTP proxy, Unix socket]" --> dpx
   maint -- "Sends every outgoing request through<br/>[HTTP proxy, Unix socket]" --> mpx
@@ -125,10 +136,11 @@ flowchart TB
 |---|---|
 | `cmd/` | the three programs, `proxy`, their only way out, and `fakes`, which plays the outside world on a laptop |
 | `internal/orchestrator` | who may ask for what, the ways to the other two agents, the schedule, and the reports |
-| `internal/diagnostician` | the log and metric tools, and the memory |
+| `internal/diagnostician` | the log and metric tools, the memory, and the alerts |
 | `internal/maintainer` | the GitHub tools and their limits |
-| `internal/components` | `components.yaml`, the versions the maintainer watches |
+| `internal/components` | `components.yaml`, the versions the maintainer watches. The other two know the names |
 | `internal/sandbox` | the limits a program puts on itself, and the attacks that test them |
+| `internal/report` | signs a report and sends it to Hermes, again when it is refused |
 | `internal/server` | who may call over A2A, the protocol agents use to call each other |
 | `internal/agent`, `internal/api`, `internal/secrets`, `internal/settings` | the parts they share |
 
@@ -195,6 +207,7 @@ the fakes' one. Your question and the log lines it finds go to the model that
 | `gateway-token` in each of `orchestrator/`, `diagnostician/` and `maintainer/` | the output of `vault read -field=token identity/oidc/token/agentgateway-operator`, which lasts a day, or a virtual key. A Vault login token is refused |
 | `diagnostician/openobserve-login` | `user:password` of an OpenObserve user that cannot read traces. The built-in `viewer` role can, so it will not do |
 | `orchestrator/report-secret` | `report-secret` from Vault's `default/cluster-maintainer/orchestrator`. Reports then go to your real Telegram |
+| `diagnostician/report-secret` | the same field of `default/cluster-maintainer/diagnostician`. Only an alert makes it send |
 | `maintainer/github-token` | a fine-grained GitHub token that can only read this repository |
 
 The riscv64 images need a board, since the emulator has no Landlock: see [Test](#test).
@@ -252,7 +265,7 @@ while a program runs.
 |---|---|---|
 | all three | `LISTEN_ADDR`, `PUBLIC_URL`, `CALLERS_FILE` (`name:token` lines), `MODEL_URL`, `MODEL`, `GATEWAY_TOKEN_FILE`, `PROXY_SOCKET` | |
 | orchestrator | `DIAGNOSTICIAN_URL`, `DIAGNOSTICIAN_TOKEN_FILE`, `MAINTAINER_URL`, `MAINTAINER_TOKEN_FILE`, `CHECK_AT` (weekday and time in UTC, such as `Mon 06:00`), `REPORT_URL`, `REPORT_SECRET_FILE` (signs the reports) | |
-| diagnostician | `EMBEDDING_MODEL`, `MEMORY_DIR`, `OPENOBSERVE_URL` (ends in `/api/default`), `OPENOBSERVE_LOGIN_FILE` (`user:password`) | `NOMAD_URL`, `NOMAD_TOKEN_FILE` |
+| diagnostician | `EMBEDDING_MODEL`, `MEMORY_DIR`, `OPENOBSERVE_URL` (ends in `/api/default`), `OPENOBSERVE_LOGIN_FILE` (`user:password`), `REPORT_URL`, `REPORT_SECRET_FILE` (signs the reports on alerts) | `NOMAD_URL`, `NOMAD_TOKEN_FILE` |
 | maintainer | `GITHUB_REPO`, `GITHUB_TOKEN_FILE` | `DRY_RUN` (prints what it would file, and files nothing), `GITHUB_API_URL` and `GITHUB_ARCHIVE_URL` (another address needs `DRY_RUN`) |
 | proxy | `PROXY_SOCKET`, `ALLOWED_HOSTS` (`host:port` entries joined by commas) | |
 
@@ -299,6 +312,15 @@ while a program runs.
   follows a check that was running.
 - The report enters Hermes's chat as if you had said it. Put nothing in the
   maintainer's answer that a model wrote.
+- The diagnostician's report on an alert must not enter that chat. Give it no
+  secret of the orchestrator's: with that one it could.
+- In the diagnostician's callers file, only `openobserve` hands in alerts. One
+  alert is its name and its filled-in text. It starts one diagnosis in four hours,
+  counted from its arrival, also when that diagnosis fails.
+- The diagnostician keeps the alerts in memory. When it restarts, a waiting or
+  running diagnosis is lost, and an alert that repeats starts a new one.
+- The filter covers links with a scheme, such as `https://`, and Markdown links.
+  A bare host name stays, and Telegram may still make a link of it.
 - One run files at most 20 items (`maxWrites`). The report names what the
   maintainer still tried to file after that, and what GitHub refused.
 - A new part that the programs share must not bring in an agent's package.

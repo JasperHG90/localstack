@@ -1,0 +1,20 @@
+{
+  "template": {
+    "name": "diagnostician",
+    "type": "http",
+    "title": "",
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"SendMessage\",\"params\":{\"message\":{\"messageId\":\"{alert_name}-{alert_trigger_time}\",\"role\":\"ROLE_USER\",\"parts\":[{\"text\":\"[{alert_status}] {alert_name}\\n{alert_description}\"}]}}}"
+  },
+  "destination": {
+    "name": "diagnostician",
+    "type": "http",
+    "method": "post",
+    "url": "http://127.0.0.1:18080/a2a/cluster-diagnostician",
+    "headers": {
+      "A2A-Version": "1.0",
+      "Content-Type": "application/json"
+    },
+    "skip_tls_verify": false,
+    "template": "diagnostician"
+  }
+}

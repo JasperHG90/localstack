@@ -165,6 +165,15 @@ gateway:
             deliver: "telegram"
             deliver_only: true
             mirror_to_session: true
+          # The diagnostician's report on an alert. A model wrote it from the logs, so
+          # it never gets `mirror_to_session` (ADR 0077). Terraform and Nomad each take
+          # one dollar off the secret, and Hermes fills in the rest.
+          cluster-diagnostician:
+            secret: "$$${env:DIAGNOSIS_WEBHOOK_SECRET}"
+            signature: "generic"
+            prompt: "{text}"
+            deliver: "telegram"
+            deliver_only: true
 
 # A list that names an MCP server gets only the ones it names. The plugin mac_tools_guard is
 # what keeps the rest, such as a cron job, from using `mac`.

@@ -18,6 +18,8 @@ import (
 
 	"github.com/a2aproject/a2a-go/v2/a2a"
 	"github.com/a2aproject/a2a-go/v2/a2aclient"
+
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/report"
 )
 
 const reportSecret = "a-secret-that-only-hermes-shares"
@@ -137,7 +139,7 @@ func after(t *testing.T, m *scripted, h *hermes, do func(context.Context, *Orche
 		ctx, cancel := context.WithCancel(t.Context())
 		do(ctx, f.o)
 		cancel()
-		time.Sleep(lostAfter + 2*giveUpAfter)
+		time.Sleep(lostAfter + 2*report.GiveUpAfter)
 	})
 	if len(f.model.Requests) != 0 {
 		t.Error("a report asked the model")

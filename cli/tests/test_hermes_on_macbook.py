@@ -492,7 +492,8 @@ def test_the_start_syncs_then_prunes_then_runs_the_gateway(tmp_path: Path) -> No
     script.write_text(moved.replace("/opt/data", str(data)))
     path = task["Env"]["PATH"].replace(literal("hermes_install"), str(install))
 
-    subprocess.run(["sh", str(script)], env=folders | {"PATH": path}, check=True)
+    env = folders | {"PATH": path, "DIAGNOSIS_WEBHOOK_SECRET": "x"}
+    subprocess.run(["sh", str(script)], env=env, check=True)
 
     lines = log.read_text().splitlines()
     assert "tools/skills_sync.py" in lines

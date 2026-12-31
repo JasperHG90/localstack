@@ -36,6 +36,8 @@ SETTINGS = {
         "MEMORY_DIR": "/data",
         "OPENOBSERVE_URL": "http://peer:8000",
         "OPENOBSERVE_LOGIN_FILE": "/secrets/login",
+        "REPORT_URL": "http://peer:8000",
+        "REPORT_SECRET_FILE": "/secrets/token",
     },
     "maintainer": {"GITHUB_REPO": "me/lab", "GITHUB_TOKEN_FILE": "/secrets/token"},
     "orchestrator": {

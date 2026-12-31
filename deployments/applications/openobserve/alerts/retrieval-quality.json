@@ -38,7 +38,8 @@
     "is_real_time": false,
     "enabled": true,
     "destinations": [
-      "telegram"
+      "telegram",
+      "diagnostician"
     ],
     "description": "[critical] [openviking] Vector search is handing back no candidates at all. This is the zero-result case that is NOT a content gap. openviking_vector_scanned_total counts what each descent step returned (hierarchical_retriever.py counts len(quick_results)), so a populated store hands back candidates that then score badly, while an empty or wrongly-scoped one hands back nothing. Fewer than one candidate per retrieval means the search is running against an empty collection. Likeliest cause is account scoping: OpenViking resolves ov_account from the JWT claim and an account that was never created returns 200 over an empty tree. Check openviking_retrieval_backend_readiness and the Postgres collection next. Caveat: if a future OpenViking stops emitting the telemetry summary this metric reads, the series goes absent and this fires on nothing.",
     "pending_period_sec": 1800,

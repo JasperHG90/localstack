@@ -67,10 +67,10 @@ variable "agentgateway_virtual_keys" {
 }
 
 variable "cluster_maintainer_a2a_callers" {
-  description = "Who may call the cluster maintainer's agents over A2A through agentgateway, per program, by the `gateway_caller` name in their Vault token, so each must also be in `agentgateway_callers`. The name `agent` stands for every other caller in `agentgateway_callers`, and lets them all in. The diagnostician gives anyone but `operator` the cause and the next step only. The orchestrator gives anyone but `operator` the maintainer's last report, and lets `hermes` start a check or an update."
+  description = "Who may call the cluster maintainer's agents over A2A through agentgateway, per program, by the `gateway_caller` name in their Vault token, so each must also be in `agentgateway_callers`. The name `agent` stands for every other caller in `agentgateway_callers`, and lets them all in. The diagnostician gives anyone but `operator` the cause and the next step only, and takes nothing but alerts from `openobserve`. The orchestrator gives anyone but `operator` the maintainer's last report, and lets `hermes` start a check or an update."
   type        = map(set(string))
   default = {
-    diagnostician = ["hermes", "operator"]
+    diagnostician = ["hermes", "openobserve", "operator"]
     orchestrator  = ["agent", "hermes", "operator"]
   }
 }

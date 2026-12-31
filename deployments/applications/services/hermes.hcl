@@ -23,6 +23,9 @@ A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
 {{- with secret "${maintainer_report_secret}" }}
 WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- end }}
+{{- with secret "${diagnosis_report_secret}" }}
+DIAGNOSIS_WEBHOOK_SECRET={{ .Data.data.secret }}
+{{- end }}
 EOF
 
   hermes_ssh_key = <<EOF
@@ -589,6 +592,11 @@ EOPUSH
         data        = <<-EOT
           #!/bin/sh
           set -e
+          # Without it Hermes would take the reference in config.yaml, which is in
+          # git, as the secret. With an empty one its webhook would not start.
+          case "$DIAGNOSIS_WEBHOOK_SECRET" in
+            "" | "$"*) echo "DIAGNOSIS_WEBHOOK_SECRET has no value" >&2; exit 1 ;;
+          esac
           cd ${hermes_install}/src
           python scripts/docker_config_migrate.py || echo "WARN: config migration failed"
           python tools/skills_sync.py || echo "WARN: skills sync failed"

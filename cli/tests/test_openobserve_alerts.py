@@ -26,6 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
 ALERTS = APPS / "openobserve" / "alerts"
 TELEGRAM = ALERTS / "telegram.json"
+DIAGNOSTICIAN = ALERTS / "diagnostician.json"
 GROUPS = {"cluster-health": 1, "retrieval-quality": 5}
 PARITY = Path(__file__).resolve().parent / "fixtures" / "grafana_parity.json"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_alerts.sh"
@@ -164,6 +165,77 @@ def test_telegram_destination_and_template() -> None:
     assert not re.search(r"bot\d+:", text), "a bot token is written in the file"
 
 
+# ---- diagnostician.json: critical alerts start a diagnosis (ADR 0077) ----
+
+
+def _critical() -> dict[str, list[dict[str, Any]]]:
+    return {
+        file: [
+            a
+            for a in json.loads((ALERTS / f"{file}.json").read_text())
+            if a["description"].startswith("[critical]")
+        ]
+        for file in (*GROUPS, "backups")
+    }
+
+
+def test_only_critical_alerts_go_to_the_diagnostician_after_telegram() -> None:
+    """OpenObserve calls the destinations in order and waits for each, so the
+    operator's own alert comes first (spike:alerts-trigger-diagnosis/3)."""
+    critical = _critical()
+    assert all(critical.values())
+    assert sum(map(len, critical.values())) >= 18
+    alerts = [a for path in ALERTS.glob("*.json") for a in json.loads(path.read_text())]
+    alerts = [a for a in alerts if isinstance(a, dict)]
+    assert len(alerts) > sum(map(len, critical.values()))
+    second = json.loads(DIAGNOSTICIAN.read_text())["destination"]["name"]
+    for alert in alerts:
+        wanted = ["telegram"]
+        if alert["description"].startswith("[critical]"):
+            wanted.append(second)
+        assert alert["destinations"] == wanted, alert["name"]
+
+
+def test_the_diagnostician_destination_sends_a_valid_task_for_every_critical_alert() -> None:
+    doc = json.loads(DIAGNOSTICIAN.read_text())
+    destination, template = doc["destination"], doc["template"]
+    assert destination["type"] == "http"
+    assert destination["method"] == "post"
+    assert destination["url"] == "http://127.0.0.1:18080/a2a/cluster-diagnostician"
+    assert destination["headers"] == {"A2A-Version": "1.0", "Content-Type": "application/json"}
+    assert destination["template"] == template["name"] != "telegram"
+    assert template["type"] == "http"
+    proxied = re.search(
+        r"llm_proxy_ports = \{[^}]*\bopenobserve = (\d+)", (APPS / "services.tf").read_text()
+    )
+    assert proxied and f":{proxied[1]}/" in destination["url"]
+    for alert in (a for alerts in _critical().values() for a in alerts):
+        described = re.sub(r"\{(\w+)\}", r"the-\1", alert["description"])
+        body = template["body"]
+        for name, value in {
+            "alert_status": "firing",
+            "alert_name": alert["name"],
+            "alert_trigger_time": "1798624915134193",
+            "alert_description": described,
+        }.items():
+            body = body.replace("{" + name + "}", value)
+        sent = json.loads(body)
+        assert (sent["jsonrpc"], sent["method"]) == ("2.0", "SendMessage")
+        assert "id" in sent
+        message = sent["params"]["message"]
+        assert message["role"] == "ROLE_USER" and message["messageId"]
+        assert message["parts"] == [{"text": f"[firing] {alert['name']}\n{described}"}]
+
+
+def test_a_critical_alert_names_its_labels_in_its_first_sentence() -> None:
+    """The diagnosis names an alert by that sentence, so a label further on would
+    leave two nodes looking the same."""
+    for alert in (a for alerts in _critical().values() for a in alerts):
+        labels = set(re.findall(r"\{\w+\}", alert["description"]))
+        first = alert["description"].split(". ")[0]
+        assert labels <= set(re.findall(r"\{\w+\}", first)), alert["name"]
+
+
 # ---- the Terraform that runs the push ----
 
 
@@ -241,7 +313,6 @@ def test_alert_settings_match_its_grafana_rule(name: str) -> None:
     assert alert["notify_on_recovery"] is True
     assert alert["stream_type"] == "metrics"
     assert alert["stream_name"] == "up"
-    assert alert["destinations"] == ["telegram"]
     assert "template" not in alert
 
 
@@ -585,7 +656,6 @@ def test_backup_missed_alert_fires_on_no_success_line_in_26_hours(name: str) -> 
     assert alert["stream_name"] == "nomad"
     assert alert["is_real_time"] is False
     assert alert["enabled"] is True
-    assert alert["destinations"] == ["telegram"]
     assert alert["notify_on_recovery"] is True
     query = alert["query_condition"]
     assert query["type"] == "sql"
@@ -843,6 +913,28 @@ def test_push_creates_the_template_before_the_destination_that_names_it(fake: _F
     lines = (fake.state / "requests.jsonl").read_text().splitlines()
     posts = [json.loads(line)["path"] for line in lines if '"POST"' in line]
     assert posts.index(TEMPLATES) < posts.index(DESTINATIONS)
+
+
+def test_push_creates_both_destinations_before_the_alerts_and_only_once(fake: _Fake) -> None:
+    for path in ALERTS.glob("*.json"):
+        (fake.folder / path.name).write_text(path.read_text())
+    result = fake.run()
+    assert result.returncode == 0, result.stderr
+    lines = [json.loads(x) for x in (fake.state / "requests.jsonl").read_text().splitlines()]
+    posts = [(r["path"], r["body"]) for r in lines if r["method"] == "POST"]
+    templates = [body["name"] for path, body in posts if path == TEMPLATES]
+    destinations = [body["name"] for path, body in posts if path == DESTINATIONS]
+    assert sorted(templates) == sorted(destinations) == ["diagnostician", "telegram"]
+    there: set[tuple[str, str]] = set()
+    for path, body in posts:
+        if path == DESTINATIONS:
+            assert (TEMPLATES, body["template"]) in there
+        if path == ALERTS_API:
+            assert {(DESTINATIONS, name) for name in body["destinations"]} <= there
+        there.add((path, body["name"]))
+    second = fake.run()
+    assert second.returncode == 0, second.stderr
+    assert not fake.writes("/api/")
 
 
 def test_push_leaves_a_matching_destination_and_template_alone(fake: _Fake) -> None:

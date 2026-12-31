@@ -108,6 +108,8 @@ in `.loop/spikes/hermes-a2a-agentgateway/1`.
 The route `hermes-maintainer-report` passes `POST /webhooks/cluster-maintainer` on
 to Hermes's webhook, port 8644, and checks no token: Hermes checks the signature.
 It matches the exact path, because Hermes serves more on that port.
+`hermes-diagnosis-report` does the same for the diagnostician, at
+`/webhooks/cluster-diagnostician`.
 
 ## Models
 

@@ -32,6 +32,8 @@ services:
       MEMORY_DIR: /data
       OPENOBSERVE_URL: http://fakes:8000/api/default
       OPENOBSERVE_LOGIN_FILE: /secrets/openobserve-login
+      REPORT_URL: http://fakes:8000/webhooks/cluster-diagnostician
+      REPORT_SECRET_FILE: /secrets/report-secret
     volumes:
       - ./local/fakes/diagnostician:/secrets:ro
       - diagnostician-proxy:/sock:ro
@@ -94,11 +96,12 @@ services:
     volumes: [orchestrator-proxy:/sock]
 
   fakes:
-    <<: *limits
+    <<: *agent
     image: cluster-maintainer-fakes:local
     command: [serve]
     networks: [outside]
     profiles: [fakes]
+    volumes: [./local/fakes/hermes:/secrets:ro]
 
   ask:
     <<: *agent

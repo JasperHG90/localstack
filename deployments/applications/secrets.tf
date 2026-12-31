@@ -769,6 +769,7 @@ resource "vault_kv_secret_v2" "cluster_maintainer" {
       "${program}-token" => random_id.cluster_maintainer_a2a["${program}/orchestrator"].b64_url
     },
     each.key != "orchestrator" ? {} : { report-secret = random_id.cluster_maintainer_report.b64_url },
+    each.key != "diagnostician" ? {} : { report-secret = random_id.cluster_diagnosis_report.b64_url },
   ))
 }
 
@@ -781,6 +782,19 @@ resource "vault_kv_secret_v2" "hermes_maintainer_report" {
   mount     = var.secret_mount
   name      = "default/hermes/maintainer-report"
   data_json = jsonencode({ secret = random_id.cluster_maintainer_report.b64_url })
+}
+
+### The diagnostician signs with another one. Hermes puts what the first one signs in
+### the operator's chat as the operator's own words, and a log line can steer a
+### diagnosis (ADR 0077).
+resource "random_id" "cluster_diagnosis_report" {
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "hermes_diagnosis_report" {
+  mount     = var.secret_mount
+  name      = "default/hermes/diagnosis-report"
+  data_json = jsonencode({ secret = random_id.cluster_diagnosis_report.b64_url })
 }
 
 ### The same tokens for agentgateway, which shows them to the programs.

@@ -141,7 +141,7 @@ func serveWith(t *testing.T, m *testkit.FakeModel, f *fakeCluster, memory *Memor
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(newServer(diagnose, callers, "https://gateway.test/a2a/cluster", memory))
+	srv := httptest.NewServer(newServer(diagnose, callers, "https://gateway.test/a2a/cluster", memory, &alerts{}))
 	t.Cleanup(srv.Close)
 	return srv
 }

@@ -34,7 +34,7 @@ says why it runs there, and why without Nomad.
 | Container | Reached on | Holds |
 |---|---|---|
 | `orchestrator` | port 8080, from agentgateway's and Prometheus's nodes only | its gateway key, a token for each of the other two, the secret that signs its reports |
-| `diagnostician` | port 8081, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login, a Nomad token that only reads |
+| `diagnostician` | port 8081, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login, a Nomad token that only reads, the secret that signs its reports on alerts |
 | `maintainer` | the orchestrator only | its gateway key, a GitHub token. It is off while Vault holds no such token |
 | one proxy per program | a Unix socket | nothing |
 

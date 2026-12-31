@@ -12,6 +12,8 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/report"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
 )
@@ -45,6 +47,7 @@ var Settings = settings.Names{
 	Required: []string{
 		"LISTEN_ADDR", "PUBLIC_URL", "CALLERS_FILE", "MODEL_URL", "MODEL", "EMBEDDING_MODEL",
 		"GATEWAY_TOKEN_FILE", "PROXY_SOCKET", "MEMORY_DIR", "OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE",
+		"REPORT_URL", "REPORT_SECRET_FILE",
 	},
 	Optional:  []string{"NOMAD_URL", "NOMAD_TOKEN_FILE"},
 	Forbidden: []string{"GITHUB_TOKEN_FILE", "GITHUB_REPO", "DIAGNOSTICIAN_TOKEN_FILE", "MAINTAINER_TOKEN_FILE"},
@@ -79,11 +82,19 @@ func NewHandler(ctx context.Context, env map[string]string, memory *Memory) (htt
 	if err != nil {
 		return nil, err
 	}
-	return newServer(diagnose, callers, env["PUBLIC_URL"], memory), nil
+	watched, err := components.Load()
+	if err != nil {
+		return nil, err
+	}
+	alerts := &alerts{
+		ctx: ctx, agent: diagnose, reports: report.New(env["REPORT_URL"], env["REPORT_SECRET_FILE"]),
+		watched: watched, taken: map[alert]time.Time{},
+	}
+	return newServer(diagnose, callers, env["PUBLIC_URL"], memory, alerts), nil
 }
 
-func newServer(diagnose *agent.Agent, callers server.Callers, publicURL string, memory *Memory) http.Handler {
-	return server.New(server.Config{Agent: diagnose, Begin: begin, Card: card(publicURL), Callers: callers, Conversations: memory, Reply: reply})
+func newServer(diagnose *agent.Agent, callers server.Callers, publicURL string, memory *Memory, alerts *alerts) http.Handler {
+	return server.New(server.Config{Agent: diagnose, Begin: begin, Card: card(publicURL), Callers: callers, Conversations: memory, Reply: reply, Task: alerts.task})
 }
 
 func begin(ctx context.Context, session string, messages []*schema.Message) (context.Context, error) {

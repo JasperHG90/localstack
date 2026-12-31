@@ -88,16 +88,22 @@ _credentials:
     set -euo pipefail
     umask 027
     folder=local/{{ mode }}
-    mkdir -p $folder/{caller,diagnostician,maintainer,orchestrator}
+    mkdir -p $folder/{caller,diagnostician,hermes,maintainer,orchestrator}
     token() { [ -s $1 ] || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > $1; cat $1; }
     # Every caller has another token for each agent. With one token for all, an agent
     # could read the operator's in its own callers file, and pose as the operator.
     for agent in diagnostician maintainer orchestrator; do
       callers="operator:$(token $folder/caller/$agent-token)"
       if [ $agent != orchestrator ]; then callers+=$'\n'"orchestrator:$(token $folder/orchestrator/$agent-token)"; fi
+      if [ $agent = diagnostician ]; then callers+=$'\n'"openobserve:$(token $folder/caller/openobserve-token)"; fi
       cmp -s <(echo "$callers") $folder/$agent/callers || echo "$callers" > $folder/$agent/callers
     done
-    for file in {diagnostician,maintainer,orchestrator}/gateway-token diagnostician/openobserve-login maintainer/github-token orchestrator/report-secret; do
+    # The made-up Hermes has a secret for each route, as the real one does.
+    if [ {{ mode }} = fakes ]; then
+      token $folder/hermes/cluster-maintainer > $folder/orchestrator/report-secret
+      token $folder/hermes/cluster-diagnostician > $folder/diagnostician/report-secret
+    fi
+    for file in {diagnostician,maintainer,orchestrator}/gateway-token diagnostician/openobserve-login maintainer/github-token {diagnostician,orchestrator}/report-secret; do
       if [ ! -s $folder/$file ]; then
         if [ {{ mode }} = live ]; then echo "$folder/$file is missing. The README says what goes in it." >&2; exit 1; fi
         echo made:up > $folder/$file

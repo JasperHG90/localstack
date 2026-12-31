@@ -281,6 +281,21 @@ The cluster maintainer reports its work to Hermes's webhook, on 127.0.0.1:8644
 Hermes sends the text to the operator's Telegram and adds it to that chat's
 history. No model runs (spike:maintainer-reports-to-hermes/1).
 
+The diagnostician reports on alerts to a second route, `cluster-diagnostician`
+([ADR 0077](/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md)).
+A model wrote that text, so this route has no `mirror_to_session`: Hermes stores a
+mirrored text as a message of the operator.
+
+- **Each route needs its own secret.** With the first one's, the diagnostician
+  could sign for the route that does mirror. `config.yaml` names it as
+  `$$${env:DIAGNOSIS_WEBHOOK_SECRET}`: Terraform and Nomad each take one dollar off.
+- **A missing secret fails quietly.** When the variable is unset, Hermes takes the
+  reference itself as the secret, and that text is in git. When it is empty, the
+  webhook does not start, and the maintainer's reports stop too
+  (spike:alerts-trigger-diagnosis/1). So `start-hermes.sh` refuses to start Hermes
+  without a value.
+- **Links in a report can be clicked.** Hermes turns Markdown into Telegram's own
+  format, so the diagnostician takes links out.
 - **A failed delivery burns its id.** Hermes remembers a request's `webhook-id` for
   an hour, also when Telegram refused the text, and answers a repeat with 200 and
   `duplicate`. A sender needs a new id after a refusal.
