@@ -1,1 +1,2 @@
 {"at": "2026-12-31T21:23:22+00:00", "by": "review close", "kind": "register", "schema_version": "1.0", "stage": "stub"}
+{"at": "2026-12-31T21:54:43+00:00", "kind": "drop", "reason": "Fixed inside trace-analyst-evals itself: copy_items uses secrets.Found and checks caller and made_by. The round 2 review checked it.", "schema_version": "1.0"}
