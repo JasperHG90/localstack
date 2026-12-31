@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "A normal finding is withheld from the report when the analyst recalled a fact on the same subject. Recall adds the fact's evidence to the shown text, and the analyst's evidence is its own sentence with numbers and a trace id, so five of the same words make the report a copy of itself. The task tells the model to call recall for what it reports on.",
+      "anchor": "applications/cluster-maintainer/internal/memory/memory.go:303",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Any run of 20 or more hex digits in the whole question counts as a known trace id, also one inside tool arguments or a tool result. A commit hash or a hex API key from a trace therefore reaches the operator as a trace id, and it opens no trace.",
+      "anchor": "applications/cluster-maintainer/internal/analyst/report.go:85",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "ADR 0086 says the gateway does not mask trace text on the analyst's own model call, and a comment in traces.go says the masking there is the only one. The gateway's guard masks the messages of every chat call for every caller, the analyst's too.",
+      "anchor": ".okf/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md:86",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The digest and the model_calls tool count every request through agentgateway as a call to a language model. The filter is only that an HTTP status exists, and tracing covers the A2A, webhook and UI routes too, so a long A2A question shows up as a slow model call without a model.",
+      "anchor": "applications/cluster-maintainer/internal/analyst/traces.go:37",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "The dashboard's description still says that it shows the orchestrator and the diagnostician, and that only the maintainer is missing. The analyst's series now appear on it, and its daily report is in none of its panels.",
+      "anchor": "deployments/applications/openobserve/dashboards/cluster-maintainer.json:5",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f6",
+      "disposition": "open",
+      "claim": "TestCodeCountsTheFailures ignores the requested size for the query on failures per status. With that query cut to one row the test still passes, although the digest would then lack statuses.",
+      "anchor": "applications/cluster-maintainer/internal/analyst/traces_test.go:297",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f7",
+      "disposition": "open",
+      "claim": "In the daily run, where no operator speaks, a trace that steers the model can make it save that the operator refused an improvement. Later reports then leave that finding out. Only the instruction forbids it, and ADR 0086 does not name this among the accepted risks.",
+      "anchor": "applications/cluster-maintainer/internal/analyst/handler.go:37",
+      "category": "hardening",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "19aaf91b34afb3fefb24eca7952933f4d24c9e87178ea15d469b16281405eddc",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T14:08:31+00:00",
+  "checklist": null
+}
