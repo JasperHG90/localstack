@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "R1 is only half settled. The plan says the shortcut speaks 6000 characters without a gap, but the spike interrupted it after 30 seconds of a text that takes several minutes. Whether a long run stops early is still unknown, and the one-run design rests on it.",
+      "anchor": ".loop/plans/hermes-reads-aloud/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "ffbf0bb2c70a7572804ea5ebadad98c1272de4552af2fc8060320303fcefa6be"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T13:05:29+00:00",
+  "checklist": null
+}
