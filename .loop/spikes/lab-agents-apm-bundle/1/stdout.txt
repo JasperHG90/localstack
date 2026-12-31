@@ -1,0 +1,4 @@
+claude/.claude/skills/toy/SKILL.md
+claude/.claude/skills/toy/toy.py
+opencode/.agents/skills/toy/SKILL.md
+opencode/.agents/skills/toy/toy.py
