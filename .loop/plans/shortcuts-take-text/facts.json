@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "slug": "shortcuts-take-text",
+  "plan_hash": "bc2cbb19fe15332affc8cca5ade55c7a9e97ac7eae990a88d9487294725bbfdc",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "`shortcuts_run` fails for a shortcut that gets text and gives it back."
+    },
+    {
+      "id": "P2",
+      "text": "When Apple's program crashes, Hermes gets an error without a reason."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes can run the operator's shortcuts with text, and can tell a crash from a fault in the shortcut."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A shortcut that gets text runs and gives back its output",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/mac-tools/server.py"
+      ],
+      "checked_by": "a test of the asked output type, and a live run on the Mac",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The error says how the program ended when it printed nothing",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/mac-tools/server.py"
+      ],
+      "checked_by": "a test with a program that dies without a word",
+      "seen_by": "calling code"
+    }
+  ]
+}
