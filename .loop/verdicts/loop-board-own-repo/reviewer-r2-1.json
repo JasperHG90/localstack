@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "ADR 0073 and ADR 0074 each have a dated Corrections line that names the script's new home.",
+      "anchor": ".okf/decisions/0074-every-loop-ticket-gets-an-issue-that-lists-its-records.md:88",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "loop-board has the tag v1 at f9f484f, so the setup steps the how-to links to name a ref that exists.",
+      "anchor": "docs/how-to/set-up-the-loop-board.md:56",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "e8d33ba9765256e18d8c3bbb4150160c8c12bbffe8d8b6ac8967000c6464f415",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T12:05:42+00:00",
+  "checklist": null
+}
