@@ -19,6 +19,8 @@ agent:
   disabled_toolsets: ["browser", "a2a"]
 
 dashboard:
+  # The dashboard is a task of its own. From 1.0 on its chats run in the gateway by default.
+  sessions: "legacy"
   public_url: "${hermes_dashboard_public_url}"
   trusted_proxies:
     - "192.168.2.30"
@@ -28,7 +30,29 @@ dashboard:
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
   enabled: ["ask_diagnostician", "ask_maintainer", "mac_tools_guard"]
-  disabled: []
+  # Hermes installs this one by itself, with tools for every platform.
+  disabled: ["hermes-mobile-app-connector"]
+  auto_apply: false
+  auto_update_check_hours: 0
+
+# Hermes reads the list of plugins it installs by itself from the internet, so the names above
+# are not enough. This also stops it from making an environment beside the one the role builds.
+security:
+  allow_lazy_installs: false
+
+# From 1.0 on Hermes offers jobs and next prompts by itself.
+cron:
+  proactive: false
+
+display:
+  prompt_suggestions: false
+
+# What 0.23 had. 1.x has no limit for a subagent, and 250 turns for a goal.
+delegation:
+  max_iterations: 250
+
+goals:
+  max_turns: 20
 
 # Above terminal.timeout and the 570 seconds that ask_diagnostician.py waits. The
 # default is 420.
@@ -97,6 +121,7 @@ compression:
   threshold: 0.50
   target_ratio: 0.20
   protect_last_n: 20
+  prepare_ahead: false
 
 approvals:
   mode: "off"

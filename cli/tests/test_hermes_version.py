@@ -42,9 +42,9 @@ def test_openviking_tools_wrapper_is_copied_beside_the_plugin() -> None:
     ]
 
 
-def test_hermes_version_matches_the_base() -> None:
+def test_the_job_names_one_hermes_version() -> None:
     pins = re.findall(r'hermes_version\s*=\s*"([^"]+)"', (APPS / "services.tf").read_text())
-    assert pins == ["0.23.4"]
+    assert pins == ["1.1.2"]
 
 
 def test_config_selects_openviking_tools_and_keeps_sessions() -> None:
@@ -58,7 +58,7 @@ def test_config_selects_openviking_tools_and_keeps_sessions() -> None:
     assert sessions and "auto_prune: false" in sessions.group(1)
 
 
-# Toolset names hermes-agent defines in toolsets.py at v0.22.2 and v0.23.4. Hermes skips an
+# Toolset names hermes-agent defines in toolsets.py at v0.22.2, v0.23.4 and v1.1.2. Hermes skips an
 # unknown name with only a log warning, so a typo here silently strips a
 # platform of its tools.
 KNOWN_TOOLSETS = frozenset(
@@ -163,3 +163,50 @@ def test_browser_skills_use_the_runtime_browser() -> None:
     assert stale == {}
     medium = hermes / "skills" / "productivity" / "medium-reader" / "SKILL.md"
     assert "browse <url>" in texts[medium]
+
+
+ROLE_DEFAULTS = "bootstrap/roles/macos_hermes/defaults/main.yml"
+
+
+def test_the_update_keeps_the_limits_and_choices() -> None:
+    assert 'hermes_version = "1.1.2"' in (APPS / "services.tf").read_text()
+    text = (APPS / "services" / "hermes" / "config.yaml").read_text()
+    settings = yaml.safe_load(re.sub(r"\$\{\w+\}", "1", text))
+    enabled = ["ask_diagnostician", "ask_maintainer", "mac_tools_guard"]
+    assert sorted(settings["plugins"]["enabled"]) == enabled
+    assert {"browser", "a2a"} <= set(settings["agent"]["disabled_toolsets"])
+    assert settings["sessions"]["auto_prune"] is False
+    assert settings["memory"]["provider"] == "openviking_tools"
+    assert settings["terminal"]["backend"] == "ssh"
+    with_mac = [name for name, tools in settings["platform_toolsets"].items() if "mac" in tools]
+    assert with_mac == ["telegram"]
+
+
+def test_the_way_back_to_0_23_4_is_written_down() -> None:
+    page = (REPO_ROOT / ".okf" / "components" / "hermes.md").read_text()
+    [section] = re.findall(r"^## [^\n]*back[^\n]*0\.23\.4\n(.*?)(?=^## )", page, re.M | re.S)
+    steps = [
+        "nomad job stop hermes",
+        "sudo cp -Rcp /opt/nomad/hermes/data-0.23.4 /opt/data",
+        "`hermes_version` to 0.23.4",
+        "Apply `deployments/applications`",
+    ]
+    assert [section.index(step) for step in steps] == sorted(section.index(step) for step in steps)
+    assert "`state.db` from schema 33 to 35" in section
+    assert "just macbook" in section and "MacTools" in section
+
+
+def test_the_cluster_maintainer_reads_the_macs_version() -> None:
+    known = REPO_ROOT / "applications/cluster-maintainer/internal/components/components.yaml"
+    [hermes] = [c for c in yaml.safe_load(known.read_text()) if c["name"] == "hermes"]
+    [pin] = hermes["pins"]
+    assert pin["file"] == ROLE_DEFAULTS
+    assert re.findall(pin["pattern"], (REPO_ROOT / ROLE_DEFAULTS).read_text()) == ["1.1.2"]
+
+
+def test_the_radxa_image_stays_behind() -> None:
+    assert re.findall(r"^FROM (\S+)", DOCKERFILE.read_text(), re.M) == [
+        "nousresearch/hermes-agent:v0.23.4"
+    ]
+    role = yaml.safe_load((REPO_ROOT / ROLE_DEFAULTS).read_text())
+    assert role["macos_hermes_version"] == "1.1.2"

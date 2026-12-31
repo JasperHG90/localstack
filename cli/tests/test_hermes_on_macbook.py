@@ -284,7 +284,7 @@ def test_the_mac_guard_is_installed_and_enabled(tmp_path: Path) -> None:
 
 
 def servers_of(platform: str) -> set[str]:
-    """Hermes 0.23.4: a list that names no MCP server gets every enabled one."""
+    """Hermes 1.1.2: a list that names no MCP server gets every enabled one."""
     enabled = {name for name, entry in config()["mcp_servers"].items() if entry["enabled"]}
     listed = {name.removeprefix("mcp-") for name in config()["platform_toolsets"][platform]}
     return enabled & listed or enabled
@@ -854,7 +854,6 @@ def test_every_download_is_pinned() -> None:
 def test_the_role_installs_the_same_hermes_and_plugins() -> None:
     defaults = role_variables()
     dockerfile = (REPO_ROOT / "applications" / "hermes" / "Dockerfile").read_text()
-    assert f"hermes-agent:v{defaults['macos_hermes_version']}\n" in dockerfile
     assert defaults["macos_hermes_version"] == literal("hermes_version")
     commits = {s["name"]: s["commit"] for s in defaults["macos_hermes_sources"]}
     assert commits["openviking"] == OPENVIKING_COMMIT
@@ -1032,6 +1031,16 @@ def test_a_command_may_run_for_fifteen_minutes() -> None:
     assert min(settings["timeouts"]["tools"].values()) > limit
 
 
+def passed_on(folder: Path, *given: str) -> list[str]:
+    """What the wrapper gives to the real ssh."""
+    real = folder / "ssh"
+    real.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    real.chmod(0o755)
+    wrapper = folder / "wrapper"
+    wrapper.write_text((ROLE / "files" / "ssh").read_text().replace("/usr/bin/ssh", str(real)))
+    return subprocess.check_output(["sh", str(wrapper), *given], text=True).splitlines()
+
+
 def test_an_idle_chat_does_not_end_another_chats_command(tmp_path: Path) -> None:
     """Hermes closes the ssh connection all chats share when one of them has been idle."""
     install = literal("hermes_install")
@@ -1041,20 +1050,54 @@ def test_an_idle_chat_does_not_end_another_chats_command(tmp_path: Path) -> None
     assert step["ansible.builtin.copy"]["dest"] == "{{ macos_hermes_dir }}/bin/ssh"
     assert step["ansible.builtin.copy"]["mode"] == "0755"
 
-    real = tmp_path / "ssh"
-    real.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
-    real.chmod(0o755)
-    wrapper = tmp_path / "wrapper"
-    wrapper.write_text((ROLE / "files" / "ssh").read_text().replace("/usr/bin/ssh", str(real)))
-
-    def passed_on(*given: str) -> list[str]:
-        return subprocess.check_output(["sh", str(wrapper), *given], text=True).splitlines()
-
     socket_option = ["-o", "ControlPath=/tmp/a b.sock"]
     stop = [*socket_option, "-O", "stop", "agent@host"]
-    assert passed_on(*socket_option, "-O", "exit", "agent@host") == stop
+    assert passed_on(tmp_path, *socket_option, "-O", "exit", "agent@host") == stop
     command = [*socket_option, "-p", "2222", "agent@host", "echo -O exit"]
-    assert passed_on(*command) == command
+    assert passed_on(tmp_path, *command) == command
+
+
+def test_the_ssh_wrapper_understands_how_1_1_2_closes_a_connection(tmp_path: Path) -> None:
+    socket_option = ["-o", "ControlPath=/tmp/a b.sock"]
+    closed = passed_on(tmp_path, *socket_option, "-O", "exit", "--", "agent@host")
+    assert closed == [*socket_option, "-O", "stop", "--", "agent@host"]
+    command = [*socket_option, "-p", "2222", "--", "agent@host", "echo -O exit"]
+    assert passed_on(tmp_path, *command) == command
+
+
+def test_the_role_and_the_job_name_hermes_1_1_2() -> None:
+    defaults = role_variables()
+    assert defaults["macos_hermes_version"] == literal("hermes_version") == "1.1.2"
+    commits = {s["name"]: s["commit"] for s in defaults["macos_hermes_sources"]}
+    assert commits["src"] == "d8778557d325ba4ad5c7da02ec9717c7e7b72e66"
+
+
+def test_node_and_pyav_are_the_ones_hermes_1_1_2_locks() -> None:
+    """The checksum is that of the .tar.gz; Hermes's pm/lock.json has the one of the .tar.xz."""
+    defaults = role_variables()
+    assert defaults["macos_hermes_node_version"] == "26.15.1"
+    checksum = "e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32"
+    assert defaults["macos_hermes_node_sha256"] == checksum
+    assert defaults["macos_hermes_av_version"] == "18.1.1"
+
+
+def test_new_defaults_are_set_to_what_0_23_4_did() -> None:
+    settings = config()
+    assert settings["cron"]["proactive"] is False
+    assert settings["display"]["prompt_suggestions"] is False
+    assert settings["plugins"]["auto_apply"] is False
+    assert settings["plugins"]["auto_update_check_hours"] == 0
+    assert "hermes-mobile-app-connector" in settings["plugins"]["disabled"]
+    assert settings["security"]["allow_lazy_installs"] is False
+    assert settings["compression"]["prepare_ahead"] is False
+    assert settings["delegation"]["max_iterations"] == 250
+    assert settings["goals"]["max_turns"] == 20
+
+
+def test_the_dashboard_keeps_its_own_sessions() -> None:
+    dashboard = config()["dashboard"]
+    assert dashboard["sessions"] == "legacy"
+    assert dashboard["public_url"] and dashboard["trusted_proxies"]
 
 
 def test_images_use_the_gateway_and_voice_uses_macos() -> None:

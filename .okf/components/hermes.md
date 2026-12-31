@@ -71,11 +71,13 @@ OpenViking and every model call goes through
 ## The pieces
 
 **The install** is `bootstrap/roles/macos_hermes`, run by `just macbook`. It builds Hermes
-0.23.4 from source in `/opt/nomad/hermes/0.23.4`, with its two web interfaces, Node, the
+1.1.2 from source in `/opt/nomad/hermes/1.1.2`, with its two web interfaces, Node, the
 OpenViking plugin and wrapper, and whisper.cpp. Every download has a pinned commit, checksum
 or lock file. `macos_hermes_version` in the role and `hermes_version` in
 `deployments/applications/services.tf` name that folder, and a test keeps them equal. A new
-version gets a folder of its own.
+version gets a folder of its own. `security.allow_lazy_installs: false` keeps it that way: without
+it, Hermes 1.1.2 installs the plugins its online catalog calls default, into an environment of
+its own.
 
 **The jobspec**, `deployments/applications/services/hermes.hcl`, runs every task with
 `raw_exec`: a plain process of the Mac's user, with nothing between it and the Mac. Its
@@ -200,6 +202,22 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 - **Task folders.** Nomad mounts `/local`, `/secrets` and `/alloc`
   world-writable. `start.sh` closes them, or the model could swap a mounted file
   for a symlink and have the next restart mount a host path.
+
+## Going back to 0.23.4
+
+Hermes 1.1.2 moved `state.db` from schema 33 to 35 at its first start, and nobody tried whether
+0.23.4 opens that. So the data as it was before the switch is kept in
+`/opt/nomad/hermes/data-0.23.4`. What happened since then is only in `/opt/data`.
+
+1. Stop the job: `nomad job stop hermes`.
+2. On the Mac, move `/opt/data` aside with `sudo mv /opt/data /opt/data-1.1.2`, and put the
+   copy in its place with `sudo cp -Rcp /opt/nomad/hermes/data-0.23.4 /opt/data`. Both need
+   sudo, because `/opt` is root's, and `-p` keeps the files the Mac user's.
+3. Revert the commit of `hermes-update-1-1`, which sets `macos_hermes_version` and
+   `hermes_version` to 0.23.4 again.
+4. Run `just macbook`. The folder of 0.23.4 is still there, but all versions share one MacTools
+   app, and this builds it again for the old one.
+5. Apply `deployments/applications`.
 
 ## Going back to radxa
 
@@ -404,7 +422,7 @@ flag on the client for every save that names a parent
 **Voice notes go through whisper.cpp.** faster-whisper has no build for an Intel Mac, so
 `stt.provider` is a command, `transcribe.py`, which turns Telegram's Ogg into WAV with PyAV
 and runs `whisper-cli` with the same `base` model. It finds the language itself, as before.
-PyAV 19 breaks every transcription (spike:ov-save-skill/8), so 18.1.0 is pinned.
+PyAV 19 breaks every transcription (spike:ov-save-skill/8), so 18.1.1 is pinned.
 
 **Hermes works in UTC, and the Mac in Dutch time.** The container had no local time, and the
 cron jobs were written for that. `timezone` in `config.yaml` and `TZ` in the job keep it.
@@ -474,7 +492,9 @@ no system chromium, and skills on `browser_exec`. The operator chose to apply
 it without copying `state.db` first. v0.23.3 moved `state.db` from schema 31
 to 33, so there is no restore point for a rollback to `0.22.2-3`.
 `hermes-on-macbook` (2026-12-30) moved both jobs from radxa to the MacBook and made
-Hermes native.
+Hermes native. `hermes-update-1-1` (2026-12-31) moved it to hermes-agent v1.1.2, which can ask
+before one tool runs (`approvals.tools`), and set the new defaults that act unasked to what
+0.23.4 did.
 
 ## Related concepts
 
