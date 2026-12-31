@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-morning-brief",
-  "plan_hash": "eedd36968ce6199febda1a0db4b42ddf2f7934769e9da3b463caf1812e1eec0d",
+  "plan_hash": "85720568bbc4a6750aad69c802f4121cd82efc51ec71f6ad18d0afa030d084ec",
   "problems": [
     {
       "id": "P1",
@@ -10,6 +10,14 @@
     {
       "id": "P2",
       "text": "Five scheduled messages arrive on a weekday morning."
+    },
+    {
+      "id": "P3",
+      "text": "A scheduled job with a terminal can find what Hermes read on the Mac, through `session_search`."
+    },
+    {
+      "id": "P4",
+      "text": "ADR 0081 forbids what the operator now allows."
     }
   ],
   "goals": [
@@ -19,57 +27,78 @@
     },
     {
       "id": "G2",
-      "text": "What Hermes reads on the Mac in a scheduled job goes only to the operator's Telegram."
+      "text": "What Hermes reads on the Mac reaches no scheduled job that can send it on."
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "A scheduled job that can only read the Mac and only reach the operator may use the reading tools",
+      "change": "The plugin lets only a job that can do nothing else read the Mac, and keeps its text from other jobs",
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P1",
-      "fixes_index": 0,
+      "fixes": "P3",
+      "fixes_index": 2,
       "needs": [],
       "needs_index": [],
       "touches": [
         "deployments/applications/services/hermes/mac_tools_guard.py",
+        "applications/mac-tools/server.py",
         "cli/tests/test_mac_tools.py"
       ],
-      "checked_by": "tests with job records that each break one condition, and one live run",
+      "checked_by": "tests with job records that each break one condition, a test of each limit on size, and a test for `session_search` and `context_from`",
       "seen_by": "operator"
     },
     {
       "id": "O2",
-      "change": "The morning message covers the Mac and replaces the other morning reports",
+      "change": "The operator gets a morning message about their Mac",
       "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:applications/hermes/morning_brief.py",
+        "deployments/applications/services/hermes/config.yaml",
+        "docs/how-to/let-hermes-use-your-mac-apps.md"
+      ],
+      "checked_by": "tests of the job's record against the plugin, and one live run recorded with counts and states only",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The housekeeping jobs report only failures",
+      "kind": "support",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P2",
       "fixes_index": 1,
       "needs": [
-        "O1"
+        "O2"
       ],
       "needs_index": [
-        0
+        1
       ],
       "touches": [
-        "applications/hermes/register-cron.sh",
-        "deployments/applications/services/hermes/config.yaml",
-        "docs/how-to/let-hermes-use-your-mac-apps.md"
+        "new:applications/hermes/morning_brief.py"
       ],
-      "checked_by": "one live run, recorded with counts and states only",
+      "checked_by": "the jobs' records after the change, and their next run",
       "seen_by": "operator"
     },
     {
-      "id": "O3",
-      "change": "The decision records say which scheduled jobs may read the Mac",
+      "id": "O4",
+      "change": "A decision record says which scheduled jobs may read the Mac",
       "kind": "support",
       "goal": "G2",
       "goal_index": 1,
-      "fixes": "P1",
-      "fixes_index": 0,
+      "fixes": "P4",
+      "fixes_index": 3,
       "needs": [
         "O1"
       ],
@@ -77,8 +106,9 @@
         0
       ],
       "touches": [
-        ".okf/components/hermes.md",
-        ".okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md"
+        "new:.okf/decisions/0088-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md",
+        ".okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md",
+        ".okf/components/hermes.md"
       ],
       "checked_by": "`kmctl check`",
       "seen_by": "operator"
