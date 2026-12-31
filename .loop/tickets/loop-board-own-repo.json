@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-board-own-repo",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -37,7 +37,7 @@
   "split": "j-20261231T112928+0000-40fa4a4e",
   "split_plan_hash": "6ee6544e2fb3747b94a83d02c01055604e865fce9d77929791a3202604262ff6",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "23d64e714eeb2fc78243fd7d7d7ecc864abbdb8c",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -171,8 +171,14 @@
       "to": "verifying",
       "at": "2026-12-31T12:03:35+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T12:11:49+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T12:06:29+00:00"
+  "at": "2026-12-31T12:11:49+00:00"
 }
