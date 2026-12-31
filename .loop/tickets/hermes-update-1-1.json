@@ -21,7 +21,8 @@
   "branch": "loop/hermes-update-1-1",
   "stamps": [
     "a6f836593c67ae4d96416cf0de309526520118cfdf7b0933d2c11413c527f2c7",
-    "054cedee0a17ac2b3da011e8e29b2df5cf5a47ec921092f09e64fd22df516d99"
+    "054cedee0a17ac2b3da011e8e29b2df5cf5a47ec921092f09e64fd22df516d99",
+    "de5d8a7406648ec0349b136559061945b4a56f1688e2e64add39d5b1eff86206"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -167,5 +168,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T00:17:50+00:00"
+  "at": "2026-12-31T00:23:04+00:00"
 }
