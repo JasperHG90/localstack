@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-reads-aloud",
+  "n": 1,
+  "command": "bash /tmp/claude-1000/s/239563633393/scratchpad/long-spike.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/long-spike.sh",
+      "copy": "files/long-spike.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "4b1779ae67673f595f86b361b4792d09368aeca5",
+  "fingerprint": "9fed4108b53d2b818e6a21e3305edec06e2cd23ba5c6a66e1b2be878abb97ba6",
+  "started_at": "2026-12-31T12:43:58+00:00",
+  "finished_at": "2026-12-31T12:44:34+00:00",
+  "duration_seconds": 36.549,
+  "timeout_seconds": 90.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

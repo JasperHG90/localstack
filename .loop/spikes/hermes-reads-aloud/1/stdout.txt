@@ -1,0 +1,8 @@
+characters:     5931
+began 13:43:59
+interrupted 13:44:29
+speaker on  13:44:00.596
+speaker off 13:44:02.615
+speaker on  13:44:02.643
+speaker off 13:44:31.418
+missed deadlines 0
