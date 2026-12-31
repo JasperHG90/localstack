@@ -1,0 +1,99 @@
+ok   (a) by name: a scheduled run is refused session_search: GUARD: no scheduled job searches earlier sessions", "execute
+ok   (a) by name: the hook saw the tool's own name: ['session_search']
+ok   (a) by name: control, without the hook it works: {"success": true, "mode": "discover", "query": "probe", "det
+ok   (a) by name: a Telegram chat keeps it: {"success": true, "mode": "discover", "query": "probe", "det
+ok   (b) by name: create with context_from as id is refused
+     without the hook Hermes accepts it
+ok   (b) by name: update with context_from as id is refused
+     without the hook Hermes accepts it
+ok   (b) by name: create with context_from as name is refused
+     without the hook Hermes refuses it itself
+ok   (b) by name: update with context_from as name is refused
+     without the hook Hermes refuses it itself
+ok   (b) by name: create with context_from as list of id is refused
+     without the hook Hermes accepts it
+ok   (b) by name: update with context_from as list of id is refused
+     without the hook Hermes accepts it
+ok   (b) by name: create with context_from as list of name is refused
+     without the hook Hermes refuses it itself
+ok   (b) by name: update with context_from as list of name is refused
+     without the hook Hermes refuses it itself
+ok   (b) by name: create with context_from as id among others is refused
+     without the hook Hermes accepts it
+ok   (b) by name: update with context_from as id among others is refused
+     without the hook Hermes accepts it
+ok   (b) by name: create with context_from as list written as text is refused
+     without the hook Hermes accepts it
+ok   (b) by name: update with context_from as list written as text is refused
+     without the hook Hermes accepts it
+ok   (b) by name: create with context_from as id with spaces is refused
+     without the hook Hermes refuses it itself
+ok   (b) by name: update with context_from as id with spaces is refused
+     without the hook Hermes accepts it
+ok   (b) by name: control, reading another job's answer still works
+↻ Retry repaired: unknown tool name (1 attempt)
+ok   (b) by name: the tool's old name does not get around it: Tool 'cronjob' does not exist. Available tools: cronjob_manage, mcp__mac__get_pr
+ok   (b) by name: another spelling of the action is refused
+ok   (b) by name: adding mac to a job that another reads, named by id, is refused
+ok   (b) by name: adding mac to a job that another reads, named by name, is refused
+ok   (b) by name: adding mcp-mac to a job that another reads, named by id, is refused
+ok   (b) by name: adding mcp-mac to a job that another reads, named by name, is refused
+ok   (b) by name: adding a list written as text to a job that another reads, named by id, is refused
+ok   (b) by name: adding a list written as text to a job that another reads, named by name, is refused
+ok   (b) by name: giving the brief a terminal and its own last answer is refused
+ok   (b) by name: another chat may not run the brief
+ok   (c) by name: the brief reads the Mac when all is well: {"result": "MAC TEXT"}
+ok   (c) by name: refused while another job reads the brief: GUARD: another job reads this job's answer", "executed": fal
+ok   (c) by name: refused when the record changed after the start: GUARD: the job changed after its run began", "executed": fal
+ok   (c) by name: refused for a run that began with a terminal, though the record now says mac only: GUARD: the job changed after its run began", "executed": fal
+ok   (c) by name: the next run works again: {"result": "MAC TEXT"}
+not as wanted: nothing
+ok   (a) through tool_call: a scheduled run is refused session_search: GUARD: no scheduled job searches earlier sessions", "execute
+ok   (a) through tool_call: the hook saw the tool's own name: ['session_search']
+ok   (a) through tool_call: control, without the hook it works: {"success": true, "mode": "discover", "query": "probe", "det
+ok   (a) through tool_call: a Telegram chat keeps it: {"success": true, "mode": "discover", "query": "probe", "det
+ok   (b) through tool_call: create with context_from as id is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: update with context_from as id is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: create with context_from as name is refused
+     without the hook Hermes refuses it itself
+ok   (b) through tool_call: update with context_from as name is refused
+     without the hook Hermes refuses it itself
+ok   (b) through tool_call: create with context_from as list of id is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: update with context_from as list of id is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: create with context_from as list of name is refused
+     without the hook Hermes refuses it itself
+ok   (b) through tool_call: update with context_from as list of name is refused
+     without the hook Hermes refuses it itself
+ok   (b) through tool_call: create with context_from as id among others is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: update with context_from as id among others is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: create with context_from as list written as text is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: update with context_from as list written as text is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: create with context_from as id with spaces is refused
+     without the hook Hermes refuses it itself
+ok   (b) through tool_call: update with context_from as id with spaces is refused
+     without the hook Hermes accepts it
+ok   (b) through tool_call: control, reading another job's answer still works
+ok   (b) through tool_call: the tool's old name does not get around it: {"error": "'cronjob' is not a known tool name. Deferred tools must be invoked th
+ok   (b) through tool_call: another spelling of the action is refused
+ok   (b) through tool_call: adding mac to a job that another reads, named by id, is refused
+ok   (b) through tool_call: adding mac to a job that another reads, named by name, is refused
+ok   (b) through tool_call: adding mcp-mac to a job that another reads, named by id, is refused
+ok   (b) through tool_call: adding mcp-mac to a job that another reads, named by name, is refused
+ok   (b) through tool_call: adding a list written as text to a job that another reads, named by id, is refused
+ok   (b) through tool_call: adding a list written as text to a job that another reads, named by name, is refused
+ok   (b) through tool_call: giving the brief a terminal and its own last answer is refused
+ok   (b) through tool_call: another chat may not run the brief
+ok   (c) through tool_call: the brief reads the Mac when all is well: {"result": "MAC TEXT"}
+ok   (c) through tool_call: refused while another job reads the brief: GUARD: another job reads this job's answer", "executed": fal
+ok   (c) through tool_call: refused when the record changed after the start: GUARD: the job changed after its run began", "executed": fal
+ok   (c) through tool_call: refused for a run that began with a terminal, though the record now says mac only: GUARD: the job changed after its run began", "executed": fal
+ok   (c) through tool_call: the next run works again: {"result": "MAC TEXT"}
+not as wanted: nothing

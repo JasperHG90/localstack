@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-morning-brief",
+  "n": 6,
+  "command": "ssh -i /home/vscode/workspace/.ssh/id_rsa -o BatchMode=yes -o LogLevel=ERROR localstack@192.168.2.32 \"cd /opt/nomad/hermes/1.1.2/src && PYTHONPATH=\\$PWD PYTHONDONTWRITEBYTECODE=1 perl -e 'alarm 57; exec @ARGV' .venv/bin/python -\" < /home/vscode/.cache/hermes-live/spk/guard_probe.py",
+  "scripts": [
+    {
+      "source": "/home/vscode/.cache/hermes-live/spk/guard_probe.py",
+      "copy": "files/guard_probe.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "e4a84caf89197d6e1972d5dcab98dbadf05eecd9",
+  "fingerprint": "3e3def31f44413118155979ff0b21c2ddccc77c85eb427559b2f6e7fbfa38110",
+  "started_at": "2026-12-31T20:57:25+00:00",
+  "finished_at": "2026-12-31T20:58:00+00:00",
+  "duration_seconds": 35.168,
+  "timeout_seconds": 75.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}
