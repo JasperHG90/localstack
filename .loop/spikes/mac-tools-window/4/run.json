@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "mac-tools-window",
+  "n": 4,
+  "command": "/tmp/claude-1000/s/239563633393/scratchpad/coexist.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/coexist.sh",
+      "copy": "files/coexist.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/window-spike/Info.plist",
+      "copy": "files/Info.plist"
+    }
+  ],
+  "where": "worktree",
+  "head": "27c1c2ee997ce3dbdff1d5fa1b9582fabccc940f",
+  "fingerprint": "427c6c212bdda27117c18bfe242ee7764c92a35a173d1e6da7c6c23bdf8a74e6",
+  "started_at": "2026-12-31T10:36:06+00:00",
+  "finished_at": "2026-12-31T10:36:25+00:00",
+  "duration_seconds": 18.987,
+  "timeout_seconds": 110.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}

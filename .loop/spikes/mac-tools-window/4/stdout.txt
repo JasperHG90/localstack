@@ -1,0 +1,5 @@
+built
+Application("System Events").applicationProcesses.byName("MacTools").windows.byName("MacTools").buttons.at(0).actions.byName("AXPress")
+serve alone: ['serve-inner'] app processes: no app process allowed 4
+after open: ['serve-inner', 'window'] front: MacTools.app allowed 4
+after close: ['serve-inner'] allowed 4
