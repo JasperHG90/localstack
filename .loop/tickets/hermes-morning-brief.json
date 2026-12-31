@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-morning-brief",
-  "stage": "planning",
+  "stage": "blocked",
   "attempts": 0,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "finding-open-two-rounds",
+    "message": "finding plan-reviewer:p3 stayed open across two rounds",
+    "plan_hash": "636a294d0e6e89b3619ac45823c0771e4c90bf725b53414a7b771acc53c7a5ba",
+    "at": "2026-12-31T21:12:08+00:00",
+    "resign_eval": false
+  },
   "fix": null,
   "ask": "j-20261231T203433+0000-d5d95366",
   "split": "j-20261231T210907+0000-1cd42305",
@@ -45,8 +51,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "blocked"
   },
   "plan_hash": "85720568bbc4a6750aad69c802f4121cd82efc51ec71f6ad18d0afa030d084ec",
   "intent": {
@@ -63,8 +69,14 @@
       "to": "planning",
       "at": "2026-12-31T20:40:25+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "blocked",
+      "at": "2026-12-31T21:12:08+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T21:10:03+00:00"
+  "at": "2026-12-31T21:12:08+00:00"
 }
