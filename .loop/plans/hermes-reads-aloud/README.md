@@ -29,7 +29,9 @@ between parts either. It answers as soon as the voice starts, because a long tex
 second tool, `stop_reading`, ends it without a question.
 
 Hermes's question shows only the start of a long text. That is enough here, because `read_aloud` runs one fixed shortcut,
-which speaks its input and hands nothing back. Every other shortcut keeps its own question with the whole input.
+which speaks its input and hands nothing back. Every other shortcut keeps its own question with the whole input. ADR 0082
+says that the question shows the whole input, so it gets a dated correction with this exception. A text may have at most
+10000 characters, about ten minutes of speech.
 
 ## Problems
 
@@ -46,7 +48,7 @@ which speaks its input and hands nothing back. Every other shortcut keeps its ow
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/mac-tools/server.py`, `cli/tests/test_mac_tools.py`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes/SOUL.md`
+- touches: `applications/mac-tools/server.py`, `cli/tests/test_mac_tools.py`, `cli/tests/test_hermes_on_macbook.py`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes/SOUL.md`
 - checked by: tests with a stand-in for the shortcuts program, and one long text on the Mac
 - seen by: operator
 
@@ -62,5 +64,5 @@ which speaks its input and hands nothing back. Every other shortcut keeps its ow
 ## Could invalidate this plan
 
 - R1: The shortcut could stop early on a long text, or keep speaking after the program that runs it is told to stop. It
-  speaks 6000 characters without a gap, and is silent within about two seconds after an interrupt:
-  spike:hermes-reads-aloud/1.
+  speaks 6000 characters to the end in one run, without a gap: spike:hermes-reads-aloud/2, with the voice's pace in
+  spike:hermes-reads-aloud/3. It is silent within about two seconds after an interrupt: spike:hermes-reads-aloud/1.
