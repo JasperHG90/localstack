@@ -26,6 +26,9 @@ client {
   # The default is beside data_dir, which this user cannot write.
   alloc_mounts_dir = "{{ macos_node_root }}/data/alloc_mounts"
 
+  # The Mac also has IPv6 addresses, and their order changes. Hermes listens on IPv4 only.
+  preferred_address_family = "ipv4"
+
   # `raw_exec` isolates nothing: a job here can read what the logged-in user can. The
   # pool keeps out every job that does not name it.
   node_pool = "{{ macos_node_pool }}"

@@ -67,6 +67,9 @@ Last, a person allows Hermes the Mac's apps, once:
   (`deployments/infrastructure/services/prometheus/rules.yml`) make the Linux names, so the
   dashboards and alerts need no case for the Mac.
 - **It has no Consul agent.** Nomad has the server's address, and no job here is in Consul.
+- **Nomad prefers IPv4 here** (`preferred_address_family`). The Mac's IPv6 addresses can come
+  first after a restart, and Hermes listens on IPv4 only. On 2026-12-31 its health checks failed
+  for that reason, while Hermes itself worked.
 - **It has the `docker` driver and no Podman.**
 - **A container port needs the host network `loopback`.** The VM does not have the Mac's LAN
   address, so Docker cannot publish a port there.

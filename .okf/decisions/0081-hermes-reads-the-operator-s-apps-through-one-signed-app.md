@@ -87,3 +87,8 @@ app, but every job and tool on the Mac would get it.
   `signal-secret`, which opens Signal's database, and `telegram.session`, which gives access to
   the whole Telegram account. A program that runs as that user, outside the sandbox, can use
   both. The operator can end the Telegram session on their phone, under Devices.
+- 2026-12-31: the server also runs shortcuts, which can send or delete. That exception is
+  [ADR 0082](/decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md).
+- 2026-12-31: for voice memos the server starts `transcribe.py` and whisper from Hermes's own
+  folder, outside the bundle. They get the app's permissions, as the Python that runs the server
+  already does. The same user owns them all.

@@ -274,7 +274,7 @@ only.
   Hermes turns a plugin's tools on everywhere
   (spike:hermes-asks-diagnostician/2).
 - **Hermes stops a tool after 420 seconds by default.** A diagnosis may take
-  longer, so `timeouts.tools` in `config.yaml` is 600.
+  longer, so `timeouts.tools` in `config.yaml` is 960.
 
 The cluster maintainer reports its work to Hermes's webhook, on 127.0.0.1:8644
 ([ADR 0075](/decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md)).
@@ -305,6 +305,16 @@ the Mac.
 - **Telegram is a sign-in of its own,** with Telethon. Its session file is in the same folder and
   opens the whole account. The chat with Telegram's sign-in codes (777000) cannot be read.
 - **Mail drafts and Spotify** go through AppleScript.
+- **Shortcuts** run with `/usr/bin/shortcuts`, only from the folder `Hermes` and only after
+  `approvals.tools` asked the operator
+  ([ADR 0082](/decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md)). The
+  command works because Nomad's agent runs in the login session
+  (spike:hermes-shortcuts-memos-maps/2).
+- **Voice memos become text on the Mac,** with the `transcribe.py` that also does voice notes. One
+  call gives 15 minutes (spike:hermes-shortcuts-memos-maps/3).
+- **Maps** is MapKit, in `main.swift`. It takes addresses and never the Mac's location. It also
+  finds a place for a made-up address, so an answer names both places
+  (spike:hermes-shortcuts-memos-maps/1).
 - **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
   `pre_tool_call` hook. Other sessions still see the tool names.
 - **The certificate is in `/opt/nomad/hermes/mac-tools-key/`.** Without it the next build makes

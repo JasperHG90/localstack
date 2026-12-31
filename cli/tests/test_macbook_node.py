@@ -123,6 +123,11 @@ def test_the_client_joins_the_macbook_pool() -> None:
     assert 'node_pool = "macbook"' in client
 
 
+def test_a_service_gets_the_ipv4_address_hermes_listens_on() -> None:
+    client = lines(block(template("nomad.hcl.j2"), "\nclient {"))
+    assert 'preferred_address_family = "ipv4"' in client
+
+
 def test_the_client_has_a_loopback_network() -> None:
     client = block(template("nomad.hcl.j2"), "\nclient {")
     assert lines(block(client, 'host_network "loopback"')) == ['cidr = "127.0.0.1/32"']
