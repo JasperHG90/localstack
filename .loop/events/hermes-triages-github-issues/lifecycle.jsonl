@@ -9,3 +9,4 @@
 {"at": "2026-12-31T09:53:29+00:00", "grant": "g34", "hash": "206bb4477425f2b68eba53884f4369e9bdeae9e0f92b27af1f4c8070bc462959", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
 {"at": "2026-12-31T09:53:42+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
 {"at": "2026-12-31T10:26:46+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
+{"at": "2026-12-31T10:26:51+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
