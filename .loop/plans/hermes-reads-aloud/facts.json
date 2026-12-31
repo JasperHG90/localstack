@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-reads-aloud",
-  "plan_hash": "ffbf0bb2c70a7572804ea5ebadad98c1272de4552af2fc8060320303fcefa6be",
+  "plan_hash": "f00457d3da470977584b9be4d681d5170454e8b0827f3e180ff5d596d43f8abb",
   "problems": [
     {
       "id": "P1",
@@ -28,6 +28,7 @@
       "touches": [
         "applications/mac-tools/server.py",
         "cli/tests/test_mac_tools.py",
+        "cli/tests/test_hermes_on_macbook.py",
         "deployments/applications/services/hermes/config.yaml",
         "deployments/applications/services/hermes/SOUL.md"
       ],
