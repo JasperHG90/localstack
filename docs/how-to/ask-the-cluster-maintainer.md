@@ -99,6 +99,23 @@ refuse the first one, because that tool is meant to fail there`. It knows its
 last report, and remembers your decision for later ones. A reply on Telegram
 does not reach it: that goes to Hermes, which does not keep the report.
 
+### Step 7: Ask the analyst to test an improvement
+
+Send it a text such as `Test your first improvement with an experiment on 5
+calls`. You should see the mean score of the old and the new version, how many
+calls each score covers, and the id of both experiments. Open an id in
+OpenObserve to read the single answers.
+
+When the answer says that a run is still going, ask `What are the scores of
+experiment` with its id a few minutes later.
+
+The analyst copies those calls whole, and the copies stay in OpenObserve for
+good. The test sends them to a model outside the lab. It plans at most 100 model
+calls per run and 300 a day, and OpenObserve can repeat a call that failed. [The
+cluster maintainer's
+README](../../applications/cluster-maintainer/README.md#experiments) lists all
+limits.
+
 ## Additional resources
 
 - [How to ask the lab's agents from a coding
