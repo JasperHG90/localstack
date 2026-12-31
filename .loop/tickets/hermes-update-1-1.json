@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-update-1-1",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -123,8 +123,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "2a3816403f49d3ae46ee50af601135bca0fb5c4c2ef3c7983f40f8a756180c36",
   "intent": {
@@ -158,8 +158,14 @@
       "to": "verifying",
       "at": "2026-12-31T00:10:42+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-31T00:17:50+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T00:10:44+00:00"
+  "at": "2026-12-31T00:17:50+00:00"
 }
