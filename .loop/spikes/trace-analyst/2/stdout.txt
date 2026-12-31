@@ -1,0 +1,4 @@
+digest characters: 39879 | report words: 396 | findings: 6
+trace ids: 6 | not in the digest: 0
+failed calls by status in the digest: {'503': 2, '401': 5, '403': 8}
+failed calls by status in the report: 403 seven, 401 four, 503 two, of 15
