@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "attach_to_session stays off, so the brief is not stored in the chat as the operator's words.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The brief takes no other job's answer, so it cannot report an old one as today's.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The bound of 180,000 does not hold. Hermes puts MacTools' JSON answer in JSON again, which escapes each quote and backslash. An answer cut at 30,000 becomes 33,211 characters with ordinary short lines, so six are 199,266 before Hermes's wrapper text and pass 200,000 with it. An answer full of quotes becomes 56,108, so one hostile mail passes the 50,000 limit alone.",
+      "anchor": ".loop/plans/hermes-morning-brief/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "Each outcome now fixes the problem it names, a script creates the job, and there is a new decision record.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p5",
+      "disposition": "open",
+      "claim": "O3 can hide failures. failure_deliver is used only when Hermes records the run as failed. A job that finishes and writes 'this step failed' in its answer counts as a success, and with deliver: local nobody sees it. The plan also stops three daily reports without citing the operator's yes, and O3 is marked as support that needs O2, though it can ship alone.",
+      "anchor": ".loop/plans/hermes-morning-brief/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "85720568bbc4a6750aad69c802f4121cd82efc51ec71f6ad18d0afa030d084ec"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T21:11:36+00:00",
+  "checklist": null
+}
