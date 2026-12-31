@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "slug": "lab-agents-apm-bundle",
+  "plan_hash": "ef77726b8160868e936fff6d467ea8e92232da7b0262aa6b5dc1e96ebc494c64",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Claude Code and opencode have no installable way to ask the lab's agents: `ask-hermes` exists only inside this repository, and reaches Hermes only."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A coding agent in any repository can ask any of the lab's three A2A agents."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "One APM package gives Claude Code and opencode a skill that asks Hermes, the maintainer or the diagnostician",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:packages/lab-agents/apm.yml",
+        "new:packages/lab-agents/.apm/skills/ask-agent/SKILL.md",
+        "new:packages/lab-agents/.apm/skills/ask-agent/ask_agent.py",
+        ".claude/skills/ask-hermes/SKILL.md",
+        ".claude/skills/ask-hermes/ask_hermes.py",
+        "cli/tests/test_ask_hermes_skill.py",
+        "apm.yml",
+        "apm.lock.yaml",
+        ".gitignore",
+        "cli/tests/test_agent_tooling.py"
+      ],
+      "checked_by": "tests that run the script against a fake gateway for each agent, and a test that installs the package for both harnesses",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A how-to shows the install command for each harness",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:docs/how-to/ask-the-lab-agents-from-a-coding-agent.md",
+        "docs/how-to/send-hermes-a-task-from-another-agent.md",
+        "docs/how-to/README.md"
+      ],
+      "checked_by": "`cli/tests/test_how_to_skeleton.py` and `kmctl check`",
+      "seen_by": "operator"
+    }
+  ]
+}
