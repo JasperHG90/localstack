@@ -10,6 +10,8 @@ Calendar, Reminders, Contacts and Maps go through `MacTools call`. The rest are 
 Full Disk Access, opened read-only. Their formats are Apple's and WhatsApp's own and may change
 with an update. Telegram is a sign-in of its own: `server.py telegram`, once, by a person. A
 package that is not in Python itself is imported by the function that needs it.
+
+The window of MacTools asks `server.py overview` and `server.py shortcuts`.
 """
 
 from __future__ import annotations
@@ -412,7 +414,7 @@ def script(source: str, *given: str) -> str:
         if "-1743" in done.stderr:
             raise Refused(
                 "macOS does not let MacTools control this app yet. A person has to open MacTools "
-                "on the Mac and allow it."
+                "on the Mac and press the button beside the app."
             )
         raise Refused(done.stderr.strip()[-300:])
     return done.stdout.strip()
@@ -640,10 +642,13 @@ def whatsapp_read(chat: int, limit: int = 50) -> Any:
 
 def signal_key() -> str:
     """The database's key, which Signal seals with a secret in the Keychain (Electron safeStorage).
-    MacTools copies that secret to a file when a person opens it."""
+    MacTools copies that secret to a file when a person presses the button for it."""
     from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-    missing = "MacTools has no key to Signal yet. A person has to open MacTools on the Mac."
+    missing = (
+        "MacTools has no key to Signal yet. A person has to open MacTools on the Mac and press "
+        "Copy the secret."
+    )
     secret = OWN / "signal-secret"
     if not secret.exists():
         raise Refused(missing)
@@ -1166,6 +1171,36 @@ TOOLS = (
 )
 
 
+# --- the window
+
+# Hermes asks the operator before these: approvals.tools in its config.yaml.
+ASKS_FIRST = {shortcuts_run}
+
+
+def link(*files: Path) -> Row:
+    """Whether MacTools has all of these files, and the day the first one was written."""
+    try:
+        ready = all(file.is_file() and file.stat().st_size > 0 for file in files)
+        day = datetime.date.fromtimestamp(files[0].stat().st_mtime) if ready else None
+    except OSError:
+        ready, day = False, None
+    return {"ready": ready, "since": day and day.isoformat()}
+
+
+def overview() -> Row:
+    """What the window shows. It never holds a secret, only that there is one."""
+    tools = []
+    for tool in TOOLS:
+        words = " ".join((tool.__doc__ or "").split())
+        sentence = re.split(r"(?<=\.) ", words, maxsplit=1)[0].rstrip(".")
+        tools.append({"name": tool.__name__, "help": sentence, "asks": tool in ASKS_FIRST})
+    return {
+        "tools": tools,
+        "signal": link(OWN / "signal-secret"),
+        "telegram": link(TELEGRAM_LOGIN, TELEGRAM_SESSION),
+    }
+
+
 def main() -> None:
     from mcp.server import MCPServer
     from mcp.server.mcpserver.exceptions import ToolError
@@ -1186,8 +1221,20 @@ def main() -> None:
     server.run("stdio")
 
 
+def start(*arguments: str) -> None:
+    match arguments:
+        case ("telegram",):
+            telegram_sign_in()
+        case ("overview",):
+            print(json.dumps(overview()))
+        case ("shortcuts",):
+            try:
+                print(json.dumps(shortcuts_list()))
+            except Refused as why:
+                sys.exit(str(why))
+        case _:
+            main()
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["telegram"]:
-        telegram_sign_in()
-    else:
-        main()
+    start(*sys.argv[1:])

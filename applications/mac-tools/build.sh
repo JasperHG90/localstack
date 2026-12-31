@@ -12,7 +12,7 @@ umask 077
 stamp=MacTools.app/Contents/Resources/built-from
 built_from() {
   echo "$python"
-  cat "$source"/{main.swift,server.py,Info.plist,build.sh} "$keys/cert.pem"
+  cat "$source"/{main.swift,window.swift,server.py,Info.plist,build.sh} "$keys/cert.pem"
 }
 if [ -s "$keys/cert.pem" ] && [ "$(cat "$dest/$stamp" 2>/dev/null)" = "$(built_from | cksum)" ]; then
   exit 0
@@ -50,7 +50,7 @@ fi
 
 app=$work/MacTools.app/Contents
 mkdir -p "$app/MacOS" "$app/Resources"
-swiftc -O "$source/main.swift" -o "$app/MacOS/MacTools"
+swiftc -O "$source"/{main,window}.swift -o "$app/MacOS/MacTools"
 sed "s|<string>PYTHON</string>|<string>$python</string>|" "$source/Info.plist" >"$app/Info.plist"
 cp "$source/server.py" "$app/Resources/server.py"
 built_from | cksum >"$work/$stamp"

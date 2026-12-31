@@ -322,14 +322,21 @@ Hermes reads the operator's apps through an MCP server, `mac`, that
 The source is `applications/mac-tools/`, and the role `macos_hermes` builds and signs it on
 the Mac.
 
+- **A person who opens MacTools gets a window,** `window.swift`. It shows each permission, whether
+  Signal and Telegram are set up, the tools, the shortcuts and the certificate. Opening it asks for
+  nothing: only its buttons ask macOS, and only one of them reads Signal's secret. It gets the
+  tools from `server.py overview`, which never gives a secret. `MacTools serve` runs beside it
+  (spike:mac-tools-window/3). `LSUIElement` stays in `Info.plist`, because without it every Maps
+  call shows an icon in the Dock.
 - **Calendar, Reminders and Contacts** go through Apple's own interfaces, in `main.swift`.
 - **Mail, Notes, Messages, WhatsApp and Signal** are databases that `server.py` opens read-only.
   Their layout is not documented and can change with an update.
 - **WhatsApp and Signal get messages only while they run.** The tools start one that does not
   run, and tell Hermes to ask again.
 - **Signal's database is encrypted.** The app copies the secret of its key from the Keychain to
-  `~/Library/Application Support/MacTools/signal-secret` when a person opens it. The Keychain
-  itself would ask again after every update of the app (spike:hermes-reads-signal-and-telegram/3).
+  `~/Library/Application Support/MacTools/signal-secret` when a person presses the button for
+  it. The Keychain itself would ask again after every update of the app
+  (spike:hermes-reads-signal-and-telegram/3).
 - **Telegram is a sign-in of its own,** with Telethon. Its session file is in the same folder and
   opens the whole account. The chat with Telegram's sign-in codes (777000) cannot be read.
 - **Mail drafts and Spotify** go through AppleScript.

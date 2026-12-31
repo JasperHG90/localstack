@@ -1,6 +1,6 @@
 // Calendar, Reminders, Contacts and Maps for Hermes, and the program macOS asks about.
 //
-//   MacTools                 opened by a person: asks for every permission, then quits
+//   MacTools                 opened by a person: the window in window.swift
 //   MacTools serve           starts itself again as its own responsible process, then runs the MCP
 //                            server in this bundle, whose file access macOS judges as MacTools
 //   MacTools call ACTION     one request: JSON on stdin, JSON on stdout
@@ -78,44 +78,28 @@ func contactsStatus() -> String {
 
 func need(_ state: String, _ what: String) throws {
   if state != "allowed" {
-    throw Refused(why: "macOS does not allow \(what) yet (\(state)). A person has to open MacTools on the Mac.")
+    throw Refused(
+      why: "macOS does not allow \(what) yet (\(state)). A person has to open MacTools on the Mac and "
+        + "press the button beside \(what).")
   }
-}
-
-func askForEverything() {
-  let done = DispatchSemaphore(value: 0)
-  store.requestFullAccessToEvents { _, _ in done.signal() }
-  done.wait()
-  store.requestFullAccessToReminders { _, _ in done.signal() }
-  done.wait()
-  CNContactStore().requestAccess(for: .contacts) { _, _ in done.signal() }
-  done.wait()
-  for app in ["com.apple.mail", "com.spotify.client"]
-  where NSWorkspace.shared.urlForApplication(withBundleIdentifier: app) != nil {
-    let script = "tell application id \"\(app)\" to count windows"
-    NSAppleScript(source: script)?.executeAndReturnError(nil)
-  }
-  copySignalSecret()
-  let settings = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
-  NSWorkspace.shared.open(URL(string: settings)!)
 }
 
 /// server.py opens Signal's database with this. The Keychain would ask a person again after every
 /// update of this app, because it ties a self-signed one to its exact build
 /// (spike:hermes-reads-signal-and-telegram/3).
-func copySignalSecret() {
+func copySignalSecret() -> Bool {
   let item: [CFString: Any] = [
     kSecClass: kSecClassGenericPassword, kSecAttrService: "Signal Safe Storage", kSecReturnData: true,
   ]
   var found: CFTypeRef?
   guard SecItemCopyMatching(item as CFDictionary, &found) == errSecSuccess, let secret = found as? Data
-  else { return }
+  else { return false }
   let folder = NSHomeDirectory() + "/Library/Application Support/MacTools"
   try? FileManager.default.createDirectory(
     atPath: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
   let file = open(folder + "/signal-secret", O_WRONLY | O_CREAT | O_TRUNC, 0o600)
-  guard file >= 0 else { return }
-  try? FileHandle(fileDescriptor: file, closeOnDealloc: true).write(contentsOf: secret)
+  guard file >= 0 else { return false }
+  return (try? FileHandle(fileDescriptor: file, closeOnDealloc: true).write(contentsOf: secret)) != nil
 }
 
 // MARK: calendar
@@ -425,5 +409,5 @@ case "serve": replaceSelf(with: [arguments[0], "serve-inner"])
 case "serve-inner": serve()
 case "telegram": signInToTelegram()
 case "call": call(arguments.count > 2 ? arguments[2] : "")
-default: askForEverything()
+default: showWindow()
 }
