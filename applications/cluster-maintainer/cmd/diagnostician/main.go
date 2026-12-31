@@ -8,6 +8,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings"
@@ -33,11 +34,11 @@ func run() error {
 	if err := limit(env); err != nil {
 		return err
 	}
-	memory, err := diagnostician.OpenMemory(env["MEMORY_DIR"])
+	facts, err := memory.Open(env["MEMORY_DIR"])
 	if err != nil {
 		return err
 	}
-	handler, err := diagnostician.NewHandler(context.Background(), env, memory)
+	handler, err := diagnostician.NewHandler(context.Background(), env, facts)
 	if err != nil {
 		return err
 	}

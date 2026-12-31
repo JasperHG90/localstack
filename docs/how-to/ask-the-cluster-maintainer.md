@@ -1,5 +1,5 @@
 ---
-description: "Ask the cluster maintainer what is wrong with the cluster or what its last update check found, over A2A through agentgateway."
+description: "Ask the cluster maintainer what is wrong with the cluster, what its last update check found or what the AI traces show, over A2A through agentgateway."
 stale_after: 2027-06-26
 sources:
   - resource: deployments/applications/services/agentgateway/gateway.yaml
@@ -15,7 +15,8 @@ Ask why something in the cluster is broken and get a cause, the evidence and a
 next step. The cluster maintainer reads the logs, the metrics and Nomad's job
 state, and changes nothing in the cluster. Your question and the log lines it
 finds go to the model `ollama/deepseek-v4.1-flash:1214`. You can also ask what
-the last check for updates found, or start one.
+the last check for updates found, or start one, and ask what the traces of your
+AI agents show.
 
 On your phone, ask Hermes on Telegram instead, such as "what did the maintainer
 find?" or "let the maintainer check for updates".
@@ -80,6 +81,24 @@ with its log lines, send the same request to
 `https://agentgateway.lab.orangecluster.nl/a2a/cluster-diagnostician`. You
 should see the headings `Cause`, `Evidence` and `Next step`.
 
+### Step 5: Ask the analyst about the AI traces
+
+Every morning Hermes sends you the analyst's report on the calls of your AI
+agents. To ask more, send the same request to
+`https://agentgateway.lab.orangecluster.nl/a2a/cluster-analyst`, with a text
+such as `Which agent used the most tokens today?`. You should see an answer with
+numbers and a trace id, which you can look up in OpenObserve.
+
+Parts of prompts and tool results go to the model named above. The analyst masks
+secrets in known formats first.
+
+### Step 6: Tell the analyst which improvement you took
+
+Send it a text such as `I took the second improvement of your last report` or `I
+refuse the first one, because that tool is meant to fail there`. It knows its
+last report, and remembers your decision for later ones. A reply on Telegram
+does not reach it: that goes to Hermes, which does not keep the report.
+
 ## Additional resources
 
 - [How to ask the lab's agents from a coding
@@ -89,5 +108,5 @@ should see the headings `Cause`, `Evidence` and `Next step`.
   reference](../reference/llm-gateway.md#the-cluster-maintainer-over-a2a): who
   may call which agent, and the methods they take.
 - [The cluster maintainer's
-  README](../../applications/cluster-maintainer/README.md): how the three
+  README](../../applications/cluster-maintainer/README.md): how the
   programs work, and how to run them on your machine.

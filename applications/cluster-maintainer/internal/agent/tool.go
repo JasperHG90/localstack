@@ -15,7 +15,7 @@ const MaxResult = 16_000
 
 // NewTool turns a failure into an answer the model can read and act on. An error
 // from a tool would end the whole run.
-func NewTool[In any](name, description string, call func(context.Context, In) (any, error)) (tool.InvokableTool, error) {
+func NewTool[In any](name, description string, call func(context.Context, In) (any, error), options ...utils.Option) (tool.InvokableTool, error) {
 	return utils.InferTool(name, description, func(ctx context.Context, in In) (string, error) {
 		out, err := call(ctx, in)
 		if err != nil {
@@ -26,5 +26,5 @@ func NewTool[In any](name, description string, call func(context.Context, In) (a
 		}
 		body, err := json.Marshal(out)
 		return api.Clip(string(body), MaxResult), err
-	})
+	}, options...)
 }

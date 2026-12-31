@@ -133,13 +133,15 @@ scrape_configs:
       - source_labels: [node]
         target_label: instance
 
-  # The cluster maintainer's agents on that board. The third has no port.
+  # The cluster maintainer's agents on that board. The maintainer has no port.
   - job_name: cluster_maintainer
     static_configs:
       - targets: ["192.168.2.48:8080"]
         labels: {instance: orchestrator}
       - targets: ["192.168.2.48:8081"]
         labels: {instance: diagnostician}
+      - targets: ["192.168.2.48:8082"]
+        labels: {instance: analyst}
 
   # Auto-discover any service tagged "prometheus" in Consul
   - job_name: consul_services

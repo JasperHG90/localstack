@@ -572,6 +572,14 @@ its three datasets. Scorers and the log streams answer it 403.
 `default/openobserve-dataset-feeder/openobserve`. OpenObserve shows a token only
 when it makes or rotates one. To rotate, set `token` there to `unset` and apply.
 
+The [trace
+analyst](/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md) signs in
+the same way, as `cluster-analyst@lab.orangecluster.nl` with the role
+`cluster_analyst`. That role reads the `default` traces stream and the scores in
+`_llm_scores`, and nothing else. Its token is in
+`default/cluster-maintainer/openobserve-analyst`, and after a rotation the
+board's playbook has to run again.
+
 **The guarded prompts.** The same job copies each prompt
 [llm-guard](/components/llm-guard.md) scored in the last 24 hours into dataset
 `guard_prompts`. The input is the one message, the output is d1's verdict
@@ -989,8 +997,8 @@ active and waiting requests, request and token rates, cache efficiency,
 prefill and generation speed, model memory and per-model usage. oMLX runs
 outside Nomad, so it has no log panel.
 
-`Cluster maintainer` (`cluster-maintainer.json`) charts the tasks of the two
-agents on [the RISC-V board](/nodes/orange-pi-rv2.md), from the
+`Cluster maintainer` (`cluster-maintainer.json`) charts the tasks of the three
+agents with a port on [the RISC-V board](/nodes/orange-pi-rv2.md), from the
 `cluster_maintainer` scrape job. `Node Detail` got its `Time since start` panel
 on 2026-12-27. Until then no boot time reached OpenObserve, and the
 diagnostician said that a node had not restarted when it had.

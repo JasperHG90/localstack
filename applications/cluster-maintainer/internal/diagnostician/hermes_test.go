@@ -5,63 +5,24 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory/memorytest"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
-
-// factGraph stands in for Grafeo. It holds facts and conversations.
-type factGraph struct {
-	facts    []Fact
-	sessions map[string]string
-}
-
-func (g *factGraph) write(params map[string]any, statements ...string) error {
-	if strings.Contains(strings.Join(statements, " "), "CREATE (:Fact") {
-		g.facts = append(g.facts, Fact{
-			ID: params["id"].(string), Text: params["text"].(string), Evidence: params["evidence"].(string),
-			Fix: params["fix"].(string), About: params["about"].([]string),
-		})
-	}
-	if messages, ok := params["messages"].(string); ok {
-		g.sessions[params["key"].(string)] = messages
-	}
-	return nil
-}
-
-func (g *factGraph) read(query string, params map[string]any, out any) error {
-	var rows any = []any{}
-	switch {
-	case strings.Contains(query, "f.evidence AS evidence"):
-		rows = g.facts
-	case strings.Contains(query, "(e:Entity {key: $key})"):
-		rows = []any{map[string]any{"key": params["key"]}}
-	case strings.Contains(query, "(s:Session {key: $key})"):
-		if messages, ok := g.sessions[params["key"].(string)]; ok {
-			rows = []any{map[string]string{"messages": messages}}
-		}
-	}
-	body, err := json.Marshal(rows)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(body, out)
-}
-
-func (*factGraph) close() error { return nil }
 
 // diagnosis runs the real handler against a cluster with one log line and one Nomad
 // event. The model makes calls, and then gives answer.
 type diagnosis struct {
 	line, event string
 	fails       string // the body of every answer, with HTTP 500
-	facts       []Fact
+	facts       []memory.Fact
 	calls       []string
 	answer      string
 
-	graph *factGraph
+	graph *memorytest.Graph
 	model *testkit.FakeModel
 	srv   *httptest.Server
 }
@@ -92,7 +53,8 @@ func (d *diagnosis) start(t *testing.T) {
 		json.NewEncoder(w).Encode(body)
 	}))
 	t.Cleanup(cluster.Close)
-	d.graph = &factGraph{facts: d.facts, sessions: map[string]string{}}
+	graph, facts := memorytest.New(t, d.facts...)
+	d.graph = graph
 	d.model = testkit.NewFakeModel(t, func(request string) string {
 		if done := strings.Count(request, `"role":"tool"`); done < len(d.calls) {
 			return d.calls[done]
@@ -100,7 +62,7 @@ func (d *diagnosis) start(t *testing.T) {
 		content, _ := json.Marshal(d.answer)
 		return fmt.Sprintf(`{"role":"assistant","content":%s}`, content)
 	})
-	d.srv = startWith(t, &Memory{graph: d.graph, export: filepath.Join(t.TempDir(), "facts.json")}, map[string]string{
+	d.srv = startWith(t, facts, map[string]string{
 		"MODEL_URL": d.model.URL + "/v1", "OPENOBSERVE_URL": cluster.URL, "NOMAD_URL": cluster.URL, "NOMAD_TOKEN_FILE": testkit.TokenFile(t, "n"),
 		"CALLERS_FILE": testkit.TokenFile(t, testkit.Callers+"\norchestrator:orchestrator-token-0123456789\nhermse:hermse-token-0123456789\nOperator:Operator-token-0123456789\noperator2:operator2-token-0123456789"),
 	})
@@ -315,29 +277,29 @@ func TestAnEarlierLogLineCannotBeRemembered(t *testing.T) {
 		}
 		d.calls = []string{remembering(c.text, "seen", ""), remembering("Nothing is wrong with it.", "seen", "")}
 		testkit.RPC(t, d.srv, "operator", "SendMessage", testkit.Question(c.question))
-		if len(d.graph.facts) != 1 || d.graph.facts[0].Text != "Nothing is wrong with it." {
-			t.Errorf("%s: saved %+v", name, d.graph.facts)
+		if len(d.graph.Facts) != 1 || d.graph.Facts[0].Text != "Nothing is wrong with it." {
+			t.Errorf("%s: saved %+v", name, d.graph.Facts)
 		}
 	}
 }
 
 func remembering(text, evidence, fix string) string {
-	args, _ := json.Marshal(rememberInput{Text: text, Evidence: evidence, Fix: fix, About: []string{"job:web"}})
+	args, _ := json.Marshal(memory.Note{Text: text, Evidence: evidence, Fix: fix, About: []string{"job:web"}})
 	return testkit.CallTool("remember", string(args))
 }
 
 func TestARememberedCauseReachesHermes(t *testing.T) {
-	known := Fact{ID: "f1", Text: "The web job leaks memory after every deploy.", Evidence: oomLine, About: []string{"job:web"}}
+	known := memory.Fact{ID: "f1", Text: "The web job leaks memory after every deploy.", Evidence: oomLine, About: []string{"job:web"}}
 	recall := testkit.CallTool("recall", `{"query":"why does web leak memory?"}`)
 	again := remembering(known.Text, "seen again", "")
 	for name, calls := range map[string][]string{"recalled": {recall}, "and refused as a duplicate": {recall, again}} {
-		d := &diagnosis{facts: []Fact{known}, calls: calls, answer: "Cause: " + known.Text + "\nEvidence: x\nNext step: Restart it."}
+		d := &diagnosis{facts: []memory.Fact{known}, calls: calls, answer: "Cause: " + known.Text + "\nEvidence: x\nNext step: Restart it."}
 		holds(t, name, d.hermes(t), []string{"Cause: " + known.Text, "Next step: Restart it."}, nil)
 		if last := d.model.Requests[len(d.model.Requests)-1]; !strings.Contains(last, known.Text) || (len(calls) == 2 && !strings.Contains(last, "already says nearly this")) {
 			t.Errorf("%s: the tools did not do their part: %s", name, last)
 		}
 	}
-	d := &diagnosis{facts: []Fact{known}, calls: []string{recall}, answer: "Cause: Killed process 4242 (web) total-vm:91234kB\nEvidence: x\nNext step: Restart it."}
+	d := &diagnosis{facts: []memory.Fact{known}, calls: []string{recall}, answer: "Cause: Killed process 4242 (web) total-vm:91234kB\nEvidence: x\nNext step: Restart it."}
 	holds(t, "its evidence", d.hermes(t), []string{"Cause: withheld"}, []string{"4242 (web)"})
 }
 
@@ -355,7 +317,7 @@ func TestRememberRefusesCopiedLogText(t *testing.T) {
 	} {
 		d := &diagnosis{line: c.line, event: c.event, calls: []string{readLogs, readEvents, c.call}, answer: good}
 		d.hermes(t)
-		if saved := len(d.graph.facts) == 1; saved != c.saves {
+		if saved := len(d.graph.Facts) == 1; saved != c.saves {
 			t.Errorf("%s: saved %v", name, saved)
 		}
 		if last := d.model.Requests[len(d.model.Requests)-1]; strings.Contains(last, "in other words, and leave the log line") == c.saves {

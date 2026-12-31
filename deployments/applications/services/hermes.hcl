@@ -26,6 +26,9 @@ WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- with secret "${diagnosis_report_secret}" }}
 DIAGNOSIS_WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- end }}
+{{- with secret "${trace_report_secret}" }}
+TRACES_WEBHOOK_SECRET={{ .Data.data.secret }}
+{{- end }}
 {{- with secret "${github_triage_secret}" }}
 GITHUB_TRIAGE_WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- end }}
@@ -637,10 +640,13 @@ EOPUSH
         data        = <<-EOT
           #!/bin/sh
           set -e
-          # Without it Hermes would take the reference in config.yaml, which is in
+          # Without one of them Hermes would take the reference in config.yaml, which is in
           # git, as the secret. With an empty one its webhook would not start.
           case "$DIAGNOSIS_WEBHOOK_SECRET" in
             "" | "$"*) echo "DIAGNOSIS_WEBHOOK_SECRET has no value" >&2; exit 1 ;;
+          esac
+          case "$TRACES_WEBHOOK_SECRET" in
+            "" | "$"*) echo "TRACES_WEBHOOK_SECRET has no value" >&2; exit 1 ;;
           esac
           case "$GITHUB_TRIAGE_WEBHOOK_SECRET" in
             "" | "$"*) echo "GITHUB_TRIAGE_WEBHOOK_SECRET has no value" >&2; exit 1 ;;

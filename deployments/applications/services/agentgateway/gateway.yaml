@@ -134,6 +134,17 @@ routes:
       - require: 'request.method == "POST"'
   backends:
   - host: 127.0.0.1:8644
+# The analyst's daily report on the AI traces, the same way.
+- name: hermes-trace-report
+  gateways: default
+  matches:
+  - path: {exact: /webhooks/cluster-analyst}
+  policies:
+    authorization:
+      rules:
+      - require: 'request.method == "POST"'
+  backends:
+  - host: 127.0.0.1:8644
 # GitHub's issue events, from the internet through Tailscale Funnel on firebat (ADR 0085).
 # Funnel also passes on every path below this one, so the match must stay exact.
 - name: hermes-github-triage

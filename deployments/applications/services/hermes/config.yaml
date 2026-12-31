@@ -182,6 +182,13 @@ gateway:
             prompt: "{text}"
             deliver: "telegram"
             deliver_only: true
+          # The analyst's daily report. A model wrote it from the AI traces, so the same holds.
+          cluster-analyst:
+            secret: "$$${env:TRACES_WEBHOOK_SECRET}"
+            signature: "generic"
+            prompt: "{text}"
+            deliver: "telegram"
+            deliver_only: true
           # GitHub's events, from the internet (ADR 0085). The one route that runs a model.
           # The plugin github_triage limits what that run can do, and sends its draft.
           github-triage:

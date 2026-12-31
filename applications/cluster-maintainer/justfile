@@ -14,12 +14,13 @@ _compose := "LOCAL_GROUP=$(id -g) docker compose -p " + project + " --profile " 
 test:
     docker run --rm {{ _repo }} golang:1.27-trixie bash -euc 'test -z "$(gofmt -l .)"; go vet ./...; go test -count=1 ./...'
 
-# The diagnostician's tests with its real memory, on this machine's architecture.
+# The tests of the memory and of the two agents that have one, with the real library, on this machine's architecture.
 test-memory: _grafeo-native
     docker run --rm {{ _repo }} golang:1.27-trixie bash -euc 'export CGO_LDFLAGS=-L$PWD/lib/native LD_LIBRARY_PATH=$PWD/lib/native CGO_CFLAGS=-Wno-deprecated-declarations; \
-      go vet -tags grafeo ./internal/diagnostician; go test -count=1 -v -tags grafeo ./internal/diagnostician' | tee lib/test-memory.log
+      go vet -tags grafeo ./internal/memory ./internal/diagnostician ./internal/analyst; go test -count=1 -v -tags grafeo ./internal/memory ./internal/diagnostician ./internal/analyst' | tee lib/test-memory.log
     grep -q '^--- PASS: TestRememberAndRecall ' lib/test-memory.log
     grep -q '^--- PASS: TestAConversationSurvivesARestart ' lib/test-memory.log
+    grep -q '^--- PASS: TestTheAnalystsMemorySurvivesARestart ' lib/test-memory.log
 
 # Grafeo's C library for this machine, as the Dockerfile fetches it.
 _grafeo-native:
@@ -29,8 +30,8 @@ _grafeo-native:
 grafeo:
     docker build --platform linux/riscv64 --target grafeo --output lib/riscv64 .
 
-# The four images, for this machine or for another PLATFORM such as linux/riscv64.
-images PLATFORM="": (_build PLATFORM "diagnostician maintainer orchestrator proxy")
+# The five images, for this machine or for another PLATFORM such as linux/riscv64.
+images PLATFORM="": (_build PLATFORM "diagnostician analyst maintainer orchestrator proxy")
 
 # Provenance would give an unchanged image a new id, and `just ask` would then restart
 # every program, which loses the orchestrator's running work.
@@ -39,15 +40,15 @@ _build PLATFORM TARGETS:
       docker build -q --provenance=false {{ if PLATFORM == "" { "" } else { "--platform " + PLATFORM } }} --target $target -t cluster-maintainer-$target:{{ if PLATFORM == "" { "local" } else { file_name(PLATFORM) } }} .; done
 
 # Try to break out of the built images. Without a NAME it runs every test in images_test.py.
-test-sandbox NAME="": images (_build "" "diagnostician-attack maintainer-attack orchestrator-attack peer")
+test-sandbox NAME="": images (_build "" "diagnostician-attack analyst-attack maintainer-attack orchestrator-attack peer")
     python3 images_test.py {{ NAME }}
 
 # The same on another machine, which HOST reaches over ssh, such as `just test-sandbox-on orangepi@192.168.2.48`.
 [script("bash")]
-test-sandbox-on HOST PLATFORM="linux/riscv64" NAME="": (_build PLATFORM "diagnostician maintainer orchestrator proxy diagnostician-attack maintainer-attack orchestrator-attack peer")
+test-sandbox-on HOST PLATFORM="linux/riscv64" NAME="": (_build PLATFORM "diagnostician analyst maintainer orchestrator proxy diagnostician-attack analyst-attack maintainer-attack orchestrator-attack peer")
     set -euo pipefail
     export DOCKER_HOST=ssh://{{ HOST }} TAG={{ file_name(PLATFORM) }}
-    DOCKER_HOST= docker save $(for name in diagnostician maintainer orchestrator proxy {diagnostician,maintainer,orchestrator}-attack peer; do echo cluster-maintainer-$name:$TAG; done) | gzip -1 | docker load -q
+    DOCKER_HOST= docker save $(for name in diagnostician analyst maintainer orchestrator proxy {diagnostician,analyst,maintainer,orchestrator}-attack peer; do echo cluster-maintainer-$name:$TAG; done) | gzip -1 | docker load -q
     python3 images_test.py {{ NAME }}
 
 # The seccomp filter's test on every architecture the images are built for, emulated.
@@ -55,10 +56,11 @@ test-filter:
     docker run --rm {{ _repo }} golang:1.27-trixie bash -euc 'export CGO_ENABLED=0; for arch in arm64 amd64 riscv64; do GOARCH=$arch go test -c -buildvcs=false -o lib/filter-$arch.test ./internal/sandbox; done'
     for arch in arm64 amd64 riscv64; do docker run --rm --platform linux/$arch -v "$PWD/lib:/lib-test:ro" gcr.io/distroless/static-debian13:nonroot /lib-test/filter-$arch.test -test.v; done
 
-# The diagnostician's tests on emulated riscv64. Run `just grafeo` first.
+# The tests of the memory and of the two agents that have one, on emulated riscv64. Run `just grafeo` first.
 test-board:
-    docker run --rm {{ _repo }} golang:1.27-trixie bash -euc "{{ _cross }}; {{ _env }}; go test -c -buildvcs=false {{ _flags }} -o lib/diagnostician.test ./internal/diagnostician"
-    docker run --rm --platform linux/riscv64 -v "$PWD/lib:/lib-test:ro" alpine /lib-test/diagnostician.test
+    docker run --rm {{ _repo }} golang:1.27-trixie bash -euc "{{ _cross }}; {{ _env }}; for name in memory diagnostician analyst; do go test -c -buildvcs=false {{ _flags }} -o lib/\$name.test ./internal/\$name; done"
+    for name in memory diagnostician; do docker run --rm --platform linux/riscv64 -v "$PWD/lib:/lib-test:ro" alpine /lib-test/$name.test; done
+    docker run --rm --platform linux/riscv64 -v "$PWD/lib:/lib-test:ro" alpine /lib-test/analyst.test -test.skip TheMaskIsTheGateways
 
 # Build the images and start them on this machine. `just mode=live up` uses the real services.
 up: images (_build "" "fakes") _credentials
@@ -72,7 +74,7 @@ ask QUESTION AGENT="orchestrator": up
 check: up
     {{ _compose }} run --rm -T maintainer check
 
-# Stop the agents. The diagnostician keeps its memory unless you add `-v`.
+# Stop the agents. The two with a memory keep it unless you add `-v`.
 down *ARGS:
     {{ _compose }} down {{ ARGS }}
 
@@ -88,13 +90,13 @@ _credentials:
     set -euo pipefail
     umask 027
     folder=local/{{ mode }}
-    mkdir -p $folder/{caller,diagnostician,hermes,maintainer,orchestrator}
+    mkdir -p $folder/{caller,analyst,diagnostician,hermes,maintainer,orchestrator}
     token() { [ -s $1 ] || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > $1; cat $1; }
     # Every caller has another token for each agent. With one token for all, an agent
     # could read the operator's in its own callers file, and pose as the operator.
-    for agent in diagnostician maintainer orchestrator; do
+    for agent in analyst diagnostician maintainer orchestrator; do
       callers="operator:$(token $folder/caller/$agent-token)"
-      if [ $agent != orchestrator ]; then callers+=$'\n'"orchestrator:$(token $folder/orchestrator/$agent-token)"; fi
+      if [ $agent != orchestrator ] && [ $agent != analyst ]; then callers+=$'\n'"orchestrator:$(token $folder/orchestrator/$agent-token)"; fi
       if [ $agent = diagnostician ]; then callers+=$'\n'"openobserve:$(token $folder/caller/openobserve-token)"; fi
       cmp -s <(echo "$callers") $folder/$agent/callers || echo "$callers" > $folder/$agent/callers
     done
@@ -102,8 +104,9 @@ _credentials:
     if [ {{ mode }} = fakes ]; then
       token $folder/hermes/cluster-maintainer > $folder/orchestrator/report-secret
       token $folder/hermes/cluster-diagnostician > $folder/diagnostician/report-secret
+      token $folder/hermes/cluster-analyst > $folder/analyst/report-secret
     fi
-    for file in {diagnostician,maintainer,orchestrator}/gateway-token diagnostician/openobserve-login maintainer/github-token {diagnostician,orchestrator}/report-secret; do
+    for file in {analyst,diagnostician,maintainer,orchestrator}/gateway-token {analyst,diagnostician}/openobserve-login maintainer/github-token {analyst,diagnostician,orchestrator}/report-secret; do
       if [ ! -s $folder/$file ]; then
         if [ {{ mode }} = live ]; then echo "$folder/$file is missing. The README says what goes in it." >&2; exit 1; fi
         echo made:up > $folder/$file

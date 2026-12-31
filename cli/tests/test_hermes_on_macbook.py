@@ -538,6 +538,7 @@ def test_the_start_syncs_then_prunes_then_runs_the_gateway(tmp_path: Path) -> No
     env = folders | {
         "PATH": path,
         "DIAGNOSIS_WEBHOOK_SECRET": "x",
+        "TRACES_WEBHOOK_SECRET": "x",
         "GITHUB_TRIAGE_WEBHOOK_SECRET": "x",
     }
     subprocess.run(["sh", str(script)], env=env, check=True)

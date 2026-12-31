@@ -14,6 +14,7 @@ import (
 
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api"
+	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server"
 	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
@@ -128,7 +129,7 @@ func serve(t *testing.T, m *testkit.FakeModel, f *fakeCluster) *httptest.Server 
 	return serveWith(t, m, f, testMemory(t))
 }
 
-func serveWith(t *testing.T, m *testkit.FakeModel, f *fakeCluster, memory *Memory) *httptest.Server {
+func serveWith(t *testing.T, m *testkit.FakeModel, f *fakeCluster, facts *memory.Memory) *httptest.Server {
 	tools, err := f.cluster(t).Tools()
 	if err != nil {
 		t.Fatal(err)
@@ -141,7 +142,7 @@ func serveWith(t *testing.T, m *testkit.FakeModel, f *fakeCluster, memory *Memor
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(newServer(diagnose, callers, "https://gateway.test/a2a/cluster", memory, &alerts{}))
+	srv := httptest.NewServer(newServer(diagnose, callers, "https://gateway.test/a2a/cluster", facts, &alerts{}))
 	t.Cleanup(srv.Close)
 	return srv
 }
@@ -210,7 +211,7 @@ func TestEmbedderKeepsTheOrder(t *testing.T) {
 		io.WriteString(w, `{"data":[{"index":1,"embedding":[2]},{"index":0,"embedding":[1]}]}`)
 	}))
 	defer srv.Close()
-	embed := Embedder(api.New(srv.URL, srv.Client()), "embark/embedding")
+	embed := memory.Embedder(api.New(srv.URL, srv.Client()), "embark/embedding")
 	if got, err := embed(context.Background(), []string{"a", "b"}); err != nil || got[0][0] != 1 || got[1][0] != 2 {
 		t.Error(got, err)
 	}

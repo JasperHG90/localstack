@@ -119,8 +119,8 @@ loopback.
   `/metrics` sits outside its auth, beside `/healthz`. The `node` and `nomad` jobs
   relabel `instance` to the hostname. The `node` job also has the RISC-V board,
   which is not a cluster node and runs Ubuntu's node_exporter.
-- `cluster_maintainer`, the two agents on that board, by address. Their
-  `/metrics` asks for no token, and the board lets in only the nodes of
+- `cluster_maintainer`, the three agents with a port on that board, by address.
+  Their `/metrics` asks for no token, and the board lets in only the nodes of
   Prometheus and agentgateway. See [orange-pi-rv2](/nodes/orange-pi-rv2.md).
 - `omlx`, an exporter on `192.168.2.14:9101` beside the operator's LAN LLM
   server, which is not a cluster node. Its `up` says the exporter answers.

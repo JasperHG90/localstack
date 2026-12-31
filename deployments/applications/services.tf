@@ -269,6 +269,7 @@ resource "nomad_job" "hermes" {
 
       maintainer_report_secret = vault_kv_secret_v2.hermes_maintainer_report.path
       diagnosis_report_secret  = vault_kv_secret_v2.hermes_diagnosis_report.path
+      trace_report_secret      = vault_kv_secret_v2.hermes_trace_report.path
       github_triage_secret     = vault_kv_secret_v2.hermes_github_triage.path
 
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
@@ -1045,6 +1046,7 @@ locals {
   # Who calls each of the cluster maintainer's programs: the callers agentgateway
   # lets in, and for two of them the orchestrator.
   cluster_maintainer_callers = {
+    analyst       = var.cluster_maintainer_a2a_callers["analyst"]
     diagnostician = setunion(var.cluster_maintainer_a2a_callers["diagnostician"], ["orchestrator"])
     maintainer    = toset(["orchestrator"])
     orchestrator  = var.cluster_maintainer_a2a_callers["orchestrator"]
@@ -1064,6 +1066,7 @@ locals {
   cluster_maintainer_routes = [
     { program = "orchestrator", path = "/a2a/cluster-maintainer", host = "192.168.2.48:8080" },
     { program = "diagnostician", path = "/a2a/cluster-diagnostician", host = "192.168.2.48:8081" },
+    { program = "analyst", path = "/a2a/cluster-analyst", host = "192.168.2.48:8082" },
   ]
   # The token agentgateway shows Hermes for each A2A caller.
   hermes_a2a_names = {

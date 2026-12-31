@@ -121,12 +121,12 @@ func (a *alerts) run() {
 
 // diagnose returns the report on group.
 func (a *alerts) diagnose(group []alert) string {
-	var report strings.Builder
-	report.WriteString("Diagnosis of what OpenObserve raised:\n")
+	var text strings.Builder
+	text.WriteString("Diagnosis of what OpenObserve raised:\n")
 	for _, one := range group {
-		report.WriteString("- " + one.line() + "\n")
+		text.WriteString("- " + one.line() + "\n")
 	}
-	report.WriteString("\n")
+	text.WriteString("\n")
 
 	ctx, cancel := context.WithTimeout(a.ctx, server.RunTimeout)
 	defer cancel()
@@ -140,16 +140,16 @@ func (a *alerts) diagnose(group []alert) string {
 	}
 	slog.Info("alerts diagnosed", "alerts", len(group), "seconds", time.Since(start).Seconds(), "error", err)
 	if err != nil {
-		report.WriteString("The diagnosis failed before it reached an answer. The cause is in the log of " + Name + ".")
-		return report.String()
+		text.WriteString("The diagnosis failed before it reached an answer. The cause is in the log of " + Name + ".")
+		return text.String()
 	}
 	answer, component := a.update(answer)
-	diagnosis := filtered(ctx, answer, withoutLinks)
-	report.WriteString(diagnosis)
+	diagnosis := filtered(ctx, answer, report.WithoutLinks)
+	text.WriteString(diagnosis)
 	if component != "" && diagnosis != noHeadings {
-		report.WriteString("\n\nA newer version may help. To start the update, tell Hermes: update " + component)
+		text.WriteString("\n\nA newer version may help. To start the update, tell Hermes: update " + component)
 	}
-	return report.String()
+	return text.String()
 }
 
 func (a *alerts) question(group []alert) string {
@@ -188,7 +188,7 @@ var tags = regexp.MustCompile(`^(\[\w+\] )+`)
 func (one alert) line() string {
 	first, _, _ := strings.Cut(tags.ReplaceAllString(one.description, ""), ". ")
 	first = strings.TrimSuffix(first, ".") + "."
-	name, line := withoutLinks(one.name), withoutLinks(one.name+": "+first)
+	name, line := report.WithoutLinks(one.name), report.WithoutLinks(one.name+": "+first)
 	switch {
 	case secrets.Found(name):
 		return "An alert whose text is withheld, because it holds a secret."
@@ -196,26 +196,4 @@ func (one alert) line() string {
 		return name + ": withheld, because the text holds a secret."
 	}
 	return line
-}
-
-var (
-	// The target of a Markdown link may hold one pair of parentheses.
-	markdownLink = regexp.MustCompile(`!?\[([^\[\]]*)\]\((?:[^()]|\([^()]*\))*\)`)
-	bareLink     = regexp.MustCompile(`(?i)<?[a-z][a-z0-9+.-]*://[^\s<>]*>?`)
-)
-
-// withoutLinks keeps the words of a link and drops its target, because Hermes makes
-// every link one that can be clicked. It goes on until nothing changes: taking one
-// link out can make another.
-func withoutLinks(text string) string {
-	for {
-		next := markdownLink.ReplaceAllString(text, "$1")
-		next = bareLink.ReplaceAllStringFunc(next, func(link string) string {
-			return "(link removed)" + link[len(strings.TrimRight(link, ".,;:!?)")):]
-		})
-		if next == text {
-			return strings.ReplaceAll(text, "](", "] (")
-		}
-		text = next
-	}
 }

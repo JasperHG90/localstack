@@ -80,9 +80,10 @@ answers for a while.
 
 ## The cluster maintainer over A2A
 
-Two routes lead off the cluster, to the [RISC-V board](/nodes/orange-pi-rv2.md)
-at `192.168.2.48`: `/a2a/cluster-maintainer` to port 8080 and
-`/a2a/cluster-diagnostician` to 8081. `gateway.yaml` makes both from
+Three routes lead off the cluster, to the [RISC-V
+board](/nodes/orange-pi-rv2.md) at `192.168.2.48`: `/a2a/cluster-maintainer` to
+port 8080, `/a2a/cluster-diagnostician` to 8081 and `/a2a/cluster-analyst` to
+8082, which only `operator` may use. `gateway.yaml` makes them from
 `cluster_maintainer_routes`, with the rules of the Hermes route below. The
 gateway swaps the caller's Vault token for a token per caller and agent
 (`random_id.cluster_maintainer_a2a`), so an agent knows who asks and cannot use
@@ -105,11 +106,12 @@ Hermes answers `ListTasks` with every caller's tasks, so the route passes five
 methods by name and refuses the rest. What was tried against the real images is
 in `.loop/spikes/hermes-a2a-agentgateway/1`.
 
-The route `hermes-maintainer-report` passes `POST /webhooks/cluster-maintainer` on
-to Hermes's webhook, port 8644, and checks no token: Hermes checks the signature.
-It matches the exact path, because Hermes serves more on that port.
+The route `hermes-maintainer-report` passes `POST /webhooks/cluster-maintainer`
+on to Hermes's webhook, port 8644, and checks no token: Hermes checks the
+signature. It matches the exact path, because Hermes serves more on that port.
 `hermes-diagnosis-report` does the same for the diagnostician, at
-`/webhooks/cluster-diagnostician`.
+`/webhooks/cluster-diagnostician`, and `hermes-trace-report` for the analyst, at
+`/webhooks/cluster-analyst`.
 
 `hermes-github-triage` passes GitHub's events on, at `/webhooks/github-triage`.
 Tailscale Funnel makes that path public

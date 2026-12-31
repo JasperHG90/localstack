@@ -1,6 +1,6 @@
 //go:build grafeo
 
-package diagnostician
+package memory
 
 import (
 	"context"
@@ -9,19 +9,16 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit"
 )
-
-func testMemory(t *testing.T) *Memory { return openTest(t, t.TempDir()) }
 
 func openTest(t *testing.T, dir string) *Memory {
 	t.Helper()
-	m, err := OpenMemory(dir)
+	m, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { m.graph.close() })
+	t.Cleanup(func() { m.Close() })
+	m.Terms = Terms{Kinds: []string{"job", "node"}, Source: "log"}
 	m.Embed = byTopic
 	m.Known = func(_ context.Context, kind, name string) error {
 		if name == "typo" {
@@ -53,28 +50,29 @@ func TestRememberAndRecall(t *testing.T) {
 	dir := t.TempDir()
 	m := openTest(t, dir)
 	task := func() context.Context {
-		return context.WithValue(context.Background(), taskKey{}, &memoryTask{session: "hermes/1"})
+		ctx, _ := Begin(context.Background(), "hermes/1")
+		return ctx
 	}
-	save := func(in rememberInput) string {
+	save := func(in Note) string {
 		t.Helper()
 		if in.Evidence == "" {
 			in.Evidence = "a log line at 10:00"
 		}
-		out, err := m.remember(task(), in)
+		out, err := m.Remember(task(), in)
 		if err != nil {
 			t.Fatal(err)
 		}
 		return strings.TrimPrefix(out.(string), "saved as ")
 	}
-	refuse := func(why string, in rememberInput) {
+	refuse := func(why string, in Note) {
 		t.Helper()
-		if _, err := m.remember(task(), in); err == nil || !strings.Contains(err.Error(), why) {
+		if _, err := m.Remember(task(), in); err == nil || !strings.Contains(err.Error(), why) {
 			t.Errorf("want a refusal with %q, got %v", why, err)
 		}
 	}
 	find := func(query, about string) []Fact {
 		t.Helper()
-		out, err := m.recall(context.Background(), recallInput{Query: query, About: about})
+		out, err := m.Recall(context.Background(), Query{Query: query, About: about})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -85,8 +83,8 @@ func TestRememberAndRecall(t *testing.T) {
 		t.Fatalf("an empty memory answered %v", got)
 	}
 
-	first := save(rememberInput{Text: "openviking restarts because it is OOM killed at 512 MB", About: []string{"job:openviking", "node:radxa"}, Fix: "it's a \"bigger\" limit"})
-	save(rememberInput{Text: "registry fails when the disk is full", About: []string{"job:registry"}})
+	first := save(Note{Text: "openviking restarts because it is OOM killed at 512 MB", About: []string{"job:openviking", "node:radxa"}, Fix: "it's a \"bigger\" limit"})
+	save(Note{Text: "registry fails when the disk is full", About: []string{"job:registry"}})
 	if got := find("which service lacks RAM", ""); len(got) == 0 || got[0].ID != first || len(got[0].About) != 2 || got[0].Fix != "it's a \"bigger\" limit" {
 		t.Errorf("not found by meaning: %+v", got)
 	}
@@ -94,21 +92,21 @@ func TestRememberAndRecall(t *testing.T) {
 		t.Errorf("not found by job: %+v", got)
 	}
 
-	refuse("already says nearly this", rememberInput{Text: "openviking runs out of memory", Evidence: "x", About: []string{"job:openviking"}})
-	refuse("may not exist", rememberInput{Text: "a", Evidence: "x", About: []string{"job:typo"}})
-	refuse("must be job:", rememberInput{Text: "a", Evidence: "x", About: []string{"openviking"}})
-	refuse("secret", rememberInput{Text: "a", Evidence: "token ghp_" + strings.Repeat("a", 36), About: []string{"job:web"}})
-	refuse("still stands", rememberInput{Text: "a", Evidence: "x", About: []string{"job:web"}, Replaces: "nope"})
+	refuse("already says nearly this", Note{Text: "openviking runs out of memory", Evidence: "x", About: []string{"job:openviking"}})
+	refuse("may not exist", Note{Text: "a", Evidence: "x", About: []string{"job:typo"}})
+	refuse("must be job:", Note{Text: "a", Evidence: "x", About: []string{"openviking"}})
+	refuse("secret", Note{Text: "a", Evidence: "token ghp_" + strings.Repeat("a", 36), About: []string{"job:web"}})
+	refuse("still stands", Note{Text: "a", Evidence: "x", About: []string{"job:web"}, Replaces: "nope"})
 
-	second := save(rememberInput{Text: "openviking restarts on a failing health check, not on memory", About: []string{"job:openviking"}, Replaces: first})
+	second := save(Note{Text: "openviking restarts on a failing health check, not on memory", About: []string{"job:openviking"}, Replaces: first})
 	if got := find("openviking memory", "job:openviking"); len(got) != 1 || got[0].ID != second || len(got[0].Replaced) != 1 {
 		t.Errorf("the corrected fact still stands: %+v", got)
 	}
-	refuse("still stands", rememberInput{Text: "a", Evidence: "x", About: []string{"job:web"}, Replaces: first})
+	refuse("still stands", Note{Text: "a", Evidence: "x", About: []string{"job:web"}, Replaces: first})
 
 	// Without the embedding model it finds words, and gives the vector later.
 	m.Embed = func(context.Context, []string) ([][]float32, error) { return nil, errors.New("the Jetson is away") }
-	save(rememberInput{Text: "haproxy logs PR_END_OF_FILE for an expired certificate", About: []string{"job:haproxy"}})
+	save(Note{Text: "haproxy logs PR_END_OF_FILE for an expired certificate", About: []string{"job:haproxy"}})
 	if got := find("what is PR_END_OF_FILE", ""); len(got) != 1 {
 		t.Errorf("not found by word: %+v", got)
 	}
@@ -117,8 +115,9 @@ func TestRememberAndRecall(t *testing.T) {
 		t.Errorf("no vector was given later: %+v", got)
 	}
 
-	full := &memoryTask{session: "hermes/1", saved: maxRemembered}
-	if _, err := m.remember(context.WithValue(context.Background(), taskKey{}, full), rememberInput{Text: "one more", Evidence: "x", About: []string{"job:web"}}); err == nil {
+	full, spent := Begin(context.Background(), "hermes/1")
+	spent.saved = maxRemembered
+	if _, err := m.Remember(full, Note{Text: "one more", Evidence: "x", About: []string{"job:web"}}); err == nil {
 		t.Error("a task saved without limit")
 	}
 	export, err := os.ReadFile(filepath.Join(dir, "facts.json"))
@@ -126,38 +125,25 @@ func TestRememberAndRecall(t *testing.T) {
 		t.Errorf("export: %v %s", err, export)
 	}
 
-	m.graph.close()
+	m.Close()
 	m = openTest(t, dir)
 	if got := find("openviking", "job:openviking"); len(got) != 1 || got[0].ID != second {
 		t.Errorf("lost after a restart: %+v", got)
 	}
 }
 
-func TestAConversationSurvivesARestart(t *testing.T) {
-	dir := t.TempDir()
-	model := testkit.NewFakeModel(t, func(string) string { return `{"role":"assistant","content":"fine"}` })
-	m := openTest(t, dir)
-	testkit.RPC(t, serveWith(t, model, newFakeCluster(t), m), "hermes", "SendMessage", testkit.Question("it's about openviking"))
-	m.graph.close()
-	testkit.RPC(t, serveWith(t, model, newFakeCluster(t), openTest(t, dir)), "hermes", "SendMessage", testkit.Question("and now?"))
-	if last := model.Requests[len(model.Requests)-1]; !strings.Contains(last, "it's about openviking") {
-		t.Error("the conversation was lost")
-	}
-}
-
 func TestACorrectedFactIsSavedAtTheSecondTry(t *testing.T) {
 	dir := t.TempDir()
 	m := openTest(t, dir)
-	task := &memoryTask{session: "hermes/1"}
-	ctx := context.WithValue(context.Background(), taskKey{}, task)
-	in := rememberInput{Text: "the disk is full " + strings.Repeat("a", 600), Evidence: "x", About: []string{"job:typo"}}
-	_, err := m.remember(ctx, in)
+	ctx, task := Begin(context.Background(), "hermes/1")
+	in := Note{Text: "the disk is full " + strings.Repeat("a", 600), Evidence: "x", About: []string{"job:typo"}}
+	_, err := m.Remember(ctx, in)
 	if err == nil || !strings.Contains(err.Error(), "text has 617") || !strings.Contains(err.Error(), "job:typo") {
 		t.Fatalf("the refusal lacks a problem: %v", err)
 	}
 	find := func() []Fact {
 		t.Helper()
-		out, err := m.recall(context.Background(), recallInput{Query: "disk"})
+		out, err := m.Recall(context.Background(), Query{Query: "disk"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -168,10 +154,44 @@ func TestACorrectedFactIsSavedAtTheSecondTry(t *testing.T) {
 		t.Errorf("the refused fact was saved: %v, %d of the task's facts used", find(), task.saved)
 	}
 	in.Text, in.About = "the disk is full", []string{"job:registry"}
-	if _, err := m.remember(ctx, in); err != nil {
+	if _, err := m.Remember(ctx, in); err != nil {
 		t.Fatal(err)
 	}
 	if got := find(); len(got) != 1 || got[0].Text != in.Text {
 		t.Errorf("the corrected fact is not there: %+v", got)
+	}
+}
+func TestRecalledEvidenceIsPrivateWhenItHoldsACopy(t *testing.T) {
+	const line = "out of memory killed process web"
+	for _, c := range []struct {
+		name          string
+		own, sawLine  bool
+		evidence      string
+		countsAsShown bool
+	}{
+		{"an agent that keeps logs as evidence", false, false, line, true},
+		{"its own words", true, false, line, false},
+		{"copied text", true, true, "It says: " + line, true},
+	} {
+		dir := t.TempDir()
+		m := openTest(t, dir)
+		m.Terms.OwnEvidence = c.own
+		ctx, task := Begin(context.Background(), "s")
+		if c.sawLine {
+			task.Shown.Add(line)
+		}
+		if _, err := m.Remember(ctx, Note{Text: "The limit is too low.", Evidence: c.evidence, About: []string{"job:web"}}); err != nil {
+			t.Fatal(err)
+		}
+		m.Close()
+		m = openTest(t, dir)
+		m.Terms.OwnEvidence = c.own
+		later, run := Begin(context.Background(), "later")
+		if _, err := m.Recall(later, Query{Query: "limit", About: "job:web"}); err != nil {
+			t.Fatal(err)
+		}
+		if got := run.Shown.CopiedIn(line); got != c.countsAsShown {
+			t.Errorf("%s: counts as shown text: %v", c.name, got)
+		}
 	}
 }

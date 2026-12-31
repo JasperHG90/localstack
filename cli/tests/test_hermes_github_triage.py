@@ -25,11 +25,11 @@ from packaging.version import InvalidVersion, Version
 
 from tests.test_agentgateway import APPS, REPO_ROOT, SERVICES, _block, _gateway
 from tests.test_hermes_on_macbook import run_config_step
-from tests.test_maintainer_report import DIAGNOSIS, PATH, _start_script, _webhook
+from tests.test_maintainer_report import DIAGNOSIS, PATH, TRACES, _start_script, _webhook
 
 PLUGIN = SERVICES / "hermes" / "github_triage.py"
 SECRET = "GITHUB_TRIAGE_WEBHOOK_SECRET"
-REPORTS = {PATH.rsplit("/", 1)[1], DIAGNOSIS.rsplit("/", 1)[1]}
+REPORTS = {path.rsplit("/", 1)[1] for path in (PATH, DIAGNOSIS, TRACES)}
 OPERATOR = "4242"
 PAGES = REPO_ROOT / "docs"
 
@@ -97,7 +97,12 @@ def test_hermes_does_not_start_without_the_triage_secret(tmp_path: Path) -> None
     def start(**env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["sh", str(script)],
-            env={"PATH": f"{tmp_path}:/usr/bin:/bin", "DIAGNOSIS_WEBHOOK_SECRET": "a-Real", **env},
+            env={
+                "PATH": f"{tmp_path}:/usr/bin:/bin",
+                "DIAGNOSIS_WEBHOOK_SECRET": "a-Real",
+                "TRACES_WEBHOOK_SECRET": "a-Real",
+                **env,
+            },
             capture_output=True,
             text=True,
             timeout=30,
@@ -128,7 +133,7 @@ def test_the_gateway_passes_on_one_exact_path_for_post(tmp_path: Path) -> None:
     backend = {"host": f"127.0.0.1:{_webhook()['extra']['port']}"}
     routes = [r for r in _gateway(tmp_path)["routes"] if backend in r["backends"]]
     assert [m for r in routes for m in r["matches"]] == [
-        {"path": {"exact": path}} for path in (PATH, DIAGNOSIS, triage_path())
+        {"path": {"exact": path}} for path in (PATH, DIAGNOSIS, TRACES, triage_path())
     ]
     assert routes[-1]["policies"] == {
         "authorization": {"rules": [{"require": 'request.method == "POST"'}]}
