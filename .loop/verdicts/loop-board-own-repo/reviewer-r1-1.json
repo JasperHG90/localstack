@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "ADR 0073 and ADR 0074 name scripts/loop_board_sync.py in sources, which this change deletes. The okf-bundle rule asks for a dated line under Corrections in each accepted record whose path went stale; neither got one.",
+      "anchor": ".okf/decisions/0073-github-mirrors-the-loop-s-tickets-one-way.md:11",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The how-to now sends readers to loop-board's setup steps for another repository, and those call sync.yaml@v1, but loop-board has no v1 tag or branch, so a second repository that follows them gets a workflow that cannot start. Push the v1 tag (or change the README) before this lands.",
+      "anchor": "docs/how-to/set-up-the-loop-board.md:56",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b32acdab3d5c54e2098571a2d6d5e4e6c9cc613ad397b13818ae48f7019dbac1",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T11:52:07+00:00",
+  "checklist": null
+}
