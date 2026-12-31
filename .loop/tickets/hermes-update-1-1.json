@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-update-1-1",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -48,7 +48,7 @@
   "split": "j-20261230T231750+0000-4d96e619",
   "split_plan_hash": "2a3816403f49d3ae46ee50af601135bca0fb5c4c2ef3c7983f40f8a756180c36",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "fe2ee9071551ba6af5e3040bf247af8f73b58cf3",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -206,8 +206,14 @@
       "to": "verifying",
       "at": "2026-12-31T00:23:17+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T00:24:42+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T00:23:50+00:00"
+  "at": "2026-12-31T00:24:42+00:00"
 }
