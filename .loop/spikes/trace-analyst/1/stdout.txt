@@ -1,0 +1,15 @@
+calls per caller: 1.3s rows=7 scan_mb=714
+   {'gateway_caller': 'llm-guard', 'n': 953, 'chars': 7069620}
+   {'gateway_caller': 'local-dev', 'n': 1248, 'chars': 338914948}
+   {'gateway_caller': 'hermes', 'n': 763, 'chars': 87738586}
+   {'gateway_caller': 'cluster-orchestrator', 'n': 2, 'chars': 2784}
+   {'n': 3304, 'chars': 1221720}
+   {'gateway_caller': 'openviking', 'n': 649, 'chars': 12875528}
+   {'gateway_caller': 'cluster-diagnostician', 'n': 221, 'chars': 22860852}
+status codes: 0.2s rows=4 scan_mb=714
+   {'n': 3301}
+   {'code': '200', 'n': 4937}
+   {'code': '400', 'n': 1}
+   {'code': '403', 'n': 6}
+50 newest full calls: 0.3s rows=50 scan_mb=2
+guard prompts, 24h: {'kept or repeated text': 399, 'openviking, no hit': 639, 'masked': 9, 'secrets': 1}
