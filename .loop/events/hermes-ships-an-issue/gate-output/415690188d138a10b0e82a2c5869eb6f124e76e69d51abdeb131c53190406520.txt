@@ -1,0 +1,6 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+ERROR: not found: /home/vscode/workspace.worktrees/hermes-ships-an-issue/cli/tests/test_hermes_github_triage.py::test_only_the_operator_can_build
+(no match in any of [<Module test_hermes_github_triage.py>])
+
+
+no tests ran in 0.03s
