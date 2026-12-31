@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1",
+  "fingerprint": "124913231ff51f38540c74f15d0feb7e7234b2aba2571be5fd6d5b2fad71f25e",
+  "slug": "price-local-and-jev-models",
+  "results": [
+    {
+      "name": "pre_commit",
+      "kind": "gate",
+      "command": "just pre_commit",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "cli_tests",
+      "kind": "gate",
+      "command": "uv run --directory cli pytest",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r1",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_openobserve_agent_mapping.py::test_pricing_mac_models_are_free -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r2",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_openobserve_agent_mapping.py::test_pricing_one_definition_covers_every_jev_version -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r3",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_openobserve_agent_mapping.py::test_pricing_jev_is_at_list_price -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r4",
+      "kind": "eval-row",
+      "command": "uv run --directory cli pytest tests/test_openobserve_agent_mapping.py::test_pricing_push_sends_the_jev_price_once -q",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": 1,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    },
+    {
+      "name": "r6",
+      "kind": "eval-row",
+      "command": "for f in docs/reference/monitoring.md .okf/components/openobserve.md; do grep -qF '0.042' \"$f\" || exit 1; if grep -qzE 'Typesafe[^.]*[[:space:]]keeps?[[:space:]]' \"$f\"; then exit 1; fi; done",
+      "exit": 0,
+      "passed": true,
+      "tests_passed": null,
+      "note": null,
+      "input_fingerprint": null,
+      "cached": false,
+      "cached_from": null,
+      "observe": false
+    }
+  ],
+  "green": true,
+  "at": "2026-12-31T13:12:20+00:00",
+  "commit": null,
+  "by": "process:loopctl/4.1.0"
+}
