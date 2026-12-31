@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "slug": "trace-analyst",
+  "plan_hash": "1be9ffd0aecf7b72c9654b7dc005f0234fe4fc59f4869d288ff20be1bd42ff9e",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Failures, waste and drift in the agents' model calls stay unseen until someone opens OpenObserve and looks."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator learns each day what the AI traces show, without opening OpenObserve."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A daily report on the AI traces reaches the operator's Telegram, and the operator can ask the agent about them",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "new:applications/cluster-maintainer/cmd/analyst/main.go",
+        "new:applications/cluster-maintainer/internal/analyst/tools.go",
+        "applications/cluster-maintainer/compose.board.yaml",
+        "applications/cluster-maintainer/programs_test.go",
+        "bootstrap/playbooks/configure_cluster_maintainer.yml",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services.tf",
+        "deployments/applications/variables.tf",
+        "deployments/applications/services/hermes/config.yaml"
+      ],
+      "checked_by": "Go tests on the queries, the masking, the schedule and the report; after the deploy, one scheduled report on Telegram whose trace ids open in OpenObserve",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A decision record says why the trace reader is a program of its own, and the docs and diagrams show it",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "applications/cluster-maintainer/README.md",
+        ".okf/nodes/orange-pi-rv2.md",
+        ".okf/architecture/cluster-c4.md",
+        "docs/how-to/ask-the-cluster-maintainer.md",
+        "docs/reference/llm-gateway.md"
+      ],
+      "checked_by": "`kmctl check` and `just pre_commit`",
+      "seen_by": "operator"
+    }
+  ]
+}
