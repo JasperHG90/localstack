@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "loop-judgements-dataset",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -199,8 +199,14 @@
       "to": "building",
       "at": "2026-12-31T10:13:38+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-31T10:29:24+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:29:19+00:00"
+  "at": "2026-12-31T10:29:24+00:00"
 }
