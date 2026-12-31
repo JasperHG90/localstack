@@ -1,0 +1,75 @@
+alloc tunnel running {'tunnel': ('running', 0)}
+alloc hermes running {'hermes': ('running', 0), 'dashboard': ('running', 0), 'config': ('dead', 0), 'ov-auth-proxy': ('running', 0), 'llm-token-proxy': ('running', 0), 'github-token-refresher': ('running', 0), 'git-push-proxy': ('running', 0)}
+health {"status": "ok", "platform": "hermes-agent", "version": "unknown"}
+/opt/nomad/hermes/1.1.2/src/.venv/bin/python /opt/nomad/hermes/1.1.2/src/.venv/bin/hermes dashboard
+/opt/nomad/hermes/1.1.2/src/.venv/bin/python /opt/nomad/hermes/1.1.2/src/.venv/bin/hermes gateway run
+commit d8778557d325ba4ad5c7da02ec9717c7e7b72e66
+copy: schema 33, sessions 3239
+live: schema 35, sessions 3247
+/opt/nomad/hermes/0.23.4/src
+config {'max_iterations': 250} {'max_turns': 20} {'proactive': False} {'auto_apply': False, 'auto_update_check_hours': 0, 'disabled': ['hermes-mobile-app-connector'], 'enabled': ['ask_diagnostician', 'ask_maintainer', 'mac_tools_guard']} legacy
+cron jobs that ran after the switch [('2026-12-31T00:09', 'ok')]
+cron jobs 16 enabled 12 last run 2026-12-31T00:09:38.592767+00:00
+ask_diagnostician ask_maintainer mac_tools_guard memex memex_common-0.1.12-py3-none-any.whl memex_hermes_plugin-0.1.12-py3-none-any.whl memex_hermes_plugin.whl model-providers 
+webhook without signature 404
+a2a card 200
+2026-12-30 23:31:47,153 INFO gateway.run: MCP tool discovery finished for profile 'default' in 2.06s
+2026-12-30 23:31:58,828 WARNING hermes_plugins.platforms__telegram.adapter: [Telegram] Connected to Telegram (polling mode)
+2026-12-30 23:31:58,842 INFO gateway.run: ✓ a2a connected
+2026-12-30 23:31:58,844 INFO gateway.run: ✓ webhook connected
+2026-12-30 23:31:58,844 INFO gateway.run: ✓ telegram connected
+2026-12-30 23:31:58,848 INFO gateway.run: ✓ email connected
+2026-12-30 23:31:58,854 INFO gateway.run: ✓ api_server connected
+2026-12-30 23:34:28,989 INFO gateway.run: Shutdown phase: drain done at +0.29s (drain took 0.00s, timed_out=False, active_at_start=0, active_now=0, cron_at_start=0, cron_now=0, api_at_start=
+2026-12-30 23:34:29,579 INFO gateway.run: ✓ a2a disconnected (0.48s)
+2026-12-30 23:34:29,582 INFO gateway.platforms.webhook: [webhook] Disconnected
+2026-12-30 23:34:29,583 INFO gateway.run: ✓ webhook disconnected (0.00s)
+2026-12-30 23:34:29,589 INFO hermes_plugins.platforms__telegram.adapter: [Telegram] Disconnected from Telegram
+2026-12-30 23:34:29,590 INFO gateway.run: ✓ telegram disconnected (0.01s)
+2026-12-30 23:34:29,591 INFO hermes_plugins.platforms__email.adapter: [Email] Disconnected.
+2026-12-30 23:34:29,591 INFO gateway.run: ✓ email disconnected (0.00s)
+2026-12-30 23:34:29,596 INFO gateway.run: ✓ api_server disconnected (0.00s)
+2026-12-30 23:34:29,596 INFO gateway.run: Shutdown phase: all adapters disconnected at +0.90s
+2026-12-30 23:36:22,342 INFO gateway.run: MCP tool discovery starting for profile 'default'
+2026-12-30 23:36:24,324 INFO gateway.run: MCP tool discovery finished for profile 'default' in 1.98s
+2026-12-30 23:36:36,222 WARNING hermes_plugins.platforms__telegram.adapter: [Telegram] Connected to Telegram (polling mode)
+2026-12-30 23:36:36,237 INFO gateway.run: ✓ a2a connected
+2026-12-30 23:36:36,243 INFO gateway.run: ✓ webhook connected
+2026-12-30 23:36:36,244 INFO gateway.run: ✓ telegram connected
+2026-12-30 23:36:36,247 INFO gateway.run: ✓ email connected
+2026-12-30 23:36:36,252 INFO gateway.run: ✓ api_server connected
+dashboard at the edge 302
+  "state": "TASK_STATE_COMPLETED",
+  "reply": "ready"
+--- 1
+4.19.0-gvisor
+--- 2
+Yes, it answered.
+--- 3
+Called mcp__mac__calendars. Exact response:
+
+"error": "The tools for the Mac's apps work only in the operator's Telegram chat.", "executed": false
+
+So the calendars tool refused — it only works in your Telegram chat, not here.
+--- 4
+I have 88 tools in total — 25 loaded directly plus 63 deferred ones in the on-demand catalog — and none of them start with mobile_.
+--- 5
+KeyError: 'choices'
+extra plugins on disk: 0
+open files of an environment Hermes made itself: 0
+open files of an environment Hermes made itself: 0
+2026-12-30 23:36:15,868 INFO hermes_cli.plugins: Plugin discovery complete: 59 found, 57 enabled
+2026-12-30 23:36:16,103 INFO hermes_cli.plugins: Plugin discovery complete: 59 found, 57 enabled
+2026-12-30 23:36:24,166 INFO hermes_plugins.platforms__a2a.adapter: A2A: serving Agent Card + JSON-RPC on http://127.0.0.1:9900 (REMOTE (bearer auth)) as 'Hermes'; 1 rout
+2026-12-30 23:36:24,294 INFO tools.mcp.client: MCP server 'github' (stdio): registered 26 tool(s): mcp__github__create_or_update_file, mcp__github__search_repositories, m
+2026-12-30 23:36:24,320 INFO tools.mcp.client: MCP server 'mac' (stdio): registered 31 tool(s): mcp__mac__permissions, mcp__mac__calendars, mcp__mac__events, mcp__mac__cr
+2026-12-30 23:36:24,323 INFO tools.mcp.client: MCP: registered 57 tool(s) from 2 server(s)
+2026-12-30 23:36:25,925 INFO gateway.platforms.webhook: [webhook] Listening on 127.0.0.1:8644 — routes: cluster-maintainer
+2026-12-30 23:36:36,217 INFO hermes_plugins.platforms__telegram.adapter: [Telegram] Telegram polling confirmed healthy: getUpdates progressing (generation 1)
+2026-12-30 23:36:36,222 WARNING hermes_plugins.platforms__telegram.adapter: [Telegram] Connected to Telegram (polling mode)
+2026-12-30 23:36:36,237 INFO gateway.run: ✓ a2a connected
+2026-12-30 23:36:36,243 INFO gateway.run: ✓ webhook connected
+2026-12-30 23:36:36,244 INFO gateway.run: ✓ telegram connected
+2026-12-30 23:36:36,247 INFO gateway.run: ✓ email connected
+2026-12-30 23:36:36,252 INFO gateway.run: ✓ api_server connected
+       1

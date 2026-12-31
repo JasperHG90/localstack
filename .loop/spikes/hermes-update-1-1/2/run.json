@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-update-1-1",
+  "n": 2,
+  "command": "/tmp/claude-1000/s/239563633393/scratchpad/live11b.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/live11b.sh",
+      "copy": "files/live11b.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/live11.sh",
+      "copy": "files/live11.sh"
+    },
+    {
+      "source": "/tmp/claude-1000/s/239563633393/scratchpad/ask.sh",
+      "copy": "files/ask.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "e4fbcca842daf2cd34c265839ff428d6568e5ed6",
+  "fingerprint": "a29fe74443a157713d841f53bf2cd93a6b6789919b0eb50b8d1c55ee62c9e063",
+  "started_at": "2026-12-31T00:09:50+00:00",
+  "finished_at": "2026-12-31T00:10:11+00:00",
+  "duration_seconds": 20.853,
+  "timeout_seconds": 115.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.1.0",
+  "moved_from": null
+}
