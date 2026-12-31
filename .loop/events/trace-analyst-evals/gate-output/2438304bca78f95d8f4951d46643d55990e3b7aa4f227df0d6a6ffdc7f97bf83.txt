@@ -1,0 +1,93 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Failed
+- hook id: ruff
+- exit code: 1
+
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  E501 Line too long (103 > 100)
+     --> cli/tests/test_openobserve_dataset_feeder.py:714:101
+      |
+  712 |         out = {"list": [{"id": "10", "name": "gateway decisions"}, {"id": "11", "name": "gateway"}]}
+  713 |     elif url.path == "/api/v2/default/folders/prompts":
+  714 |         out = {"list": [{"folderId": "default", "name": "default"}, {"folderId": "12", "name": "own"}]}
+      |                                                                                                     ^^^
+  715 |     elif leaf == "service_accounts" and method == "GET":
+  716 |         out = {"data": [{"email": e} for e in state["accounts"]]}
+      |
+
+  Found 1 error.
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+  warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `cli/.venv` and will be ignored; use `--active` to target the active environment instead
+  All checks passed!
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+llm-guard (gofmt, go vet, go test).......................................Passed
+cluster-maintainer (gofmt, go vet, go test)..............................Failed
+- hook id: cluster-maintainer-go
+- exit code: 1
+
+  WARNING: sonic/ast only supports (go1.17~1.26 and amd64 CPU) or (go1.20~1.26 and arm64 CPU), but your environment is not suitable and will fallback to encoding/json
+  --- FAIL: TestNoToolDescriptionIsCutShort (0.01s)
+      programs_test.go:61: internal/analyst/evals.go: jsonschema:"description=What the judge reads. It must hold {{input}} and {{output}}\\, and ask for JSON with the keys score and reasoning."
+      programs_test.go:61: internal/analyst/evals.go: jsonschema:"description=Exact name of the tool\\, when a trace has calls to several"
+      programs_test.go:61: internal/analyst/evals.go: jsonschema:"description=The tag of the items\\, as copy_items returned it"
+  FAIL
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer	33.766s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/analyst	0.008s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/diagnostician	0.011s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/fakes	0.013s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/maintainer	0.009s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/orchestrator	0.007s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/proxy	0.026s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent	0.018s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/analyst	4.795s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api	0.011s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician	1.056s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer	0.284s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory/memorytest	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/orchestrator	0.593s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/report	0.004s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox	0.005s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox/attack	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox/peer	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/schedule	0.032s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/secrets	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/shown	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit	[no test files]
+  FAIL
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 43 with exit code 1
