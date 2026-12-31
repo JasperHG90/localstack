@@ -12,6 +12,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import plistlib
 import re
 import sqlite3
 import subprocess
@@ -32,6 +33,7 @@ from tests.test_agentgateway import REPO_ROOT, SERVICES
 
 APP = REPO_ROOT / "applications" / "mac-tools"
 SWIFT = (APP / "main.swift").read_text()
+WINDOW = (APP / "window.swift").read_text()
 APPLE = 978307200
 TOOLS = """permissions calendars events create_event update_event reminder_lists reminders
 create_reminder update_reminder contacts mail_search mail_read mail_draft notes_search notes_read
@@ -95,6 +97,18 @@ def registered(server: ModuleType, monkeypatch: pytest.MonkeyPatch) -> Tools:
         monkeypatch.setitem(sys.modules, name, module)
     server.main()
     return found
+
+
+def block(source: str, start: str) -> str:
+    """The text from `start` to the brace that closes what it opens. Linux has no Swift compiler."""
+    assert source.count(start) == 1, start
+    at = source.index(start)
+    depth = 0
+    for place in range(source.index("{", at), len(source)):
+        depth += {"{": 1, "}": -1}.get(source[place], 0)
+        if depth == 0:
+            return source[at : place + 1]
+    raise AssertionError(f"{start} is not closed")
 
 
 def program(path: Path, body: str) -> str:
@@ -1073,20 +1087,223 @@ def test_signal_chats_are_found_and_read(home: Path, server: ModuleType, cipher:
     assert {p: p.read_bytes() for p in home.rglob("*") if p.is_file()} == before
 
 
-def test_only_a_person_is_asked_for_signals_key() -> None:
-    """Text checks: Linux has no Swift compiler."""
-    copy = SWIFT.split("func copySignalSecret(")[1].split("\n}\n")[0]
-    assert SWIFT.count('"Signal Safe Storage"') == copy.count('"Signal Safe Storage"') == 1
-    opened = SWIFT.split("func askForEverything(")[1].split("\n}\n")[0]
-    assert SWIFT.count("copySignalSecret()") == 2
-    assert "copySignalSecret()" in opened
-    assert SWIFT.count("askForEverything()") == 2
-    assert "default: askForEverything()" in SWIFT
-    assert "/Library/Application Support/MacTools" in copy
+def test_signals_key_is_read_only_from_the_button() -> None:
+    copy = block(SWIFT, "func copySignalSecret(")
+    for name in ('"Signal Safe Storage"', "SecItemCopyMatching"):
+        assert (SWIFT + WINDOW).count(name) == copy.count(name) == 1
+    assert len(re.findall(r"\bcopySignalSecret\b", SWIFT + WINDOW)) == 2
+    assert "copyFailed = !copySignalSecret()" in block(WINDOW, 'Button("Copy the secret")')
+    assert "could not copy" in block(WINDOW, "if copyFailed")
     assert 'open(folder + "/signal-secret", O_WRONLY | O_CREAT | O_TRUNC, 0o600)' in copy
-    assert not re.search(r"SecItemAdd|SecItemUpdate", SWIFT)
+    assert "/Library/Application Support/MacTools" in copy
+    assert not re.search(r"SecItemAdd|SecItemUpdate", SWIFT + WINDOW)
     server = (APP / "server.py").read_text()
     assert not re.search(r"/usr/bin/security|find-generic-password|SecItem", server)
+
+
+# --- the window
+
+
+def overview(home: Path) -> dict[str, Any]:
+    """As the window asks it: a program of its own, without the MCP package."""
+    done = subprocess.run(
+        [sys.executable, "-I", str(APP / "server.py"), "overview"],
+        env={"HOME": str(home)},
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert done.returncode == 0, done.stderr
+    found = json.loads(done.stdout)
+    assert isinstance(found, dict)
+    return found
+
+
+def test_the_overview_lists_every_tool_with_its_first_sentence(
+    home: Path, server: ModuleType, registered: Tools
+) -> None:
+    tools = overview(home)["tools"]
+    assert [tool["name"] for tool in tools] == list(registered)
+    for tool in tools:
+        whole = " ".join((getattr(server, tool["name"]).__doc__ or "").split())
+        first = tool["help"].rstrip(".")
+        assert first and "\n" not in first and ". " not in first
+        assert whole.startswith(first)
+        assert whole[len(first) :] == "." or whole[len(first) :].startswith(". "), tool
+    said = {tool["name"]: tool["help"].rstrip(".") for tool in tools}
+    memo = "What is said in one recording, as text, 15 minutes at a time"
+    assert said["voice_memos_read"] == memo
+
+
+def written(path: Path, text: str, day: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    at = datetime.datetime.fromisoformat(f"{day}T12:00:00").timestamp()
+    os.utime(path, (at, at))
+
+
+def test_the_overview_follows_the_files_of_signal_and_telegram(home: Path) -> None:
+    own = home / "Library/Application Support/MacTools"
+    missing = {"ready": False, "since": None}
+
+    def states() -> list[dict[str, Any]]:
+        found = overview(home)
+        return [found["signal"], found["telegram"]]
+
+    assert states() == [missing, missing]
+    written(own / "signal-secret", "", "2027-01-15")
+    written(own / "telegram.json", "{}", "2027-01-16")
+    assert states() == [missing, missing]
+    written(own / "signal-secret", "secret", "2027-01-15")
+    # Telethon writes to its session at each use.
+    written(own / "telegram.session", "session", "2027-02-20")
+    signal, telegram = states()
+    assert signal["ready"] is telegram["ready"] is True
+    assert signal["since"].startswith("2027-01-15")
+    assert telegram["since"].startswith("2027-01-16")
+    (own / "telegram.json").unlink()
+    assert states()[1] == missing
+
+
+def test_the_window_never_holds_a_secret(home: Path) -> None:
+    own = home / "Library/Application Support/MacTools"
+    written(own / "signal-secret", "invented-secret", "2027-01-15")
+    written(own / "telegram.json", '{"api_id": 1, "api_hash": "invented-hash"}', "2027-01-15")
+    written(own / "telegram.session", "invented-session", "2027-01-15")
+    before = everything(home)
+    found = overview(home)
+    assert "invented" not in json.dumps(found)
+    assert set(found["signal"]) == set(found["telegram"]) == {"ready", "since"}
+    assert everything(home) == before
+    assert not re.search(r"signal-secret|telegram\.(json|session)", WINDOW)
+
+
+def file_as_folder(own: Path) -> None:
+    own.parent.mkdir(parents=True)
+    own.write_text("")
+
+
+def folders_as_files(own: Path) -> None:
+    for name in ("signal-secret", "telegram.session"):
+        (own / name).mkdir(parents=True)
+    (own / "telegram.json").write_text("{}")
+
+
+def links_to_nothing(own: Path) -> None:
+    own.mkdir(parents=True)
+    for name in ("signal-secret", "telegram.json", "telegram.session"):
+        (own / name).symlink_to(own / "gone")
+
+
+@pytest.mark.parametrize(
+    "make", [lambda own: None, file_as_folder, folders_as_files, links_to_nothing]
+)
+def test_the_overview_answers_in_an_odd_state(home: Path, make: Callable[[Path], None]) -> None:
+    make(home / "Library/Application Support/MacTools")
+    found = overview(home)
+    assert [tool["name"] for tool in found["tools"]] == TOOLS
+    assert found["signal"]["ready"] is found["telegram"]["ready"] is False
+
+
+def test_the_window_gets_the_shortcuts_of_the_folder(
+    server: ModuleType,
+    shortcuts: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    (shortcuts / "folder").write_text(f"Lights (kitchen) ({LIGHTS})\nFocus ({NAMESAKE})\n")
+    server.start("shortcuts")
+    assert json.loads(capsys.readouterr().out) == ["Lights (kitchen)", "Focus"]
+    (shortcuts / "folder").write_text("")
+    server.start("shortcuts")
+    assert json.loads(capsys.readouterr().out) == []
+    assert {tuple(asked) for asked in asked_of(shortcuts)} == {
+        ("list", "--folder-name", "Hermes", "--show-identifiers")
+    }
+    monkeypatch.setattr(server, "SHORTCUTS", program(shortcuts / "broken", "sys.exit(1)"))
+    with pytest.raises(SystemExit) as ended:
+        server.start("shortcuts")
+    assert ended.value.code not in (0, None)
+    assert capsys.readouterr().out == ""
+
+
+def test_only_opening_the_app_shows_the_window() -> None:
+    cases = block(SWIFT, "switch arguments.count > 1")
+    for case in (
+        'case "serve": replaceSelf(with: [arguments[0], "serve-inner"])',
+        'case "serve-inner": serve()',
+        'case "telegram": signInToTelegram()',
+        'case "call": call(arguments.count > 2 ? arguments[2] : "")',
+        "default: showWindow()",
+    ):
+        assert case in cases
+    assert len(re.findall(r"\bshowWindow\(", SWIFT + WINDOW)) == 2
+    assert not re.search(r"NSApplication|NSApp\b", SWIFT)
+    launched = block(WINDOW, "func applicationDidFinishLaunching(")
+    assert "orderFrontRegardless()" in launched
+    assert "NSApp.activate(ignoringOtherApps: true)" in launched
+    assert "model.refresh()" in launched
+    assert "model.refresh()" in block(WINDOW, "func applicationDidBecomeActive(")
+    assert "{ true }" in block(WINDOW, "func applicationShouldTerminateAfterLastWindowClosed(")
+    # Without it a Maps call shows an icon in the Dock.
+    assert plistlib.loads((APP / "Info.plist").read_bytes())["LSUIElement"] is True
+
+
+ASKS = (
+    "requestFullAccessToEvents",
+    "requestFullAccessToReminders",
+    "requestAccess(",
+    "asking: true",
+    "NSAppleScript",
+    "openApplication",
+)
+
+
+def test_opening_the_window_asks_macos_nothing() -> None:
+    assert "askForEverything" not in SWIFT + WINDOW
+    assert not [ask for ask in ASKS if ask in SWIFT]
+    asked = block(WINDOW, "func ask(")
+    for ask in ASKS:
+        assert WINDOW.count(ask) == asked.count(ask), ask
+    calls = re.findall(r"\bask\(", WINDOW)
+    pressed = re.findall(r'Button\("[^"]+"\) \{ model\.ask\(each\.id\) \}', WINDOW)
+    assert len(calls) == len(pressed) + 1 and pressed
+
+
+def test_each_missing_permission_has_a_button() -> None:
+    row = block(WINDOW, "func next(")
+    assert re.search(r'case "not asked yet":\s+Button\("Ask macOS"\) \{ model\.ask', row)
+    assert re.search(r'case "closed":\s+Button\("Open and ask"\) \{ model\.ask', row)
+    assert re.search(r'case "refused":\s+Button\("Open Settings"\) \{ openSettings\(', row)
+    pages = {
+        "Calendar": "Calendars",
+        "Reminders": "Reminders",
+        "Contacts": "Contacts",
+        "Full Disk Access": "AllFiles",
+        "Mail": "Automation",
+        "Spotify": "Automation",
+    }
+    for name, page in pages.items():
+        assert re.search(rf'id: "{name}",[^)]*page: "Privacy_{page}"', WINDOW), name
+    asked = block(WINDOW, "func ask(")
+    assert asked.index("openApplication") < asked.index("asking: true")
+    assert "procNotFound" in block(WINDOW, "func automation(")
+
+
+def test_the_pages_describe_the_window() -> None:
+    page = (REPO_ROOT / "docs/how-to/let-hermes-use-your-mac-apps.md").read_text()
+    assert not re.search(r"The app has no window|When the questions stop", page)
+    steps = page.split("### Step ")
+    assert "window opens" in " ".join(steps[1].split())
+    assert "`Copy the secret`" in steps[3]
+    buttons = set(re.findall(r'Button\("([^"]+)"', WINDOW))
+    assert {"Ask macOS", "Open and ask", "Open Settings", "Copy the secret"} <= buttons
+    named = set(re.findall(r"`((?:Ask|Open|Copy) [^`]+)`", page))
+    assert named and named <= buttons
+    component = (REPO_ROOT / ".okf/components/hermes.md").read_text()
+    section = " ".join(component.split("## The Mac's apps")[1].split("\n## ")[0].split())
+    assert "window.swift" in section and "asks for nothing" in section
+    assert "when a person opens it" not in section
 
 
 # --- Telegram

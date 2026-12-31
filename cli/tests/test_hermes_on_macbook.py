@@ -22,7 +22,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -327,15 +327,16 @@ def test_hermes_starts_the_mac_server_through_the_app() -> None:
 
 
 STAND_INS = {
-    "swiftc": 'echo swiftc >>"$LOG"; while [ "$1" != -o ]; do shift; done; echo program >"$2"',
+    "swiftc": 'echo "$@" >>"$LOG.sources"; echo swiftc >>"$LOG"; '
+    'while [ "$1" != -o ]; do shift; done; echo program >"$2"',
     "security": 'if [ "$1" = list-keychains ] && [ $# = 3 ]; then echo \'    "/login"\'; fi',
     "codesign": 'if [ "$2" = --sign ]; then echo "codesign $3" >>"$LOG"; fi',
     "openssl": 'if [ "$1" = req ]; then echo certificate >>"$LOG"; fi; exec REAL "$@"',
 }
 
 
-def test_an_update_of_the_app_keeps_its_certificate(tmp_path: Path) -> None:
-    """macOS ties the permissions a person gave to the certificate."""
+def builder(tmp_path: Path) -> Callable[[], tuple[bool, list[str]]]:
+    """The role's build step on stand-ins: whether it changed something, and the programs it ran."""
     step = build_step()
     assert step["become"] is False
     stubs, log, dest = tmp_path / "stubs", tmp_path / "log", tmp_path / "Applications"
@@ -363,6 +364,12 @@ def test_an_update_of_the_app_keeps_its_certificate(tmp_path: Path) -> None:
             changed(macos_hermes_tools={"stdout": out.stdout})
         ), log.read_text().splitlines()
 
+    return build
+
+
+def test_an_update_of_the_app_keeps_its_certificate(tmp_path: Path) -> None:
+    """macOS ties the permissions a person gave to the certificate."""
+    build, dest = builder(tmp_path), tmp_path / "Applications"
     changed, [made, compiled, signed] = build()
     assert (changed, made, compiled) == (True, "certificate", "swiftc")
     assert re.fullmatch(r"codesign [0-9A-F]{40}", signed)
@@ -374,6 +381,35 @@ def test_an_update_of_the_app_keeps_its_certificate(tmp_path: Path) -> None:
     with (tmp_path / "mac-tools" / "main.swift").open("a") as source:
         source.write("// changed\n")
     assert build() == (True, ["swiftc", signed])
+
+
+def test_a_change_to_the_window_builds_the_app_again(tmp_path: Path) -> None:
+    build, sources = builder(tmp_path), tmp_path / "log.sources"
+    changed, [_, _, signed] = build()
+    given = {Path(word).name for word in sources.read_text().split() if word.endswith(".swift")}
+    assert changed and given == {"main.swift", "window.swift"}
+    assert build() == (False, [])
+    with (tmp_path / "mac-tools" / "window.swift").open("a") as source:
+        source.write("// changed\n")
+    assert build() == (True, ["swiftc", signed])
+
+
+def test_the_overview_marks_the_tool_that_asks_first(tmp_path: Path) -> None:
+    done = subprocess.run(
+        [sys.executable, "-I", str(MAC_TOOLS / "server.py"), "overview"],
+        env={"HOME": str(tmp_path)},
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
+    marks = {tool["name"]: tool["asks"] for tool in json.loads(done.stdout)["tools"]}
+    assert set(map(type, marks.values())) == {bool}
+    asked = {
+        name.removeprefix("mcp__mac__")
+        for name, rule in config()["approvals"]["tools"].items()
+        if name.startswith("mcp__mac__") and rule == "ask"
+    }
+    assert {name for name, asks in marks.items() if asks} == asked == {"shortcuts_run"}
 
 
 def test_the_ssh_key_setting_names_the_hermes_tasks_file(tmp_path: Path) -> None:

@@ -28,24 +28,32 @@ You do this once: an update of the app keeps the permissions.
 
 ### Step 1: Open MacTools
 
-Open Finder, then Applications, and double-click MacTools. macOS asks for Calendar,
-Reminders, Contacts, Mail and Spotify. Choose the full access each time. Mail and Spotify
-open if they were closed.
+Open Finder, then Applications, and double-click MacTools. A window opens with every
+permission and its state. Press `Ask macOS` beside Calendar, Reminders and Contacts, and choose
+the full access each time. Do the same for Mail and Spotify. A closed one has `Open and ask`
+instead.
 
-The app has no window. When the questions stop, System Settings opens at Full Disk Access.
+You should see `allowed` beside each. Beside one you refused before, press `Open Settings` and
+turn on MacTools there.
 
 ### Step 2: Turn on Full Disk Access
 
-Turn on MacTools in that list. If it is missing, press the plus button and pick MacTools
-from Applications. This lets Hermes read mail, notes, messages, WhatsApp, voice memos and your
-Desktop, Documents and Downloads folders. Voice memos from your phone show up after you open
-Voice Memos on the Mac once.
+Press `Open Settings` beside Full Disk Access, and turn on MacTools in the list. If it is
+missing, press the plus button and pick MacTools from Applications. If macOS asks, choose Quit &
+Reopen. Otherwise close MacTools and open it again. You should see `allowed` beside Full Disk
+Access.
+
+This lets Hermes read mail, notes, messages, WhatsApp, voice memos and your Desktop, Documents
+and Downloads folders. Voice memos from your phone show up after you open Voice Memos on the Mac
+once.
 
 ### Step 3: Link Signal
 
-Open Signal on the Mac and scan its code with your phone, under Linked devices. Then open
-MacTools again. macOS asks whether MacTools may use `Signal Safe Storage`: type the Mac's
-password and choose Always Allow. Skip this step if Hermes should not read Signal.
+Open Signal on the Mac and scan its code with your phone, under Linked devices. Then press
+`Copy the secret` beside Signal in MacTools. macOS asks whether MacTools may use
+`Signal Safe Storage`: type the Mac's password and choose Always Allow. You should see `set up`
+beside Signal. If the window says that it could not copy the secret, open Signal once and press
+the button again. Skip this step if Hermes should not read Signal.
 
 ### Step 4: Link WhatsApp
 
@@ -59,8 +67,9 @@ Security, Two-Step Verification. Without it, anyone who reads a code from Telegr
 in as you, and codes can also arrive by SMS or mail, which Hermes reads.
 
 Make an app at [my.telegram.org](https://my.telegram.org), under API development tools. Then
-run this in the Terminal on the Mac, and give it the `api_id` and `api_hash` of that app,
-your phone number, the code and your password:
+run this in the Terminal on the Mac, which `Copy the command` in MacTools puts on the
+clipboard. Give it the `api_id` and `api_hash` of that app, your phone number, the code and
+your password:
 
 ```sh
 /Applications/MacTools.app/Contents/MacOS/MacTools telegram
@@ -71,8 +80,11 @@ You should see `Signed in`. Skip this step if Hermes should not read your own Te
 ### Step 6: Choose the shortcuts Hermes may run
 
 Open Shortcuts on the Mac, make a folder called `Hermes`, and put the shortcuts in it that
-Hermes may run. It sees no others. Run each one once yourself, and choose Always Allow if macOS
-asks something. Skip this step if Hermes should not run any.
+Hermes may run. It sees no others, and the window of MacTools lists them.
+
+macOS can ask on the Mac's screen whether a shortcut may output its result. Until somebody
+answers, Hermes waits. So let Hermes run each shortcut once while you are at the Mac, and choose
+Always Allow. Skip this step if Hermes should not run any.
 
 Hermes asks you in Telegram before each run. Choose Allow Once for a shortcut that sends or deletes
 something. After `Session` or `Always` the shortcut runs without a question when it gets the
@@ -87,8 +99,8 @@ Which permissions do your Mac tools have? Then tell me my events for tomorrow.
 ```
 
 You should see `allowed` for the calendar, reminders, contacts and full disk access, and
-your events. Try `Which shortcuts can you run?` too. If a permission is refused, open System
-Settings, Privacy & Security, and turn on MacTools under the name Hermes gives.
+your events. Try `Which shortcuts can you run?` too. If a permission is missing, open
+MacTools and press the button beside it.
 
 ## Additional resources
 
