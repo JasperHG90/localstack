@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "mac-tools-window",
-  "plan_hash": "52ddeafaed4526632a9b3cd006c3e1837274adcdb84ee373ea4a5627ce97c9c0",
+  "plan_hash": "17209f9e33d79de0a7ddc07da562c6cb5e1ea006ddc557b228748de8d5a7d5a4",
   "problems": [
     {
       "id": "P1",
@@ -16,6 +16,10 @@
     {
       "id": "G1",
       "text": "The operator can check and complete MacTools's access from one window."
+    },
+    {
+      "id": "G2",
+      "text": "The operator can see in that window what Hermes can do, and which build of MacTools runs."
     }
   ],
   "outcomes": [
@@ -34,18 +38,21 @@
         "applications/mac-tools/main.swift",
         "applications/mac-tools/server.py",
         "applications/mac-tools/build.sh",
+        "applications/mac-tools/Info.plist",
         "docs/how-to/let-hermes-use-your-mac-apps.md",
-        ".okf/components/hermes.md"
+        ".okf/components/hermes.md",
+        "cli/tests/test_mac_tools.py",
+        "cli/tests/test_hermes_on_macbook.py"
       ],
       "checked_by": "tests of the source and of the server's answer, and the states read from the open window on the Mac",
       "seen_by": "operator"
     },
     {
       "id": "O2",
-      "change": "The window lists the tools Hermes has, from the server's own list",
-      "kind": "support",
-      "goal": "G1",
-      "goal_index": 0,
+      "change": "The window lists Hermes's tools and shortcuts, and the version, build time and certificate",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
       "fixes": "P2",
       "fixes_index": 1,
       "needs": [
@@ -56,9 +63,10 @@
       ],
       "touches": [
         "applications/mac-tools/server.py",
-        "new:applications/mac-tools/window.swift"
+        "new:applications/mac-tools/window.swift",
+        "cli/tests/test_mac_tools.py"
       ],
-      "checked_by": "a test that compares the answer with the tools the server registers",
+      "checked_by": "a test that compares the answer with the tools the server registers, and the list and certificate read from the open window on the Mac",
       "seen_by": "operator"
     }
   ]
