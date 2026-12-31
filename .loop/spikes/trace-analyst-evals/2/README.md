@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T10:10:01+00:00'
+  at: '2026-12-31T10:11:10+00:00'
 slug: trace-analyst-evals
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike trace-analyst-evals/2
@@ -24,7 +24,15 @@ uv run --no-project python /tmp/claude-1000/s/846737983433/scratchpad/spike-open
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Roles can protect the operator's evals, and this settles risk 2. OpenObserve has no "objects I made" rule, though: the limit comes from grants on single ids. Same local images as spike 1.
+
+- **The negative case holds.** The login that makes its own evals got 403 on all 19 calls tried against root's objects: PUT and DELETE on the score config, scorer, dataset and provider, the by-name `PUT /score_configs`, reading the dataset, adding, changing and deleting its items, baseline, cancel, retry and DELETE on the experiment, and making an eval job. The score config, scorer and dataset read back unchanged.
+- **Making an object gives no right to change it.** PUT on its own new score config and scorer answered 403 until root granted `AllowPut` on `score_config:<entityId>` and `scorer:<entityId>`. Then it answered 200. The login cannot grant itself anything (403 on PUT roles).
+- **Datasets are the catch.** Adding an item needs `AllowPut` on that dataset's id. With `dataset:_all_default=AllowPost` the login can make a dataset but not fill it.
+- **A design that needs no root step per experiment:** make one dataset for the agent up front, grant its id, and pick each experiment's items by tag with `datasetFilter` (shown in spike 1). To change a scorer or score config, the agent makes a new one under a new name.
+- **Never grant `AllowPut` or `AllowDelete` on `_all_default`**: that would cover the operator's objects too (inferred from what `_all_default` means, not run).
+
+What it can still do: read every scorer and experiment, and use the operator's scorers in its own runs. An experiment on the operator's dataset answers 403. The role does not enforce the `analyst_` prefix, so only the agent's code does.
 
 ## Files
 
