@@ -1,0 +1,8 @@
+rule: allow
+model calls mcp__mac__mail_send | sent: 1 | {"sent": true}
+model calls tool_call | sent: 2 | {"sent": true}
+the plugin dispatches it | {"sent": true} | sent: 3
+rule: deny
+model calls mcp__mac__mail_send | sent: 0 | {"error": "BLOCKED: this 'mcp__mac__mail_send' call matches the user's approvals.tools deny rule \"mcp__mac__m
+model calls tool_call | sent: 0 | {"error": "BLOCKED: this 'mcp__mac__mail_send' call matches the user's approvals.tools deny rule \"mcp__mac__m
+the plugin dispatches it | {"sent": true} | sent: 1
