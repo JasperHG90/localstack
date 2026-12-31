@@ -1,0 +1,119 @@
+gateway is agentgateway 1.8.1 on a non-loopback address
+
+== tailscale v1.94.2
+CONFIG full: {"TCP":{"8443":{"HTTPS":true}},"Web":{"foo.test.ts.net:8443":{"Handlers":{"/webhooks/github-triage":{"Proxy":"http://LAN-IP:47447/webhooks/github-triage"}}}},"AllowFunnel":{"foo.test.ts.net:8443":true}}
+CONFIG stripped: {"TCP":{"8443":{"HTTPS":true}},"Web":{"foo.test.ts.net:8443":{"Handlers":{"/webhooks/github-triage":{"Proxy":"http://LAN-IP:47447"}}}},"AllowFunnel":{"foo.test.ts.net:8443":true}}
+full     /webhooks/github-triage                                 200 HERMES path=/webhooks/github-triage host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage?a=1                             200 HERMES path=/webhooks/github-triage?a=1 host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage/                                200 OTHER-ROUTE path=/webhooks/github-triage/ host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage/x                               200 OTHER-ROUTE path=/webhooks/github-triage/x host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage//                               200 OTHER-ROUTE path=/webhooks/github-triage// host=foo.test.ts.net:8443 signed_body_intact=True
+full     /                                                       404 404 page not found
+full     /webhooks/github-triagex                                404 404 page not found
+full     /webhooks                                               404 404 page not found
+full     /webhooks/cluster-maintainer                            404 404 page not found
+full     /v1/models                                              404 404 page not found
+full     /ui                                                     404 404 page not found
+full     /WEBHOOKS/github-triage                                 404 404 page not found
+full     /webhooks/github-triage/../cluster-maintainer           404 404 page not found
+full     /webhooks/github-triage/%2e%2e/cluster-maintainer       404 404 page not found
+full     /webhooks/github-triage/..%2fcluster-maintainer         404 404 page not found
+full     /webhooks/github-triage/x/../../../v1/models            404 404 page not found
+full     /webhooks/github-triage/%252e%252e/cluster-maintainer   200 OTHER-ROUTE path=/webhooks/github-triage/%252e%252e/cluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage/..\cluster-maintainer           200 OTHER-ROUTE path=/webhooks/github-triage/..%5Ccluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage;/../cluster-maintainer          404 404 page not found
+full     /v1/../webhooks/github-triage                           404 404 page not found
+full     /webhooks%2fgithub-triage                               404 404 page not found
+full     //webhooks/github-triage                                404 404 page not found
+full     /webhooks/github-triage/../github-triage                200 OTHER-ROUTE path=/webhooks/github-triage/../github-triage host=foo.test.ts.net:8443 signed_body_intact=True
+full     http://evil.example/webhooks/github-triage              200 HERMES path=/webhooks/github-triage host=evil.example signed_body_intact=True
+full     *                                                       ERR read pipe: i/o timeout 
+HAZARD   the request above never returned
+stripped /webhooks/github-triage                                 200 OTHER-ROUTE path=/ host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage?a=1                             200 OTHER-ROUTE path=/?a=1 host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage/                                200 OTHER-ROUTE path=/ host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage/x                               200 OTHER-ROUTE path=/x host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage//                               200 OTHER-ROUTE path=/ host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /                                                       404 404 page not found
+stripped /webhooks/github-triagex                                404 404 page not found
+stripped /webhooks                                               404 404 page not found
+stripped /webhooks/cluster-maintainer                            404 404 page not found
+stripped /v1/models                                              404 404 page not found
+stripped /ui                                                     404 404 page not found
+stripped /WEBHOOKS/github-triage                                 404 404 page not found
+stripped /webhooks/github-triage/../cluster-maintainer           404 404 page not found
+stripped /webhooks/github-triage/%2e%2e/cluster-maintainer       404 404 page not found
+stripped /webhooks/github-triage/..%2fcluster-maintainer         404 404 page not found
+stripped /webhooks/github-triage/x/../../../v1/models            404 404 page not found
+stripped /webhooks/github-triage/%252e%252e/cluster-maintainer   200 OTHER-ROUTE path=/%252e%252e/cluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage/..\cluster-maintainer           200 OTHER-ROUTE path=/..%5Ccluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage;/../cluster-maintainer          404 404 page not found
+stripped /v1/../webhooks/github-triage                           404 404 page not found
+stripped /webhooks%2fgithub-triage                               404 404 page not found
+stripped //webhooks/github-triage                                404 404 page not found
+stripped /webhooks/github-triage/../github-triage                200 OTHER-ROUTE path=/../github-triage host=foo.test.ts.net:8443 signed_body_intact=True
+stripped http://evil.example/webhooks/github-triage              200 OTHER-ROUTE path=/ host=evil.example signed_body_intact=True
+stripped *                                                       ERR read pipe: i/o timeout 
+HAZARD   the request above never returned
+cpu      cores busy with no open request                         2.0 
+target   foo.test.ts.net:443                                     RST 
+target   other.test.ts.net:8443                                  RST 
+
+== tailscale v1.106.6
+CONFIG full: {"TCP":{"8443":{"HTTPS":true}},"Web":{"foo.test.ts.net:8443":{"Handlers":{"/webhooks/github-triage":{"Proxy":"http://LAN-IP:47447/webhooks/github-triage"}}}},"AllowFunnel":{"foo.test.ts.net:8443":true}}
+CONFIG stripped: {"TCP":{"8443":{"HTTPS":true}},"Web":{"foo.test.ts.net:8443":{"Handlers":{"/webhooks/github-triage":{"Proxy":"http://LAN-IP:47447"}}}},"AllowFunnel":{"foo.test.ts.net:8443":true}}
+full     /webhooks/github-triage                                 200 HERMES path=/webhooks/github-triage host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage?a=1                             200 HERMES path=/webhooks/github-triage?a=1 host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage/                                200 OTHER-ROUTE path=/webhooks/github-triage/ host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage/x                               200 OTHER-ROUTE path=/webhooks/github-triage/x host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage//                               200 OTHER-ROUTE path=/webhooks/github-triage// host=foo.test.ts.net:8443 signed_body_intact=True
+full     /                                                       404 404 page not found
+full     /webhooks/github-triagex                                404 404 page not found
+full     /webhooks                                               404 404 page not found
+full     /webhooks/cluster-maintainer                            404 404 page not found
+full     /v1/models                                              404 404 page not found
+full     /ui                                                     404 404 page not found
+full     /WEBHOOKS/github-triage                                 404 404 page not found
+full     /webhooks/github-triage/../cluster-maintainer           404 404 page not found
+full     /webhooks/github-triage/%2e%2e/cluster-maintainer       404 404 page not found
+full     /webhooks/github-triage/..%2fcluster-maintainer         404 404 page not found
+full     /webhooks/github-triage/x/../../../v1/models            404 404 page not found
+full     /webhooks/github-triage/%252e%252e/cluster-maintainer   200 OTHER-ROUTE path=/webhooks/github-triage/%252e%252e/cluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage/..\cluster-maintainer           200 OTHER-ROUTE path=/webhooks/github-triage/..%5Ccluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+full     /webhooks/github-triage;/../cluster-maintainer          404 404 page not found
+full     /v1/../webhooks/github-triage                           404 404 page not found
+full     /webhooks%2fgithub-triage                               404 404 page not found
+full     //webhooks/github-triage                                404 404 page not found
+full     /webhooks/github-triage/../github-triage                200 OTHER-ROUTE path=/webhooks/github-triage/../github-triage host=foo.test.ts.net:8443 signed_body_intact=True
+full     http://evil.example/webhooks/github-triage              200 HERMES path=/webhooks/github-triage host=evil.example signed_body_intact=True
+full     *                                                       404 404 page not found
+stripped /webhooks/github-triage                                 200 OTHER-ROUTE path=/ host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage?a=1                             200 OTHER-ROUTE path=/?a=1 host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage/                                200 OTHER-ROUTE path=/ host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage/x                               200 OTHER-ROUTE path=/x host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage//                               200 OTHER-ROUTE path=/ host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /                                                       404 404 page not found
+stripped /webhooks/github-triagex                                404 404 page not found
+stripped /webhooks                                               404 404 page not found
+stripped /webhooks/cluster-maintainer                            404 404 page not found
+stripped /v1/models                                              404 404 page not found
+stripped /ui                                                     404 404 page not found
+stripped /WEBHOOKS/github-triage                                 404 404 page not found
+stripped /webhooks/github-triage/../cluster-maintainer           404 404 page not found
+stripped /webhooks/github-triage/%2e%2e/cluster-maintainer       404 404 page not found
+stripped /webhooks/github-triage/..%2fcluster-maintainer         404 404 page not found
+stripped /webhooks/github-triage/x/../../../v1/models            404 404 page not found
+stripped /webhooks/github-triage/%252e%252e/cluster-maintainer   200 OTHER-ROUTE path=/%252e%252e/cluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage/..\cluster-maintainer           200 OTHER-ROUTE path=/..%5Ccluster-maintainer host=foo.test.ts.net:8443 signed_body_intact=True
+stripped /webhooks/github-triage;/../cluster-maintainer          404 404 page not found
+stripped /v1/../webhooks/github-triage                           404 404 page not found
+stripped /webhooks%2fgithub-triage                               404 404 page not found
+stripped //webhooks/github-triage                                404 404 page not found
+stripped /webhooks/github-triage/../github-triage                200 OTHER-ROUTE path=/../github-triage host=foo.test.ts.net:8443 signed_body_intact=True
+stripped http://evil.example/webhooks/github-triage              200 OTHER-ROUTE path=/ host=evil.example signed_body_intact=True
+stripped *                                                       404 404 page not found
+cpu      cores busy with no open request                         0.0 
+target   foo.test.ts.net:443                                     RST 
+target   other.test.ts.net:8443                                  RST 
+
+VIOLATIONS []
