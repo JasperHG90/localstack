@@ -196,7 +196,7 @@ the old provider, so its name stays as an alias.
 Each chat call carries the hermes session id in a header. The gateway copies it
 onto the chat span, where OpenObserve reads it as the session, so its Sessions
 view groups one conversation under the hermes agent. build_api_kwargs_extras is
-the only hook that gets the session id per request (hermes-agent v0.23.4).
+the only hook that gets the session id per request (hermes-agent v1.1.2).
 """
 
 from typing import Any

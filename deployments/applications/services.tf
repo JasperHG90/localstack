@@ -204,7 +204,7 @@ locals {
   # The static port in services/hermes-runtime.hcl.
   hermes_runtime_ssh_port = 2222
   # The role macos_hermes builds `macos_hermes_version` in a folder of this name.
-  hermes_version = "0.23.4"
+  hermes_version = "1.1.2"
   hermes_install = "/opt/nomad/hermes/${local.hermes_version}"
 }
 
