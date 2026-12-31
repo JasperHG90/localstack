@@ -8,7 +8,7 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
-	"encoding/hex"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -46,9 +46,8 @@ func New(url, secretFile string) *Sender {
 
 // Send reports whether text was delivered. It gives up after an hour.
 func (s *Sender) Send(ctx context.Context, text string) bool {
-	// Hermes remembers an id for an hour, also when the delivery failed, and answers a
-	// repeat with 200. So a refused report needs a new id. One without an answer may
-	// have arrived, and keeps its id.
+	// Hermes delivers an id once an hour, and forgets it when the delivery failed. An
+	// error may come from a proxy after Hermes delivered, so every try has the same id.
 	id := rand.Text()
 	for first := time.Now(); time.Since(first) < GiveUpAfter; time.Sleep(retryEvery) {
 		status, answer, err := s.post(ctx, id, text)
@@ -61,7 +60,6 @@ func (s *Sender) Send(ctx context.Context, text string) bool {
 			return true
 		}
 		slog.Warn("report refused", "code", status)
-		id = rand.Text()
 	}
 	slog.Error("report given up")
 	return false
@@ -83,11 +81,13 @@ func (s *Sender) post(ctx context.Context, id, text string) (int, string, error)
 	}
 	now := strconv.FormatInt(time.Now().Unix(), 10)
 	sum := hmac.New(sha256.New, bytes.TrimSpace(secret))
-	fmt.Fprintf(sum, "%s.%s", now, body)
+	fmt.Fprintf(sum, "%s.%s.%s", id, now, body)
 	req.Header.Set("Content-Type", "application/json")
+	// The Standard Webhooks headers. Of the signatures Hermes takes on these routes, only
+	// this one covers the id, and Hermes ignores an id that is not signed.
 	req.Header.Set("webhook-id", id)
-	req.Header.Set("X-Webhook-Timestamp", now)
-	req.Header.Set("X-Webhook-Signature-V2", hex.EncodeToString(sum.Sum(nil)))
+	req.Header.Set("webhook-timestamp", now)
+	req.Header.Set("webhook-signature", "v1,"+base64.StdEncoding.EncodeToString(sum.Sum(nil)))
 	resp, err := s.Client.Do(req)
 	if err != nil {
 		return 0, "", err

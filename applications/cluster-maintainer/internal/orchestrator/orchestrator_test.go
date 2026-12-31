@@ -235,7 +235,7 @@ func TestTheCheckStartsAtItsWeekdayAndHour(t *testing.T) {
 				t.Fatal(err)
 			}
 			f.o.Maintainer = client
-			f.o.Reports.Client = &http.Client{Transport: &hermes{}}
+			f.o.Reports.Client = &http.Client{Transport: &testkit.Hermes{Secret: reportSecret}}
 			time.Sleep(time.Until(c.started))
 			go at.Run(ctx, f.o.Check)
 			for _, look := range c.looks {
