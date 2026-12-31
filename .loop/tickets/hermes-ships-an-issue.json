@@ -1,14 +1,31 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-ships-an-issue",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "61851f98049ba55dc6b751beb9ef8b19cd947891101a00afcd2e3a86f0e774e5",
+    "tree": "a229600bf86417b5f7ec6782986b6bd9a2696da7",
+    "decisions": [
+      {
+        "finding": "reviewer:f6",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20261231T222705+0000-d83bebb5",
+        "paths": [
+          "cli/tests/test_hermes_github_ship.py",
+          "deployments/applications/services/hermes/github_ship.py"
+        ]
+      }
+    ],
+    "at": "2026-12-31T22:27:05+00:00"
+  },
   "ask": null,
   "split": "j-20261231T211603+0000-cc981c95",
   "split_plan_hash": "a2136238d7377c744dfbe7339d3bb417bad8c99e82adf93c8b278ac47b304aec",
@@ -207,8 +224,14 @@
       "to": "fixing",
       "at": "2026-12-31T22:19:48+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-31T22:27:05+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T22:26:51+00:00"
+  "at": "2026-12-31T22:27:05+00:00"
 }
