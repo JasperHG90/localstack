@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "mac-tools-window",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/mac-tools-window",
+  "branch": "loop/mac-tools-window",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -178,8 +178,14 @@
       "to": "ready",
       "at": "2026-12-31T10:37:42+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-31T10:39:40+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:39:36+00:00"
+  "at": "2026-12-31T10:39:40+00:00"
 }
