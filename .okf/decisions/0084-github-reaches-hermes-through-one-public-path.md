@@ -6,13 +6,16 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-31T09:55:54Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/hermes/github_triage.py"
   - resource: "bootstrap/roles/tailscale/tasks/main.yml"
 related:
   - /decisions/0064-cluster-agents-get-github-credentials-as-github-app-tokens-minted-by-vault.md
   - /decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-31T13:27:37Z
 ---
 
 # ADR 0084: GitHub reaches Hermes through one public path
