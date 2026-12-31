@@ -1,0 +1,6 @@
+ok   the line is read as one attachment
+ok   control: with a sandbox connection open the PDF arrives: 1
+ok   a copy on the Mac arrives without a sandbox connection
+idle sandbox connections close after seconds: 300
+FAIL a job without a terminal gets the PDF from the sandbox: 0
+not as wanted: ['a job without a terminal gets the PDF from the sandbox']
