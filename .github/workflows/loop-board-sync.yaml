@@ -15,6 +15,6 @@ permissions:
 
 jobs:
   sync:
-    uses: JasperHG90/loop-board/.github/workflows/sync.yaml@f9f484f8bf087356620cacb5f83f898c11810bce
+    uses: JasperHG90/loop-board/.github/workflows/sync.yaml@ade7f6c176b9acce49c66a5e7b7b009c2aed28dc
     secrets:
       LOOP_BOARD_TOKEN: ${{ secrets.LOOP_BOARD_TOKEN }}
