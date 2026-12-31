@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "The loop-board-sync workflow here has one job, and that job calls the reusable workflow of JasperHG90/loop-board at a pinned commit, for the same board.",
+      "fails_when": "The new test test_caller_runs_the_pinned_reusable_workflow in cli/tests/test_loop_board_sync.py (the builder writes it) is missing or fails. It reads .github/workflows/loop-board-sync.yaml and must fail when there is not exactly one job, when the job's uses is not JasperHG90/loop-board/.github/workflows/sync.yaml@ followed by 40 lowercase hex characters, when the job has steps, when it passes a project input other than \"localstack loop\" (passing none is fine), or when a concurrency group of the workflow or the job is loop-board-called-sync.",
+      "command": "uv run --directory cli pytest tests/test_loop_board_sync.py::test_caller_runs_the_pinned_reusable_workflow -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The caller starts only hourly and by hand.",
+      "fails_when": "The new test test_caller_runs_hourly_and_by_hand_only in cli/tests/test_loop_board_sync.py (the builder writes it, replacing test_workflow_runs_hourly_and_by_hand_only) is missing or fails. It must fail when the triggers are not exactly schedule and workflow_dispatch, or when schedule is not one cron entry with a fixed minute from 0 to 59 followed by four asterisks.",
+      "command": "uv run --directory cli pytest tests/test_loop_board_sync.py::test_caller_runs_hourly_and_by_hand_only -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The caller gives the called workflow only the permissions it needs and only the board token.",
+      "fails_when": "The new test test_caller_grants_two_permissions_and_one_secret in cli/tests/test_loop_board_sync.py (the builder writes it) is missing or fails. It must fail when the permissions that apply to the calling job are not exactly contents: read and issues: write, or when the job's secrets are not exactly the mapping LOOP_BOARD_TOKEN: ${{ secrets.LOOP_BOARD_TOKEN }} (secrets: inherit fails).",
+      "command": "uv run --directory cli pytest tests/test_loop_board_sync.py::test_caller_grants_two_permissions_and_one_secret -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "The pinned commit exists in the public repository and holds a workflow that can be called.",
+      "fails_when": "The caller file has no uses line for JasperHG90/loop-board/.github/workflows/sync.yaml with a 40-character commit, or GitHub does not serve that file at that commit without a login, or the served file has no workflow_call trigger.",
+      "command": "sha=$(grep -oP 'uses: JasperHG90/loop-board/\\.github/workflows/sync\\.yaml@\\K[0-9a-f]{40}\\b' .github/workflows/loop-board-sync.yaml) && curl -fsSL --retry 3 --max-time 20 \"https://raw.githubusercontent.com/JasperHG90/loop-board/$sha/.github/workflows/sync.yaml\" | grep 'workflow_call:' >/dev/null",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "This repository holds no copy of the sync script, and nothing live points at the old one.",
+      "fails_when": "scripts/loop_board_sync.py exists, or any file outside .loop/ and .okf/decisions/ holds the text scripts/loop_board_sync. Accepted decision records may keep naming it.",
+      "command": "test ! -e scripts/loop_board_sync.py && ! git grep -n --untracked 'scripts/loop_board_sync' -- . ':!.loop' ':!.okf/decisions'",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "The how-to and the reference page both link to the new repository.",
+      "fails_when": "docs/how-to/set-up-the-loop-board.md or docs/reference/github-actions.md does not hold https://github.com/JasperHG90/loop-board.",
+      "command": "grep -q 'https://github.com/JasperHG90/loop-board' docs/how-to/set-up-the-loop-board.md && grep -q 'https://github.com/JasperHG90/loop-board' docs/reference/github-actions.md",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "A new decision record names the new repository as the home of the board sync.",
+      "fails_when": "No numbered record in .okf/decisions/ other than 0073 and 0074 holds JasperHG90/loop-board. A correction line in 0073 or 0074 does not count.",
+      "command": "grep -l 'JasperHG90/loop-board' .okf/decisions/[0-9]*.md | grep -v -e '/0073-' -e '/0074-'",
+      "judgment": false
+    }
+  ]
+}
