@@ -1,0 +1,21 @@
+newest live scheduled sessions: id starts with cron_: 0 | with local-: 200
+ok   job with ['mac'] is offered only the bridge and mac tools: ['tool_call', 'tool_describe', 'tool_search']
+ok   the bridge reaches only mac tools: ['mcp__mac__get_prompt', 'mcp__mac__list_prompts', 'mcp__mac__list_resources', 'mcp__mac__probe_read', 'mcp__mac__read_resource']
+ok   no other name can be called
+ok   control: the other server is there for a job that names it
+ok   tool_call for a mac tool reaches the hook under the tool's own name: mcp__mac__probe_read
+ok   tool_call refuses mcp__github__probe_read
+ok   tool_call refuses terminal
+ok   tool_call refuses viking_write
+ok   tool_call refuses session_search
+ok   tool_call refuses cronjob_manage
+ok   tool_call refuses memory
+ok   tool_call refuses skill_view
+ok   tool_call refuses web_search
+ok   tool_call refuses connectors__gmail__send
+ok   control: ['mac', 'terminal'] does get a terminal: 4
+ok   control: ['mac', 'memory'] does get viking tools: 7
+ok   with session id local-probe the hook learns the job from ctx.current_cron_execution(): ('mcp__mac__probe_read', 'local-probe', 'aaaaaaaaaaaa')
+ok   with session id local-other the hook learns the job from ctx.current_cron_execution(): ('mcp__mac__probe_read', 'local-other', 'aaaaaaaaaaaa')
+ok   today's guard refuses that job
+not as wanted: nothing
