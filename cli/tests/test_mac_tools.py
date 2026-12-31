@@ -928,6 +928,14 @@ def test_the_parts_of_a_recording_join_without_a_gap(
     assert heard == list(range(100))
 
 
+def running(process: str) -> bool:
+    try:
+        state = Path(f"/proc/{process}/stat").read_text()
+    except (FileNotFoundError, ProcessLookupError):
+        return False
+    return state.rsplit(")", 1)[1].split()[0] != "Z"
+
+
 def test_a_hung_speech_to_text_ends_and_leaves_no_speech_behind(
     tmp_path: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -946,8 +954,11 @@ def test_a_hung_speech_to_text_ends_and_leaves_no_speech_behind(
         server.speech(Path("a.m4a"), 0, 900)
     copy, child = (tmp_path / "started").read_text().split()
     assert not Path(copy).exists()
-    state = Path(f"/proc/{child}/stat")
-    assert not state.exists() or state.read_text().rsplit(")", 1)[1].split()[0] == "Z"
+    # The server waits for the script, and the kernel ends the script's child on its own time.
+    deadline = time.monotonic() + 10
+    while running(child) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not running(child)
 
 
 # --- Maps

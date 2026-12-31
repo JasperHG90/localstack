@@ -337,18 +337,22 @@ twice.
 
 OpenObserve marks a span `unpriced` when no pricing definition matches its
 model, and `free` when one matches with every tier at $0. An org definition
-beats a built-in one. `deployments/applications/openobserve/gen_ai/model_pricing.json`
-holds a $0 definition for each model with no per-token cost: the Ollama Cloud
-models the gateway serves on a flat subscription and embark's `embedding` and
-`reranker`. Each `match_pattern` is `^(?:[^/]+/)?<escaped model>$`, which
-matches with or without the provider prefix.
-`scripts/openobserve_push_genai_settings.sh` pushes the file on every apply,
-after the agent mapping: it finds each org definition by name, POSTs a
-missing one (201), PUTs `/api/default/llm/models/{id}` when a field differs
-and leaves a matching one alone (spike:llm-spans-identity/4). The list is
-fixed, so a new Ollama Cloud model shows as unpriced until it gets an entry
-in `model_pricing.json`. Gemini and Typesafe bill per token and keep
-OpenObserve's built-in prices. Spans stored before the push keep `unpriced`.
+beats a built-in one.
+`deployments/applications/openobserve/gen_ai/model_pricing.json` holds a $0
+definition for each model with no per-token cost: the Ollama Cloud models the
+gateway serves on a flat subscription, embark's `embedding` and `reranker`, and
+the Mac's `Qwen4-35B-A3B-3bit` and `d1-2B-MLX-4bit`. Each `match_pattern` is
+`^(?:[^/]+/)?<escaped model>$`, which matches with or without the provider
+prefix. `scripts/openobserve_push_genai_settings.sh` pushes the file on every
+apply, after the agent mapping: it finds each org definition by name, POSTs a
+missing one (201), PUTs `/api/default/llm/models/{id}` when a field differs and
+leaves a matching one alone (spike:llm-spans-identity/4). The list is fixed, so
+a new Ollama Cloud or Mac model shows as unpriced until it gets an entry in
+`model_pricing.json`. Gemini bills per token and keeps OpenObserve's built-in
+prices. Typesafe bills per token too, but v1.2.0 has no built-in price for Jev,
+so one entry covers every version at $0.042 per million input tokens, with free
+output. A price in the file is per token (spike:price-local-and-jev-models/1).
+Spans stored before the push keep `unpriced`.
 
 Known gaps:
 
