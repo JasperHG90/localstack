@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T10:36:28+00:00'
+  at: '2026-12-31T10:36:44+00:00'
 slug: mac-tools-window
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike mac-tools-window/4
@@ -24,7 +24,9 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Yes to both. Without `LSUIElement` a normal open put the window in front, and the run fails if it does not. `serve` was not an app process at all, so it has no Dock icon. It answered with all four permissions before, during and after the window.
+
+This settles R3 and the part of R1 about the front. The build must drop `LSUIElement` from `Info.plist`.
 
 ## Files
 
