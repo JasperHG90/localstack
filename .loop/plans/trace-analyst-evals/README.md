@@ -49,12 +49,16 @@ is one the operator copies into git. A pull request for that is part of the defe
 into the dataset `analyst_items`, which is a file in git like the others and starts empty. Traces
 expire and dataset items do not. So code, not the model, copies an item: it takes a trace id, reads
 the span itself, masks it with the analyst's pattern, and leaves out an item in which that pattern
-found a secret, as the dataset feeder does. It stops at 200 items in all. The operator's login can
-delete them, and the README says how.
+found a secret, as the dataset feeder does. It stops at 200 items in all. On 2026-12-31 the operator
+allowed these masked copies of whole prompts and tool calls to stay until deleted. The operator's
+login can delete them. The README says how, and whether the text stays in the results of an
+experiment that used the item, which the build checks on a local OpenObserve.
 
 **Which models get that text.** Code allows only models whose name starts with `ollama/`, for the
-experiment and for the judge, through the provider `agentgateway`. The operator allowed ollama for
-trace text on 2026-12-31. The decision provider, which also reaches Gemini and Typesafe, is not
+experiment and for the judge, through the provider `agentgateway`. These run outside the lab. Asked
+on 2026-12-31 which models may get whole masked prompts, the operator answered any ollama model. That
+is wider than ADR 0086, which names one model and a report with short pieces of tool calls, so the
+new record states it. The daily report keeps its own model and limits. The decision provider, which also reaches Gemini and Typesafe, is not
 granted to the login.
 
 **Limits on calls.** `POST /experiments/preview` gives the number of model calls before anything
