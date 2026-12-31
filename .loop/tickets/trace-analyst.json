@@ -1,14 +1,30 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "a75c40df7576fddfdc3fbc2a3b9e2303ca88ca47346d18b008acfb53768da494",
+    "tree": "09fa6287a16fe8bdf201ef2a82e1b5949b9c13d5",
+    "decisions": [
+      {
+        "finding": "reviewer:f8",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md"
+        ]
+      }
+    ],
+    "at": "2026-12-31T14:32:52+00:00"
+  },
   "ask": "j-20261231T094620+0000-1219d821",
   "split": "j-20261231T112443+0000-c67633b7",
   "split_plan_hash": "a31bc404c428babe44c408cb832973aa682d1f2e38ef02c8566d8c978cafae4a",
@@ -378,8 +394,14 @@
       "to": "fixing",
       "at": "2026-12-31T14:27:20+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2026-12-31T14:32:52+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T14:32:46+00:00"
+  "at": "2026-12-31T14:32:52+00:00"
 }
