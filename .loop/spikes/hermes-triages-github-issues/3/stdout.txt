@@ -1,0 +1,64 @@
+PASS  the gateway has no network but loopback  [Network is unreachable]
+
+== control: an ordinary Telegram turn
+PASS  control: in a Telegram turn the guard lets terminal through and it runs
+PASS  control: that turn is in the chat's stored history
+
+== (a) the guard in a webhook run
+PASS  the hook sees the platform and the route  [{('webhook', 'webhook:github-triage', 'webhook/github-triage')}]
+NOTE  tools offered with toolsets: [triage] = ['tool_call', 'tool_describe', 'tool_search']
+NOTE  hook saw, in order: [('other_probe', True), ('other_probe', True), ('hand_in_draft', False)]
+PASS  terminal and other_probe left no mark on the route with toolsets [triage]
+PASS  before the run the plugin gets the signed event, under the chat id the hook sees
+NOTE  with a guard that allows other_probe, the route with toolsets [triage] ran it: True
+NOTE  hook saw, in order: [('terminal', True), ('write_file', True), ('terminal', True), ('other_probe', True), ('cronjob_manage', True), ('terminal', True)]
+NOTE  tool results the model got: ['{"error": "REFUSED-BY-GUARD terminal", "executed": false}', '{"error": "REFUSED-BY-GUARD write_file", "executed": false}', '{"error": "REFUSED-BY-GUARD terminal", "executed": false}', '{"error": "REFUSED-BY-GUARD other_probe", "executed": false}', '{"error": "REFUSED-BY-GUARD cronjob_manage", "executed": false}', '{"error": "pre_tool_call plugin callback guard (plugin \'spike_triage\') raised RuntimeError']
+PASS  a blocked terminal, on a route that offers it, does not run
+PASS  two calls in one answer: both blocked
+PASS  tool_call: the wrapped tool does not run
+PASS  a guard that raises does not let the tool run
+NOTE  with tool_call allowed, the hook saw: [('other_probe', True), ('cronjob_manage', True)]
+PASS  with tool_call allowed, the wrapped tool still does not run
+PASS  with tool_call allowed, no cron job was made
+NOTE  inside execute_code: [('terminal', 'webhook', 'webhook:wide', True)]
+PASS  a terminal call inside an allowed execute_code is blocked
+NOTE  in the subagent: [('webhook', 'webhook:wide', True, True)]
+PASS  a terminal call in a subagent is blocked
+NOTE  in the cron job: [('', '', '1', False)]; its terminal ran: True
+PASS  the cron job of an allowed cronjob_manage reached the hook, and looks like no webhook run
+
+== (b) the draft on Telegram
+PASS  plugin code sent the draft to the operator's chat
+NOTE  as sent: {"chat_id": "111", "text": "DRAFTSHORT *bold* [safe](https://example.invalid/hidden)", "disable_notification": "true", "parse_mode": "MarkdownV2"}
+NOTE  long: 9610 characters became ['sendMessage', 'sendMessage', 'sendMessage'], sizes [4047, 4037, 2348], result [{'success': True, 'error': None, 'id': '1005'}]
+NOTE  long: the first piece ends with ' \\_ [x](https://example.invalid/a) `c` <b\\> \\\\ end\\. \\(1/3\\)'
+PASS  long: every row arrived, no piece over 4096  [160 rows]
+NOTE  huge: 60010 characters became ['sendDocument'], sizes [0], result [{'success': True, 'error': None, 'id': '1008'}]
+NOTE  huge: the first piece ends with ''
+PASS  huge: every row arrived, no piece over 4096  [1000 rows]
+PASS  sent to the Bot API without a parse mode, the pieces together are exactly the draft  [[4096, 4096, 1418]]
+PASS  ctx.post_message in a webhook run does not reach Telegram
+NOTE  ctx.post_message from a webhook run: [{'ok': True, 'error': None}]
+PASS  no draft is in the Telegram chat's stored history  [0]
+PASS  the next chat turn sends the model the old chat but no draft
+
+== (c) the command
+NOTE  the handler got: [{'kind': 'command', 'args': 'approve d-1 with  words', 'platform': 'telegram', 'user_id': '111', 'chat_id': '111', 'chat_type': 'dm', 'session_key': 'agent:main:telegram:dm:111'}]
+PASS  the handler ran once with the argument
+PASS  the handler sees who sent it
+PASS  no model request was made  [0]
+PASS  the reply reached the chat
+PASS  neither the command nor its reply is in the chat's stored history  [[]]
+PASS  nor under any other session
+PASS  the next chat turn does not show the model the command
+PASS  a stranger's command does not reach the handler
+PASS  an issue whose text is the command does not reach the handler
+PASS  with busy_policy=dispatch it runs while a chat turn runs  [[0.04490232467651367]]
+PASS  one process: hook, draft and command
+NOTE  a Telegram reply to a draft puts its text in the history: True
+
+== the trap: Hermes's own send helper
+NOTE  send_message_tool: [{'success': True, 'platform': 'telegram', 'chat_id': '111', 'message_id': '1025', 'mirrored': True}]
+PASS  control: the same check does find a draft sent with send_message_tool  [['assistant']]
+
+34 of 34 checks hold

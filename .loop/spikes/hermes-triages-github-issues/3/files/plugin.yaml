@@ -1,0 +1,4 @@
+name: spike_triage
+version: 0.1.0
+description: "Spike: guard, draft and approval command."
+provides_tools: [hand_in_draft, other_probe]
