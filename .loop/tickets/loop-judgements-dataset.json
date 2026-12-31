@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "loop-judgements-dataset",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/loop-judgements-dataset",
+  "branch": "loop/loop-judgements-dataset",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/planner",
@@ -190,8 +190,14 @@
       "to": "ready",
       "at": "2026-12-31T10:10:49+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-31T10:13:38+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:13:15+00:00"
+  "at": "2026-12-31T10:13:38+00:00"
 }
