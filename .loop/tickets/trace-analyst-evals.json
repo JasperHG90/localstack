@@ -3,7 +3,7 @@
   "slug": "trace-analyst-evals",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "2fb5ffa0ba28a12e61df3731a99618ab45a57a0fbd662cda9247d1a056a2aaa3",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "69bc6c8c9489e90079a86e10d6724da561482c5d458f7d0ecd3c501ede9694b4",
+    "started_at": "2026-12-31T14:47:24+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "69bc6c8c9489e90079a86e10d6724da561482c5d458f7d0ecd3c501ede9694b4",
   "intent": {
     "epic": "trace-analyst",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:05:24+00:00"
+  "at": "2026-12-31T14:47:24+00:00"
 }
