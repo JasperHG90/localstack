@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-reads-aloud",
+  "plan_hash": "ffbf0bb2c70a7572804ea5ebadad98c1272de4552af2fc8060320303fcefa6be",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The operator has to approve every part of a long text that Hermes reads aloud."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "One question per text, however long it is."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes reads a long text aloud after one question, and can stop",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/mac-tools/server.py",
+        "cli/tests/test_mac_tools.py",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes/SOUL.md"
+      ],
+      "checked_by": "tests with a stand-in for the shortcuts program, and one long text on the Mac",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The user page and the decision record say how reading aloud asks",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "docs/how-to/let-hermes-use-your-mac-apps.md",
+        ".okf/decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md"
+      ],
+      "checked_by": "review",
+      "seen_by": "operator"
+    }
+  ]
+}
