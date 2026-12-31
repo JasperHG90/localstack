@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "remember-refusals",
-  "plan_hash": "11cf6b274289ddf33978864c03a9c150842235fa1ce87debe1d07349c3398a50",
+  "plan_hash": "7a1386a0834e7100eb4b2cbd8a14a826818efcade1e225773d28df04484c564f",
   "problems": [
     {
       "id": "P1",
@@ -32,7 +32,8 @@
       "touches": [
         "applications/cluster-maintainer/internal/diagnostician/tools.go",
         "applications/cluster-maintainer/internal/diagnostician/memory.go",
-        "applications/cluster-maintainer/internal/diagnostician/diagnostician_test.go"
+        "applications/cluster-maintainer/internal/diagnostician/diagnostician_test.go",
+        "applications/cluster-maintainer/internal/diagnostician/openobserve_test.go"
       ],
       "checked_by": "Go tests with a fake Nomad and OpenObserve for each kind of name, a typo, and a source that is down",
       "seen_by": "calling code"
@@ -40,7 +41,7 @@
     {
       "id": "O2",
       "change": "The tool's description states every limit, and one refusal lists everything wrong with the input",
-      "kind": "support",
+      "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P2",
