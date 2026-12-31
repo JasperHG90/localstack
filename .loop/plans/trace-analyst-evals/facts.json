@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst-evals",
-  "plan_hash": "69bc6c8c9489e90079a86e10d6724da561482c5d458f7d0ecd3c501ede9694b4",
+  "plan_hash": "53c8e13e0fe39b4ddc2255a733c004e5729d8d1aedf51159f03f69e1d0036acd",
   "problems": [
     {
       "id": "P1",
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "The trace analyst makes score configs, scorers, eval jobs and prompts in OpenObserve, runs experiments with them and reports the scores",
+      "change": "When the operator asks, the trace analyst runs an experiment with score configs, scorers and prompts it made in OpenObserve, and answers with the scores",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -26,14 +26,17 @@
       "needs": [],
       "needs_index": [],
       "touches": [
+        "new:applications/cluster-maintainer/internal/analyst/evals.go",
         "new:deployments/applications/openobserve/evals/datasets/analyst_items.json",
         "scripts/openobserve_mint_service_login.sh",
+        "scripts/openobserve_push_evals.sh",
         "deployments/applications/secrets.tf",
-        "deployments/applications/variables.tf",
+        "cli/tests/test_cluster_maintainer.py",
         "applications/cluster-maintainer/README.md",
-        ".okf/components/openobserve.md"
+        ".okf/components/openobserve.md",
+        ".okf/decisions/index.md"
       ],
-      "checked_by": "Go tests on the prefix, the eval job checks and the limits; after the deploy, one object of each kind made by the agent, and one experiment the agent started, open in OpenObserve with the scores the report gives",
+      "checked_by": "Go tests that the report run has no tool that writes, and on the prefix, the masking and number of items, the models and the limits on calls; after the deploy, one object of each kind made by the agent and one experiment open in OpenObserve with the scores the answer gave",
       "seen_by": "operator"
     }
   ]
