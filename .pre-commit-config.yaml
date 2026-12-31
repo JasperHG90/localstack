@@ -120,7 +120,7 @@ repos:
         entry: bash -c 'cd applications/cluster-maintainer && test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...'
         language: golang
         language_version: 1.27.4
-        files: '^(applications/cluster-maintainer/|applications/hermes/Dockerfile$|bootstrap/inventory/group_vars/all\.yml$|deployments/)'
+        files: '^(applications/cluster-maintainer/|bootstrap/inventory/group_vars/all\.yml$|bootstrap/roles/macos_hermes/defaults/main\.yml$|deployments/)'
         pass_filenames: false
 
       # Named consumer tests on the same pinned Go, for the loop's eval rows:

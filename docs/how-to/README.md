@@ -28,11 +28,11 @@
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as the registry does.
 - [How to install the localstack CLI](install-the-localstack-cli.md): Install the released localstack CLI on any machine with uv, check its version, and log in to Vault.
 - [How to join and leave the admin group](join-and-leave-the-admin-group.md): Join the Vault admin group for an incident and leave it afterward, without wiping the group's other members.
+- [How to let Hermes use your Mac apps](let-hermes-use-your-mac-apps.md): Allow Hermes on the MacBook to read your calendar, reminders, contacts, mail, notes, chats, voice memos and files, let it run your shortcuts, and check that it can.
 - [How to log in to Vault](log-in-to-vault.md): Log in to Vault as yourself with userpass and a TOTP passcode, so your token carries the identity that group membership and OIDC assignments need.
 - [How to move the Orange Pi OS to an NVMe drive](move-orange-pi-os-to-nvme.md): Move a running Orange Pi's operating system from its SD card to an NVMe drive and point the bootloader at it.
 - [How to narrow the monitoring firewall rules](narrow-the-monitoring-firewall-rules.md): Narrow who may connect to a monitoring port such as Prometheus, without ufw silently dropping rules, and delete the broad rule it replaces.
 - [How to publish and subscribe with the nats CLI](publish-and-subscribe-with-the-nats-cli.md): Send and receive fire-and-forget messages with core NATS pub/sub from the nats CLI.
-- [How to put Hermes's shell back inside Hermes](put-hermess-shell-back-inside-hermes.md): Undo the split between Hermes and its runtime, first live and then in Terraform.
 - [How to reach Prometheus directly](reach-prometheus-directly.md): Reach the Prometheus UI through an SSH tunnel to the monitoring node.
 - [How to rebuild and deploy the dash images](rebuild-the-dash-images.md): Build, push and deploy new dash-backend and dash-frontend images.
 - [How to rebuild and deploy the registry-ui images](rebuild-the-registry-ui-images.md): Build, push and deploy new registry-ui backend and frontend images.

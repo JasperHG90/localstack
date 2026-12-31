@@ -145,11 +145,12 @@ def test_each_job_reads_the_tokens_under_its_own_prefix() -> None:
         assert f'"{path}"' in _block(secrets, f'resource "vault_kv_secret_v2" "{name}" {{')
 
 
-def test_a_caller_gets_the_tools_of_a_telegram_chat() -> None:
+def test_a_caller_gets_fewer_tools_than_a_telegram_chat() -> None:
     """Without an entry, Hermes gives an A2A caller its full default set."""
     text = (SERVICES / "hermes" / "config.yaml").read_text().replace("${runtime_ssh_port}", "1")
     toolsets = yaml.safe_load(text)["platform_toolsets"]
-    assert toolsets["a2a"] == toolsets["telegram"]
+    assert set(toolsets["a2a"]) < set(toolsets["telegram"])
+    assert "session_search" not in toolsets["a2a"]
 
 
 def test_the_card_gives_the_address_callers_use(tmp_path: Path) -> None:

@@ -35,8 +35,9 @@ what is common to all five. Each node has its own page in this section:
 [jetson-orin-nano](/nodes/jetson-orin-nano.md), [ubuntu](/nodes/ubuntu.md)
 and [radxa-dragon-q6a](/nodes/radxa-dragon-q6a.md).
 
-A sixth machine, [orange-pi-rv2](/nodes/orange-pi-rv2.md), is outside the cluster:
-nothing on this page applies to it.
+Two more machines have a page of their own, and nothing on this page applies to them.
+[hermes-macbook](/nodes/macbook.md) is a Nomad node, but a Mac in a node pool of its own.
+[orange-pi-rv2](/nodes/orange-pi-rv2.md) is outside the cluster.
 
 ## The five hosts
 
@@ -70,7 +71,9 @@ the inventory.
 
 Every service and batch job carries a `constraint` on
 `attr.unique.hostname`. Only `node-exporter`, `alloy` and `otel-hostmetrics`
-are `system` jobs and run everywhere. Every node also carries an `alloy_data` volume, which holds
+are `system` jobs and run on all five. The MacBook's three jobs carry the node pool
+`macbook` instead, among them `macbook-observability`, a `system` job that does there what
+those three do elsewhere. Each of the five also carries an `alloy_data` volume, which holds
 Alloy's read positions.
 
 | Node | Jobs | Host volumes |
@@ -79,7 +82,8 @@ Alloy's read positions.
 | [`orangepi4a`](/nodes/orangepi4a.md) | seaweedfs (with the ov-sync receiver as a sidecar), ov-dash, openobserve, openfga | `seaweedfs_data`, `openobserve_data` |
 | [`jetson-orin-nano`](/nodes/jetson-orin-nano.md) | embark, openobserve-watcher, openobserve-dataset-feeder | `embark_data`, `openobserve_watcher_state` |
 | [`ubuntu`](/nodes/ubuntu.md) | prometheus, registry, acme, dex, otel-postgres, backup-postgres, backup-s3 and restore-s3 | `prometheus_data`, `acme_lego_state` |
-| [`radxa-dragon-q6a`](/nodes/radxa-dragon-q6a.md) | hermes, hermes-runtime, agentgateway, llm-guard, openviking, dash, registry-ui, ov-sync-consumer, redis, nats and both oauth2-proxy jobs | `hermes_data`, `hermes_runtime_data`, `openviking_data_v2`, `openviking_data` (unused), `driftwatch_data` (unused), `registry_ui_data`, `nats_data`, `redis_data` |
+| [`radxa-dragon-q6a`](/nodes/radxa-dragon-q6a.md) | agentgateway, llm-guard, openviking, dash, registry-ui, ov-sync-consumer, redis, nats and both oauth2-proxy jobs | `hermes_data` and `hermes_runtime_data` (from before Hermes moved), `openviking_data_v2`, `openviking_data` (unused), `driftwatch_data` (unused), `registry_ui_data`, `nats_data`, `redis_data` |
+| [`hermes-macbook`](/nodes/macbook.md) | hermes, hermes-runtime, macbook-observability | none: two folders on the Mac and a Docker volume in its VM |
 
 Why each node holds what it does, and what stops when it goes down, is on
 that node's page.

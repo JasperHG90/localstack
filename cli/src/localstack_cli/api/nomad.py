@@ -65,6 +65,7 @@ class Job:
     # `null` on service and system jobs, a list on a periodic parent. That
     # distinction is how a parent is spotted, so the raw None is kept.
     child_statuses: list[str] | None = None
+    node_pool: str = "default"
 
     @property
     def is_periodic_parent(self) -> bool:
@@ -83,6 +84,7 @@ class Node:
     status: str
     eligibility: str
     draining: bool
+    node_pool: str = "default"
 
     @property
     def usable(self) -> bool:
@@ -111,6 +113,7 @@ def _parse_job(raw: dict[str, Any]) -> Job:
         desired=int(raw.get("GroupCountSum") or 0),
         allocs=allocs,
         child_statuses=[str(child) for child in children] if isinstance(children, list) else None,
+        node_pool=str(raw.get("NodePool") or "default"),
     )
 
 
@@ -147,6 +150,7 @@ def list_nodes(address: str, token: str | None, timeout: float = TIMEOUT_SECONDS
             status=str(item.get("Status", "")),
             eligibility=str(item.get("SchedulingEligibility", "")),
             draining=bool(item.get("Drain", False)),
+            node_pool=str(item.get("NodePool") or "default"),
         )
         for item in body
         if isinstance(item, dict)

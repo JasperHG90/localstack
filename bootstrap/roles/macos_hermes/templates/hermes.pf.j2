@@ -1,0 +1,6 @@
+# 8642 is Hermes's API, 9119 its dashboard and 9100 the node exporter for Prometheus. pf
+# passes what no rule names, so ssh and Nomad are left alone.
+pass in quick on lo0 all
+pass in quick inet proto tcp from {{ macos_hermes_edge_address }} to any port { 8642, 9119 }
+pass in quick inet proto tcp from {{ macos_hermes_prometheus_address }} to any port 9100
+block return in quick proto tcp from any to any port { 8642, 9119, 9100 }

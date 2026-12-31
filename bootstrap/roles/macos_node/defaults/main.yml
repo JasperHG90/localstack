@@ -1,0 +1,54 @@
+---
+# HashiCorp's apt version is `2.1.1-1`, and its release archive is `2.1.1`. A new Nomad
+# version needs the new archive's checksum here.
+macos_node_nomad_version: "{{ hashistack_versions.nomad | split('-') | first }}"
+macos_node_nomad_sha256: c63035fb9d8fa760189a664d7e25a1083d6f5dcf520060b454ace263f779ef0e
+macos_node_lima_version: 2.3.2
+macos_node_lima_sha256: ee8fdd7001c04ae27056b212cef451a5453fa9533858a2d74773dc8a179f9f6f
+# Ubuntu removes a dated image after some months. Only a new VM downloads it.
+macos_node_vm_image: https://cloud-images.ubuntu.com/releases/noble/release-20261213/ubuntu-24.04-server-cloudimg-amd64.img
+macos_node_vm_image_sha256: ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2
+# The release configure_gvisor.yml gives radxa. Only a new VM installs it.
+macos_node_gvisor_release: "20261207"
+macos_node_root: /opt/nomad
+# What the job macbook-observability runs. Alloy and the collector have the versions of the
+# other nodes. `program` is the file's name inside the archive.
+macos_node_observability:
+  - name: node_exporter
+    version: 1.13.1
+    url: https://github.com/prometheus/node_exporter/releases/download/v1.13.1/node_exporter-1.13.1.darwin-amd64.tar.gz
+    sha256: 1357fc8860ac45263678965876dd2827ab5d0a60d7ba41f086cdf102387810f1
+    program: node_exporter-1.13.1.darwin-amd64/node_exporter
+  - name: otelcol-contrib
+    version: 0.166.0
+    url: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.166.0/otelcol-contrib_0.166.0_darwin_amd64.tar.gz
+    sha256: 7cfc362e71824d6103b8a2486b04223e50268083f6519568eb399bfc2c4358cd
+    program: otelcol-contrib
+  - name: alloy
+    version: 1.19.2
+    url: https://github.com/grafana/alloy/releases/download/v1.19.2/alloy-darwin-amd64.zip
+    sha256: ebe3c181dd2af667980c0e51a1daff7d8131b632351fba7970b226fb7527b7aa
+    program: alloy-darwin-amd64
+macos_node_pool: macbook
+# `files` is what the agent reads when it starts: a change to one loads the agent again.
+macos_node_agents:
+  - label: nl.orangecluster.sandbox
+    files:
+      - /Library/LaunchAgents/nl.orangecluster.sandbox.plist
+    # Without the check, `limactl start` makes a deleted VM again from Lima's own default,
+    # which mounts the user's home folder.
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        test -e "$HOME/.lima/sandbox/lima.yaml" &&
+        exec {{ macos_node_root }}/lima-{{ macos_node_lima_version }}/bin/limactl start --foreground --tty=false sandbox
+  - label: nl.orangecluster.nomad
+    files:
+      - /Library/LaunchAgents/nl.orangecluster.nomad.plist
+      - "{{ macos_node_root }}/bin/nomad"
+      - "{{ macos_node_root }}/etc/nomad.hcl"
+    command:
+      - "{{ macos_node_root }}/bin/nomad"
+      - agent
+      - "-config={{ macos_node_root }}/etc/nomad.hcl"

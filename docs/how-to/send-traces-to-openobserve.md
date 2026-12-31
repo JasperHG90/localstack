@@ -25,7 +25,7 @@ needs no credential: Alloy holds the OpenObserve token.
 - SSH access to `firebat@192.168.2.30` with the repo's `.ssh/id_rsa` key,
   from the LAN or the tailnet: see the
   [bootstrap README](../../bootstrap/README.md). Any node works, since Alloy
-  runs on all five.
+  runs on every node.
 - Membership of the `developer` or `admin` group, which OpenObserve's sign-in
   through Vault requires: see
   [How to join and leave the admin group](join-and-leave-the-admin-group.md).

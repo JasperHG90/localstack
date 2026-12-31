@@ -51,7 +51,7 @@ var pins = map[string]string{
 	"deployments/applications/services/registry.hcl":                   `image = "library/registry:1.0.0"`,
 	"deployments/infrastructure/services/seaweedfs.hcl":                `image = "chrislusf/seaweedfs:1.0.0"`,
 	"bootstrap/inventory/group_vars/all.yml":                           "  consul: 1.0.0-1\n  vault: 1.0.0-1\n  nomad: 1.0.0-1\n  nomad-driver-podman: 1.0.0-1",
-	"applications/hermes/Dockerfile":                                   "FROM nousresearch/hermes-agent:v1.0.0",
+	"bootstrap/roles/macos_hermes/defaults/main.yml":                   "macos_hermes_version: 1.0.0",
 	"deployments/applications/services/dex.hcl":                        "digest ALONE (tag v1.0.0)",
 	"deployments/infrastructure/services/acme.hcl":                     "digest ALONE (tag v1.0.0)",
 	"deployments/applications/services/openfga.hcl":                    "digest ALONE (tag v1.0.0)",

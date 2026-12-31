@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Put a freshly minted Vault identity token on every OpenViking call.
+"""Put a freshly minted Vault identity token on every OpenViking and model call.
+
+The job runs it twice, once in front of each.
 
 Hermes reads its credential from the environment, and a running process cannot
 have its environment changed. Vault identity tokens carry NO lease, so
@@ -12,15 +14,17 @@ life of the process; the token is not, and this reads it from disk on EVERY
 request. Nomad rewrites that file with `change_mode = "noop"`, so a rotation
 reaches the next call and nothing restarts.
 
-Deliberately stdlib only, so it runs on a stock python image with no build.
+Deliberately stdlib only, so any Python runs it with no build.
 
 It listens on loopback and is not a general proxy: it forwards one upstream,
 adds one header, and drops any credential the caller sent, so a compromised
-Hermes cannot present someone else's token through it.
+Hermes cannot present someone else's token through it. An answer is passed on as it
+arrives, because a model streams its own.
 """
 
 from __future__ import annotations
 
+import http.client
 import http.server
 import os
 import socketserver
@@ -51,8 +55,8 @@ DROP = {
 }
 
 # Whatever Hermes sends as a credential is discarded. The token this adds is
-# the only one that reaches OpenViking.
-DROP_FROM_REQUEST = DROP | {"authorization", "x-api-key"}
+# the only one that reaches the upstream.
+DROP_FROM_REQUEST = DROP | {"authorization", "x-api-key", "x-goog-api-key"}
 
 
 class Proxy(http.server.BaseHTTPRequestHandler):
@@ -92,22 +96,40 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         )
 
         try:
-            with urllib.request.urlopen(request, timeout=300) as response:
-                self._relay(response.status, response.headers.items(), response.read())
+            response = urllib.request.urlopen(request, timeout=600)
         except urllib.error.HTTPError as error:
             # An upstream 4xx/5xx is a real answer and belongs to the caller.
-            self._relay(error.code, error.headers.items(), error.read())
+            response = error
         except OSError as error:
             self.send_error(502, f"upstream unreachable: {error}")
+            return
+        with response:
+            self._relay(response)
 
-    def _relay(self, status: int, headers: object, body: bytes) -> None:
+    def _relay(self, response: http.client.HTTPResponse | urllib.error.HTTPError) -> None:
+        status = response.status or 502
         self.send_response(status)
-        for key, value in headers:  # type: ignore[attr-defined]
+        for key, value in response.headers.items():
             if key.lower() not in DROP:
                 self.send_header(key, value)
-        self.send_header("Content-Length", str(len(body)))
+        length = response.headers.get("Content-Length")
+        bodyless = self.command == "HEAD" or status in (204, 304)
+        chunked = length is None and not bodyless
+        if chunked:
+            self.send_header("Transfer-Encoding", "chunked")
+        elif length is not None:
+            self.send_header("Content-Length", length)
         self.end_headers()
-        self.wfile.write(body)
+        if bodyless:
+            return
+        sent = 0
+        while part := response.read1(65536):
+            sent += len(part)
+            self.wfile.write(b"%x\r\n%s\r\n" % (len(part), part) if chunked else part)
+        if chunked:
+            self.wfile.write(b"0\r\n\r\n")
+        elif sent < int(length):
+            self.close_connection = True
 
     do_GET = _forward
     do_POST = _forward

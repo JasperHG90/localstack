@@ -85,13 +85,13 @@
 - name: hermes
   repo: NousResearch/hermes-agent
   update: issue
-  why: &image Our own image is built on it, and must be built and pushed before its tag moves.
+  why: The MacBook builds it from source, and a new version changes its database and its defaults.
   pins:
-  - {file: applications/hermes/Dockerfile, pattern: 'nousresearch/hermes-agent:v([\d.]+)'}
+  - {file: bootstrap/roles/macos_hermes/defaults/main.yml, pattern: '(?m)^macos_hermes_version: ([\d.]+)$'}
 - name: openviking
   repo: volcengine/OpenViking
   update: issue
-  why: *image
+  why: &image Our own image is built on it, and must be built and pushed before its tag moves.
   pins:
   - {file: deployments/applications/services.tf, pattern: 'volcengine/openviking:v([\d.]+)"'}
 - name: nats

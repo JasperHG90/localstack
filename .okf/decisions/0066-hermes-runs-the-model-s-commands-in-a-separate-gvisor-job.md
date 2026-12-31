@@ -87,3 +87,8 @@ every cron job.
   socket.
 - Hermes ships a sandbox backend that needs no SSH.
 - Radxa runs out of memory because of a burst.
+
+## Corrections
+
+- 2026-12-30: the runtime also reaches Hermes's git push proxy, port 1936 on the Mac
+  ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).

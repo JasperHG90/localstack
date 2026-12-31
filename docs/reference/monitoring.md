@@ -134,8 +134,8 @@ bot swap will trip over.
 ## Sending traces
 
 Send traces to Alloy. It runs an OTLP receiver on every node, bound to
-loopback, and forwards what it gets to OpenObserve at `192.168.2.29:5080`,
-the cluster's only trace store:
+loopback, and forwards what it gets to OpenObserve at
+`192.168.2.29:5080`, the cluster's only trace store:
 
 ```
 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4319   # gRPC
@@ -175,7 +175,7 @@ Each label Alloy attaches is a column, and the line is in `body`.
 | Stream | Source | Columns to filter on |
 |---|---|---|
 | `nomad` | Nomad task stdout and stderr | `host`, `task`, `nomad_job`, `alloc_id`, `stream` |
-| `journal` | journald on each node | `host`, `unit`, `nodename`, `level` |
+| `journal` | journald on each node, and the files in `/opt/nomad/log` on `hermes-macbook`, which have no `level` | `host`, `unit`, `nodename`, `level` |
 
 Retention is 30 days. Loki also held these lines until it was removed on
 2026-12-11, and its copy was deleted with it.
@@ -284,6 +284,11 @@ cannot reach one of its two agents for 5 minutes. Their board is in "Node
 Detail" as `orange-pi-rv2`, and the alerts on nodes, such as `NodeDown`, cover
 it.
 
+`HermesDown` fires when a group of the jobs `hermes` or `hermes-runtime` has not
+run for 5 minutes. It uses the count that Nomad's server keeps, so it also fires
+when the MacBook is off. Hermes also delivers its diagnosis, so that message
+arrives only if Hermes is back within an hour. The alert itself does not need Hermes.
+
 Prometheus remote-writes to OpenObserve only the metric names these dashboards
 and the OpenObserve alerts query, within 3,000 live series. The keep rule in
 `deployments/infrastructure/services/prometheus/prometheus.yml` lists them. Embark's HTTP
@@ -307,7 +312,8 @@ OpenObserve's Infra > Hosts page lists every node by its Nomad name with CPU,
 memory, disk, load and network. The `otel-hostmetrics` system job sends six
 metrics for it: `system_cpu_time`, `system_cpu_load_average_15m`,
 `system_memory_usage`, `system_memory_utilization`, `system_filesystem_usage`
-and `system_network_io`, and nothing else.
+and `system_network_io`, and nothing else. On `hermes-macbook`, the job
+`macbook-observability` sends the same six.
 
 ## Infra > Databases in OpenObserve
 

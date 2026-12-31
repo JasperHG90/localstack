@@ -98,13 +98,16 @@ def _start_script() -> str:
 def test_hermes_does_not_start_without_the_diagnosis_secret(tmp_path: Path) -> None:
     """Unset, Hermes takes the text from git as the secret. Empty, its webhook does
     not start, and the maintainer's reports stop too (spike:alerts-trigger-diagnosis/1)."""
+    (tmp_path / "src").mkdir()
     token = tmp_path / "token"
     token.write_text("x")
     script = tmp_path / "start.sh"
-    script.write_text(_start_script().replace("${github_token_file}", str(token)))
-    hermes = tmp_path / "hermes"
-    hermes.write_text('#!/bin/sh\necho "started: $*"\n')
-    hermes.chmod(0o755)
+    body = _start_script().replace("${github_token_file}", str(token))
+    body = body.replace("${hermes_install}", str(tmp_path))
+    script.write_text(body.replace("/opt/data", str(tmp_path)))
+    for name, line in {"hermes": 'echo "started: $*"', "python": ":"}.items():
+        (tmp_path / name).write_text(f"#!/bin/sh\n{line}\n")
+        (tmp_path / name).chmod(0o755)
 
     def start(**env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(

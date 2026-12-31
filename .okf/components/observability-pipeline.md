@@ -18,6 +18,8 @@ sources:
     resource: deployments/infrastructure/services/alloy.hcl
   - id: alloy-nomad-alloc-targets
     resource: deployments/infrastructure/services/alloy/nomad_alloc_targets.py
+  - id: macbook-jobspec
+    resource: deployments/infrastructure/services/macbook-observability.hcl
   - id: openobserve-jobspec
     resource: deployments/applications/services/openobserve.hcl
   - id: infra-services
@@ -72,6 +74,7 @@ original build plan, kept as history, is
 | `node-exporter` | infrastructure | system job, every node | 9100 | none |
 | `alloy` | infrastructure | system job, every node | 12345, OTLP 4319/4320 on loopback | read positions on `alloy_data`, one host volume per node |
 | `otel-hostmetrics` | infrastructure | system job, every node | none | none |
+| `macbook-observability` | infrastructure | `hermes-macbook`, where the three system jobs above do not run and this one does their work natively | 9100, 12345 and OTLP 4319/4320 on loopback | read positions in `/opt/nomad/alloy-data` |
 | `otel-postgres` | applications | `ubuntu` (192.168.2.47) | none | none |
 | `prometheus` | infrastructure | `ubuntu` (192.168.2.47) | 9090 | `prometheus_data` host volume, 30d TSDB |
 | `openobserve` | applications | `orangepi4a` (192.168.2.29) | 5080 UI and OTLP/HTTP, the UI through the edge with sign-in through Dex | `openobserve` SeaweedFS bucket, metadata on `openobserve_data` |
@@ -111,7 +114,7 @@ loopback.
 **Metrics.** Prometheus scrapes these targets
 (`deployments/infrastructure/services/prometheus/prometheus.yml`):
 
-- Static targets for Nomad (all five agents), Consul, HAProxy, the Postgres
+- Static targets for Nomad (all six agents), Consul, HAProxy, the Postgres
   exporter, SeaweedFS, OpenObserve and node-exporter. OpenObserve's
   `/metrics` sits outside its auth, beside `/healthz`. The `node` and `nomad` jobs
   relabel `instance` to the hostname. The `node` job also has the RISC-V board,
@@ -329,10 +332,11 @@ the files to other jobs:
 Prometheus answers without authentication, so its ufw rule names callers
 (N1). The Prometheus and node-exporter rules are in `local.firewall_rules` in
 `deployments/infrastructure/services.tf`. OpenObserve's 5080 rule, in the same
-local in `deployments/applications/services.tf`, admits all five node
+local in `deployments/applications/services.tf`, admits all six node
 addresses, because every node ships. OpenObserve authenticates, but Alloy
-still needs the port open from each node. Loki's push rule on 3100 had the
-same five addresses and was removed with Loki on 2026-12-11.
+still needs the port open from each node. On the MacBook, pf lets only
+Prometheus's node reach 9100. Loki's push rule on 3100 had
+five addresses and was removed with Loki on 2026-12-11.
 Grafana's LAN and tailnet rule on 3000 went with Grafana on 2026-12-11.
 
 Every rule is one-way: `null_resource.firewall` runs `ufw allow` on create and

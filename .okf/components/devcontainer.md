@@ -135,14 +135,17 @@ token that `.env.example` does not list.
 The `docker-in-docker` feature is there for the image recipes in each app's
 own justfile: `rebuild-backend` and `rebuild-frontend` in
 `applications/dash/justfile` and `applications/registry-ui/justfile`,
-`rebuild` in `applications/hermes/justfile`, and `build`, `push` and
+`rebuild` in `applications/hermes/justfile` and
+`applications/hermes-runtime/justfile`, and `build`, `push` and
 `release` in `applications/driftwatch/justfile` and
 `applications/embark/justfile`, among others. Each runs
 `docker build --pull --platform linux/arm64` and pushes to
-`ghcr.io/jasperhg90/`. Each reads its image tag out of
+`ghcr.io/jasperhg90/`. `hermes-runtime` is the exception: it runs on the MacBook, so it is
+built for `linux/amd64`. The Hermes image is kept only for
+[going back to radxa](/components/hermes.md#going-back-to-radxa). Each reads its image tag out of
 `deployments/applications/services.tf`, so bump the tag there before
-rebuilding. driftwatch is the exception: it is not deployed, and its tag is in
-its own justfile.
+rebuilding. Hermes and driftwatch differ: neither image is deployed, and each
+tag is in the app's own justfile.
 
 ## Mounts
 

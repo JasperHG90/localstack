@@ -19,6 +19,8 @@ agent:
   disabled_toolsets: ["browser", "a2a"]
 
 dashboard:
+  # The dashboard is a task of its own. From 1.0 on its chats run in the gateway by default.
+  sessions: "legacy"
   public_url: "${hermes_dashboard_public_url}"
   trusted_proxies:
     - "192.168.2.30"
@@ -27,14 +29,37 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer"]
-  disabled: []
+  enabled: ["ask_diagnostician", "ask_maintainer", "mac_tools_guard"]
+  # Hermes installs this one by itself, with tools for every platform.
+  disabled: ["hermes-mobile-app-connector"]
+  auto_apply: false
+  auto_update_check_hours: 0
 
-# Above the 570 seconds that ask_diagnostician.py waits. The default is 420.
+# Hermes reads the list of plugins it installs by itself from the internet, so the names above
+# are not enough. This also stops it from making an environment beside the one the role builds.
+security:
+  allow_lazy_installs: false
+
+# From 1.0 on Hermes offers jobs and next prompts by itself.
+cron:
+  proactive: false
+
+display:
+  prompt_suggestions: false
+
+# What 0.23 had. 1.x has no limit for a subagent, and 250 turns for a goal.
+delegation:
+  max_iterations: 250
+
+goals:
+  max_turns: 20
+
+# Above terminal.timeout and the 570 seconds that ask_diagnostician.py waits. The
+# default is 420.
 timeouts:
   tools:
-    sequential_call: 600
-    concurrent_batch: 600
+    sequential_call: 960
+    concurrent_batch: 960
 
 skills:
   external_dirs:
@@ -44,18 +69,32 @@ skills:
 memory:
   memory_enabled: true
   user_profile_enabled: true
-  memory_char_limit: 2200
-  user_char_limit: 1375
+  memory_char_limit: 4400
+  user_char_limit: 2750
   # The upstream openviking provider with recall and capture off: only the
   # viking_* tools reach OpenViking (hermes/openviking_tools in this repo).
   provider: "openviking_tools"
 
-# Voice notes: faster-whisper is baked into the image. The `base` model
-# downloads on first use to /opt/data/.cache, so it survives restarts.
+# The host has Dutch time, and the cron jobs were written for UTC.
+timezone: "UTC"
+
+# Voice notes go through whisper.cpp, which the role macos_hermes builds. faster-whisper
+# has no build for an Intel Mac.
 stt:
-  provider: "local"
-  local:
-    model: "base"
+  provider: "whisper-cpp"
+  providers:
+    whisper-cpp:
+      type: "command"
+      command: "${hermes_install}/src/.venv/bin/python -I ${hermes_install}/bin/transcribe.py {input_path} {output_path}"
+
+# macOS speaks, so no text goes to a cloud voice service.
+tts:
+  provider: "macos"
+  providers:
+    macos:
+      type: "command"
+      command: "/usr/bin/say -f {input_path} -o {output_path} --file-format=m4af --data-format=aac"
+      output_format: "m4a"
 
 # v0.22 prunes ended sessions idle for 90 days by default; keep them, as 0.21 did.
 sessions:
@@ -66,11 +105,14 @@ sessions:
 terminal:
   backend: "ssh"
   cwd: "/opt/data"
-  timeout: 180
+  # TERMINAL_MAX_FOREGROUND_TIMEOUT in hermes.hcl has to allow this much.
+  timeout: 900
   ssh_host: "${runtime_host}"
   ssh_port: ${runtime_ssh_port}
   ssh_user: "agent"
-  ssh_key: "/secrets/runtime_key"
+  # Nomad fills this in: Hermes reads this section in a chat turn without filling in $${...}.
+  # Backticks, because yamlencode escapes a double quote.
+  ssh_key: "{{ env `NOMAD_ALLOC_DIR` }}/../hermes/secrets/runtime_key"
   # Never copy the runtime's edits of synced skills back into Hermes.
   sync_back_max_bytes: 0
 
@@ -79,11 +121,18 @@ compression:
   threshold: 0.50
   target_ratio: 0.20
   protect_last_n: 20
+  prepare_ahead: false
 
 approvals:
   mode: "off"
+  # A shortcut can send or delete (ADR 0082). Works with mode off, and blocks when nobody answers.
+  tools:
+    mcp__mac__shortcuts_run: ask
 
 auxiliary:
+  vision:
+    provider: "agentgateway"
+    model: "gemini/gemini-flash-lite-latest"
   compression:
     provider: "agentgateway"
     model: "ollama/gemma4:31b"
@@ -126,8 +175,11 @@ gateway:
             deliver: "telegram"
             deliver_only: true
 
+# A list that names an MCP server gets only the ones it names. The plugin mac_tools_guard is
+# what keeps the rest, such as a cron job, from using `mac`.
 platform_toolsets:
   email:
+    - github
     - terminal
     - web
     - memory
@@ -135,14 +187,22 @@ platform_toolsets:
     - file
     - cronjob
   telegram:
+    - github
+    - mac
     - terminal
     - web
     - memory
     - skills
     - file
     - cronjob
+    - session_search
+    - delegation
+    - todo
+    - vision
+    - tts
   # Other agents. Without this entry they get Hermes's full default set.
   a2a:
+    - github
     - terminal
     - web
     - memory
@@ -159,8 +219,14 @@ mcp_servers:
     command: "sh"
     args:
       - "-c"
-      - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat /alloc/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
+      - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat $${NOMAD_ALLOC_DIR}/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
     max_lifetime_seconds: 900
+    enabled: true
+  # The operator's calendar, mail, messages and more (applications/mac-tools). The app is what
+  # macOS gives the permissions to, so nothing may stand between it and the server.
+  mac:
+    command: "/Applications/MacTools.app/Contents/MacOS/MacTools"
+    args: ["serve"]
     enabled: true
 
 telegram:

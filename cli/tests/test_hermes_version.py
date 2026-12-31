@@ -2,26 +2,20 @@
 
 v0.22 moved the OpenViking memory provider out of the base image, and turned
 on pruning of ended sessions; either change slips by silently if the image or
-config falls behind (spike:hermes-update/2, /3). Voice notes need a speech
-engine the base image lacks, pinned to the base's own lock file
-(spike:ov-save-skill/8, /10).
+config falls behind (spike:hermes-update/2, /3).
 """
 
 import re
 from pathlib import Path
+from typing import Any
+
+import yaml
 
 # cli/tests/<this file> -> repo root is two up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APPS = REPO_ROOT / "deployments" / "applications"
 DOCKERFILE = REPO_ROOT / "applications" / "hermes" / "Dockerfile"
 PLUGIN_SHA = "9f150ece247ad683494ab172d738023bd6dc6170"
-UV = "/opt/hermes/tools/uv-0.13.5-linux-arm64/uv"
-WHISPER_RUN = (
-    f"RUN cd /opt/hermes && {UV} export --frozen --no-hashes --extra stt-whisper"
-    " --no-emit-project -q -o /tmp/stt.txt"
-    f" && {UV} pip install --no-cache --python /opt/hermes/.venv/bin/python"
-    " -c /tmp/stt.txt faster-whisper==1.2.1 && rm /tmp/stt.txt"
-)
 
 
 def test_base_is_v0_23_4() -> None:
@@ -48,9 +42,9 @@ def test_openviking_tools_wrapper_is_copied_beside_the_plugin() -> None:
     ]
 
 
-def test_hermes_version_matches_the_base() -> None:
+def test_the_job_names_one_hermes_version() -> None:
     pins = re.findall(r'hermes_version\s*=\s*"([^"]+)"', (APPS / "services.tf").read_text())
-    assert pins == ["0.23.4-3"]
+    assert pins == ["1.1.2"]
 
 
 def test_config_selects_openviking_tools_and_keeps_sessions() -> None:
@@ -64,23 +58,7 @@ def test_config_selects_openviking_tools_and_keeps_sessions() -> None:
     assert sessions and "auto_prune: false" in sessions.group(1)
 
 
-def test_faster_whisper_is_baked_in_pinned_to_the_base_lock() -> None:
-    runs = re.findall(r"^RUN .+$", DOCKERFILE.read_text(), re.M)
-    # An unpinned install pulls PyAV 19.0.1, which breaks every transcription.
-    assert WHISPER_RUN in runs
-
-
-def test_config_transcribes_locally_with_the_base_model() -> None:
-    hcl = (APPS / "services" / "hermes" / "config.yaml").read_text()
-    stt = re.search(r"^stt:\n((?:  .*\n)+)", hcl, re.M)
-    assert stt
-    assert re.findall(r"^  provider: (.+)$", stt.group(1), re.M) == ['"local"']
-    local = re.search(r"^  local:\n((?:    .*\n)+)", stt.group(1), re.M)
-    assert local
-    assert re.findall(r"^    model: (.+)$", local.group(1), re.M) == ['"base"']
-
-
-# Toolset names hermes-agent defines in toolsets.py at v0.22.2 and v0.23.4. Hermes skips an
+# Toolset names hermes-agent defines in toolsets.py at v0.22.2, v0.23.4 and v1.1.2. Hermes skips an
 # unknown name with only a log warning, so a typo here silently strips a
 # platform of its tools.
 KNOWN_TOOLSETS = frozenset(
@@ -113,8 +91,33 @@ def test_platform_toolsets_name_only_known_toolsets() -> None:
     assert {name for name, _ in platforms} == {"a2a", "email", "telegram"}
     for name, entries in platforms:
         toolsets = re.findall(r"^    - (\S+)$", entries, re.M)
-        assert set(toolsets) <= KNOWN_TOOLSETS, (name, set(toolsets) - KNOWN_TOOLSETS)
+        known = KNOWN_TOOLSETS | set(settings()["mcp_servers"])
+        assert set(toolsets) <= known, (name, set(toolsets) - known)
         assert "file" in toolsets, name
+
+
+def settings() -> dict[str, Any]:
+    text = (APPS / "services" / "hermes" / "config.yaml").read_text()
+    parsed: dict[str, Any] = yaml.safe_load(text.replace("${runtime_ssh_port}", "2222"))
+    return parsed
+
+
+def test_only_telegram_gets_the_chat_tools() -> None:
+    config = settings()
+    base = {"github", "terminal", "web", "memory", "skills", "file", "cronjob"}
+    chat = {"mac", "session_search", "delegation", "todo", "vision", "tts"}
+    given = {name: sorted(tools) for name, tools in config["platform_toolsets"].items()}
+    assert given == {
+        "telegram": sorted(base | chat),
+        "email": sorted(base),
+        "a2a": sorted(base),
+    }
+    assert {"browser", "a2a"} <= set(config["agent"]["disabled_toolsets"])
+
+
+def test_memory_has_twice_the_room() -> None:
+    memory = settings()["memory"]
+    assert (memory["memory_char_limit"], memory["user_char_limit"]) == (4400, 2750)
 
 
 def test_skills_name_the_file_toolset_correctly() -> None:
@@ -160,3 +163,50 @@ def test_browser_skills_use_the_runtime_browser() -> None:
     assert stale == {}
     medium = hermes / "skills" / "productivity" / "medium-reader" / "SKILL.md"
     assert "browse <url>" in texts[medium]
+
+
+ROLE_DEFAULTS = "bootstrap/roles/macos_hermes/defaults/main.yml"
+
+
+def test_the_update_keeps_the_limits_and_choices() -> None:
+    assert 'hermes_version = "1.1.2"' in (APPS / "services.tf").read_text()
+    text = (APPS / "services" / "hermes" / "config.yaml").read_text()
+    settings = yaml.safe_load(re.sub(r"\$\{\w+\}", "1", text))
+    enabled = ["ask_diagnostician", "ask_maintainer", "mac_tools_guard"]
+    assert sorted(settings["plugins"]["enabled"]) == enabled
+    assert {"browser", "a2a"} <= set(settings["agent"]["disabled_toolsets"])
+    assert settings["sessions"]["auto_prune"] is False
+    assert settings["memory"]["provider"] == "openviking_tools"
+    assert settings["terminal"]["backend"] == "ssh"
+    with_mac = [name for name, tools in settings["platform_toolsets"].items() if "mac" in tools]
+    assert with_mac == ["telegram"]
+
+
+def test_the_way_back_to_0_23_4_is_written_down() -> None:
+    page = (REPO_ROOT / ".okf" / "components" / "hermes.md").read_text()
+    [section] = re.findall(r"^## [^\n]*back[^\n]*0\.23\.4\n(.*?)(?=^## )", page, re.M | re.S)
+    steps = [
+        "nomad job stop hermes",
+        "sudo cp -Rcp /opt/nomad/hermes/data-0.23.4 /opt/data",
+        "`hermes_version` to 0.23.4",
+        "Apply `deployments/applications`",
+    ]
+    assert [section.index(step) for step in steps] == sorted(section.index(step) for step in steps)
+    assert "`state.db` from schema 33 to 35" in section
+    assert "just macbook" in section and "MacTools" in section
+
+
+def test_the_cluster_maintainer_reads_the_macs_version() -> None:
+    known = REPO_ROOT / "applications/cluster-maintainer/internal/components/components.yaml"
+    [hermes] = [c for c in yaml.safe_load(known.read_text()) if c["name"] == "hermes"]
+    [pin] = hermes["pins"]
+    assert pin["file"] == ROLE_DEFAULTS
+    assert re.findall(pin["pattern"], (REPO_ROOT / ROLE_DEFAULTS).read_text()) == ["1.1.2"]
+
+
+def test_the_radxa_image_stays_behind() -> None:
+    assert re.findall(r"^FROM (\S+)", DOCKERFILE.read_text(), re.M) == [
+        "nousresearch/hermes-agent:v0.23.4"
+    ]
+    role = yaml.safe_load((REPO_ROOT / ROLE_DEFAULTS).read_text())
+    assert role["macos_hermes_version"] == "1.1.2"

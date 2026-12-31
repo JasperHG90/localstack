@@ -1,28 +1,17 @@
 job "hermes-runtime" {
   datacenters = ["localstack"]
   type        = "service"
+  node_pool   = "macbook"
 
   group "runtime" {
-    constraint {
-      attribute = "$${attr.unique.hostname}"
-      value     = "${hostname}"
-    }
-
-    volume "data" {
-      type            = "host"
-      source          = "hermes_runtime_data"
-      access_mode     = "single-node-writer"
-      attachment_mode = "file-system"
-    }
-
     network {
-      # The sandbox cannot reach the LAN resolver.
-      dns {
-        servers = ["1.1.1.1", "9.9.9.9"]
-      }
+      # No dns block: Nomad would mount a resolv.conf from the Mac, which the VM cannot see.
+      # Docker in the VM names the resolvers (macos_node, sandbox.yaml.j2).
       port "ssh" {
         static = 2222
         to     = 2222
+        # The Mac itself is the only caller.
+        host_network = "loopback"
       }
     }
 
@@ -35,9 +24,9 @@ job "hermes-runtime" {
     }
 
     service {
-      name    = "hermes-runtime"
-      port    = "ssh"
-      address = "${host}"
+      name     = "hermes-runtime"
+      port     = "ssh"
+      provider = "nomad"
 
       check {
         type     = "tcp"
@@ -47,33 +36,8 @@ job "hermes-runtime" {
       }
     }
 
-    # Nomad creates the volume owned by root, and sshd's task has no CAP_CHOWN.
-    task "own-data" {
-      driver = "podman"
-
-      lifecycle {
-        hook = "prestart"
-      }
-
-      volume_mount {
-        volume      = "data"
-        destination = "/opt/data"
-      }
-
-      config {
-        image   = "ghcr.io/jasperhg90/hermes-runtime:${version}"
-        command = "chown"
-        args    = ["10000:10000", "/opt/data"]
-      }
-
-      resources {
-        cpu    = 50
-        memory = 32
-      }
-    }
-
     task "sshd" {
-      driver = "podman"
+      driver = "docker"
 
       # For the template below only. No token inside the sandbox.
       vault {
@@ -81,55 +45,40 @@ job "hermes-runtime" {
         disable_file = true
       }
 
-      volume_mount {
-        volume      = "data"
-        destination = "/opt/data"
-      }
-
       env {
-        OV_PROXY = "${ov_proxy}"
+        OV_PROXY       = "${ov_proxy}"
+        GIT_PUSH_PROXY = "${git_push_proxy}"
       }
 
       config {
-        # The node's second Podman socket, whose default runtime is gVisor and
-        # whose default network is the fenced `sandbox` bridge.
-        socket       = "gvisor"
-        image        = "ghcr.io/jasperhg90/hermes-runtime:${version}"
-        network_mode = "bridge"
-        ports        = ["ssh"]
+        image = "ghcr.io/jasperhg90/hermes-runtime:${version}"
+        ports = ["ssh"]
 
         # gVisor can crash on reaching this, so keep it far above normal use.
         pids_limit = 4096
-        # RAM plus swap, so it equals `memory_max`. Unset, Podman adds as much
-        # swap as RAM.
-        memory_swap = "3072m"
-
-        cap_drop = ["ALL"]
+        cap_drop   = ["ALL"]
         # sshd needs the first three to change user and chroot its pre-login
         # child. start.sh needs FOWNER to close Nomad's task folders.
         cap_add      = ["SETUID", "SETGID", "SYS_CHROOT", "FOWNER"]
         security_opt = ["no-new-privileges"]
 
-        volumes = [
-          "secrets/host_key:/etc/sandbox/host_key:ro",
-          "local/authorized_keys:/etc/sandbox/authorized_keys:ro",
-        ]
+        # Docker keeps it in the VM, so rebuilding the VM deletes it.
+        mount {
+          type   = "volume"
+          source = "hermes_runtime_data"
+          target = "/opt/data"
+        }
       }
 
+      # The VM has none of the Mac's files, so the keys cannot be mounted. start.sh writes
+      # them to files and drops the variables.
       template {
         data        = <<EOF
-{{- with secret "${ssh_secret}" }}{{ .Data.data.host_key }}{{ end }}
+HOST_KEY_B64={{ with secret "${ssh_secret}" }}{{ .Data.data.host_key | base64Encode }}{{ end }}
+AUTHORIZED_KEYS_B64=${base64encode("${authorized_keys}\n")}
 EOF
-        destination = "secrets/host_key"
-        perms       = "0600"
-      }
-
-      template {
-        data        = <<EOF
-${authorized_keys}
-EOF
-        destination = "local/authorized_keys"
-        perms       = "0644"
+        destination = "secrets/keys.env"
+        env         = true
       }
 
       # `memory` is what the scheduler sets aside and `memory_max` the cap. The
@@ -137,8 +86,8 @@ EOF
       # (nomad_scheduler_config, infrastructure root).
       resources {
         cpu        = 6000
-        memory     = 896
-        memory_max = 3072
+        memory     = 16384
+        memory_max = 18432
       }
     }
   }

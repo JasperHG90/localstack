@@ -913,7 +913,7 @@ OpenObserve answers 401 and Prometheus drops those batches.
 
 ## Firewall
 
-`openobserve` in the applications root admits all five node addresses to
+`openobserve` in the applications root admits all six node addresses to
 5080, because Alloy runs on every node and exports from each. A node missing
 from the list drops its spans with no error, and
 `cli/tests/test_openobserve.py` fails if one goes missing.
@@ -995,9 +995,10 @@ the backups, JSON files in
 `deployments/applications/openobserve/alerts/`
 ([ADR 0050](/decisions/0050-openobserve-alerts-are-json-files-in-git-pushed-on-every-apply-and-send-to-telegram.md)).
 `cluster-health.json` evaluates every minute and `retrieval-quality.json`
-every five, 29 alerts in all: 20 with the names Grafana's rules had, and nine
+every five, 30 alerts in all: 20 with the names Grafana's rules had, and ten
 that came after. `ClusterMaintainerDown` fires when an agent on the RISC-V
-board has been unreachable for 5 minutes. `LocalModelProviderDown` fires when the `omlx` scrape
+board has been unreachable for 5 minutes. `HermesDown` fires when a group of
+the jobs `hermes` or `hermes-runtime` has not run for 5 minutes. `LocalModelProviderDown` fires when the `omlx` scrape
 fails or oMLX reports itself down or not ready for 5 minutes. Three read
 OpenViking's [task queues](/components/openviking-service.md#task-queues).
 `backups.json` holds the only two SQL alerts, `BackupPostgresMissed` and

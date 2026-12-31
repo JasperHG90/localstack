@@ -74,6 +74,15 @@ ${prometheus_yml}
         change_signal = "SIGHUP"
       }
 
+      template {
+        data          = <<EOF
+${prometheus_rules}
+        EOF
+        destination   = "local/rules.yml"
+        change_mode   = "signal"
+        change_signal = "SIGHUP"
+      }
+
       # OpenObserve's ingest-only token, in secrets/ where `nomad alloc fs`
       # cannot read it. One line, so no trailing newline joins the password.
       template {

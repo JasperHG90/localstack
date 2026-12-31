@@ -20,5 +20,5 @@ rebuild:
     [ -n "{{ _tag }}" ] || { echo "!! no version in nomad_job.hermes_runtime" >&2; exit 1; }
     echo ">> building ${image}"
     echo "${GITHUB_WRITE_PAT}" | docker login ghcr.io -u "${GITHUB_USER}" --password-stdin
-    docker build --pull --platform linux/arm64 -t "${image}" -f Dockerfile .
+    docker build --pull --platform linux/amd64 -t "${image}" -f Dockerfile .
     docker push "${image}"

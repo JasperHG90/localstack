@@ -1,7 +1,7 @@
 ---
 type: component
 title: Hermes, the agent gateway
-description: "How the hermes job is assembled across both Terraform roots: four tasks on radxa, a refresher that keeps an hourly GitHub App token in a file, a loopback sidecar that keeps a rotating OpenViking token out of Hermes's environment, agentgateway for every model call, and a Vault OIDC client for Hermes Desktop. Lists the cross-root literals and the traps that shaped it."
+description: "How Hermes runs natively on the MacBook: what the playbook builds, the tasks of its Nomad job, the ssh tunnel that brings agents and reports to it from radxa, the pf rules, and its runtime in gVisor. Lists the literals that must agree and the traps that shaped it."
 tags: [hermes, agent, openviking, agentgateway, vault, oidc, nomad]
 status: stable
 generated:
@@ -18,14 +18,20 @@ sources:
     resource: deployments/applications/services/hermes/ask_diagnostician.py
   - id: ask-maintainer
     resource: deployments/applications/services/hermes/ask_maintainer.py
+  - id: mac-tools
+    resource: applications/mac-tools
+  - id: mac-tools-guard
+    resource: deployments/applications/services/hermes/mac_tools_guard.py
   - id: github-token-refresher
     resource: deployments/applications/services/hermes/github_token_refresher.py
   - id: github-app-create
     resource: scripts/github_app_create.py
   - id: infra-machine-roles
     resource: deployments/infrastructure/machine_roles.tf
-  - id: hermes-dockerfile
-    resource: applications/hermes/Dockerfile
+  - id: hermes-install
+    resource: bootstrap/roles/macos_hermes
+  - id: hermes-tunnel
+    resource: bootstrap/roles/hermes_tunnel
   - id: openviking-tools
     resource: applications/hermes/openviking_tools/__init__.py
   - id: hermes-soul
@@ -36,8 +42,6 @@ sources:
     resource: deployments/applications/services/hermes-runtime.hcl
   - id: runtime-image
     resource: applications/hermes-runtime
-  - id: runtime-node
-    resource: bootstrap/roles/gvisor_runtime
   - id: app-services
     resource: deployments/applications/services.tf
   - id: app-secrets
@@ -54,9 +58,11 @@ sources:
 
 # Hermes, the agent gateway
 
-Hermes is two Nomad jobs pinned to radxa-dragon-q6a (192.168.2.50). `hermes`
-is the gateway and holds every token. `hermes-runtime` runs what the model
-writes and holds none ([below](#the-runtime)).
+Hermes is two Nomad jobs on [the MacBook](/nodes/macbook.md) (192.168.2.32), in the
+node pool `macbook`. `hermes` is the gateway and holds every token. `hermes-runtime` runs
+what the model writes and holds none ([below](#the-runtime)). They moved there from radxa on
+2026-12-30 ([ADR
+0078](/decisions/0078-hermes-s-macbook-is-one-nomad-node-that-runs-native-jobs-and-gvisor-containers.md)).
 `hermes` runs the agent behind Telegram, email and an OpenAI-compatible API
 on 8642, plus the dashboard Hermes Desktop signs into on 9119. Its memory is
 OpenViking and every model call goes through
@@ -64,31 +70,43 @@ OpenViking and every model call goes through
 
 ## The pieces
 
-**The jobspec**, `deployments/applications/services/hermes.hcl`, has one
-group with four tasks. Its `config.yaml` and the provider's `plugin.yaml` are
-files in `deployments/applications/services/hermes/`. All four share host networking, so `127.0.0.1` means
-radxa itself.
+**The install** is `bootstrap/roles/macos_hermes`, run by `just macbook`. It builds Hermes
+1.1.2 from source in `/opt/nomad/hermes/1.1.2`, with its two web interfaces, Node, the
+OpenViking plugin and wrapper, and whisper.cpp. Every download has a pinned commit, checksum
+or lock file. `macos_hermes_version` in the role and `hermes_version` in
+`deployments/applications/services.tf` name that folder, and a test keeps them equal. A new
+version gets a folder of its own. `security.allow_lazy_installs: false` keeps it that way: without
+it, Hermes 1.1.2 installs the plugins its online catalog calls default, into an environment of
+its own.
+
+**The jobspec**, `deployments/applications/services/hermes.hcl`, runs every task with
+`raw_exec`: a plain process of the Mac's user, with nothing between it and the Mac. Its
+`config.yaml` and the provider's `plugin.yaml` are files in
+`deployments/applications/services/hermes/`.
 
 | Task | Lifecycle | What it does |
 |---|---|---|
-| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` onto the `hermes_data` volume, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the model-provider plugin |
-| `ov-auth-proxy` | prestart sidecar | Listens on port 1934, for Hermes over loopback and for the runtime's bridge through ufw, and forwards to OpenViking on 1933 with a fresh bearer token from `secrets/ov_token` |
-| `llm-token-proxy` | prestart sidecar | Listens on 127.0.0.1:8093 and forwards model calls to agentgateway with a Vault token Nomad refreshes in a file |
-| `hermes` | main | Runs `start-hermes.sh`, which prunes clashing bundled skills and then `exec hermes gateway run`. s6 supervises the dashboard beside the gateway because `HERMES_DASHBOARD=1` |
+| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` to `/opt/data`, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the plugins |
+| `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934, for Hermes and for the runtime, and forwards to OpenViking's edge name with a fresh bearer token from `secrets/ov_token` |
+| `llm-token-proxy` | prestart sidecar | The same script on 127.0.0.1:8093, for model calls to agentgateway. agentgateway has no build for an Intel Mac |
+| `github-token-refresher` | prestart sidecar | Keeps an hourly GitHub App token in a file |
+| `git-push-proxy` | prestart sidecar | Listens on 127.0.0.1:1936 and sends the runtime's `git push` to GitHub with that token, for `hermes/` branches of the operator's public repositories |
+| `hermes` | main | Runs `start-hermes.sh`: Hermes's config migration, `skills_sync.py`, a prune of clashing bundled skills, then `hermes gateway run` |
+| `dashboard` | main | `hermes dashboard`. It runs the agent too, for Hermes Desktop, so it gets the same environment and reads the `hermes` task's key file |
+| `tunnel` | main, a group of its own | An ssh tunnel to radxa ([below](#the-tunnel)) |
+
+Tasks find their files through `NOMAD_TASK_DIR`, `NOMAD_SECRETS_DIR` and `NOMAD_ALLOC_DIR`,
+because `raw_exec` has no `/local`, `/secrets` or `/alloc`. Hermes fills the last one
+into the GitHub entry of `config.yaml` itself. Nomad writes the path in `terminal.ssh_key`,
+because in a chat turn Hermes reads that section without filling anything in.
+
+**The data** is the folder `/opt/data`, the path it had in the container, because sessions
+and cron jobs have it stored.
 
 The model-provider plugin is named `agentgateway`, with its old name `bifrost` as
 an alias for sessions saved under it. It sends each main-loop call's session id as
 the header `x-session-id`, so one chat
 shows as one session under the hermes agent in OpenObserve ([OpenObserve](/components/openobserve.md#agents-and-sessions)).
-
-**The image** is `ghcr.io/jasperhg90/hermes:<hermes_version>`, built from
-`applications/hermes/Dockerfile`: the
-`nousresearch/hermes-agent:v0.23.4` base plus `jq`, faster-whisper for voice
-notes (installed with the base's own uv 0.13.5), the OpenViking memory-provider plugin and the
-`openviking_tools` wrapper around it. The tag (`0.23.4-3`) is set once, in `nomad_job.hermes` in
-`deployments/applications/services.tf`, and `just rebuild` in
-`applications/hermes/justfile` reads it from there. Build and push
-before applying a tag change. `force_pull = true` re-pulls on every alloc.
 
 **The applications root** holds the job, its inputs and its secrets:
 
@@ -100,13 +118,11 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
   `secret/default/hermes/{telegram,email,nomad}`.
 - `random_id.hermes_a2a` and the two secrets that carry it, one for each job
   that needs it.
-- `local.firewall_rules.hermes` in `services.tf`: 8642 and 9119 from HAProxy
-  (.30).
 
 **The infrastructure root** holds its identity and its edge:
 
-- `nomad_dynamic_host_volume.hermes_data` in `services.tf`, constrained to
-  radxa.
+- `nomad_dynamic_host_volume.hermes_data` in `services.tf`, on radxa: Hermes's data from
+  before the move ([going back](#going-back-to-radxa)).
 - The `hermes` entry of `var.vault_openviking_workloads` (`variables.tf`),
   which drives three resources: `vault_identity_oidc_role.openviking_workload`
   (`oidc.tf`, published as `identity/oidc/token/openviking-hermes`), and
@@ -118,7 +134,29 @@ before applying a tag change. `force_pull = true` re-pulls on every alloc.
   `vault_identity_oidc_client.hermes_dashboard` and its key registration in
   `oidc.tf`, plus the client's entry in `local.oidc_provider_client_ids`.
 - `backend hermesgw` in `services/haproxy.hcl`, routing
-  `hermes-gateway.lab.orangecluster.nl` to 192.168.2.50:9119.
+  `hermes-gateway.lab.orangecluster.nl` to 192.168.2.32:9119.
+
+**The firewall** is pf. `/opt/nomad/etc/hermes.pf` lets only HAProxy's node reach 8642
+and 9119, over IPv4. A LaunchDaemon loads it at boot into an anchor below `com.apple/`,
+which macOS's own `/etc/pf.conf` evaluates, so a macOS update that replaces that file
+changes nothing here.
+
+## The tunnel
+
+Hermes's A2A server (9900) and webhook (8644) listen on the Mac's loopback, and
+agentgateway dials the same ports on radxa's. The task `tunnel` joins them with `ssh -R`,
+so neither port is on the network and agentgateway did not change
+(spike:hermes-on-macbook/5).
+
+- **The key can do nothing else.** It logs in as `hermes-tunnel`, which has no shell, and
+  may open those two listeners only (`bootstrap/roles/hermes_tunnel`). `just macbook`
+  makes the key on the Mac, and it is nowhere else.
+- **A cut connection is back within about a minute.** Both ends drop a dead one after 45
+  seconds. Until radxa does, its two ports are taken and a new tunnel is refused, so the
+  task tries again every 10 seconds. After ten tries in five minutes Nomad waits for the
+  five minutes to end, so after a longer outage the tunnel can take that long to return.
+- **It is a group of its own**, so Hermes keeps running while it is down. Agents and
+  the maintainer's reports then get an error from agentgateway.
 
 ## The runtime
 
@@ -128,18 +166,29 @@ file tool call and `execute_code` script
 ([ADR 0066](/decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md),
 measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ssh/README.md)).
 
-- **Memory.** 896 MB reserved, 3072 MB cap. The cap works because
-  `nomad_scheduler_config.cluster` turns memory oversubscription on. 1024 MB
-  reserved does not fit on radxa beside Hermes's 1536.
-- **Node setup.** `bootstrap/roles/gvisor_runtime` installs gVisor from a dated
-  release channel, adds a second root Podman socket whose default runtime is
-  `runsc`, and loads the `sandbox_egress` nftables table. The socket's service
-  requires that table, because without it the sandbox reaches the whole LAN.
-- **Network.** Out to the internet and to `192.168.2.50:1934`. In from radxa
-  only: a published port skips ufw, so the same table drops other callers of
-  2222. `start.sh` relays `127.0.0.1:1934` inside the sandbox to that proxy, so
-  scripts keep the address they always used.
-- **Files.** `/opt/data` is the `hermes_runtime_data` volume. `newspaper`,
+- **Where.** An amd64 container in the Mac's VM `sandbox`, whose Docker runs everything under
+  gVisor ([the node](/nodes/macbook.md)).
+- **Size.** It may use all 12 CPUs and 200 GB of the VM's disk, so that Hermes can build
+  code. 16 GB of memory is reserved, and the cap is 18 GB of the VM's 20. The cap works because
+  `nomad_scheduler_config.cluster` turns memory oversubscription on.
+- **Network.** Out to the internet and to two ports of `192.168.5.2`, the Mac: 1934 is
+  Hermes's OpenViking proxy and 1936 its git push proxy. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays
+  `127.0.0.1:1934` inside the sandbox to that proxy, so scripts keep the address they always
+  used.
+- **Tools.** Python, Node, Go, Rust, CMake, a JDK, SQLite, ffmpeg, and LibreOffice with
+  Python libraries for Word, Excel and PowerPoint files. A command may take 15 minutes.
+- **One ssh connection for all chats.** Hermes closes it when any chat has been idle for five
+  minutes, which ended the command of another chat. `bin/ssh`, first in Hermes's `PATH`, turns
+  that `-O exit` into `-O stop`, so running commands finish.
+- **git.** Clones go to GitHub without a login, so only public repositories work.
+  `start.sh` sends pushes to `git-push-proxy`, which holds the token
+  ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
+- **Keys.** The VM has none of the Mac's files, so the host key and Hermes's public key come
+  as environment variables. `start.sh` writes them to files and drops the variables.
+- **ssh settings.** Hermes passes ssh no file names, so the keepalive and the known host come
+  from `/etc/ssh/ssh_config.d/hermes-runtime.conf`, which the role writes.
+- **Files.** `/opt/data` is the Docker volume `hermes_runtime_data`, in the VM. Deleting the VM
+  deletes it. `newspaper`,
   `state` and `tmp` were copied there from `hermes_data` on 2026-12-17, and the
   two copies drift from then on. Cron `script` jobs still run in Hermes and read
   `hermes_data`.
@@ -154,15 +203,39 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
   world-writable. `start.sh` closes them, or the model could swap a mounted file
   for a symlink and have the next restart mount a host path.
 
-Going back to a Hermes of 2048 MB needs the runtime stopped first:
-`docs/how-to/put-hermess-shell-back-inside-hermes.md`.
+## Going back to 0.23.4
+
+Hermes 1.1.2 moved `state.db` from schema 33 to 35 at its first start, and nobody tried whether
+0.23.4 opens that. So the data as it was before the switch is kept in
+`/opt/nomad/hermes/data-0.23.4`. What happened since then is only in `/opt/data`.
+
+1. Stop the job: `nomad job stop hermes`.
+2. On the Mac, move `/opt/data` aside with `sudo mv /opt/data /opt/data-1.1.2`, and put the
+   copy in its place with `sudo cp -Rcp /opt/nomad/hermes/data-0.23.4 /opt/data`. Both need
+   sudo, because `/opt` is root's, and `-p` keeps the files the Mac user's.
+3. Revert the commit of `hermes-update-1-1`, which sets `macos_hermes_version` and
+   `hermes_version` to 0.23.4 again.
+4. Run `just macbook`. The folder of 0.23.4 is still there, but all versions share one MacTools
+   app, and this builds it again for the old one.
+5. Apply `deployments/applications`.
+
+## Going back to radxa
+
+Hermes's old data is still on radxa, as it was at the move. What happened since then is only
+on the Mac.
+
+1. Stop both jobs: `nomad job stop hermes`, then `nomad job stop hermes-runtime`. Two gateways
+   must never read one Telegram bot.
+2. Revert the commit of `hermes-on-macbook`, and apply both Terraform roots. This also
+   puts back radxa's firewall rules, if someone deleted them. The images `hermes:0.23.4-3` and `hermes-runtime:0.1.2` are
+   still in the registry.
 
 ## Other agents
 
 Hermes's A2A server takes tasks from other agents on 127.0.0.1:9900. Only
 agentgateway dials it
 ([how the route works](/components/agentgateway.md#hermes-over-a2a)). Any process
-on radxa's host network can reach the port too, but needs one of the tokens in
+on radxa or the Mac can reach the port too, but needs one of the tokens in
 `A2A_PEER_TOKENS`. The runtime has its own network and cannot.
 
 - **A caller gets the operator's memory and tools.** Tasks run in the main
@@ -175,7 +248,7 @@ on radxa's host network can reach the port too, but needs one of the tokens in
 - **To turn it off, set `gateway.platforms.a2a.enabled` to `false`.** Deleting
   the entry does not, because `A2A_PORT` alone starts the server.
 - **Without `A2A_PEER_TOKENS` there is no login.** Hermes then serves any process
-  on radxa's host network. `hermes_a2a_callers` refuses an empty list for that
+  on radxa or the Mac. `hermes_a2a_callers` refuses an empty list for that
   reason.
 - **A task sent while Hermes starts is lost.** It comes back completed and empty.
   The operator accepted that on 2026-12-17.
@@ -201,7 +274,7 @@ only.
   Hermes turns a plugin's tools on everywhere
   (spike:hermes-asks-diagnostician/2).
 - **Hermes stops a tool after 420 seconds by default.** A diagnosis may take
-  longer, so `timeouts.tools` in `config.yaml` is 600.
+  longer, so `timeouts.tools` in `config.yaml` is 960.
 
 The cluster maintainer reports its work to Hermes's webhook, on 127.0.0.1:8644
 ([ADR 0075](/decisions/0075-the-orchestrator-reports-to-the-operator-through-hermes-s-webhook.md)).
@@ -227,6 +300,40 @@ mirrored text as a message of the operator.
   an hour, also when Telegram refused the text, and answers a repeat with 200 and
   `duplicate`. A sender needs a new id after a refusal.
 - **A wrong signature gives 404**, the same as an unknown route.
+
+## The Mac's apps
+
+Hermes reads the operator's apps through an MCP server, `mac`, that
+`/Applications/MacTools.app` starts
+([ADR 0081](/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md)).
+The source is `applications/mac-tools/`, and the role `macos_hermes` builds and signs it on
+the Mac.
+
+- **Calendar, Reminders and Contacts** go through Apple's own interfaces, in `main.swift`.
+- **Mail, Notes, Messages, WhatsApp and Signal** are databases that `server.py` opens read-only.
+  Their layout is not documented and can change with an update.
+- **WhatsApp and Signal get messages only while they run.** The tools start one that does not
+  run, and tell Hermes to ask again.
+- **Signal's database is encrypted.** The app copies the secret of its key from the Keychain to
+  `~/Library/Application Support/MacTools/signal-secret` when a person opens it. The Keychain
+  itself would ask again after every update of the app (spike:hermes-reads-signal-and-telegram/3).
+- **Telegram is a sign-in of its own,** with Telethon. Its session file is in the same folder and
+  opens the whole account. The chat with Telegram's sign-in codes (777000) cannot be read.
+- **Mail drafts and Spotify** go through AppleScript.
+- **Shortcuts** run with `/usr/bin/shortcuts`, only from the folder `Hermes` and only after
+  `approvals.tools` asked the operator
+  ([ADR 0082](/decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md)). The
+  command works because Nomad's agent runs in the login session
+  (spike:hermes-shortcuts-memos-maps/2).
+- **Voice memos become text on the Mac,** with the `transcribe.py` that also does voice notes. One
+  call gives 15 minutes (spike:hermes-shortcuts-memos-maps/3).
+- **Maps** is MapKit, in `main.swift`. It takes addresses and never the Mac's location. It also
+  finds a place for a made-up address, so an answer names both places
+  (spike:hermes-shortcuts-memos-maps/1).
+- **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
+  `pre_tool_call` hook. Other sessions still see the tool names.
+- **The certificate is in `/opt/nomad/hermes/mac-tools-key/`.** Without it the next build makes
+  a new one, and a person has to allow everything again.
 
 ## Apply order and the links between roots
 
@@ -274,34 +381,34 @@ or edit workflows. Vault mints its tokens through
 vault-plugin-secrets-github, at `github/token/hermes`. Only the
 `github-token-refresher` task can read that path: its Vault role
 `hermes-github` (infrastructure `machine_roles.tf`) binds on the task name.
-The refresher writes the token to `/alloc/data/github-token` and mints a
+The refresher writes the token to `$NOMAD_ALLOC_DIR/data/github-token` and mints a
 new one once under 20 minutes are left. A Nomad template cannot keep it:
 the token's lease cannot be renewed and consul-template re-reads it so late
 that hermes could hold 3 minutes. git reads the file through a credential
-helper in `/etc/gitconfig`. The `github` MCP server starts through
+helper in the file `GIT_CONFIG_SYSTEM` names. The `github` MCP server starts through
 `sh -c` with the file's token and is respawned every 15 minutes. The token
 must stay out of `/opt/data/.env`, because the gateway reloads that file
 over the process environment on every turn. `scripts/github_app_create.py`
 creates the App and writes its key straight to Vault's `github/config`.
 
 **Hermes reads credentials from two channels.** The `config` task writes
-`/opt/data/.env`. The `hermes` task gets a separate `secrets/file.env` with
-`env = true`, plus an `env {}` block. The sets differ: `API_SERVER_KEY` exists
+`/opt/data/.env`. The `hermes` and `dashboard` tasks get a separate `secrets/file.env` with
+`env = true`, plus an environment, both from `locals` in the jobspec. The sets differ: `API_SERVER_KEY` exists
 only in the process environment. Add a credential to both or
 check which one the consuming code reads.
 
 **Config lines that look load-bearing and are not.** `plugins.enabled` does
 not select the memory provider, because the plugin scanner skips
 `plugins/memory`; `memory.provider` does. Since v0.22.0 the
-provider is no longer in the base image. The Dockerfile copies Volcengine's
+provider is no longer part of Hermes. The role copies Volcengine's
 catalog plugin 2.1.1, pinned by commit, into
-`/opt/hermes/plugins/memory/openviking`, so no start fetches it from GitHub
+`plugins/memory/openviking`, so no start fetches it from GitHub
 ([ADR 0019](/decisions/0019-hermes-openviking-plugin-built-into-the-image.md)).
 
 **OpenViking is reached through tools only.** `memory.provider:
 "openviking_tools"` selects a wrapper in
 `applications/hermes/openviking_tools/`, which the
-Dockerfile copies to `/opt/hermes/plugins/memory/openviking_tools` beside the
+role copies to `plugins/memory/openviking_tools` beside the
 upstream plugin. It subclasses the upstream provider, imported as
 `plugins.memory.openviking`, keeps its six `viking_*` tools and adds a
 seventh, `viking_write` (below). It starts
@@ -337,13 +444,13 @@ payload from a fixed key list and never sends it, so the wrapper adds the
 flag on the client for every save that names a parent
 (spike:ov-save-skill/11).
 
-**Voice notes are transcribed in the image.** The Dockerfile installs
-faster-whisper 1.2.1 against the base's `uv.lock`, and `config.yaml` sets
-`stt.provider: local` with the `base` model, which downloads to
-`/opt/data/.cache` on the first voice note. The first transcription peaked at
-593 MB, so with the gateway's ~800 MB the worst case is about 1.34 GB of the
-1536 MB cap (spike:ov-save-skill/10). An unpinned install pulls PyAV 19.0.1
-and breaks every transcription (spike:ov-save-skill/8).
+**Voice notes go through whisper.cpp.** faster-whisper has no build for an Intel Mac, so
+`stt.provider` is a command, `transcribe.py`, which turns Telegram's Ogg into WAV with PyAV
+and runs `whisper-cli` with the same `base` model. It finds the language itself, as before.
+PyAV 19 breaks every transcription (spike:ov-save-skill/8), so 18.1.1 is pinned.
+
+**Hermes works in UTC, and the Mac in Dutch time.** The container had no local time, and the
+cron jobs were written for that. `timezone` in `config.yaml` and `TZ` in the job keep it.
 
 **Sessions are kept.** v0.22 pruned ended sessions idle for 90 days at
 startup by default. v0.23 turned that default off again; `config.yaml` still
@@ -361,10 +468,10 @@ released with `hermes cron edit <id> --unpin`, so they follow
 `model.default` in `config.yaml` at fire time and a model change needs no job
 edits. A job pinned again with `--model` or `--pin` brings the trap back.
 
-**Bundled skills shadow ours.** The base entrypoint's `skills_sync.py` copies
+**Bundled skills shadow ours.** Hermes's `skills_sync.py` copies
 bundled skills into `/opt/data/skills/`. Some share names with the IaC
 library, and Hermes refuses ambiguous names, which silently broke cron jobs.
-`start-hermes.sh` deletes the clashing copies after the entrypoint has run.
+`start-hermes.sh` runs it and then deletes the clashing copies.
 
 **The skills bundle is one template on purpose.** Each line is
 `<base64 path>|<base64 body>`, generated by a `%{for}` loop inside a heredoc.
@@ -374,11 +481,6 @@ HCL to `nomad fmt` (`4aeb2b4`).
 **External skills are unpinned.** `external_skills_jasperhg90_ref = "main"`,
 and a failed fetch is logged and ignored. The deploy succeeds with those
 skills missing.
-
-**The image must run as root.** s6-overlay's `/init` remaps UIDs and chowns
-the volume, then drops to the `hermes` user, which needs `CAP_SETGID`. radxa's
-podman driver is rootful, so this works. Do not set a non-root `user` on the
-`hermes` task.
 
 **The dashboard is admin-grade.** Hermes runs with `HERMES_YOLO_MODE=true`,
 `approvals.mode: "off"`, a Nomad token and a GitHub App token, so the dashboard
@@ -414,6 +516,10 @@ skill, `viking_write` and local voice transcription in `0.22.2-3`.
 no system chromium, and skills on `browser_exec`. The operator chose to apply
 it without copying `state.db` first. v0.23.3 moved `state.db` from schema 31
 to 33, so there is no restore point for a rollback to `0.22.2-3`.
+`hermes-on-macbook` (2026-12-30) moved both jobs from radxa to the MacBook and made
+Hermes native. `hermes-update-1-1` (2026-12-31) moved it to hermes-agent v1.1.2, which can ask
+before one tool runs (`approvals.tools`), and set the new defaults that act unasked to what
+0.23.4 did.
 
 ## Related concepts
 

@@ -12,10 +12,11 @@ tags: [summary]
 
 ## The project
 
-This repository builds one personal homelab: five computers
-running Consul, Vault, Nomad and Podman. The
-operator runs it for the household and their work, and a few Vault users
-reach its web apps through single sign-on.
+This repository builds a homelab: five computers
+running Consul, Vault, Nomad and Podman, plus
+[one MacBook](/nodes/macbook.md). The
+operator runs it for the household and their work. A few Vault users reach its web
+apps by single sign-on.
 [firebat](/nodes/firebat.md) carries every control-plane service, and four
 arm64 workers each hold a fixed set of jobs, as [node
 placement](/nodes/placement.md) shows.

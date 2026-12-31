@@ -481,7 +481,14 @@ def test_firewall_admits_5080_from_every_alloy_node() -> None:
     entry = _block(firewall, rf"^\s*{JOB}\s*=\s*\{{")
     assert re.search(r'host\s*=\s*"192\.168\.2\.29"', entry)
     rules = set(re.findall(r'"(allow [^"]+)"', entry))
-    assert rules == {f"allow from {node} to any port 5080 proto tcp" for node in NODES}
+    senders = (*NODES, "192.168.2.32")
+    assert rules == {f"allow from {node} to any port 5080 proto tcp" for node in senders}
+
+
+def test_firewall_admits_5080_from_the_macbook() -> None:
+    services = (APPS / "services.tf").read_text()
+    [entry] = re.findall(r"^    openobserve = \{.*?^    \}", services, re.M | re.S)
+    assert '"allow from 192.168.2.32 to any port 5080 proto tcp"' in entry
 
 
 # ---- Prometheus remote_write (eval row r1 of loop ticket openobserve-metrics-dashboards) ----

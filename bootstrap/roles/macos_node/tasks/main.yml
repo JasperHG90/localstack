@@ -1,0 +1,242 @@
+---
+- name: Read whether FileVault is on
+  ansible.builtin.command:
+    cmd: fdesetup status
+  register: macos_node_filevault
+  changed_when: false
+
+- name: Warn that a reboot waits for a person
+  ansible.builtin.debug:
+    msg: FileVault is on, so after a reboot nothing here starts until someone logs in.
+  when: "'FileVault is On' in macos_node_filevault.stdout"
+
+- name: Read the power settings
+  ansible.builtin.command:
+    cmd: pmset -g custom
+  register: macos_node_power
+  changed_when: false
+
+- name: Read whether sleep is off
+  ansible.builtin.command:
+    cmd: pmset -g
+  register: macos_node_sleep
+  changed_when: false
+
+# `disablesleep` also covers a closed lid.
+- name: Keep the Mac awake
+  ansible.builtin.command:
+    cmd: pmset -a sleep 0 disablesleep 1 womp 1
+  when: >-
+    macos_node_power.stdout is search('^ sleep +[1-9]', multiline=True)
+    or macos_node_sleep.stdout is not search('SleepDisabled\s+1')
+  changed_when: true
+
+- name: Read whether Spotlight indexes
+  ansible.builtin.command:
+    cmd: mdutil -a -s
+  register: macos_node_spotlight
+  changed_when: false
+
+# It kept the processor busy and the Mac hot, and nobody searches here.
+- name: Turn Spotlight's indexing off
+  ansible.builtin.command:
+    cmd: mdutil -a -i off
+  when: "'Indexing enabled' in macos_node_spotlight.stdout"
+  changed_when: true
+
+- name: Create the root-owned folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: wheel
+    mode: "0755"
+  loop:
+    - "{{ macos_node_root }}"
+    - "{{ macos_node_root }}/bin"
+    - "{{ macos_node_root }}/etc"
+
+# Nomad runs as the logged-in user, because only that user's session can reach the
+# Apple apps.
+- name: Create the folders Nomad writes to
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: staff
+    mode: "0700"
+  loop:
+    - "{{ macos_node_root }}/data"
+    - "{{ macos_node_root }}/log"
+    - "{{ macos_node_root }}/run"
+    - "{{ macos_node_root }}/alloy-data"
+
+- name: Download Nomad
+  ansible.builtin.get_url:
+    url: "https://releases.hashicorp.com/nomad/{{ macos_node_nomad_version }}/nomad_{{ macos_node_nomad_version }}_darwin_amd64.zip"
+    dest: "{{ macos_node_root }}/nomad-{{ macos_node_nomad_version }}.zip"
+    checksum: "sha256:{{ macos_node_nomad_sha256 }}"
+    mode: "0644"
+
+# These ask what is installed, so a run that stopped halfway, or an older version, is put
+# right by the next run. The binary keeps its path, to which macOS ties its permissions.
+- name: Unpack Nomad
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      cd {{ macos_node_root }}
+      [ "$(bin/nomad version 2>/dev/null | head -n 1)" = "Nomad v{{ macos_node_nomad_version }}" ] && exit 0
+      new=$(mktemp -d ./unpack.XXXXXX)
+      unzip -q nomad-{{ macos_node_nomad_version }}.zip nomad -d "$new"
+      mv -f "$new/nomad" bin/nomad
+      rmdir "$new"
+      echo unpacked
+  register: macos_node_nomad_unpacked
+  changed_when: "'unpacked' in macos_node_nomad_unpacked.stdout"
+
+- name: Download Lima
+  ansible.builtin.get_url:
+    url: "https://github.com/lima-vm/lima/releases/download/v{{ macos_node_lima_version }}/lima-{{ macos_node_lima_version }}-Darwin-x86_64.tar.gz"
+    dest: "{{ macos_node_root }}/lima-{{ macos_node_lima_version }}.tar.gz"
+    checksum: "sha256:{{ macos_node_lima_sha256 }}"
+    mode: "0644"
+
+- name: Unpack Lima
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      cd {{ macos_node_root }}
+      [ -e lima-{{ macos_node_lima_version }}/bin/limactl ] && exit 0
+      new=$(mktemp -d ./unpack.XXXXXX)
+      tar xzf lima-{{ macos_node_lima_version }}.tar.gz -C "$new"
+      chmod 755 "$new"
+      rm -rf lima-{{ macos_node_lima_version }}
+      mv "$new" lima-{{ macos_node_lima_version }}
+      echo unpacked
+  register: macos_node_lima_unpacked
+  changed_when: "'unpacked' in macos_node_lima_unpacked.stdout"
+
+- name: Create the folders of the monitoring programs
+  ansible.builtin.file:
+    path: "{{ macos_node_root }}/{{ item.name }}-{{ item.version }}"
+    state: directory
+    owner: root
+    group: wheel
+    mode: "0755"
+  loop: "{{ macos_node_observability }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Download the monitoring programs
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "{{ macos_node_root }}/{{ item.name }}-{{ item.version }}/{{ item.url | basename }}"
+    checksum: "sha256:{{ item.sha256 }}"
+    mode: "0644"
+  loop: "{{ macos_node_observability }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# macOS's tar reads zip files too.
+- name: Unpack the monitoring programs
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      [ -x {{ item.name }} ] && exit 0
+      new=$(mktemp -d ./unpack.XXXXXX)
+      tar xf {{ item.url | basename }} -C "$new"
+      chmod 755 "$new/{{ item.program }}"
+      mv "$new/{{ item.program }}" {{ item.name }}
+      rm -r "$new"
+      echo unpacked
+    chdir: "{{ macos_node_root }}/{{ item.name }}-{{ item.version }}"
+  loop: "{{ macos_node_observability }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: macos_node_observability_unpacked
+  changed_when: "'unpacked' in macos_node_observability_unpacked.stdout"
+
+# Read-only, for our own images. Every other node has the same login.
+- name: Write the login for ghcr.io
+  ansible.builtin.copy:
+    content: '{"auths": {"ghcr.io": {"auth": "{{ (macos_node_registry_user ~ ":" ~ macos_node_registry_token) | b64encode }}"}}}'
+    dest: "{{ macos_node_root }}/etc/registry-login.json"
+    owner: "{{ ansible_user }}"
+    group: staff
+    mode: "0600"
+  no_log: true
+
+- name: Write Nomad's configuration
+  ansible.builtin.template:
+    src: nomad.hcl.j2
+    dest: "{{ macos_node_root }}/etc/nomad.hcl"
+    owner: root
+    group: wheel
+    mode: "0644"
+
+- name: Write the sandbox VM's configuration
+  ansible.builtin.template:
+    src: sandbox.yaml.j2
+    dest: "{{ macos_node_root }}/etc/sandbox.yaml"
+    owner: root
+    group: wheel
+    mode: "0644"
+
+- name: Write the login agents
+  ansible.builtin.template:
+    src: launchagent.plist.j2
+    dest: "/Library/LaunchAgents/{{ item.label }}.plist"
+    owner: root
+    group: wheel
+    mode: "0644"
+  loop: "{{ macos_node_agents }}"
+  loop_control:
+    label: "{{ item.label }}"
+
+# A changed sandbox.yaml does not reach a VM that exists. .okf/nodes/macbook.md says how to
+# rebuild it.
+- name: Create the sandbox VM
+  become: false
+  ansible.builtin.command:
+    cmd: >-
+      {{ macos_node_root }}/lima-{{ macos_node_lima_version }}/bin/limactl
+      create --tty=false --name=sandbox {{ macos_node_root }}/etc/sandbox.yaml
+    creates: "/Users/{{ ansible_user }}/.lima/sandbox/lima.yaml"
+
+# launchd reads a plist only when it loads it, and needs a moment to unload one. The stamp
+# holds what the running agent was loaded with.
+- name: Load the login agents, again when a file they read changed
+  become: false
+  ansible.builtin.shell:
+    cmd: |
+      label={{ item.label }}
+      stamp={{ macos_node_root }}/run/$label.loaded
+      domain=gui/$(id -u)
+      want=$(cat {{ item.files | join(' ') }} | cksum)
+      loaded() { launchctl print "$domain/$label" >/dev/null 2>&1; }
+      if loaded; then
+        [ "$(cat "$stamp" 2>/dev/null)" = "$want" ] && exit 0
+        launchctl bootout "$domain/$label"
+        for _ in $(seq 90); do loaded || break; sleep 1; done
+      fi
+      launchctl bootstrap "$domain" /Library/LaunchAgents/$label.plist || exit 1
+      echo "$want" > "$stamp"
+      echo loaded
+  loop: "{{ macos_node_agents }}"
+  loop_control:
+    label: "{{ item.label }}"
+  register: macos_node_loaded
+  changed_when: "'loaded' in macos_node_loaded.stdout"
+
+- name: Wait for Docker in the sandbox VM
+  ansible.builtin.command:
+    cmd: curl -sf --unix-socket {{ macos_node_root }}/run/docker.sock http://docker/info
+  register: macos_node_docker
+  until: macos_node_docker.rc == 0
+  retries: 60
+  delay: 10
+  changed_when: false
+
+- name: Check that containers run under gVisor by default
+  ansible.builtin.assert:
+    that: (macos_node_docker.stdout | from_json).DefaultRuntime == 'runsc'

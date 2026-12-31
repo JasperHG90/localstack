@@ -7,6 +7,12 @@ set -e
 # and root here cannot reach below a closed one.
 chmod 0700 /alloc /local /secrets
 
+# A container in the MacBook's VM gets no files from Nomad, so the keys come as variables.
+mkdir -p /etc/sandbox
+(umask 077; printf %s "$HOST_KEY_B64" | base64 -d > /etc/sandbox/host_key)
+printf %s "$AUTHORIZED_KEYS_B64" | base64 -d > /etc/sandbox/authorized_keys
+unset HOST_KEY_B64 AUTHORIZED_KEYS_B64
+
 as_agent="setpriv --reuid=10000 --regid=10000 --clear-groups"
 
 # Hermes syncs skills to ~/.hermes. Prompts and scripts name /opt/data/skills.
@@ -16,5 +22,12 @@ as_agent="setpriv --reuid=10000 --regid=10000 --clear-groups"
 # listens. Keep that address working from inside the sandbox.
 if [ -n "$OV_PROXY" ]; then
   $as_agent socat TCP-LISTEN:1934,bind=127.0.0.1,fork,reuseaddr "TCP:$OV_PROXY" &
+fi
+
+# Clones go to GitHub. Pushes go to the proxy on the Mac, which holds the token.
+if [ -n "$GIT_PUSH_PROXY" ]; then
+  git config --system "url.http://$GIT_PUSH_PROXY/.pushInsteadOf" https://github.com/
+  git config --system user.name Hermes
+  git config --system user.email hermes@localhost
 fi
 exec /usr/sbin/sshd -D -e

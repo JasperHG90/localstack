@@ -1,0 +1,85 @@
+# Without a name the node takes the Mac's own, which follows its owner and the router.
+name       = "{{ inventory_hostname | replace('_', '-') }}"
+datacenter = "localstack"
+data_dir   = "{{ macos_node_root }}/data"
+bind_addr  = "0.0.0.0"
+log_level  = "INFO"
+
+advertise {
+  http = "{{ ansible_host }}"
+  rpc  = "{{ ansible_host }}"
+  serf = "{{ ansible_host }}"
+}
+
+acl {
+  enabled = true
+}
+
+server {
+  enabled = false
+}
+
+# No Consul agent runs here, so the server's address is written out.
+client {
+  enabled = true
+  servers = ["{{ macos_node_server_address }}:4647"]
+  # The default is beside data_dir, which this user cannot write.
+  alloc_mounts_dir = "{{ macos_node_root }}/data/alloc_mounts"
+
+  # The Mac also has IPv6 addresses, and their order changes. Hermes listens on IPv4 only.
+  preferred_address_family = "ipv4"
+
+  # `raw_exec` isolates nothing: a job here can read what the logged-in user can. The
+  # pool keeps out every job that does not name it.
+  node_pool = "{{ macos_node_pool }}"
+
+  # A port on this network is for programs on the Mac only. The VM does not have the
+  # Mac's LAN address, so a container cannot publish a port there.
+  host_network "loopback" {
+    cidr = "127.0.0.1/32"
+  }
+
+  reserved {
+    cpu    = 500
+    memory = 4096
+    disk   = 10240
+  }
+}
+
+consul {
+  auto_advertise   = false
+  client_auto_join = false
+}
+
+vault {
+  enabled = true
+  address = "http://{{ macos_node_server_address }}:8200"
+}
+
+telemetry {
+  publish_allocation_metrics = true
+  publish_node_metrics       = true
+  prometheus_metrics         = true
+}
+
+plugin "raw_exec" {
+  config {
+    enabled = true
+  }
+}
+
+plugin "docker" {
+  config {
+    endpoint       = "unix://{{ macos_node_root }}/run/docker.sock"
+    allow_runtimes = ["runsc"]
+
+    auth {
+      config = "{{ macos_node_root }}/etc/registry-login.json"
+    }
+
+    # For Docker's own volumes. A path here is one in the VM, which has none of the Mac's.
+    volumes {
+      enabled = true
+    }
+  }
+}

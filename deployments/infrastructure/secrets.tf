@@ -382,6 +382,27 @@ resource "vault_kv_secret_v2" "otel_hostmetrics_openobserve" {
   }
 }
 
+### The MacBook's copy of the same token (terraform_data.openobserve_macbook_token patches it in).
+resource "vault_kv_secret_v2" "macbook_observability_openobserve" {
+  mount = vault_mount.kvv2.path
+  name  = "default/macbook-observability/openobserve"
+  data_json = jsonencode({
+    token = "unset"
+  })
+  disable_read        = true
+  delete_all_versions = false
+  custom_metadata {
+    max_versions = 5
+    data = {
+      managed_by = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [data_json]
+  }
+}
+
 ### Prometheus's OpenObserve ingestion token for remote_write. Same shape and
 ### reasons as alloy_openobserve above: the applications root mints the token
 ### (terraform_data.openobserve_prometheus_token), and until it does,

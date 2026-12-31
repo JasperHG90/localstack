@@ -8,7 +8,8 @@ Three job types, three rules, all from one `/v1/jobs/statuses` response:
 
 - `service`: running allocations against `GroupCountSum`. Below it is
   degraded. This is the only way a service job goes red.
-- `system`: running allocations against the number of ELIGIBLE NODES.
+- `system`: running allocations against the number of ELIGIBLE NODES
+  in the job's node pool.
   `GroupCountSum` is per-node here and reads 1 while five allocations run,
   so comparing against it would red every system job.
 - `batch` periodic parent: healthy when `Status == "running"` and not
@@ -23,6 +24,9 @@ from dataclasses import dataclass
 from enum import Enum
 
 from localstack_cli.api.nomad import Job, Node
+
+# Nomad's built-in pool that every node is in, whatever its own pool.
+ALL_POOLS = "all"
 
 
 class Health(Enum):
@@ -53,9 +57,9 @@ class JobHealth:
         return f"{self.running}/{self.expected}"
 
 
-def eligible_nodes(nodes: list[Node]) -> int:
-    """How many nodes a `system` job should be running on."""
-    return sum(1 for node in nodes if node.usable)
+def eligible_nodes(nodes: list[Node], pool: str = ALL_POOLS) -> int:
+    """How many nodes a `system` job in `pool` should be running on."""
+    return sum(1 for node in nodes if node.usable and pool in (ALL_POOLS, node.node_pool))
 
 
 def judge(job: Job, eligible: int) -> JobHealth:
@@ -100,6 +104,5 @@ def judge(job: Job, eligible: int) -> JobHealth:
 
 def judge_all(jobs: list[Job], nodes: list[Node]) -> list[JobHealth]:
     """Every job's verdict, degraded ones first so a failure needs no scroll."""
-    eligible = eligible_nodes(nodes)
-    verdicts = [judge(job, eligible) for job in jobs]
+    verdicts = [judge(job, eligible_nodes(nodes, job.node_pool)) for job in jobs]
     return sorted(verdicts, key=lambda v: (v.health is Health.HEALTHY, v.name))
