@@ -3,7 +3,7 @@
   "slug": "hermes-ships-an-issue",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "25fa3fa79aca0dc4106e0913fe553068c10c7bf46f139c33449c43d917b1d183",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "53cf7db8073c1f78ea8cce3b02b815a2026f04df04ea25c775fdc151b745c8a6",
+    "started_at": "2026-12-31T21:09:42+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "53cf7db8073c1f78ea8cce3b02b815a2026f04df04ea25c775fdc151b745c8a6",
   "intent": {
     "epic": null,
     "depends_on": [
@@ -47,5 +66,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T21:08:17+00:00"
+  "at": "2026-12-31T21:09:42+00:00"
 }
