@@ -1,7 +1,7 @@
 ---
 type: plan
 title: 'Plan: trace-analyst-evals'
-description: "The trace analyst writes its own evaluations in OpenObserve and runs experiments with them to test an improvement."
+description: "When the operator asks for it, the trace analyst makes scorers, score configs and prompts in OpenObserve and runs an experiment with them to test an improvement."
 slug: trace-analyst-evals
 tags:
 - plan
@@ -25,51 +25,56 @@ Relayed from: none
 run experiments to improve things: score a kind of call, try another prompt or model on the same
 inputs, and say which did better.
 
-**What it can make.** The operator asked for the full set: score configs, scorers, eval jobs, saved
-prompts for the playground, dataset items and experiments.
+**What it can make.** Score configs, scorers, saved prompts for the playground, dataset items and
+experiments. Eval jobs, which keep scoring new spans until someone stops them, are the ticket
+`trace-analyst-eval-jobs`. The two can ship apart.
 
-An eval job is the one that keeps costing after the agent is done, because it scores new spans until
-someone stops it. So code checks each job before it is sent: an operator from the list
-`scripts/openobserve_push_evals.sh` allows, since OpenObserve scores every span on an unknown one, a
-filter that is not empty, and a sampling rate under a limit. Each report lists its active jobs.
+**Only the operator starts one.** The daily report reads text that any caller wrote, with nobody
+watching, so that run gets no tool that writes to OpenObserve. It can propose an experiment and say
+how many model calls it takes. The tools that make things exist only in a conversation with the
+operator, the only caller the gateway lets in. Text in a trace can still steer such a conversation.
+What it can then do is bounded: objects with the prefix `analyst_`, the models on the list below,
+and the limits on calls. It changes no agent, prompt or model in use.
 
-**Three job slots, one prompt folder.** A job the agent makes itself cannot be started until root
-grants its id (spike:trace-analyst-evals/3). So the apply makes three draft jobs, `analyst_job_1` to
-`analyst_job_3`, and grants each to the agent, which rewrites, starts and pauses them. Three is also
-the most it can run at once. Prompts go in one folder, where the grant covers new ones too. The
-push activates every job in git that is not active, so the slots are not files in
-`openobserve/evals/eval_jobs/`. The setup that makes them never touches one that exists.
-
-The role still allows a sampling rate of 1.0, `archive`, after which a slot cannot be started again,
-and `manual_eval`, which for a span that does not exist made the server retry about 80 times a second
-until a restart. The agent's code never calls those two and caps the rate. A saved prompt changes no agent: the lab's agents
-read their prompts from git.
+**This changes a decision.** ADR 0086 says that the analyst's login reads only traces and scores.
+A new record amends that requirement with the grants below and the rule that the report run cannot
+write. The test `test_the_analysts_login_reads_traces_and_scores_only` then holds the new list.
 
 **Where the evals are stored.** In OpenObserve, not in git. The files in
-`deployments/applications/openobserve/evals/` stay the operator's. The agent's score configs,
-scorers, eval jobs, prompts and experiments carry the prefix `analyst_`. `scripts/openobserve_push_evals.sh` never deletes
-an object without a file, so an apply leaves them alone. An eval worth keeping is one the operator
-copies into git. A pull request for that is part of the deferred work.
+`deployments/applications/openobserve/evals/` stay the operator's. `scripts/openobserve_push_evals.sh`
+never deletes an object without a file, so an apply leaves the agent's alone. An eval worth keeping
+is one the operator copies into git. A pull request for that is part of the deferred work.
 
-**One dataset, made up front.** The dataset `analyst_items` is a file in git like the others,
-because OpenObserve lets a login add items only to a dataset granted to it by id
-(spike:trace-analyst-evals/2). The agent fills it, tags the items of each experiment, and picks them
-with the experiment's `datasetFilter`. The same rule means the agent cannot change a scorer it made,
-so a changed scorer is a new one under a new name.
+**Trace text in the dataset.** An experiment needs inputs, so parts of real prompts and tool calls go
+into the dataset `analyst_items`, which is a file in git like the others and starts empty. Traces
+expire and dataset items do not. So code, not the model, copies an item: it takes a trace id, reads
+the span itself, masks it with the analyst's pattern, and leaves out an item in which that pattern
+found a secret, as the dataset feeder does. It stops at 200 items in all. The operator's login can
+delete them, and the README says how.
+
+**Which models get that text.** Code allows only models whose name starts with `ollama/`, for the
+experiment and for the judge, through the provider `agentgateway`. The operator allowed ollama for
+trace text on 2026-12-31. The decision provider, which also reaches Gemini and Typesafe, is not
+granted to the login.
+
+**Limits on calls.** `POST /experiments/preview` gives the number of model calls before anything
+runs. Code refuses an experiment over 100 calls, and a day over 300, counted in a file that survives a
+restart. OpenObserve's own retries are not in that count. A playground run is one call and counts too.
+OpenObserve makes the calls under its own caller name, `openobserve`, so they show up in the next
+digest. The digest says how many of them the analyst's experiments made.
 
 **What its login may do.** It gets 403 on every change to the operator's evals, as long as the role
 never holds `AllowPut` or `AllowDelete` on `_all_default`. It can read the operator's scorers and use
-them. The role does not know the prefix, so only code holds that. The grants and the API routes are
-in spike:trace-analyst-evals/1. `scripts/openobserve_mint_service_login.sh` finds a dataset by name but
-not a provider, so it learns that too.
+them. A login may add items only to a dataset granted to it by id, and prompts only in a folder
+granted to it, so both are made up front. It cannot change a scorer it made, so a changed scorer is
+a new one under a new name. The role does not know the prefix, so only code holds that. The grants
+and the routes are in spike:trace-analyst-evals/1, spike:trace-analyst-evals/2 and
+spike:trace-analyst-evals/3. `scripts/openobserve_mint_service_login.sh` finds a dataset by name but
+not a provider or a prompt folder, so it learns both.
 
-The agent runs an experiment and reports the result with the number of items. It changes no
-agent, prompt or model in use. Code limits how many model calls one experiment and one day may
-make, with the count that `POST /experiments/preview` gives before anything runs. OpenObserve's own
-retries are not in that count.
-
-It works when a report names an experiment the agent chose, with both scores, and the operator can
-open its dataset, scorer and run in OpenObserve.
+It works when the operator asks for an experiment that a report proposed, the analyst answers with
+both scores and the number of items, and the operator can open its dataset, scorer, prompt and run in
+OpenObserve.
 
 ## Problems
 
@@ -81,17 +86,17 @@ open its dataset, scorer and run in OpenObserve.
 
 ## Outcomes
 
-### O1: The trace analyst makes score configs, scorers, eval jobs and prompts in OpenObserve, runs experiments with them and reports the scores
+### O1: When the operator asks, the trace analyst runs an experiment with score configs, scorers and prompts it made in OpenObserve, and answers with the scores
 - kind: behaviour
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `new:deployments/applications/openobserve/evals/datasets/analyst_items.json`, `scripts/openobserve_mint_service_login.sh`, `deployments/applications/secrets.tf`, `deployments/applications/variables.tf`, `applications/cluster-maintainer/README.md`, `.okf/components/openobserve.md`
-- checked by: Go tests on the prefix, the eval job checks and the limits; after the deploy, one object of each kind made by the agent, and one experiment the agent started, open in OpenObserve with the scores the report gives
+- touches: `new:applications/cluster-maintainer/internal/analyst/evals.go`, `new:deployments/applications/openobserve/evals/datasets/analyst_items.json`, `scripts/openobserve_mint_service_login.sh`, `scripts/openobserve_push_evals.sh`, `deployments/applications/secrets.tf`, `cli/tests/test_cluster_maintainer.py`, `applications/cluster-maintainer/README.md`, `.okf/components/openobserve.md`, `.okf/decisions/index.md`
+- checked by: Go tests that the report run has no tool that writes, and on the prefix, the masking and number of items, the models and the limits on calls; after the deploy, one object of each kind made by the agent and one experiment open in OpenObserve with the scores the answer gave
 - seen by: operator
 
 ## Could invalidate this plan
 
 - R1: OpenObserve v1.2.0 does not let a service account run an experiment over its API. Settled by spike:trace-analyst-evals/1: it can create, run, read and compare them.
 - R2: OpenObserve's roles cannot keep the agent from changing the operator's evals. Settled by spike:trace-analyst-evals/2: they can, by granting single ids.
-- R3: OpenObserve's roles cannot let the agent start and stop its own eval jobs and make saved prompts while they keep it from the operator's. Settled by spike:trace-analyst-evals/3: they can, with job slots and a prompt folder that root makes once.
+- R3: OpenObserve's roles cannot let the agent make saved prompts while they keep it from the operator's. Settled by spike:trace-analyst-evals/3: they can, with a prompt folder that root makes once.
