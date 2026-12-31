@@ -1,0 +1,27 @@
+ok   telegram.extra.disable_link_previews reaches the adapter's settings
+ok   control: without the setting a link may show a preview
+ok   rich=False live text, link: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=False live text, table: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=False live text, long: 4 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=False live document, link: 0 text sends with previews off, 1 file sends, 0 with a caption
+ok   rich=False live document, table: 0 text sends with previews off, 1 file sends, 0 with a caption
+ok   rich=False live document, long: 0 text sends with previews off, 1 file sends, 0 with a caption
+ok   rich=False standalone text, link: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=False standalone text, table: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=False standalone text, long: 4 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=False standalone text and file, link: 0 text sends with previews off, 1 file sends, 1 with a caption
+ok   rich=False standalone text and file, table: 0 text sends with previews off, 1 file sends, 1 with a caption
+ok   rich=False standalone text and file, long: 4 text sends with previews off, 1 file sends, 0 with a caption
+ok   rich=True live text, link: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=True live text, table: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=True live text, long: 4 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=True live document, link: 0 text sends with previews off, 1 file sends, 0 with a caption
+ok   rich=True live document, table: 0 text sends with previews off, 1 file sends, 0 with a caption
+ok   rich=True live document, long: 0 text sends with previews off, 1 file sends, 0 with a caption
+ok   rich=True standalone text, link: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=True standalone text, table: 1 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=True standalone text, long: 4 text sends with previews off, 0 file sends, 0 with a caption
+ok   rich=True standalone text and file, link: 0 text sends with previews off, 1 file sends, 1 with a caption
+ok   rich=True standalone text and file, table: 0 text sends with previews off, 1 file sends, 1 with a caption
+ok   rich=True standalone text and file, long: 4 text sends with previews off, 1 file sends, 0 with a caption
+not as wanted: nothing
