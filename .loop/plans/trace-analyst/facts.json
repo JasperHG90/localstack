@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst",
-  "plan_hash": "644aca325074c41e5af14f2e5eaaa7424e8f3c0f5014dcd70a4d0cd434487d87",
+  "plan_hash": "e9cd66bbb7519c94cd9f0023222e4732db7259500325a2a22dca818493ba40b5",
   "problems": [
     {
       "id": "P1",
@@ -27,6 +27,7 @@
       "needs_index": [],
       "touches": [
         "new:applications/cluster-maintainer/cmd/analyst/main.go",
+        "applications/cluster-maintainer/internal/diagnostician/memory.go",
         "new:applications/cluster-maintainer/internal/analyst/tools.go",
         "applications/cluster-maintainer/compose.board.yaml",
         "applications/cluster-maintainer/programs_test.go",
@@ -36,7 +37,7 @@
         "deployments/applications/variables.tf",
         "deployments/applications/services/hermes/config.yaml"
       ],
-      "checked_by": "Go tests on the queries, the masking, the schedule and the report; after the deploy, one scheduled report on Telegram whose trace ids open in OpenObserve",
+      "checked_by": "Go tests on the queries, the masking, the schedule, the memory and the report; after the deploy, one scheduled report on Telegram whose trace ids open in OpenObserve",
       "seen_by": "operator"
     },
     {
