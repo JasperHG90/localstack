@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "lab-agents-apm-bundle",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -143,8 +143,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "ef77726b8160868e936fff6d467ea8e92232da7b0262aa6b5dc1e96ebc494c64",
   "intent": {
@@ -176,8 +176,14 @@
       "to": "verifying",
       "at": "2026-12-31T10:09:31+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2026-12-31T10:19:18+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:09:46+00:00"
+  "at": "2026-12-31T10:19:19+00:00"
 }
