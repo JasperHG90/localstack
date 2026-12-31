@@ -111,6 +111,12 @@ It matches the exact path, because Hermes serves more on that port.
 `hermes-diagnosis-report` does the same for the diagnostician, at
 `/webhooks/cluster-diagnostician`.
 
+`hermes-github-triage` passes GitHub's events on, at `/webhooks/github-triage`.
+Tailscale Funnel makes that path public
+([ADR 0085](/decisions/0085-github-reaches-hermes-through-one-public-path.md)).
+Funnel also passes on every path below it, so only the exact match here keeps the
+rest of port 8090 private.
+
 ## Models
 
 agentgateway does not discover models. The `models` prestart task and the
