@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "remember-refusals",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/remember-refusals",
+  "branch": "loop/remember-refusals",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -176,8 +176,14 @@
       "to": "ready",
       "at": "2026-12-31T11:24:03+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2026-12-31T11:28:45+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:28:29+00:00"
+  "at": "2026-12-31T11:28:45+00:00"
 }
