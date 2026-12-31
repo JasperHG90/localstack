@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst-evals",
-  "plan_hash": "29f187d1725511eddddf871cd68672729af8dbe36402960fe3567d00637285dc",
+  "plan_hash": "dda1ff937ae61131acaecbe97c010892b43d15a48f0792ad3603ddf95d3d21c7",
   "problems": [
     {
       "id": "P1",
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "The trace analyst makes evaluations in OpenObserve, runs experiments with them and reports both scores",
+      "change": "The trace analyst makes score configs, scorers, eval jobs and prompts in OpenObserve, runs experiments with them and reports the scores",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -33,7 +33,7 @@
         "applications/cluster-maintainer/README.md",
         ".okf/components/openobserve.md"
       ],
-      "checked_by": "Go tests on the prefix and the limits; after the deploy, one experiment the agent started, open in OpenObserve with the scores the report gives",
+      "checked_by": "Go tests on the prefix, the eval job checks and the limits; after the deploy, one object of each kind made by the agent, and one experiment the agent started, open in OpenObserve with the scores the report gives",
       "seen_by": "operator"
     }
   ]
