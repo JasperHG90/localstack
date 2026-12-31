@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The conflict with ADR 0086 and the limits on a steered agent were missing.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "Eval jobs could score their own judge calls, and only experiments had a call limit.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "The plan states that the operator allowed all of ollama for trace text, but the recorded permission names one model and was given for short masked samples. Sending whole prompts to every ollama model, and keeping them in a dataset with no expiry, is wider and is not listed as a risk for the operator to accept.",
+      "anchor": ".loop/plans/trace-analyst-evals/README.md:62",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "resolved",
+      "claim": "O1 folded two behaviours into one and its touches missed most of the work.",
+      "anchor": null,
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "53c8e13e0fe39b4ddc2255a733c004e5729d8d1aedf51159f03f69e1d0036acd"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T14:50:40+00:00",
+  "checklist": null
+}
