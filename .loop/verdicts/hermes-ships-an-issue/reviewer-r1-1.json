@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "A run on an open pull request that ends without github_ship_done loses its event and tells nobody. follow() saves the comment or failed check as handled before the run starts, and finish() only sets the row to idle when pr is set. The operator's comment is never tried again, and a red check whose run died gets one silent try instead of three and a message.",
+      "anchor": "deployments/applications/services/hermes/github_ship.py:286",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "finished_checks keeps one run per workflow name, so a pass can hide a failure on the same commit. A workflow with on: [push, pull_request] gives two runs of one name; when the later id passed, the failed one starts no run and its count is removed.",
+      "anchor": "deployments/applications/services/hermes/github_ship.py:361",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "The message that Hermes stopped, that a build ended without a pull request, or that a run did not start is sent once, after the state is saved. When Telegram fails at that moment the operator never hears of it.",
+      "anchor": "deployments/applications/services/hermes/github_ship.py:406",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "No test starts the thread that follows pull requests. With the Thread(...).start() line removed, all ship and triage tests still pass, although nothing would then be followed or retried.",
+      "anchor": "deployments/applications/services/hermes/github_ship.py:466",
+      "category": "test-strength",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "ADR 0088 says Hermes MUST stop after three failures in a row, and the how-to says it stops after a check failed three times in a row. The code, as row r8 asks, starts three runs and stops at the fourth failure.",
+      "anchor": "docs/how-to/hand-a-github-issue-to-hermes.md:127",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "b3b7eada0cdc4ba5372d2d6fc79c2b36e60444853c0a929e65c7bc92a6fdb017",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T21:59:58+00:00",
+  "checklist": null
+}
