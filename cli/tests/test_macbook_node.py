@@ -223,7 +223,10 @@ def test_containers_reach_only_the_two_proxies_of_the_private_ranges() -> None:
     table = block(vm_file("/etc/nftables.d/sandbox-egress.nft"), "table inet sandbox_egress {")
     forward = lines(block(table, "chain forward"))
     assert forward[0].startswith("type filter hook forward")
-    assert forward[1:] == ['iifname "docker0" jump fence']
+    assert forward[1:] == [
+        'iifname "docker0" jump fence',
+        'iifname "ship0" jump ship_fence',
+    ]
 
     fence = lines(block(table, "chain fence"))
     accepts = [rule for rule in fence if rule.endswith("accept")]
@@ -238,7 +241,7 @@ def test_containers_reach_only_the_two_proxies_of_the_private_ranges() -> None:
 
     into_the_vm = lines(block(table, "chain input"))
     assert into_the_vm[0].startswith("type filter hook input")
-    assert into_the_vm[1:] == ['iifname "docker0" ct state new drop']
+    assert into_the_vm[1:] == ['iifname { "docker0", "ship0" } ct state new drop']
 
 
 def test_docker_needs_the_egress_rules() -> None:

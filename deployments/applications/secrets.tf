@@ -154,7 +154,7 @@ resource "vault_kv_secret_v2" "hermes_api_server" {
 ### runtime against the other. A job reads only its own prefix, so each gets
 ### the private half it needs and no more.
 resource "tls_private_key" "hermes_runtime" {
-  for_each  = toset(["client", "host"])
+  for_each  = toset(["client", "host", "ship_host"])
   algorithm = "ED25519"
 }
 
@@ -171,6 +171,14 @@ resource "vault_kv_secret_v2" "hermes_runtime_host" {
   name  = "default/hermes-runtime/ssh"
   data_json = jsonencode({
     host_key = tls_private_key.hermes_runtime["host"].private_key_openssh
+  })
+}
+
+resource "vault_kv_secret_v2" "hermes_ship_runtime_host" {
+  mount = var.secret_mount
+  name  = "default/hermes-ship-runtime/ssh"
+  data_json = jsonencode({
+    host_key = tls_private_key.hermes_runtime["ship_host"].private_key_openssh
   })
 }
 
@@ -821,6 +829,17 @@ resource "vault_kv_secret_v2" "hermes_github_triage" {
   mount     = var.secret_mount
   name      = "default/hermes/github-triage"
   data_json = jsonencode({ secret = random_id.github_triage.b64_url })
+}
+
+### Hermes signs its own requests for a build with this (github_ship.py).
+resource "random_id" "github_ship" {
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "hermes_github_ship" {
+  mount     = var.secret_mount
+  name      = "default/hermes/github-ship"
+  data_json = jsonencode({ secret = random_id.github_ship.b64_url })
 }
 
 ### The same tokens for agentgateway, which shows them to the programs.

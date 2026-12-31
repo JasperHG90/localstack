@@ -115,6 +115,11 @@ def arguments(name: str) -> dict[str, Any]:
             "github_token_refresher_script": (files / "github_token_refresher.py").read_text(),
             "git_push_proxy_script": (files / "git_push_proxy.py").read_text(),
             "triage_profile_yaml": filled_yaml("triage_profile.yaml", {}),
+            "ship_profile_yaml": filled_yaml(
+                "ship_profile.yaml",
+                {"runtime_host": literal("hermes_runtime_host"), "runtime_ssh_port": "2223"},
+            ),
+            "github_ship": (files / "github_ship.py").read_text().strip(),
             "github_triage": (files / "github_triage.py").read_text().strip(),
             "github_triage_yaml": (files / "github_triage.yaml").read_text().strip(),
             "mac_tools_guard": (files / "mac_tools_guard.py").read_text().strip(),
@@ -540,6 +545,7 @@ def test_the_start_syncs_then_prunes_then_runs_the_gateway(tmp_path: Path) -> No
         "DIAGNOSIS_WEBHOOK_SECRET": "x",
         "TRACES_WEBHOOK_SECRET": "x",
         "GITHUB_TRIAGE_WEBHOOK_SECRET": "x",
+        "GITHUB_SHIP_WEBHOOK_SECRET": "x",
     }
     subprocess.run(["sh", str(script)], env=env, check=True)
 

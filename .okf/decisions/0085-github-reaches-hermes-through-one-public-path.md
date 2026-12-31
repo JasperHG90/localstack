@@ -83,3 +83,4 @@ grows with each repository.
 ## Corrections
 
 - 2026-12-31: the public path is superseded by [ADR 0087](0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md).
+- 2026-12-31: the rule that the operator approves each text, for commits and pull requests of a build, is superseded by [ADR 0088](0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md).
