@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "remember-refusals",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261231T112312+0000-55d94c8a",
   "split_plan_hash": "7a1386a0834e7100eb4b2cbd8a14a826818efcade1e225773d28df04484c564f",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "95921168f5765343939a88ebe5b51293c082a0ee",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -190,8 +190,14 @@
       "to": "verifying",
       "at": "2026-12-31T11:50:27+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T12:30:22+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T12:29:38+00:00"
+  "at": "2026-12-31T12:30:22+00:00"
 }
