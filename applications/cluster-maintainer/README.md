@@ -292,6 +292,9 @@ while a program runs.
 - Start with an empty memory if yours is older than this rule. The diagnostician
   now refuses to remember a conclusion that copies the logs or an earlier message,
   and an old one may do so.
+- A fact is saved only about a job or node that Nomad's job list, the logs of the
+  last three days or the metric `up` knows. One of them that is down does not
+  count against the name.
 - The maintainer may move a watched version, and edit Markdown under `docs/`.
   Anything else it files as an issue. Job files stay out: a job's name decides
   which secrets it may read.
