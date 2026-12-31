@@ -1,0 +1,6 @@
+tap by operator | reached the plugin: True | told: ['done']
+tap by stranger | reached the plugin: False | told: ['You are not allowed to use this button.']
+tap after the plugin is gone | reached: False | told: ['This button is no longer available.']
+model calls mcp__mac__mail_send | sent: 0 | {"error": "only a tap sends"}
+model calls tool_call | sent: 0 | {"error": "only a tap sends"}
+the plugin dispatches it | {"sent": true} | sent: 1
