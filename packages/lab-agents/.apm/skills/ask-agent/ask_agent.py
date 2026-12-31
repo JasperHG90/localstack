@@ -1,4 +1,4 @@
-"""Send Hermes one message over A2A and print its reply as JSON."""
+"""Send one of the lab's agents a message over A2A and print its reply as JSON."""
 
 import argparse
 import http.client
@@ -11,9 +11,10 @@ import urllib.request
 import uuid
 from typing import Any
 
-HERMES = "https://agentgateway.lab.orangecluster.nl/a2a/hermes"
+GATEWAY = "https://agentgateway.lab.orangecluster.nl"
+AGENTS = ("hermes", "cluster-maintainer", "cluster-diagnostician")
 VAULT = "https://vault.lab.orangecluster.nl"
-# Above Hermes's own limit of 570 s, so Hermes answers first.
+# Above the agents' own limit of 570 s, so the agent answers first.
 TIMEOUT_SECONDS = 590
 ANSWERED = ("TASK_STATE_COMPLETED", "TASK_STATE_INPUT_REQUIRED")
 
@@ -36,7 +37,7 @@ def gateway_token() -> str:
     return run(["vault", "read", f"-address={VAULT}", "-field=token", path], VAULT_TOKEN=login)
 
 
-def send(text: str, context: str, token: str) -> dict[str, Any]:
+def send(agent: str, text: str, context: str, token: str) -> dict[str, Any]:
     message = {
         "messageId": str(uuid.uuid4()),
         "contextId": context,
@@ -45,9 +46,13 @@ def send(text: str, context: str, token: str) -> dict[str, Any]:
     }
     call = {"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {"message": message}}
     request = urllib.request.Request(
-        HERMES,
+        f"{GATEWAY}/a2a/{agent}",
         json.dumps(call).encode(),
-        {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "A2A-Version": "1.0",
+        },
     )
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
@@ -55,11 +60,11 @@ def send(text: str, context: str, token: str) -> dict[str, Any]:
     except urllib.error.HTTPError as error:
         sys.exit(f"HTTP {error.code}: {error.read().decode(errors='replace')[:300]}")
     except urllib.error.URLError as error:
-        sys.exit(f"cannot reach {HERMES}: {error.reason}")
+        sys.exit(f"cannot reach {request.full_url}: {error.reason}")
     except (TimeoutError, ConnectionError, http.client.HTTPException, ValueError) as error:
-        sys.exit(f"reply lost ({error!r}). Hermes may still be working, in contextId {context}")
+        sys.exit(f"reply lost ({error!r}). {agent} may still be working, in contextId {context}")
     if "error" in answer:
-        sys.exit(f"Hermes refused the message: {answer['error']}")
+        sys.exit(f"{agent} refused the message: {answer['error']}")
     task: dict[str, Any] = answer["result"]["task"]
     return task
 
@@ -74,6 +79,7 @@ def reply(task: dict[str, Any]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("agent", choices=AGENTS)
     parser.add_argument("--context", help="contextId of the conversation to continue")
     arguments = parser.parse_args()
     text = sys.stdin.read().strip()
@@ -81,14 +87,14 @@ def main() -> None:
         sys.exit("write the message on standard input")
     # Chosen here, so that the conversation can be found again when the reply is lost.
     context = arguments.context or f"ctx-{uuid.uuid4().hex[:16]}"
-    task = send(text, context, gateway_token())
+    task = send(arguments.agent, text, context, gateway_token())
     state, answer = task["status"]["state"], reply(task)
     shown = {"contextId": task["contextId"], "state": state, "reply": answer}
     print(json.dumps(shown, indent=2, ensure_ascii=False))
     if state not in ANSWERED:
-        sys.exit("Hermes did not finish the task")
+        sys.exit(f"{arguments.agent} did not finish the task")
     if not answer:
-        sys.exit("Hermes returned no reply")
+        sys.exit(f"{arguments.agent} returned no reply")
 
 
 if __name__ == "__main__":

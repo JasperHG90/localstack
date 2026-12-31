@@ -82,6 +82,9 @@ should see the headings `Cause`, `Evidence` and `Next step`.
 
 ## Additional resources
 
+- [How to ask the lab's agents from a coding
+  agent](ask-the-lab-agents-from-a-coding-agent.md): a skill that does these
+  steps for Claude Code and opencode.
 - [LLM gateway
   reference](../reference/llm-gateway.md#the-cluster-maintainer-over-a2a): who
   may call which agent, and the methods they take.

@@ -3,6 +3,20 @@ apm_version: 0.39.3
 manifest_targets:
 - claude
 dependencies:
+- repo_url: _local/lab-agents
+  name: lab-agents
+  version: 0.1.0
+  package_type: apm_package
+  deployed_files:
+  - .claude/skills/ask-agent
+  - .claude/skills/ask-agent/SKILL.md
+  - .claude/skills/ask-agent/ask_agent.py
+  deployed_file_hashes:
+    .claude/skills/ask-agent/SKILL.md: sha256:9982c1294ad8e5ce860155abad60c074406549ee91d912576c87964d21d1b7e0
+    .claude/skills/ask-agent/ask_agent.py: sha256:170a31a2631dcd11777f76bd9218256e68fd364f6a107d87dd6b26bdb6615843
+  source: local
+  local_path: ./packages/lab-agents
+  content_hash: sha256:0fa1c19b125422479cad1594db180e8e95a99bde07f0b58a3825cfbfb2ee4470
 - repo_url: bencium/bencium-marketplace
   name: bencium-impact-designer
   host: github.com
@@ -910,6 +924,33 @@ deployments:
   - jasperhg90/skills/skills/tools/agent-creator
   active_owner: jasperhg90/skills/skills/tools/agent-creator
   content_hash: sha256:a2221b6825fac5ea93fe5a00a4bd41a7def999fdeefa3ffa558e3398c453f03f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ask-agent
+  runtime: null
+  scope: project
+  owners:
+  - ./packages/lab-agents
+  active_owner: ./packages/lab-agents
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ask-agent/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./packages/lab-agents
+  active_owner: ./packages/lab-agents
+  content_hash: sha256:9982c1294ad8e5ce860155abad60c074406549ee91d912576c87964d21d1b7e0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ask-agent/ask_agent.py
+  runtime: null
+  scope: project
+  owners:
+  - ./packages/lab-agents
+  active_owner: ./packages/lab-agents
+  content_hash: sha256:170a31a2631dcd11777f76bd9218256e68fd364f6a107d87dd6b26bdb6615843
 - kind: project-relative
   target: claude
   value: .claude/skills/backfill
