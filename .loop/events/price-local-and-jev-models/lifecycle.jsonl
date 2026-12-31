@@ -1,2 +1,3 @@
 {"at": "2026-12-31T12:29:03+00:00", "kind": "register", "schema_version": "1.0", "stage": "planning"}
 {"at": "2026-12-31T12:29:25+00:00", "binds": "ea08b90aeef6b3f0dd22e30018c6eb8c745655062653fd9aaee5b897f5ea7653", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
+{"at": "2026-12-31T12:30:29+00:00", "dispatched_at": "2026-12-31T12:29:25+00:00", "kind": "round-close", "n": 1, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2026-12-31T12:29:59+00:00"}}
