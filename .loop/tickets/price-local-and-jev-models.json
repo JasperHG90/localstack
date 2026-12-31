@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "price-local-and-jev-models",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -121,8 +121,14 @@
       "to": "building",
       "at": "2026-12-31T13:04:51+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2026-12-31T13:12:46+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T13:12:21+00:00"
+  "at": "2026-12-31T13:12:46+00:00"
 }
