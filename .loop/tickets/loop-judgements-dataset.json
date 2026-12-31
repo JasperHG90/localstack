@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/loop-judgements-dataset",
   "branch": "loop/loop-judgements-dataset",
-  "stamps": [],
+  "stamps": [
+    "53a795c8dbac536dcac754f655e14f15035b4eb058f3e9f42228bc3f2a28b530"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/planner",
     "hash": "590f046a31f969d1a4acaca18f59a664f91df0d9b6efd6bd9705782becf4c359",
@@ -199,5 +201,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T10:13:38+00:00"
+  "at": "2026-12-31T10:21:45+00:00"
 }
