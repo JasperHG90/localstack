@@ -1,1 +1,2 @@
 {"at": "2026-12-31T10:27:54+00:00", "command": "/tmp/claude-1000/s/239563633393/scratchpad/win-spike.sh", "exit": 255, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2026-12-31T10:30:06+00:00", "command": "/tmp/claude-1000/s/239563633393/scratchpad/win-spike.sh", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
