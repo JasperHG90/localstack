@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "slug": "loop-judgements-dataset",
+  "plan_hash": "877a11dafcbcbc9f84d8aa95c78ea3727e0643524b239e422aa15ad752a1ed33",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Loop judgements reach no OpenObserve dataset, so nobody can review them or run experiments on them there."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Loop judgements collect in one dataset without anyone running anything."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Each loop judgement asked through agentgateway becomes one item in dataset loop_judgements",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/openobserve-dataset-feeder/feed.py",
+        "deployments/applications/services/openobserve-dataset-feeder.hcl",
+        "new:deployments/applications/openobserve/evals/datasets/loop_judgements.json",
+        "deployments/applications/services.tf",
+        "deployments/applications/secrets.tf",
+        "cli/tests/test_openobserve_dataset_feeder.py"
+      ],
+      "checked_by": "tests that feed loop, llm-guard and scorer calls, a repeated run and a call without an answer; after the apply, one real judgement found in the dataset",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The knowledge bundle, the evals README and the gateway reference describe the dataset and how a repository joins it",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/openobserve.md",
+        "deployments/applications/openobserve/evals/README.md",
+        "docs/reference/llm-gateway.md"
+      ],
+      "checked_by": "`kmctl check` and `just pre_commit`",
+      "seen_by": "operator"
+    }
+  ]
+}
