@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "problem() uses str.isprintable() to find characters that do not show, but variation selectors (U+E0100 to U+E01EF, U+FE00 to U+FE0F), U+3164, U+2800, U+034F, U+115F and U+FFA0 count as printable. A comment can carry any hidden bytes that the operator does not see in the draft, and approval posts them.",
+      "anchor": "deployments/applications/services/hermes/github_triage.py:190",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "post() treats every HTTPError as a refusal, so after a 502, 503 or 504 that GitHub sent after it took the comment, the reply invites another approval and the comment is posted twice.",
+      "anchor": "deployments/applications/services/hermes/github_triage.py:288",
+      "category": "bug",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "A missing token file, a refused connection or a failed DNS lookup is reported as 'No clear answer ... Look first.' and marked as done, although nothing was sent. The draft can then never be posted, and the next approval says there is no such draft.",
+      "anchor": "deployments/applications/services/hermes/github_triage.py:291",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "urllib turns a POST that gets a 301 or 302 into a GET, so when the issue has moved the command answers 'Posted draft' while nothing was posted.",
+      "anchor": "deployments/applications/services/hermes/github_triage.py:92",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "Hermes puts the operator's MEMORY.md and USER.md in the prompt of the triage run, so a hostile issue can ask for them in the draft. The ADR's risks, the component page and the how-to do not say this.",
+      "anchor": ".okf/decisions/0083-github-reaches-hermes-through-one-public-path.md:62",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "06cb12fb029bd47740687da35a58d1b51317b27ee0376dfeebe7ffac595fcd57",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T10:39:31+00:00",
+  "checklist": null
+}
