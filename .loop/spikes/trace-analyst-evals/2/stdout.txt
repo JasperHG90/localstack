@@ -1,0 +1,37 @@
+== making an object gives its maker no right to change it
+ok   PUT own score config, no grant on its id: 403
+ok   PUT own scorer, no grant on its id: 403
+ok   login grants itself a permission: 403
+== root grants the ids
+ok   PUT own score config: 200
+ok   PUT own scorer: 200
+ok   add item to the granted dataset: 200
+== the operator's objects, same login
+ok   PUT score_configs/<operator config>: 403
+ok   DELETE score_configs/<operator config>: 403
+ok   PUT score_configs: 403
+ok   PUT scorers/<operator scorer>: 403
+ok   DELETE scorers/<operator scorer>: 403
+ok   GET datasets/<operator dataset>: 403
+ok   GET datasets/<operator dataset>/rows: 403
+ok   PUT datasets/<operator dataset>: 403
+ok   DELETE datasets/<operator dataset>: 403
+ok   POST datasets/<operator dataset>/items: 403
+ok   PUT datasets/<operator dataset>/items: 403
+ok   DELETE datasets/<operator dataset>/items/7544344060438249472: 403
+ok   PUT experiments/<operator experiment>/baseline: 403
+ok   POST experiments/<operator experiment>/cancel: 403
+ok   POST experiments/<operator experiment>/retry: 403
+ok   DELETE experiments/<operator experiment>: 403
+ok   PUT providers/<operator provider>: 403
+ok   DELETE providers/<operator provider>: 403
+ok   POST eval_jobs: 403
+ok   operator's objects unchanged: True
+== what it may still do with them
+ok   GET operator's scorer: 200
+ok   GET operator's experiment: 200
+ok   make another dataset without AllowPost on datasets: 403
+ok   make another dataset with AllowPost: 200
+ok   add an item to it, no grant on its id: 403
+ok   run its own experiment with the operator's scorer: 200
+ok   run an experiment on the operator's dataset: 403
