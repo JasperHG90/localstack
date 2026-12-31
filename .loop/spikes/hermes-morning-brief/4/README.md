@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T20:49:55+00:00'
+  at: '2026-12-31T20:50:41+00:00'
 slug: hermes-morning-brief
 n: 4
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-morning-brief/4
@@ -24,7 +24,15 @@ ssh -i /home/vscode/workspace/.ssh/id_rsa -o BatchMode=yes -o LogLevel=ERROR loc
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+R4 is real, in three places.
+
+- `session_search` in another scheduled job found the text of the brief's session. Of 10 enabled agent jobs on the Mac, 6 have both a terminal and `session_search`. No setting that hides one job's session was found.
+- `context_from` in another job put the brief's answer into that job's prompt. Hermes does not refuse it.
+- A `mac` result over 50,000 characters was written into the sandbox when another job had left a connection open. So were two of five results just under that size in one turn (99,998 characters). One result of 50,000 and four in one turn were not copied.
+
+Not a leak: the lab's provider `openviking_tools` sent nothing of the turn, while the upstream provider did. The mirror into the Telegram session is off unless the job sets `attach_to_session: true`.
+
+Limits: sandbox, OpenViking and session were stand-ins in a temporary home, with the live settings. `cron/output` is on the Mac, where the sandbox cannot read it, per the briefing.
 
 ## Files
 
