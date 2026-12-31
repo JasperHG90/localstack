@@ -21,7 +21,8 @@
   "branch": "loop/hermes-triages-github-issues",
   "stamps": [
     "06cb12fb029bd47740687da35a58d1b51317b27ee0376dfeebe7ffac595fcd57",
-    "f130e2771fa1adee7592713af778a300d60628c19184cc46856dc23500e5f052"
+    "f130e2771fa1adee7592713af778a300d60628c19184cc46856dc23500e5f052",
+    "00bd2741e1b5f8988c245d3c80594f0ae22f0a22b116032b31f562525c36462b"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -247,5 +248,5 @@
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T12:06:04+00:00"
+  "at": "2026-12-31T12:18:42+00:00"
 }
