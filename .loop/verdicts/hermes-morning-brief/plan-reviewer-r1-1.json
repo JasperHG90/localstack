@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "attach_to_session stores the brief in the operator's chat as a message with role user. A model wrote that text from strangers' mail and chats, and that chat has a terminal with internet and approvals off. So a mail can speak to Hermes as the operator. ADR 0077 forbids this for model-written reports, and the plan neither lists the risk nor cites an acceptance.",
+      "anchor": ".loop/plans/hermes-morning-brief/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "open",
+      "claim": "context_from gives the newest usable answer of a job, however old, without its date. When a job was silent, did not run or is not finished, the brief gets an older answer. A job that has only mac cannot check this, so the headline and the 'only when they failed' lines can report old news as today's.",
+      "anchor": ".loop/plans/hermes-morning-brief/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p3",
+      "disposition": "open",
+      "claim": "R4 counts on small results, but nothing in the plan makes them small. Chat reads allow 100 messages of 20,000 characters each, and Hermes's 200,000 limit is for all results of one turn, not for five. Six calls just under 50,000 still put mail text in the sandbox that jobs with a terminal share. No spike tried a limit.",
+      "anchor": "applications/mac-tools/server.py:63",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p4",
+      "disposition": "open",
+      "claim": "The facts differ from the prose. O1 and O3 say they fix P1, but only O2 makes the brief know the Mac. No outcome or problem names the refusal of session_search to every job or of context_from. O2's register-cron.sh cannot make the job, because /cron add has no flag for toolsets, context_from or attach_to_session. O3 changes a MUST of ADR 0081 without a new decision record.",
+      "anchor": ".loop/plans/hermes-morning-brief/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "eedd36968ce6199febda1a0db4b42ddf2f7934769e9da3b463caf1812e1eec0d"
+  },
+  "by": "process:loopctl/4.1.0",
+  "at": "2026-12-31T21:06:46+00:00",
+  "checklist": null
+}
