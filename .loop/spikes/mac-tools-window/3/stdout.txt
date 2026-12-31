@@ -1,0 +1,4 @@
+Application("System Events").applicationProcesses.byName("MacTools").windows.byName("MacTools").buttons.at(0).actions.byName("AXPress")
+serve alone: ['serve-inner'] allowed 4
+after open: ['serve-inner', 'window'] front: ShortcutsViewService.xpc allowed 4
+after close: ['serve-inner'] allowed 4
