@@ -6,6 +6,7 @@ What macOS and gVisor themselves do was measured: spikes hermes-on-macbook/1 to 
 """
 
 import base64
+import fnmatch
 import functools
 import http.client
 import http.server
@@ -1158,3 +1159,15 @@ def test_the_tile_and_the_route_table_name_the_mac() -> None:
     routes = (REPO_ROOT / "docs" / "reference" / "edge-routes.md").read_text()
     [row] = [line for line in routes.splitlines() if line.startswith("| `hermes-gateway.")]
     assert mac_address() in row and "9119" in row
+
+
+def test_hermes_asks_before_it_runs_a_shortcut() -> None:
+    approvals = config()["approvals"]
+    assert approvals["mode"] == "off"
+    assert approvals["tools"]["mcp__mac__shortcuts_run"] == "ask"
+    source = (REPO_ROOT / "applications/mac-tools/server.py").read_text()
+    listed = source.split("\nTOOLS = (")[1].split(")")[0]
+    others = {f"mcp__mac__{name.strip()}" for name in listed.split(",") if name.strip()}
+    others.remove("mcp__mac__shortcuts_run")
+    assert len(others) == 32
+    assert not [n for n in others if any(fnmatch.fnmatch(n, key) for key in approvals["tools"])]

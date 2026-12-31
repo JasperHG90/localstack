@@ -125,6 +125,9 @@ compression:
 
 approvals:
   mode: "off"
+  # A shortcut can send or delete (ADR 0082). Works with mode off, and blocks when nobody answers.
+  tools:
+    mcp__mac__shortcuts_run: ask
 
 auxiliary:
   vision:

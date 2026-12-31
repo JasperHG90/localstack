@@ -1,4 +1,4 @@
-// Calendar, Reminders and Contacts for Hermes, and the program macOS asks about.
+// Calendar, Reminders, Contacts and Maps for Hermes, and the program macOS asks about.
 //
 //   MacTools                 opened by a person: asks for every permission, then quits
 //   MacTools serve           starts itself again as its own responsible process, then runs the MCP
@@ -12,6 +12,7 @@ import AppKit
 import Contacts
 import EventKit
 import Foundation
+import MapKit
 import Security
 
 @_silgen_name("responsibility_spawnattrs_setdisclaim")
@@ -276,6 +277,70 @@ func contacts(_ input: Object) throws -> Any {
   }
 }
 
+// MARK: maps
+
+/// MapKit answers on the main queue, which nothing else runs here.
+func wait<Value>(_ start: (@escaping (Value?, Error?) -> Void) -> Void) throws -> Value {
+  var answer: (value: Value?, error: Error?)?
+  start { answer = ($0, $1) }
+  let limit = Date() + 25
+  while answer == nil && Date() < limit { RunLoop.main.run(mode: .default, before: Date() + 0.1) }
+  guard let answer else { throw Refused(why: "Apple Maps did not answer") }
+  if let value = answer.value { return value }
+  switch (answer.error as? MKError)?.code {
+  case .placemarkNotFound, .directionsNotFound:
+    throw Refused(why: "Apple Maps finds no place or no way for this")
+  case .loadingThrottled: throw Refused(why: "too many questions to Apple Maps: wait a minute")
+  default: throw Refused(why: answer.error?.localizedDescription ?? "Apple Maps gave no answer")
+  }
+}
+
+func places(_ asked: Any?) throws -> [MKMapItem] {
+  guard let text = asked as? String, !text.isEmpty else { throw Refused(why: "name a place") }
+  let request = MKLocalSearch.Request()
+  request.naturalLanguageQuery = text
+  do {
+    let found: MKLocalSearch.Response = try wait {
+      MKLocalSearch(request: request).start(completionHandler: $0)
+    }
+    return found.mapItems
+  } catch let refused as Refused { throw Refused(why: "\(text): \(refused.why)") }
+}
+
+func place(_ asked: Any?) throws -> MKMapItem {
+  guard let first = try places(asked).first else {
+    throw Refused(why: "Apple Maps finds nothing for \(asked ?? "")")
+  }
+  return first
+}
+
+func describe(_ place: MKMapItem) -> Object {
+  ["name": place.name ?? "", "address": place.address?.fullAddress ?? ""]
+}
+
+func travel(_ input: Object) throws -> Any {
+  let ways: [String: MKDirectionsTransportType] = [
+    "car": .automobile, "walk": .walking, "cycle": .cycling, "transit": .transit,
+  ]
+  guard let by = input["by"] as? String, let way = ways[by] else {
+    throw Refused(why: "unknown way to travel")
+  }
+  let request = MKDirections.Request()
+  let start = try place(input["start"])
+  let end = try place(input["end"])
+  request.source = start
+  request.destination = end
+  request.transportType = way
+  let found: MKDirections.ETAResponse = try wait {
+    MKDirections(request: request).calculateETA(completionHandler: $0)
+  }
+  return [
+    "from": describe(start), "to": describe(end), "by": by,
+    "minutes": Int((found.expectedTravelTime / 60).rounded()),
+    "km": (found.distance / 100).rounded() / 10,
+  ]
+}
+
 // MARK: the program
 
 func answer(_ action: String, _ input: Object) throws -> Any {
@@ -286,6 +351,7 @@ func answer(_ action: String, _ input: Object) throws -> Any {
   case "reminder_lists", "reminders", "create_reminder", "update_reminder":
     try need(status(.reminder), "Reminders")
   case "contacts": try need(contactsStatus(), "Contacts")
+  case "maps_search", "maps_travel": break
   default: throw Refused(why: "unknown action \(action)")
   }
   switch action {
@@ -297,6 +363,8 @@ func answer(_ action: String, _ input: Object) throws -> Any {
   case "reminders": return reminders(input)
   case "create_reminder": return try createReminder(input)
   case "update_reminder": return try updateReminder(input)
+  case "maps_search": return try places(input["text"]).prefix(10).map(describe)
+  case "maps_travel": return try travel(input)
   default: return try contacts(input)
   }
 }

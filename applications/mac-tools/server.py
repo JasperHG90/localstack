@@ -1,11 +1,12 @@
 """The MCP server for the operator's apps on the MacBook. MacTools.app starts it.
 
-It reads Calendar, Reminders, Contacts, Mail, Notes, Messages, WhatsApp, Signal, Telegram and
-three folders. It writes events, reminders and mail drafts, and it controls Spotify. TOOLS is the
-whole list: no tool sends or deletes anything, because Hermes runs without approvals and a mail or
-a message can carry instructions for the model.
+It reads Calendar, Reminders, Contacts, Mail, Notes, Messages, WhatsApp, Signal, Telegram, Voice
+Memos and three folders, and asks Apple Maps. It writes events, reminders and mail drafts, and it
+controls Spotify. TOOLS is the whole list: no tool sends or deletes anything, because a mail or a
+message can carry instructions for the model. One exception: a shortcut does what the operator
+built it to do, so Hermes's config asks them before `shortcuts_run`.
 
-Calendar, Reminders and Contacts go through `MacTools call`. The rest are databases that need
+Calendar, Reminders, Contacts and Maps go through `MacTools call`. The rest are databases that need
 Full Disk Access, opened read-only. Their formats are Apple's and WhatsApp's own and may change
 with an update. Telegram is a sign-in of its own: `server.py telegram`, once, by a person. A
 package that is not in Python itself is imported by the function that needs it.
@@ -23,11 +24,15 @@ import gzip
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import sqlite3
+import signal
 import subprocess
 import sys
+import tempfile
+import wave
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import closing
 from pathlib import Path
@@ -38,10 +43,14 @@ APP = os.environ.get("MAC_TOOLS_APP", "/Applications/MacTools.app/Contents/MacOS
 OSASCRIPT = "/usr/bin/osascript"
 OPEN = "/usr/bin/open"
 LS = "/bin/ls"
+SHORTCUTS = "/usr/bin/shortcuts"
 MAIL = HOME / "Library/Mail"
 NOTES = HOME / "Library/Group Containers/group.com.apple.notes/NoteStore.sqlite"
 MESSAGES = HOME / "Library/Messages/chat.db"
 WHATSAPP = HOME / "Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite"
+MEMOS = (
+    HOME / "Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/CloudRecordings.db"
+)
 SIGNAL = HOME / "Library/Application Support/Signal"
 # What a person's sign-ins left, for this user only: Signal's key and the Telegram session.
 OWN = HOME / "Library/Application Support/MacTools"
@@ -107,7 +116,12 @@ def running(app: str) -> bool:
 def need_running(app: str) -> None:
     """Signal and WhatsApp get new messages only while they run, and nothing else starts them."""
     if not running(app):
-        subprocess.run([OPEN, "-g", "-j", "-a", app], capture_output=True)
+        # By its path: with Spotlight off, macOS does not find an app by its name.
+        started = subprocess.run(
+            [OPEN, "-g", "-j", f"/Applications/{app}.app"], capture_output=True
+        )
+        if started.returncode:
+            raise Refused(f"{app} does not start. The operator has to open it on the Mac.")
         raise Refused(
             f"{app} was not running, so its messages are old. It is starting now: ask again in a "
             "minute."
@@ -466,11 +480,20 @@ NOTE = """select n.Z_PK as id, n.ZTITLE1 as title, n.ZSNIPPET as snippet, f.ZTIT
           where n.ZTITLE1 is not null and coalesce(n.ZMARKEDFORDELETION, 0) = 0"""
 
 
+def note_body(note: Row) -> str | None:
+    """None for a note whose text is not packed as the others are, which some real ones are not."""
+    if note["locked"] or not note["data"]:
+        return ""
+    return note_text(note["data"]) if note["data"].startswith(b"\x1f\x8b") else None
+
+
 def notes_search(text: str = "", limit: int = 25) -> Any:
     """Notes whose title or text has these words, last changed first."""
     found = []
     for note in rows(NOTES, f"{NOTE} order by n.ZMODIFICATIONDATE1 desc"):
-        body = "" if note["locked"] or not note["data"] else note_text(note["data"])
+        body = note_body(note)
+        if body is None:
+            body = note["snippet"] or ""
         if text.lower() in f"{note['title']}\n{body}".lower():
             found.append(
                 {
@@ -494,11 +517,10 @@ def notes_read(id: int) -> Row:
     note = found[0]
     if note["locked"]:
         raise Refused("this note is locked")
-    return {
-        "title": note["title"],
-        "changed": apple_time(note["changed"]),
-        "text": cut(note_text(note["data"]) if note["data"] else ""),
-    }
+    body = note_body(note)
+    if body is None:
+        raise Refused("this note is stored in a form this tool cannot read. Open it in Notes.")
+    return {"title": note["title"], "changed": apple_time(note["changed"]), "text": cut(body)}
 
 
 # --- Messages
@@ -913,6 +935,200 @@ def spotify_control(action: str, uri: str = "") -> Row:
     return spotify_now()
 
 
+# --- Shortcuts
+
+RUN_SECONDS = 120
+FOLDER = "Hermes"
+
+
+def folder_shortcuts() -> list[tuple[str, str]]:
+    asked = [SHORTCUTS, "list", "--folder-name", FOLDER, "--show-identifiers"]
+    try:
+        done = subprocess.run(asked, capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired as error:
+        raise Refused("Shortcuts did not answer") from error
+    if done.returncode:
+        raise Refused(f"Shortcuts did not answer: {done.stderr.strip()}")
+    return re.findall(r"^(.*) \(([0-9A-Fa-f-]{36})\)$", done.stdout, re.MULTILINE)
+
+
+def shortcuts_list() -> Any:
+    """The operator's shortcuts that Hermes may run: those in the folder Hermes of Shortcuts."""
+    return [name for name, _ in folder_shortcuts()]
+
+
+def shortcuts_run(name: str, text: str = "") -> Row:
+    """Run one shortcut from shortcuts_list, by its exact name, only when the operator wants it now.
+    `text` is its input, a few hundred characters at most. The operator is asked first."""
+    found = [identifier for each, identifier in folder_shortcuts() if each == name]
+    if not found:
+        raise Refused(
+            f"no shortcut has this name in the folder {FOLDER}. The operator has to put it there, in "
+            "the Shortcuts app on the Mac."
+        )
+    if len(found) > 1:
+        raise Refused(f"the folder {FOLDER} has this name twice. The operator has to rename one.")
+    with tempfile.TemporaryDirectory() as folder:
+        given, output = Path(folder, "input.txt"), Path(folder, "output.txt")
+        command = [SHORTCUTS, "run", found[0], "--output-path", str(output)]
+        command += ["--output-type", "public.utf8-plain-text"]
+        if text:
+            given.write_text(text)
+            command += ["--input-path", str(given)]
+        try:
+            done = subprocess.run(command, capture_output=True, text=True, timeout=RUN_SECONDS)
+        except subprocess.TimeoutExpired as error:
+            raise Refused(
+                f"no answer after {RUN_SECONDS} seconds. The shortcut may still finish, or it waits "
+                "for a person at the Mac. Do not run it again before the operator has looked."
+            ) from error
+        if done.returncode:
+            raise Refused(f"the shortcut failed: {done.stderr.strip()}")
+        return {"ran": name, "output": cut(output.read_text()) if output.exists() else ""}
+
+
+# --- Voice Memos
+
+PART_SECONDS = 900
+# Hermes gives up on a tool after 300 seconds.
+SPEECH_SECONDS = 240
+# In Hermes's own folder, as the Python that runs this file.
+TRANSCRIBE = Path(sys.prefix).parents[1] / "bin/transcribe.py"
+# Apple's name for the title says encrypted, which it is in iCloud only.
+MEMO = """select Z_PK as id, coalesce(ZENCRYPTEDTITLE, ZCUSTOMLABEL, '') as title, ZDATE as date,
+          ZDURATION as seconds, ZPATH as path from ZCLOUDRECORDING"""
+
+
+def memo_rows(query: str, *values: Any) -> list[Row]:
+    container = MEMOS.parent.parent
+    if container.exists():
+        need_access(container)
+    try:
+        return rows(MEMOS, query, *values)
+    except sqlite3.OperationalError as error:
+        raise Refused(
+            f"Voice Memos keeps its list in a form this tool does not know ({error}). An update of "
+            "macOS may have changed it."
+        ) from error
+
+
+def voice_memos_search(text: str = "", limit: int = 25) -> Any:
+    """Recordings in Voice Memos, newest first. `text` is a part of the title or of the date, such
+    as 2027-01-15."""
+    found = []
+    for memo in memo_rows(f"{MEMO} order by ZDATE desc"):
+        date = apple_time(memo["date"]) or ""
+        if text.lower() in f"{memo['title']}\n{date}".lower():
+            found.append(
+                {
+                    "id": memo["id"],
+                    "title": memo["title"],
+                    "date": date,
+                    "minutes": round((memo["seconds"] or 0) / 60, 1),
+                }
+            )
+    return found[: limited(limit)]
+
+
+def on_the_mac(audio: Path) -> bool:
+    """A file that is only in iCloud can have a size here, but takes no space."""
+    return audio.is_file() and (audio.stat().st_blocks > 0 or audio.stat().st_size == 0)
+
+
+def save_part(audio: Path, start: int, seconds: int, target: Path) -> None:
+    import av
+
+    with av.open(str(audio)) as recording, wave.open(str(target), "wb") as part:
+        part.setnchannels(1)
+        part.setsampwidth(2)
+        part.setframerate(16000)
+        recording.seek(start * av.time_base)
+        resampler = av.AudioResampler(format="s16", layout="mono", rate=16000)
+        for frame in recording.decode(audio=0):
+            if frame.time is None or frame.time < start:
+                continue
+            if frame.time >= start + seconds:
+                break
+            for piece in resampler.resample(frame):
+                part.writeframes(bytes(piece.planes[0])[: piece.samples * 2])
+
+
+def speech(audio: Path, start: int, seconds: int) -> str:
+    with tempfile.TemporaryDirectory() as folder:
+        part, text = Path(folder, "part.wav"), Path(folder, "text.txt")
+        save_part(audio, start, seconds, part)
+        command = [sys.executable, "-I", str(TRANSCRIBE), str(part), str(text)]
+        # A session of its own, so that whisper ends with it.
+        with subprocess.Popen(
+            command,
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            # Its own copy of the speech goes too when it is killed.
+            env={**os.environ, "TMPDIR": folder},
+        ) as run:
+            try:
+                status = run.wait(timeout=SPEECH_SECONDS)
+            except subprocess.TimeoutExpired as error:
+                os.killpg(run.pid, signal.SIGKILL)
+                raise Refused(
+                    f"speech to text took longer than {SPEECH_SECONDS} seconds"
+                ) from error
+        if status:
+            raise Refused("speech to text failed on this recording")
+        return text.read_text().strip()
+
+
+def voice_memos_read(id: int, part: int = 1) -> Row:
+    """What is said in one recording, as text, 15 minutes at a time. `id` comes from
+    voice_memos_search. `next_part` is there when the recording goes on."""
+    found = memo_rows(f"{MEMO} where Z_PK = ?", int(id))
+    if not found:
+        raise Refused("no recording has this id")
+    memo = found[0]
+    total = memo["seconds"] or 0
+    parts = max(1, math.ceil(total / PART_SECONDS))
+    if not 1 <= part <= parts:
+        raise Refused(f"this recording has parts 1 to {parts}")
+    audio = MEMOS.parent / Path(memo["path"] or "missing").name
+    if not on_the_mac(audio):
+        raise Refused(
+            "this recording is not downloaded: it is only in iCloud. The operator has to open it in "
+            "Voice Memos on the Mac."
+        )
+    start = (part - 1) * PART_SECONDS
+    text = speech(audio, start, PART_SECONDS)
+    answer = {"title": memo["title"], "date": apple_time(memo["date"]), "part": part}
+    answer |= {"parts": parts, "text": cut(text)}
+    if len(text) > MAX_TEXT:
+        answer["note"] = f"the text of this part is cut at {MAX_TEXT} characters"
+    if part < parts:
+        answer["next_part"] = part + 1
+    return answer
+
+
+# --- Maps
+
+WAYS = ("car", "walk", "cycle", "transit")
+
+
+def maps_search(text: str) -> Any:
+    """Places in Apple Maps for a name or an address, with a town in it. Maps also finds something
+    for an address that does not exist, so check the answer."""
+    return call("maps_search", text=text)
+
+
+def maps_travel(start: str, end: str, by: str = "car") -> Row:
+    """How long a trip takes when it starts now. `start` and `end` are addresses or names with a
+    town, `by` is car, walk, cycle or transit. Tell the operator the two places it used."""
+    if by not in WAYS:
+        raise Refused(f"by is one of {', '.join(WAYS)}")
+    answer: Row = call("maps_travel", start=start, end=end, by=by)
+    if by == "transit":
+        answer["note"] = "the time only: Apple gives no lines or stops here"
+    return answer
+
+
 TOOLS = (
     permissions,
     calendars,
@@ -941,6 +1157,12 @@ TOOLS = (
     files_read,
     spotify_now,
     spotify_control,
+    shortcuts_list,
+    shortcuts_run,
+    voice_memos_search,
+    voice_memos_read,
+    maps_search,
+    maps_travel,
 )
 
 
