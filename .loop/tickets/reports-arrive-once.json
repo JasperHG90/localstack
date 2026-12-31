@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "reports-arrive-once",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20261231T103053+0000-e7b6f190",
   "split_plan_hash": "cd03df57b8b221708c1bf5b374a2f56f462235df220c42a3ce9eb56da48a9e45",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "113aeb4ec5a4f4e4ec86862e94e1074fffdd88ca",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -134,8 +134,14 @@
       "to": "verifying",
       "at": "2026-12-31T10:46:19+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-31T11:15:19+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T11:14:27+00:00"
+  "at": "2026-12-31T11:15:19+00:00"
 }
