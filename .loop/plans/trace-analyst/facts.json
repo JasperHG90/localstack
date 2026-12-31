@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "trace-analyst",
-  "plan_hash": "e9cd66bbb7519c94cd9f0023222e4732db7259500325a2a22dca818493ba40b5",
+  "plan_hash": "a31bc404c428babe44c408cb832973aa682d1f2e38ef02c8566d8c978cafae4a",
   "problems": [
     {
       "id": "P1",
@@ -17,7 +17,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "A daily report on the AI traces reaches the operator's Telegram, and the operator can ask the agent about them",
+      "change": "A daily report on the AI traces reaches the operator's Telegram, the operator can ask the agent about them, and it remembers what it learned and reported",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -35,7 +35,13 @@
         "deployments/applications/secrets.tf",
         "deployments/applications/services.tf",
         "deployments/applications/variables.tf",
-        "deployments/applications/services/hermes/config.yaml"
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/agentgateway/gateway.yaml",
+        "applications/cluster-maintainer/internal/orchestrator/schedule.go",
+        "applications/cluster-maintainer/Dockerfile",
+        "applications/cluster-maintainer/compose.yaml",
+        "applications/cluster-maintainer/compose.live.yaml"
       ],
       "checked_by": "Go tests on the queries, the masking, the schedule, the memory and the report; after the deploy, one scheduled report on Telegram whose trace ids open in OpenObserve",
       "seen_by": "operator"
@@ -55,6 +61,8 @@
         0
       ],
       "touches": [
+        "new:.okf/decisions/0084-the-trace-analyst-is-a-program-of-its-own.md",
+        ".okf/decisions/index.md",
         "applications/cluster-maintainer/README.md",
         ".okf/nodes/orange-pi-rv2.md",
         ".okf/architecture/cluster-c4.md",
