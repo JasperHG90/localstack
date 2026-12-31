@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.1.0
-  at: '2026-12-31T09:48:15+00:00'
+  at: '2026-12-31T09:48:35+00:00'
 slug: lab-agents-apm-bundle
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike lab-agents-apm-bundle/2
@@ -24,7 +24,7 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Settles the risk. With the operator's token, all three agents answered one request shape, header `A2A-Version: 1.0` included, with TASK_STATE_COMPLETED, a contextId and a text artifact. One script needs only a different address per agent. The run did not test continuing a conversation with the maintainer or the diagnostician.
 
 ## Files
 
