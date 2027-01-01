@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/hermes-morning-brief",
   "branch": "loop/hermes-morning-brief",
-  "stamps": [],
+  "stamps": [
+    "e3ef197bee393bba0c9d5ee96cf13913aeb3711e816e3afdfe5edca8724bb6c2"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "ffff57d9d76176b43ace1dbf8dd74c00cec6e69ec92033347cc6235fa1bc9167",
@@ -166,5 +168,5 @@
     }
   ],
   "by": "process:loopctl/4.3.0",
-  "at": "2027-01-01T11:23:30+00:00"
+  "at": "2027-01-01T11:46:49+00:00"
 }
