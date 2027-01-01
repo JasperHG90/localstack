@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-fixes-merge-conflicts",
+  "plan_hash": "09569961a2e6d5e05639b99dde98f89b6445006cffe7950b83e662bd60c37f90",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A pull request of Hermes with a merge conflict waits until the operator notices it."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator finds Hermes's pull requests ready to merge."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes starts a run that merges the base branch when its pull request has a conflict",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/github_ship.py",
+        "docs/how-to/hand-a-github-issue-to-hermes.md",
+        ".okf/components/hermes.md",
+        "cli/tests/test_hermes_github_triage.py",
+        "cli/tests/test_hermes_github_ship.py"
+      ],
+      "checked_by": "tests with a made-up GitHub that answers true, false and null for `mergeable`",
+      "seen_by": "operator"
+    }
+  ]
+}
