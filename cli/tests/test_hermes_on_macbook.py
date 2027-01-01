@@ -23,6 +23,7 @@ import tempfile
 import textwrap
 import threading
 import time
+import types
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -146,6 +147,8 @@ def arguments(name: str) -> dict[str, Any]:
             "github_ship": (files / "github_ship.py").read_text().strip(),
             "github_triage": (files / "github_triage.py").read_text().strip(),
             "github_triage_yaml": (files / "github_triage.yaml").read_text().strip(),
+            "approval_no_fallback": (files / "approval_no_fallback.py").read_text().strip(),
+            "approval_no_fallback_yaml": (files / "approval_no_fallback.yaml").read_text().strip(),
             "mac_tools_guard": (files / "mac_tools_guard.py").read_text().strip(),
             "mac_tools_guard_yaml": (files / "mac_tools_guard.yaml").read_text().strip(),
             "skills": {"research/demo": "# Demo\n\nIt | has a pipe.\n"},
@@ -1370,7 +1373,6 @@ def test_the_tile_and_the_route_table_name_the_mac() -> None:
 
 def test_hermes_asks_before_it_runs_a_shortcut() -> None:
     approvals = config()["approvals"]
-    assert approvals["mode"] == "off"
     assert approvals["tools"]["mcp__mac__shortcuts_run"] == "ask"
     source = (REPO_ROOT / "applications/mac-tools/server.py").read_text()
     listed = source.split("\nTOOLS = (")[1].split(")")[0]
@@ -1378,3 +1380,162 @@ def test_hermes_asks_before_it_runs_a_shortcut() -> None:
     others.remove("mcp__mac__shortcuts_run")
     assert len(others) == 32
     assert not [n for n in others if any(fnmatch.fnmatch(n, key) for key in approvals["tools"])]
+
+
+# --- a decision model judges risky commands (ADR 0092)
+
+JUDGE = "ollama/clef:27b"
+NO_FALLBACK = SERVICES / "hermes" / "approval_no_fallback.py"
+# FailoverReason of Hermes 1.1.2, which drops an answer with any other reason.
+REASONS = {"unknown", "billing", "timeout", "auth", "rate_limit", "overloaded", "server_error"}
+
+
+def key_variable() -> str:
+    name: str = config()["plugins"]["entries"]["jev-approvals"]["settings"]["key_env"]
+    return name
+
+
+def test_only_the_main_profile_judges_commands(tmp_path: Path) -> None:
+    data = run_config_step(tmp_path)
+    modes = {
+        home: yaml.safe_load((data / home / "config.yaml").read_text())["approvals"]["mode"]
+        for home in (".", "profiles/triage", "profiles/ship")
+    }
+    assert modes == {".": "smart", "profiles/triage": "off", "profiles/ship": "off"}
+
+
+def test_nothing_sets_yolo_mode(tmp_path: Path) -> None:
+    assert "HERMES_YOLO_MODE" not in json.dumps(job("hermes"))
+    written = list(run_config_step(tmp_path).rglob(".env"))
+    assert len(written) == 3
+    assert not [path for path in written if "HERMES_YOLO_MODE" in path.read_text()]
+
+
+def test_approvals_ask_the_labs_decision_model() -> None:
+    """A key in this section makes Hermes skip the plugin."""
+    assert config()["auxiliary"]["approval"] == {
+        "provider": "typesafe-jev",
+        "model": JUDGE,
+        "base_url": f"https://{literal('agentgateway_domain')}/v1/systemone",
+    }
+    assert "jev-approvals" not in config()["plugins"]["disabled"]
+
+
+def test_the_decision_plugins_settings_name_its_key() -> None:
+    settings = config()["plugins"]["entries"]["jev-approvals"]["settings"]
+    assert set(settings) == {"key_env"}
+    assert settings["key_env"] and settings["key_env"] != "AGENTGATEWAY_API_KEY"
+
+
+def approvals_key_copy() -> tuple[str, str]:
+    """The Terraform resource that holds Hermes's copy of the key: its name and its text."""
+    text = (APPS / "secrets.tf").read_text()
+    names = re.findall(r'^resource "vault_kv_secret_v2" "(\w+)" \{$', text, re.M)
+    blocks = {n: _block(text, f'resource "vault_kv_secret_v2" "{n}" {{') for n in names}
+    [found] = [item for item in blocks.items() if '["hermes-approvals"]' in item[1]]
+    return found
+
+
+def test_both_programs_get_the_approvals_key() -> None:
+    name, block = approvals_key_copy()
+    given = (APPS / "services.tf").read_text()
+    [variable] = re.findall(rf"^\s*(\w+)\s+= vault_kv_secret_v2\.{name}\.path$", given, re.M)
+    read = re.compile(
+        rf'with secret "stand-in-{variable}" \}}\}}\n'
+        rf"{key_variable()}=\{{\{{ \.Data\.data\.(\w+) \}}\}}\n"
+    )
+    for program in ("hermes", "dashboard"):
+        found = [
+            read.search(item["EmbeddedTmpl"])
+            for item in tasks()[program]["Templates"]
+            if item["Envvars"]
+        ]
+        [field] = [match[1] for match in found if match]
+        assert re.search(rf"\b{field}\s*=", block), program
+
+
+def test_the_approvals_key_may_use_one_model(tmp_path: Path) -> None:
+    block = _block((APPS / "variables.tf").read_text(), 'variable "agentgateway_virtual_keys" {')
+    keys = _console(tmp_path, block, "var.agentgateway_virtual_keys")
+    assert keys["hermes-approvals"] == [JUDGE] == [config()["auxiliary"]["approval"]["model"]]
+
+
+def test_hermes_may_read_a_copy_of_the_approvals_key() -> None:
+    assert re.search(r'^\s*name\s+= "default/hermes/[\w-]+"$', approvals_key_copy()[1], re.M)
+
+
+def test_the_no_fallback_plugin_is_installed(tmp_path: Path) -> None:
+    installed = run_config_step(tmp_path) / "plugins" / "approval_no_fallback"
+    assert (installed / "__init__.py").read_text().strip() == NO_FALLBACK.read_text().strip()
+    about = yaml.safe_load((installed / "plugin.yaml").read_text())
+    assert about["name"] == "approval_no_fallback"
+    assert about.get("kind", "standalone") == "standalone"
+    given = (APPS / "services.tf").read_text()
+    for name in ("approval_no_fallback.py", "approval_no_fallback.yaml"):
+        assert f'file("${{path.module}}/services/hermes/{name}")' in given
+
+
+def test_the_no_fallback_plugin_is_on() -> None:
+    plugins = config()["plugins"]
+    assert "approval_no_fallback" in plugins["enabled"]
+    assert "approval_no_fallback" not in plugins["disabled"]
+
+
+def classified(provider: str, status: int | None) -> Any:
+    """What the plugin's one hook answers to a failed call, with the arguments of Hermes 1.1.2."""
+    found: dict[str, Any] = {}
+    exec(compile(NO_FALLBACK.read_text(), str(NO_FALLBACK), "exec"), found)
+    hooks: list[tuple[str, Callable[..., Any]]] = []
+    found["register"](types.SimpleNamespace(register_hook=lambda *hook: hooks.append(hook)))
+    [(name, hook)] = hooks
+    assert name == "transform_api_error_classification"
+    return hook(
+        provider=provider,
+        model=JUDGE,
+        status_code=status,
+        error_type="APIError",
+        error_code=None,
+        error_message="no",
+        error_body={},
+        error=RuntimeError("no"),
+        approx_tokens=1,
+        context_length=1,
+        num_messages=1,
+    )
+
+
+@pytest.mark.parametrize(
+    "status", [None, 200, 400, 401, 402, 403, 404, 429, 500, 502, 503, 504], ids=str
+)
+def test_no_failure_of_the_decision_model_falls_back(status: int | None) -> None:
+    answer = classified("typesafe-jev", status)
+    assert answer["should_fallback"] is False
+    assert answer["reason"] in REASONS
+
+
+@pytest.mark.parametrize("status", [None, 429, 503], ids=str)
+def test_a_failed_decision_call_is_not_repeated(status: int | None) -> None:
+    assert classified("typesafe-jev", status)["retryable"] is False
+
+
+@pytest.mark.parametrize("status", [None, 402, 503], ids=str)
+@pytest.mark.parametrize("provider", ["agentgateway", "custom", "openrouter", ""])
+def test_other_providers_keep_their_fallback(provider: str, status: int | None) -> None:
+    assert classified(provider, status) is None
+
+
+def test_scheduled_jobs_run_marked_commands() -> None:
+    assert config()["approvals"]["cron_mode"] == "approve"
+
+
+def test_unattended_turns_run_marked_commands() -> None:
+    assert config()["approvals"]["unattended_mode"] == "approve"
+
+
+def test_the_gateway_page_lists_the_approvals_key() -> None:
+    page = (REPO_ROOT / "docs" / "reference" / "llm-gateway.md").read_text()
+    table = page.split("\n## Callers\n")[1].split("\n## ")[0]
+    [row] = [line for line in table.splitlines() if "`hermes-approvals`" in line]
+    cells = [cell.strip() for cell in row.strip("|").split("|")]
+    assert "virtual key" in cells[1]
+    assert cells[-1] == f"`{JUDGE}`"

@@ -80,6 +80,7 @@ variable "agentgateway_virtual_keys" {
     cluster-diagnostician = ["ollama/deepseek-v4.1-flash:1214", "embark/embedding"]
     cluster-maintainer    = ["ollama/deepseek-v4.1-flash:1214"]
     cluster-orchestrator  = ["ollama/deepseek-v4.1-flash:1214"]
+    hermes-approvals      = ["ollama/clef:27b"]
     leo                   = ["local/*", "ollama/*"]
     local-dev             = ["local/*", "ollama/*", "typesafe/*"]
   }

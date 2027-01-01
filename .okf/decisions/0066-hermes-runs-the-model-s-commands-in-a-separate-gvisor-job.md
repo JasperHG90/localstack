@@ -92,3 +92,6 @@ every cron job.
 
 - 2026-12-30: the runtime also reaches Hermes's git push proxy, port 1936 on the Mac
   ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
+- 2027-01-01: approvals are on in chats. A decision model judges the commands that Hermes marks as
+  risky ([ADR 0092](/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md)). This
+  sandbox stays the barrier.

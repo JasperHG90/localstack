@@ -22,6 +22,8 @@ sources:
     resource: applications/mac-tools
   - id: mac-tools-guard
     resource: deployments/applications/services/hermes/mac_tools_guard.py
+  - id: approval-no-fallback
+    resource: deployments/applications/services/hermes/approval_no_fallback.py
   - id: github-triage
     resource: deployments/applications/services/hermes/github_triage.py
   - id: github-ship
@@ -179,6 +181,39 @@ git.
 
 To move to another commit, change it and the SHA-256 in `hermes.hcl`, and the commit and both
 checksums in the how-to. A test compares the commits.
+
+## The check of risky commands
+
+Hermes marks a command that matches its list of risky patterns. In a chat, `ollama/clef:27b`, on
+Ollama Cloud behind the lab's gateway, then judges it
+([ADR 0092](/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md)). An approved command
+runs. Hermes asks the operator in the chat about any other, also when the model cannot be reached,
+and refuses it after five minutes without an answer.
+
+- **`jev-approvals`** is the plugin that asks the model. The `config` task downloads
+  `anpicasso/hermes-jev-approvals` like the plugins above. It is a model provider, so
+  `plugins.enabled` does not name it.
+- **Its key is in a place of its own.** `plugins.entries.jev-approvals.settings.key_env` names the
+  variable. With a key in `auxiliary.approval`, Hermes skips the plugin. The plugin takes HTTPS only,
+  so it does not use the `llm-token-proxy`. Terraform copies the gateway's virtual key
+  `hermes-approvals` to `default/hermes/approvals`.
+- **`approval_no_fallback`** is ours. Without it, Hermes lets its chat model judge the command when
+  the decision model fails, and says nothing about it (spike:hermes-jev-approvals/4).
+
+Not every command is judged:
+
+| What | What happens |
+|---|---|
+| A command that matches no pattern | It runs |
+| A command of a pattern that the operator answered with `Session` or `Always` | It runs |
+| The `github`, `mac` and OpenViking tools | They run. `approvals.tools` still asks before a shortcut |
+| A scheduled job, a webhook, an API call without a listener, and a turn that Hermes starts itself | A marked command runs (`cron_mode`, `unattended_mode`) |
+| The profiles `triage` and `ship` | A marked command runs: their own files keep `approvals.mode: "off"` |
+| Another agent's task over A2A | The model judges. What it does not approve is refused after up to five minutes |
+
+**There is a way round the check.** A model that was refused can start a background command or make
+a scheduled job, and the refused command then runs unchecked in the turn that follows. The sandbox
+is the barrier, and this is a second look.
 
 ## The tunnel
 
@@ -638,8 +673,8 @@ HCL to `nomad fmt` (`4aeb2b4`).
 and a failed fetch is logged and ignored. The deploy succeeds with those
 skills missing.
 
-**The dashboard is admin-grade.** Hermes runs with `HERMES_YOLO_MODE=true`,
-`approvals.mode: "off"`, a Nomad token and a GitHub App token, so the dashboard
+**The dashboard is admin-grade.** Hermes holds a Nomad token and a GitHub App
+token, so the dashboard
 client is assigned to `operators` (developer and admin). Its ID token is the
 bearer credential for seven days, with no refresh token and no revocation on
 logout. Ending every session means replacing the client

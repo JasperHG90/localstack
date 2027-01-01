@@ -115,7 +115,8 @@ def test_hermes_loads_the_tools_and_waits_for_a_whole_diagnosis() -> None:
     config = yaml.safe_load(text)
     job = (SERVICES / "hermes.hcl").read_text()
     copy = (
-        "cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/\n"
+        "cp -r approval_no_fallback ask_diagnostician ask_maintainer github_triage mac_tools_guard"
+        " /opt/data/plugins/\n"
     )
     assert copy in job
     assert set(OURS) <= set(config["plugins"]["enabled"])
@@ -165,6 +166,8 @@ HOW_TO = REPO_ROOT / "docs" / "how-to" / "add-plugin-pages-to-hermes-desktop.md"
 class Deploy:
     """Runs the job's setup script with a made-up archive and a curl that gives it."""
 
+    repository, sha256 = "hermes-labs-plugins", ARCHIVE_SHA256
+
     def __init__(self, folder: Path) -> None:
         self.folder, self.plugins = folder, folder / "data" / "plugins"
         self.archive, self.asked = folder / "labs.tar.gz", folder / "asked"
@@ -187,7 +190,7 @@ class Deploy:
     def run(self, *, fails: bool = False, changed: bool = False) -> str:
         curl = f"""#!/bin/sh
 echo "$@" >> '{self.asked}'
-case "$*" in *hermes-labs-plugins*) ;; *) exit 22 ;; esac
+case "$*" in *{self.repository}*) ;; *) exit 22 ;; esac
 {"exit 22" if fails else ""}
 while [ $# -gt 0 ]; do
   [ "$1" = -o ] && exec cp '{self.archive}' "$2"
@@ -196,7 +199,7 @@ done
 exec cat '{self.archive}'
 """
         digest = hashlib.sha256(self.archive.read_bytes()).hexdigest()
-        swap = ("", "") if changed else (ARCHIVE_SHA256, digest)
+        swap = ("", "") if changed else (self.sha256, digest)
         return config_step(self.folder, curl, swap)[1]
 
     def installed(self) -> dict[str, bytes]:
@@ -228,7 +231,7 @@ def test_the_plugins_come_from_the_pinned_commit(deploy: Deploy) -> None:
     asked = re.findall(r"https://\S*hermes-labs-plugins\S*", deploy.asked.read_text())
     assert asked == [ARCHIVE]
     checked = re.findall(r"\b[0-9a-f]{64}\b", (SERVICES / "hermes.hcl").read_text())
-    assert checked == [ARCHIVE_SHA256]
+    assert ARCHIVE_SHA256 in checked
 
 
 @pytest.mark.parametrize("earlier", [True, False])
@@ -260,7 +263,7 @@ def test_a_changed_archive_is_not_used(deploy: Deploy) -> None:
 def test_inbox_and_market_desk_are_on() -> None:
     text = (SERVICES / "hermes" / "config.yaml").read_text().replace("${runtime_ssh_port}", "1")
     enabled = yaml.safe_load(text)["plugins"]["enabled"]
-    assert sorted(enabled) == sorted([*OURS, *DEPLOYED])
+    assert sorted(enabled) == sorted([*OURS, *DEPLOYED, "approval_no_fallback"])
 
 
 def test_market_desk_is_only_beside_the_guard(deploy: Deploy) -> None:
@@ -289,3 +292,84 @@ def test_the_how_to_builds_the_data_tools_of_the_live_hermes() -> None:
     lines = [line for code in how_to_code() for line in code.splitlines()]
     builds = [line for line in lines if "market-desk setup" in line]
     assert builds and all("HERMES_HOME=/opt/data" in line for line in builds)
+
+
+# --- the plugin anpicasso/hermes-jev-approvals
+
+JEV_COMMIT = "f4e2d75bf14b13b2336464a5baeb3c11e967ad36"
+JEV_ARCHIVE = f"https://github.com/anpicasso/hermes-jev-approvals/archive/{JEV_COMMIT}.tar.gz"
+JEV_SHA256 = "319904ce31df1dafa748751bb37b30f8ed4aae8eac7cea235ae52f01eabbc2fd"
+
+
+class JevDeploy(Deploy):
+    repository, sha256 = "hermes-jev-approvals", JEV_SHA256
+
+    def __init__(self, folder: Path) -> None:
+        self.folder, self.plugins = folder, folder / "data" / "plugins"
+        self.archive, self.asked = folder / "jev.tar.gz", folder / "asked"
+        source = folder / "source" / f"hermes-jev-approvals-{JEV_COMMIT}"
+        (source / "plugin" / "tests").mkdir(parents=True)
+        for name in ("__init__.py", "plugin.yaml", "tests/test_it.py"):
+            (source / "plugin" / name).write_text(f"# {name}, new\n")
+        (source / "README.md").write_text("outside the plugin\n")
+        with tarfile.open(self.archive, "w:gz") as archive:
+            archive.add(source, arcname=source.name)
+        self.source = source / "plugin"
+
+    def earlier(self) -> dict[str, bytes]:
+        (self.plugins / "jev-approvals").mkdir(parents=True)
+        for name in ("__init__.py", "gone.py"):
+            (self.plugins / "jev-approvals" / name).write_text(f"# {name}, old\n")
+        return self.installed()
+
+    def installed(self) -> dict[str, bytes]:
+        return files(self.plugins / "jev-approvals", ".")
+
+
+@pytest.fixture
+def jev(tmp_path: Path) -> JevDeploy:
+    return JevDeploy(tmp_path)
+
+
+def test_the_setup_script_copies_jev_approvals(jev: JevDeploy) -> None:
+    jev.earlier()
+    jev.run()
+    assert jev.installed() == files(jev.source, ".")
+    assert {"__init__.py", "plugin.yaml"} <= set(jev.installed())
+
+
+def test_jev_approvals_comes_from_the_pinned_commit(jev: JevDeploy) -> None:
+    jev.run()
+    assert re.findall(r"https://\S*hermes-jev-approvals\S*", jev.asked.read_text()) == [JEV_ARCHIVE]
+    checked = re.findall(r"\b[0-9a-f]{64}\b", (SERVICES / "hermes.hcl").read_text())
+    assert sorted(checked) == sorted([ARCHIVE_SHA256, JEV_SHA256])
+
+
+@pytest.mark.parametrize("earlier", [True, False])
+@pytest.mark.parametrize("problem", ["fails", "changed"])
+def test_the_setup_script_finishes_without_jev_approvals(
+    jev: JevDeploy, problem: str, earlier: bool
+) -> None:
+    if earlier:
+        jev.earlier()
+    said = jev.run(**{problem: True})
+    assert "hermes: config sync complete" in said
+    assert re.search(r"WARN.*hermes-jev-approvals", said)
+
+
+def test_a_failed_download_keeps_the_last_jev_approvals(jev: JevDeploy) -> None:
+    before = jev.earlier()
+    jev.run(fails=True)
+    assert JEV_ARCHIVE in jev.asked.read_text()
+    assert jev.installed() == before
+
+
+@pytest.mark.parametrize("earlier", [True, False])
+def test_a_changed_jev_approvals_is_not_used(jev: JevDeploy, earlier: bool) -> None:
+    before = jev.earlier() if earlier else {}
+    jev.run(changed=True)
+    assert JEV_ARCHIVE in jev.asked.read_text()
+    assert jev.installed() == before
+    assert (jev.plugins / "jev-approvals").exists() == earlier
+    new = {path.read_bytes() for path in jev.source.rglob("*") if path.is_file()}
+    assert not new & {path.read_bytes() for path in jev.plugins.rglob("*") if path.is_file()}
