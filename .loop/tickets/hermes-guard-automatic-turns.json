@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-guard-automatic-turns",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -227,8 +227,14 @@
       "to": "building",
       "at": "2027-01-01T20:35:59+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2027-01-01T20:51:32+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T20:51:24+00:00"
+  "at": "2027-01-01T20:51:32+00:00"
 }
