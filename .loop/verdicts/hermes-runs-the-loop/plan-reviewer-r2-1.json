@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The commit gate also refuses ordinary commits in any clone with a .loop folder. The plan now states this loss and what still works, and the skill's steps 4 and 6 match it.",
+      "anchor": ".loop/plans/hermes-runs-the-loop/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "38586f966953774f20112b762ec16a1663ea7d1eb3a80a1a4cb64c0c18cf0aaf"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T21:27:36+00:00",
+  "checklist": null
+}
