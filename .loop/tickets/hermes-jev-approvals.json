@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-jev-approvals",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 3,
@@ -29,7 +29,7 @@
   "split": "j-20270101T201837+0000-3107a8c1",
   "split_plan_hash": "78464341623ed6d2d66e3b3526a1e4f23aed0d755650a53b251a0f6bed6f3906",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "8f5cd983fc67ba02509fb883427f44c4041ec7ea",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -288,8 +288,14 @@
       "to": "verifying",
       "at": "2027-01-01T22:10:00+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-01T22:11:15+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T22:10:39+00:00"
+  "at": "2027-01-01T22:11:15+00:00"
 }
