@@ -458,11 +458,17 @@ the Mac.
 - **Maps** is MapKit, in `main.swift`. It takes addresses and never the Mac's location. It also
   finds a place for a made-up address, so an answer names both places
   (spike:hermes-shortcuts-memos-maps/1).
-- **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
+- **`mac_tools_guard` keeps the tools for the operator's own messages.** It is a plugin with Hermes's
   `pre_tool_call` hook. Other sessions still see the tool names. The one exception is a scheduled
   job that has only the `mac` tools and whose answer only the operator gets
   ([ADR 0090](/decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md)).
-  The plugin also keeps `session_search` for the operator's Telegram chat.
+- **A turn that Hermes starts by itself in the Telegram chat is refused:** a `/loop`, a later round
+  of a `/goal`, the end of a background process or of delegated work. Each such start that ran in
+  spike:hermes-guard-automatic-turns/2 had a mark on the message in Hermes's private
+  `_SESSION_TURN_EVENT`, and no typed message had one. `/goal resume` has one too, so its first round is refused. The
+  same test covers `session_search`, changes to a job that reads the Mac, and `steer`, which sends
+  text to delegated work that runs with the operator's rights. An update of Hermes can move the private name.
+  The plugin then refuses these calls in the chat and says that Hermes did not say who started the turn.
 - **The job `morning-brief` is that exception.** `applications/hermes/morning_brief.py` makes or
   repairs it, because `/cron add` cannot name toolsets. The newspaper jobs have a terminal and
   cannot read the Mac. An update of Hermes can move the private code the plugin reads the run's
