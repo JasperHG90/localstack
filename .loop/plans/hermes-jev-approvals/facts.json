@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-jev-approvals",
-  "plan_hash": "ec1c38f59833e9a1df6010c1ef33a726d201e2b927a17e1c12e0d058c69da07e",
+  "plan_hash": "78464341623ed6d2d66e3b3526a1e4f23aed0d755650a53b251a0f6bed6f3906",
   "problems": [
     {
       "id": "P1",
@@ -19,7 +19,7 @@
   "goals": [
     {
       "id": "G1",
-      "text": "A risky command from a chat runs only after the decision model or the operator approves it."
+      "text": "In a turn that a person or another agent starts in a chat, a risky command runs only after the decision model or the operator approves it."
     },
     {
       "id": "G2",
@@ -46,9 +46,13 @@
       "touches": [
         "deployments/applications/services/hermes.hcl",
         "deployments/applications/services/hermes/config.yaml",
-        "cli/tests/test_hermes_on_macbook.py"
+        "deployments/applications/services.tf",
+        "new:deployments/applications/services/hermes/approval_no_fallback.py",
+        "new:deployments/applications/services/hermes/approval_no_fallback.yaml",
+        "cli/tests/test_hermes_on_macbook.py",
+        "cli/tests/test_hermes_asks_diagnostician.py"
       ],
-      "checked_by": "tests of the setup script with a good, a changed and a missing archive, of the settings, and of the outage entry, and live in Telegram one harmless and one destructive marked command on a scratch folder",
+      "checked_by": "tests of the setup script with a good, a changed and a missing archive, of the settings, and of the plugin that forbids the fallback, and live in Telegram one harmless and one destructive marked command on a scratch folder",
       "seen_by": "operator"
     },
     {
@@ -104,7 +108,7 @@
       "touches": [
         ".okf/components/hermes.md",
         "docs/reference/llm-gateway.md",
-        ".okf/decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md"
+        "new:.okf/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md"
       ],
       "checked_by": "`kmctl check`",
       "seen_by": "operator"
