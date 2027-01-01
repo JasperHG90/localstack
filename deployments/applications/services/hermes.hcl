@@ -616,6 +616,7 @@ EOREFRESHER
       env {
         GH_TOKEN_FILE   = "${github_token_file}"
         GIT_OWNER       = "JasperHG90"
+        GIT_BRANCHES    = "${git_push_branches}"
         GIT_LISTEN_PORT = "${git_push_proxy_port}"
       }
 

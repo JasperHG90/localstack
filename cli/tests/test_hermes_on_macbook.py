@@ -91,6 +91,28 @@ def filled_yaml(name: str, given: dict[str, str]) -> str:
     return json.dumps(yaml.safe_load(filled.replace("$${", "${")), indent=1)
 
 
+def push_branches_variable(default: list[str] | None = None) -> str:
+    """The Terraform block of the refs the sandbox may push to, with another default if given."""
+    block = _block((APPS / "variables.tf").read_text(), 'variable "hermes_push_branches" {')
+    if default is None:
+        return block
+    changed = re.sub(
+        r"^(\s*default\s+= ).*$", lambda m: m[1] + json.dumps(default), block, flags=re.M
+    )
+    assert changed != block
+    return changed
+
+
+def push_branches(default: list[str] | None = None) -> str:
+    """What services.tf makes of that list for the jobspec."""
+    services = (APPS / "services.tf").read_text()
+    found = re.search(r"^\s*git_push_branches\s+= (.+)$", services, re.M)
+    assert found
+    with tempfile.TemporaryDirectory() as folder:
+        value: str = _console(Path(folder), push_branches_variable(default), found[1])
+    return value
+
+
 def arguments(name: str) -> dict[str, Any]:
     """What services.tf passes to a jobspec: its literals, and stand-ins for the rest."""
     source = (SERVICES / f"{name}.hcl").read_text()
@@ -114,6 +136,7 @@ def arguments(name: str) -> dict[str, Any]:
             "gitconfig": (files / "gitconfig").read_text(),
             "ov_auth_proxy_script": (files / "ov_auth_proxy.py").read_text(),
             "github_token_refresher_script": (files / "github_token_refresher.py").read_text(),
+            "git_push_branches": push_branches(),
             "git_push_proxy_script": (files / "git_push_proxy.py").read_text(),
             "triage_profile_yaml": filled_yaml("triage_profile.yaml", {}),
             "ship_profile_yaml": filled_yaml(
@@ -132,11 +155,15 @@ def arguments(name: str) -> dict[str, Any]:
 
 @functools.cache
 def job(name: str) -> dict[str, Any]:
+    return render(name, arguments(name))
+
+
+def render(name: str, values: dict[str, Any]) -> dict[str, Any]:
     source = json.dumps(str(SERVICES / f"{name}.hcl"))
     with tempfile.TemporaryDirectory() as created:
         folder = Path(created)
         given, rendered = folder / "values.json", folder / "job.hcl"
-        given.write_text(json.dumps(arguments(name)))
+        given.write_text(json.dumps(values))
         call = f"templatefile({source}, jsondecode(file({json.dumps(str(given))})))"
         rendered.write_text(_console(folder, "", call))
         out = subprocess.run(
@@ -1280,6 +1307,21 @@ def test_the_push_proxy_listens_on_loopback(tmp_path: Path) -> None:
     refresher = tasks()["github-token-refresher"]
     assert task["Env"]["GH_TOKEN_FILE"] == refresher["Env"]["GH_TOKEN_FILE"]
     assert listens_on("git-push-proxy", tmp_path) == "127.0.0.1 1936"
+
+
+def test_terraform_refuses_a_bad_push_branch_list(tmp_path: Path) -> None:
+    def plan(block: str) -> subprocess.CompletedProcess[str]:
+        (tmp_path / "main.tf").write_text(block)
+        command = ["terraform", "plan", "-input=false", "-no-color"]
+        return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+
+    unchanged = plan(push_branches_variable())
+    assert unchanged.returncode == 0, unchanged.stderr
+    bad: list[list[str]] = [[], [""], ["/"], ["a b"], ["a..b"], ["hermes/*"], ["hermes//"]]
+    for branches in [*bad, ["hermes/", "a b"]]:
+        refused = plan(push_branches_variable(branches))
+        assert refused.returncode != 0, branches
+        assert "Invalid value for variable" in refused.stderr, branches
 
 
 # --- who finds Hermes

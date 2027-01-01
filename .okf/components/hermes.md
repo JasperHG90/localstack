@@ -110,7 +110,7 @@ instead of leaving the API server parked.
 | `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934, for Hermes and for the runtime, and forwards to OpenViking's edge name with a fresh bearer token from `secrets/ov_token` |
 | `llm-token-proxy` | prestart sidecar | The same script on 127.0.0.1:8093, for model calls to agentgateway. agentgateway has no build for an Intel Mac |
 | `github-token-refresher` | prestart sidecar | Keeps an hourly GitHub App token in a file |
-| `git-push-proxy` | prestart sidecar | Listens on 127.0.0.1:1936 and sends the runtime's `git push` to GitHub with that token, for `hermes/` branches of the operator's public repositories |
+| `git-push-proxy` | prestart sidecar | Listens on 127.0.0.1:1936 and sends the runtime's `git push` to GitHub with that token, to the operator's public repositories and the names in `hermes_push_branches` ([below](#the-runtime)) |
 | `hermes` | main | Runs `start-hermes.sh`: waits for 8642 to be free, Hermes's config migration, `skills_sync.py`, a prune of clashing bundled skills, then `hermes gateway run` |
 | `dashboard` | main | `hermes dashboard`. It runs the agent too, for Hermes Desktop, so it gets the same environment and reads the `hermes` task's key file |
 | `tunnel` | main, a group of its own | An ssh tunnel to radxa ([below](#the-tunnel)) |
@@ -203,7 +203,12 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
   that `-O exit` into `-O stop`, so running commands finish.
 - **git.** Clones go to GitHub without a login, so only public repositories work.
   `start.sh` sends pushes to `git-push-proxy`, which holds the token
+  ([ADR 0091](/decisions/0091-a-terraform-list-says-what-hermes-s-sandboxes-may-push-to.md)).
+  The list `hermes_push_branches` in `deployments/applications/variables.tf` says what both
+  sandboxes may push to: by default `hermes/` branches, `loop-state` and `refs/loop-landed/`.
+  The last two are what `loopctl state push` sends. A changed list works after the next apply.
   ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
+- **Commits** have the GitHub App's bot account as author, which `start.sh` sets for git.
 - **Keys.** The VM has none of the Mac's files, so the host key and Hermes's public key come
   as environment variables. `start.sh` writes them to files and drops the variables.
 - **ssh settings.** Hermes passes ssh no file names, so the keepalive and the known host come
@@ -366,7 +371,11 @@ draft. The plugin `github_triage` does what must not depend on the model:
   GitHub gets.
 - **It looks before it posts again.** GitHub can answer with an error after it took a
   comment. So a second approval first reads the issue's new comments.
-- **It posts the kept text.** `/triage approve ID` runs code and no model. The
+- **It asks with buttons.** `Build it`, `Only post it` and `Drop it` are under the last
+  message of the draft, and carry its id. Hermes gives the plugin taps on `triage:` buttons
+  (`register_sdk_button`), and the plugin checks the person and the chat as it does for the
+  command. The draft is in the store, so a button works after a restart.
+- **It posts the kept text.** A tap or `/triage approve ID` runs code and no model. The
   drafts are in `github_triage.db` in Hermes's data folder.
 
 The run has a Hermes profile of its own, `triage` (`triage_profile.yaml`), which
@@ -378,12 +387,12 @@ off the operator's files is the plugin's list of tools. Other turns can start in
 profile: a cron job can deliver to `bot-chat:triage`, and that turn had a shell on the
 Mac itself. So the plugin refuses every tool there outside a triage, and the profile
 turns the dangerous toolsets off. The plugin is in both profiles,
-because the operator's command runs in the main one, and both use the main one's
+because the operator's tap or command runs in the main one, and both use the main one's
 `github_triage.db`.
 
 ### Building an approved plan
 
-`/triage build ID` posts the draft and has Hermes build it ([ADR 0088](/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md)).
+`Build it` or `/triage build ID` posts the draft and has Hermes build it ([ADR 0088](/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md)).
 `ship.py` in the same plugin keeps one row for each issue, in the table `ships`:
 
 - **Starting.** The plugin posts to Hermes's own route `github-ship` on loopback, signed

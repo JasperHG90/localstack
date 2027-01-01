@@ -68,42 +68,37 @@ Hermes already has that event.
 
 ### Step 3: Read the draft
 
-The message shows the issue, the labels to add, three commands and the whole
+The message shows the issue, the labels to add and the whole
 comment as plain text. A long comment comes in more than one message. Anyone can
 write an issue, so check the text and every link in it before you approve. The
 part of Hermes that writes the draft does not know your memory, mail or chats.
 
 ### Step 4: Build, post or drop the draft
 
-Send the command from the message, with the id that is in it:
+Tap a button under the last message of the draft:
+
+- `Build it` posts exactly the text you read on the issue, and builds it. You
+  should see `Hermes builds` and the issue. When the pull request is open, you get
+  its link. If the build ends without one, Hermes says so.
+- `Only post it` posts the text and builds nothing. You should see `Posted draft`
+  and a link to the issue. `Build it` stays under the draft, for later.
+- `Drop it` throws the draft away. You should see `Dropped draft`.
+
+The buttons go away when nothing is left to decide. If a button does not work, send
+the command with the draft's id, which is at the top of the draft:
 
 ```text
 /triage build 1a2b3c4d
-```
-
-You should see `Hermes builds` and the issue. Hermes posts exactly the text you
-read on the issue, and builds it. When the pull request is open, you get its link.
-If the build ends without one, Hermes says so.
-
-To post the text and build nothing:
-
-```text
 /triage approve 1a2b3c4d
-```
-
-You should see `Posted draft` and a link to the issue. You can still build it
-later with the same id. To throw the draft away instead:
-
-```text
 /triage drop 1a2b3c4d
 ```
 
-Use the command, and do not reply to the draft in Telegram. A reply posts
-nothing, and it puts the text of the draft in your chat with Hermes, where it can
-steer the model.
+Use the buttons, and do not reply to the draft in Telegram. A reply posts nothing,
+and it puts the text of the draft in your chat with Hermes, where it can steer the
+model.
 
-If GitHub does not confirm the comment or the labels, Hermes says which. Send the
-same command again. It does not post a comment that is already there.
+If GitHub does not confirm the comment or the labels, Hermes says which. Tap
+the button again. It does not post a comment that is already there.
 
 ### Step 5: Review the pull request
 

@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-30T18:26:36Z
-status: stable
+status: deprecated
 sources:
   - resource: "deployments/applications/services/hermes/git_push_proxy.py"
   - resource: "applications/hermes-runtime/start.sh"
@@ -83,3 +83,7 @@ the commits out of the sandbox and running git beside the tokens.
 
 - Hermes has to work on a private repository.
 - GitHub Apps can limit a token to a branch prefix.
+
+## Corrections
+
+- 2027-01-01: superseded by [ADR 0091](0091-a-terraform-list-says-what-hermes-s-sandboxes-may-push-to.md).
