@@ -1,0 +1,20 @@
+job: toolsets ['mac'] | deliver telegram | stored in the chat False | status ok | delivery error None
+live: previews off True | plugin True | server cuts answers True
+deliveries of the job in the log: 1 | to Counter({'telegram': 1})
+  events: answered 1
+  mail_read: answered 7
+  mail_search: answered 2
+  messages_chats: answered 1
+  messages_read: answered 4
+  reminders: answered 1
+  signal_chats: answered 1
+  signal_chats: not available 1
+  signal_read: answered 3
+  telegram_chats: not available 1
+  tool_describe: answered 2
+  tool_describe: not available 1
+  voice_memos_read: answered 2
+  voice_memos_search: answered 1
+  whatsapp_chats: not available 1
+largest answer 25126 | answers written to a file 0
+message: characters 1749 | links 0 | lines in each part {'Today': 4, 'Mail that needs you': 4, 'From your voice memos': 1}
