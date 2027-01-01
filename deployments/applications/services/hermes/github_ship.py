@@ -4,7 +4,8 @@ A part of the plugin `github_triage`, next to its `__init__.py`. `/triage build 
 text that the operator approved. The gateway posts it to its own webhook route `github-ship`,
 which starts a run in the profile `ship`: a shell in a sandbox of its own, and one tool that
 opens the pull request or answers on it. After that the gateway looks each minute whether a
-check failed or the operator wrote something, and starts the next run. Nothing here merges.
+check failed, the base branch conflicts or the operator wrote something, and starts the next run.
+Nothing here merges a pull request.
 
 A row of `ships` is one issue. Its state is `queued` (a run has to start), `running`, `idle`
 (the pull request is open) or `over`.
@@ -37,6 +38,7 @@ from . import (
     post,
     problem,
     session,
+    show_seen,
     tell_operator,
 )
 
@@ -360,8 +362,12 @@ def what_failed(repo: str, run: dict) -> str:
     return text
 
 
+# Comments with the eyes. A look during a run reads the same ones again.
+shown: set[str] = set()
+
+
 def new_comments(repo: str, pr: int, seen: dict[str, int]) -> tuple[list[str], dict[str, int]]:
-    """What the operator wrote after `seen`. Nobody else's text leaves this function."""
+    """What the operator wrote after `seen`, which gets the eyes. Nobody else's text leaves here."""
     found, latest = [], dict(seen)
     for kind, path in COMMENTS.items():
         for item in pages(f"{repo}/{path.format(pr)}"):
@@ -369,6 +375,12 @@ def new_comments(repo: str, pr: int, seen: dict[str, int]) -> tuple[list[str], d
             mine = (item["user"] or {}).get("id") == OPERATOR_ID
             if not mine or not text or item["id"] <= seen.get(kind, 0):
                 continue
+            try:
+                if item["node_id"] not in shown:
+                    show_seen(item["node_id"])
+                    shown.add(item["node_id"])
+            except (OSError, ValueError):
+                logger.exception("No eyes on the operator's comment %s", item["id"])
             latest[kind] = max(latest.get(kind, 0), item["id"])
             place = f" on {item['path']}, line {item.get('line')}" if kind == "lines" else ""
             found.append(f"The operator wrote{place}:\n{text}")
@@ -389,6 +401,14 @@ def finished_checks(repo: str, commit: str) -> dict[str, dict]:
     return found
 
 
+def solve_conflict(base: str) -> str:
+    return (
+        f"The pull request has a merge conflict with `{base}`. Merge origin/{base} into your "
+        "branch and keep what both sides changed. Do not rebase, and do not force a push. Take "
+        f"the files in .github/workflows as they are in origin/{base}."
+    )
+
+
 def follow(repo: str, issue: int) -> None:
     _, [(pr, link, tries_kept, seen_kept)] = execute(
         "SELECT pr, link, tries, seen FROM ships WHERE repo = ? AND issue = ?", repo, issue
@@ -400,17 +420,24 @@ def follow(repo: str, issue: int) -> None:
     parts, seen = new_comments(repo, pr, json.loads(seen_kept))
     # For each check the commits in a row on which it failed, and the last of these commits.
     tries: dict[str, list] = json.loads(tries_kept)
+    base = pull["base"]["ref"]
+    conflict = f"the merge with {base}"
     if parts:
-        tries = {name: [0, commit] for name, (_count, commit) in tries.items()}
+        # GitHub runs no checks on a conflict, so the next run has to hear of it again.
+        tries = {name: [0, last] for name, (_count, last) in tries.items() if name != conflict}
     commit, given_up = pull["head"]["sha"], []
-    for name, run in finished_checks(repo, commit).items():
+    checks = finished_checks(repo, commit)
+    # It is null while GitHub works it out.
+    if pull["mergeable"] is not None:
+        checks[conflict] = {"conclusion": "success" if pull["mergeable"] else "failure"}
+    for name, run in checks.items():
         count, last = tries.get(name, [0, None])
         if run["conclusion"] == "success":
             tries.pop(name, None)
         elif run["conclusion"] in FAILED and last != commit:
             tries[name] = [count + 1, commit]
             if count < MAX_TRIES:
-                parts.append(what_failed(repo, run))
+                parts.append(solve_conflict(base) if name == conflict else what_failed(repo, run))
             elif count == MAX_TRIES:
                 given_up.append(name)
 
@@ -453,8 +480,10 @@ def start_or_tell(repo: str, issue: int) -> None:
 
 def look() -> None:
     send_messages()
-    _, rows = execute("SELECT repo, issue, state, chat, since FROM ships WHERE state != 'over'")
-    for repo, issue, state, chat, since in rows:
+    _, rows = execute(
+        "SELECT repo, issue, state, chat, since, pr, seen FROM ships WHERE state != 'over'"
+    )
+    for repo, issue, state, chat, since, pr, seen in rows:
         try:
             if state == "idle":
                 follow(repo, issue)
@@ -471,6 +500,9 @@ def look() -> None:
                 )
             elif time.time() - since > RUN_SECONDS:
                 finish(repo, issue)
+            elif pr is not None:
+                # Only for the eyes. The next look after the run takes up the comments.
+                new_comments(repo, pr, json.loads(seen))
         except Exception:
             logger.exception("The look at %s#%s failed", repo, issue)
 
