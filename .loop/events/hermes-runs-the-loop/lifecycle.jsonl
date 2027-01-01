@@ -12,3 +12,4 @@
 {"agent": "loop-eval-writer", "at": "2027-01-01T21:30:00+00:00", "hash": "f09537d38a51aed8f14c6da64a4cf9f2fba7fa99ddcfc0c9eb7d898675d0c4df", "kind": "eval-written", "rows": 17, "schema_version": "1.0"}
 {"at": "2027-01-01T21:31:14+00:00", "grant": "g35", "hash": "f09537d38a51aed8f14c6da64a4cf9f2fba7fa99ddcfc0c9eb7d898675d0c4df", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
 {"at": "2027-01-01T21:31:18+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2027-01-01T21:59:44+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
