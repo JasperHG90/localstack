@@ -4,8 +4,8 @@ title: 'Plan: hermes-runs-the-loop'
 description: "Hermes on the MacBook works loop tickets in its sandbox, with loopctl's gates run there over ssh and approvals asked in Telegram."
 slug: hermes-runs-the-loop
 schema_version: '2.0'
-status: draft
 epic: hermes-macbook
+depends_on: [push-proxy-branch-list]
 tags:
 - plan
 generated:
@@ -19,22 +19,34 @@ Relayed from: none
 
 ## Intent
 
-loopctl 4.3.0 supports a Hermes whose commands run in a sandbox over ssh, which is how ours runs (ADR 0066).
-Hermes, its tokens and the Telegram bot stay on the Mac. The repository and loopctl are in the sandbox. The
-plugin runs each gate there, and Hermes starts `loopctl mcp` there over an ssh connection of its own.
+Hermes works loop tickets in any repository it clones, under the gates Claude Code has, and the operator approves
+steps in Telegram. loopctl 4.4.1 supports a Hermes whose commands run in a sandbox over ssh, which is how ours runs
+(ADR 0066). Hermes, its tokens and the Telegram bot stay on the Mac. The repository and loopctl are in the sandbox.
+The plugin runs each gate there, and Hermes starts `loopctl mcp` there over an ssh connection of its own.
 
-It works when Hermes lands one small ticket as a pull request from `hermes/land/TICKET`, after the operator
-approved one step in Telegram.
+It works when Hermes lands one small ticket as a pull request from `hermes/land/TICKET`, after the operator approved
+one step in Telegram.
 
-What has to change:
+What changes:
 
-- The sandbox image gets loopctl 4.3.0 or later, installed as root where the agent cannot write, and
-  the root-owned machine file (/etc/loopctl/machine.toml) with `agent = "hermes"` and `land_prefix = "hermes/land/"`. The push proxy accepts
-  `hermes/` branches already.
-- Nomad writes Hermes's `config.yaml`, so what `loopctl plugin install` changes there would be lost. The plugin's
-  files, `plugins.enabled` and the `loopctl` MCP server are declared in this repository, as the harness's page
-  "Run Hermes in a sandbox over ssh" lists them.
-
+- The image `hermes-runtime` gets loopctl 4.4.1, installed as root where the agent cannot write, and the root-owned
+  machine file (/etc/loopctl/machine.toml) with `agent = "hermes"` and `land_prefix = "hermes/land/"`. The image build
+  runs loopctl as the agent's user, so a broken install fails there. The harness's repository is private and stays so
+  (the operator, 2027-01-01). `just rebuild` therefore makes the wheel on the operator's machine from the pinned
+  commit, and the image, which is private too, is built from that. The wheel is never committed.
+- Nomad writes Hermes's `config.yaml`, so what `loopctl plugin install` changes there would be lost. This repository
+  declares the plugin and the `loopctl` MCP server instead. The role `macos_hermes`, which installs Hermes on the Mac,
+  copies the plugin's files of the same release there from the operator's machine. The job's `config` task links them
+  into Hermes's plugins folder and stops the deploy when they are missing, because Hermes ignores a plugin it cannot
+  find and would run without gates.
+- One test holds the version in the image, in the role and in the devcontainer together.
+- The server `loopctl` goes in the toolsets of Telegram only. Mail, other agents and the profiles for triage and for
+  building an issue do not get it: nobody can answer a question there. Scheduled jobs have no toolset list, so they
+  get it too, and each question in one counts as no.
+- The server gets `timeout: 7200` and `elicitation.timeout: 7000`. An open question holds up every other call to the
+  server, so `agent.clarify_timeout` stays far under an hour (spike:hermes-runs-the-loop/4).
+- `start.sh`, `browse` and `sshd_config` in the image become writable by root only. The agent's user can change them
+  today, and root runs `start.sh`.
 - A skill for Hermes, asked for by the operator on 2027-01-01, holds the procedure for any repository:
   1. Clone the repository in the sandbox, or update the clone that is there.
   2. When the remote has the branch `loop-state`, run `loopctl state pull` and work through the loop.
@@ -42,14 +54,16 @@ What has to change:
      `loop-harness:init-loop` with `land = "pr"`. On no, or with no answer, work without the loop.
   4. When it has a config and no such branch, ask the operator before starting an empty state.
   5. Never set up the loop, or replace a clone's state, without that yes.
+  6. Push the state after a ticket lands. When loopctl says that two clones diverged, stop and ask the operator.
 
-Tried on 2027-01-01 with loopctl 4.3.0: `loopctl state pull` in a fresh clone of this repository wrote 4548 files and
-`loopctl status` read them. In a repository without the loop, the commit gate and the state guard let `ls` through.
+`terminal.cwd` stays `/opt/data`, the folder that holds the clones: the loop tools work in the repository the chat's
+terminal is in, and each takes a `repository`. A grant counts in one repository only.
 
 The gates in the sandbox are guardrails: a model that means to can edit `.loop/` or run a changed loopctl. The
 boundary is the push proxy and the operator's merge of the pull request.
 
-The work on the GitHub label `Hermes` needs this too.
+Left out: the tools that this repository's own gates need, such as Terraform and Nomad. The sandbox lacks them, so the
+first ticket is in a repository whose gates run there.
 
 ## Problems
 
@@ -66,18 +80,19 @@ The work on the GitHub label `Hermes` needs this too.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/hermes-runtime/Dockerfile`, `new:deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `.okf/components/hermes.md`
-- checked by: `loopctl doctor` in the sandbox, a refused commit, and one ticket landed from Telegram
+- touches: `applications/hermes-runtime/Dockerfile`, `new:deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services.tf`, `bootstrap/roles/macos_hermes/tasks/main.yml`, `bootstrap/roles/macos_hermes/defaults/main.yml`, `applications/hermes-runtime/justfile`, `.okf/components/hermes.md`
+- checked by: tests on the rendered job, config and image, then a refused commit and one ticket landed from Telegram
 - seen by: operator
 
 ## Could invalidate this plan
 
-- R1: The harness tested this with a real ssh server on Linux, not in gVisor, on macOS or in a live Telegram chat.
-- R2: `loopctl mcp` works in the one folder it was started in, and its tools take no repository. Hermes can clone many
-  repositories, but its loop tools reach only one. This needs a change in the harness, or one server per repository.
-- R3: State cannot come back. `loopctl state push` pushes the branch `loop-state`, and the push proxy accepts only
-  `hermes/`. Two clones that both move tickets also diverge. Allowing that branch changes ADR 0080.
-- R4: The remote state can be old. On 2027-01-01 this repository's was from 2026-12-28, 1027 state commits behind, so
-  Hermes would see finished tickets as open.
-- R5: The plugin refuses a command when its gate cannot answer from the sandbox, so a fault there could stop all of
-  Hermes's shell work, outside the loop too.
+- R1: The plugin runs five loopctl checks in the sandbox before each shell command, and refuses the command when they
+  do not answer in 25 seconds. If they are slow or fail under gVisor, all of Hermes's shell work slows down or stops.
+  Settled: under gVisor they took 1.2 s, and at most 2.7 s with four calls at once (spike:hermes-runs-the-loop/2).
+- R2: Hermes runs with approvals off (`approvals.mode` and HERMES_YOLO_MODE). If Hermes then answers loopctl's
+  questions itself, the model approves its own steps and the operator is never asked. Settled: Hermes 1.1.2 asks in
+  Telegram with those settings, and a webhook run or a scheduled job gets a no at once (spike:hermes-runs-the-loop/3).
+- R3: Two clones that both move tickets diverge. If `loopctl state push` or `loopctl state pull` then overwrites one
+  side without saying so, Hermes can destroy the operator's loop records. Settled: both refuse and move nothing. Only
+  `state pull --replace` drops a side, and it keeps a backup ref, so the skill asks the operator first
+  (spike:hermes-runs-the-loop/1).
