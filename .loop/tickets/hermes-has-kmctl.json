@@ -10,8 +10,8 @@
   "blocker": null,
   "fix": null,
   "ask": "j-20270101T214236+0000-9945490a",
-  "split": null,
-  "split_plan_hash": null,
+  "split": "j-20270101T214303+0000-884d62df",
+  "split_plan_hash": "760cba9df69f1358e965a13c5e901dee5198f98cc6291c020b418b708e14a063",
   "split_hold": false,
   "commit_sha": null,
   "closed_outside": false,
@@ -46,5 +46,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T21:42:59+00:00"
+  "at": "2027-01-01T21:43:03+00:00"
 }
