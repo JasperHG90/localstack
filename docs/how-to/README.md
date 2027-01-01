@@ -61,7 +61,6 @@
 - [How to test ACME job changes on staging](test-acme-job-changes-on-staging.md): Test a change to the acme job against Let's Encrypt staging, prove it does not re-issue, and switch back to production.
 - [How to trace an AI agent in a GitHub workflow](trace-an-ai-agent-in-a-github-workflow.md): Send an AI agent's model calls in a workflow through the lab's gateway with a one-hour Vault token, so each run shows in OpenObserve as one session under its agent.
 - [How to turn off Vault login MFA](turn-off-vault-login-mfa.md): Stop Vault asking for a TOTP code by deleting the login enforcement, even when you cannot log in.
-- [How to turn on GitHub triage](turn-on-github-triage.md): Open the one public path for GitHub's events with Tailscale Funnel, and point the GitHub App of Hermes at it.
 - [How to use NATS from Python](use-nats-from-python.md): Publish, subscribe and consume JetStream streams on the cluster's NATS broker from Python with nats-py.
 - [How to verify an OpenViking deployment](verify-an-openviking-deployment.md): Check a deployed OpenViking after an apply: auth refusal, readiness, identity isolation, and the embark paths through agentgateway.
 - [How to verify the workload identity chain](verify-the-workload-identity-chain.md): Prove end to end that a Nomad job reads its own Vault secret with its workload identity and cannot read another job's.

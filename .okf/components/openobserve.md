@@ -580,7 +580,7 @@ the same way, as `cluster-analyst@lab.orangecluster.nl` with the role
 and after a rotation the board's playbook has to run again.
 
 The analyst also [makes evals of its
-own](/decisions/0087-the-trace-analyst-makes-its-own-evals.md), so the role can
+own](/decisions/0089-the-trace-analyst-makes-its-own-evals.md), so the role can
 create score configs, scorers and experiments, run the playground, add items to
 the dataset `analyst_items` and save prompts in the folder `analyst`. It reads
 scorers, experiments, that dataset, that folder and the provider `agentgateway`,

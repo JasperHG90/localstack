@@ -336,7 +336,7 @@ item there. When the 200 are used up, the analyst needs a new dataset:
 rename it in `internal/analyst/evals.go`, in
 `deployments/applications/openobserve/evals/datasets/` and in `secrets.tf`.
 
-[ADR 0087](../../.okf/decisions/0087-the-trace-analyst-makes-its-own-evals.md)
+[ADR 0089](../../.okf/decisions/0089-the-trace-analyst-makes-its-own-evals.md)
 says why it is allowed to do this.
 
 ## Know before you change it

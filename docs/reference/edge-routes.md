@@ -5,7 +5,6 @@ sources:
   - resource: deployments/infrastructure/services/haproxy.hcl
   - resource: deployments/infrastructure/services.tf
   - resource: deployments/infrastructure/oidc.tf
-  - resource: bootstrap/playbooks/configure_tailscale.yml
 ---
 
 # HAProxy Reverse Proxy
@@ -69,17 +68,6 @@ frontend. The same port serves HAProxy's Prometheus metrics at `/metrics`.
 - **80** HTTP, 301-redirects everything to HTTPS
 - **443** HTTPS, terminates TLS and does all hostname routing
 - **8404** stats dashboard and `/metrics`
-
-## Open to the internet
-
-One path does not go through HAProxy. Tailscale Funnel on `firebat` publishes it
-on port 8443 of firebat's tailnet name, and nothing else in the lab answers there.
-
-| Public path | Backend | Who gets in |
-|---|---|---|
-| `POST /webhooks/github-triage` | agentgateway on radxa-dragon-q6a, port 8090, then Hermes | Only a request that GitHub signed. Hermes acts on the label `Hermes` from `JasperHG90` |
-
-See [How to turn on GitHub triage](../how-to/turn-on-github-triage.md).
 
 ## DNS
 

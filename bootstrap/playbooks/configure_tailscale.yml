@@ -45,9 +45,6 @@
       vars:
         tailscale_auth_key: "{{ tailscale_auth_key_value }}"
         tailscale_advertise_routes: "192.168.2.0/24"
-        # GitHub's events for Hermes, through agentgateway on radxa.
-        tailscale_funnel_path: /webhooks/github-triage
-        tailscale_funnel_backend: http://192.168.2.50:8090
 
 - name: Disable Tailscale on workers (traffic routed via manager subnet route)
   hosts: worker

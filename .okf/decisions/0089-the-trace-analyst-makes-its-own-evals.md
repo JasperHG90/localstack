@@ -1,6 +1,6 @@
 ---
 type: decision
-title: "ADR 0087: The trace analyst makes its own evals"
+title: "ADR 0089: The trace analyst makes its own evals"
 description: "When the operator asks, the trace analyst makes evals in OpenObserve and runs experiments with them. Its code holds the limits."
 tags: [decision]
 generated:
@@ -18,7 +18,7 @@ verified:
     at: 2026-12-31T22:08:33Z
 ---
 
-# ADR 0087: The trace analyst makes its own evals
+# ADR 0089: The trace analyst makes its own evals
 
 ## Context
 

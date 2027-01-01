@@ -103,3 +103,7 @@ gets `vault_policy.ci_ov_sync`, which reads its own identity-token role
 (`token_policies` on `vault_jwt_auth_backend_role.github_ci` in
 `deployments/infrastructure/machine_roles.tf`). The other callers still get
 `default` only.
+
+## Corrections
+
+- 2026-12-31: the rule of one Vault role per workflow, for the shared Hermes workflow only, is superseded by [ADR 0087](0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md).

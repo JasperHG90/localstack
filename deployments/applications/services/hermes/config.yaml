@@ -163,8 +163,8 @@ gateway:
       extra:
         host: "127.0.0.1"
         port: 8644
-        # Per route, each minute. GitHub sends the issue events of every repository, and
-        # ignored ones count too. The default is 30.
+        # Per route, each minute. Events that a route's filters drop count too. The
+        # default is 30.
         rate_limit: 300
         routes:
           cluster-maintainer:
@@ -189,7 +189,7 @@ gateway:
             prompt: "{text}"
             deliver: "telegram"
             deliver_only: true
-          # GitHub's events, from the internet (ADR 0085). The one route that runs a model.
+          # GitHub's events, from a GitHub workflow (ADR 0087). The one route that runs a model.
           # The plugin github_triage limits what that run can do, and sends its draft.
           github-triage:
             secret: "$$${env:GITHUB_TRIAGE_WEBHOOK_SECRET}"

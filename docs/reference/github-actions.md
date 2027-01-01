@@ -15,6 +15,8 @@ sources:
   - resource: .github/workflows/claude-ollama.yaml
   - resource: deployments/applications/variables.tf
   - resource: .github/workflows/loop-board-sync.yaml
+  - resource: .github/workflows/hermes-event.yaml
+  - resource: .github/workflows/hermes.yaml
 ---
 
 # GitHub Actions
@@ -39,7 +41,7 @@ How to set a repository up for it is
 
 | Input | Required | Default | What it sets |
 | --- | --- | --- | --- |
-| `vault-role` | no | empty: join the tailnet only, no Vault login | Vault role on the `jwt-github` mount, a key of `var.vault_ci_callers` |
+| `vault-role` | no | empty: join the tailnet only, no Vault login | Vault role on the `jwt-github` mount, a key of `var.vault_ci_callers` or `hermes-event` |
 | `vault-addr` | no | `https://vault.lab.orangecluster.nl` | Vault address the login goes to, exported as `VAULT_ADDR` |
 | `vault-mount` | no | `jwt-github` | Path of Vault's JWT auth mount for GitHub tokens |
 | `tags` | no | `tag:ci` | Tailscale tags the runner joins with |
@@ -82,7 +84,8 @@ is set and `vault-token` is empty.
 ### The Vault role a caller gets
 
 One `vault_jwt_auth_backend_role` per entry in `var.vault_ci_callers`, in
-`deployments/infrastructure/machine_roles.tf`:
+`deployments/infrastructure/machine_roles.tf`. The one role without an entry is
+`hermes-event` ([Hermes event workflow](#hermes-event-workflow)).
 
 | Field | Value |
 | --- | --- |
@@ -256,6 +259,26 @@ The key's name is the agent OpenObserve shows.
 `workflow_dispatch`, on an opened issue, and on an `@claude` comment on an
 issue or a pull request. It has no `pull_request` trigger, so a pull request
 gets a review from an `@claude` comment.
+
+### Hermes event workflow
+
+`.github/workflows/hermes-event.yaml` sends the event of its caller to Hermes. A
+repository calls it from `.github/workflows/hermes.yaml`, which starts when an
+issue gets a label. How to add that file is in
+[How to hand a GitHub issue to Hermes](../how-to/hand-a-github-issue-to-hermes.md).
+
+| Setting | Value |
+| --- | --- |
+| Runs for | The label `Hermes`, added by the owner of the repository |
+| Environment | `lab` in the calling repository |
+| Vault role | `hermes-event`, one role for every repository |
+| `bound_claims` (exact match) | `repository_owner_id` and `actor_id` = `8079803`, `environment` = `lab`, `job_workflow_ref` = `JasperHG90/localstack/.github/workflows/hermes-event.yaml@refs/heads/main` |
+| What the token reads | `secret/default/hermes/github-triage`, the key that signs the event |
+| Sends to | `https://agentgateway.lab.orangecluster.nl/webhooks/github-triage` |
+| Fails when | Vault refuses the login, or Hermes answers anything but `accepted` or `duplicate` |
+
+Call it at `@main`. A commit SHA or a branch changes `job_workflow_ref`, and Vault
+refuses the login.
 
 ### Loop board sync workflow
 

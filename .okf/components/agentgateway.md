@@ -113,11 +113,10 @@ signature. It matches the exact path, because Hermes serves more on that port.
 `/webhooks/cluster-diagnostician`, and `hermes-trace-report` for the analyst, at
 `/webhooks/cluster-analyst`.
 
-`hermes-github-triage` passes GitHub's events on, at `/webhooks/github-triage`.
-Tailscale Funnel makes that path public
-([ADR 0085](/decisions/0085-github-reaches-hermes-through-one-public-path.md)).
-Funnel also passes on every path below it, so only the exact match here keeps the
-rest of port 8090 private.
+`hermes-github-triage` passes GitHub's issue events on, at
+`/webhooks/github-triage`. They come from the workflow `hermes-event.yaml`, which
+joins the tailnet first
+([ADR 0087](/decisions/0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md)).
 
 ## Models
 

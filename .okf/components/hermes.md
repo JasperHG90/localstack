@@ -24,6 +24,8 @@ sources:
     resource: deployments/applications/services/hermes/mac_tools_guard.py
   - id: github-triage
     resource: deployments/applications/services/hermes/github_triage.py
+  - id: hermes-event-workflow
+    resource: .github/workflows/hermes-event.yaml
   - id: triage-profile
     resource: deployments/applications/services/hermes/triage_profile.yaml
   - id: github-token-refresher
@@ -327,10 +329,12 @@ AI traces comes on a third route, `cluster-analyst`, for which the same holds
 
 The label `Hermes` on an issue starts a triage
 ([ADR 0085](/decisions/0085-github-reaches-hermes-through-one-public-path.md)).
-GitHub's event reaches the webhook route `github-triage`, whose filters take only
-that label from the operator. The prompt holds the repository and the issue number.
-The model reads the rest itself, and hands in a draft. The plugin `github_triage`
-does what must not depend on the model:
+A workflow in the repository calls `.github/workflows/hermes-event.yaml`, which joins
+the tailnet, signs GitHub's event and posts it to the webhook route `github-triage`
+([ADR 0087](/decisions/0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md)).
+The route's filters take only that label from the operator. The prompt holds the
+repository and the issue number. The model reads the rest itself, and hands in a
+draft. The plugin `github_triage` does what must not depend on the model:
 
 - **It limits every run that a webhook starts.** Such a run can read an issue, the
   issues and the files of the event's own repository, and hand in one draft. The
@@ -362,9 +366,9 @@ turns the dangerous toolsets off. The plugin is in both profiles,
 because the operator's command runs in the main one, and both use the main one's
 `github_triage.db`.
 
-Two more facts shape it. GitHub does not send a missed event again. Events that the
-filters drop still count toward the route's `rate_limit`, which is 300 a minute for
-that reason (spike:hermes-triages-github-issues/1).
+Hermes answers 404 to a wrong signature and 200 to an event that its filters drop, so
+the workflow reads the `status` in the answer and fails on anything but `accepted` or
+`duplicate`.
 
 ## The Mac's apps
 

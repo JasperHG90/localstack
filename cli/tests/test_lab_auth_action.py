@@ -1,9 +1,10 @@
 """The lab-auth action and the Vault roles it logs in to stay locked down.
 
 The action is public, so anyone can call it. What a caller gets is decided by
-the `jwt-github` roles in deployments/infrastructure/machine_roles.tf, one per
-entry in `var.vault_ci_callers`. Terraform renders those roles offline here, so
-the assertions read the claims Vault would be handed, not the source text.
+the `jwt-github` roles in deployments/infrastructure/machine_roles.tf: one per
+entry in `var.vault_ci_callers`, and `hermes_event` for every repository.
+Terraform renders those roles offline here, so the assertions read the claims
+Vault would be handed, not the source text.
 """
 
 import base64
@@ -29,6 +30,9 @@ ROLE_HEADER = 'resource "vault_jwt_auth_backend_role" "github_ci" {'
 VARIABLE_HEADER = 'variable "vault_ci_callers" {'
 OV_SYNC_POLICY_HEADER = 'resource "vault_policy" "ci_ov_sync" {'
 AGENTGATEWAY_ROLE_HEADER = 'resource "vault_identity_oidc_role" "agentgateway" {'
+HERMES_WORKFLOW = WORKFLOWS / "hermes-event.yaml"
+HERMES_ROLE_HEADER = 'resource "vault_jwt_auth_backend_role" "hermes_event" {'
+HERMES_POLICY_HEADER = 'resource "vault_policy" "hermes_event" {'
 CLAIMS = ("repository", "ref", "environment", "workflow_ref")
 LEGACY_CLIENT_ID = "T4Y1pq366F11CNTRL-kcbC29ubym11CNTRL"
 IMMUTABLE_CLIENT_ID = "T4Y1pq366F11CNTRL-kysCUqvnvH11CNTRL"
@@ -130,13 +134,13 @@ def test_caller_roles_bind_all_four_claims(rendered: dict[str, Any]) -> None:
         for header in re.findall(
             r'^resource "vault_jwt_auth_backend_role" "[^"]+" \{', path.read_text(), re.M
         )
-        if header != ROLE_HEADER
+        if header not in (ROLE_HEADER, HERMES_ROLE_HEADER)
         and re.search(
             rf'backend\s*=\s*("{MOUNT}"|vault_jwt_auth_backend\.github\.path)',
             _block(path.read_text(), header),
         )
     ]
-    assert other_roles == [], f"a jwt-github role outside github_ci: {other_roles}"
+    assert other_roles == [], f"a jwt-github role that no test here checks: {other_roles}"
     assert rendered["roles"], "no caller role rendered"
     for name, role in rendered["roles"].items():
         caller = rendered["callers"][name]
@@ -176,6 +180,59 @@ def test_caller_roles_bind_all_four_claims(rendered: dict[str, Any]) -> None:
         # 0 would fall back to the mount's default, which is Vault's 32 days.
         assert 0 < role["token_ttl"] < 3600, f"{name} token_ttl is not minutes"
         assert 0 < role["token_max_ttl"] < 3600, f"{name} token_max_ttl is not minutes"
+
+
+@pytest.fixture(scope="module")
+def hermes_event(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    """The role and the policy of the shared workflow, as Terraform builds them."""
+    text = (INFRA / "machine_roles.tf").read_text()
+    parts = {}
+    for name, header in (("role", HERMES_ROLE_HEADER), ("policy", HERMES_POLICY_HEADER)):
+        body = _block(text, header)[len(header) : -1]
+        body = body.replace("vault_jwt_auth_backend.github.path", f'"{MOUNT}"')
+        body = body.replace("vault_policy.hermes_event.name", "local.policy.name")
+        parts[name] = body.replace("var.secret_mount", '"secret"')
+    workdir = tmp_path_factory.mktemp("hermes-event")
+    (workdir / "main.tf").write_text(
+        "locals {\n" + "".join(f"  {name} = {{{body}}}\n" for name, body in parts.items()) + "}\n"
+    )
+    return {name: _console(workdir, f"local.{name}") for name in parts}
+
+
+def test_the_hermes_event_role_binds_the_owner_and_the_shared_workflow(
+    hermes_event: dict[str, Any],
+) -> None:
+    [job] = yaml.safe_load(HERMES_WORKFLOW.read_text())["jobs"].values()
+    [step] = [s for s in job["steps"] if "/actions/lab-auth" in s.get("uses", "")]
+    assert re.fullmatch(r"JasperHG90/localstack/\.github/actions/lab-auth@\S+", step["uses"])
+    role = hermes_event["role"]
+    assert role["role_name"] == step["with"]["vault-role"]
+    assert (role["backend"], role["role_type"]) == (MOUNT, "jwt")
+    assert role["bound_audiences"] == ["vault.io"]
+    assert role["bound_claims_type"] == "string"
+    assert role["bound_claims"] == {
+        "repository_owner_id": "8079803",
+        "actor_id": "8079803",
+        "environment": "lab",
+        "job_workflow_ref": (
+            "JasperHG90/localstack/.github/workflows/hermes-event.yaml@refs/heads/main"
+        ),
+    }
+    # 0 would fall back to the mount's default, which is Vault's 32 days.
+    assert 0 < role["token_ttl"] <= role["token_max_ttl"] <= 600
+
+
+def test_the_hermes_event_role_reads_only_the_triage_secret(hermes_event: dict[str, Any]) -> None:
+    policy = hermes_event["policy"]
+    assert set(hermes_event["role"]["token_policies"]) == {"default", policy["name"]}
+    secret = _block(
+        (APPLICATIONS / "secrets.tf").read_text(),
+        'resource "vault_kv_secret_v2" "hermes_github_triage" {',
+    )
+    name = re.search(r'^\s*name\s*=\s*"([^"]+)"', secret, re.M)
+    assert name
+    assert re.findall(r'path\s+"([^"]+)"', policy["policy"]) == [f"secret/data/{name[1]}"]
+    assert re.findall(r"capabilities\s*=\s*(\[.*?\])", policy["policy"]) == ['["read"]']
 
 
 def test_workflows_using_lab_auth_are_guarded() -> None:
