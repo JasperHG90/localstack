@@ -139,3 +139,4 @@
 {"at": "2027-01-01T11:37:45+00:00", "branch": null, "kind": "commit", "schema_version": "1.0", "sha": "39ac07fd09da4912bc4318e632e83f8f7d6af0be", "subject": "Merge main and give Hermes's first sandbox 12 GB"}
 {"ask": "j-20270101T112223+0000-afed5e75", "at": "2027-01-01T11:48:00+00:00", "branch": "no-trace-report", "kind": "commit", "schema_version": "1.0", "sha": "36ee729dfc8270e1e71b2ed8297bf3811128ec3b", "subject": "Turn off the trace analyst's daily report"}
 {"ask": "j-20270101T112223+0000-afed5e75", "at": "2027-01-01T11:59:11+00:00", "branch": "no-trace-report", "kind": "commit", "schema_version": "1.0", "sha": "c6188fcd766e8f56cac1ce0f612c6acfa0f25b0a", "subject": "Merge main into no-trace-report"}
+{"ask": "j-20270101T112223+0000-afed5e75", "at": "2027-01-01T12:13:44+00:00", "branch": "no-trace-report", "kind": "commit", "schema_version": "1.0", "sha": "919e393fac2a8018fa9beb5251a7949aa7c68b9b", "subject": "Say everywhere that the trace report is off"}
