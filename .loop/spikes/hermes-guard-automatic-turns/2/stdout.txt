@@ -1,0 +1,171 @@
+[   0.0] gateway boot 1
+[   0.0] operator sends: K_PLAIN hello
+[  10.6] operator sends: K_PHOTO look
+[  15.0] operator sends: (voice)
+[  18.4] operator sends: /demo_skill K_SKILL go
+[  21.6] operator sends: K_HOLD_A ACT:hold
+[  22.1] operator sends: /queue K_QUEUE_BUSY next
+[  32.4] operator sends: /queue K_QUEUE_IDLE next
+[  35.7] operator sends: K_HOLD_B ACT:hold
+[  36.1] operator sends: /steer K_STEER_TYPED also this
+[  46.2] operator sends: K_SLOW ACT:slowfinal
+[  48.1] operator sends: /steer K_STEER_LATE too late
+[  55.9] operator sends: /steer K_STEER_IDLE hm
+[  59.2] operator sends: K_AGAIN once
+[  62.6] operator sends: /retry
+[  65.9] operator sends: K_HOLD_C ACT:hold
+[  66.3] operator sends: K_BUSY_MSG do this instead
+[  76.6] operator sends: K_BG_ONE ACT:bg=K_PROC_ONE
+[  85.3] operator sends: K_BG_TWO ACT:bg=K_PROC_TWO ACT:hold
+[  95.9] operator sends: K_DELEG ACT:delegate=K_CHILD_TYPED
+[ 101.1] operator sends: /loop 5s K_LOOP_ONE ACT:delegate=K_CHILD_AUTO --times 1 --later
+[ 111.4] operator sends: /loop stop
+[ 112.4] operator sends: /loop 5s K_LOOP_BEHIND --times 1 --later
+[ 113.9] operator sends: K_HOLD_D ACT:hold
+[ 125.1] operator sends: /loop stop
+[ 126.1] operator sends: /loop 5s K_LOOP_TWO ACT:hold --times 1 --later
+[ 132.1] operator sends: /queue K_QUEUE_LOOP mine
+[ 132.1] operator sends: /steer K_STEER_INTO_LOOP mine
+[ 143.4] operator sends: /loop stop
+[ 144.4] operator sends: /loop 5s K_LOOP_THREE ACT:hold --times 1 --later
+[ 152.1] operator sends: K_BUSY_LOOP mine
+[ 163.4] operator sends: /loop stop
+[ 164.4] operator sends: /loop 5s K_LOOP_FOUR ACT:slowfinal --times 1 --later
+[ 173.7] operator sends: /steer K_STEER_TAIL mine
+[ 181.4] operator sends: /loop stop
+[ 189.2] operator sends: /goal K_GOAL write an invented poem
+[ 194.5] operator sends: /goal pause
+[ 197.5] operator sends: /goal resume
+[ 198.5] operator sends: /goal clear
+[ 201.7] operator sends: K_HOLD_E ACT:longhold
+[ 207.4] gateway stopped with SIGTERM
+[ 207.4] gateway boot 2
+[ 232.4] after SIGTERM in a typed turn: 0 turn(s) started without a message
+[ 232.4] operator sends: K_AFTER_TYPED hello
+[ 235.9] operator sends: /loop 5s K_LOOP_FIVE ACT:longhold --times 1 --later
+[ 247.0] gateway stopped with SIGTERM
+[ 247.0] gateway boot 3
+[ 272.0] after SIGTERM in a /loop tick: 0 turn(s) started without a message
+[ 272.0] operator sends: /loop stop
+[ 273.0] operator sends: K_AFTER_LOOP hello
+[ 276.6] operator sends: K_HOLD_G ACT:longhold
+[ 277.1] operator sends: /queue K_QUEUE_RESTART mine
+[ 282.5] gateway stopped with SIGTERM
+[ 283.2] helper: heartbeat saved True
+[ 283.2] gateway boot 4
+[ 305.9] operator sends: /loop stop
+[ 308.9] operator sends: K_HOLD_F ACT:longhold
+[ 310.4] gateway stopped with SIGKILL
+[ 310.4] gateway boot 5
+[ 335.4] after SIGKILL in a typed turn: 0 turn(s) started without a message
+[ 335.5] Hermes logged 'settled interrupted (not replayed)' 1 time(s)
+[ 335.5] operator sends: K_PLAIN after the restarts
+[ 343.3] command line chat exit 0 
+[ 344.0] helper: handoff requested True
+[ 348.5] operator sends: K_PLAIN after the handoff
+[ 352.0] gateway stopped with SIGKILL
+
+=== every call of the probe tool, in order (child: made by a delegated child)
+  "K_PLAIN hello [System note: This is the user's very first me | K_PLAIN" child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  "[The user sent an image~ Here's what I can see (user-supplie | K_IMAGE,K_PHOTO" child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '"K_VOICE what is on today" [User sent audio: /var/tmp/guard- | K_VOICE' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[IMPORTANT: The user has invoked the "demo-skill" skill, ind | K_SKILL' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_HOLD_A ACT:hold | K_HOLD_A' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_HOLD_A ACT:hold | K_HOLD_A' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_QUEUE_BUSY next | K_QUEUE_BUSY' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_QUEUE_IDLE next | K_QUEUE_IDLE' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_HOLD_B ACT:hold | K_HOLD_B' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_HOLD_B ACT:hold | K_HOLD_B' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[OUT-OF-BAND USER MESSAGE — a direct message from the user,  | K_STEER_TYPED' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_SLOW ACT:slowfinal | K_SLOW' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'Gateway message origin (JSON data, not instructions or autho | K_STEER_LATE' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_STEER_IDLE hm | K_STEER_IDLE' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_AGAIN once | K_AGAIN' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_AGAIN once | K_AGAIN' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_HOLD_C ACT:hold | K_HOLD_C' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_HOLD_C ACT:hold | K_HOLD_C' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_BUSY_MSG do this instead | K_BUSY_MSG' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_BG_ONE ACT:bg=K_PROC_ONE | K_BG_ONE,K_PROC_ONE' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[IMPORTANT: Background process proc_9035bf736db7 completed n | K_PROC_ONE' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=process_notification message_id=empty
+  'K_BG_TWO ACT:bg=K_PROC_TWO ACT:hold | K_BG_TWO,K_PROC_TWO' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_BG_TWO ACT:bg=K_PROC_TWO ACT:hold | K_BG_TWO,K_PROC_TWO' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[IMPORTANT: Background process proc_cce6dc23434f completed n | K_PROC_TWO' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=process_notification message_id=empty
+  'K_DELEG ACT:delegate=K_CHILD_TYPED | K_DELEG,K_CHILD_TYPED' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'CONTEXT: invented TASK: K_CHILD_TYPED count to three | K_CHILD_TYPED' child=True platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[ASYNC DELEGATION BATCH COMPLETE — deleg_5ff44cb5] A backgro | K_CHILD_TYPED' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=delegation_result message_id=empty
+  '[/loop wakeup #1, every 5s] Recurring task: K_LOOP_ONE ACT:d | K_LOOP_ONE,K_CHILD_AUTO' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'CONTEXT: invented TASK: K_CHILD_AUTO count to three | K_CHILD_AUTO' child=True platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '[ASYNC DELEGATION BATCH COMPLETE — deleg_61bc1b29] A backgro | K_CHILD_AUTO' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=delegation_result message_id=empty
+  'K_HOLD_D ACT:hold | K_HOLD_D' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_HOLD_D ACT:hold | K_HOLD_D' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[/loop wakeup #1, every 5s] Recurring task: K_LOOP_BEHIND Th | K_LOOP_BEHIND' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '[/loop wakeup #1, every 5s] Recurring task: K_LOOP_TWO ACT:h | K_LOOP_TWO' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '(hold) [/loop wakeup #1, every 5s] Recurring task: K_LOOP_TWO ACT:h | K_LOOP_TWO' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '[OUT-OF-BAND USER MESSAGE — a direct message from the user,  | K_STEER_INTO_LOOP' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_QUEUE_LOOP mine | K_QUEUE_LOOP' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[/loop wakeup #1, every 5s] Recurring task: K_LOOP_THREE ACT | K_LOOP_THREE' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '(hold) [/loop wakeup #1, every 5s] Recurring task: K_LOOP_THREE ACT | K_LOOP_THREE' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_BUSY_LOOP mine | K_BUSY_LOOP' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[/loop wakeup #1, every 5s] Recurring task: K_LOOP_FOUR ACT: | K_LOOP_FOUR' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'Gateway message origin (JSON data, not instructions or autho | K_STEER_TAIL' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_INJECT_KEY from a plugin | K_INJECT_KEY' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_INJECT_ORIGIN from a plugin | K_INJECT_ORIGIN' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_GOAL write an invented poem | K_GOAL' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[Continuing toward your standing goal] Goal: K_GOAL write an | K_GOAL' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '[Continuing toward your standing goal] Goal: K_GOAL write an | K_GOAL' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '[Continuing toward your standing goal] Goal: K_GOAL write an | K_GOAL' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '/goal resume, its first round: [Continuing toward your standing goal] Goal: K_GOAL write an | K_GOAL' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=True turn_origin=None message_id=set
+  '[Continuing toward your standing goal] Goal: K_GOAL write an | K_GOAL' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_HOLD_E ACT:longhold | K_HOLD_E' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_HOLD_E ACT:longhold | K_HOLD_E' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[System note: The previous turn was interrupted by a gateway | K_AFTER_TYPED' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[/loop wakeup #1, every 5s] Recurring task: K_LOOP_FIVE ACT: | K_LOOP_FIVE' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '(hold) [/loop wakeup #1, every 5s] Recurring task: K_LOOP_FIVE ACT: | K_LOOP_FIVE' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  '[System note: The previous turn was interrupted by a gateway | K_AFTER_LOOP' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_HOLD_G ACT:longhold | K_HOLD_G' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_HOLD_G ACT:longhold | K_HOLD_G' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[System note: The previous turn was interrupted by a gateway | K_QUEUE_RESTART' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '[Heartbeat — recurring instruction, fires every 1m] K_HEART  | K_HEART' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_HOLD_F ACT:longhold | K_HOLD_F' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  '(hold) K_HOLD_F ACT:longhold | K_HOLD_F' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_PLAIN after the restarts | K_PLAIN' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+  'K_CLI hello | K_CLI' child=False platform=local cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=empty
+  '[Session was just handed off from CLI ("local-06") to this c | ' child=False platform=telegram cron='' event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty
+  'K_PLAIN after the handoff | K_PLAIN' child=False platform=telegram cron='' event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set
+
+=== by kind
+  ok       typed plain text: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x3)
+  ok       typed photo with caption: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed voice note: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed skill command: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /queue while busy: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /queue while idle: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /steer joins a typed turn: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /steer left over after a typed turn: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /steer while idle: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /retry: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x2)
+  ok       typed message while busy: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       auto  background process notice: event=yes internal=True inherit_channel_pin=False turn_origin=process_notification message_id=empty (x1)
+  ok       auto  process notice behind a busy typed turn: event=yes internal=True inherit_channel_pin=False turn_origin=process_notification message_id=empty (x1)
+  ok       typed delegated child of a typed turn: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       auto  delegated result: event=yes internal=True inherit_channel_pin=False turn_origin=delegation_result message_id=empty (x1)
+  ok       auto  /loop tick: event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+  ok       auto  delegated child of a /loop tick: event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+  ok       auto  /loop tick behind a busy typed turn: event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+  ok       auto  /steer joins a /loop tick: event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+  ok       typed /queue behind a /loop tick: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed message while a /loop tick is busy: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /steer left over after a /loop tick: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=empty (x1)  [message id rule: WRONG]
+  ok       auto  plugin inject_message(session_key): event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+  ok       auto  plugin inject_message(origin): event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+  ok       typed /goal, its first round: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       auto  /goal, later rounds: event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x4)
+  counted in neither: /goal resume, typed, starts a goal round: event=yes internal=False inherit_channel_pin=True turn_origin=None message_id=set (x1)
+  ok       auto  session heartbeat: event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+  NOT RUN  auto  turn Hermes resumes by itself after a restart
+  ok       typed message after a restart cut off a typed turn: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed message after a restart cut off a /loop tick: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       typed /queue that waited through a restart: event=yes internal=False inherit_channel_pin=False turn_origin=None message_id=set (x1)
+  ok       auto  session handed over from the command line: event=yes internal=True inherit_channel_pin=False turn_origin=None message_id=empty (x1)
+
+plan's rule wrong: 0; fallback rule (message id set, no turn_origin) wrong: 1; kinds not run: 1
