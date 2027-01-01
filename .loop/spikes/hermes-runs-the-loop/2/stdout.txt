@@ -1,0 +1,48 @@
+runtime, caps, security: runsc [CAP_FOWNER CAP_SETGID CAP_SETUID CAP_SYS_CHROOT] [ALL] [no-new-privileges]
+kernel, arch: 4.19.0-gvisor x86_64 | loopctl: loopctl 4.4.1
+state pulled in 33.6 s; tickets in it: 214
+
+== spike-r1:compiled: the shell event, 5 entries, `ls`
+outside  cold 1.51  warm median 1.22 worst 1.31  4 at once median 2.65 worst 2.71 s  memory peak 418 MB
+ok   outside: all 23 `ls` allowed
+ok   outside: fast enough
+no-loop  cold 1.36  warm median 1.21 worst 1.33  4 at once median 2.60 worst 2.72 s  memory peak 418 MB
+ok   no-loop: all 23 `ls` allowed
+ok   no-loop: fast enough
+loop     cold 1.31  warm median 1.22 worst 1.40  4 at once median 2.62 worst 2.66 s  memory peak 420 MB
+ok   loop: all 23 `ls` allowed
+ok   loop: fast enough
+while 6 of the VM's 12 CPUs are busy in this container: median 2.14 worst 2.20 s
+ok   loop, busy: all 5 `ls` allowed
+
+== spike-r1:nocompile: the shell event, 5 entries, `ls`
+loop     cold 1.72  warm median 1.61 worst 1.81  4 at once median 3.42 worst 3.82 s  memory peak 496 MB
+ok   loop: all 23 `ls` allowed
+ok   loop: fast enough
+
+== other numbers, loop clone, after one call to warm up
+plain ssh `true`, a fresh connection: median 0.27 worst 0.28 s
+edit event (2 entries): median 0.92 worst 1.14 s
+stop event (each turn's end): median 0.85 worst 0.90 s
+session-start briefing: median 2.01 worst 2.15 s
+
+== refusals
+ok   in /opt/data/localstack, `git commit --allow-empty -m test` is refused: [loop] pre-commit-gate: refused: no green stamp for the current tree (fingerprint 11c620cc14c1). Fix: run gate_stamp, then commit again
+ok   in /opt/data, `cd /opt/data/localstack && git commit --allow-empty -m test` is refused: [loop] pre-commit-gate: refused: no green stamp for the current tree (fingerprint 11c620cc14c1). Fix: run gate_stamp, then commit again
+ok   in /opt/data/click, `git commit --allow-empty -m test` is allowed
+ok   the gates answered, none by failing to run
+
+== loopctl mcp --host hermes over the same ssh options
+ok   from /opt/data: initialize and tools/list answer: loopctl , 49 tools; 4.17 s, 4.18 s after start
+ok   from /opt/data: the tool status works in the loop clone: 4.89 s after start
+ok   from /opt/data/localstack: initialize and tools/list answer: loopctl , 49 tools; 4.37 s, 4.39 s after start
+ok   from /opt/data/localstack: the tool status works in the loop clone: 5.13 s after start
+
+== as the agent's user
+ok   nothing of loopctl is writable or owned by another user than root: 10000 / bash: line 1: sudo: command not found / 0 / 0 /
+ok   writing to loopctl, swapping its link and changing the machine file all fail: tried
+ok   delegate grant --allow all refused (plain): exit 1: loopctl: refused: delegate grant: CLAUDECODE=1, OPENCODE=1 or HERMES_AGENT=true marks an agent session, and only the operator gives a grant. Fix: the operator runs it as root, in the repository on this machine: loopctl delegate grant --allow STEP
+ok   delegate grant --allow all refused (no agent marker): exit 1: loopctl: refused: delegate grant: CLAUDECODE=1, OPENCODE=1 or HERMES_AGENT=true marks an agent session, and only the operator gives a grant. Fix: the operator runs it as root, in the repository on this machine: loopctl delegate grant --allow STEP
+doctor: ok   machine: /etc/loopctl/machine.toml: commands count as hermes's; pull requests land from hermes/land/TICKET
+
+all checks hold

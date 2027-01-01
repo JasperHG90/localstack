@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-runs-the-loop",
+  "n": 2,
+  "command": "uv run --no-project python /tmp/claude-1000/s/133574640528/scratchpad/spike-r1/run.py compiled nocompile",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/133574640528/scratchpad/spike-r1/run.py",
+      "copy": "files/run.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/133574640528/scratchpad/spike-r1/probe.py",
+      "copy": "files/probe.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/133574640528/scratchpad/spike-r1/prepare.py",
+      "copy": "files/prepare.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/133574640528/scratchpad/spike-r1/Dockerfile",
+      "copy": "files/Dockerfile"
+    }
+  ],
+  "where": "worktree",
+  "head": "a29701c6c4feb1ce1565d0d357758273e1a1b611",
+  "fingerprint": "b148d868238dfb8386dd51321c5368756d525b732f6a68c0fbbd752ed17e616f",
+  "started_at": "2027-01-01T19:58:14+00:00",
+  "finished_at": "2027-01-01T20:01:34+00:00",
+  "duration_seconds": 199.685,
+  "timeout_seconds": 560.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.4.1",
+  "moved_from": null
+}
