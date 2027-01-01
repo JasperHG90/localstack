@@ -1,0 +1,112 @@
+
+[0] no plugin, no setting: as now
+    web: {}
+    plugin: False
+    search: ['keenable', 'exa', 'parallel', 'firecrawl', 'keenable', 'exa', 'parallel', 'firecrawl']
+    extract: keenable
+    extract_error: 
+    notes: []
+    web tools offered: True
+
+[1] extract_backend: forage
+    web: {"extract_backend": "forage"}
+    plugin: True
+    search: ['forage', 'forage', 'forage', 'forage', 'forage', 'forage', 'forage', 'forage']
+    extract: forage
+    extract_error: 
+    notes: []
+    web tools offered: True
+
+[2] + search_backend: exa
+    web: {"extract_backend": "forage", "search_backend": "exa"}
+    plugin: True
+    search: ['exa', 'exa', 'exa', 'exa', 'exa', 'exa', 'exa', 'exa']
+    extract: forage
+    extract_error: 
+    notes: []
+    web tools offered: True
+
+[3] + backend: exa
+    web: {"extract_backend": "forage", "backend": "exa"}
+    plugin: True
+    search: ['exa', 'exa', 'exa', 'exa', 'exa', 'exa', 'exa', 'exa']
+    extract: forage
+    extract_error: 
+    notes: []
+    web tools offered: True
+
+[4] + provider_tier exa: free
+    web: {"extract_backend": "forage", "provider_tier": {"exa": "free"}}
+    plugin: True
+    search: ['forage', 'forage', 'forage', 'forage', 'forage', 'forage', 'forage', 'forage']
+    extract: forage
+    extract_error: 
+    notes: []
+    web tools offered: True
+
+[5] + search_backend: keyless (no such service)
+    web: {"extract_backend": "forage", "search_backend": "keyless"}
+    plugin: True
+    search: ['nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody']
+    extract: forage
+    extract_error: 
+    notes: ["error: web is configured to use 'keyless' (set via hermes tools), but no registered web search provider has that name. Run 'hermes tools' to change it."]
+    web tools offered: True
+
+[6] + search_backend: searxng, with no SearXNG
+    web: {"extract_backend": "forage", "search_backend": "searxng"}
+    plugin: True
+    search: ['exa', 'exa', 'exa', 'exa', 'exa', 'exa', 'exa', 'exa']
+    extract: forage
+    extract_error: 
+    notes: ["note given to the model: Configured backend 'searxng' failed this call (SEARXNG_URL is not set); result served by the keyless free tier. The next call will use 'searxng' again"]
+    web tools offered: True
+
+[7] same, keyless_rescue: false
+    web: {"extract_backend": "forage", "search_backend": "searxng", "keyless_rescue": false}
+    plugin: True
+    search: ['nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody']
+    extract: forage
+    extract_error: 
+    notes: ['error: SEARXNG_URL is not set']
+    web tools offered: True
+
+[8] plugin changed: is_available is False
+    web: {"extract_backend": "forage"}
+    plugin: True
+    search: ['parallel', 'firecrawl', 'keenable', 'exa', 'parallel', 'firecrawl', 'keenable', 'exa']
+    extract: forage
+    extract_error: 
+    notes: []
+    web tools offered: True
+
+[9] same, forage down
+    web: {"extract_backend": "forage"}
+    plugin: True
+    search: ['exa', 'parallel', 'firecrawl', 'keenable', 'exa', 'parallel', 'firecrawl', 'keenable']
+    extract: exa
+    extract_error: 
+    notes: []
+    web tools offered: True
+
+[10] same, forage down, keyless_rescue: false
+    web: {"extract_backend": "forage", "keyless_rescue": false}
+    plugin: True
+    search: ['exa', 'parallel', 'firecrawl', 'keenable', 'exa', 'parallel', 'firecrawl', 'keenable']
+    extract: nobody
+    extract_error: Could not reach Forage at http://127.0.0.1:9: All connection attempts failed
+    notes: []
+    web tools offered: True
+
+search goes round the four free services, and pages go to forage:
+    [0] turns=True extract=keenable -> False
+    [1] turns=False extract=forage -> False
+    [2] turns=False extract=forage -> False
+    [3] turns=False extract=forage -> False
+    [4] turns=False extract=forage -> False
+    [5] turns=False extract=forage -> False
+    [6] turns=False extract=forage -> False
+    [7] turns=False extract=forage -> False
+    [8] turns=True extract=forage -> True
+    [9] turns=True extract=exa -> False
+    [10] turns=True extract=nobody -> False
