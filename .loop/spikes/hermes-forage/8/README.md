@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-01T20:01:47+00:00'
+  at: '2027-01-01T20:31:03+00:00'
 slug: hermes-forage
 n: 8
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-forage/8
@@ -24,7 +24,7 @@ uv run python /tmp/claude-1000/s/423458436875/scratchpad/spike-forage/r4b.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+No answer to the question. The throwaway VM was still being set up when Lima gave up after 10 minutes, so no probe ran. Lima waited at the step "Docker answers", and the cause was not found. Spike 9 hung the same way, and spike 10 has the result. The VM was deleted afterwards.
 
 ## Files
 
