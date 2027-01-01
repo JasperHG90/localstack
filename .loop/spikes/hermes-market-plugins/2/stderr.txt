@@ -1,0 +1,6 @@
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)

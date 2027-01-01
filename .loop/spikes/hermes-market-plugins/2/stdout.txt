@@ -1,0 +1,29 @@
+plugins: {'enabled': ['mac_tools_guard', 'inbox', 'slop-sans', 'market-desk'], 'disabled': ['hermes-mobile-app-connector'], 'auto_apply': False, 'auto_update_check_hours': 0} security: {'allow_lazy_installs': False}
+x86_64 macOS 26.7.5
+ok   control: a build that is not explicit is refused: pm-runtime: not installed and lazy installs are disabled — run `hermes pm install` to prepare the independent PM runtime
+setup: exit 0, 89.1 s
+Installing the data tools. This can take a few minutes.
+Data tools: installed
+SEC contact email: not set (hermes market-desk setup --email ADDRESS
+Preparing the isolated Hermes runtime…
+  → Installing Python dependencies…
+  ✓ Installing Python dependencies
+  → Installing Python dependencies…
+  ✓ Installing Python dependencies
+
+ok   environment built
+903M	environments
+113M	tools
+922M	cache
+2.5G	.
+setup: exit 0, 3.8 s
+Installing the data tools. This can take a few minutes.
+Data tools: installed
+SEC contact email: not set (hermes market-desk setup --email ADDRESS
+
+ok   a second setup
+market_data {'symbols': ['AAPL'], 'include': ['prices']}: 32.3 s {"prices": [{"symbol": "AAPL", "last_date": "2026-12-31", "last_close": 337.33, "day_pct": -0.78, "month_pct": -3.9, "year_pct": 24.1, "year_low": 246.63, "year_high": 358.54, "currency": "USD"}]}
+ok   a price
+market_data {'symbols': ['AAPL'], 'include': ['filings']}: 0.0 s {"AAPL": {"errors": {"filings": "SEC filings need a contact email first. Open Market Desk's Setup, or run `hermes market-desk setup --email ADDRESS
+worker memory, KB: 233472
+RESULT: the risk does not hold
