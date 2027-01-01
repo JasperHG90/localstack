@@ -114,7 +114,7 @@ trace that shows what the report says.
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `new:.okf/decisions/0084-the-trace-analyst-is-a-program-of-its-own.md`, `.okf/decisions/index.md`, `applications/cluster-maintainer/README.md`, `.okf/nodes/orange-pi-rv2.md`, `.okf/architecture/cluster-c4.md`, `docs/how-to/ask-the-cluster-maintainer.md`, `docs/reference/llm-gateway.md`
+- touches: `new:.okf/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md`, `.okf/decisions/index.md`, `applications/cluster-maintainer/README.md`, `.okf/nodes/orange-pi-rv2.md`, `.okf/architecture/cluster-c4.md`, `docs/how-to/ask-the-cluster-maintainer.md`, `docs/reference/llm-gateway.md`
 - checked by: `kmctl check` and `just pre_commit`
 - seen by: operator
 

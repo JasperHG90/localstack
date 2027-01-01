@@ -5,7 +5,7 @@ description: "The operator's morning brief also covers their Mac: calendar, mail
 slug: hermes-morning-brief
 schema_version: '2.0'
 epic: hermes-macbook
-depends_on: [hermes-reads-aloud, hermes-sends-mail]
+depends_on: []
 tags:
 - plan
 generated:
