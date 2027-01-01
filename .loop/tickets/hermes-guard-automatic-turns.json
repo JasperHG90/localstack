@@ -3,7 +3,7 @@
   "slug": "hermes-guard-automatic-turns",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "f9dcb33e695d13bb0bca187b87b418c2ebc3339363981c2b893f24eb80997f8a",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "a08356fe6f350d83039daab9f96456b30637b64502dbc76cb7d83fe7b510c726",
+    "started_at": "2027-01-01T20:29:30+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "a08356fe6f350d83039daab9f96456b30637b64502dbc76cb7d83fe7b510c726",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T20:29:25+00:00"
+  "at": "2027-01-01T20:29:30+00:00"
 }
