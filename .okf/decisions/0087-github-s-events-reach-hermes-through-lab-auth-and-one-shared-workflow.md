@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-31T20:16:28Z
-status: draft
+status: stable
 sources:
   - resource: .github/workflows/hermes-event.yaml
   - resource: .github/workflows/hermes.yaml
@@ -14,6 +14,9 @@ sources:
 related:
   - /decisions/0085-github-reaches-hermes-through-one-public-path.md
   - /decisions/0027-ci-reaches-the-lab-through-a-public-lab-auth-action-and-per-caller-vault-roles.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-31T22:45:37Z
 ---
 
 # ADR 0087: GitHub's events reach Hermes through lab-auth and one shared workflow
