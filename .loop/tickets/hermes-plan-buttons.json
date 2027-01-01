@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/hermes-plan-buttons",
   "branch": "loop/hermes-plan-buttons",
-  "stamps": [],
+  "stamps": [
+    "0de1153d1308ebe08958d95147b7dca86242cb6ce71f3b5383697fe827b0dbd8"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "9cadef3f3fa8f795a7485c42ba45d86d8aa73663c27a46a25c6a6c3b17124ba7",
@@ -131,5 +133,5 @@
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T14:04:19+00:00"
+  "at": "2027-01-01T14:14:03+00:00"
 }
