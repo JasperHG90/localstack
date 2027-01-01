@@ -1,0 +1,59 @@
+rules under test:
+table inet sandbox_egress
+delete table inet sandbox_egress
+table inet sandbox_egress {
+  chain fence {
+    ct state established,related accept
+    ip daddr 192.168.5.2 tcp dport { 1934, 1936 } accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain ship_fence {
+    ct state established,related accept
+    ip daddr 192.168.5.2 tcp dport 1936 accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain forage_fence {
+    ct state established,related accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "docker0" jump fence
+    iifname "ship0" jump ship_fence
+    iifname "forage0" jump forage_fence
+  }
+  chain output {
+    type filter hook output priority -10; policy accept;
+    oifname { "lo", "docker0", "ship0", "forage0" } accept
+    ip daddr 192.168.5.0/24 meta l4proto { tcp, udp } th dport 53 accept
+    udp dport 67 accept
+    jump fence
+  }
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname { "docker0", "ship0", "forage0" } ct state new drop
+  }
+}
+
+Mac memory free: 56%
+53:53"
+time="2027-01-01T20:51:59+01:00" level=info msg="[hostagent] Not forwarding UDP 192.168.5.15:68"
+time="2027-01-01T20:51:59+01:00" level=info msg="[hostagent] Forwarding UDP from 0.0.0.0:5353 to 127.0.0.1:5353"
+time="2027-01-01T20:51:59+01:00" level=info msg="[hostagent] Forwarding UDP from [::]:5353 to 127.0.0.1:5353"
+time="2027-01-01T20:51:59+01:00" level=info msg="[hostagent] Not forwarding UDP 127.0.0.1:5353"
+time="2027-01-01T20:51:59+01:00" level=info msg="[hostagent] Not forwarding UDP 127.0.0.1:5353"
+time="2027-01-01T20:51:59+01:00" level=info msg="[hostagent] Not forwarding UDP 127.0.0.1:5353"
+time="2027-01-01T20:51:59+01:00" level=info msg="[hostagent] Not forwarding UDP 127.0.0.1:5353"
+time="2027-01-01T20:52:04+01:00" level=info msg="[hostagent] Time sync: guest clock adjusted (was 463ms off)"
+time="2027-01-01T20:52:28+01:00" level=info msg="[hostagent] Forwarding UDP from 0.0.0.0:43992 to 127.0.0.1:43992"
+time="2027-01-01T20:52:30+01:00" level=info msg="[hostagent] Forwarding TCP from 127.0.0.1:41309 to 127.0.0.1:41309"
+time="2027-01-01T20:53:32+01:00" level=info msg="[hostagent] Forwarding UDP from 0.0.0.0:52938 to 127.0.0.1:52938"
+time="2027-01-01T20:55:40+01:00" level=info msg="[hostagent] Forwarding UDP from 0.0.0.0:42751 to 127.0.0.1:42751"
+time="2027-01-01T20:59:56+01:00" level=info msg="[hostagent] Forwarding UDP from 0.0.0.0:55347 to 127.0.0.1:55347"
+time="2027-01-01T21:01:45+01:00" level=fatal msg="did not receive an event with the `running` status"
+left of the throwaway VM: nothing
+NAME       STATUS     SSH                VMTYPE    ARCH      CPUS    MEMORY    DISK      DIR
+sandbox    Running    127.0.0.1:49342    vz        x86_64    12      20GiB     200GiB    ~/.lima/sandbox
