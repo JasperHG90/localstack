@@ -186,6 +186,24 @@ rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
        /opt/data/plugins/github_triage /opt/data/plugins/mac_tools_guard
 cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
 
+# Plugins of Nous Research. Hermes Desktop does not read their pages from here.
+# When this fails, the copies of the last deploy stay.
+LABS_REF="114e41d364297704c6da20bb7ca611fed70fe5d2"
+LABS_SHA256="4a59e5e9dc0957df648afeabc14290063463257ffebc842db4de3281271971f8"
+if curl -fsSL --max-time 120 -o labs.tar.gz \
+     "https://github.com/NousResearch/hermes-labs-plugins/archive/$LABS_REF.tar.gz" \
+   && echo "$LABS_SHA256  labs.tar.gz" | shasum -a 256 -c - \
+   && mkdir -p labs && tar xzf labs.tar.gz -C labs --strip-components=1; then
+  for plugin in inbox market-desk; do
+    rm -rf /opt/data/plugins/$plugin
+    cp -r labs/$plugin /opt/data/plugins/
+  done
+  echo "hermes: hermes-labs-plugins@$LABS_REF synced"
+else
+  echo "hermes: WARN failed to fetch hermes-labs-plugins@$LABS_REF (continuing)"
+fi
+rm -rf labs labs.tar.gz
+
 for profile in triage ship; do
   rm -rf /opt/data/profiles/$profile/plugins
   mkdir -p /opt/data/profiles/$profile/plugins

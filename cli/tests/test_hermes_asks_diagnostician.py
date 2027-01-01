@@ -3,20 +3,25 @@
 The plugin was loaded in the real Hermes image once (spike:hermes-asks-diagnostician/2).
 """
 
+import hashlib
 import json
 import re
+import tarfile
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
 
-from tests.test_agentgateway import APPS, SERVICES, _block
+from tests.test_agentgateway import APPS, REPO_ROOT, SERVICES, _block
+from tests.test_hermes_on_macbook import config_step
 
 AGENT = "/a2a/cluster-diagnostician"
+OURS = ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard"]
 TASK = {"status": {"state": "TASK_STATE_COMPLETED"}, "artifacts": [{"parts": [{"text": "Cause"}]}]}
 FAILED = {"status": {"state": "TASK_STATE_FAILED", "message": {"parts": [{"text": "It broke"}]}}}
 
@@ -109,17 +114,12 @@ def test_hermes_loads_the_tools_and_waits_for_a_whole_diagnosis() -> None:
     text = (SERVICES / "hermes" / "config.yaml").read_text().replace("${runtime_ssh_port}", "1")
     config = yaml.safe_load(text)
     job = (SERVICES / "hermes.hcl").read_text()
-    assert config["plugins"]["enabled"] == [
-        "ask_diagnostician",
-        "ask_maintainer",
-        "github_triage",
-        "mac_tools_guard",
-    ]
     copy = (
         "cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/\n"
     )
     assert copy in job
-    for name in config["plugins"]["enabled"]:
+    assert set(OURS) <= set(config["plugins"]["enabled"])
+    for name in OURS:
         assert re.search(rf'\$\{{{name}\}}\nEOF\n\n +destination = "local/{name}/__init__.py"', job)
         assert re.search(
             rf'\$\{{{name}_yaml\}}\nEOF\n\n +destination = "local/{name}/plugin.yaml"', job
@@ -147,3 +147,145 @@ def test_the_gateway_lets_hermes_ask_both_agents() -> None:
         "diagnostician",
         "orchestrator",
     ]
+
+
+# --- the plugins from NousResearch/hermes-labs-plugins
+
+COMMIT = "114e41d364297704c6da20bb7ca611fed70fe5d2"
+ARCHIVE = f"https://github.com/NousResearch/hermes-labs-plugins/archive/{COMMIT}.tar.gz"
+ARCHIVE_SHA256 = "4a59e5e9dc0957df648afeabc14290063463257ffebc842db4de3281271971f8"
+PAGES = {
+    "slop-sans": "950fbe1187b9470c4e2340a62331fc81f15ff1177f42015c00aef7e35efef67b",
+    "market-desk": "77ad0c6f9eadcf797fdd3e8d17cae84700dc01741c0633d16ec3663ae4c6e432",
+}
+DEPLOYED = ("inbox", "market-desk")
+HOW_TO = REPO_ROOT / "docs" / "how-to" / "add-plugin-pages-to-hermes-desktop.md"
+
+
+class Deploy:
+    """Runs the job's setup script with a made-up archive and a curl that gives it."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder, self.plugins = folder, folder / "data" / "plugins"
+        self.archive, self.asked = folder / "labs.tar.gz", folder / "asked"
+        source = folder / "source" / f"hermes-labs-plugins-{COMMIT}"
+        for name in (*DEPLOYED, "slop-sans"):
+            (source / name / "desktop").mkdir(parents=True)
+            (source / name / "__init__.py").write_text(f"# {name}, new\n")
+            (source / name / "desktop" / "plugin.js").write_text(f"// {name}\n")
+        with tarfile.open(self.archive, "w:gz") as archive:
+            archive.add(source, arcname=source.name)
+        self.source = source
+
+    def earlier(self) -> dict[str, bytes]:
+        for name in DEPLOYED:
+            (self.plugins / name).mkdir(parents=True)
+            (self.plugins / name / "__init__.py").write_text(f"# {name}, old\n")
+            (self.plugins / name / "gone.py").write_text("# only in the old one\n")
+        return self.installed()
+
+    def run(self, *, fails: bool = False, changed: bool = False) -> str:
+        curl = f"""#!/bin/sh
+echo "$@" >> '{self.asked}'
+case "$*" in *hermes-labs-plugins*) ;; *) exit 22 ;; esac
+{"exit 22" if fails else ""}
+while [ $# -gt 0 ]; do
+  [ "$1" = -o ] && exec cp '{self.archive}' "$2"
+  shift
+done
+exec cat '{self.archive}'
+"""
+        digest = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        swap = ("", "") if changed else (ARCHIVE_SHA256, digest)
+        return config_step(self.folder, curl, swap)[1]
+
+    def installed(self) -> dict[str, bytes]:
+        return files(self.plugins, *DEPLOYED, "slop-sans")
+
+
+def files(folder: Path, *names: str) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(folder)): path.read_bytes()
+        for name in names
+        for path in (folder / name).rglob("*")
+        if path.is_file()
+    }
+
+
+@pytest.fixture
+def deploy(tmp_path: Path) -> Deploy:
+    return Deploy(tmp_path)
+
+
+def test_the_setup_script_copies_inbox_and_market_desk(deploy: Deploy) -> None:
+    deploy.earlier()
+    deploy.run()
+    assert deploy.installed() == files(deploy.source, *DEPLOYED)
+
+
+def test_the_plugins_come_from_the_pinned_commit(deploy: Deploy) -> None:
+    deploy.run()
+    asked = re.findall(r"https://\S*hermes-labs-plugins\S*", deploy.asked.read_text())
+    assert asked == [ARCHIVE]
+    checked = re.findall(r"\b[0-9a-f]{64}\b", (SERVICES / "hermes.hcl").read_text())
+    assert checked == [ARCHIVE_SHA256]
+
+
+@pytest.mark.parametrize("earlier", [True, False])
+@pytest.mark.parametrize("problem", ["fails", "changed"])
+def test_the_setup_script_finishes_without_the_plugins(
+    deploy: Deploy, problem: str, earlier: bool
+) -> None:
+    if earlier:
+        deploy.earlier()
+    said = deploy.run(**{problem: True})
+    assert "hermes: config sync complete" in said
+    assert re.search(r"WARN.*hermes-labs-plugins", said)
+
+
+def test_a_failed_download_keeps_the_last_plugins(deploy: Deploy) -> None:
+    before = deploy.earlier()
+    deploy.run(fails=True)
+    assert ARCHIVE in deploy.asked.read_text()
+    assert deploy.installed() == before
+
+
+def test_a_changed_archive_is_not_used(deploy: Deploy) -> None:
+    before = deploy.earlier()
+    deploy.run(changed=True)
+    assert ARCHIVE in deploy.asked.read_text()
+    assert deploy.installed() == before
+
+
+def test_inbox_and_market_desk_are_on() -> None:
+    text = (SERVICES / "hermes" / "config.yaml").read_text().replace("${runtime_ssh_port}", "1")
+    enabled = yaml.safe_load(text)["plugins"]["enabled"]
+    assert sorted(enabled) == sorted([*OURS, *DEPLOYED])
+
+
+def test_market_desk_is_only_beside_the_guard(deploy: Deploy) -> None:
+    deploy.run()
+    data = deploy.plugins.parent
+    homes = [data, data / "profiles" / "triage", data / "profiles" / "ship"]
+    assert [home for home in homes if (home / "plugins" / "market-desk").exists()] == [data]
+    assert (data / "plugins" / "mac_tools_guard" / "__init__.py").is_file()
+
+
+def how_to_code() -> list[str]:
+    return re.findall(r"^```\w*\n(.*?)^```", HOW_TO.read_text(), re.M | re.S)
+
+
+def test_the_how_to_takes_the_pages_of_the_deployed_commit() -> None:
+    [block] = [code for code in how_to_code() if "plugin.js" in code]
+    assert f"commit={COMMIT}\n" in block
+    assert f"for plugin in {' '.join(PAGES)}; do" in block
+    assert "hermes-labs-plugins/$commit/$plugin/desktop/plugin.js" in block
+    assert "desktop-plugins/$plugin/plugin.js" in block
+    for plugin, digest in PAGES.items():
+        assert f"{digest}  {plugin}.js" in block
+
+
+def test_the_how_to_builds_the_data_tools_of_the_live_hermes() -> None:
+    lines = [line for code in how_to_code() for line in code.splitlines()]
+    builds = [line for line in lines if "market-desk setup" in line]
+    assert builds and all("HERMES_HOME=/opt/data" in line for line in builds)

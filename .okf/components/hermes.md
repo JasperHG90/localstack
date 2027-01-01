@@ -98,7 +98,7 @@ its own.
 
 | Task | Lifecycle | What it does |
 |---|---|---|
-| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` to `/opt/data`, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the plugins |
+| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` to `/opt/data`, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the plugins, two of them [from Nous Research](#plugins-from-nous-research) |
 | `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934, for Hermes and for the runtime, and forwards to OpenViking's edge name with a fresh bearer token from `secrets/ov_token` |
 | `llm-token-proxy` | prestart sidecar | The same script on 127.0.0.1:8093, for model calls to agentgateway. agentgateway has no build for an Intel Mac |
 | `github-token-refresher` | prestart sidecar | Keeps an hourly GitHub App token in a file |
@@ -152,6 +152,25 @@ shows as one session under the hermes agent in OpenObserve ([OpenObserve](/compo
 and 9119, over IPv4. A LaunchDaemon loads it at boot into an anchor below `com.apple/`,
 which macOS's own `/etc/pf.conf` evaluates, so a macOS update that replaces that file
 changes nothing here.
+
+## Plugins from Nous Research
+
+The `config` task also fetches `NousResearch/hermes-labs-plugins` at a pinned commit, checks the
+archive's SHA-256, and copies two plugins from it. When that fails, the last copies stay and Hermes
+starts. An install from Hermes Desktop would be off after the next deploy, which writes `config.yaml` from
+git.
+
+- **`inbox`** adds `/inbox`: failed jobs, stuck work and what runs next.
+- **`market-desk`** adds the `market_*` tools for prices and SEC filings, on every platform. Its data tools
+  need an environment that the operator builds once, because a failed build in the deploy would stop
+  Hermes. `mac_tools_guard` refuses `market_add_file` to every session: it reads any document on
+  the Mac (spike:hermes-market-plugins/3).
+- **The pages are not part of the deploy.** Hermes Desktop reads them from its own computer
+  (spike:hermes-market-plugins/1). This goes for the page of `market-desk` and all of `slop-sans`:
+  [How to add plugin pages to Hermes Desktop](../../docs/how-to/add-plugin-pages-to-hermes-desktop.md).
+
+To move to another commit, change it and the SHA-256 in `hermes.hcl`, and the commit and both
+checksums in the how-to. A test compares the commits.
 
 ## The tunnel
 
