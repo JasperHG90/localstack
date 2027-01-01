@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-market-plugins",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -178,8 +178,14 @@
       "to": "building",
       "at": "2027-01-01T19:26:17+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2027-01-01T19:42:44+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T19:41:59+00:00"
+  "at": "2027-01-01T19:42:44+00:00"
 }
