@@ -288,25 +288,33 @@ def test_no_container_path_is_left() -> None:
             assert not re.findall(gone, text), name
 
 
-def run_config_step(tmp_path: Path) -> Path:
-    """The data folder after the job's first task ran."""
+def config_step(
+    tmp_path: Path, curl: str = "#!/bin/sh\nexit 22\n", swap: tuple[str, str] = ("", "")
+) -> tuple[Path, str]:
+    """The data folder after the job's first task ran, and what the task printed."""
     folders, data, stubs = nomad_folders(tmp_path), tmp_path / "data", tmp_path / "stubs"
-    data.mkdir()
+    data.mkdir(exist_ok=True)
     stubs.mkdir()
-    (stubs / "curl").write_text("#!/bin/sh\nexit 22\n")
+    (stubs / "curl").write_text(curl)
     (stubs / "curl").chmod(0o755)
     task = tasks()["config"]
     write_templates(task, folders)
     script = Path(expand(task["Config"]["args"][0], folders))
-    script.write_text(script.read_text().replace("/opt/data", str(data)))
+    script.write_text(script.read_text().replace("/opt/data", str(data)).replace(*swap))
 
-    subprocess.run(
+    ran = subprocess.run(
         ["sh", str(script)],
         env=folders | {"PATH": f"{stubs}:{os.environ['PATH']}"},
         cwd="/",
         check=True,
+        capture_output=True,
+        text=True,
     )
-    return data
+    return data, ran.stdout
+
+
+def run_config_step(tmp_path: Path) -> Path:
+    return config_step(tmp_path)[0]
 
 
 def test_the_config_step_fills_the_data_folder(tmp_path: Path) -> None:

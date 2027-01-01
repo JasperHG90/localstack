@@ -9,6 +9,9 @@ Before a shortcut runs, Hermes asks the operator (ADR 0082). Its question cuts t
 characters, also shows ones the tool ignores, and masks what looks like a secret. So filler could
 hide the shortcut's name, and `PASSWORD=` its input.
 
+`market_add_file` of the plugin market-desk reads any document on the Mac, outside the sandbox that the
+model's own file tools work in (ADR 0066). So no session may call it.
+
 Nothing else with a terminal may get what the Mac's apps say from another session either. So only the
 operator's chat searches earlier sessions: a job can also have its answer delivered to another chat of
 Hermes, whose model then runs as no job. And no job takes the answer of a job that reads the Mac.
@@ -194,6 +197,8 @@ def guard(
 
     # `tool_call` runs the tools its arguments name, in one of several shapes.
     asked = json.dumps(args, default=str) if tool_name == "tool_call" else tool_name
+    if "market_add_file" in asked:
+        return refused("Only the operator adds a file, on the Market Desk page in Hermes Desktop.")
     cron = get_session_env("HERMES_CRON_SESSION", "")
     operator = get_session_env("HERMES_SESSION_PLATFORM", "") == "telegram" and not cron
     if "session_search" in asked and not operator:
