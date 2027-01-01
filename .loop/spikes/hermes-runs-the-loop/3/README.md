@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-01T20:09:35+00:00'
+  at: '2027-01-01T20:11:19+00:00'
 slug: hermes-runs-the-loop
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-runs-the-loop/3
@@ -24,7 +24,15 @@ The command exited 0:
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The risk does not hold: Hermes never answered a question itself. This settles risk 2 for Hermes's side. The real 1.1.2 gateway ran with its real Telegram adapter and MCP client, on a stand-in Telegram server with a scripted model. Every check gave the same result with our `approvals` block and HERMES_YOLO_MODE=true as with both unset.
+
+- **Telegram:** the question came as a message with the buttons `1`, `2` and `Other`, under the text "1. Yes" and "2. No". Yes approved. No, no answer, `skip` and any other typed message refused. A typed `yes` approved. A late Yes, and a Yes from a person who is not allowed in, did nothing. Both of loopctl's forms work: no field, and one yes-or-no field.
+- **Nobody to ask:** a webhook run and a scheduled job got a refusal at once, and no message was sent.
+- **Subagents:** a `delegate_task` child asks in the chat too, with `Allow Once` and `Deny`. That wait is `approvals.timeout` (300 seconds by default), not `agent.clarify_timeout`.
+- **Plugins:** the loop plugin's `modify` put the chat's folder in `repository`, directly and through `tool_call`, next to `mac_tools_guard`, which still kept `mac` to the chat.
+- **Toolsets:** `telegram` needs the entry `loopctl`. A2A, whose list names only `github`, could not find or run the tools. A list that names no configured MCP server gets all of them, so those lists must keep `github`.
+
+Not tested: loopctl itself (a stub sent its two forms), the ssh connection, whether loopctl agrees to ask when sshd started it, a real phone, mail, and the profiles `triage` and `ship`. With `loopctl` in the A2A list, a peer's "yes" reached the open question and counted as no. Only that one wording was tried.
 
 ## Files
 
