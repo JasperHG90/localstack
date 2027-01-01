@@ -20,8 +20,8 @@
       "name": "cli_tests",
       "kind": "gate",
       "command": "uv run --directory cli pytest",
-      "exit": 0,
-      "passed": true,
+      "exit": 1,
+      "passed": false,
       "tests_passed": null,
       "note": null,
       "input_fingerprint": null,
@@ -173,8 +173,8 @@
       "observe": false
     }
   ],
-  "green": true,
-  "at": "2027-01-01T19:41:58+00:00",
+  "green": false,
+  "at": "2027-01-01T19:50:06+00:00",
   "commit": null,
   "by": "process:loopctl/4.4.1"
 }

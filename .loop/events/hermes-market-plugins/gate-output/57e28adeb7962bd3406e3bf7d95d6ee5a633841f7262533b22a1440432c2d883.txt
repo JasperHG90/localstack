@@ -1,0 +1,337 @@
+en = tmp_path / "file.env"
+>       token.write_text("TELEGRAM_BOT_TOKEN=x")
+
+tests/test_hermes_openviking_tools.py:488: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-451/test_a_file_only_hermes_has_is0/file.env')
+data = 'TELEGRAM_BOT_TOKEN=x', encoding = 'locale', errors = None
+newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+_______________ test_a_file_only_hermes_has_is_refused[file://] ________________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+wrapper = <module 'plugins.memory.openviking_tools' from '/home/vscode/workspace.worktrees/hermes-market-plugins/applications/hermes/openviking_tools/__init__.py'>
+runtime_files = {}
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-451/test_a_file_only_hermes_has_is1')
+scheme = 'file://'
+
+    @pytest.mark.parametrize("scheme", ["", "file://"])
+    def test_a_file_only_hermes_has_is_refused(
+        wrapper: types.ModuleType, runtime_files: dict[str, str], tmp_path: Path, scheme: str
+    ) -> None:
+        token = tmp_path / "file.env"
+>       token.write_text("TELEGRAM_BOT_TOKEN=x")
+
+tests/test_hermes_openviking_tools.py:488: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-451/test_a_file_only_hermes_has_is1/file.env')
+data = 'TELEGRAM_BOT_TOKEN=x', encoding = 'locale', errors = None
+newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+_____________________ test_commits_have_the_app_as_author ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-451/test_commits_have_the_app_as_a0')
+
+    def test_commits_have_the_app_as_author(tmp_path: Path) -> None:
+        [settings] = re.findall(
+            r'^if \[ -n "\$GIT_PUSH_PROXY" \]; then\n.*?^fi$',
+            (IMAGE / "start.sh").read_text(),
+            re.M | re.S,
+        )
+        environment = {
+            "PATH": os.environ["PATH"],
+            "HOME": str(tmp_path),
+            "GIT_CONFIG_SYSTEM": str(tmp_path / "system"),
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_PUSH_PROXY": "127.0.0.1:1",
+        }
+        run = functools.partial(
+            subprocess.run, cwd=tmp_path, env=environment, check=True, capture_output=True, text=True
+        )
+>       run(["sh", "-ec", settings])
+
+tests/test_hermes_runtime.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['sh', '-ec', 'if [ -n "$GIT_PUSH_PROXY" ]; then\n  git config --system "url.http://$GIT_PUSH_PROXY/.pushInsteadOf" h...tack-hermes[bot]"\n  git config --system user.email "369121694+localstack-hermes[bot]@users.noreply.github.com"\nfi'],)
+kwargs = {'cwd': PosixPath('/tmp/pytest-of-vscode/pytest-451/test_commits_have_the_app_as_a0'), 'env': {'PATH': '/home/vscode/w...t-451/test_commits_have_the_app_as_a0/system', 'GIT_CONFIG_GLOBAL': '/dev/null', ...}, 'text': True, 'stdout': -1, ...}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['sh', '-ec', 'if [ -n "$GIT_PUSH_PROXY" ]; then\n  git config --system "url.http://$GIT_PUSH_PROXY/.pushInsteadOf" https://github.com/\n  # GitHub links commits with this address to the App. The number is its bot account\'s id.\n  git config --system user.name "localstack-hermes[bot]"\n  git config --system user.email "369121694+localstack-hermes[bot]@users.noreply.github.com"\nfi']' returned non-zero exit status 4.
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/subprocess.py:578: CalledProcessError
+_____________ test_a_verified_download_is_installed_and_executable _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-451/test_a_verified_download_is_in0')
+releases = <tests.fixtures.releases.ReleaseServer object at 0xffff8b061e50>
+base = 'http://127.0.0.1:34405'
+
+    def test_a_verified_download_is_installed_and_executable(
+        tmp_path: Path, releases: ReleaseServer, base: str
+    ) -> None:
+        archive = build_archive(TOOL, fake_binary(TOOL, VERSION))
+        publish(releases.files, TOOL, VERSION, TARGET, archive)
+        into = tmp_path / "bin"
+    
+>       path = install_tool(TOOL, VERSION, TARGET, directory=into, base=base)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_install.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/localstack_cli/install.py:167: in install_tool
+    staged.write_bytes(binary)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-451/test_a_verified_download_is_in0/bin/.nomad.incoming')
+data = b'#!/bin/sh\nif [ "$1" = version ]; then echo "Nomad v9.8.5"; fi\n'
+
+    def write_bytes(self, data):
+        """
+        Open the file in bytes mode, write to it, and close the file.
+        """
+        # type-check for the buffer interface before truncating the file
+        view = memoryview(data)
+>       with self.open(mode='wb') as f:
+             ^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:796: OSError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/getpass.py:66: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+tests/test_hermes_on_macbook.py::test_telegram_shows_no_link_previews
+  /home/vscode/workspace.worktrees/hermes-market-plugins/cli/.venv/lib/python3.14/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1375 (run)
+  
+  Traceback (most recent call last):
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 52, in write_atomic
+      f.flush()
+      ~~~~~~~^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 67, in run
+      write_atomic(dest, gh_token + "\n", mode)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 50, in write_atomic
+      with os.fdopen(fd, "w") as f:
+           ~~~~~~~~~^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1025, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 72, in run
+      log(f"mint failed, keeping the current file ({left:.0f}s left): {type(e).__name__}: {e}")
+      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 25, in log
+      print(f"github-token-refresher: {msg}", file=sys.stderr, flush=True)
+      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_hermes_on_macbook.py::test_the_proxy_replaces_the_callers_credentials
+  /home/vscode/workspace.worktrees/hermes-market-plugins/cli/.venv/lib/python3.14/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1369 (run)
+  
+  Traceback (most recent call last):
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 52, in write_atomic
+      f.flush()
+      ~~~~~~~^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 67, in run
+      write_atomic(dest, gh_token + "\n", mode)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 50, in write_atomic
+      with os.fdopen(fd, "w") as f:
+           ~~~~~~~~~^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1025, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 72, in run
+      log(f"mint failed, keeping the current file ({left:.0f}s left): {type(e).__name__}: {e}")
+      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/vscode/workspace.worktrees/hermes-market-plugins/deployments/applications/services/hermes/github_token_refresher.py", line 25, in log
+      print(f"github-token-refresher: {msg}", file=sys.stderr, flush=True)
+      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_hermes_on_macbook.py::test_the_config_step_fills_the_data_folder
+FAILED tests/test_hermes_on_macbook.py::test_the_mac_guard_is_installed_and_enabled
+FAILED tests/test_hermes_on_macbook.py::test_an_update_of_the_app_keeps_its_certificate
+FAILED tests/test_hermes_on_macbook.py::test_a_change_to_the_window_builds_the_app_again
+FAILED tests/test_hermes_on_macbook.py::test_the_github_mcp_server_gets_the_refreshers_token
+FAILED tests/test_hermes_on_macbook.py::test_git_gets_the_refreshers_token - ...
+FAILED tests/test_hermes_on_macbook.py::test_git_asks_no_helper_set_before_ours
+FAILED tests/test_hermes_on_macbook.py::test_the_start_syncs_then_prunes_then_runs_the_gateway
+FAILED tests/test_hermes_on_macbook.py::test_both_token_proxies_listen_on_loopback
+FAILED tests/test_hermes_on_macbook.py::test_an_idle_chat_does_not_end_another_chats_command
+FAILED tests/test_hermes_on_macbook.py::test_the_ssh_wrapper_understands_how_1_1_2_closes_a_connection
+FAILED tests/test_hermes_on_macbook.py::test_the_push_proxy_listens_on_loopback
+FAILED tests/test_hermes_on_macbook.py::test_terraform_refuses_a_bad_push_branch_list
+FAILED tests/test_hermes_openviking_tools.py::test_a_runtime_file_is_saved_under_its_own_name[]
+FAILED tests/test_hermes_openviking_tools.py::test_a_runtime_file_is_saved_under_its_own_name[file://]
+FAILED tests/test_hermes_openviking_tools.py::test_a_runtime_file_saved_to_a_parent_creates_it
+FAILED tests/test_hermes_openviking_tools.py::test_a_file_only_hermes_has_is_refused[]
+FAILED tests/test_hermes_openviking_tools.py::test_a_file_only_hermes_has_is_refused[file://]
+FAILED tests/test_hermes_runtime.py::test_commits_have_the_app_as_author - su...
+FAILED tests/test_install.py::test_a_verified_download_is_installed_and_executable
+ERROR tests/commands/test_deps.py::test_an_install_that_does_not_settle_still_exits_non_zero
+ERROR tests/test_hermes_github_triage.py::test_only_the_operators_tap_counts[Only post it]
+ERROR tests/test_hermes_github_triage.py::test_only_the_operators_tap_counts[Drop it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_works_after_a_restart[Build it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_works_after_a_restart[Only post it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_works_after_a_restart[Drop it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_that_failed_can_be_repeated[Build it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_that_failed_can_be_repeated[Only post it]
+ERROR tests/test_hermes_github_triage.py::test_the_result_comes_when_the_buttons_cannot_change[error0]
+ERROR tests/test_hermes_github_triage.py::test_the_result_comes_when_the_buttons_cannot_change[error1]
+ERROR tests/test_hermes_github_triage.py::test_a_private_repository_keeps_the_buttons
+ERROR tests/test_hermes_github_triage.py::test_a_tap_after_the_command_only_clears_the_buttons
+ERROR tests/test_hermes_on_macbook.py::test_the_proxy_streams_an_answer - OSE...
+ERROR tests/test_hermes_on_macbook.py::test_the_proxy_closes_on_a_cut_answer
+ERROR tests/test_hermes_on_macbook.py::test_the_proxy_replaces_the_callers_credentials
+ERROR tests/test_hermes_on_macbook.py::test_start_writes_the_keys_from_the_environment
+ERROR tests/test_hermes_on_macbook.py::test_start_drops_the_keys_from_the_environment
+ERROR tests/test_hermes_on_macbook.py::test_the_sandbox_sends_only_pushes_to_the_proxy
+= 20 failed, 2497 passed, 27 deselected, 17 warnings, 18 errors in 320.12s (0:05:20) =
