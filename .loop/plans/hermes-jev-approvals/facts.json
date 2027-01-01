@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-jev-approvals",
+  "plan_hash": "29d73b8e39fc1e4812a2ab400bdbc3ad977d737d8a5a2b88a57c3ed9b665607a",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes runs risky commands from a chat without any check."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes has no credential for the decision model that the plugin can use."
+    },
+    {
+      "id": "P3",
+      "text": "With approvals on, Hermes refuses risky commands in turns where nobody can answer."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A risky command from a chat runs only after the decision model or the operator approves it."
+    },
+    {
+      "id": "G2",
+      "text": "Scheduled jobs, webhooks and the profiles `triage` and `ship` keep working as they do now."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The decision model judges each marked command in a chat, and the operator is asked when it does not approve",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2",
+        "O3"
+      ],
+      "needs_index": [
+        1,
+        2
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "cli/tests/test_hermes_on_macbook.py"
+      ],
+      "checked_by": "tests of the setup script with a good, a changed and a missing archive and of the settings, and live in Telegram one harmless and one destructive marked command on a scratch folder",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The gateway has a key for Hermes's approvals that may use one model",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/variables.tf",
+        "deployments/applications/secrets.tf",
+        "deployments/applications/services.tf",
+        "docs/reference/llm-gateway.md"
+      ],
+      "checked_by": "a test of the key's model list and its path in Vault, and a live call with another model that gets a 403",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O3",
+      "change": "Turns where nobody can answer run marked commands as they do now",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/config.yaml",
+        "cli/tests/test_hermes_on_macbook.py"
+      ],
+      "checked_by": "a test of `cron_mode`, `unattended_mode` and both profiles' mode, and live one scheduled job that runs a marked command on a scratch folder",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "The pages and a decision record say what is judged, by which model, and what is not",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/hermes.md",
+        "docs/reference/llm-gateway.md",
+        ".okf/decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md"
+      ],
+      "checked_by": "`kmctl check`",
+      "seen_by": "operator"
+    }
+  ]
+}
