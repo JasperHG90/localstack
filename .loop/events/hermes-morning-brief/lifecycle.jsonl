@@ -15,3 +15,4 @@
 {"at": "2026-12-31T21:14:39+00:00", "kind": "unblock", "schema_version": "1.0"}
 {"agent": "loop-eval-writer", "at": "2026-12-31T21:16:34+00:00", "hash": "ffff57d9d76176b43ace1dbf8dd74c00cec6e69ec92033347cc6235fa1bc9167", "kind": "eval-written", "rows": 11, "schema_version": "1.0"}
 {"at": "2026-12-31T21:17:06+00:00", "grant": "g34", "hash": "ffff57d9d76176b43ace1dbf8dd74c00cec6e69ec92033347cc6235fa1bc9167", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
+{"at": "2027-01-01T11:23:30+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
