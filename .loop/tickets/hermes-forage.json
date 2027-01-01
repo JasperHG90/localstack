@@ -3,7 +3,7 @@
   "slug": "hermes-forage",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "3d6608b2cbce57dd191b49a32826b26d96c879ef657dc22c62d37baf2f20fd46",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "133a19b63b812257b9f45da967fad87327ec3fa19760821d7846d66290537831",
+    "started_at": "2027-01-01T20:39:58+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "133a19b63b812257b9f45da967fad87327ec3fa19760821d7846d66290537831",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T20:39:52+00:00"
+  "at": "2027-01-01T20:39:58+00:00"
 }
