@@ -1,0 +1,326 @@
+    OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+________ ERROR at setup of test_the_guard_refuses_all_tools_without_ssh ________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_the_guard_refuses_all_too0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7b7e69e0>
+
+    @pytest.fixture
+    def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+>       yield from open_ship(tmp_path, monkeypatch)
+
+tests/test_hermes_github_ship.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_github_triage.py:1031: in open_ship
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hermes_github_triage.py:521: in open_lab
+    (tmp_path / "alloc" / "data" / "github-token").write_text("made-up\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_the_guard_refuses_all_too0/alloc/data/github-token')
+data = 'made-up\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+_________ ERROR at setup of test_a_build_run_gets_only_the_named_tools _________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_a_build_run_gets_only_the0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7b7e7540>
+
+    @pytest.fixture
+    def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+>       yield from open_ship(tmp_path, monkeypatch)
+
+tests/test_hermes_github_ship.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_github_triage.py:1031: in open_ship
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hermes_github_triage.py:521: in open_lab
+    (tmp_path / "alloc" / "data" / "github-token").write_text("made-up\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_a_build_run_gets_only_the0/alloc/data/github-token')
+data = 'made-up\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+____ ERROR at setup of test_the_tool_opens_one_pull_request_from_the_store _____
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_the_tool_opens_one_pull_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7bb03a80>
+
+    @pytest.fixture
+    def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+>       yield from open_ship(tmp_path, monkeypatch)
+
+tests/test_hermes_github_ship.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_github_triage.py:1031: in open_ship
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hermes_github_triage.py:521: in open_lab
+    (tmp_path / "alloc" / "data" / "github-token").write_text("made-up\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_the_tool_opens_one_pull_r0/alloc/data/github-token')
+data = 'made-up\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+_______ ERROR at setup of test_an_open_pull_request_is_not_opened_again ________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_an_open_pull_request_is_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7bb00a60>
+
+    @pytest.fixture
+    def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+>       yield from open_ship(tmp_path, monkeypatch)
+
+tests/test_hermes_github_ship.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_github_triage.py:1031: in open_ship
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hermes_github_triage.py:521: in open_lab
+    (tmp_path / "alloc" / "data" / "github-token").write_text("made-up\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_an_open_pull_request_is_n0/alloc/data/github-token')
+data = 'made-up\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+_______ ERROR at setup of test_a_failed_check_gets_three_tries_in_a_row ________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_a_failed_check_gets_three0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7b7e7850>
+
+    @pytest.fixture
+    def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+>       yield from open_ship(tmp_path, monkeypatch)
+
+tests/test_hermes_github_ship.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_github_triage.py:1031: in open_ship
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hermes_github_triage.py:521: in open_lab
+    (tmp_path / "alloc" / "data" / "github-token").write_text("made-up\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_a_failed_check_gets_three0/alloc/data/github-token')
+data = 'made-up\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+=================================== FAILURES ===================================
+_______________ test_the_build_profile_has_a_sandbox_of_its_own ________________
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_the_build_profile_has_a_s0')
+
+    def test_the_build_profile_has_a_sandbox_of_its_own(tmp_path: Path) -> None:
+>       data = run_config_step(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_hermes_github_ship.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_on_macbook.py:268: in run_config_step
+    (stubs / "curl").write_text("#!/bin/sh\nexit 22\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-323/test_the_build_profile_has_a_s0/stubs/curl')
+data = '#!/bin/sh\nexit 22\n', encoding = 'locale', errors = None
+newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+_____ test_the_second_sandbox_reaches_only_the_internet_and_the_push_proxy _____
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+    def test_the_second_sandbox_reaches_only_the_internet_and_the_push_proxy() -> None:
+>       [sshd] = tasks(JOB).values()
+                 ^^^^^^^^^^
+
+tests/test_hermes_github_ship.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_on_macbook.py:154: in tasks
+    return {task["Name"]: task for group in groups(name).values() for task in group["Tasks"]}
+                                            ^^^^^^^^^^^^
+tests/test_hermes_on_macbook.py:150: in groups
+    return {group["Name"]: group for group in job(name)["TaskGroups"]}
+                                              ^^^^^^^^^
+tests/test_hermes_on_macbook.py:138: in job
+    given.write_text(json.dumps(arguments(name)))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmpcxh5oidw/values.json')
+data = '{"git_push_proxy": "192.168.5.2:1936", "version": "0.1.4", "ssh_secret": "stand-in-ssh_secret", "authorized_keys": "stand-in-authorized_keys"}'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/getpass.py:66: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_hermes_github_ship.py::test_the_build_profile_has_a_sandbox_of_its_own
+FAILED tests/test_hermes_github_ship.py::test_the_second_sandbox_reaches_only_the_internet_and_the_push_proxy
+ERROR tests/test_hermes_git_push.py::test_a_push_to_a_hermes_branch_arrives
+ERROR tests/test_hermes_git_push.py::test_the_proxy_reads_the_present_token
+ERROR tests/test_hermes_git_push.py::test_a_push_outside_hermes_branches_is_refused[refs0]
+ERROR tests/test_hermes_git_push.py::test_a_push_outside_hermes_branches_is_refused[refs1]
+ERROR tests/test_hermes_git_push.py::test_a_push_outside_hermes_branches_is_refused[refs2]
+ERROR tests/test_hermes_git_push.py::test_a_push_outside_hermes_branches_is_refused[refs3]
+ERROR tests/test_hermes_git_push.py::test_a_push_outside_hermes_branches_is_refused[refs4]
+ERROR tests/test_hermes_git_push.py::test_a_push_outside_hermes_branches_is_refused[refs5]
+ERROR tests/test_hermes_git_push.py::test_only_public_repositories_of_the_operator_take_a_push[JasperHG90/private]
+ERROR tests/test_hermes_git_push.py::test_only_public_repositories_of_the_operator_take_a_push[JasperHG90/unknown]
+ERROR tests/test_hermes_git_push.py::test_only_public_repositories_of_the_operator_take_a_push[JasperHG90/broken]
+ERROR tests/test_hermes_git_push.py::test_only_public_repositories_of_the_operator_take_a_push[someone/public]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[GET-/JasperHG90/public.git/info/refs?service=git-upload-pack--headers0]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[GET-/JasperHG90/public.git/info/refs--headers1]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-upload-pack-0000-headers2]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[GET-/JasperHG90/../someone/public.git/info/refs?service=git-receive-pack--headers3]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[GET-/repos/JasperHG90/public--headers4]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[GET-/JasperHG90/public.git/git-receive-pack--headers5]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-receive-pack-00770000000000000000000000000000000000000000 1111111111111111111111111111111111111111 refs/heads/hermes/x\x00report-status0000-headers6]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-receive-pack-zzzz0000000000000000000000000000000000000000 1111111111111111111111111111111111111111 refs/heads/hermes/x\x00report-status-headers7]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-receive-pack-000100770000000000000000000000000000000000000000 1111111111111111111111111111111111111111 refs/heads/hermes/x\x00report-status0000-headers8]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-receive-pack-00770000000000000000000000000000000000000000 1111111111111111111111111111111111111111 refs/heads/hermes/x\x00report-status-headers9]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-receive-pack-001bpush-cert\x00report-status00770000000000000000000000000000000000000000 1111111111111111111111111111111111111111 refs/heads/hermes/x\x00report-status0000-headers10]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-receive-pack-0000PACK-headers11]
+ERROR tests/test_hermes_git_push.py::test_anything_but_a_readable_push_is_refused[POST-/JasperHG90/public.git/git-receive-pack--headers12]
+ERROR tests/test_hermes_git_push.py::test_a_body_without_a_sane_length_is_not_read[Content-Length: -1]
+ERROR tests/test_hermes_git_push.py::test_a_body_without_a_sane_length_is_not_read[Content-Length: +5]
+ERROR tests/test_hermes_git_push.py::test_a_body_without_a_sane_length_is_not_read[Content-Length: 99999999999]
+ERROR tests/test_hermes_git_push.py::test_a_body_without_a_sane_length_is_not_read[Transfer-Encoding: chunked\r\n\r\n-1]
+ERROR tests/test_hermes_git_push.py::test_a_body_without_a_sane_length_is_not_read[Transfer-Encoding: chunked\r\n\r\n0x10]
+ERROR tests/test_hermes_git_push.py::test_a_body_without_a_sane_length_is_not_read[Transfer-Encoding: chunked\r\n\r\nffffffff]
+ERROR tests/test_hermes_git_push.py::test_idle_connections_are_limited - subp...
+ERROR tests/test_hermes_git_push.py::test_git_shows_why_a_push_was_refused - ...
+ERROR tests/test_hermes_github_ship.py::test_the_run_gets_the_approved_text_and_not_the_issues
+ERROR tests/test_hermes_github_ship.py::test_the_guard_refuses_all_tools_without_ssh
+ERROR tests/test_hermes_github_ship.py::test_a_build_run_gets_only_the_named_tools
+ERROR tests/test_hermes_github_ship.py::test_the_tool_opens_one_pull_request_from_the_store
+ERROR tests/test_hermes_github_ship.py::test_an_open_pull_request_is_not_opened_again
+ERROR tests/test_hermes_github_ship.py::test_a_failed_check_gets_three_tries_in_a_row
+= 2 failed, 2453 passed, 27 deselected, 15 warnings, 39 errors in 250.19s (0:04:10) =
