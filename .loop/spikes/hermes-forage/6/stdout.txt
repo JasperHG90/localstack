@@ -1,0 +1,62 @@
+
+== 5 pages in one request
+VM available memory 19004 MB
+forage 1.4.5 healthy after 4.3 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+limit: 4294967296
+    https://www.theguardian.com/international: browser+readability, 43256 chars 
+    https://www.bbc.com/news: browser+readability, 19327 chars 
+    https://www.theverge.com/: browser+readability, 13613 chars 
+    https://www.nasa.gov/: browser+readability, 622 chars 
+    https://en.wikipedia.org/wiki/List_of_Unicode_characters: browser+readability, 607357 chars 
+    metric: forage_browser_renders_total{engine="scrapling",status="ok"} 5.0
+5 pages in one request: 37.9 s, killed: False, peak used 2713 MB, peak with file cache 2746 MB, most tasks 233
+pages the browser rendered: 5 of 5
+
+== 5 pages in five requests
+VM available memory 18939 MB
+forage 1.4.5 healthy after 5.4 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+limit: 4294967296
+    https://www.theguardian.com/international: browser+readability, 43256 chars 
+    https://www.bbc.com/news: browser+readability, 19327 chars 
+    https://www.theverge.com/: browser+readability, 13594 chars 
+    https://en.wikipedia.org/wiki/List_of_Unicode_characters: browser+readability, 618121 chars 
+    https://www.nasa.gov/: browser+readability, 622 chars 
+    metric: forage_browser_renders_total{engine="scrapling",status="ok"} 5.0
+5 pages in five requests: 37.6 s, killed: False, peak used 2935 MB, peak with file cache 2950 MB, most tasks 290
+pages the browser rendered: 5 of 5
+
+== 10 pages in ten requests
+VM available memory 18915 MB
+forage 1.4.5 healthy after 5.3 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+limit: 4294967296
+    https://www.bbc.com/news: browser+readability, 19323 chars 
+    https://github.com/torvalds/linux: browser+readability, 6041 chars 
+    https://www.theguardian.com/international: browser+readability, 43253 chars 
+    https://en.wikipedia.org/wiki/World_War_II: browser+readability, 411249 chars 
+    https://www.ikea.com/nl/nl/: browser+readability, 2092 chars 
+    https://en.wikipedia.org/wiki/List_of_Unicode_characters: browser+readability, 618121 chars 
+    https://nos.nl/: browser+readability, 4783 chars 
+    https://www.nasa.gov/: browser+readability, 622 chars 
+    https://www.theverge.com/: browser+readability, 13179 chars 
+    https://www.nationalgeographic.com/: browser+readability, 526 chars 
+    metric: forage_browser_renders_total{engine="scrapling",status="ok"} 10.0
+10 pages in ten requests: 57.7 s, killed: False, peak used 3773 MB, peak with file cache 3810 MB, most tasks 368
+pages the browser rendered: 10 of 10
+
+== 4 searches and 2 pages
+VM available memory 18981 MB
+forage 1.4.5 healthy after 4.3 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+limit: 4294967296
+    https://quotes.toscrape.com/js/: browser+readability, 1064 chars 
+    https://en.wikipedia.org/wiki/Bicycle: browser+readability, 162044 chars 
+    search how to prune an apple tree: 5 results, 26.6 s, engines {'google': 'ok'} 
+    search python asyncio tutorial: 5 results, 27.3 s, engines {'google': 'ok'} 
+    search recept erwtensoep: 5 results, 28.7 s, engines {'google': 'ok'} 
+    search beste fietsroutes Veluwe: 5 results, 30.1 s, engines {'google': 'ok'} 
+    metric: forage_browser_renders_total{engine="scrapling",status="ok"} 2.0
+4 searches and 2 pages: 30.1 s, killed: False, peak used 2083 MB, peak with file cache 2105 MB, most tasks 421
+result pages asked, and failures: (4, [])
