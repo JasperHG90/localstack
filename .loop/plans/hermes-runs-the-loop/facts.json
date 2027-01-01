@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-runs-the-loop",
-  "plan_hash": "0769292d75499e2da3dbdd77a490f94b351cebc7a898df25019e291700c4d5e8",
+  "plan_hash": "20f7742d679f2b7d9bae36daa6386cb0e8fc178d8dc535a702bfd8aa25244966",
   "problems": [
     {
       "id": "P1",
@@ -30,9 +30,10 @@
         "new:deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
         "deployments/applications/services/hermes.hcl",
         "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services.tf",
         ".okf/components/hermes.md"
       ],
-      "checked_by": "`loopctl doctor` in the sandbox, a refused commit, and one ticket landed from Telegram",
+      "checked_by": "tests on the rendered job, config and image, then a refused commit and one ticket landed from Telegram",
       "seen_by": "operator"
     }
   ]
