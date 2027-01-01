@@ -1368,5 +1368,5 @@ def test_hermes_asks_before_it_runs_a_shortcut() -> None:
     listed = source.split("\nTOOLS = (")[1].split(")")[0]
     others = {f"mcp__mac__{name.strip()}" for name in listed.split(",") if name.strip()}
     others.remove("mcp__mac__shortcuts_run")
-    assert len(others) == 32
+    assert len(others) == 33
     assert not [n for n in others if any(fnmatch.fnmatch(n, key) for key in approvals["tools"])]

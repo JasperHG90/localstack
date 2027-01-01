@@ -462,7 +462,9 @@ the Mac.
   `MacTools call read_text` in `main.swift`: PDFKit gives a PDF's text, and Vision reads a picture
   or the pages of a PDF with no text layer. **`files_search` opens each file itself,** because
   Spotlight is off on the MacBook at the operator's wish. It searches the text of files in the
-  three folders, PDFs and pictures included, and gives a snippet for each match.
+  three folders, PDFs and pictures included, newest files first, and gives a snippet for each
+  match. It reports files it could not read and stops after 60 seconds with a note when it has
+  not seen every file. A PDF page with text and a scanned page in the same file are both read.
 - **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
   `pre_tool_call` hook. Other sessions still see the tool names. The one exception is a scheduled
   job that has only the `mac` tools and whose answer only the operator gets

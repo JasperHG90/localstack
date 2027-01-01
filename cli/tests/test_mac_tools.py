@@ -596,6 +596,9 @@ def test_a_pdf_and_a_picture_are_read_on_the_mac(
     assert "import PDFKit" in SWIFT and "import Vision" in SWIFT
     assert "PDFDocument(url: url)" in SWIFT and "page.string" in SWIFT
     assert "VNRecognizeTextRequest()" in SWIFT and "thumbnail(of:" in SWIFT
+    pdf = block(SWIFT, "func readPDF(")
+    assert "if pages.isEmpty" not in pdf
+    assert pdf.index("page.string") < pdf.index("thumbnail(of:") < pdf.index("recognize(picture)")
     handler = SWIFT.split("func answer(")[1].split("\n}\n")[0]
     assert re.search(r'^  case .*"read_text"', handler, re.M)
 
@@ -614,23 +617,111 @@ def test_files_search_opens_each_file_for_its_text(
     (home / "Documents/.hidden").write_text("parcel hidden\n")
     (home / "secret.txt").write_text("parcel secret\n")
     native_app(tmp_path, server, monkeypatch)
-    found = json.loads(registered["files_search"](text="PARCEL"))
+    answer = json.loads(registered["files_search"](text="PARCEL"))
+    found = answer["found"]
     paths = [file["path"] for file in found]
     assert set(paths) == {"Desktop/parcel.txt", "Documents/parcel.pdf"}
     assert all("snippet" in file for file in found)
+    assert answer["skipped"] == [] and answer["incomplete"] is False
     assert [
         file["path"]
-        for file in json.loads(registered["files_search"](text="parcel", folder="Desktop"))
+        for file in json.loads(registered["files_search"](text="parcel", folder="Desktop"))["found"]
     ] == ["Desktop/parcel.txt"]
-    assert [file["path"] for file in json.loads(registered["files_search"](text="100%"))] == [
-        "Downloads/note.md"
-    ]
-    assert len(json.loads(registered["files_search"](text="parcel", limit=1))) == 1
+    assert [
+        file["path"] for file in json.loads(registered["files_search"](text="100%"))["found"]
+    ] == ["Downloads/note.md"]
+    assert len(json.loads(registered["files_search"](text="parcel", limit=1))["found"]) == 1
     with pytest.raises(server.Refused):
         server.files_search("  ")
     with pytest.raises(server.Refused):
         server.files_search("parcel", folder="/etc")
     assert "mdfind" not in (APP / "server.py").read_text()
+
+
+def test_files_search_finds_words_across_a_line_break(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    add_files(home)
+    (home / "Documents/parcel.txt").write_text("Your parcel\narrives on Tuesday.\n")
+    native_app(tmp_path, server, monkeypatch)
+    for asked in ("parcel arrives", "parcel\n  arrives"):
+        found = server.files_search(asked)["found"]
+        assert [file["path"] for file in found] == ["Documents/parcel.txt"]
+        assert "parcel arrives" in found[0]["snippet"]
+
+
+def test_files_search_reports_files_it_could_not_read(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    add_files(home)
+    (home / "Documents/broken.pdf").write_bytes(b"%PDF-1.4\n")
+    body = 'print(json.dumps({"error": "this PDF could not be opened"}))'
+    monkeypatch.setattr(server, "APP", program(tmp_path / "MacTools", body))
+    answer = server.files_search("parcel")
+    assert answer["found"] == []
+    assert answer["skipped"] == ["Documents/broken.pdf"]
+    assert answer["incomplete"] is False
+
+
+def test_files_search_reads_the_end_of_a_long_text_file(home: Path, server: ModuleType) -> None:
+    add_files(home)
+    (home / "Documents/long.txt").write_text("x " * 50_000 + "needle at the end\n")
+    found = server.files_search("needle")["found"]
+    assert [file["path"] for file in found] == ["Documents/long.txt"]
+
+
+def test_files_search_reads_the_newest_files_and_stops_at_the_time_limit(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add_files(home)
+    for name, stamp in (
+        ("old.txt", 1_700_000_100),
+        ("middle.txt", 1_700_000_200),
+        ("new.txt", 1_700_000_300),
+    ):
+        path = home / "Downloads" / name
+        path.write_text("nothing here\n")
+        os.utime(path, (stamp, stamp))
+    calls: list[str] = []
+    now = [1000.0]
+
+    def slow(path: Path, **_: Any) -> str:
+        calls.append(path.name)
+        now[0] += 6
+        return "nothing here\n"
+
+    monkeypatch.setattr(server, "file_text", slow)
+    monkeypatch.setattr(server.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(server, "SEARCH_SECONDS", 10)
+    answer = server.files_search("parcel", folder="Downloads")
+    assert calls == ["new.txt", "middle.txt"]
+    assert answer["found"] == []
+    assert answer["incomplete"] is True
+    assert "1 file not searched" in answer["note"]
+
+
+def test_files_search_stops_at_the_limit_without_reading_older_files(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add_files(home)
+    for name, stamp, text in (
+        ("old.txt", 1_700_000_100, "parcel old\n"),
+        ("new.txt", 1_700_000_200, "parcel new\n"),
+    ):
+        path = home / "Downloads" / name
+        path.write_text(text)
+        os.utime(path, (stamp, stamp))
+    calls: list[str] = []
+
+    def recording(path: Path, **_: Any) -> str:
+        calls.append(path.name)
+        return path.read_text()
+
+    monkeypatch.setattr(server, "file_text", recording)
+    answer = server.files_search("parcel", folder="Downloads", limit=1)
+    assert calls == ["new.txt"]
+    assert [file["path"] for file in answer["found"]] == ["Downloads/new.txt"]
+    assert answer["incomplete"] is False
 
 
 def no_access(server: ModuleType, home: Path, patch: pytest.MonkeyPatch) -> None:

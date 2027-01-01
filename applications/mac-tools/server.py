@@ -34,6 +34,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import wave
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import closing
@@ -61,6 +62,8 @@ IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".
 APPLE_EPOCH = 978307200
 MAX_TEXT = 20_000
 MAX_ROWS = 100
+# Seconds one search may spend opening files, PDFs and pictures included.
+SEARCH_SECONDS = 60
 # As Hermes holds an answer. It writes one over 50,000 to a file in its sandbox.
 MAX_ANSWER = 30_000
 CUT = "[cut: this answer was too long, so its end is missing. Ask for less, such as a lower limit.]\n"
@@ -179,14 +182,14 @@ def rows(database: Path, query: str, *values: Any) -> list[Row]:
 # --- Calendar, Reminders and Contacts
 
 
-def call(action: str, **given: Any) -> Any:
+def call(action: str, *, seconds: float = 60, **given: Any) -> Any:
     asked = json.dumps({name: value for name, value in given.items() if value is not None})
     try:
         done = subprocess.run(
-            [APP, "call", action], input=asked, capture_output=True, text=True, timeout=60
+            [APP, "call", action], input=asked, capture_output=True, text=True, timeout=seconds
         )
     except subprocess.TimeoutExpired as error:
-        raise Refused(f"{action} took longer than a minute") from error
+        raise Refused(f"{action} took longer than {seconds:g} seconds") from error
     if done.returncode:
         raise Refused(f"MacTools stopped with status {done.returncode}")
     answer = json.loads(done.stdout)
@@ -901,11 +904,11 @@ def files_list(folder: str = "Documents", name: str = "", limit: int = 50) -> An
     ]
 
 
-def file_text(found: Path) -> str:
+def file_text(found: Path, *, seconds: float = 60, whole: bool = False) -> str:
     """The text of a file in one of FOLDERS. PDFs and pictures are read on the Mac."""
     suffix = found.suffix.lower()
     if suffix == ".pdf" or suffix in IMAGES:
-        text = call("read_text", path=str(found))
+        text = call("read_text", seconds=seconds, path=str(found))
         if not isinstance(text, str):
             raise Refused("this file could not be turned into text")
         return text
@@ -913,14 +916,14 @@ def file_text(found: Path) -> str:
         done = subprocess.run(
             ["/usr/bin/textutil", "-convert", "txt", "-stdout", str(found)],
             capture_output=True,
-            timeout=60,
+            timeout=seconds,
         )
         if done.returncode:
             raise Refused("this file could not be turned into text")
         raw = done.stdout
     else:
         with found.open("rb") as file:
-            raw = file.read(MAX_TEXT * 4)
+            raw = file.read() if whole else file.read(MAX_TEXT * 4)
     if b"\0" in raw:
         raise Refused("this is not a text file")
     return raw.decode("utf-8", "replace")
@@ -935,15 +938,16 @@ def files_read(path: str) -> Row:
     return {"path": path, "text": cut(file_text(found))}
 
 
-def files_search(text: str, folder: str = "", limit: int = 20) -> Any:
+def files_search(text: str, folder: str = "", limit: int = 20) -> Row:
     """Files whose text contains this text, in Desktop, Documents or Downloads, last changed first.
-    Opens each file itself, because Spotlight is off on the MacBook."""
-    asked = text.strip().lower()
+    Opens each file itself, because Spotlight is off on the MacBook. `skipped` lists files that
+    could not be read; `incomplete` says that the time ran out before every file was searched."""
+    asked = " ".join(text.split()).lower()
     if not asked:
         raise Refused("give the text to find")
     if folder and folder not in FOLDERS:
         raise Refused(f"only {', '.join(FOLDERS)} can be searched")
-    found = []
+    candidates: list[tuple[float, Path]] = []
     for name in (folder,) if folder else FOLDERS:
         top = inside(name)
         if not top.is_dir():
@@ -954,27 +958,58 @@ def files_search(text: str, folder: str = "", limit: int = 20) -> Any:
             if any(part.startswith(".") for part in path.relative_to(top).parts):
                 continue
             try:
-                content = file_text(path)
-            except (Refused, OSError, subprocess.SubprocessError):
+                state = path.stat()
+            except OSError:
                 continue
-            at = content.lower().find(asked)
-            if at < 0:
-                continue
-            state = path.stat()
-            snippet = " ".join(content[max(0, at - 80) : at + len(asked) + 80].split())
-            found.append(
-                (
-                    state.st_mtime,
-                    {
-                        "path": str(path.relative_to(HOME.resolve())),
-                        "changed": when(state.st_mtime),
-                        "size": state.st_size,
-                        "snippet": snippet,
-                    },
-                )
+            candidates.append((state.st_mtime, path))
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    wanted = limited(limit)
+    deadline = time.monotonic() + SEARCH_SECONDS
+    found: list[tuple[float, Row]] = []
+    skipped: list[str] = []
+    incomplete = False
+    unsearched = 0
+    for index, (_, path) in enumerate(candidates):
+        if len(found) >= wanted:
+            break
+        left = deadline - time.monotonic()
+        if left <= 0:
+            incomplete = True
+            unsearched = len(candidates) - index
+            break
+        try:
+            content = file_text(path, seconds=min(60.0, left), whole=True)
+        except (Refused, OSError, subprocess.SubprocessError):
+            skipped.append(str(path.relative_to(HOME.resolve())))
+            continue
+        flat = " ".join(content.split()).lower()
+        at = flat.find(asked)
+        if at < 0:
+            continue
+        state = path.stat()
+        snippet = flat[max(0, at - 80) : at + len(asked) + 80]
+        found.append(
+            (
+                state.st_mtime,
+                {
+                    "path": str(path.relative_to(HOME.resolve())),
+                    "changed": when(state.st_mtime),
+                    "size": state.st_size,
+                    "snippet": snippet,
+                },
             )
-    found.sort(key=lambda item: item[0], reverse=True)
-    return [row for _, row in found[: limited(limit)]]
+        )
+    answer: Row = {
+        "found": [row for _, row in found[:wanted]],
+        "skipped": skipped,
+        "incomplete": incomplete,
+    }
+    if incomplete:
+        answer["note"] = (
+            f"the search stopped after {SEARCH_SECONDS:g} seconds: {unsearched} "
+            f"file{'s' if unsearched != 1 else ''} not searched"
+        )
+    return answer
 
 
 # --- Spotify

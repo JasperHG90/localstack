@@ -358,12 +358,8 @@ func readPDF(_ url: URL) throws -> String {
     guard let page = document.page(at: number) else { continue }
     if let words = page.string, !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
       pages.append(words)
-    }
-  }
-  if pages.isEmpty {
-    // A scan saved as a PDF has no text layer: read its pages as pictures instead.
-    for number in 0..<document.pageCount {
-      guard let page = document.page(at: number) else { continue }
+    } else {
+      // A scanned page has no text layer: read that page as a picture instead.
       let image = page.thumbnail(of: NSSize(width: 1600, height: 1600), for: .mediaBox)
       if let picture = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
         pages.append(try recognize(picture))
