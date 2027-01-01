@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "An automatic turn can still use the Mac through a delegated child that a typed message started. delegate_task(action='steer') puts the automatic turn's own text into that running child, and the child keeps the typed turn's event with both marks off. The guard never judges delegate_task, and the plan keeps the Mac's tools for such a child without naming this way in.",
+      "anchor": "deployments/applications/services/hermes/mac_tools_guard.py:189",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "a08356fe6f350d83039daab9f96456b30637b64502dbc76cb7d83fe7b510c726"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T20:31:38+00:00",
+  "checklist": null
+}
