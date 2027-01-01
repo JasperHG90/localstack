@@ -36,7 +36,8 @@ What changes:
   commit, and the image, which is private too, is built from that. The wheel is never committed.
 - Nomad writes Hermes's `config.yaml`, so what `loopctl plugin install` changes there would be lost. This repository
   declares the plugin and the `loopctl` MCP server instead. The role `macos_hermes`, which installs Hermes on the Mac,
-  copies the plugin's files of the same release there from the operator's machine. The job's `config` task links them
+  copies the plugin's folders `hermes`, `skills` and `agents` of the same release there, side by side, from the
+  operator's machine. The playbook runs before the apply. The job's `config` task links them
   into Hermes's plugins folder and stops the deploy when they are missing, because Hermes ignores a plugin it cannot
   find and would run without gates.
 - One test holds the version in the image, in the role and in the devcontainer together.
@@ -52,9 +53,11 @@ What changes:
   2. When the remote has the branch `loop-state`, run `loopctl state pull` and work through the loop.
   3. When it has none and `.loop/config.toml` is missing, ask the operator whether to set the loop up. On yes, follow
      `loop-harness:init-loop` with `land = "pr"`. On no, or with no answer, work without the loop.
-  4. When it has a config and no such branch, ask the operator before starting an empty state.
+  4. When it has a config and no such branch, ask the operator before starting an empty state. On no, or with no
+     answer, change nothing there and say why: loopctl refuses every commit in a clone with `.loop/` and no green stamp.
   5. Never set up the loop, or replace a clone's state, without that yes.
-  6. Push the state after a ticket lands. When loopctl says that two clones diverged, stop and ask the operator.
+  6. When a gate cannot run because the sandbox lacks a tool, name the tool and stop. Do not try to get round the gate.
+  7. Push the state after a ticket lands. When loopctl says that two clones diverged, stop and ask the operator.
 
 `terminal.cwd` stays `/opt/data`, the folder that holds the clones: the loop tools work in the repository the chat's
 terminal is in, and each takes a `repository`. A grant counts in one repository only.
@@ -62,8 +65,16 @@ terminal is in, and each takes a `repository`. A grant counts in one repository 
 The gates in the sandbox are guardrails: a model that means to can edit `.loop/` or run a changed loopctl. The
 boundary is the push proxy and the operator's merge of the pull request.
 
-Left out: the tools that this repository's own gates need, such as Terraform and Nomad. The sandbox lacks them, so the
-first ticket is in a repository whose gates run there.
+What Hermes loses: in a clone that has `.loop/`, each commit needs a green stamp, also for work that is no ticket and
+also from mail, other agents and scheduled jobs. This is what "the same gates as Claude Code" means. This repository
+has `.loop/`, and its gates need Terraform, Nomad and more, which the sandbox lacks. So after the deploy Hermes can read
+and try things in a clone of this repository from a chat, and cannot commit there. Building a GitHub issue of this
+repository still works, because the profile `ship` does not get the plugin. Commits in repositories without `.loop/`
+stay as they are. The component page and SOUL.md say this.
+
+Left out: the tools for this repository's gates in the sandbox. The first ticket is in a repository whose gates run there.
+
+The plugin also refuses typed input to a background process, everywhere. The component page says so too.
 
 ## Problems
 
@@ -80,7 +91,7 @@ first ticket is in a repository whose gates run there.
 - goal: G1
 - fixes: P1
 - needs: none
-- touches: `applications/hermes-runtime/Dockerfile`, `new:deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services.tf`, `bootstrap/roles/macos_hermes/tasks/main.yml`, `bootstrap/roles/macos_hermes/defaults/main.yml`, `applications/hermes-runtime/justfile`, `.okf/components/hermes.md`
+- touches: `applications/hermes-runtime/Dockerfile`, `new:deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md`, `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services.tf`, `bootstrap/roles/macos_hermes/tasks/main.yml`, `bootstrap/roles/macos_hermes/defaults/main.yml`, `applications/hermes-runtime/justfile`, `deployments/applications/services/hermes/SOUL.md`, `.okf/components/hermes.md`
 - checked by: tests on the rendered job, config and image, then a refused commit and one ticket landed from Telegram
 - seen by: operator
 
