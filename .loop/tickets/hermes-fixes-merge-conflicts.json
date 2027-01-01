@@ -3,7 +3,7 @@
   "slug": "hermes-fixes-merge-conflicts",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "ecc97efbe0b57e5112d126edec4306214047decd78977471f368840bf14d0eac",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "09569961a2e6d5e05639b99dde98f89b6445006cffe7950b83e662bd60c37f90",
+    "started_at": "2027-01-01T18:52:57+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "09569961a2e6d5e05639b99dde98f89b6445006cffe7950b83e662bd60c37f90",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T18:52:53+00:00"
+  "at": "2027-01-01T18:52:57+00:00"
 }
