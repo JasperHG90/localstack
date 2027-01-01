@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "guard() reads the turn's message for every tool call in the Telegram chat, though the plan says only for a call it has to judge. turn_problem() catches only ImportError and AttributeError, so if an update keeps the name but drops the variable's default, .get() raises LookupError and Hermes refuses every tool in the chat, also the terminal.",
+      "anchor": "deployments/applications/services/hermes/mac_tools_guard.py:220",
+      "category": "contract",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f345daa5ff76a20bf6f4f4bffb5f05f94251eb6e37d38f4bfe1bc00045371c0d",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T20:55:33+00:00",
+  "checklist": null
+}
