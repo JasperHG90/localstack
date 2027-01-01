@@ -1,14 +1,30 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-jev-approvals",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "f2c6067c5b8be1e1dfac0851daebd424664f409e69b17b0457d47d2b46888b93",
+    "tree": "a4f4653d1578c29ff07889d92a12fb1a1d4602fd",
+    "decisions": [
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md"
+        ]
+      }
+    ],
+    "at": "2027-01-01T22:10:00+00:00"
+  },
   "ask": "j-20270101T193959+0000-fd0197d1",
   "split": "j-20270101T201837+0000-3107a8c1",
   "split_plan_hash": "78464341623ed6d2d66e3b3526a1e4f23aed0d755650a53b251a0f6bed6f3906",
@@ -266,8 +282,14 @@
       "to": "fixing",
       "at": "2027-01-01T22:02:40+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-01T22:10:00+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T22:09:53+00:00"
+  "at": "2027-01-01T22:10:00+00:00"
 }
