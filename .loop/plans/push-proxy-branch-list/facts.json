@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "slug": "push-proxy-branch-list",
+  "plan_hash": "520b797ede6ec336213b7ea0e4526a13dc2b2d4bdfea711d2f8fd754553d1e93",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The refs the sandbox may push to are fixed to `hermes/` in the proxy's code, so the loop's state is refused and the operator cannot change it in config."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator decides in Terraform which refs Hermes's sandboxes may push to, and the loop's state is among them."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The proxy passes a push to exactly the refs that the Terraform list allows",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/variables.tf",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/git_push_proxy.py",
+        "deployments/applications/services/hermes/SOUL.md",
+        ".okf/components/hermes.md",
+        "cli/tests/test_hermes_git_push.py",
+        "cli/tests/test_hermes_on_macbook.py"
+      ],
+      "checked_by": "real git pushes through the proxy, allowed and refused, with the default list and with another one",
+      "seen_by": "operator"
+    }
+  ]
+}
