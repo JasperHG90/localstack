@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-guard-automatic-turns",
-  "plan_hash": "5ad2db67fecf546240d7190bc0e39000c781e31d60b9e64c247cface80091713",
+  "plan_hash": "a08356fe6f350d83039daab9f96456b30637b64502dbc76cb7d83fe7b510c726",
   "problems": [
     {
       "id": "P1",
