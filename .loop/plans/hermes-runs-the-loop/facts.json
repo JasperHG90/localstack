@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-runs-the-loop",
-  "plan_hash": "2fbeb54556743d82bbb2f16a04728254c16ea5c27ee55b286ff2ed0f444f3c39",
+  "plan_hash": "21351f041be3428333334c457ee43157eb9abe407532ab4849ce5e50ae9e67d3",
   "problems": [
     {
       "id": "P1",
@@ -31,6 +31,9 @@
         "deployments/applications/services/hermes.hcl",
         "deployments/applications/services/hermes/config.yaml",
         "deployments/applications/services.tf",
+        "bootstrap/roles/macos_hermes/tasks/main.yml",
+        "bootstrap/roles/macos_hermes/defaults/main.yml",
+        "applications/hermes-runtime/justfile",
         ".okf/components/hermes.md"
       ],
       "checked_by": "tests on the rendered job, config and image, then a refused commit and one ticket landed from Telegram",
