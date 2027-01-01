@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-plan-buttons",
+  "plan_hash": "fe32e30658418137d235789041d153d34ea3c798509545870be51a132a7c75be",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "To decide on a plan the operator has to copy an id into a command."
+    },
+    {
+      "id": "P2",
+      "text": "GitHub links Hermes's commits to no account."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator decides on a plan with one tap."
+    },
+    {
+      "id": "G2",
+      "text": "Hermes's commits show as the GitHub App's."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Buttons under the plan decide on it",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/github_triage.py",
+        "docs/how-to/hand-a-github-issue-to-hermes.md",
+        ".okf/components/hermes.md",
+        "cli/tests/test_hermes_github_triage.py"
+      ],
+      "checked_by": "tests that send a plan, tap each button as the operator and as others, tap twice, and tap after a reload",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Commits from the sandbox have the App as author",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/hermes-runtime/start.sh",
+        "deployments/applications/services.tf",
+        "cli/tests/test_hermes_runtime.py"
+      ],
+      "checked_by": "a test that runs the start script's git settings and commits with them",
+      "seen_by": "operator"
+    }
+  ]
+}
