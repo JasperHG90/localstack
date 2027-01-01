@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The comment says the plugins are copied \"without the pages\", but cp -r labs/market-desk also copies market-desk/desktop/plugin.js, and the r1 test asserts that it does. Say that the pages do not reach Hermes Desktop from here.",
+      "anchor": "deployments/applications/services/hermes.hcl:189",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "c934734ad13e63bb67d3cc53ce9398b5c05d9d38dc8c11c5ff68fdc487ee1c1c",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T19:58:07+00:00",
+  "checklist": null
+}
