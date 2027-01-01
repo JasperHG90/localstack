@@ -54,6 +54,24 @@ variable "hermes_a2a_callers" {
   }
 }
 
+variable "hermes_push_branches" {
+  description = "What code in Hermes's sandboxes may push to, in every public repository of the operator. An entry that ends in `/` allows each name below it, and any other entry allows that one name. An entry is a branch, or a full name that starts with `refs/`. `loopctl state push` needs both `loop-state` and `refs/loop-landed/`. Hermes builds GitHub issues on `hermes/issue-N`, so it needs `hermes/`."
+  type        = list(string)
+  default     = ["hermes/", "loop-state", "refs/loop-landed/"]
+
+  validation {
+    condition     = length(var.hermes_push_branches) > 0
+    error_message = "Name at least one branch."
+  }
+  validation {
+    condition = alltrue([
+      for name in var.hermes_push_branches :
+      can(regex("^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*/?$", name)) && !strcontains(name, "..")
+    ])
+    error_message = "An entry is a branch such as `loop-state`, a prefix such as `hermes/`, or a full name such as `refs/loop-landed/`, in letters, digits, dots, dashes and underscores."
+  }
+}
+
 variable "agentgateway_virtual_keys" {
   description = "Callers that cannot get a Vault token, each with the models its key may use (`*` is a wildcard). Each key is made here and written to Vault at `default/agentgateway/keys/<name>`."
   type        = map(list(string))

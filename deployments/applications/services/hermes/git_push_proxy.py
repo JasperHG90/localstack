@@ -6,7 +6,8 @@ token of Hermes's GitHub App, which is good for every repository of the operator
 and therefore passes on only a push that is:
 
 - to a public repository of GIT_OWNER, and
-- to branches under GIT_BRANCHES, for every ref in the push.
+- to what GIT_BRANCHES allows, for every ref in the push. The list is the Terraform
+  variable hermes_push_branches, separated by spaces.
 
 It reads the refs from the push itself. Clones and fetches do not come here:
 public ones need no token, and private ones are refused, because code in the
@@ -35,7 +36,7 @@ from urllib.parse import urlsplit
 
 TOKEN_FILE = Path(os.environ["GH_TOKEN_FILE"])
 OWNER = os.environ["GIT_OWNER"]
-BRANCHES = os.environ.get("GIT_BRANCHES", "refs/heads/hermes/")
+BRANCHES = os.environ["GIT_BRANCHES"].split()
 GIT_HOST = os.environ.get("GIT_UPSTREAM", "https://github.com")
 API_HOST = os.environ.get("GIT_API", "https://api.github.com")
 PORT = int(os.environ.get("GIT_LISTEN_PORT", "1936"))
@@ -82,6 +83,11 @@ def check_repository(owner: str, repo: str) -> None:
         raise Refused(f"{owner}/{repo} is not a public repository")
 
 
+def allows(entry: str, ref: str) -> bool:
+    name = entry if entry.startswith("refs/") else f"refs/heads/{entry}"
+    return ref.startswith(name) and ref != name if name.endswith("/") else ref == name
+
+
 def check_refs(push: IO[bytes]) -> None:
     """Refuse unless each command before the first flush packet names an allowed branch."""
     commands = 0
@@ -98,9 +104,8 @@ def check_refs(push: IO[bytes]) -> None:
         if not found:
             raise Refused("this push cannot be read (is it signed?)")
         ref = found["ref"].decode("utf-8", "replace")
-        if not ref.startswith(BRANCHES) or ref == BRANCHES:
-            allowed = BRANCHES.removeprefix("refs/heads/")
-            raise Refused(f"push to a branch that starts with {allowed}, not to {ref}")
+        if not any(allows(entry, ref) for entry in BRANCHES):
+            raise Refused(f"push only to {', '.join(BRANCHES)}, not to {ref}")
         commands += 1
     if not commands:
         raise Refused("this push names no branch")
