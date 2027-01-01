@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-fixes-merge-conflicts",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -60,8 +60,14 @@
       "to": "planning",
       "at": "2027-01-01T18:52:39+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2027-01-01T18:54:07+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T18:54:05+00:00"
+  "at": "2027-01-01T18:54:07+00:00"
 }
