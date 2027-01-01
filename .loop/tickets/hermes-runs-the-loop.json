@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-runs-the-loop",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
@@ -199,8 +199,14 @@
       "to": "building",
       "at": "2027-01-01T21:31:18+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2027-01-01T21:59:54+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T21:59:44+00:00"
+  "at": "2027-01-01T21:59:54+00:00"
 }
