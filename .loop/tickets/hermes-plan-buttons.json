@@ -1,14 +1,31 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-plan-buttons",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "6595d540738d791e37a32abf310fe90528650a493e83ea0d732b9911749ac74c",
+    "tree": "2a0fe80c47ce1c0089781639f0466b04e5a55ce8",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20270101T143313+0000-1dd05f99",
+        "paths": [
+          "cli/tests/test_hermes_github_triage.py",
+          "deployments/applications/services/hermes/github_triage.py"
+        ]
+      }
+    ],
+    "at": "2027-01-01T14:33:13+00:00"
+  },
   "ask": "j-20270101T140105+0000-8bad11bc",
   "split": "j-20270101T140229+0000-48e246c4",
   "split_plan_hash": "fe32e30658418137d235789041d153d34ea3c798509545870be51a132a7c75be",
@@ -143,8 +160,14 @@
       "to": "fixing",
       "at": "2027-01-01T14:25:46+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-01T14:33:13+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T14:32:57+00:00"
+  "at": "2027-01-01T14:33:13+00:00"
 }
