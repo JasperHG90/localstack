@@ -1,0 +1,1 @@
+{"at": "2027-01-01T20:07:37+00:00", "command": "unshare -rn sh -c 'ip link set lo up; exec unshare -U --map-user=1000 --map-group=1000 python3 -u /tmp/claude-1000/s/423458436875/scratchpad/guard-spike/guard_turns.py /var/tmp/guard-spike.zyQACg/src /var/tmp/guard-spike.zyQACg/venv/bin/python'", "exit": 1, "kind": "spike", "n": 1, "schema_version": "1.0"}
