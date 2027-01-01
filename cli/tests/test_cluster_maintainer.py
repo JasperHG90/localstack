@@ -511,13 +511,44 @@ def test_the_analysts_image_is_attacked_before_it_ships() -> None:
     assert 'self.refuses_faults("analyst", "/analyst")' in attacks
 
 
+ANALYST_GRANTS = [
+    "traces:default=AllowGet",
+    "logs:_llm_scores=AllowGet",
+    "dataset:_all_default=AllowList",
+    "dataset:@analyst_items=AllowGet",
+    "dataset:@analyst_items=AllowPut",
+    "score_config:_all_default=AllowPost",
+    "scorer:_all_default=AllowPost",
+    "scorer:_all_default=AllowGet",
+    "experiment:_all_default=AllowPost",
+    "experiment:_all_default=AllowGet",
+    "experiment:_all_default=AllowList",
+    "provider:_all_default=AllowList",
+    "provider:@agentgateway=AllowGet",
+    "pfolder:_all_default=AllowList",
+    "pfolder:@analyst=AllowPost",
+    "pfolder:@analyst=AllowGet",
+    "pfolder:@analyst=AllowPut",
+    "pfolder:@analyst=AllowList",
+    "playground:_all_default=AllowPost",
+]
+
+
+def test_the_analysts_login_cannot_change_the_operators_evals() -> None:
+    changes = [g for g in ANALYST_GRANTS if g.endswith(("AllowPut", "AllowDelete", "AllowAll"))]
+    assert changes == ["dataset:@analyst_items=AllowPut", "pfolder:@analyst=AllowPut"]
+    assert not [g for g in ANALYST_GRANTS if g.startswith("eval_job")]
+    evals = (APP / "internal" / "analyst" / "evals.go").read_text()
+    for value in ("agentgateway", "analyst_items", "analyst"):
+        assert re.search(rf'^\s+\w+Name\s+= "{value}"$', evals, re.M), value
+
+
 def test_the_analysts_login_reads_traces_and_scores_only() -> None:
     secrets = (APPS / "secrets.tf").read_text()
     login = _block(secrets, 'resource "terraform_data" "openobserve_cluster_analyst_login" {')
-    assert re.findall(r'"([\w:]+=Allow\w+)"', login) == [
-        "traces:default=AllowGet",
-        "logs:_llm_scores=AllowGet",
-    ]
+    assert "depends_on = [terraform_data.openobserve_evals]" in login
+    assert re.findall(r'"([^"]*=Allow[^"]*)"', login) == ANALYST_GRANTS
+    assert login.count("Allow") == len(ANALYST_GRANTS)
     user = "cluster-analyst@lab.orangecluster.nl"
     path = "vault_kv_secret_v2.openobserve_cluster_analyst_login.name"
     assert f'"{user}"' in login and path in login

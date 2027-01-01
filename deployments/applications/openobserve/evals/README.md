@@ -1,7 +1,7 @@
 # OpenObserve evals
 
-This folder defines OpenObserve's score configs, scorers, eval jobs and
-datasets. Every apply of the applications root runs
+This folder defines OpenObserve's score configs, scorers, eval jobs, datasets
+and prompt folders. Every apply of the applications root runs
 `scripts/openobserve_push_evals.sh` (`terraform_data.openobserve_evals` in
 `services.tf`), which makes OpenObserve match these files. Edit a file here,
 not in the UI: the next apply undoes a UI edit.
@@ -73,6 +73,27 @@ tool call, `guard_prompts` with the prompts llm-guard scored, and
 | `name` | Unique name. |
 | `description` | What the items are. |
 | `tags` | A list of labels. |
+
+The trace analyst fills `analyst_items` itself, when the operator asks it for an
+experiment. Each item is a whole copy of a real call. Calls that held a known
+form of secret are left out. **Treat every copy as permanent.** OpenObserve only
+hides an item you delete: the text stays in the database, in older versions of
+the dataset and in the results of experiments that used it. The analyst
+therefore counts deleted items too, and stops at 200.
+
+## `prompt_folders/`
+
+A folder of saved prompts. The push only makes a missing folder. It never
+changes one, and never touches the prompts inside.
+
+| Key | Meaning |
+|---|---|
+| `name` | Unique name. |
+| `description` | What the prompts are for. |
+
+The trace analyst saves the prompts of its experiments in `analyst`. Its score
+configs, scorers, experiments and prompts are named `analyst_...` and have no
+file here, so do not use that prefix for a file.
 
 ## The shadow guard
 

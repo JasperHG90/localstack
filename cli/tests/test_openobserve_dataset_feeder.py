@@ -708,6 +708,11 @@ elif name == "curl":
     leaf = url.path.removeprefix("/api/default/")
     if leaf == "datasets":
         out = {"list": [{"id": "7", "name": "calls"}]}
+    elif leaf == "providers":
+        out = {"list": [{"id": "10", "name": "gateway decisions"}, {"id": "11", "name": "gateway"}]}
+    elif url.path == "/api/v2/default/folders/prompts":
+        folders = [{"folderId": "default", "name": "default"}, {"folderId": "12", "name": "own"}]
+        out = {"list": folders}
     elif leaf == "service_accounts" and method == "GET":
         out = {"data": [{"email": e} for e in state["accounts"]]}
     elif leaf == "service_accounts":
@@ -734,6 +739,7 @@ sys.exit(code)
 class _Login:
     def __init__(self, tmp_path: Path) -> None:
         self.path = tmp_path / "state.json"
+        self.errors = ""
         self.bin = tmp_path / "bin"
         self.bin.mkdir()
         for command in ("vault", "ssh", "curl", "sleep"):
@@ -748,12 +754,13 @@ class _Login:
             "rotations": 0,
         }
 
-    def run(self) -> int:
+    def run(self, *more: str) -> int:
         self.path.write_text(json.dumps(self.state))
         result = subprocess.run(
             ["bash", str(LOGIN_SCRIPT), "node", "/no/key", "secret", "default/openobserve/root"]
             + ["default/feeder/login", ACCOUNT, "dataset_feeder", "dataset:_all_default=AllowList"]
-            + ["traces:default=AllowGet", "dataset:@calls=AllowGet", "dataset:@calls=AllowPut"],
+            + ["traces:default=AllowGet", "dataset:@calls=AllowGet", "dataset:@calls=AllowPut"]
+            + list(more),
             env={
                 **os.environ,
                 "PATH": f"{self.bin}:{os.environ['PATH']}",
@@ -765,6 +772,7 @@ class _Login:
             timeout=60,
         )
         self.state = json.loads(self.path.read_text())
+        self.errors = result.stderr
         shown = json.dumps(self.state["argv"]) + result.stdout + result.stderr
         assert "Root-Pass" not in shown and "Token-" not in shown
         return result.returncode
@@ -792,6 +800,36 @@ def test_login_may_write_only_the_one_dataset(login: _Login) -> None:
         ("dataset:7", "AllowGet"),
         ("dataset:7", "AllowPut"),
     }
+
+
+def test_login_finds_a_provider_and_a_prompt_folder_by_name(login: _Login) -> None:
+    assert login.run("provider:@gateway=AllowGet", "pfolder:@own=AllowPost") == 0
+    granted = {(g["object"], g["permission"]) for g in login.state["grant"]["add"]}
+    assert {("provider:11", "AllowGet"), ("pfolder:12", "AllowPost")} <= granted
+    assert not [o for o, _ in granted if "@" in o]
+
+
+@pytest.mark.parametrize(
+    ("grant", "error"),
+    [
+        ("provider:@gone=AllowGet", "openobserve has no provider gone"),
+        ("pfolder:@gone=AllowPost", "openobserve has no prompt folder gone"),
+    ],
+)
+def test_login_stops_when_a_provider_or_prompt_folder_is_missing(
+    login: _Login, grant: str, error: str
+) -> None:
+    assert login.run(grant) != 0
+    assert error in login.errors
+    assert login.state["accounts"] == login.state["roles"] == []
+    assert login.state["vault"] == {"user": "unset", "token": "unset"}
+    assert "grant" not in login.state and login.state["rotations"] == 0
+
+
+def test_login_refuses_to_look_up_another_kind_by_name(login: _Login) -> None:
+    assert login.run("scorer:@calls=AllowPut") != 0
+    assert "cannot look up a scorer by name" in login.errors
+    assert login.state["accounts"] == login.state["roles"] == []
 
 
 def test_login_recovers_when_a_run_fails_after_making_the_account(login: _Login) -> None:

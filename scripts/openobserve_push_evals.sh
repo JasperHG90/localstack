@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Push OpenObserve's score configs, scorers, eval jobs and datasets from git, so
-# the files win over a UI edit or a wiped volume. Run by
+# Push OpenObserve's score configs, scorers, eval jobs, datasets and prompt
+# folders from git, so the files win over a UI edit or a wiped volume. Run by
 # terraform_data.openobserve_evals (deployments/applications/services.tf) on
 # every apply. The tunnel, the root login and the health wait work as in
 # openobserve_push_alerts.sh. The file format is in the evals folder's
@@ -60,7 +60,7 @@ files() { # <kind>: the kind's files, none when the folder is empty
 }
 
 # Checks that need no OpenObserve run first, so a bad file fails fast.
-for kind in score_configs scorers eval_jobs datasets; do
+for kind in score_configs scorers eval_jobs datasets prompt_folders; do
   for file in $(files "$kind"); do
     jq -e '.name | type == "string" and . != ""' "$file" >/dev/null ||
       { echo "$file: needs a name" >&2; exit 1; }
@@ -146,6 +146,8 @@ api=http://localhost/api/default
 for kind in providers score_configs scorers eval_jobs datasets; do
   as_root "$api/$kind" >"$dir/$kind.json"
 done
+prompt_folders=http://localhost/api/v2/default/folders/prompts
+as_root "$prompt_folders" >"$dir/prompt_folders.json"
 
 # Checks against what OpenObserve holds, still before the first write.
 for file in $(files scorers); do
@@ -264,5 +266,14 @@ for file in $(files datasets); do
   elif [ "$(jq -c '{name, description, tags: (.tags // [])}' <<<"$row")" != "$body" ]; then
     echo "updating dataset $name" >&2
     as_root -X PUT --data "$body" "$api/datasets/$(jq -r .id <<<"$row")" >/dev/null
+  fi
+done
+
+# A prompt folder is only made: the prompts in it belong to whoever saves them.
+for file in $(files prompt_folders); do
+  name=$(jq -r .name "$file")
+  if [ "$(stored prompt_folders "$name")" = null ]; then
+    echo "creating prompt folder $name" >&2
+    as_root -X POST --data "$(jq -c '{name, description}' "$file")" "$prompt_folders" >/dev/null
   fi
 done

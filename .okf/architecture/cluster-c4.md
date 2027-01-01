@@ -99,7 +99,8 @@ back, since OpenObserve's own alerts stop with it. `openobserve-dataset-feeder`,
 also on jetson-orin-nano, copies OpenViking tool calls, the prompts llm-guard
 scored and the loop harness's judgements from the traces into three OpenObserve
 datasets every 5 minutes. The analyst reads the AI traces in OpenObserve every
-day and reports on them through Hermes. It is not drawn, because it is no Nomad
+day and reports on them through Hermes. When the operator asks, it runs
+experiments there. It is not drawn, because it is no Nomad
 job: it runs with the rest of the cluster maintainer on
 [orange-pi-rv2](/nodes/orange-pi-rv2.md), and the [cluster maintainer's
 README](../../applications/cluster-maintainer/README.md) has its diagrams.
