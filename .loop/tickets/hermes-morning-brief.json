@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-morning-brief",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 3,
   "review_rounds": 2,
@@ -68,7 +68,7 @@
   "split": "j-20261231T211229+0000-53ca1841",
   "split_plan_hash": "c94a6ef4b3f39e8144be95399ea1f0666eb58a076403a0091ef858fc3dd00fbb",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "37600a99c87fc8b21dde49b19bf5bf62684c9c37",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -240,8 +240,14 @@
       "to": "verifying",
       "at": "2027-01-01T12:24:25+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-01T12:34:34+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.3.0",
-  "at": "2027-01-01T12:33:22+00:00"
+  "at": "2027-01-01T12:34:34+00:00"
 }
