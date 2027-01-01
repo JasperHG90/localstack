@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "The job's setup script replaces plugins/jev-approvals with the folder `plugin` of the downloaded archive.",
+      "fails_when": "After the setup.sh of hermes.hcl runs in sh, with /opt/data moved to a temporary folder, a stand-in curl that gives only a small made-up archive of hermes-jev-approvals and fails for every other address, and the script's SHA-256 set to that archive's, plugins/jev-approvals does not hold exactly the files of the archive's folder plugin, with __init__.py and plugin.yaml directly in it. A file that only an earlier copy had, or a file from outside the folder plugin, counts as a failure. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_asks_diagnostician.py::test_the_setup_script_copies_jev_approvals -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The setup script downloads the decision plugin at the pinned commit and accepts only the pinned archive.",
+      "fails_when": "The address the setup script gives the stand-in curl for hermes-jev-approvals is not exactly https://github.com/anpicasso/hermes-jev-approvals/archive/f4e2d75bf14b13b2336464a5baeb3c11e967ad36.tar.gz, or the SHA-256 values in hermes.hcl are not exactly two: 4a59e5e9dc0957df648afeabc14290063463257ffebc842db4de3281271971f8 for hermes-labs-plugins and 319904ce31df1dafa748751bb37b30f8ed4aae8eac7cea235ae52f01eabbc2fd for hermes-jev-approvals. The builder writes this test, and changes test_the_plugins_come_from_the_pinned_commit, which allows one SHA-256.",
+      "command": "uv run --directory cli pytest tests/test_hermes_asks_diagnostician.py::test_jev_approvals_comes_from_the_pinned_commit -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The setup script finishes when the decision plugin cannot be downloaded or its archive has changed, so Hermes still starts.",
+      "fails_when": "For any of four cases (curl exits 22 for hermes-jev-approvals, or gives an archive of it with another SHA-256, each with and without a copy from an earlier deploy), setup.sh exits nonzero, does not print 'hermes: config sync complete', or prints no line with 'WARN' that names hermes-jev-approvals. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_asks_diagnostician.py::test_the_setup_script_finishes_without_jev_approvals -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "A failed download leaves the decision plugin of the last deploy in place.",
+      "fails_when": "After setup.sh runs with a curl that exits 22, a file in the earlier plugins/jev-approvals is missing or has other bytes, or the script never asked curl for the hermes-jev-approvals archive. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_asks_diagnostician.py::test_a_failed_download_keeps_the_last_jev_approvals -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "A decision plugin archive whose SHA-256 is not the pinned one is never used.",
+      "fails_when": "After setup.sh runs with a curl that gives a readable archive of hermes-jev-approvals with another SHA-256, any file of that archive is under plugins/, or a file in the earlier plugins/jev-approvals is missing or has other bytes, or plugins/jev-approvals exists when there was no earlier copy, or the script never asked curl for that archive. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_asks_diagnostician.py::test_a_changed_jev_approvals_is_not_used -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "Hermes's main profile lets a model judge marked commands, and the profiles triage and ship do not.",
+      "fails_when": "After the config task's script runs, approvals.mode is not the string smart in config.yaml, or is not the string off in profiles/triage/config.yaml or profiles/ship/config.yaml. The builder writes this test, and changes the line of test_hermes_asks_before_it_runs_a_shortcut that expects off.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_only_the_main_profile_judges_commands -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "No part of the Hermes job switches all approvals off with HERMES_YOLO_MODE.",
+      "fails_when": "The rendered hermes job sets HERMES_YOLO_MODE, to any value, in the Env of any task (the gateway and the dashboard among them) or in any template, or the .env that the config task's script writes to the data folder or to a profile has it. Leaving it in only one of the two places that set it today fails this row. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_nothing_sets_yolo_mode -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "Approvals go to ollama/clef:27b on the lab's own gateway through the decision plugin, with no key in that section.",
+      "fails_when": "auxiliary.approval in the config.yaml that the deploy writes is not exactly provider typesafe-jev, model ollama/clef:27b and base_url https://agentgateway.lab.orangecluster.nl/v1/systemone. An extra key there, such as key_env, api_key or fallback_chain, fails, because a key makes Hermes skip the plugin. It also fails when plugins.disabled names jev-approvals. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_approvals_ask_the_labs_decision_model -q",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "The decision plugin is told the name of its key in its own settings, and gets no other setting.",
+      "fails_when": "plugins.entries.jev-approvals.settings in the config.yaml that the deploy writes does not have key_env as its only key, or key_env is empty or AGENTGATEWAY_API_KEY, which holds a placeholder. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_decision_plugins_settings_name_its_key -q",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "The gateway and the dashboard of Hermes both get the approvals key from Vault under the name that the plugin reads.",
+      "fails_when": "In the rendered hermes job, the task hermes or the task dashboard has no template with env = true that sets the variable named by plugins.entries.jev-approvals.settings.key_env from a field of a Vault secret, or services.tf does not give that secret's path from the vault_kv_secret_v2 resource that holds Hermes's copy of the key, or the field read is not one that this resource writes. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_both_programs_get_the_approvals_key -q",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "The gateway's virtual key hermes-approvals may use one model, the one that Hermes's approvals name.",
+      "fails_when": "agentgateway_virtual_keys in deployments/applications/variables.tf, read by Terraform, has no entry hermes-approvals, or its list is not exactly [\"ollama/clef:27b\"], or that model is not auxiliary.approval.model in Hermes's config.yaml. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_approvals_key_may_use_one_model -q",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "Terraform writes a copy of the approvals key where Hermes's job may read it.",
+      "fails_when": "deployments/applications/secrets.tf does not have exactly one vault_kv_secret_v2 resource that takes its value from the virtual key [\"hermes-approvals\"], or that resource's name does not start with default/hermes/. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_hermes_may_read_a_copy_of_the_approvals_key -q",
+      "judgment": false
+    },
+    {
+      "id": "r13",
+      "behavior": "Every deploy installs the plugin that forbids the fallback, also when every download fails.",
+      "fails_when": "After setup.sh runs with a curl that exits 22 for every address, plugins/approval_no_fallback/__init__.py or plugin.yaml is missing, or __init__.py is not the text of deployments/applications/services/hermes/approval_no_fallback.py, or the name in plugin.yaml is not approval_no_fallback, or its kind is set to anything but standalone, or services.tf does not fill the jobspec from approval_no_fallback.py and approval_no_fallback.yaml. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_no_fallback_plugin_is_installed -q",
+      "judgment": false
+    },
+    {
+      "id": "r14",
+      "behavior": "Hermes's config.yaml turns on the plugin that forbids the fallback.",
+      "fails_when": "In the config.yaml that the deploy writes, plugins.enabled does not hold approval_no_fallback, or plugins.disabled does. Hermes loads no plugin that the list leaves out, and the chat model then decides in an outage. The builder writes this test, and adds the name to the exact list in test_inbox_and_market_desk_are_on.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_no_fallback_plugin_is_on -q",
+      "judgment": false
+    },
+    {
+      "id": "r15",
+      "behavior": "The shipped hook forbids the fallback for every failure of the decision plugin's provider, in an answer that Hermes accepts.",
+      "fails_when": "The test runs register of the shipped approval_no_fallback.py with a stand-in Hermes, and it does not register exactly one hook, named transform_api_error_classification. Or that hook, called with provider typesafe-jev and the other ten keyword arguments of Hermes 1.1.2 (model, status_code, error_type, error_code, error_message, error_body, error, approx_tokens, context_length, num_messages), raises or returns anything but a dict whose should_fallback is False and whose reason is a value of Hermes 1.1.2's FailoverReason, for any status_code of None, 200, 400, 401, 402, 403, 404, 429, 500, 502, 503 and 504. The test holds the allowed reasons as a fixed list, such as unknown, billing and timeout. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_no_failure_of_the_decision_model_falls_back -q",
+      "judgment": false
+    },
+    {
+      "id": "r16",
+      "behavior": "The shipped hook tells Hermes not to try a failed decision call again, so an outage reaches the operator soon.",
+      "fails_when": "The hook of the shipped approval_no_fallback.py, called with provider typesafe-jev as Hermes calls it, returns a dict whose retryable is missing or not False, for any status_code of None, 429 and 503. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_a_failed_decision_call_is_not_repeated -q",
+      "judgment": false
+    },
+    {
+      "id": "r17",
+      "behavior": "The shipped hook leaves the failures of every other provider to Hermes.",
+      "fails_when": "The hook of the shipped approval_no_fallback.py returns anything but None, or raises, for provider agentgateway, custom, openrouter or an empty string, with status_code None, 402 or 503. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_other_providers_keep_their_fallback -q",
+      "judgment": false
+    },
+    {
+      "id": "r18",
+      "behavior": "A scheduled job still runs marked commands without a question.",
+      "fails_when": "approvals.cron_mode in the config.yaml that the deploy writes is not the string approve. Without it Hermes uses deny. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_scheduled_jobs_run_marked_commands -q",
+      "judgment": false
+    },
+    {
+      "id": "r19",
+      "behavior": "A webhook, an API call without a listener and a turn that Hermes starts itself still run marked commands without a question.",
+      "fails_when": "approvals.unattended_mode in the config.yaml that the deploy writes is not the string approve. Without it Hermes uses deny. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_unattended_turns_run_marked_commands -q",
+      "judgment": false
+    },
+    {
+      "id": "r20",
+      "behavior": "The gateway's reference page lists the approvals key among its callers.",
+      "fails_when": "The table below '## Callers' in docs/reference/llm-gateway.md does not have exactly one row that names `hermes-approvals`, or that row does not say virtual key, or the models in its last column are not exactly `ollama/clef:27b`. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_gateway_page_lists_the_approvals_key -q",
+      "judgment": false
+    },
+    {
+      "id": "r21",
+      "behavior": "The component page of Hermes says which commands are judged, by which model, and which are not.",
+      "fails_when": ".okf/components/hermes.md still says that Hermes runs with HERMES_YOLO_MODE=true or with approvals.mode off in its main profile, or does not name ollama/clef:27b as the judge of marked commands in a chat, or does not say that the operator is asked when the model does not approve or cannot be reached, or does not name what is not judged: commands that match no pattern, the github, mac and OpenViking tools, scheduled jobs, webhooks and turns that Hermes starts itself, and the profiles triage and ship.",
+      "judgment": true
+    },
+    {
+      "id": "r22",
+      "behavior": "The component page of Hermes names the way round the check.",
+      "fails_when": ".okf/components/hermes.md does not say that a model that was refused can start a background command or make a scheduled job, and that the refused command then runs unchecked in the turn that follows.",
+      "judgment": true
+    },
+    {
+      "id": "r23",
+      "behavior": "A new decision record says why a decision model judges Hermes's risky commands.",
+      "fails_when": "The change adds no new record in .okf/decisions/ on this choice (0092, or the next free number), or the record does not name the model and the rejected local/d1-2B-MLX-4bit, or does not say that an outage asks the operator instead of the chat model, or does not say that turns without a person run marked commands by the operator's choice, or does not say that the sandbox stays the barrier (ADR 0066), or the change rewrites the accepted text of ADR 0066.",
+      "judgment": true
+    }
+  ]
+}
