@@ -20,6 +20,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -550,6 +551,93 @@ def test_hermes_works_in_utc() -> None:
     for name in ("hermes", "dashboard"):
         assert (tasks()[name]["Env"] or {}).get("HERMES_TIMEZONE", "UTC") == "UTC"
     assert "HERMES_TIMEZONE" not in template(tasks()["config"], "hermes.env")
+
+
+def test_a_failed_hermes_task_is_retried() -> None:
+    group = groups("hermes")["hermes"]
+    assert group["RestartPolicy"]["Mode"] == "delay"
+    assert group["RestartPolicy"]["Attempts"] == 10
+
+
+def run_start_script(
+    tmp_path: Path, python_body: str
+) -> tuple[subprocess.CompletedProcess[str], str]:
+    """Run start-hermes.sh with stand-ins for python, hermes and sleep."""
+    folders, data, install = nomad_folders(tmp_path), tmp_path / "data", tmp_path / "install"
+    log = tmp_path / "log"
+    refreshers_file(folders, "ghs_fresh")
+    (data / "skills-library" / "research" / "demo").mkdir(parents=True)
+    (data / "skills-library" / "research" / "demo" / "SKILL.md").touch()
+    bundled = data / "skills" / "research" / "demo"
+    binaries = install / "src" / ".venv" / "bin"
+    binaries.mkdir(parents=True)
+    stubs = {
+        "python": python_body,
+        "hermes": f'[ -e {bundled} ] && echo unpruned >> {log}; echo "hermes $*" >> {log}',
+        "sleep": f"echo sleep >> {log}",
+    }
+    for name, body in stubs.items():
+        (binaries / name).write_text(f"#!/bin/sh\n{body}\n")
+        (binaries / name).chmod(0o755)
+    task = tasks()["hermes"]
+    write_templates(task, folders)
+    script = Path(expand(task["Config"]["args"][0], folders))
+    moved = script.read_text().replace(literal("hermes_install"), str(install))
+    script.write_text(moved.replace("/opt/data", str(data)))
+    path = task["Env"]["PATH"].replace(literal("hermes_install"), str(install))
+    env = folders | {
+        "PATH": path,
+        "DIAGNOSIS_WEBHOOK_SECRET": "x",
+        "TRACES_WEBHOOK_SECRET": "x",
+        "GITHUB_TRIAGE_WEBHOOK_SECRET": "x",
+        "GITHUB_SHIP_WEBHOOK_SECRET": "x",
+    }
+    run = subprocess.run(["sh", str(script)], env=env, capture_output=True, text=True)
+    return run, log.read_text()
+
+
+def test_the_start_fails_loudly_when_the_gateway_port_stays_taken(tmp_path: Path) -> None:
+    log = tmp_path / "log"
+    body = f'echo "$1" >> {log}; [ "$1" != "-c" ]'
+    run, _ = run_start_script(tmp_path, body)
+    assert run.returncode != 0
+    assert "8642" in run.stderr
+    assert "started" not in run.stdout
+    assert (log.read_text().splitlines().count("sleep")) == 45
+
+
+def test_the_start_waits_for_the_gateway_port_to_be_freed(tmp_path: Path) -> None:
+    log, count = tmp_path / "log", tmp_path / "count"
+    body = f"""
+if [ "$1" = "-c" ]; then
+  n=$(cat {count} 2>/dev/null || echo 0)
+  n=$((n + 1))
+  echo $n > {count}
+  [ $n -ge 3 ]
+else
+  echo "$1" >> {log}
+fi
+"""
+    run, output = run_start_script(tmp_path, body)
+    assert run.returncode == 0, run.stderr
+    assert output.splitlines().count("sleep") == 2
+    assert output.splitlines()[-1] == "hermes gateway run"
+
+
+def test_the_gateway_port_check_uses_a_plain_bind_and_agrees_with_one() -> None:
+    script = template(tasks()["hermes"], "local/start-hermes.sh")
+    [found] = re.findall(r"python -c '\n(.*?)\n\s*'; do", script, re.S)
+    check = textwrap.dedent(found)
+    assert "SO_REUSEADDR" not in check
+    with socket.socket() as listener:
+        listener.bind(("0.0.0.0", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        probe = check.replace("8642", str(port))
+        busy = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True)
+    assert busy.returncode != 0
+    free = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True)
+    assert free.returncode == 0, free.stderr
 
 
 def test_the_start_syncs_then_prunes_then_runs_the_gateway(tmp_path: Path) -> None:

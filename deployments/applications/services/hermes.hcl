@@ -92,6 +92,19 @@ job "hermes" {
   node_pool   = "macbook"
 
   group "hermes" {
+    # `delay`: on macOS a port stays reserved in TIME_WAIT for about 30 seconds
+    # after a connection on it closes (net.inet.tcp.msl is 15000). The old
+    # gateway has exited, but Hermes binds without SO_REUSEADDR, so its bind
+    # fails with errno 48 during that time. start-hermes.sh waits for 8642 to be
+    # free and fails loudly instead of letting Hermes park the API server, so
+    # retry until the port is free.
+    restart {
+      attempts = 10
+      interval = "5m"
+      delay    = "10s"
+      mode     = "delay"
+    }
+
     network {
       port "gateway" {
         static = 8642
@@ -662,6 +675,31 @@ EOPUSH
         data        = <<-EOT
           #!/bin/sh
           set -e
+          # On macOS a port stays reserved in TIME_WAIT for about 30 seconds
+          # after a connection on it closes (net.inet.tcp.msl is 15000). The old
+          # gateway has exited, but Hermes binds without SO_REUSEADDR, so its
+          # bind fails with errno 48 during that time. Check with a plain bind
+          # like Hermes, wait for 8642 to be free, and fail the task if it is
+          # still held: Hermes would otherwise log a bind error, park the API
+          # server and keep running.
+          i=0
+          while ! python -c '
+          import socket, sys
+          s = socket.socket()
+          try:
+              s.bind(("0.0.0.0", 8642))
+          except OSError:
+              sys.exit(1)
+          finally:
+              s.close()
+          '; do
+            if [ $i -ge 45 ]; then
+              echo "hermes: port 8642 is still in use after $i s; refusing to start" >&2
+              exit 1
+            fi
+            sleep 1
+            i=$((i + 1))
+          done
           # Without one of them Hermes would take the reference in config.yaml, which is in
           # git, as the secret. With an empty one its webhook would not start.
           case "$DIAGNOSIS_WEBHOOK_SECRET" in

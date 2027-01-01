@@ -96,6 +96,14 @@ its own.
 `config.yaml` and the provider's `plugin.yaml` are files in
 `deployments/applications/services/hermes/`.
 
+`start-hermes.sh` waits up to 45 seconds for port 8642 to be free before starting Hermes,
+because on macOS a port stays reserved in TIME_WAIT for about 30 seconds after a connection
+on it closes (`net.inet.tcp.msl` is 15000). The old gateway has exited, but Hermes binds
+without `SO_REUSEADDR`, so its bind fails with errno 48 during that time. The check uses a
+plain bind, like Hermes, so it sees the reservation. If the port is still held it exits
+non-zero, so the group's `restart` policy (`mode = delay`, 10 attempts) retries the task
+instead of leaving the API server parked.
+
 | Task | Lifecycle | What it does |
 |---|---|---|
 | `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` to `/opt/data`, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the plugins |
@@ -103,7 +111,7 @@ its own.
 | `llm-token-proxy` | prestart sidecar | The same script on 127.0.0.1:8093, for model calls to agentgateway. agentgateway has no build for an Intel Mac |
 | `github-token-refresher` | prestart sidecar | Keeps an hourly GitHub App token in a file |
 | `git-push-proxy` | prestart sidecar | Listens on 127.0.0.1:1936 and sends the runtime's `git push` to GitHub with that token, to the operator's public repositories and the names in `hermes_push_branches` ([below](#the-runtime)) |
-| `hermes` | main | Runs `start-hermes.sh`: Hermes's config migration, `skills_sync.py`, a prune of clashing bundled skills, then `hermes gateway run` |
+| `hermes` | main | Runs `start-hermes.sh`: waits for 8642 to be free, Hermes's config migration, `skills_sync.py`, a prune of clashing bundled skills, then `hermes gateway run` |
 | `dashboard` | main | `hermes dashboard`. It runs the agent too, for Hermes Desktop, so it gets the same environment and reads the `hermes` task's key file |
 | `tunnel` | main, a group of its own | An ssh tunnel to radxa ([below](#the-tunnel)) |
 
