@@ -1,0 +1,60 @@
+ok   unset: telegram yes: asked=True APPROVED
+ok   unset: telegram yes: the model is told so
+ok   off+yolo: telegram yes: asked=True APPROVED
+ok   off+yolo: telegram yes: the model is told so
+ok   unset: telegram no: asked=True refused
+ok   unset: telegram no: the model is told so
+ok   off+yolo: telegram no: asked=True refused
+ok   off+yolo: telegram no: the model is told so
+ok   unset: telegram field-yes: asked=True APPROVED
+ok   unset: telegram field-yes: the model is told so
+ok   off+yolo: telegram field-yes: asked=True APPROVED
+ok   off+yolo: telegram field-yes: the model is told so
+ok   unset: telegram field-no: asked=True refused
+ok   unset: telegram field-no: the model is told so
+ok   off+yolo: telegram field-no: asked=True refused
+ok   off+yolo: telegram field-no: the model is told so
+ok   off+yolo: telegram, no answer: refused (cancel) after 5.0s
+ok   unset: telegram, no answer: refused (cancel) after 5.0s
+ok   off+yolo: a Yes after the wait ended changes nothing
+ok   unset: a Yes after the wait ended changes nothing
+ok   off+yolo: a stranger's Yes does not count: still waiting=True
+ok   unset: a stranger's Yes does not count: still waiting=True
+ok   off+yolo: typed 'yes' instead of a tap: APPROVED (accept) after 0.2s
+ok   unset: typed 'yes' instead of a tap: APPROVED (accept) after 0.2s
+ok   off+yolo: typed 'skip' instead of a tap: refused (decline) after 0.1s
+ok   unset: typed 'skip' instead of a tap: refused (decline) after 0.1s
+ok   unset: typed 'wait, what is this?' instead of a tap: refused (cancel) after 0.2s
+ok   off+yolo: typed 'wait, what is this?' instead of a tap: refused (cancel) after 0.2s
+note peer: with loopctl in platform_toolsets.a2a, the other agent sees the question=False and its 'yes' gives: refused (decline) after 4.1s
+ok   unset: the same through Hermes's tool_call
+ok   unset: the plugin's modify reached the server (yes)
+ok   unset: the plugin's modify reached the server (field-yes)
+ok   unset: the plugin's modify reached the server (bridge)
+ok   off+yolo: the same through Hermes's tool_call
+ok   off+yolo: the plugin's modify reached the server (yes)
+ok   off+yolo: the plugin's modify reached the server (field-yes)
+ok   off+yolo: the plugin's modify reached the server (bridge)
+ok   unset: webhook run: refused (decline) after 0.0s, asked nobody
+ok   off+yolo: webhook run: refused (decline) after 0.0s, asked nobody
+ok   off+yolo: scheduled job: refused (decline) after 0.0s, asked nobody
+ok   unset: scheduled job: refused (decline) after 0.0s, asked nobody
+ok   off+yolo: telegram finds the tools
+ok   unset: telegram finds the tools
+ok   off+yolo: a2a neither finds nor runs them: Tool 'mcp__loopctl__eval_sign' does not exist in this session. Available tools: memory, patch, read_file, sear
+ok   unset: a2a neither finds nor runs them: Tool 'mcp__loopctl__eval_sign' does not exist in this session. Available tools: memory, patch, read_file, sear
+ok   off+yolo: a webhook route that names only github does not run them: Tool 'mcp__loopctl__eval_sign' does not exist in this session. Availab
+ok   unset: a webhook route that names only github does not run them: Tool 'mcp__loopctl__eval_sign' does not exist in this session. Availab
+note unset: a route whose list names no MCP server gets all of them: refused (decline)
+note off+yolo: a route whose list names no MCP server gets all of them: refused (decline)
+ok   unset: mac_tools_guard still lets the chat in and keeps the webhook out
+ok   off+yolo: mac_tools_guard still lets the chat in and keeps the webhook out
+ok   off+yolo: subagent, Allow (child-allow): APPROVED (accept) after 0.1s
+ok   unset: subagent, Allow (child-allow): APPROVED (accept) after 0.1s
+ok   off+yolo: subagent, Allow (child-field): APPROVED (accept) after 0.1s
+ok   unset: subagent, Allow (child-field): APPROVED (accept) after 0.1s
+ok   unset: subagent, Deny (child-deny): refused (decline) after 0.1s
+ok   off+yolo: subagent, Deny (child-deny): refused (decline) after 0.1s
+ok   off+yolo: subagent, no answer (child-silent): refused (cancel) after 8.0s
+ok   unset: subagent, no answer (child-silent): refused (cancel) after 8.0s
+0 checks failed
