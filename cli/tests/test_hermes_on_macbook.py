@@ -197,6 +197,14 @@ def config(folders: dict[str, str] | None = None) -> dict[str, Any]:
     return loaded
 
 
+def test_hermes_cannot_operate_the_apps_on_the_screen() -> None:
+    assert "computer_use" in config()["agent"]["disabled_toolsets"]
+
+
+def test_telegram_shows_no_link_previews() -> None:
+    assert config()["telegram"]["extra"]["disable_link_previews"] is True
+
+
 def flags(args: list[str], flag: str) -> list[str]:
     return [args[i + 1] for i, word in enumerate(args) if word == flag]
 

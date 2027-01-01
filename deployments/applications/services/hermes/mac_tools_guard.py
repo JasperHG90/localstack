@@ -1,4 +1,5 @@
-"""Only a Telegram chat with the operator may use the tools of the `mac` MCP server (ADR 0081).
+"""Who may use the tools of the `mac` MCP server: a Telegram chat with the operator (ADR 0081), and a
+scheduled job that can do nothing else (ADR 0090).
 
 They read the operator's mail and messages. A list in `platform_toolsets` does not keep a cron
 job out: any session with the `cronjob` tool can make a job that names the server. Hermes
@@ -7,15 +8,59 @@ refuses the call too when this hook fails or times out.
 Before a shortcut runs, Hermes asks the operator (ADR 0082). Its question cuts the arguments at 600
 characters, also shows ones the tool ignores, and masks what looks like a secret. So filler could
 hide the shortcut's name, and `PASSWORD=` its input.
+
+Nothing else with a terminal may get what the Mac's apps say from another session either. So only the
+operator's chat searches earlier sessions: a job can also have its answer delivered to another chat of
+Hermes, whose model then runs as no job. And no job takes the answer of a job that reads the Mac.
 """
 
 import json
+import os
+import re
+import threading
 
 PREFIX = "mcp__mac__"
 REFUSAL = {
     "action": "block",
     "message": "The tools for the Mac's apps work only in the operator's Telegram chat.",
 }
+MAC_TOOLSETS = {"mac", "mcp-mac"}
+# MCP adds tools of its own, such as read_resource, so these are exact names.
+JOB_MAY_CALL = {
+    PREFIX + name
+    for name in (
+        "events",
+        "reminders",
+        "mail_search",
+        "mail_read",
+        "messages_chats",
+        "messages_read",
+        "whatsapp_chats",
+        "whatsapp_read",
+        "signal_chats",
+        "signal_read",
+        "telegram_chats",
+        "telegram_read",
+        "voice_memos_search",
+        "voice_memos_read",
+    )
+}
+# Each answer is at most 30,000 characters (MacTools). Above 200,000 in one round, Hermes writes the
+# largest to a file in the sandbox, where other jobs have a terminal.
+CALLS_A_ROUND = 6
+# What a job can do and where its answer goes. Hermes keeps the tools a run started with.
+FIXED = (
+    "enabled_toolsets",
+    "deliver",
+    "failure_deliver",
+    "context_from",
+    "script",
+    "monitor_script",
+    "monitor_url",
+    "attach_to_session",
+    "prompt",
+    "skills",
+)
 SHORTCUT = f"{PREFIX}shortcuts_run"
 QUESTION_CHARACTERS = 500
 UNCLEAR = {
@@ -41,19 +86,129 @@ def readable(args: object) -> bool:
     return plain and shown == written and len(written) <= QUESTION_CHARACTERS
 
 
-def guard(tool_name: str = "", args: object = None, **_: object) -> dict[str, str] | None:
+def refused(why: str) -> dict[str, str]:
+    return {"action": "block", "message": why}
+
+
+def reads_mac(toolsets: object) -> bool:
+    return bool(MAC_TOOLSETS & {str(name).strip() for name in toolsets or []})
+
+
+def sources(job: dict) -> list[str]:
+    found = job.get("context_from") or []
+    return [found] if isinstance(found, str) else [str(ref) for ref in found]
+
+
+def read_by_another(job: dict, jobs: list[dict]) -> bool:
+    return any(job["id"] in sources(other) for other in jobs if other["id"] != job["id"])
+
+
+def job_problem(ctx) -> str | None:
+    """Why the scheduled job that runs now may not read the Mac."""
+    from cron.jobs import get_job, load_jobs
+
+    # Private code of Hermes 1.1.2, and the only place with the record the run began with. When an
+    # update moves it, this raises and the job is refused.
+    from gateway.session_cron import _local_cron_policy, current_execution
+
+    run, owner = ctx.current_cron_execution(), current_execution()
+    if run is None or owner is None or owner[2] != run.job_id:
+        return "no scheduled run was found"
+    policy = _local_cron_policy(owner[0], owner[0].sessions[owner[1]].source)
+    began, stored = json.loads(policy.request_json)["cron_job"], get_job(run.job_id)
+    if stored is None or any(began.get(key) != stored.get(key) for key in FIXED):
+        return "the job changed after its run began"
+    if began.get("enabled_toolsets") != ["mac"]:
+        return "the job has other tools than `mac`"
+    if any(began.get(key) for key in ("context_from", "script", "monitor_script", "monitor_url")):
+        return "the job takes text from elsewhere"
+    telegram = {"telegram", f"telegram:{os.environ['TELEGRAM_HOME_CHANNEL']}"}
+    if began.get("attach_to_session") or began.get("deliver") not in telegram:
+        return "the job's answer does not go only to the operator's Telegram"
+    if began.get("failure_deliver") not in {None, "", "local", *telegram}:
+        return "the job's failures do not go only to the operator's Telegram"
+    if read_by_another(stored, load_jobs()):
+        return "another job reads this job's answer"
+    return None
+
+
+class Rounds:
+    """Counts a job's calls in its current round."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.latest: dict[str, tuple[str, int]] = {}
+
+    def full(self, job: str, request: str) -> bool:
+        with self.lock:
+            last, calls = self.latest.get(job, ("", 0))
+            calls = calls + 1 if last == request else 1
+            self.latest[job] = (request, calls)
+            return calls > CALLS_A_ROUND
+
+
+def job_reads(ctx, rounds: Rounds, tool: str, asked: str, request: str) -> dict[str, str] | None:
+    if not set(re.findall(rf"{PREFIX}\w*", asked)) <= JOB_MAY_CALL:
+        return refused("A scheduled job may only call the Mac's reading tools.")
+    try:
+        why = job_problem(ctx)
+    except Exception as error:  # noqa: BLE001
+        why = f"its record cannot be read ({type(error).__name__})"
+    if why:
+        return refused(f"This scheduled job may not read the Mac: {why}.")
+    # Hermes runs the hook again for each tool inside a `tool_call`.
+    if tool != "tool_call" and rounds.full(ctx.current_cron_execution().job_id, request):
+        return refused(f"At most {CALLS_A_ROUND} calls to the Mac at once. Ask again in the next round.")
+    return None
+
+
+def job_change(raw: object, operator: bool) -> dict[str, str] | None:
+    """A call of `cronjob_manage` that would let another job have what the Mac's apps say."""
+    from cron.jobs import load_jobs, resolve_job_ref
+    from tools.arg_coercion import coerce_tool_args
+
+    # Hermes repairs the arguments only after this hook.
+    args = coerce_tool_args("cronjob_manage", json.loads(json.dumps(raw or {})))
+    action = str(args.get("action") or "").strip().lower()
+    if action == "list":
+        return None
+    target = resolve_job_ref(str(args.get("job_id") or "")) if action != "create" else None
+    if target and reads_mac(target.get("enabled_toolsets")):
+        if not operator:
+            return refused("Only the operator's Telegram chat changes or runs a job that reads the Mac.")
+        if args.get("context_from") or args.get("continuity"):
+            return refused("A job that reads the Mac takes no job's answer, also not its own.")
+    for ref in sources(args):
+        source = resolve_job_ref(ref.strip())
+        if source and reads_mac(source.get("enabled_toolsets")):
+            return refused("No job may take the answer of a job that reads the Mac.")
+    if target and reads_mac(args.get("enabled_toolsets")) and read_by_another(target, load_jobs()):
+        return refused("Another job takes this job's answer, so it may not read the Mac.")
+    return None
+
+
+def guard(
+    ctx, rounds: Rounds, tool_name: str = "", args: object = None, api_request_id: str = "", **_: object
+) -> dict[str, str] | None:
     from gateway.session_context import get_session_env
 
     # `tool_call` runs the tools its arguments name, in one of several shapes.
     asked = json.dumps(args, default=str) if tool_name == "tool_call" else tool_name
+    cron = get_session_env("HERMES_CRON_SESSION", "")
+    operator = get_session_env("HERMES_SESSION_PLATFORM", "") == "telegram" and not cron
+    if "session_search" in asked and not operator:
+        return refused("Only the operator's Telegram chat searches earlier sessions.")
+    if tool_name == "cronjob_manage":
+        return job_change(args, operator)
     if PREFIX not in asked:
         return None
-    chat = get_session_env("HERMES_SESSION_PLATFORM", "")
-    cron = get_session_env("HERMES_CRON_SESSION", "")
-    if chat != "telegram" or cron:
+    if cron:
+        return job_reads(ctx, rounds, tool_name, asked, str(api_request_id or ""))
+    if not operator:
         return REFUSAL
     return UNCLEAR if tool_name == SHORTCUT and not readable(args) else None
 
 
 def register(ctx) -> None:
-    ctx.register_hook("pre_tool_call", guard)
+    rounds = Rounds()
+    ctx.register_hook("pre_tool_call", lambda **call: guard(ctx, rounds, **call))

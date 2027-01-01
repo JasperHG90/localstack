@@ -16,7 +16,8 @@ agent:
   # a2a calls any address, also beside the tokens. platform_toolsets cannot keep it
   # off, because a cron job names its own toolsets. ask_diagnostician.py and ask_maintainer.py
   # replace it.
-  disabled_toolsets: ["browser", "a2a"]
+  # `computer_use` would install its own driver on first use and click in any app of the Mac.
+  disabled_toolsets: ["browser", "a2a", "computer_use"]
 
 dashboard:
   # The dashboard is a task of its own. From 1.0 on its chats run in the gateway by default.
@@ -246,7 +247,7 @@ gateway:
               {task}
 
 # A list that names an MCP server gets only the ones it names. The plugin mac_tools_guard is
-# what keeps the rest, such as a cron job, from using `mac`.
+# what keeps the rest from using `mac`, except a job that has nothing else (ADR 0090).
 platform_toolsets:
   email:
     - github
@@ -301,3 +302,6 @@ mcp_servers:
 
 telegram:
   require_mention: false
+  # A preview fetches the link, and a mail can make the model write a link that holds private text.
+  extra:
+    disable_link_previews: true

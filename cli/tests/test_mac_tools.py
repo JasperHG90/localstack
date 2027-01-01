@@ -5,6 +5,7 @@ What macOS allows, and the real databases, were measured on the MacBook: spikes
 hermes-apple-tools/1 to 3 and hermes-reads-signal-and-telegram/1 to 3.
 """
 
+import copy
 import datetime
 import email.message
 import gzip
@@ -1587,7 +1588,76 @@ MAC = "mcp__mac__events"
 OTHERS = ("mcp__github__get_issue", "terminal")
 
 
-def guard_in(monkeypatch: pytest.MonkeyPatch, platform: str, cron: str) -> Callable[..., Any]:
+OPERATOR = "1001"
+Job = dict[str, Any]
+
+
+class Jobs:
+    """Hermes's job store, and the run that is going on with the record it began with."""
+
+    def __init__(self, *stored: Job, began: Job | None = None) -> None:
+        self.stored = [copy.deepcopy(job) for job in stored]
+        self.began = copy.deepcopy(began)
+        self.broken = False
+
+    def find(self, ref: str) -> Job | None:
+        by_id = [job for job in self.stored if job["id"] == ref]
+        by_name = [job for job in self.stored if job["name"].lower() == ref.lower()]
+        return next(iter(by_id or by_name), None)
+
+    def create_job(self, **fields: Any) -> Job:
+        job = {"id": f"{len(self.stored):012x}", **fields}
+        self.stored.append(job)
+        return job
+
+    def update_job(self, job_id: str, updates: Job) -> Job:
+        job = self.find(job_id)
+        assert job is not None
+        job.update(updates)
+        return job
+
+    def policy(self, authority: Any, source: Any) -> Any:
+        if self.broken:
+            raise AttributeError("moved")
+        return types.SimpleNamespace(request_json=json.dumps({"cron_job": self.began}))
+
+    def install(self, patch: pytest.MonkeyPatch) -> Callable[[], Any]:
+        began = self.began
+        run = began and types.SimpleNamespace(job_id=began["id"])
+        owner = types.SimpleNamespace(sessions={"s": types.SimpleNamespace(source=None)})
+
+        def repaired(tool: str, args: Job) -> Job:
+            assert tool == "cronjob_manage"
+            lists = {k: json.loads(v) for k, v in args.items() if str(v).startswith('["')}
+            return {**args, **lists}
+
+        modules: dict[str, dict[str, Any]] = {
+            "cron": {},
+            "cron.jobs": {
+                "load_jobs": lambda: self.stored,
+                "get_job": lambda job_id: self.find(job_id),
+                "resolve_job_ref": self.find,
+                "create_job": self.create_job,
+                "update_job": self.update_job,
+            },
+            "gateway.session_cron": {
+                "current_execution": lambda: began and (owner, "s", began["id"], "x"),
+                "_local_cron_policy": self.policy,
+            },
+            "tools": {},
+            "tools.arg_coercion": {"coerce_tool_args": repaired},
+        }
+        for name, content in modules.items():
+            module = types.ModuleType(name)
+            vars(module).update(content)
+            patch.setitem(sys.modules, name, module)
+        patch.setenv("TELEGRAM_HOME_CHANNEL", OPERATOR)
+        return lambda: run
+
+
+def guard_in(
+    monkeypatch: pytest.MonkeyPatch, platform: str, cron: str, jobs: Jobs | None = None
+) -> Callable[..., Any]:
     session = {"HERMES_SESSION_PLATFORM": platform, "HERMES_CRON_SESSION": cron}
     context = types.ModuleType("gateway.session_context")
     vars(context)["get_session_env"] = lambda name, default="": session.get(name, default)
@@ -1602,7 +1672,10 @@ def guard_in(monkeypatch: pytest.MonkeyPatch, platform: str, cron: str) -> Calla
     monkeypatch.setitem(sys.modules, "agent.redact", redact)
     hooks: dict[str, Callable[..., Any]] = {}
     plugin = load(SERVICES / "hermes" / "mac_tools_guard.py")
-    plugin.register(types.SimpleNamespace(register_hook=hooks.__setitem__))
+    current = (jobs or Jobs()).install(monkeypatch)
+    plugin.register(
+        types.SimpleNamespace(register_hook=hooks.__setitem__, current_cron_execution=current)
+    )
     return hooks["pre_tool_call"]
 
 
@@ -1630,6 +1703,16 @@ def test_a_shortcut_runs_only_when_the_question_shows_all_of_it(
     assert answer is None if allowed else answer["action"] == "block"
 
 
+def shapes(name: str) -> list[tuple[str, dict[str, Any]]]:
+    call = {"name": name, "arguments": {}}
+    return [
+        (name, {}),
+        ("tool_call", call),
+        ("tool_call", {"calls": [call]}),
+        ("tool_call", {"calls": json.dumps([call])}),
+    ]
+
+
 @pytest.mark.parametrize(
     ("platform", "cron", "allowed"),
     [
@@ -1647,22 +1730,246 @@ def test_the_guard_refuses_every_chat_but_telegram(
     monkeypatch: pytest.MonkeyPatch, platform: str, cron: str, allowed: bool
 ) -> None:
     hook = guard_in(monkeypatch, platform, cron)
-
-    def shapes(name: str) -> list[tuple[str, dict[str, Any]]]:
-        call = {"name": name, "arguments": {}}
-        return [
-            (name, {}),
-            ("tool_call", call),
-            ("tool_call", {"calls": [call]}),
-            ("tool_call", {"calls": json.dumps([call])}),
-        ]
-
     for tool, args in shapes(MAC):
         answer = hook(tool_name=tool, args=args, session_id="s", turn_id="t")
         if allowed:
             assert answer is None
         else:
-            assert answer["action"] == "block" and "Telegram" in answer["message"], (tool, args)
+            assert answer["action"] == "block", (tool, args)
     for name in OTHERS:
         for tool, args in shapes(name):
             assert hook(tool_name=tool, args=args) is None
+
+
+# --- scheduled jobs and the Mac
+
+BRIEF: Job = {
+    "id": "b0b0b0b0b0b0",
+    "name": "brief",
+    "prompt": "x",
+    "enabled_toolsets": ["mac"],
+    "deliver": "telegram",
+}
+NEWS: Job = {
+    "id": "a1a1a1a1a1a1",
+    "name": "paper",
+    "prompt": "x",
+    "enabled_toolsets": ["terminal"],
+    "deliver": "telegram",
+}
+
+
+def blocks(answer: Any) -> bool:
+    return answer is not None and answer["action"] == "block"
+
+
+def running(monkeypatch: pytest.MonkeyPatch, *stored: Job, began: Job | None) -> Callable[..., Any]:
+    """The hook in a scheduled run. Hermes gives such a run the platform `cron`."""
+    return guard_in(monkeypatch, "cron", "1", Jobs(*stored, began=began))
+
+
+WIDER = {**BRIEF, "enabled_toolsets": ["mac", "terminal"]}
+FOLLOWER = {**NEWS, "context_from": [BRIEF["id"]]}
+
+
+@pytest.mark.parametrize(
+    ("began", "stored", "others", "allowed"),
+    [
+        (BRIEF, BRIEF, [NEWS], True),
+        ({**BRIEF, "deliver": f"telegram:{OPERATOR}"},) * 2 + ([], True),
+        (WIDER, WIDER, [], False),
+        ({**BRIEF, "enabled_toolsets": None},) * 2 + ([], False),
+        ({**BRIEF, "context_from": [NEWS["id"]]},) * 2 + ([NEWS], False),
+        ({**BRIEF, "script": "x.sh"},) * 2 + ([], False),
+        ({**BRIEF, "deliver": "email:ann@example.com"},) * 2 + ([], False),
+        ({**BRIEF, "deliver": "telegram:2002"},) * 2 + ([], False),
+        ({**BRIEF, "deliver": "telegram,email:ann@example.com"},) * 2 + ([], False),
+        ({**BRIEF, "failure_deliver": "email:ann@example.com"},) * 2 + ([], False),
+        ({**BRIEF, "attach_to_session": True},) * 2 + ([], False),
+        (WIDER, BRIEF, [], False),
+        (BRIEF, WIDER, [], False),
+        (BRIEF, BRIEF, [FOLLOWER], False),
+        (None, BRIEF, [], False),
+    ],
+    ids="control number wider no-tools context script mail other-chat two-targets failures chat "
+    "began-wider now-wider read-by-another no-run".split(),
+)
+def test_only_a_job_that_can_do_nothing_else_reads_the_mac(
+    monkeypatch: pytest.MonkeyPatch,
+    began: Job | None,
+    stored: Job,
+    others: list[Job],
+    allowed: bool,
+) -> None:
+    hook = running(monkeypatch, stored, *others, began=began)
+    answer = hook(tool_name="mcp__mac__mail_read", args={}, api_request_id="1")
+    assert blocks(answer) is not allowed, answer
+    if allowed:
+        broken = Jobs(stored, began=began)
+        broken.broken = True
+        hook = guard_in(monkeypatch, "cron", "1", broken)
+        assert blocks(hook(tool_name="mcp__mac__mail_read", args={}, api_request_id="1"))
+
+
+READING = """events reminders mail_search mail_read messages_chats messages_read whatsapp_chats
+whatsapp_read signal_chats signal_read telegram_chats telegram_read voice_memos_search
+voice_memos_read""".split()
+NOT_READING = """create_event update_event create_reminder update_reminder mail_draft mail_send
+spotify_control shortcuts_run read_aloud stop_reading list_resources read_resource list_prompts
+get_prompt mail_read_all""".split()
+
+
+def test_the_brief_calls_only_reading_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    hook = running(monkeypatch, BRIEF, began=BRIEF)
+    for count, name in enumerate(READING + NOT_READING):
+        for tool, args in shapes(f"mcp__mac__{name}"):
+            answer = hook(tool_name=tool, args=args, api_request_id=f"{count}")
+            assert blocks(answer) is (name in NOT_READING), (name, tool, answer)
+    both = [{"name": f"mcp__mac__{name}", "arguments": {}} for name in ("events", "mail_draft")]
+    assert blocks(hook(tool_name="tool_call", args={"calls": both}, api_request_id="x"))
+
+
+def test_a_scheduled_job_gets_six_mac_calls_a_round(monkeypatch: pytest.MonkeyPatch) -> None:
+    def calls(hook: Callable[..., Any], request: str, count: int) -> list[bool]:
+        call = {"tool_name": "mcp__mac__mail_read", "args": {}, "api_request_id": request}
+        return [blocks(hook(**call)) for _ in range(count)]
+
+    hook = running(monkeypatch, BRIEF, began=BRIEF)
+    assert calls(hook, "one", 7) == [False] * 6 + [True]
+    assert calls(hook, "two", 1) == [False]
+    assert calls(guard_in(monkeypatch, "telegram", ""), "one", 7) == [False] * 7
+
+
+def held_by_hermes_1_1_2(answer: str) -> str:
+    """What Hermes 1.1.2 makes of an MCP tool's text."""
+    return json.dumps({"result": answer}, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ['"' * 2000, "\\" * 2000, "a\nb\n" * 500, "plain words " * 200, "é漢😀" * 700],
+    ids="quotes backslashes lines words letters".split(),
+)
+def test_an_answer_stays_small_as_hermes_holds_it(
+    server: ModuleType, registered: Tools, monkeypatch: pytest.MonkeyPatch, text: str
+) -> None:
+    given: list[Any] = []
+
+    def invented() -> Any:
+        """Invented rows."""
+        return given
+
+    monkeypatch.setattr(server, "TOOLS", (invented,))
+    made: Tools = {}
+    monkeypatch.setattr(
+        sys.modules["mcp.server"],
+        "MCPServer",
+        lambda name: types.SimpleNamespace(
+            tool=lambda structured_output: lambda f: made.update({f.__name__: f}),
+            run=lambda transport: None,
+        ),
+    )
+    server.main()
+    given[:] = [{"text": text}]
+    small = json.dumps(given, ensure_ascii=False)
+    assert len(held_by_hermes_1_1_2(small)) < 30_000
+    assert made["invented"]() == small
+    given[:] = [{"text": text}] * 100
+    answer = made["invented"]()
+    assert 29_000 < len(held_by_hermes_1_1_2(answer)) <= 30_000
+    assert "cut" in answer
+
+
+@pytest.mark.parametrize("platform", ["local", "desktop", "email", "a2a", "api_server", "cli", ""])
+def test_only_the_operators_chat_searches_earlier_sessions(
+    monkeypatch: pytest.MonkeyPatch, platform: str
+) -> None:
+    """A job's answer can start a turn in another chat, and that turn is no scheduled run."""
+    hook = guard_in(monkeypatch, platform, "")
+    for tool, args in shapes("session_search"):
+        assert blocks(hook(tool_name=tool, args=args)), (tool, args)
+
+
+def test_no_scheduled_job_searches_earlier_sessions(monkeypatch: pytest.MonkeyPatch) -> None:
+    jobs = running(monkeypatch, NEWS, began=NEWS)
+    for tool, args in shapes("session_search"):
+        assert blocks(jobs(tool_name=tool, args=args)), (tool, args)
+    brief = running(monkeypatch, BRIEF, began=BRIEF)
+    assert blocks(brief(tool_name="session_search", args={"query": "x"}))
+    chat = guard_in(monkeypatch, "telegram", "")
+    for tool, args in shapes("session_search"):
+        assert chat(tool_name=tool, args=args) is None
+
+
+@pytest.mark.parametrize(
+    "refs",
+    [
+        BRIEF["id"],
+        "brief",
+        [BRIEF["id"]],
+        [NEWS["id"], BRIEF["id"]],
+        json.dumps([BRIEF["id"]]),
+    ],
+    ids="id name list after-another text".split(),
+)
+def test_no_job_takes_the_answer_of_a_job_that_reads_the_mac(
+    monkeypatch: pytest.MonkeyPatch, refs: Any
+) -> None:
+    def change(hook: Callable[..., Any], **args: Any) -> bool:
+        return blocks(hook(tool_name="cronjob_manage", args=args))
+
+    other = {**NEWS, "id": "c2c2c2c2c2c2", "name": "other"}
+    chat = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS, other))
+    assert change(chat, action="create", prompt="x", context_from=refs)
+    assert change(chat, action="update", job_id=NEWS["id"], context_from=refs)
+    assert not change(chat, action="create", prompt="x", context_from=[NEWS["id"]])
+    assert change(chat, action="update", job_id="brief", continuity=True)
+
+    follower = {**other, "context_from": [NEWS["id"]]}
+    chat = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS, follower))
+    for toolset in ("mac", "mcp-mac"):
+        assert change(chat, action="update", job_id="paper", enabled_toolsets=[toolset])
+
+
+@pytest.mark.parametrize(("platform", "cron"), [("cron", "1"), ("email", "")])
+def test_only_the_operators_chat_changes_the_brief(
+    monkeypatch: pytest.MonkeyPatch, platform: str, cron: str
+) -> None:
+    def call(hook: Callable[..., Any], action: str, job: Job, **args: Any) -> bool:
+        args = {"action": action, "job_id": job["id"], **args}
+        return blocks(hook(tool_name="cronjob_manage", args=args))
+
+    hook = guard_in(monkeypatch, platform, cron, Jobs(BRIEF, NEWS, began=NEWS))
+    for action in ("update", "run", "run_now", "pause", "resume", "remove", "cancel", " Update "):
+        assert call(hook, action, BRIEF), action
+    assert not call(hook, "update", NEWS, schedule="0 9 * * *")
+    chat = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS))
+    assert not call(chat, "run", BRIEF)
+
+
+def test_the_script_makes_one_brief_that_the_guard_lets_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    papers = [
+        {**NEWS, "name": "daily-brief-daily"},
+        {**NEWS, "id": "d3d3d3d3d3d3", "name": "weekly-brief-sunday"},
+    ]
+    jobs = Jobs(*papers)
+    jobs.install(monkeypatch)
+    script = load(REPO_ROOT / "applications/hermes/morning_brief.py")
+
+    script.main()
+    [brief] = [job for job in jobs.stored if job["name"] == "morning-brief"]
+    made = copy.deepcopy(brief)
+    brief.update(prompt="changed", enabled_toolsets=["mac", "terminal"])
+    script.main()
+    [brief] = [job for job in jobs.stored if job["name"] == "morning-brief"]
+    assert brief == made
+    assert jobs.stored[:2] == papers
+    assert brief["enabled_toolsets"] == ["mac"]
+    assert not any(brief[key] for key in ("context_from", "script", "attach_to_session"))
+    for part in ("Today", "Mail that needs you", "Waiting for your reply", "From your voice memos"):
+        assert part in brief["prompt"]
+
+    hook = running(monkeypatch, *jobs.stored, began=brief)
+    assert hook(tool_name="mcp__mac__events", args={}, api_request_id="1") is None
