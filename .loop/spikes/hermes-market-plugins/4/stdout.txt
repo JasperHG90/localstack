@@ -1,0 +1,18 @@
+plugins: {'enabled': ['mac_tools_guard', 'inbox', 'market-desk'], 'disabled': ['hermes-mobile-app-connector'], 'auto_apply': False, 'auto_update_check_hours': 0} security: {'allow_lazy_installs': False}
+ok   download 1: curl exit 0 
+     12802720 bytes, sha256 4a59e5e9dc0957df648afeabc14290063463257ffebc842db4de3281271971f8
+ok   download 2: curl exit 0 
+     12802720 bytes, sha256 4a59e5e9dc0957df648afeabc14290063463257ffebc842db4de3281271971f8
+ok   both downloads have the same SHA-256
+ok   `hermes plugins list`: │ inbox                   │ enabled     │ 0.1.1   │ hermes i
+ok   `hermes plugins list`: │ market-desk             │ enabled     │ 1.1.0   │ Prices, 
+ok   mac_tools_guard loaded (error=None)
+ok   inbox loaded (error=None)
+ok   market-desk loaded (error=None)
+ok   tools ['market_add_file', 'market_board', 'market_cite', 'market_data', 'market_search', 'market_sql']
+ok   market_board runs: {"panels": []}
+ok   /inbox answers: '◆ Needs attention (0)'
+ok   `hermes inbox` exit 0
+ok   the page's API on the dashboard: 200
+ok   slop-sans is not on the server
+RESULT: the risk does not hold
