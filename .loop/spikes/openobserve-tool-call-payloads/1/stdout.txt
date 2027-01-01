@@ -1,7 +1,0 @@
-ingest 200
-search rows: 200 2
-create scheduled pipeline (delay 0, start 2 min back): 200 {'code': 200, 'message': 'Pipeline created successfully', 'id': '7537629681881710592', 'name': 'tool_calls'}
-rows the pipeline wrote: 2
-{'gen_ai_tool_name': 'viking_read', 'gen_ai_tool_call_id': 'new_1', 'gen_ai_tool_call_arguments': '{"q": "inv-new_1"}', 'gen_ai_tool_call_result': '{"ok": true}', 'gen_ai_input_messages': '{"q": "inv-new_1"}', 'gen_ai_output_messages': '{"ok": true}', 'reference_parent_span_id': '6441ab5b70058a48', 'gen_ai_conversation_id': 's-inv'}
-{'gen_ai_tool_name': 'viking_search', 'gen_ai_tool_call_id': 'new_2', 'gen_ai_tool_call_arguments': '{"q": "inv-new_2"}', 'gen_ai_tool_call_result': 'plain text result', 'gen_ai_input_messages': '{"q": "inv-new_2"}', 'gen_ai_output_messages': 'plain text result', 'reference_parent_span_id': '6441ab5b70058a48', 'gen_ai_conversation_id': 's-inv'}
-rows after one more minute (no rereads): 2

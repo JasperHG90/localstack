@@ -1,6 +1,0 @@
-firebat: 9243 MB unallocated
-jetson-orin-nano: 1283 MB unallocated
-orangepi4a: 680 MB unallocated
-radxa-dragon-q6a: 534 MB unallocated
-ubuntu: 136 MB unallocated
-nodes: 5

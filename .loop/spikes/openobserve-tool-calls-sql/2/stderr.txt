@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/tmp/claude-1000/s/982613833943/scratchpad/sqlspike/cutover.py", line 53, in <module>
-    [have] = [p for p in call("GET","/api/default/pipelines")[1]["list"] if p["name"]=="tool_calls"]
-    ^^^^^^
-ValueError: too many values to unpack (expected 1)

@@ -1,7 +1,0 @@
-tool calls with a match
-  hermes {'n': 2075, 'result_jwt': 1}
-  other callers {'n': 54}
-whole prompts with a match (hermes left out, its tool calls are above)
-  other callers {'n': 2535, 'no_text': 2070}
-  claude-code {'n': 731}
-  openviking {'n': 3945, 'no_text': 191, 'prompt_github': 1, 'prompt_tailscale': 1}

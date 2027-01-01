@@ -1,7 +1,0 @@
-window: last 30 days
-chat spans with tool calls, lag in seconds (ingest minus span start):
-[{"spans":1180,"oldest_us":1796860842194185,"max_lag_s":81,"p99_lag_s":22.700000000000074,"p999_lag_s":55.60999999999933,"max_duration_s":81}]
-spans by lag bucket (s):
-[{"bucket":"a<=240","spans":1180}]
-spans with no ingest timestamp:
-[{"spans":0}]

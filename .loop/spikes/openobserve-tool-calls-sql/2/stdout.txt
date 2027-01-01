@@ -1,6 +1,0 @@
-ingest span: 200
-rows.sql over the span: 200 []
-POST realtime: 200
-DELETE function in use (before pipeline): (409, '{"code":409,"message":"Warning: Function \'tool_call_0\' has 1 pipeline dependencies. Please remove these pipelines first: [{\\"id\\":\\"7537603296437993472\\",\\"name\\":\\"tool_calls\\"}]"}')
-PUT realtime->scheduled in place: (200, {'code': 200, 'message': 'Pipeline updated successfully'})
-POST scheduled while realtime of same name exists: 200

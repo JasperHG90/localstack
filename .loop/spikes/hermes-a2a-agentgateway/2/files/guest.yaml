@@ -1,4 +1,0 @@
-model: {default: fake, provider: custom, base_url: "http://127.0.0.1:9999/v1", api_key: fake}
-# A forwarded A2A task takes its tools from `cli`.
-platform_toolsets: {a2a: ["todo", "no_mcp"], cli: ["todo", "no_mcp"]}
-memory: {memory_enabled: false, user_profile_enabled: false}

@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/tmp/claude-1000/s/135819351836/scratchpad/spike-r2/plugin_spike.py", line 104, in <module>
-    str([p for p in json.loads(out) if p.get("name") == "github"]) if rc == 0 else out)
-                                       ^^^^^
-AttributeError: 'str' object has no attribute 'get'

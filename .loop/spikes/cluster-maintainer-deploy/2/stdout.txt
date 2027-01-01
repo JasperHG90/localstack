@@ -1,7 +1,0 @@
-this machine shows up as 192.168.2.9
-active
-Up 3 seconds
-allowed 192.168.2.9: from here HTTP 404, from the gateway's node HTTP 000
-active
-Up 3 seconds
-allowed 192.168.2.50: from here HTTP 000, from the gateway's node HTTP 404

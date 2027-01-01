@@ -1,9 +1,0 @@
-ghcr.io/openobserve/o2-ai:v1.2.0 platforms (anonymous token): {'amd64': 'sha256:d7f195674f1afef9931bc4ec72975bcd44bca46cfb534e80ba0e4c6b397b245a', 'arm64': 'sha256:9e39b64207a92ab83a42d7ac8041b23d6146d6a1b7b923d999b42ae58d81c780'}
-arm64 digest sha256:9e39b64207a92ab83a42d7ac8041b23d6146d6a1b7b923d999b42ae58d81c780, 25 layers, 586 MiB compressed
-anonymous HEAD of first arm64 layer blob: HTTP 200
-native arm64, cap 1536m: ready after 91.11617279052734s, peak 1536 MiB, idle (last 30 s) 818 MiB, state running oom=false
-nomad unallocated memory firebat: 9115 MB
-nomad unallocated memory jetson-orin-nano: 1155 MB
-nomad unallocated memory orangepi4a: 40 MB
-nomad unallocated memory radxa-dragon-q6a: 406 MB
-nomad unallocated memory ubuntu: 8 MB

@@ -1,6 +1,0 @@
-idle: anon 758 MiB, current 1344 MiB, oom_kill 0
-Q1t: rows 1 (total 1), took 357 ms, scan_size 520 MB, scan_records 664636, wall 2.3 s; anon before 758, peak 769 MiB; current peak 1377 MiB; forced-run row FOUND; hits at ['12-14 12:42:26']
-Q2t: rows 1 (total 1), took 52 ms, scan_size 520 MB, scan_records 664832, wall 1.1 s; anon before 733, peak 733 MiB; current peak 1340 MiB; forced-run row FOUND; hits at ['12-14 12:49:04']
-Q1: rows 1 (total 1), took 453 ms, scan_size 520 MB, scan_records 664881, wall 1.5 s; anon before 729, peak 756 MiB; current peak 1364 MiB; forced-run row FOUND; hits at ['12-14 12:42:26']
-Q2: rows 1 (total 1), took 435 ms, scan_size 520 MB, scan_records 664896, wall 1.7 s; anon before 726, peak 757 MiB; current peak 1365 MiB; forced-run row FOUND; hits at ['12-14 12:49:04']
-end: anon 780 MiB, oom_kill 0 (start 0), overall anon peak 797 MiB, samples 114

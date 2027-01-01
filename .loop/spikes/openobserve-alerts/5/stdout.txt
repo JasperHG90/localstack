@@ -1,2 +1,0 @@
---- o2 log tail (alert lines)
-

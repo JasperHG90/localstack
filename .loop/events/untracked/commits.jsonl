@@ -134,3 +134,5 @@
 {"at": "2026-12-31T09:32:30+00:00", "branch": "land/alerts-trigger-diagnosis", "kind": "commit", "schema_version": "1.0", "sha": "4e8059cc01d99d6bd0a2df60a658f309e81a384f", "subject": "Merge main, where Hermes runs on the MacBook, into the alert diagnosis"}
 {"at": "2026-12-31T18:00:03+00:00", "branch": "land/hermes-triages-github-issues", "kind": "commit", "schema_version": "1.0", "sha": "b273f80c724b55902864a1a3d49bcec48a82db9a", "subject": "Merge main into land/hermes-triages-github-issues"}
 {"ask": "j-20261231T195452+0000-4f201926", "at": "2026-12-31T20:00:25+00:00", "branch": "loop-board-node24", "kind": "commit", "schema_version": "1.0", "sha": "dcc4c09d830a5c4987b21674bdd22026660e3097", "subject": "Run the loop board sync on Node.js 24 actions"}
+{"at": "2027-01-01T11:24:48+00:00", "branch": null, "kind": "commit", "schema_version": "1.0", "sha": "ad61867450b70ed65a69cef2c979a6d05d3c1f7d", "subject": "Merge main into land/trace-analyst-evals"}
+{"at": "2027-01-01T11:25:17+00:00", "branch": null, "kind": "commit", "schema_version": "1.0", "sha": "bbed420d6a46a183a28ae7c34cae09a662cc4631", "subject": "Merge main and give Hermes's first sandbox 12 GB"}

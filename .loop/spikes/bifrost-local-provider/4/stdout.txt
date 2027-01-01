@@ -1,5 +1,0 @@
-{
-  "multi_provider_keys": 5,
-  "all_byte_sorted": true,
-  "keys_naming_Local": 2
-}

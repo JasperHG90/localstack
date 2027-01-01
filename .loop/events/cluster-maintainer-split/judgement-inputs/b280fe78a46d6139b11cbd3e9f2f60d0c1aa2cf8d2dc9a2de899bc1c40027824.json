@@ -1,1 +1,0 @@
-{"earlier":null,"finding":{"anchor":"scripts/go_named_tests.sh:3","blocking":false,"category":"nit","claim":"The reworded header comment has one line of about 150 characters among lines wrapped at 80.","id":"f3"},"fixes":[{"change":"Header comment rewrapped; no code changed.","kind":"logic","path":"scripts/go_named_tests.sh"}]}
