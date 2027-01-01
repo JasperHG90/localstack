@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-runs-the-loop",
+  "plan_hash": "0e7a862aa0ab830585f5fcbc286e374db5c80b78b64271e3565b62dde78daa65",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes cannot run the loop, because its sandbox has no loopctl and its config has no loopctl plugin or server."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes works loop tickets from its sandbox under the same gates as Claude Code, and the operator approves in Telegram."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes lands a ticket as a pull request after an approval in Telegram",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/hermes-runtime/Dockerfile",
+        "new:deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "`loopctl doctor` in the sandbox, a refused commit, and one ticket landed from Telegram",
+      "seen_by": "operator"
+    }
+  ]
+}
