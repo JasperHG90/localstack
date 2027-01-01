@@ -137,3 +137,4 @@
 {"at": "2027-01-01T11:24:48+00:00", "branch": null, "kind": "commit", "schema_version": "1.0", "sha": "ad61867450b70ed65a69cef2c979a6d05d3c1f7d", "subject": "Merge main into land/trace-analyst-evals"}
 {"at": "2027-01-01T11:25:17+00:00", "branch": null, "kind": "commit", "schema_version": "1.0", "sha": "bbed420d6a46a183a28ae7c34cae09a662cc4631", "subject": "Merge main and give Hermes's first sandbox 12 GB"}
 {"at": "2027-01-01T11:37:45+00:00", "branch": null, "kind": "commit", "schema_version": "1.0", "sha": "39ac07fd09da4912bc4318e632e83f8f7d6af0be", "subject": "Merge main and give Hermes's first sandbox 12 GB"}
+{"ask": "j-20270101T112223+0000-afed5e75", "at": "2027-01-01T11:48:00+00:00", "branch": "no-trace-report", "kind": "commit", "schema_version": "1.0", "sha": "36ee729dfc8270e1e71b2ed8297bf3811128ec3b", "subject": "Turn off the trace analyst's daily report"}
