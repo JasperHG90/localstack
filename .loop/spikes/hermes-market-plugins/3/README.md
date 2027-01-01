@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.0
-  at: '2027-01-01T19:16:43+00:00'
+  at: '2027-01-01T19:17:34+00:00'
 slug: hermes-market-plugins
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-market-plugins/3
@@ -24,7 +24,14 @@ uv run python /tmp/claude-1000/s/423458436875/scratchpad/spike-market/driver.py 
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+A hook can refuse `market_add_file`, also through `tool_call`. This settles risk 3.
+
+- The hook was a copy of `mac_tools_guard.py` with one extra check, before its session checks: refuse when `market_add_file` is in `asked`.
+- Six ways were tried: a direct call, three forms of `tool_call`, and two real agent turns against a local stand-in for the model (direct and `tool_call`). Without the check all six added the file. With it all six were refused, and the file was not in the desk's library.
+- `market_sql` did not read the same file with `read_text`, `read_csv_auto` or the path as a table. DuckDB's file access is off there.
+- With the hook on, a file posted to the page's route (`/api/plugins/market-desk/file`) was added and listed. The page sends the file's bytes and does not use the tool.
+
+Limits: the scheduled-job and A2A sessions of outcome O2 were not run. The hook covers only a home that has the plugin: a profile that gets `market-desk` needs it too. The tracebacks in `stderr.txt` come from the stand-in model, which got a request without messages; the turns finished.
 
 ## Files
 
