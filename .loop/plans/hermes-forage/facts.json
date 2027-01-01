@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-forage",
-  "plan_hash": "cab1058e5ce1c0edc1f7e86fbfd3f96a2f59c9bcdb765bf341d49ae456c19aff",
+  "plan_hash": "0d447dba90006ef63aa01e6b8da5e0112eb864ac775e7e8edcebefd500d41430",
   "problems": [
     {
       "id": "P1",
@@ -30,7 +30,9 @@
         "deployments/applications/services.tf",
         "deployments/applications/services/hermes.hcl",
         "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes-runtime.hcl",
         "bootstrap/roles/macos_node/templates/sandbox.yaml.j2",
+        ".okf/nodes/macbook.md",
         ".okf/components/hermes.md"
       ],
       "checked_by": "tests of the jobs, the configuration and the firewall rules, and live: a page read through Hermes, a search that does not reach forage, and refused connections from forage's container to the proxies, the sandboxes and the lab",
