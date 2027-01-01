@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-market-plugins",
+  "plan_hash": "3aed6cc05c4dbaed55927ff0b086832b38ee4a806f3ff74e198fdf8fba19ddaf",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A plugin the operator installs is off again after the next deploy."
+    },
+    {
+      "id": "P2",
+      "text": "`market_add_file` lets the model read the Mac's documents outside the sandbox."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The three plugins work, and still do after a deploy and a reboot."
+    },
+    {
+      "id": "G2",
+      "text": "The model reads no file of the Mac through them."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The three plugins are on after every deploy, at the pinned commit",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "cli/tests/test_hermes_asks_diagnostician.py",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests of the setup script with a good, a changed and a missing archive, and a live `hermes plugins list` after a second deploy",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Hermes refuses market_add_file in every session",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/mac_tools_guard.py"
+      ],
+      "checked_by": "a test that calls the hook for a chat, a scheduled job and another agent's task",
+      "seen_by": "operator"
+    }
+  ]
+}
