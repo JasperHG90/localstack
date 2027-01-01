@@ -1,5 +1,5 @@
-// Package analyst reads the traces of the lab's AI agents, reports on them once a day and
-// answers the operator's questions. It holds no credential that can publish anything
+// Package analyst reads the traces of the lab's AI agents, answers the operator's questions
+// and, when REPORT_AT is set, reports on them once a day. It holds no credential that can publish anything
 // but its report, which goes to the operator. When the operator asks for it, it makes
 // evaluations of its own in OpenObserve and runs experiments with them.
 package analyst
@@ -151,6 +151,6 @@ func card(publicURL string) *a2a.AgentCard {
 	return server.NewCard(Name, "Analyzes the traces of the lab's AI agents in OpenObserve. When you ask, it makes scorers and prompts of its own in OpenObserve and runs experiments with them. Changes no agent.", publicURL, a2a.AgentSkill{
 		ID: "analyze", Name: "Analyze the AI traces", Tags: []string{"traces", "agents", "tokens", "errors"},
 		Description: "Finds failing, slow, costly and repeated calls of the lab's agents, and remembers which improvements you took or refused. Tests an improvement with an experiment.",
-		Examples:    []string{"Which agent used the most tokens today?", "I took your second improvement.", "Test your first improvement with an experiment."},
+		Examples:    []string{"Which agent used the most tokens today?", "I took your improvement: Hermes now searches once per question.", "Test with an experiment whether a shorter prompt gives Hermes the same answers."},
 	})
 }

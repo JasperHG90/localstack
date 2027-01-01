@@ -25,7 +25,7 @@ the HAProxy edge. Jobs, GitHub workflows and laptops all call the same name.
 | `https://agentgateway.lab.orangecluster.nl/a2a/cluster-maintainer`, `/a2a/cluster-diagnostician`, `/a2a/cluster-analyst` | [the cluster maintainer](#the-cluster-maintainer-over-a2a) |
 | `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-maintainer` | the cluster maintainer's signed reports for Hermes. No other program can use it |
 | `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-diagnostician` | the diagnostician's signed reports on alerts, for Hermes. No other program can use it |
-| `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-analyst` | the analyst's signed daily reports on the AI traces, for Hermes. No other program can use it |
+| `https://agentgateway.lab.orangecluster.nl/webhooks/cluster-analyst` | the analyst's signed daily reports on the AI traces, for Hermes. They are off. No other program can use it |
 | `https://agentgateway.lab.orangecluster.nl/ui/` | the UI, read-only. Sign in through Vault as a member of `developer` or `admin` |
 | `192.168.2.50:8091/metrics` | metrics, for Prometheus only |
 

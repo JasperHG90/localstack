@@ -83,8 +83,7 @@ should see the headings `Cause`, `Evidence` and `Next step`.
 
 ### Step 5: Ask the analyst about the AI traces
 
-Every morning Hermes sends you the analyst's report on the calls of your AI
-agents. To ask more, send the same request to
+The analyst reads the calls of your AI agents. Send the same request to
 `https://agentgateway.lab.orangecluster.nl/a2a/cluster-analyst`, with a text
 such as `Which agent used the most tokens today?`. You should see an answer with
 numbers and a trace id, which you can look up in OpenObserve.
@@ -94,15 +93,15 @@ secrets in known formats first.
 
 ### Step 6: Tell the analyst which improvement you took
 
-Send it a text such as `I took the second improvement of your last report` or `I
-refuse the first one, because that tool is meant to fail there`. It knows its
-last report, and remembers your decision for later ones. A reply on Telegram
-does not reach it: that goes to Hermes, which does not keep the report.
+Name the improvement, because each request starts a new conversation. Send a
+text such as `I took your improvement: Hermes now searches once per question` or
+`I refuse a shorter prompt for Hermes, because it needs those rules`. The analyst
+remembers your decision.
 
 ### Step 7: Ask the analyst to test an improvement
 
-Send it a text such as `Test your first improvement with an experiment on 5
-calls`. You should see the mean score of the old and the new version, how many
+Describe it in the text, such as `Test with an experiment on 5 calls whether a
+shorter system prompt gives Hermes the same answers`. You should see the mean score of the old and the new version, how many
 calls each score covers, and the id of both experiments. Open an id in
 OpenObserve to read the single answers.
 

@@ -15,8 +15,8 @@ maintainer](../../docs/how-to/deploy-the-cluster-maintainer.md).
   restarting?" from the logs and metrics in OpenObserve. It changes nothing and
   remembers confirmed causes in a Grafeo graph. A critical alert also starts a
   diagnosis, which Hermes sends to your Telegram.
-- **analyst** reads the traces of the lab's AI agents. Every day Hermes sends
-  you its report: which calls fail, what is slow or costly, and what to improve.
+- **analyst** reads the traces of the lab's AI agents. Ask it which calls fail,
+  what is slow or costly, and what to improve. Its daily report is off.
   It changes no agent, and remembers what is normal and which improvements you
   took or refused. When you ask, it [runs an experiment](#experiments) in
   OpenObserve. Only you can ask it something, and the orchestrator does not know
@@ -360,8 +360,8 @@ says why it is allowed to do this.
   analyst is down is skipped until the next day. When the traces cannot be read,
   the report says so.
 - A reply on Telegram goes to Hermes, which does not keep the report. Tell the
-  analyst itself which improvement you took. Each new conversation with it
-  starts from the last report.
+  analyst itself which improvement you took. With `REPORT_AT` set, each new
+  conversation with it starts from the last report.
 - Only the callers `operator` and `orchestrator` get a whole diagnosis. Any other
   name gets the cause and the next step. A part is withheld when it holds a secret,
   five words in a row from the logs, or a whole log line of three words or more.

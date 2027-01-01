@@ -1,5 +1,5 @@
 // analyst serves the agent that reads the traces of the lab's AI agents, and reports on
-// them once a day.
+// them once a day when REPORT_AT is set.
 package main
 
 import (
