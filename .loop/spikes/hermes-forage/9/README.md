@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-01T20:24:15+00:00'
+  at: '2027-01-01T20:31:06+00:00'
 slug: hermes-forage
 n: 9
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-forage/9
@@ -24,7 +24,9 @@ uv run python /tmp/claude-1000/s/423458436875/scratchpad/spike-forage/r4b.py
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+No answer to the question: the setup of the throwaway VM hung again at "Docker answers", this time for 20 minutes. Spike 10 has the result.
+
+Worth knowing on its own: a new VM from `sandbox.yaml.j2`, made smaller, hung in both spike runs and came up in about two minutes both times it was started by hand from the same text. The cause was not found. So a rebuild of the live VM may hang too, which is a reason not to rebuild it for this ticket.
 
 ## Files
 
