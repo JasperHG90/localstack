@@ -1,17 +1,17 @@
 ---
 type: eval
 title: 'Eval: hermes-fixes-merge-conflicts'
-description: 'Definition of done for hermes-fixes-merge-conflicts: 4 row(s).'
+description: 'Definition of done for hermes-fixes-merge-conflicts: 6 row(s).'
 tags:
 - eval
 generated:
   by: process:loopctl/4.4.0
-  at: '2027-01-01T18:54:09+00:00'
+  at: '2027-01-01T18:58:11+00:00'
 slug: hermes-fixes-merge-conflicts
 signoff:
   signer: delegated:jasperginn@gmail.com/claude
-  hash: b54ad2ee7ea8b73d5d4a85b46254fdb20d8189976f7312feb745588669abb70a
-  at: '2027-01-01T18:54:09+00:00'
+  hash: 26e8bfef930763b9c74ff5c8c18393e02cf00f47987e199d563b9c25757fbee6
+  at: '2027-01-01T18:58:11+00:00'
 verified: null
 ---
 
@@ -25,3 +25,7 @@ Rows: rows.json; the fields each row takes: loopctl schema eval-rows.
   Fails when: The builder writes this test. It fails when mergeable false on four commits in a row, two looks at each, gives anything but 3 starts and 1 Telegram message, when that message lacks the pull request's link, the word stopped or the base branch's name, when a fifth commit with the conflict gives a start or a second message, when mergeable true and then false on the same commit gives no new start, or when after giving up, with mergeable true in one case and an operator's comment in another, the conflict on the next new commits does not start runs again.
 - r4: The how-to on handing an issue to Hermes tells the operator that Hermes also goes on when its pull request has a merge conflict.
   Fails when: The builder writes this test. It fails when Step 5 of docs/how-to/hand-a-github-issue-to-hermes.md, with its line breaks folded, lacks the phrase merge conflict or does not say that Hermes merges the base branch into the pull request's branch.
+- r5: Each new comment, line comment and review of the operator on Hermes's pull request gets the reaction eyes at the next look, also while a run is busy, and nobody else's does.
+  Fails when: The builder writes this test, parametrized over a comment, a line comment and a review, each written once while the pull request is idle and once while a run is busy. It fails when one look after the operator wrote it, the made-up GitHub does not have exactly one reaction eyes on that item, when a later look asks for the reaction again, when an item of a stranger, a bot or Hermes gets a reaction, when the item written during a run starts a second run before that run ends, or when the first look after that run ends does not start exactly one run with the item's text in its task. The made-up GitHub must refuse a REST reaction on a review, because GitHub's REST API has none: there the reaction counts only through the GraphQL mutation addReaction with the review's node_id.
+- r6: When GitHub refuses the reaction, Hermes still works on the operator's comment.
+  Fails when: The builder writes this test, with a made-up GitHub that answers each reaction with an error. It fails when no reaction was asked for, when nothing about the refusal is logged, or when the looks after the operator's comment do not give exactly one start with the comment's text in its task.

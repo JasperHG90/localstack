@@ -28,6 +28,20 @@
       "fails_when": "The builder writes this test. It fails when Step 5 of docs/how-to/hand-a-github-issue-to-hermes.md, with its line breaks folded, lacks the phrase merge conflict or does not say that Hermes merges the base branch into the pull request's branch.",
       "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_the_how_to_tells_of_a_merge_conflict -q",
       "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "Each new comment, line comment and review of the operator on Hermes's pull request gets the reaction eyes at the next look, also while a run is busy, and nobody else's does.",
+      "fails_when": "The builder writes this test, parametrized over a comment, a line comment and a review, each written once while the pull request is idle and once while a run is busy. It fails when one look after the operator wrote it, the made-up GitHub does not have exactly one reaction eyes on that item, when a later look asks for the reaction again, when an item of a stranger, a bot or Hermes gets a reaction, when the item written during a run starts a second run before that run ends, or when the first look after that run ends does not start exactly one run with the item's text in its task. The made-up GitHub must refuse a REST reaction on a review, because GitHub's REST API has none: there the reaction counts only through the GraphQL mutation addReaction with the review's node_id.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_the_operators_comment_gets_the_eyes -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "When GitHub refuses the reaction, Hermes still works on the operator's comment.",
+      "fails_when": "The builder writes this test, with a made-up GitHub that answers each reaction with an error. It fails when no reaction was asked for, when nothing about the refusal is logged, or when the looks after the operator's comment do not give exactly one start with the comment's text in its task.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_refused_reaction_does_not_stop_the_work -q",
+      "judgment": false
     }
   ]
 }
