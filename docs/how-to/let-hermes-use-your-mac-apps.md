@@ -121,7 +121,7 @@ see it now, send Hermes `Run the job morning-brief`. To stop it, send `Pause the
   what Hermes may do with these apps, and the risks.
 - [ADR 0082](../../.okf/decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md):
   why it may run shortcuts.
-- [ADR 0088](../../.okf/decisions/0088-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md):
+- [ADR 0090](../../.okf/decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md):
   why only a job with no other tools may read them.
 - [Hermes, the agent gateway](../../.okf/components/hermes.md#the-mac-s-apps): how the tools
   work.

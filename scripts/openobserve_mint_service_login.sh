@@ -4,7 +4,8 @@
 # the root login and the health wait work as in openobserve_push_alerts.sh.
 #
 # The login is a service account in a custom role that holds the grants given
-# as <object>=<permission>. An object `dataset:@<name>` is looked up by name.
+# as <object>=<permission>. An object `dataset:@<name>`, `provider:@<name>` or
+# `pfolder:@<name>` (a folder of saved prompts) is looked up by name.
 # Granting what the role holds answers 200, so the grant runs every time and
 # follows a dataset that was made again. A grant dropped from the arguments
 # stays on the role: remove it in the UI. Any login may write rows to any log
@@ -80,15 +81,22 @@ fi
 url=http://localhost/api/default
 grants=()
 for grant in "$@"; do
-  if [[ "$grant" == dataset:@* ]]; then
-    dataset=${grant#dataset:@}
-    dataset=${dataset%=*}
-    dataset_id=$(as_root "$url/datasets" | jq -r --arg n "$dataset" '[.list[] | select(.name == $n)][0].id // empty')
-    if [ -z "$dataset_id" ]; then
-      echo "openobserve has no dataset $dataset" >&2
+  if [[ "$grant" == *:@* ]]; then
+    kind=${grant%%:@*}
+    name=${grant#*:@}
+    name=${name%=*}
+    case "$kind" in
+      dataset) list="$url/datasets" what=dataset ;;
+      provider) list="$url/providers" what=provider ;;
+      pfolder) list=http://localhost/api/v2/default/folders/prompts what="prompt folder" ;;
+      *) echo "cannot look up a $kind by name: $grant" >&2; exit 64 ;;
+    esac
+    id=$(as_root "$list" | jq -r --arg n "$name" '[.list[] | select(.name == $n)][0] | .id // .folderId // empty')
+    if [ -z "$id" ]; then
+      echo "openobserve has no $what $name" >&2
       exit 1
     fi
-    grant="dataset:$dataset_id=${grant##*=}"
+    grant="$kind:$id=${grant##*=}"
   fi
   grants+=("$grant")
 done

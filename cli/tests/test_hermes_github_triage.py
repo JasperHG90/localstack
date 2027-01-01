@@ -11,6 +11,8 @@ import hmac
 import importlib.util
 import json
 import re
+import secrets
+import shutil
 import subprocess
 import sys
 import threading
@@ -29,7 +31,9 @@ from tests.test_hermes_on_macbook import run_config_step
 from tests.test_maintainer_report import DIAGNOSIS, PATH, TRACES, _start_script, _webhook
 
 PLUGIN = SERVICES / "hermes" / "github_triage.py"
+SHIP = SERVICES / "hermes" / "github_ship.py"
 SECRET = "GITHUB_TRIAGE_WEBHOOK_SECRET"
+BUILD = "github-ship"
 REPORTS = {path.rsplit("/", 1)[1] for path in (PATH, DIAGNOSIS, TRACES)}
 OPERATOR = "4242"
 PAGES = REPO_ROOT / "docs"
@@ -39,7 +43,8 @@ PAGES = REPO_ROOT / "docs"
 
 
 def triage() -> tuple[str, dict[str, Any]]:
-    [(name, route)] = [r for r in _webhook()["extra"]["routes"].items() if r[0] not in REPORTS]
+    others = REPORTS | {BUILD}
+    [(name, route)] = [r for r in _webhook()["extra"]["routes"].items() if r[0] not in others]
     return name, route
 
 
@@ -49,7 +54,7 @@ def triage_path() -> str:
 
 def test_the_route_takes_only_the_operators_label() -> None:
     extra = _webhook()["extra"]
-    assert set(extra["routes"]) == REPORTS | {triage()[0]}
+    assert set(extra["routes"]) == REPORTS | {triage()[0], BUILD}
     assert extra["rate_limit"] > 30
     _, route = triage()
     assert route["signature"] == "github"
@@ -68,12 +73,12 @@ def test_the_route_has_a_secret_of_its_own() -> None:
     assert triage()[1]["secret"] == f"$$${{env:{SECRET}}}"
     assert [r.get("secret") for r in routes.values()].count(f"$$${{env:{SECRET}}}") == 1
 
-    secrets = (APPS / "secrets.tf").read_text()
-    assert "byte_length = 32" in _block(secrets, 'resource "random_id" "github_triage" {')
+    kept = (APPS / "secrets.tf").read_text()
+    assert "byte_length = 32" in _block(kept, 'resource "random_id" "github_triage" {')
     source = "random_id.github_triage.b64_url"
-    stored = _block(secrets, 'resource "vault_kv_secret_v2" "hermes_github_triage" {')
+    stored = _block(kept, 'resource "vault_kv_secret_v2" "hermes_github_triage" {')
     assert source in stored
-    assert secrets.count(source) == 1
+    assert kept.count(source) == 1
 
     job = (SERVICES / "hermes.hcl").read_text()
     read = '{{- with secret "${github_triage_secret}" }}'
@@ -102,6 +107,7 @@ def test_hermes_does_not_start_without_the_triage_secret(tmp_path: Path) -> None
                 "PATH": f"{tmp_path}:/usr/bin:/bin",
                 "DIAGNOSIS_WEBHOOK_SECRET": "a-Real",
                 "TRACES_WEBHOOK_SECRET": "a-Real",
+                "GITHUB_SHIP_WEBHOOK_SECRET": "a-Real",
                 **env,
             },
             capture_output=True,
@@ -329,6 +335,7 @@ def test_the_plugin_is_installed_and_enabled(tmp_path: Path) -> None:
     data = run_config_step(tmp_path)
     installed = data / "plugins" / "github_triage"
     assert (installed / "__init__.py").read_text().strip() == PLUGIN.read_text().strip()
+    assert (installed / "ship.py").read_text().strip() == SHIP.read_text().strip()
     assert yaml.safe_load((installed / "plugin.yaml").read_text())["name"] == "github_triage"
     plugins = yaml.safe_load((data / "config.yaml").read_text())["plugins"]
     assert "github_triage" in plugins["enabled"]
@@ -338,7 +345,7 @@ def test_the_plugin_is_installed_and_enabled(tmp_path: Path) -> None:
 def test_the_triage_runs_in_a_profile_that_knows_nothing_of_the_operator(tmp_path: Path) -> None:
     data = run_config_step(tmp_path)
     main = yaml.safe_load((data / "config.yaml").read_text())
-    [route] = main["gateway"]["profile_routes"]
+    [route] = [r for r in main["gateway"]["profile_routes"] if r["profile"] == "triage"]
     assert main["gateway"]["multiplex_profiles"] is True
     assert route.pop("name")
     user = f"webhook:{triage()[0]}"
@@ -375,28 +382,40 @@ class Lab:
         self.refusal = 500
         self.takes_before_it_refuses = False
         self.telegram_works = True
+        self.telegram_ok = True
         self.labels = [f"label-{n}" for n in range(100)] + ["bug", "docs"]
         self.load()
 
     def load(self) -> None:
         """What a restart of Hermes does."""
-        spec = importlib.util.spec_from_file_location("github_triage", PLUGIN)
+        name = f"github_triage_{secrets.token_hex(4)}"
+        folder = self.folder / name
+        folder.mkdir()
+        shutil.copy(PLUGIN, folder / "__init__.py")
+        shutil.copy(SHIP, folder / "ship.py")
+        spec = importlib.util.spec_from_file_location(
+            name, folder / "__init__.py", submodule_search_locations=[str(folder)]
+        )
         assert spec and spec.loader
         self.plugin = importlib.util.module_from_spec(spec)
+        sys.modules[name] = self.plugin
         spec.loader.exec_module(self.plugin)
         vars(self.plugin).update(GITHUB=self.address, TELEGRAM=self.address)
-        self.hooks: dict[str, Any] = {}
+        self.hooks: dict[str, list[Any]] = {}
         self.tools: dict[str, Any] = {}
         self.commands: dict[str, Any] = {}
         self.plugin.register(
             types.SimpleNamespace(
-                register_hook=self.hooks.__setitem__,
+                register_hook=lambda hook, call: self.hooks.setdefault(hook, []).append(call),
                 register_tool=lambda **tool: self.tools.__setitem__(tool["name"], tool),
                 register_command=lambda name, handler, **_: self.commands.__setitem__(
                     name, handler
                 ),
             )
         )
+
+    def hook(self, name: str, **given: Any) -> list[Any]:
+        return [answer for call in self.hooks[name] if (answer := call(**given)) is not None]
 
     def session(self, platform: str, user: str = "", chat: str = "") -> None:
         self.current.values = {"PLATFORM": platform, "USER_ID": user, "CHAT_ID": chat}
@@ -409,16 +428,16 @@ class Lab:
         )
         payload = {"issue": {"number": issue}, "repository": {"full_name": repo}}
         event = types.SimpleNamespace(source=source, raw_message=payload)
-        self.hooks["pre_gateway_dispatch"](event=event, gateway=None, session_store=None)
+        self.hook("pre_gateway_dispatch", event=event, gateway=None, session_store=None)
         self.session("webhook", user, chat)
 
     def blocks(self, tool: str, args: Any = None) -> bool:
-        answer = self.hooks["pre_tool_call"](tool_name=tool, args=args or {}, session_id="s")
-        assert answer is None or answer["action"] == "block"
-        return answer is not None
+        answers = self.hook("pre_tool_call", tool_name=tool, args=args or {}, session_id="s")
+        assert all(answer["action"] == "block" for answer in answers)
+        return bool(answers)
 
     def hand_in(self, comment: str = "Fine.", labels: Any = ("bug",), **more: Any) -> Any:
-        [tool] = self.tools.values()
+        tool = self.tools["github_triage_draft"]
         args = {"comment": comment, "labels": list(labels), **more}
         return json.loads(tool["handler"](args, session_id="s"))
 
@@ -428,7 +447,7 @@ class Lab:
         return draft
 
     def end(self, **outcome: bool) -> None:
-        self.hooks["on_session_end"](session_id="s", platform="webhook", **outcome)
+        self.hook("on_session_end", session_id="s", platform="webhook", **outcome)
 
     def say(
         self, text: str, user: Any = OPERATOR, chat: Any = OPERATOR, on: str = "telegram"
@@ -439,6 +458,22 @@ class Lab:
         reply: str = self.commands["triage"](text, source=source, session_key="k", platform=on)
         return reply
 
+    def get(self, path: str) -> tuple[int, Any]:
+        """What GitHub answers."""
+        if "/comments?" in path:
+            return 200, [{"body": body} for body in self.comments]
+        if "/labels?" not in path:
+            return 200, {}
+        page = int(re.findall(r"[?&]page=(\d+)", path)[0])
+        return 200, [{"name": name} for name in self.labels[(page - 1) * 100 : page * 100]]
+
+    def post(self, path: str, body: Any) -> tuple[int, Any]:
+        refused = path.rsplit("/", 1)[1] in self.refuse
+        if not refused or self.takes_before_it_refuses:
+            self.github.append(("POST", path, body))
+            self.comments += [body["body"]] if "body" in body else []
+        return (self.refusal if refused else 200), {}
+
     def text(self) -> str:
         return "".join(message["text"] for message in self.told)
 
@@ -446,42 +481,36 @@ class Lab:
         return [(path, body) for method, path, body in self.github if method != "GET"]
 
 
-@pytest.fixture
-def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Lab]:
+def open_lab[Kind: Lab](
+    kind: type[Kind], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Kind]:
     class Handler(BaseHTTPRequestHandler):
         def answer(self, status: int, body: Any) -> None:
             data = json.dumps(body).encode()
             self.send_response(status)
-            if status == 301:
-                self.send_header("Location", found.address + "/repositories/1/issues/7")
+            if status in (301, 302):
+                away = {301: "/repositories/1/issues/7", 302: "/away"}[status]
+                self.send_header("Location", found.address + away)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
 
         def do_GET(self) -> None:
-            found.github.append(("GET", self.path, None))
-            if "/comments?" in self.path:
-                return self.answer(200, [{"body": body} for body in found.comments])
-            if "/labels?" not in self.path:
-                return self.answer(200, {})
-            page = int(re.findall(r"[?&]page=(\d+)", self.path)[0])
-            names = found.labels[(page - 1) * 100 : page * 100]
-            self.answer(200, [{"name": name} for name in names])
+            found.github.append(("GET", self.path, self.headers["Authorization"]))
+            self.answer(*found.get(self.path))
 
         def do_POST(self) -> None:
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if self.path == "/bot42:made-up/sendMessage":
-                if found.telegram_works:
-                    found.told.append(body)
-                return self.answer(200 if found.telegram_works else 500, {"ok": True})
+                if not found.telegram_works:
+                    return self.answer(500, {"ok": True})
+                found.told.append(body)
+                if found.telegram_ok:
+                    return self.answer(200, {"ok": True})
+                answer = {"ok": False, "description": "Bad Request: message is too long"}
+                return self.answer(200, answer)
             assert self.headers["Authorization"] == "Bearer made-up"
-            refused = self.path.rsplit("/", 1)[1] in found.refuse
-            if not refused or found.takes_before_it_refuses:
-                found.github.append(("POST", self.path, body))
-                found.comments += [body["body"]] if "body" in body else []
-            if refused:
-                return self.answer(found.refusal, {})
-            self.answer(200, {})
+            self.answer(*found.post(self.path, body))
 
         do_PATCH = do_PUT = do_DELETE = do_POST
 
@@ -499,7 +528,7 @@ def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Lab]:
         monkeypatch.setenv(name, str(value))
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    found = Lab(tmp_path, f"http://127.0.0.1:{server.server_port}")
+    found = kind(tmp_path, f"http://127.0.0.1:{server.server_port}")
     context = types.ModuleType("gateway.session_context")
     vars(context)["get_session_env"] = lambda name, default="": getattr(
         found.current, "values", {}
@@ -512,6 +541,11 @@ def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Lab]:
     yield found
     server.shutdown()
     server.server_close()
+
+
+@pytest.fixture
+def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Lab]:
+    yield from open_lab(Lab, tmp_path, monkeypatch)
 
 
 GET_ISSUE = "mcp__github__get_issue"
@@ -546,7 +580,7 @@ def test_a_triage_run_gets_only_the_named_tools(lab: Lab) -> None:
     assert lab.blocks("tool_call", nested)
 
     # Hermes shows the tools of plugins and MCP servers only through these.
-    [draft_tool] = lab.tools
+    draft_tool = "github_triage_draft"
     for tool, args in ((GET_ISSUE, issue), (draft_tool, {"comment": "x", "labels": []})):
         assert not lab.blocks(tool, args)
         for shape in shapes(tool, args):
@@ -673,6 +707,14 @@ def test_a_draft_that_telegram_refused_is_not_kept(lab: Lab) -> None:
     assert lab.plugin.execute("SELECT * FROM drafts")[1] == []
     lab.telegram_works = True
     lab.draft()
+
+
+def test_a_message_that_telegram_does_not_confirm_is_a_failure(lab: Lab) -> None:
+    lab.run()
+    lab.telegram_ok = False
+    answer = lab.hand_in()
+    assert "error" in answer and "message is too long" in answer["error"]
+    assert lab.plugin.execute("SELECT * FROM drafts")[1] == []
 
 
 def test_nothing_is_posted_before_approval(lab: Lab) -> None:
@@ -817,3 +859,224 @@ def test_the_operator_is_told_how_to_decide() -> None:
     assert "/triage approve" in how_to and "/triage drop" in how_to
     assert "do not reply to the draft" in how_to
     assert "remove the label and add it again" in how_to
+
+
+# --- /triage build (ADR 0088). test_hermes_github_ship.py has what follows it
+
+KEY = "made-up-ship-key"
+OWNER = {"id": 8079803, "login": "JasperHG90", "type": "User"}
+HERMES = {"id": 7, "login": "hermes[bot]", "type": "Bot"}
+TOOL = "github_ship_done"
+
+
+class Ship(Lab):
+    """The lab with a GitHub that has pull requests, and with Hermes's webhook."""
+
+    def __init__(self, folder: Path, address: str) -> None:
+        self.private: set[str] = set()
+        self.said: dict[str, list[dict[str, Any]]] = {}
+        self.pulls: dict[str, dict[str, Any]] = {}
+        self.runs: list[dict[str, Any]] = []
+        self.number = 100
+        self.starts: list[dict[str, Any]] = []
+        self.webhook_status = 202
+        self.webhook = ""
+        self.seen_bodies: set[bytes] = set()
+        super().__init__(folder, address)
+
+    def load(self) -> None:
+        super().load()
+        self.ship = sys.modules[f"{self.plugin.__name__}.ship"]
+        vars(self.ship)["WEBHOOK"] = self.webhook
+
+    def look(self) -> None:
+        self.ship.look()
+
+    def new_id(self) -> int:
+        self.number += 1
+        return self.number
+
+    def get(self, path: str) -> tuple[int, Any]:
+        if path == "/away":
+            return 200, "\n2026-12-31T00:00:00.1Z ##[error]a test broke\n2026 cleaning up"
+        where, _, query = path.removeprefix("/repos/").partition("?")
+        repo, rest = "/".join(where.split("/")[:2]), "/".join(where.split("/")[2:])
+        page = int((re.findall(r"\bpage=(\d+)", query) or ["1"])[0])
+        if rest == "":
+            return 200, {"private": repo in self.private, "default_branch": "main"}
+        if rest == "labels":
+            return super().get(path)
+        if rest == "pulls":
+            head = re.findall(r"head=[^:]+:([^&]+)", query)[0]
+            found = [p for link, p in self.pulls.items() if link.startswith(f"{repo}/")]
+            return 200, [p for p in found if p["head"]["ref"] == head and p["state"] == "open"]
+        if re.fullmatch(r"pulls/\d+", rest):
+            return 200, self.pulls[f"{repo}/{rest.split('/')[1]}"]
+        if re.fullmatch(r"(issues|pulls)/\d+/(comments|reviews)", rest):
+            found = self.said.get(f"{repo}/{rest}", [])
+            return 200, found[(page - 1) * 100 : page * 100]
+        if rest == "actions/runs":
+            sha = re.findall(r"head_sha=(\w+)", query)[0]
+            return 200, {"workflow_runs": [r for r in self.runs if r["head_sha"] == sha]}
+        if rest.endswith("/jobs"):
+            return 200, {"jobs": [{"id": 1, "name": "tests", "conclusion": "failure"}]}
+        assert rest == "actions/jobs/1/logs", path
+        return 302, {}
+
+    def post(self, path: str, body: Any) -> tuple[int, Any]:
+        repo, rest = "/".join(path.split("/")[2:4]), "/".join(path.split("/")[4:])
+        if rest.endswith("/comments"):
+            self.said.setdefault(f"{repo}/{rest}", []).append(
+                {"id": self.new_id(), "body": body["body"], "user": HERMES}
+            )
+        status, answer = super().post(path, body)
+        if rest == "pulls":
+            number = self.new_id()
+            answer = {
+                "number": number,
+                "state": "open",
+                "html_url": f"https://github.test/{repo}/pull/{number}",
+                "head": {"ref": body["head"], "sha": "c1"},
+            }
+            self.pulls[f"{repo}/{number}"] = answer
+        return status, answer
+
+    # --- what happens
+
+    def waiting(self, repo: str = "octo/demo", issue: int = 7, text: str = "The plan.") -> str:
+        self.run(f"triage-{repo}-{issue}", repo, issue)
+        return self.draft(comment=text)
+
+    def begin(self, start: dict[str, Any] | None = None) -> None:
+        """Hermes takes a start from its webhook, and the session is that of its run."""
+        payload = start or self.starts[-1]
+        chat = f"run-{payload['id']}"
+        source = types.SimpleNamespace(
+            platform=types.SimpleNamespace(value="webhook"),
+            user_id=f"webhook:{BUILD}",
+            chat_id=chat,
+        )
+        event = types.SimpleNamespace(source=source, raw_message=payload)
+        self.hook("pre_gateway_dispatch", event=event, gateway=None, session_store=None)
+        self.session("webhook", f"webhook:{BUILD}", chat)
+        self.home = self.folder / "profiles" / "ship"
+
+    def finish(self, **more: Any) -> Any:
+        args = {"title": "Fix the thing", "text": "I fixed it.", **more}
+        return json.loads(self.tools[TOOL]["handler"](args, session_id="s"))
+
+    def finished_run(self) -> None:
+        self.begin()
+        assert "result" in self.finish()
+        self.end(completed=True, failed=False)
+
+    def opened(self, repo: str = "octo/demo", issue: int = 7) -> dict[str, Any]:
+        """A pull request that Hermes opened and that waits."""
+        assert "builds" in self.say(f"build {self.waiting(repo, issue)}")
+        self.finished_run()
+        self.starts.clear()
+        self.told.clear()
+        return list(self.pulls.values())[-1]
+
+    def write(self, text: str, user: Any = OWNER, kind: str = "comment") -> None:
+        [(link, _)] = self.pulls.items()
+        repo, number = link.rsplit("/", 1)
+        path = {"comment": "issues/{}/comments", "line": "pulls/{}/comments"}.get(
+            kind, "pulls/{}/reviews"
+        )
+        item = {"id": self.new_id(), "body": text, "user": user, "path": "a.py", "line": 3}
+        self.said.setdefault(f"{repo}/{path.format(number)}", []).append(item)
+
+    def check(
+        self, conclusion: str | None, sha: str, name: str = "lint", event: str = "pull_request"
+    ) -> None:
+        [pull] = self.pulls.values()
+        run = {"id": self.new_id(), "name": name, "head_sha": sha, "conclusion": conclusion}
+        run |= {"status": "completed" if conclusion else "in_progress", "event": event}
+        self.runs.append(run | {"html_url": f"https://github.test/run/{run['id']}"})
+
+    def push(self, sha: str) -> None:
+        [pull] = self.pulls.values()
+        pull["head"]["sha"] = sha
+
+
+def open_ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+    class Webhook(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            body = self.rfile.read(int(self.headers["Content-Length"]))
+            wanted = "sha256=" + hmac.new(KEY.encode(), body, hashlib.sha256).hexdigest()
+            status, reply = found.webhook_status, "accepted"
+            if self.path != f"/webhooks/{BUILD}" or self.headers["X-Hub-Signature-256"] != wanted:
+                status = 404
+            elif status == 202 and body in found.seen_bodies:
+                status, reply = 200, "duplicate"
+            elif status == 202:
+                found.seen_bodies.add(body)
+                found.starts.append(json.loads(body))
+            self.send_response(status)
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": reply}).encode())
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    monkeypatch.setenv("GITHUB_SHIP_WEBHOOK_SECRET", KEY)
+    monkeypatch.setenv("TERMINAL_ENV", "ssh")
+    scope = types.ModuleType("terminal_backends.terminal_scope")
+    vars(scope)["terminal_env"] = lambda name, default="": "ssh"
+    monkeypatch.setitem(sys.modules, "terminal_backends", types.ModuleType("terminal_backends"))
+    monkeypatch.setitem(sys.modules, "terminal_backends.terminal_scope", scope)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Webhook)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+        found.webhook = f"http://127.0.0.1:{server.server_port}/webhooks/{BUILD}"
+        vars(found.ship)["WEBHOOK"] = found.webhook
+        yield found
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture
+def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+    yield from open_ship(tmp_path, monkeypatch)
+
+
+@pytest.mark.parametrize("approve_first", [False, True])
+def test_build_posts_the_draft_and_starts_one_run(ship: Ship, approve_first: bool) -> None:
+    draft = ship.waiting()
+    if approve_first:
+        assert ship.say(f"approve {draft}").startswith("Posted")
+        ship.look()
+        assert ship.starts == []
+    with ThreadPoolExecutor(6) as pool:
+        replies = list(pool.map(ship.say, [f"build {draft}"] * 6))
+    assert sum("Hermes builds octo/demo#7" in reply for reply in replies) == 1
+    ship.load()
+    ship.say(f"build {draft}")
+    ship.look()
+    assert len(ship.starts) == 1
+    assert ship.comments == ["The plan."]
+    assert ("/repos/octo/demo/issues/7/labels", {"labels": ["bug"]}) in ship.posted()
+
+
+def test_a_message_names_the_command(ship: Ship) -> None:
+    draft = ship.waiting()
+    assert f"/triage build {draft}" in ship.text()
+    assert "/triage build ID" in ship.say("")
+
+
+def test_only_the_operator_can_build(ship: Ship) -> None:
+    draft = ship.waiting(text="Not for others.")
+    others: list[dict[str, Any]] = [
+        {"user": "999", "chat": "999"},
+        {"user": "999"},
+        {"user": None},
+        {"chat": "-100200"},
+        *({"on": platform} for platform in ("email", "a2a", "webhook")),
+    ]
+    for sender in others:
+        reply = ship.say(f"build {draft}", **sender)
+        assert "Only the operator" in reply and "Not for others" not in reply, sender
+    assert ship.starts == [] and ship.posted() == []
+    ship.say(f"build {draft}")
+    assert len(ship.starts) == 1

@@ -4,7 +4,8 @@ Anyone can write an issue, so its text may try to steer the model. The run that 
 only read the issue's own repository and hand in one draft. The repository and the issue come
 from the event that GitHub signed. The draft goes to the operator's Telegram through the Bot
 API: Hermes's own helper would put it in the chat's history as the operator's words. After
-`/triage approve ID`, code posts the kept text and no model runs.
+`/triage approve ID`, code posts the kept text and no model runs. `/triage build ID` also has
+Hermes build it (`ship.py`).
 """
 
 import json
@@ -60,6 +61,13 @@ CREATE TABLE IF NOT EXISTS drafts (
   comment TEXT NOT NULL, labels TEXT NOT NULL, state TEXT DEFAULT 'waiting',
   since TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 hour'))
 );
+CREATE TABLE IF NOT EXISTS ships (
+  repo TEXT NOT NULL, issue INTEGER NOT NULL, state TEXT NOT NULL, job TEXT, body TEXT,
+  since REAL, chat TEXT, handed INTEGER DEFAULT 0, pr INTEGER, link TEXT,
+  tries TEXT DEFAULT '{}', seen TEXT DEFAULT '{}', told INTEGER DEFAULT 0,
+  PRIMARY KEY (repo, issue)
+);
+CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, text TEXT NOT NULL);
 """
 
 # Characters that show nothing although Python calls them printable. A text can hide in them.
@@ -68,7 +76,7 @@ BLANK = re.compile(
     "\U000e0100-\U000e01ef]"
 )
 
-deciding = threading.Lock()
+deciding = threading.RLock()
 
 
 def execute(statement: str, *values: object) -> tuple[int, list]:
@@ -86,7 +94,7 @@ def session(name: str) -> str:
     return get_session_env(f"HERMES_SESSION_{name}", "")
 
 
-def in_triage_profile() -> bool:
+def in_own_profile() -> bool:
     """HERMES_HOME names the main profile, and Hermes puts another one in the context."""
     from hermes_constants import get_hermes_home
 
@@ -111,17 +119,33 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 opener = urllib.request.build_opener(NoRedirect)
 
 
-def call(url: str, body: dict | None = None, headers: dict | None = None):
-    data = None if body is None else json.dumps(body).encode()
+def call(url: str, body: dict | bytes | None = None, headers: dict | None = None):
+    data = json.dumps(body).encode() if isinstance(body, dict) else body
     sent = {"Content-Type": "application/json", "User-Agent": "hermes", **(headers or {})}
     with opener.open(urllib.request.Request(url, data, sent), timeout=20) as response:
         return json.load(response)
 
 
-def github(path: str, body: dict | None = None):
+def github_request(path: str) -> urllib.request.Request:
     token = (Path(os.environ["NOMAD_ALLOC_DIR"]) / "data" / "github-token").read_text().strip()
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
-    return call(f"{GITHUB}/repos/{path}", body, headers)
+    return urllib.request.Request(f"{GITHUB}/repos/{path}", headers=headers)
+
+
+def github(path: str, body: dict | None = None):
+    request = github_request(path)
+    return call(request.full_url, body, dict(request.header_items()))
+
+
+def pages(path: str) -> list[dict]:
+    items: list[dict] = []
+    page = 1
+    while True:
+        found = github(f"{path}?per_page=100&page={page}")
+        items += found
+        if len(found) < 100:
+            return items
+        page += 1
 
 
 def tell_operator(text: str) -> None:
@@ -137,7 +161,9 @@ def tell_operator(text: str) -> None:
     for piece in pieces:
         # No parse mode: Markdown would hide where a link leads.
         message = {"chat_id": os.environ["TELEGRAM_HOME_CHANNEL"], "text": piece}
-        call(url, message | {"link_preview_options": {"is_disabled": True}})
+        answer = call(url, message | {"link_preview_options": {"is_disabled": True}})
+        if answer.get("ok") is not True:
+            raise OSError(f"Telegram refused the message: {answer.get('description')}")
 
 
 # --- the run
@@ -173,20 +199,21 @@ def wrapped(args: object) -> list[tuple[str, object]]:
     return found
 
 
-def allowed(tool: str, args: object) -> bool:
-    run = current_run()
-    if run is None:
-        return False
-    if tool in CATALOG or tool == DRAFT_TOOL:
+def permits(tool: str, args: object, repo: str, own: set[str], reads: set[str]) -> bool:
+    """Whether a run on this repository may make the call: `own` tools, and `reads` of GitHub."""
+    if tool in CATALOG or tool in own:
         return True
     if tool == "tool_call":
         try:
-            return all(name != "tool_call" and allowed(name, inner) for name, inner in wrapped(args))
+            return all(
+                name != "tool_call" and permits(name, inner, repo, own, reads)
+                for name, inner in wrapped(args)
+            )
         except (ValueError, KeyError, TypeError, AttributeError):
             return False
-    if tool not in READS or not isinstance(args, dict):
+    if tool not in reads or not isinstance(args, dict):
         return False
-    if f"{args.get('owner')}/{args.get('repo')}".lower() != run[1].lower():
+    if f"{args.get('owner')}/{args.get('repo')}".lower() != repo.lower():
         return False
     for name in ("path", "branch"):
         text = args.get(name) or ""
@@ -198,10 +225,17 @@ def allowed(tool: str, args: object) -> bool:
     return str(args.get("issue_number", 0)).isdecimal()
 
 
+def allowed(tool: str, args: object) -> bool:
+    run = current_run()
+    return run is not None and permits(tool, args, run[1], {DRAFT_TOOL}, READS)
+
+
 def guard(tool_name: str = "", args: object = None, **_: object) -> dict[str, str] | None:
-    # A cron job or a chat can start a turn in the triage profile too, where Hermes would run
-    # a shell on the Mac itself.
-    limited = session("PLATFORM") == "webhook" or in_triage_profile()
+    if session("PLATFORM") == "webhook" and session("USER_ID") == "webhook:github-ship":
+        return None  # ship.py has a guard for it
+    # A cron job or a chat can start a turn in the profiles of the plugin too, where Hermes
+    # could run a shell on the Mac itself.
+    limited = session("PLATFORM") == "webhook" or in_own_profile()
     if not limited or allowed(tool_name, args):
         return None
     return {
@@ -234,14 +268,7 @@ def problem(comment: object, labels: object) -> str | None:
 
 
 def repository_labels(repo: str) -> list[str]:
-    names: list[str] = []
-    page = 1
-    while True:
-        found = github(f"{repo}/labels?per_page=100&page={page}")
-        names += [label["name"] for label in found]
-        if len(found) < 100:
-            return names
-        page += 1
+    return [label["name"] for label in pages(f"{repo}/labels")]
 
 
 def hand_in(args: dict, **_: object) -> str:
@@ -273,6 +300,7 @@ def hand_in(args: dict, **_: object) -> str:
             f"https://github.com/{repo}/issues/{issue}\n"
             f"Labels to add: {', '.join(labels) or 'none'}\n"
             f"Post it: /triage approve {draft}\n"
+            f"Post it and build it: /triage build {draft}\n"
             f"Drop it: /triage drop {draft}\n\n"
             f"Comment:\n{comment}"
         )
@@ -351,12 +379,19 @@ def decide(raw_args: str, source=None, **_: object) -> str:
     match raw_args.split():
         case ["approve", draft]:
             return post(draft)
+        case ["build", draft]:
+            from . import ship
+
+            return ship.build(draft)
         case ["drop", draft]:
             return drop(draft)
-    return "Use /triage approve ID or /triage drop ID."
+    return "Use /triage approve ID, /triage build ID or /triage drop ID."
 
 
 def register(ctx) -> None:
+    from . import ship
+
+    ship.register(ctx)
     ctx.register_hook("pre_gateway_dispatch", remember)
     ctx.register_hook("pre_tool_call", guard)
     ctx.register_hook("on_session_end", ended)
@@ -364,7 +399,7 @@ def register(ctx) -> None:
     ctx.register_command(
         "triage",
         decide,
-        description="Post or drop Hermes's draft for a GitHub issue",
-        args_hint="approve|drop ID",
+        description="Post, build or drop Hermes's plan for a GitHub issue",
+        args_hint="approve|build|drop ID",
         busy_policy="dispatch",
     )

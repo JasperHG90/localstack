@@ -62,7 +62,8 @@ How the `.tf` files inside a root are split is the local rule
   devcontainer bind-mounts)
 
 `deployments/applications` owns the workloads that change weekly: hermes,
-hermes-runtime, openobserve, openobserve-watcher, openobserve-dataset-feeder,
+hermes-runtime, hermes-ship-runtime, openobserve, openobserve-watcher,
+openobserve-dataset-feeder,
 otel-postgres, openfga, dex, registry, embark, openviking, ov-dash,
 ov-sync-consumer, dash, registry-ui, agentgateway and llm-guard; their SeaweedFS
 buckets, users and keys (`storage.tf`, through the `hashicorp/aws` provider);

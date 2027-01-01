@@ -67,24 +67,32 @@ func (t traces) scores(ctx context.Context, sql string, in window, rows int) ([]
 	return t.search(ctx, "logs", sql, in, rows)
 }
 
-// search masks every text before it shortens it: half a secret has no known form.
-func (t traces) search(ctx context.Context, kind, sql string, in window, rows int) ([]row, error) {
+// ask decodes the answer to sql into out. Nothing in it is masked.
+func (t traces) ask(ctx context.Context, kind, sql string, in window, rows int, out any) error {
 	body, err := json.Marshal(map[string]any{"query": map[string]any{
 		"sql": sql, "start_time": in.end.Add(-min(in.length, day)).UnixMicro(), "end_time": in.end.UnixMicro(),
 		"from": 0, "size": min(max(rows, 1), maxRows),
 	}})
 	if err != nil {
-		return nil, err
+		return err
 	}
-	var out struct{ Hits []row }
-	if err := t.openObserve.Post(ctx, "/_search?type="+kind, body, http.StatusOK, &out); err != nil {
+	if err := t.openObserve.Post(ctx, "/_search?type="+kind, body, http.StatusOK, out); err != nil {
 		// The answer can quote a trace, and it was cut before anything masked it.
 		status, _, _ := strings.Cut(err.Error(), ":")
 		slog.Error("traces not read", "status", masked(status), "sql", sql)
 		if !strings.HasPrefix(status, "HTTP ") {
 			status = "no answer"
 		}
-		return nil, errors.New("OpenObserve could not be read: " + status)
+		return errors.New("OpenObserve could not be read: " + status)
+	}
+	return nil
+}
+
+// search masks every text before it shortens it: half a secret has no known form.
+func (t traces) search(ctx context.Context, kind, sql string, in window, rows int) ([]row, error) {
+	var out struct{ Hits []row }
+	if err := t.ask(ctx, kind, sql, in, rows, &out); err != nil {
+		return nil, err
 	}
 	for _, hit := range out.Hits {
 		for column, value := range hit {

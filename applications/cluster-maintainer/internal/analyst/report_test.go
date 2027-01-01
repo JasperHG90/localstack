@@ -203,4 +203,10 @@ func TestAConversationStartsWithTheLatestReport(t *testing.T) {
 		}
 	}
 	holds(t, "the first request", w.requests[0], []string{"I took the second one"}, []string{"Refused logins"})
+
+	w.env["REPORT_AT"] = ""
+	w.restart(w.env)
+	w.requests = nil
+	w.ask("newer", "anything new?")
+	holds(t, "with the report off", w.requests[0], []string{"anything new?"}, []string{"Repeated searches"})
 }

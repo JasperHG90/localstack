@@ -1,6 +1,6 @@
 ---
 type: decision
-title: "ADR 0088: A scheduled job reads the Mac only when it can do nothing else"
+title: "ADR 0090: A scheduled job reads the Mac only when it can do nothing else"
 description: "A scheduled job may read the operator's apps only when it has no other tool and only the operator gets its answer."
 tags: [decision]
 generated:
@@ -18,7 +18,7 @@ verified:
     at: 2027-01-01T11:37:09Z
 ---
 
-# ADR 0088: A scheduled job reads the Mac only when it can do nothing else
+# ADR 0090: A scheduled job reads the Mac only when it can do nothing else
 
 ## Context
 

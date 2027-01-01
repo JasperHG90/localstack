@@ -98,8 +98,9 @@ health from jetson-orin-nano and messages Telegram when it goes down or comes
 back, since OpenObserve's own alerts stop with it. `openobserve-dataset-feeder`,
 also on jetson-orin-nano, copies OpenViking tool calls, the prompts llm-guard
 scored and the loop harness's judgements from the traces into three OpenObserve
-datasets every 5 minutes. The analyst reads the AI traces in OpenObserve every
-day and reports on them through Hermes. It is not drawn, because it is no Nomad
+datasets every 5 minutes. The analyst reads the AI traces in OpenObserve when the
+operator asks it something, and runs experiments there when they ask for one. Its
+daily report is off. It is not drawn, because it is no Nomad
 job: it runs with the rest of the cluster maintainer on
 [orange-pi-rv2](/nodes/orange-pi-rv2.md), and the [cluster maintainer's
 README](../../applications/cluster-maintainer/README.md) has its diagrams.

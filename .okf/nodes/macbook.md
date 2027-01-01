@@ -91,6 +91,10 @@ Last, a person allows Hermes the Mac's apps, once:
   provision script stops early there. Write the new `/etc/nftables.d/sandbox-egress.nft` in
   the VM and load it with `sudo nft -f /etc/nftables.d/sandbox-egress.nft`. Do not restart
   `sandbox-egress.service`: Docker depends on it and restarts too.
+- **The job `hermes-ship-runtime` needs the Docker network `ship`.** A new VM has it. In a VM
+  that exists, load the firewall rules first, as above, then run
+  `docker network create --opt com.docker.network.bridge.name=ship0 ship`. A network without
+  rules reaches the whole LAN.
 - **Apple's `rsync` stops halfway through a large copy to the Mac.** Two copies of Hermes's
   data hung at 6.4 GB, and rsync 3.5.3 finished the same copy.
 - **Spotlight's indexing is off.** It kept the processor busy after the install, and the

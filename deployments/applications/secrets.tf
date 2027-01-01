@@ -154,7 +154,7 @@ resource "vault_kv_secret_v2" "hermes_api_server" {
 ### runtime against the other. A job reads only its own prefix, so each gets
 ### the private half it needs and no more.
 resource "tls_private_key" "hermes_runtime" {
-  for_each  = toset(["client", "host"])
+  for_each  = toset(["client", "host", "ship_host"])
   algorithm = "ED25519"
 }
 
@@ -171,6 +171,14 @@ resource "vault_kv_secret_v2" "hermes_runtime_host" {
   name  = "default/hermes-runtime/ssh"
   data_json = jsonencode({
     host_key = tls_private_key.hermes_runtime["host"].private_key_openssh
+  })
+}
+
+resource "vault_kv_secret_v2" "hermes_ship_runtime_host" {
+  mount = var.secret_mount
+  name  = "default/hermes-ship-runtime/ssh"
+  data_json = jsonencode({
+    host_key = tls_private_key.hermes_runtime["ship_host"].private_key_openssh
   })
 }
 
@@ -823,6 +831,17 @@ resource "vault_kv_secret_v2" "hermes_github_triage" {
   data_json = jsonencode({ secret = random_id.github_triage.b64_url })
 }
 
+### Hermes signs its own requests for a build with this (github_ship.py).
+resource "random_id" "github_ship" {
+  byte_length = 32
+}
+
+resource "vault_kv_secret_v2" "hermes_github_ship" {
+  mount     = var.secret_mount
+  name      = "default/hermes/github-ship"
+  data_json = jsonencode({ secret = random_id.github_ship.b64_url })
+}
+
 ### The same tokens for agentgateway, which shows them to the programs.
 resource "vault_kv_secret_v2" "agentgateway_cluster_maintainer_a2a" {
   mount = var.secret_mount
@@ -876,7 +895,9 @@ resource "terraform_data" "openobserve_cluster_diagnostician_login" {
 }
 
 ### The analyst's OpenObserve login. It reads the traces, which hold every gateway
-### caller's prompts, and the scores that evaluations gave them. Nothing else.
+### caller's prompts, and the scores that evaluations gave them. It also makes
+### evaluations of its own. It cannot change the operator's, as long as no grant here
+### is AllowPut or AllowDelete on _all_default. AllowList is for finding an id by name.
 resource "vault_kv_secret_v2" "openobserve_cluster_analyst_login" {
   mount = var.secret_mount
   name  = "default/cluster-maintainer/openobserve-analyst"
@@ -898,8 +919,11 @@ resource "vault_kv_secret_v2" "openobserve_cluster_analyst_login" {
   }
 }
 
+### After the evals push, which makes the dataset and the prompt folder the role names.
 resource "terraform_data" "openobserve_cluster_analyst_login" {
   triggers_replace = timestamp()
+
+  depends_on = [terraform_data.openobserve_evals]
 
   provisioner "local-exec" {
     command = join(" ", [
@@ -913,6 +937,23 @@ resource "terraform_data" "openobserve_cluster_analyst_login" {
       "cluster_analyst",
       "traces:default=AllowGet",
       "logs:_llm_scores=AllowGet",
+      "dataset:_all_default=AllowList",
+      "dataset:@analyst_items=AllowGet",
+      "dataset:@analyst_items=AllowPut",
+      "score_config:_all_default=AllowPost",
+      "scorer:_all_default=AllowPost",
+      "scorer:_all_default=AllowGet",
+      "experiment:_all_default=AllowPost",
+      "experiment:_all_default=AllowGet",
+      "experiment:_all_default=AllowList",
+      "provider:_all_default=AllowList",
+      "provider:@agentgateway=AllowGet",
+      "pfolder:_all_default=AllowList",
+      "pfolder:@analyst=AllowPost",
+      "pfolder:@analyst=AllowGet",
+      "pfolder:@analyst=AllowPut",
+      "pfolder:@analyst=AllowList",
+      "playground:_all_default=AllowPost",
     ])
   }
 }

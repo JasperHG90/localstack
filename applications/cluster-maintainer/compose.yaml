@@ -50,7 +50,7 @@ services:
       MEMORY_DIR: /data
       OPENOBSERVE_URL: http://fakes:8000/api/default
       OPENOBSERVE_LOGIN_FILE: /secrets/openobserve-login
-      REPORT_AT: "${REPORT_AT:-05:00}"
+      REPORT_AT: "${REPORT_AT:-}"
       REPORT_URL: http://fakes:8000/webhooks/cluster-analyst
       REPORT_SECRET_FILE: /secrets/report-secret
     volumes:

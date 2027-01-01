@@ -1,5 +1,5 @@
 """Who may use the tools of the `mac` MCP server: a Telegram chat with the operator (ADR 0081), and a
-scheduled job that can do nothing else (ADR 0088).
+scheduled job that can do nothing else (ADR 0090).
 
 They read the operator's mail and messages. A list in `platform_toolsets` does not keep a cron
 job out: any session with the `cronjob` tool can make a job that names the server. Hermes

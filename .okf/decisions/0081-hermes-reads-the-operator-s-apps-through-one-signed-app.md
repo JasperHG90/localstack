@@ -94,4 +94,4 @@ app, but every job and tool on the Mac would get it.
   already does. The same user owns them all.
 - 2027-01-01: a scheduled job may read these apps too, when it can do nothing else. That
   exception is
-  [ADR 0088](/decisions/0088-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md).
+  [ADR 0090](/decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md).

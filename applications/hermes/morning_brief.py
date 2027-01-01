@@ -1,7 +1,7 @@
 """Make or repair Hermes's job `morning-brief`, which reads the operator's Mac each morning.
 
 `/cron add` cannot name toolsets, so this uses Hermes's own job store. On the Mac, after the plugin
-`mac_tools_guard` with ADR 0088 is live:
+`mac_tools_guard` with ADR 0090 is live:
 
     HERMES_HOME=/opt/data .venv/bin/python - < morning_brief.py
 
