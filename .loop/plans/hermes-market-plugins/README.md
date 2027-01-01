@@ -30,7 +30,10 @@ fails, the copies of the last deploy stay and Hermes still starts.
 
 - `inbox` adds `/inbox`: failed jobs, stuck work and what runs next. It opens the databases read-only.
 - `market-desk` adds prices, SEC filings and a board. Its data tools need an environment, about 2.5 GB with its downloads, which Hermes's
-  own package manager builds from the plugin's lock file.
+  own package manager builds from the plugin's lock file. Nothing starts that by itself, and until then most of its tools
+  answer "not installed yet". The operator starts it once, with Install on the plugin's page or
+  `hermes market-desk setup`, and again when a new commit changes the plugin's lock file: until then Hermes keeps the old
+  environment. The deploy does not build it, because a failed build would stop Hermes from starting.
 
 `slop-sans`, a font, and the page of `market-desk` belong to Hermes Desktop, which reads them from the computer it runs on.
 A deploy cannot put them there (spike:hermes-market-plugins/1). So a how-to says how to install both on a computer with
@@ -43,12 +46,14 @@ The model's own file tools work in the sandbox only (ADR 0066). So a hook of our
 The operator can still add a file on the page in Hermes Desktop, which does not use the tool.
 
 The SEC asks for a contact address. The operator chooses it, and it is not in git, because this repository is public.
-Until it is set, prices work and filings may not.
+Until it is set, prices work and filings are refused. A file the operator adds on the page can be searched by every
+session that has the tools of `market-desk`, scheduled jobs and other agents included, and the how-to says so.
 
 ## Problems
 
 - P1: A plugin the operator installs is off again after the next deploy.
 - P3: The deploy cannot add the pages of `slop-sans` and `market-desk` to Hermes Desktop.
+- P4: The data tools of `market-desk` do not work until someone builds their environment.
 - P2: `market_add_file` lets the model read the Mac's documents outside the sandbox.
 
 ## Goals
@@ -83,6 +88,15 @@ Until it is set, prices work and filings may not.
 - needs: O1
 - touches: `new:docs/how-to/add-plugin-pages-to-hermes-desktop.md`
 - checked by: `kmctl check`, and the operator follows it once on their computer
+- seen by: operator
+
+### O4: market-desk answers with a price on the live Hermes
+- kind: support
+- goal: G1
+- fixes: P4
+- needs: O1
+- touches: `new:docs/how-to/add-plugin-pages-to-hermes-desktop.md`
+- checked by: the operator runs the setup step of the how-to once, and then a live `market_data` call returns a price
 - seen by: operator
 
 ## Could invalidate this plan
