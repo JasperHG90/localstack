@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-guard-automatic-turns",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -200,8 +200,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "08d79cca8bc7815e64445740eee09e267ee722fbc8ffbfb0ec01145fcf103e98",
   "intent": {
@@ -233,8 +233,14 @@
       "to": "verifying",
       "at": "2027-01-01T20:51:32+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2027-01-01T20:55:55+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T20:51:34+00:00"
+  "at": "2027-01-01T20:55:55+00:00"
 }
