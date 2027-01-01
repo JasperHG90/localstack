@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-market-plugins",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20270101T190729+0000-79731bf1",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "9955d92f261d89d279e4d6e729817f7b8bebfbcc30a17ffdfca7a9ff124e320e",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2027-01-01T19:07:58+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.4.0",
+  "at": "2027-01-01T19:07:58+00:00"
+}
