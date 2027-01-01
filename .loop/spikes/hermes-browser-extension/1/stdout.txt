@@ -1,0 +1,30 @@
+[   0.2s] ok   the manifest has no key
+[   2.6s] ok   Hermes 1.1.2 starts with the plugin enabled
+[   2.6s] ok   Chrome's id mdaaaghjhfcjbmhfblngifmjcfmecifg is SHA-256 of the folder's path, first 16 bytes as a-p
+[   3.0s] side panel opened by Chrome: True page
+[   3.0s] ok   the side panel opens
+[   8.1s] ok   a chat is answered in the panel
+[   8.4s] ok   the tab is attached (control READY)
+[   8.4s] tools offered to the model: ['tool_search', 'tool_describe', 'tool_call']
+[  10.7s] tab_snapshot returned: {"title": "Spike page", "url": "http://127.0.0.1:28002/", "text": "[@e1] button \"Add one\"\n\n## Canary 7741 fruit stall\n\nCount:\n0", "refs": [{"ref": "@e1", "role": "button", "name": "Add one"}], "truncated": false, "element_count": 1, "tab_id": 109112077}
+[  10.7s] ok   tab_snapshot returns the page's text
+[  15.0s] approval asked: {'n': 1, 'id': 'browserControlApproveButton', 'why': 'Click "Add one"? It may change the page.'}
+[  15.0s] ok   the click waits for approval, page unchanged
+[  18.0s] ok   still unchanged after 3 s
+[  19.3s] tab_click returned: {"status": "clicked", "navigated": false, "url": "http://127.0.0.1:28002/", "title": "Spike page", "snapshot": {"text": "[@e1] button \"Add one\" (focused)\n\n## Canary 7741 fruit stall\n\nCount:\n1", "refs": [{"ref": "@e1", "role": "button", "name": "Add one"}], "truncated": false, "element_count":
+[  19.4s] ok   page counted 0 -> 1 (approved)
+[  24.0s] approval asked: {'n': 1, 'id': 'browserControlApproveButton', 'why': 'Click "Add one"? It may change the page.'}
+[  24.0s] ok   the click waits for approval, page unchanged
+[  27.0s] ok   still unchanged after 3 s
+[  52.7s] tab_click returned: {"success": false, "error": "Waiting for your approval in the Hermes panel timed out.", "code": "approval_timeout"}
+[  52.8s] ok   page counted 1 -> 1 (not approved)
+[  52.8s] the same path in a new profile
+[  56.8s] ok   the same path in a new profile: id mdaaaghjhfcjbmhfblngifmjcfmecifg
+[  56.8s] same id as the first: True
+[  56.9s] a copy in another folder
+[  60.9s] ok   a copy in another folder: id bbcpjomjpckbaleeoefeijclbnbeaffd
+[  60.9s] same id as the first: False
+[  60.9s] a symlink to the first folder
+[  64.9s] ok   a symlink to the first folder: id mdaaaghjhfcjbmhfblngifmjcfmecifg
+[  64.9s] same id as the first: True
+RESULT: the risk does not hold
