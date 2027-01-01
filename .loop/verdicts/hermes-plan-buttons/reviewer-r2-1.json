@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "pressed() now sends the result before it edits the buttons, and logs any exception from the edit. A new test covers a failed edit.",
+      "anchor": "deployments/applications/services/hermes/github_triage.py:430",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "6595d540738d791e37a32abf310fe90528650a493e83ea0d732b9911749ac74c",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.0",
+  "at": "2027-01-01T14:33:55+00:00",
+  "checklist": null
+}
