@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-01T20:07:37+00:00'
+  at: '2027-01-01T20:28:48+00:00'
 slug: hermes-guard-automatic-turns
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-guard-automatic-turns/1
@@ -24,7 +24,9 @@ unshare -rn sh -c 'ip link set lo up; exec unshare -U --map-user=1000 --map-grou
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Replaced by spike 2, which ran the same check with right names. The exit 1 comes from the probe's own labels, not from Hermes.
+
+The probe named the first turn after each restart "resumed", but Hermes started no turn by itself. So it gave that name to the next typed message or `/loop` tick. It also counted the round after `/goal resume` as the first round of a `/goal`. All three lines marked WRONG are these mistakes. The list of every call, above the summary, is right and agrees with spike 2.
 
 ## Files
 
