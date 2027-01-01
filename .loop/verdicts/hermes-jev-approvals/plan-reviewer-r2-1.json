@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The fallback_chain entry let the chat model decide on HTTP 402. The plan now uses a hook plugin of its own, and spike 7 shows all 17 failures, 402 included, going to the operator.",
+      "anchor": ".loop/plans/hermes-jev-approvals/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The touches missed a new decision record and the test file with the single SHA-256 assertion. Both are now named, with the new plugin's files and services.tf.",
+      "anchor": ".loop/plans/hermes-jev-approvals/facts.json",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "78464341623ed6d2d66e3b3526a1e4f23aed0d755650a53b251a0f6bed6f3906"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T20:19:13+00:00",
+  "checklist": null
+}
