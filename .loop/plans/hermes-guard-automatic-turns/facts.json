@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-guard-automatic-turns",
+  "plan_hash": "5ad2db67fecf546240d7190bc0e39000c781e31d60b9e64c247cface80091713",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The guard treats a turn that Hermes starts by itself in the operator's Telegram chat as the operator typing."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Only a message from the operator, or the morning brief's own job, makes Hermes use the Mac's tools."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The guard refuses the operator's tools in a turn that no message of the operator started",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/mac_tools_guard.py",
+        "cli/tests/test_mac_tools.py"
+      ],
+      "checked_by": "tests of the hook with a typed message, each mark on, a mark missing and no message, for a Mac tool, `session_search`, a change of the brief and `tool_call`, and the brief's existing tests; then on the live Hermes one typed question and one `/loop` tick, recorded without what they read",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The pages say that an automatic turn cannot use the Mac",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "docs/how-to/let-hermes-use-your-mac-apps.md",
+        ".okf/components/hermes.md",
+        ".okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md",
+        ".okf/decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md"
+      ],
+      "checked_by": "`kmctl check` and review",
+      "seen_by": "operator"
+    }
+  ]
+}
