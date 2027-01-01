@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "pressed() edits the buttons before it sends the result, and catches only OSError and ValueError there. An http.client error from the edit (IncompleteRead, BadStatusLine) escapes, so the decision is made but the operator gets no result message and no answer. No test covers a failed edit at all.",
+      "anchor": "deployments/applications/services/hermes/github_triage.py:433",
+      "category": "bug",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "0de1153d1308ebe08958d95147b7dca86242cb6ce71f3b5383697fe827b0dbd8",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.0",
+  "at": "2027-01-01T14:25:13+00:00",
+  "checklist": null
+}
