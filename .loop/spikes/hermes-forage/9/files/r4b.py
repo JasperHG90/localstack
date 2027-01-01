@@ -1,0 +1,81 @@
+"""R4: does a Docker network of forage's own, with its own firewall chain, reach the internet and nothing private?
+
+Makes a small throwaway Lima VM on the Mac under a LIMA_HOME of its own, from the repository's own
+sandbox.yaml.j2, runs r4b_vm.py in it, and deletes it. The live VM `sandbox` is not touched.
+Run from the root of a checkout.
+"""
+import pathlib, re, subprocess, sys, time
+
+here = pathlib.Path(__file__).parent
+ROLE = pathlib.Path("bootstrap/roles/macos_node")
+SSH = ["ssh", "-i", "/home/vscode/workspace/.ssh/id_rsa", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=15", "localstack@192.168.2.32"]
+HOME = "/Users/localstack/.lima-spike-forage"
+LIMA = f"LIMA_HOME={HOME} /opt/nomad/lima-2.3.2/bin/limactl"
+VM = "forage-net"
+
+
+def mac(cmd, stdin=None, check=True, quiet=False):
+    r = subprocess.run(SSH + [cmd], input=stdin, capture_output=True, text=True)
+    if not quiet and r.stdout.strip():
+        print(r.stdout.rstrip())
+    if check and r.returncode:
+        raise SystemExit(f"failed on the Mac: {cmd[:120]}\n{r.stderr[-1500:]}")
+    return r
+
+
+def swap(text, old, new):
+    assert text.count(old) == 1, (text.count(old), old)
+    return text.replace(old, new)
+
+
+defaults = dict(re.findall(r'^(macos_node_\w+): "?([^"\n{]+)"?$', (ROLE / "defaults/main.yml").read_text(), re.M))
+text = (ROLE / "templates/sandbox.yaml.j2").read_text()
+text = text.replace("{{ '{{.User}}' }}", "{{.User}}")
+text = re.sub(r"\{\{ (macos_node_\w+) \}\}", lambda m: defaults[m[1]], text)
+# The live VM's socket on the Mac must not be taken over.
+text = re.sub(r"portForwards:\n(  .*\n)+", "", text)
+text = swap(text, "cpus: 12", "cpus: 4")
+text = swap(text, "memory: 20GiB", "memory: 3GiB")
+text = swap(text, "disk: 200GiB", "disk: 20GiB")
+assert "/opt/nomad" not in text
+
+old = re.search(r"sandbox-egress\.nft <<'EOF'\n(.*?)\n +EOF", text, re.S)[1]
+old = re.sub(r"^      ", "", old, flags=re.M) + "\n"
+new = swap(old, "  chain forward {", """  chain forage_fence {
+    ct state established,related accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain forward {""")
+new = swap(new, 'iifname "ship0" jump ship_fence', 'iifname "ship0" jump ship_fence\n    iifname "forage0" jump forage_fence')
+new = swap(new, '{ "lo", "docker0", "ship0" }', '{ "lo", "docker0", "ship0", "forage0" }')
+new = swap(new, '{ "docker0", "ship0" }', '{ "docker0", "ship0", "forage0" }')
+print("rules under test:\n" + new)
+
+free = int(re.search(r"(\d+)%", mac("memory_pressure -Q", quiet=True).stdout)[1])
+print(f"Mac memory free: {free}%")
+if free < 35:
+    raise SystemExit("too little memory on the Mac, not starting")
+if mac(f"test -e {HOME}", check=False).returncode == 0:
+    raise SystemExit(f"{HOME} exists, not starting")
+try:
+    t = time.time()
+    mac(f"mkdir -m 700 {HOME} && cat > {HOME}/vm.yaml", stdin=text)
+    mac(f"{LIMA} create --tty=false --name={VM} {HOME}/vm.yaml >{HOME}/log 2>&1 && "
+        f"{LIMA} start --tty=false --timeout 20m {VM} >>{HOME}/log 2>&1 </dev/null || {{ grep -v orwarding {HOME}/log | tail -15; exit 1; }}")
+    print(f"throwaway VM up after {time.time() - t:.0f} s")
+    code = f"OLD = {old!r}\nNEW = {new!r}\n" + (here / "r4b_vm.py").read_text()
+    shell = f"{LIMA} shell --workdir /tmp {VM}"
+    first = subprocess.run(SSH + [f"{shell} sudo python3 -u -"], input="STAGE = 'all'\n" + code, text=True).returncode
+    from_mac = mac("curl -s -m 10 http://127.0.0.1:13673/", check=False, quiet=True).stdout.strip()
+    print("published port asked from the Mac:", from_mac or "no answer")
+    mac(f"{LIMA} stop {VM} >>{HOME}/log 2>&1; {LIMA} start --tty=false --timeout 20m {VM} >>{HOME}/log 2>&1 </dev/null")
+    print("\n== after a restart of the VM")
+    second = subprocess.run(SSH + [f"{shell} sudo python3 -u -"], input="STAGE = 'again'\n" + code, text=True).returncode
+    print("probes:", first, second, "| Mac reached the port:", from_mac == "probe")
+    code = 0 if first == second == 0 and from_mac == "probe" else 1
+finally:
+    mac(f"{LIMA} delete --force {VM} >/dev/null 2>&1; rm -rf {HOME}", check=False)
+    print("left of the throwaway VM:", mac(f"ls -d {HOME}; pgrep -fl {VM}", check=False, quiet=True).stdout.strip() or "nothing")
+    mac("/opt/nomad/lima-2.3.2/bin/limactl list")
+sys.exit(code)

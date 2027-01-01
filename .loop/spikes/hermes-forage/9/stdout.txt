@@ -1,0 +1,59 @@
+rules under test:
+table inet sandbox_egress
+delete table inet sandbox_egress
+table inet sandbox_egress {
+  chain fence {
+    ct state established,related accept
+    ip daddr 192.168.5.2 tcp dport { 1934, 1936 } accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain ship_fence {
+    ct state established,related accept
+    ip daddr 192.168.5.2 tcp dport 1936 accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain forage_fence {
+    ct state established,related accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "docker0" jump fence
+    iifname "ship0" jump ship_fence
+    iifname "forage0" jump forage_fence
+  }
+  chain output {
+    type filter hook output priority -10; policy accept;
+    oifname { "lo", "docker0", "ship0", "forage0" } accept
+    ip daddr 192.168.5.0/24 meta l4proto { tcp, udp } th dport 53 accept
+    udp dport 67 accept
+    jump fence
+  }
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname { "docker0", "ship0", "forage0" } ct state new drop
+  }
+}
+
+Mac memory free: 66%
+time="2027-01-01T21:04:22+01:00" level=info msg="[hostagent] gvproxy API request" component=services-api endpoint=/services/forwarder/expose local="127.0.0.1:54943" method=POST outcome=success protocol=tcp remote="192.168.5.15:22" source=
+time="2027-01-01T21:04:22+01:00" level=info msg="[hostagent] gvproxy API request" component=services-api endpoint=/services/dns/add method=POST outcome=success source= zone=internal.
+time="2027-01-01T21:04:22+01:00" level=info msg="SSH Local Port: 54943"
+time="2027-01-01T21:04:22+01:00" level=info msg="( 1/6) 🕐 SSH connection (essential)"
+time="2027-01-01T21:04:22+01:00" level=info msg="[hostagent] Pinning the SSH host key of the guest (SHA256:wRGgqVpl1PLhRVwNsyFZTXeab34P4BiRb9qTt4vcJ1c) in `ssh.known_hosts`"
+time="2027-01-01T21:04:23+01:00" level=info msg="( 1/6) ✅ SSH connection"
+time="2027-01-01T21:04:23+01:00" level=info msg="( 2/6) 🕐 User session to be ready for SSH (essential)"
+time="2027-01-01T21:04:24+01:00" level=info msg="( 2/6) ✅ User session to be ready for SSH"
+time="2027-01-01T21:04:24+01:00" level=info msg="( 3/6) 🕐 Persistent SSH ControlMaster (essential)"
+time="2027-01-01T21:04:24+01:00" level=info msg="( 3/6) ✅ Persistent SSH ControlMaster"
+time="2027-01-01T21:04:24+01:00" level=info msg="( 4/6) 🕐 Docker answers"
+time="2027-01-01T21:04:24+01:00" level=info msg="[hostagent] Guest agent is running"
+time="2027-01-01T21:04:24+01:00" level=info msg="[hostagent] Time sync: guest agent is alive, starting time synchronization"
+time="2027-01-01T21:04:29+01:00" level=info msg="[hostagent] Time sync: guest clock adjusted (was -388ms off)"
+time="2027-01-01T21:24:12+01:00" level=fatal msg="did not receive an event with the `running` status"
+left of the throwaway VM: nothing
+NAME       STATUS     SSH                VMTYPE    ARCH      CPUS    MEMORY    DISK      DIR
+sandbox    Running    127.0.0.1:49342    vz        x86_64    12      20GiB     200GiB    ~/.lima/sandbox

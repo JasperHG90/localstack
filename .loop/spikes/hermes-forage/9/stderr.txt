@@ -1,0 +1,2 @@
+failed on the Mac: LIMA_HOME=/Users/localstack/.lima-spike-forage /opt/nomad/lima-2.3.2/bin/limactl create --tty=false --name=forage-net /U
+
