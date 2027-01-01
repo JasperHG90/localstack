@@ -1,14 +1,31 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-guard-automatic-turns",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "d4fe442454c071805f5c2592bb24cf52ecd288e2111cc88569eb3794dd2ebd3e",
+    "tree": "5c3dca07489a78f6e5290582abd0e60aca1d3c2d",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20270101T210742+0000-a6450c99",
+        "paths": [
+          "cli/tests/test_mac_tools.py",
+          "deployments/applications/services/hermes/mac_tools_guard.py"
+        ]
+      }
+    ],
+    "at": "2027-01-01T21:07:43+00:00"
+  },
   "ask": "j-20270101T194008+0000-f1aca156",
   "split": "j-20270101T203214+0000-2ce41b8c",
   "split_plan_hash": "08d79cca8bc7815e64445740eee09e267ee722fbc8ffbfb0ec01145fcf103e98",
@@ -240,8 +257,14 @@
       "to": "fixing",
       "at": "2027-01-01T20:55:55+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-01T21:07:43+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T21:07:26+00:00"
+  "at": "2027-01-01T21:07:43+00:00"
 }
