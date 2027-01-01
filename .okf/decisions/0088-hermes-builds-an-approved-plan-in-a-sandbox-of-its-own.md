@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-31T21:22:54Z
-status: draft
+status: stable
 sources:
   - resource: deployments/applications/services/hermes/github_ship.py
   - resource: deployments/applications/services/hermes/ship_profile.yaml
@@ -16,6 +16,9 @@ related:
   - /decisions/0085-github-reaches-hermes-through-one-public-path.md
   - /decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md
   - /decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-31T22:45:38Z
 ---
 
 # ADR 0088: Hermes builds an approved plan in a sandbox of its own
