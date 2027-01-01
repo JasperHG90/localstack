@@ -1,9 +1,10 @@
 ---
-description: "Give a GitHub issue the label Hermes, read the draft it sends on Telegram, and post or drop it."
+description: "Give a GitHub issue the label Hermes, approve the plan on Telegram, and get a pull request that Hermes keeps working on."
 sources:
   - resource: .github/workflows/hermes-event.yaml
   - resource: .github/workflows/hermes.yaml
   - resource: deployments/applications/services/hermes/github_triage.py
+  - resource: deployments/applications/services/hermes/github_ship.py
   - resource: deployments/applications/services/hermes/config.yaml
 ---
 
@@ -11,9 +12,10 @@ sources:
 
 ## Introduction
 
-Put the label `Hermes` on an issue and get a triage: what the issue is about,
-what the code says, what is missing, and which labels fit. Hermes sends you the
-draft on Telegram. Nothing appears on GitHub until you approve it.
+Put the label `Hermes` on an issue and get a pull request. Hermes reads the issue
+and the code, and sends you a plan on Telegram. After you approve it, Hermes builds
+it and opens the pull request. It then fixes failed checks and acts on your comments
+until you merge or close it. Hermes never merges.
 
 ## Prerequisites
 
@@ -23,6 +25,7 @@ draft on Telegram. Nothing appears on GitHub until you approve it.
   called `lab` in that repository.
 - A label called `Hermes` in that repository, with the capital H.
 - Your GitHub account `JasperHG90`. A label from anyone else does nothing.
+- For a build, a public repository. In a private one Hermes can only post the plan.
 
 ## Directions
 
@@ -65,22 +68,31 @@ Hermes already has that event.
 
 ### Step 3: Read the draft
 
-The message shows the issue, the labels to add, two commands and the whole
+The message shows the issue, the labels to add, three commands and the whole
 comment as plain text. A long comment comes in more than one message. Anyone can
 write an issue, so check the text and every link in it before you approve. The
 part of Hermes that writes the draft does not know your memory, mail or chats.
 
-### Step 4: Post or drop the draft
+### Step 4: Build, post or drop the draft
 
 Send the command from the message, with the id that is in it:
+
+```text
+/triage build 1a2b3c4d
+```
+
+You should see `Hermes builds` and the issue. Hermes posts exactly the text you
+read on the issue, and builds it. When the pull request is open, you get its link.
+If the build ends without one, Hermes says so.
+
+To post the text and build nothing:
 
 ```text
 /triage approve 1a2b3c4d
 ```
 
-You should see `Posted draft` and a link to the issue. Hermes posts exactly the
-text you read, and adds the labels to the ones that the issue has. To throw the
-draft away instead:
+You should see `Posted draft` and a link to the issue. You can still build it
+later with the same id. To throw the draft away instead:
 
 ```text
 /triage drop 1a2b3c4d
@@ -93,6 +105,20 @@ steer the model.
 If GitHub does not confirm the comment or the labels, Hermes says which. Send the
 same command again. It does not post a comment that is already there.
 
+### Step 5: Review the pull request
+
+Read the pull request as you read anyone's. Hermes works in public: what it writes
+there is not shown to you first. It looks once a minute and goes on when:
+
+- there is a failed check on its last commit. If the check still fails, Hermes
+  stops after three tries and tells you on Telegram.
+- you write a comment, a review or a comment on a line. Only your own comments and
+  reviews count. Hermes does not get what others write.
+
+If a run ends without an answer, you get a message. Write a comment to try again.
+
+Merge or close the pull request when you are done. That ends the work.
+
 ## Additional resources
 
 - [ADR 0085](../../.okf/decisions/0085-github-reaches-hermes-through-one-public-path.md):
@@ -101,5 +127,7 @@ same command again. It does not post a comment that is already there.
   how the event gets into the lab.
 - [The Hermes event workflow](../reference/github-actions.md#hermes-event-workflow):
   who may start it and what it can reach.
+- [ADR 0088](../../.okf/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md):
+  why a build has a sandbox of its own, and what it can still do.
 - [Hermes, the agent gateway](../../.okf/components/hermes.md#github-issues): how
   the triage is built.

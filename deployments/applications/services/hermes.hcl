@@ -32,6 +32,9 @@ TRACES_WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- with secret "${github_triage_secret}" }}
 GITHUB_TRIAGE_WEBHOOK_SECRET={{ .Data.data.secret }}
 {{- end }}
+{{- with secret "${github_ship_secret}" }}
+GITHUB_SHIP_WEBHOOK_SECRET={{ .Data.data.secret }}
+{{- end }}
 EOF
 
   hermes_ssh_key = <<EOF
@@ -183,12 +186,14 @@ rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
        /opt/data/plugins/github_triage /opt/data/plugins/mac_tools_guard
 cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
 
-rm -rf /opt/data/profiles/triage/plugins
-mkdir -p /opt/data/profiles/triage/plugins
-cp -r github_triage model-providers /opt/data/profiles/triage/plugins/
-cp triage_profile.yaml /opt/data/profiles/triage/config.yaml
-cp triage.env /opt/data/profiles/triage/.env
-chmod 0600 /opt/data/profiles/triage/.env /opt/data/profiles/triage/config.yaml
+for profile in triage ship; do
+  rm -rf /opt/data/profiles/$profile/plugins
+  mkdir -p /opt/data/profiles/$profile/plugins
+  cp -r github_triage model-providers /opt/data/profiles/$profile/plugins/
+  cp "$profile"_profile.yaml /opt/data/profiles/$profile/config.yaml
+  cp profile.env /opt/data/profiles/$profile/.env
+  chmod 0600 /opt/data/profiles/$profile/.env /opt/data/profiles/$profile/config.yaml
+done
 
 echo "hermes: config sync complete"
 EOF
@@ -301,6 +306,14 @@ EOF
 
       template {
         data = <<EOF
+${github_ship}
+EOF
+
+        destination = "local/github_triage/ship.py"
+      }
+
+      template {
+        data = <<EOF
 ${github_triage_yaml}
 EOF
 
@@ -370,7 +383,7 @@ AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
 NOMAD_ALLOC_DIR={{ env "NOMAD_ALLOC_DIR" }}
 EOF
 
-        destination = "local/triage.env"
+        destination = "local/profile.env"
       }
 
       template {
@@ -382,8 +395,16 @@ EOF
       }
 
       template {
+        data = <<EOF
+${ship_profile_yaml}
+EOF
+
+        destination = "local/ship_profile.yaml"
+      }
+
+      template {
         data        = <<EOF
-${runtime_known_host}
+${runtime_known_hosts}
 EOF
         destination = "local/runtime_known_hosts"
       }
@@ -650,6 +671,9 @@ EOPUSH
           esac
           case "$GITHUB_TRIAGE_WEBHOOK_SECRET" in
             "" | "$"*) echo "GITHUB_TRIAGE_WEBHOOK_SECRET has no value" >&2; exit 1 ;;
+          esac
+          case "$GITHUB_SHIP_WEBHOOK_SECRET" in
+            "" | "$"*) echo "GITHUB_SHIP_WEBHOOK_SECRET has no value" >&2; exit 1 ;;
           esac
           cd ${hermes_install}/src
           python scripts/docker_config_migrate.py || echo "WARN: config migration failed"

@@ -24,6 +24,12 @@ sources:
     resource: deployments/applications/services/hermes/mac_tools_guard.py
   - id: github-triage
     resource: deployments/applications/services/hermes/github_triage.py
+  - id: github-ship
+    resource: deployments/applications/services/hermes/github_ship.py
+  - id: ship-profile
+    resource: deployments/applications/services/hermes/ship_profile.yaml
+  - id: hermes-ship-runtime
+    resource: deployments/applications/services/hermes-ship-runtime.hcl
   - id: hermes-event-workflow
     resource: .github/workflows/hermes-event.yaml
   - id: triage-profile
@@ -175,8 +181,9 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 - **Where.** An amd64 container in the Mac's VM `sandbox`, whose Docker runs everything under
   gVisor ([the node](/nodes/macbook.md)).
 - **Size.** It may use all 12 CPUs and 200 GB of the VM's disk, so that Hermes can build
-  code. 16 GB of memory is reserved, and the cap is 18 GB of the VM's 20. The cap works because
-  `nomad_scheduler_config.cluster` turns memory oversubscription on.
+  code. It gets 12 GB of memory, which is also the cap. The sandbox for builds reserves 3 GB and
+  may use 6, so both fit in the VM's 20 GB with 2 GB left for its kernel, Docker and gVisor. The
+  higher cap works because `nomad_scheduler_config.cluster` turns memory oversubscription on.
 - **Network.** Out to the internet and to two ports of `192.168.5.2`, the Mac: 1934 is
   Hermes's OpenViking proxy and 1936 its git push proxy. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays
   `127.0.0.1:1934` inside the sandbox to that proxy, so scripts keep the address they always
@@ -365,6 +372,31 @@ Mac itself. So the plugin refuses every tool there outside a triage, and the pro
 turns the dangerous toolsets off. The plugin is in both profiles,
 because the operator's command runs in the main one, and both use the main one's
 `github_triage.db`.
+
+### Building an approved plan
+
+`/triage build ID` posts the draft and has Hermes build it ([ADR 0088](/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md)).
+`ship.py` in the same plugin keeps one row for each issue, in the table `ships`:
+
+- **Starting.** The plugin posts to Hermes's own route `github-ship` on loopback, signed
+  with `GITHUB_SHIP_WEBHOOK_SECRET`. Each body has an id, because Hermes drops a body that
+  it has seen. That also makes a second try safe when the first answer was lost.
+- **The run** is in the profile `ship` (`ship_profile.yaml`). The guard allows its shell, its
+  files, file reads of its own repository and `github_ship_done`, which opens the pull
+  request or answers on it. The repository, the issue and the branch `hermes/issue-N` come
+  from the row.
+- **The shell needs the profile's own `terminal` section.** A profile inherits nothing from
+  the main one, and without the section Hermes runs commands on the Mac itself
+  (spike:hermes-ships-an-issue/1). `TERMINAL_ENV` in the environment still says `ssh` then,
+  so the guard asks Hermes's `terminal_env`.
+- **The sandbox** is the job `hermes-ship-runtime` on port 2223: the image of the main one,
+  the volume `hermes_ship_data`, and the Docker network `ship`, which reaches the internet
+  and the git push proxy only (spike:hermes-ships-an-issue/3). It has no Terraform.
+- **Following.** A thread in the gateway looks once a minute at the open pull requests. It
+  counts a failed check by the workflow's name, once for each commit, after all workflows of
+  the commit ended. The App may not read checks, so it reads workflow runs.
+- **One run for each pull request.** What comes in during a run stays on GitHub until the
+  next look. A run without an end is given up after three hours.
 
 Hermes answers 404 to a wrong signature and 200 to an event that its filters drop, so
 the workflow reads the `status` in the answer and fails on anything but `accepted` or

@@ -1,0 +1,68 @@
+# The Hermes profile that builds an issue (ADR 0088). Like the triage's, it gets nothing about the
+# operator. Its shell is in the sandbox hermes-ship-runtime.
+model:
+  provider: "agentgateway"
+  default: "ollama/deepseek-v4.1-flash:1214"
+  context_length: 128000
+
+fallback_model:
+  provider: "agentgateway"
+  model: "gemini/gemini-flash-lite-latest"
+
+agent:
+  max_turns: 90
+  reasoning_effort: "medium"
+  # The plugin refuses all tools but a few, and this keeps the others out of the model's sight.
+  disabled_toolsets:
+    - a2a
+    - browser
+    - code_execution
+    - computer_use
+    - connections
+    - cronjob
+    - delegation
+    - kanban
+    - memory
+    - session_search
+    - skills
+    - web
+
+# Without the whole section Hermes runs the shell on the Mac itself, whatever the main profile
+# says (spike:hermes-ships-an-issue/1). The plugin refuses every tool then.
+terminal:
+  backend: "ssh"
+  cwd: "/opt/data"
+  timeout: 900
+  ssh_host: "${runtime_host}"
+  ssh_port: ${runtime_ssh_port}
+  ssh_user: "agent"
+  ssh_key: "{{ env `NOMAD_ALLOC_DIR` }}/../hermes/secrets/runtime_key"
+  sync_back_max_bytes: 0
+
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+
+plugins:
+  enabled: ["github_triage"]
+  disabled: ["hermes-mobile-app-connector"]
+  auto_apply: false
+  auto_update_check_hours: 0
+
+security:
+  allow_lazy_installs: false
+
+cron:
+  proactive: false
+
+approvals:
+  mode: "off"
+
+mcp_servers:
+  github:
+    command: "sh"
+    args:
+      - "-c"
+      - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat $${NOMAD_ALLOC_DIR}/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
+    max_lifetime_seconds: 900
+    enabled: true

@@ -1,5 +1,5 @@
 name: github_triage
 version: 1.0.0
-description: Triages a GitHub issue in a locked-down run, and posts the draft only after the operator approves it
-provides_tools: [github_triage_draft]
+description: Triages a GitHub issue in a locked-down run, posts the plan after the operator approves it, and builds it when they say so
+provides_tools: [github_triage_draft, github_ship_done]
 provides_hooks: [pre_gateway_dispatch, pre_tool_call, on_session_end]

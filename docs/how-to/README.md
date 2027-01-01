@@ -27,7 +27,7 @@
 - [How to give a client an agentgateway key](give-a-client-an-agentgateway-key.md): Make a virtual key for a client that cannot get a Vault token, limit it to named models, and use it.
 - [How to give a job keyless SeaweedFS access](give-a-job-keyless-seaweedfs-access.md): Give a minio-go-based Nomad job keyless SeaweedFS access through a role bound to that job, with ov-sync-consumer as the example.
 - [How to give an aws-sdk-go v1 service keyless SeaweedFS access](give-an-aws-sdk-go-service-keyless-seaweedfs-access.md): Give an aws-sdk-go v1 service keyless SeaweedFS access through a credential_process helper, as the registry does.
-- [How to hand a GitHub issue to Hermes](hand-a-github-issue-to-hermes.md): Give a GitHub issue the label Hermes, read the draft it sends on Telegram, and post or drop it.
+- [How to hand a GitHub issue to Hermes](hand-a-github-issue-to-hermes.md): Give a GitHub issue the label Hermes, approve the plan on Telegram, and get a pull request that Hermes keeps working on.
 - [How to install the localstack CLI](install-the-localstack-cli.md): Install the released localstack CLI on any machine with uv, check its version, and log in to Vault.
 - [How to join and leave the admin group](join-and-leave-the-admin-group.md): Join the Vault admin group for an incident and leave it afterward, without wiping the group's other members.
 - [How to let Hermes use your Mac apps](let-hermes-use-your-mac-apps.md): Allow Hermes on the MacBook to read your calendar, reminders, contacts, mail, notes, chats, voice memos and files, let it run your shortcuts, and check that it can.

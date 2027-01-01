@@ -203,6 +203,8 @@ locals {
   hermes_runtime_host = "127.0.0.1"
   # The static port in services/hermes-runtime.hcl.
   hermes_runtime_ssh_port = 2222
+  # The static port in services/hermes-ship-runtime.hcl.
+  hermes_ship_runtime_ssh_port = 2223
   # The role macos_hermes builds `macos_hermes_version` in a folder of this name.
   hermes_version = "1.1.2"
   hermes_install = "/opt/nomad/hermes/${local.hermes_version}"
@@ -221,6 +223,19 @@ resource "nomad_job" "hermes_runtime" {
     # The Mac, as its VM sees it.
     ov_proxy       = "192.168.5.2:1934"
     git_push_proxy = "192.168.5.2:1936"
+  })
+}
+
+### The sandbox in which Hermes builds an issue: no OpenViking, and files of its own (ADR 0088).
+### Its Docker network has to be in the Mac's VM first (.okf/nodes/macbook.md).
+resource "nomad_job" "hermes_ship_runtime" {
+  detach = false
+
+  jobspec = templatefile("${path.module}/services/hermes-ship-runtime.hcl", {
+    version         = "0.1.4"
+    ssh_secret      = vault_kv_secret_v2.hermes_ship_runtime_host.path
+    authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
+    git_push_proxy  = "192.168.5.2:1936"
   })
 }
 
@@ -245,6 +260,10 @@ resource "nomad_job" "hermes" {
           hermes_install              = local.hermes_install
         }
       ))))
+      ship_profile_yaml = trimspace(yamlencode(yamldecode(templatefile("${path.module}/services/hermes/ship_profile.yaml", {
+        runtime_host     = local.hermes_runtime_host
+        runtime_ssh_port = local.hermes_ship_runtime_ssh_port
+      }))))
       triage_profile_yaml = trimspace(yamlencode(yamldecode(templatefile("${path.module}/services/hermes/triage_profile.yaml", {}))))
       ask_diagnostician = templatefile("${path.module}/services/hermes/ask_diagnostician.py", {
         llm_proxy_port = local.llm_proxy_ports.hermes
@@ -255,6 +274,7 @@ resource "nomad_job" "hermes" {
       })
       ask_maintainer_yaml             = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_maintainer.yaml"))))
       github_triage                   = trimspace(file("${path.module}/services/hermes/github_triage.py"))
+      github_ship                     = trimspace(file("${path.module}/services/hermes/github_ship.py"))
       github_triage_yaml              = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/github_triage.yaml"))))
       mac_tools_guard                 = trimspace(file("${path.module}/services/hermes/mac_tools_guard.py"))
       mac_tools_guard_yaml            = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/mac_tools_guard.yaml"))))
@@ -271,6 +291,7 @@ resource "nomad_job" "hermes" {
       diagnosis_report_secret  = vault_kv_secret_v2.hermes_diagnosis_report.path
       trace_report_secret      = vault_kv_secret_v2.hermes_trace_report.path
       github_triage_secret     = vault_kv_secret_v2.hermes_github_triage.path
+      github_ship_secret       = vault_kv_secret_v2.hermes_github_ship.path
 
       # Branch, tag, or full commit SHA — pin to a SHA for reproducibility.
       external_skills_jasperhg90_ref = "main"
@@ -297,10 +318,13 @@ resource "nomad_job" "hermes" {
       github_token_refresher_script = file("${path.module}/services/hermes/github_token_refresher.py")
       # In the alloc dir every task of the job shares. The refresher writes it;
       # hermes's git credential helper and GitHub MCP wrapper read it.
-      github_token_file      = "$${NOMAD_ALLOC_DIR}/data/github-token"
-      gitconfig              = file("${path.module}/services/hermes/gitconfig")
-      runtime_ssh_secret     = vault_kv_secret_v2.hermes_runtime_client.path
-      runtime_known_host     = "[${local.hermes_runtime_host}]:${local.hermes_runtime_ssh_port} ${trimspace(tls_private_key.hermes_runtime["host"].public_key_openssh)}"
+      github_token_file  = "$${NOMAD_ALLOC_DIR}/data/github-token"
+      gitconfig          = file("${path.module}/services/hermes/gitconfig")
+      runtime_ssh_secret = vault_kv_secret_v2.hermes_runtime_client.path
+      runtime_known_hosts = join("\n", [
+        "[${local.hermes_runtime_host}]:${local.hermes_runtime_ssh_port} ${trimspace(tls_private_key.hermes_runtime["host"].public_key_openssh)}",
+        "[${local.hermes_runtime_host}]:${local.hermes_ship_runtime_ssh_port} ${trimspace(tls_private_key.hermes_runtime["ship_host"].public_key_openssh)}",
+      ])
       telegram_secret        = "${var.secret_mount}/data/default/hermes/telegram"
       email_secret           = "${var.secret_mount}/data/default/hermes/email"
       nomad_secret           = "${var.secret_mount}/data/default/hermes/nomad"
@@ -315,7 +339,7 @@ resource "nomad_job" "hermes" {
       }
     })
   )
-  depends_on = [nomad_job.agentgateway, nomad_job.hermes_runtime]
+  depends_on = [nomad_job.agentgateway, nomad_job.hermes_runtime, nomad_job.hermes_ship_runtime]
 }
 
 ### OpenObserve — trace store on orangepi4a, SeaweedFS-backed.

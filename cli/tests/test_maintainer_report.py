@@ -59,7 +59,7 @@ def test_hermes_delivers_a_diagnosis_without_remembering_it() -> None:
 def test_hermes_delivers_a_trace_report_without_remembering_it() -> None:
     """A model wrote it from the traces, so the same holds (ADR 0077)."""
     routes = _webhook()["extra"]["routes"]
-    others = {"github-triage"}  # test_hermes_github_triage.py
+    others = {"github-triage", "github-ship"}  # test_hermes_github_triage.py
     reports = {path.rsplit("/", 1)[1] for path in (PATH, DIAGNOSIS, TRACES)}
     assert set(routes) - others == reports
     live = yaml.safe_load((BOARD / "compose.live.yaml").read_text())["services"]
@@ -156,6 +156,7 @@ def _refuses_to_start_without(name: str, tmp_path: Path) -> None:
             env={
                 "PATH": f"{tmp_path}:/usr/bin:/bin",
                 "GITHUB_TRIAGE_WEBHOOK_SECRET": "a-Real_value",
+                "GITHUB_SHIP_WEBHOOK_SECRET": "a-Real_value",
                 **env,
             },
             capture_output=True,
