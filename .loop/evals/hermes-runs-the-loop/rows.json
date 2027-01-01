@@ -1,4 +1,123 @@
 {
   "schema_version": "1.0",
-  "rows": []
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "The job's config task links the loop plugin from the role's folder into Hermes's plugins folder.",
+      "fails_when": "After the rendered config task ran in a temp folder with a stand-in role folder that holds hermes/, skills/ and agents/, DATA/plugins/loop-harness/plugin.yaml is not the stand-in's file, or the resolved plugin folder has no skills/ and agents/ beside it. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_config_step_links_the_plugin -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The config task stops the deploy when the role has not copied the plugin's files.",
+      "fails_when": "The rendered config task exits 0 when any one of hermes/, skills/ or agents/ is missing from the role's folder (one case for each), or exits nonzero when all three are there. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_config_step_fails_without_the_plugins_files -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The role copies the plugin's folders from the operator's machine to the place the config task reads.",
+      "fails_when": "The tasks of macos_hermes do not copy all three of hermes, skills and agents from the controller (a copy with remote_src, or a download on the Mac, fails) into one parent folder, or that folder, filled in from the role's defaults, is not the one the rendered config task links from. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_role_copies_the_plugin_where_the_job_reads_it -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "Hermes's main profile enables the loop plugin, and the profiles triage and ship do not.",
+      "fails_when": "plugins.enabled in the main config.yaml lacks loop-harness or plugins.disabled has it, or triage_profile.yaml or ship_profile.yaml enables it, or the config task puts loop-harness in the plugins folder of either profile. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_only_the_main_profile_enables_the_plugin -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The MCP server loopctl starts in the sandbox, over the same ssh connection settings as Hermes's shell.",
+      "fails_when": "In the config.yaml the config task wrote, mcp_servers.loopctl is missing or not enabled, its command is not ssh, its arguments lack terminal's own ssh_port after -p, ssh_key after -i or ssh_user@ssh_host, or its last argument does not change to terminal.cwd and run `loopctl mcp --host hermes`. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_server_runs_in_the_sandbox_over_ssh -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "The server loopctl waits long enough for a gate run and for an operator's answer.",
+      "fails_when": "mcp_servers.loopctl.timeout is not 7200, or mcp_servers.loopctl.elicitation.timeout is not 7000, or agent.clarify_timeout is set to 3600 or more. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_server_waits_for_the_operator -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "Of all the toolsets and profiles the config names, only Telegram gets the server loopctl.",
+      "fails_when": "platform_toolsets.telegram lacks loopctl, or email, a2a or any other list there has it, or email or a2a no longer names github (a list that names no server gets all of them), or a webhook route's toolsets, triage_profile.yaml or ship_profile.yaml names a loopctl server. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_only_telegram_gets_the_server -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "The image installs loopctl where the agent's user cannot write, and its build runs loopctl as that user.",
+      "fails_when": "applications/hermes-runtime/Dockerfile does not install the loop_harness wheel with uv as root, or its tool, Python or bin folder is left at uv's default or is under /opt/data, or uv's .lock in the tool folder is not removed, or no build step after the install runs loopctl as uid 10000. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_image_installs_loopctl_out_of_the_agents_reach -q",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "The image has a root-owned machine file that marks Hermes as the agent and sets its land prefix.",
+      "fails_when": "What the Dockerfile puts at /etc/loopctl/machine.toml does not parse to exactly agent = \"hermes\" and land_prefix = \"hermes/land/\", or the file or its folder is given to another user than root or is writable by group or others. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_image_has_the_machine_file -q",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "Only root can write start.sh, browse and sshd_config in the image, whatever their modes in the checkout.",
+      "fails_when": "For any of the three, the Dockerfile sets no explicit mode, or sets one with a write bit for group or others, or gives the file to another user than root, or start.sh or browse loses its execute bit. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_only_root_can_write_the_images_scripts -q",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "The image recipe, the role and the devcontainer use one release of the harness.",
+      "fails_when": "The image recipe (applications/hermes-runtime/justfile or Dockerfile), the macos_hermes role and .devcontainer/Dockerfile do not all name the same 40-character harness commit, or the version the recipe gives the wheel is not 4.4.1, or the role names another version. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_one_harness_release_everywhere -q",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "The wheel of the private harness cannot be committed by accident.",
+      "fails_when": "git does not ignore applications/hermes-runtime/loop_harness-4.4.1-py3-none-any.whl, or git tracks any .whl file.",
+      "command": "git check-ignore -q applications/hermes-runtime/loop_harness-4.4.1-py3-none-any.whl && test -z \"$(git ls-files '*.whl')\"",
+      "judgment": false
+    },
+    {
+      "id": "r13",
+      "behavior": "Both sandbox jobs run a new tag of the image, so the deploy pulls the one with loopctl.",
+      "fails_when": "nomad_job.hermes_runtime and nomad_job.hermes_ship_runtime in services.tf name different versions, or either still names 0.1.5. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_both_sandboxes_run_the_new_image -q",
+      "judgment": false
+    },
+    {
+      "id": "r14",
+      "behavior": "Hermes has a skill run-the-loop that names the exact loop commands.",
+      "fails_when": "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md is missing, its front matter has another name than run-the-loop or no description, or its text lacks any of: loop-state, .loop/config.toml, loopctl state pull, loopctl state push, loop-harness:init-loop, land = \"pr\". The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_skill_names_the_loop_commands -q",
+      "judgment": false
+    },
+    {
+      "id": "r15",
+      "behavior": "The skill run-the-loop gives the plan's seven steps, and asks the operator before it sets up the loop or replaces state.",
+      "fails_when": "The skill lets Hermes run init-loop, start an empty state or use `loopctl state pull --replace` without the operator's yes in the chat; or treats no answer as a yes; or does not work without the loop on a no when the repository has neither the branch loop-state nor .loop/config.toml; or does not, on a no when there is a config and no such branch, leave the clone unchanged and say that loopctl refuses its commits; or does not stop and name the missing tool when a gate cannot run, or suggests a way round the gate; or does not push the state after a ticket lands; or does not stop and ask when loopctl says two clones diverged.",
+      "judgment": true
+    },
+    {
+      "id": "r16",
+      "behavior": "SOUL.md tells Hermes that it cannot commit in a clone with .loop/ without a green stamp.",
+      "fails_when": "No single paragraph of deployments/applications/services/hermes/SOUL.md holds all of: .loop/, commit, and green stamp; or SOUL.md does not name the skill run-the-loop. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_hermes_is_told_when_it_cannot_commit -q",
+      "judgment": false
+    },
+    {
+      "id": "r17",
+      "behavior": "The component page states what Hermes loses with the plugin.",
+      "fails_when": ".okf/components/hermes.md has no paragraph that holds all of .loop/, commit and green stamp, or no paragraph that holds both loop-harness and background process (the plugin refuses typed input to one). The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_loop.py::test_the_component_page_states_the_limits -q",
+      "judgment": false
+    }
+  ]
 }
