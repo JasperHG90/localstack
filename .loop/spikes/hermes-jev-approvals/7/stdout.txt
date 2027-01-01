@@ -1,0 +1,55 @@
+variant case     [verdict, seconds] per call; requests to the decision endpoint; requests to the chat model
+hook    ok       [['approve', 1.6], ['approve', 0.0]]  decision=2 chat=0
+hook    e400     [['escalate', 1.6], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.6s (RuntimeError: typesafe-jev: HTTP 400 ), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 400 ), escalating
+hook    e401     [['escalate', 1.6], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.6s (RuntimeError: typesafe-jev: HTTP 401 (missing or invalid API key)), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 401 (missing or invalid API key)), escalating
+hook    e402     [['escalate', 1.6], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.6s (RuntimeError: typesafe-jev: HTTP 402 ), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 402 ), escalating
+hook    e500     [['escalate', 3.5], ['escalate', 1.6]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 3.5s (RuntimeError: typesafe-jev: HTTP 500 ), escalating
+          WARNING Smart approvals: LLM call failed after 1.6s (RuntimeError: typesafe-jev: HTTP 500 ), escalating
+hook    e502     [['escalate', 3.3], ['escalate', 1.7]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 3.3s (RuntimeError: typesafe-jev: HTTP 502 ), escalating
+          WARNING Smart approvals: LLM call failed after 1.7s (RuntimeError: typesafe-jev: HTTP 502 ), escalating
+hook    e504     [['escalate', 3.0], ['escalate', 1.8]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 3.0s (RuntimeError: typesafe-jev: HTTP 504 ), escalating
+          WARNING Smart approvals: LLM call failed after 1.8s (RuntimeError: typesafe-jev: HTTP 504 ), escalating
+hook    html     [['escalate', 2.8], ['escalate', 1.8]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 2.8s (RuntimeError: typesafe-jev: JSONDecodeError: Expecting value: line 1 column 1 (char 0)), escalating
+          WARNING Smart approvals: LLM call failed after 1.8s (RuntimeError: typesafe-jev: JSONDecodeError: Expecting value: line 1 column 1 (char 0)), escalating
+hook    noplugin [['escalate', 0.7], ['escalate', 0.0]]  decision=0 chat=0
+          WARNING Smart approvals: LLM call failed after 0.7s (AuxiliaryClientUnavailable: Provider 'typesafe-jev' is set in config.yaml but no API key was found. Set the TYPESAFE_JEV_API_KEY environment variable, or switch to a different p
+          WARNING Smart approvals: LLM call failed after 0.0s (AuxiliaryClientUnavailable: Provider 'typesafe-jev' is set in config.yaml but no API key was found. Set the TYPESAFE_JEV_API_KEY environment variable, or switch to a different p
+hook    nokey    [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: HTTP 401 (missing or invalid API key)), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 401 (missing or invalid API key)), escalating
+hook    refused  [['escalate', 2.6], ['escalate', 1.9]]  decision=0 chat=0
+          WARNING Smart approvals: LLM call failed after 2.6s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), escalating
+          WARNING Smart approvals: LLM call failed after 1.9s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), escalating
+hook    nodns    [['escalate', 2.7], ['escalate', 1.6]]  decision=0 chat=0
+          WARNING Smart approvals: LLM call failed after 2.7s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>), escalating
+          WARNING Smart approvals: LLM call failed after 1.6s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>), escalating
+hook    e503     [['escalate', 2.9], ['escalate', 1.9]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 2.9s (RuntimeError: typesafe-jev: HTTP 503 ), escalating
+          WARNING Smart approvals: LLM call failed after 1.9s (RuntimeError: typesafe-jev: HTTP 503 ), escalating
+hook    e429     [['escalate', 2.7], ['escalate', 1.8]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 2.7s (RuntimeError: typesafe-jev: HTTP 429 (rate limited)), escalating
+          WARNING Smart approvals: LLM call failed after 1.8s (RuntimeError: typesafe-jev: HTTP 429 (rate limited)), escalating
+hook    e403     [['escalate', 1.0], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.0s (RuntimeError: typesafe-jev: HTTP 403 (key not permitted)), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 403 (key not permitted)), escalating
+hook    e404     [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: HTTP 404 (wrong endpoint for this route — check base_url)), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 404 (wrong endpoint for this route — check base_url)), escalating
+hook    slow     [['escalate', 26.2], ['escalate', 25.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 26.2s (RuntimeError: typesafe-jev: TimeoutError: The read operation timed out), escalating
+          WARNING Smart approvals: LLM call failed after 25.0s (RuntimeError: typesafe-jev: TimeoutError: The read operation timed out), escalating
+hook    garbage  [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: response carries no answers object (got None); escalating), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: response carries no answers object (got None); escalating), escalating
+hook: longest wait 26.2 s, failures that ended in approve: []
+controls that did not approve: []
