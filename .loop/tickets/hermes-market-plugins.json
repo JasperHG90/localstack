@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-market-plugins",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20270101T192323+0000-bf2b93ab",
   "split_plan_hash": "0eb2ecd37f04c59b868e49e26586ede2bb61391066a9312e23b96c722d80774d",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "cf4ab93552c9599a338c1a90df1dcd6133989f7d",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -213,8 +213,14 @@
       "to": "verifying",
       "at": "2027-01-01T20:04:54+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-01T20:06:18+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T20:05:33+00:00"
+  "at": "2027-01-01T20:06:18+00:00"
 }
