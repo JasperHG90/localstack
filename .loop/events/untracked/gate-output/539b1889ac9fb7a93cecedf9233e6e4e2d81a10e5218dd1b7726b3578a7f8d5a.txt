@@ -1,0 +1,199 @@
+occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-452/test_the_ssh_wrapper_understan0')
+
+    def test_the_ssh_wrapper_understands_how_1_1_2_closes_a_connection(tmp_path: Path) -> None:
+        socket_option = ["-o", "ControlPath=/tmp/a b.sock"]
+>       closed = passed_on(tmp_path, *socket_option, "-O", "exit", "--", "agent@host")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_hermes_on_macbook.py:1247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_on_macbook.py:1225: in passed_on
+    wrapper.write_text((ROLE / "files" / "ssh").read_text().replace("/usr/bin/ssh", str(real)))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-452/test_the_ssh_wrapper_understan0/wrapper')
+data = '#!/bin/sh\n# ssh for Hermes, first in its PATH.\n#\n# All chats share one ssh connection to the sandbox. When one has..."$option" "$socket" -O stop "$@"\nfi\nexec /tmp/pytest-of-vscode/pytest-452/test_the_ssh_wrapper_understan0/ssh "$@"\n'
+encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/getpass.py:66: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+tests/test_hermes_github_triage.py::test_a_draft_the_operator_cannot_read_is_refused[blank]
+  /tmp/claude-1000/s/133574640528/scratchpad/state-hook/cli/.venv/lib/python3.14/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1975 (run)
+  
+  Traceback (most recent call last):
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 52, in write_atomic
+      f.flush()
+      ~~~~~~~^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 67, in run
+      write_atomic(dest, gh_token + "\n", mode)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 50, in write_atomic
+      with os.fdopen(fd, "w") as f:
+           ~~~~~~~~~^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1025, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 72, in run
+      log(f"mint failed, keeping the current file ({left:.0f}s left): {type(e).__name__}: {e}")
+      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 25, in log
+      print(f"github-token-refresher: {msg}", file=sys.stderr, flush=True)
+      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_hermes_on_macbook.py::test_git_asks_no_helper_set_before_ours
+  /tmp/claude-1000/s/133574640528/scratchpad/state-hook/cli/.venv/lib/python3.14/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1981 (run)
+  
+  Traceback (most recent call last):
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 52, in write_atomic
+      f.flush()
+      ~~~~~~~^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 67, in run
+      write_atomic(dest, gh_token + "\n", mode)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 50, in write_atomic
+      with os.fdopen(fd, "w") as f:
+           ~~~~~~~~~^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "/home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/threading.py", line 1025, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 72, in run
+      log(f"mint failed, keeping the current file ({left:.0f}s left): {type(e).__name__}: {e}")
+      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/tmp/claude-1000/s/133574640528/scratchpad/state-hook/deployments/applications/services/hermes/github_token_refresher.py", line 25, in log
+      print(f"github-token-refresher: {msg}", file=sys.stderr, flush=True)
+      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  OSError: [Errno 28] No space left on device
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+FAILED tests/test_hermes_on_macbook.py::test_the_config_step_fills_the_data_folder
+FAILED tests/test_hermes_on_macbook.py::test_the_mac_guard_is_installed_and_enabled
+FAILED tests/test_hermes_on_macbook.py::test_an_update_of_the_app_keeps_its_certificate
+FAILED tests/test_hermes_on_macbook.py::test_a_change_to_the_window_builds_the_app_again
+FAILED tests/test_hermes_on_macbook.py::test_the_github_mcp_server_gets_the_refreshers_token
+FAILED tests/test_hermes_on_macbook.py::test_git_gets_the_refreshers_token - ...
+FAILED tests/test_hermes_on_macbook.py::test_git_asks_no_helper_set_before_ours
+FAILED tests/test_hermes_on_macbook.py::test_the_start_fails_loudly_when_the_gateway_port_stays_taken
+FAILED tests/test_hermes_on_macbook.py::test_the_start_waits_for_the_gateway_port_to_be_freed
+FAILED tests/test_hermes_on_macbook.py::test_the_start_syncs_then_prunes_then_runs_the_gateway
+FAILED tests/test_hermes_on_macbook.py::test_both_token_proxies_listen_on_loopback
+FAILED tests/test_hermes_on_macbook.py::test_an_idle_chat_does_not_end_another_chats_command
+FAILED tests/test_hermes_on_macbook.py::test_the_ssh_wrapper_understands_how_1_1_2_closes_a_connection
+ERROR tests/test_hermes_github_triage.py::test_only_a_triage_run_gets_a_tool_in_the_triage_profile
+ERROR tests/test_hermes_github_triage.py::test_a_triage_run_reads_only_its_own_repository
+ERROR tests/test_hermes_github_triage.py::test_the_event_decides_where_a_draft_goes
+ERROR tests/test_hermes_github_triage.py::test_the_operator_gets_the_whole_draft_as_plain_text
+ERROR tests/test_hermes_github_triage.py::test_a_draft_the_operator_cannot_read_is_refused[long]
+ERROR tests/test_hermes_github_triage.py::test_a_draft_the_operator_cannot_read_is_refused[empty]
+ERROR tests/test_hermes_github_triage.py::test_a_draft_the_operator_cannot_read_is_refused[blank]
+ERROR tests/test_hermes_github_triage.py::test_a_draft_the_operator_cannot_read_is_refused[hidden]
+ERROR tests/test_hermes_github_triage.py::test_a_draft_the_operator_cannot_read_is_refused[blanks]
+ERROR tests/test_hermes_github_triage.py::test_a_draft_the_operator_cannot_read_is_refused[label]
+ERROR tests/test_hermes_github_triage.py::test_a_draft_that_telegram_refused_is_not_kept
+ERROR tests/test_hermes_github_triage.py::test_a_message_that_telegram_does_not_confirm_is_a_failure
+ERROR tests/test_hermes_github_triage.py::test_nothing_is_posted_before_approval
+ERROR tests/test_hermes_github_triage.py::test_an_approval_posts_the_kept_draft_once
+ERROR tests/test_hermes_github_triage.py::test_a_draft_without_labels_posts_only_the_comment
+ERROR tests/test_hermes_github_triage.py::test_what_does_not_show_is_taken_out_before_the_operator_reads_it
+ERROR tests/test_hermes_github_triage.py::test_a_half_posted_draft_is_told_and_not_doubled[comments]
+ERROR tests/test_hermes_github_triage.py::test_a_half_posted_draft_is_told_and_not_doubled[labels]
+ERROR tests/test_hermes_github_triage.py::test_a_comment_that_github_took_before_its_error_is_not_doubled
+ERROR tests/test_hermes_github_triage.py::test_a_draft_that_was_not_sent_can_be_approved_again
+ERROR tests/test_hermes_github_triage.py::test_a_redirect_is_not_taken_for_a_post
+ERROR tests/test_hermes_github_triage.py::test_a_dropped_draft_is_never_posted
+ERROR tests/test_hermes_github_triage.py::test_only_the_operator_can_decide
+ERROR tests/test_hermes_github_triage.py::test_a_run_without_a_draft_is_reported[True]
+ERROR tests/test_hermes_github_triage.py::test_a_run_without_a_draft_is_reported[False]
+ERROR tests/test_hermes_github_triage.py::test_build_posts_the_draft_and_starts_one_run[False]
+ERROR tests/test_hermes_github_triage.py::test_build_posts_the_draft_and_starts_one_run[True]
+ERROR tests/test_hermes_github_triage.py::test_a_message_names_the_command - ...
+ERROR tests/test_hermes_github_triage.py::test_only_the_operator_can_build - ...
+ERROR tests/test_hermes_github_triage.py::test_the_buttons_are_under_the_last_message_of_a_plan[The plan.]
+ERROR tests/test_hermes_github_triage.py::test_the_buttons_are_under_the_last_message_of_a_plan[0. A step of the plan.\n1. A step of the plan.\n2. A step of the plan.\n3. A step of the plan.\n4. A step of the plan.\n5. A step of the plan.\n6. A step of the plan.\n7. A step of the plan.\n8. A step of the plan.\n9. A step of the plan.\n10. A step of the plan.\n11. A step of the plan.\n12. A step of the plan.\n13. A step of the plan.\n14. A step of the plan.\n15. A step of the plan.\n16. A step of the plan.\n17. A step of the plan.\n18. A step of the plan.\n19. A step of the plan.\n20. A step of the plan.\n21. A step of the plan.\n22. A step of the plan.\n23. A step of the plan.\n24. A step of the plan.\n25. A step of the plan.\n26. A step of the plan.\n27. A step of the plan.\n28. A step of the plan.\n29. A step of the plan.\n30. A step of the plan.\n31. A step of the plan.\n32. A step of the plan.\n33. A step of the plan.\n34. A step of the plan.\n35. A step of the plan.\n36. A step of the plan.\n37. A step of the plan.\n38. A step of the plan.\n39. A step of the plan.\n40. A step of the plan.\n41. A step of the plan.\n42. A step of the plan.\n43. A step of the plan.\n44. A step of the plan.\n45. A step of the plan.\n46. A step of the plan.\n47. A step of the plan.\n48. A step of the plan.\n49. A step of the plan.\n50. A step of the plan.\n51. A step of the plan.\n52. A step of the plan.\n53. A step of the plan.\n54. A step of the plan.\n55. A step of the plan.\n56. A step of the plan.\n57. A step of the plan.\n58. A step of the plan.\n59. A step of the plan.\n60. A step of the plan.\n61. A step of the plan.\n62. A step of the plan.\n63. A step of the plan.\n64. A step of the plan.\n65. A step of the plan.\n66. A step of the plan.\n67. A step of the plan.\n68. A step of the plan.\n69. A step of the plan.\n70. A step of the plan.\n71. A step of the plan.\n72. A step of the plan.\n73. A step of the plan.\n74. A step of the plan.\n75. A step of the plan.\n76. A step of the plan.\n77. A step of the plan.\n78. A step of the plan.\n79. A step of the plan.\n80. A step of the plan.\n81. A step of the plan.\n82. A step of the plan.\n83. A step of the plan.\n84. A step of the plan.\n85. A step of the plan.\n86. A step of the plan.\n87. A step of the plan.\n88. A step of the plan.\n89. A step of the plan.\n90. A step of the plan.\n91. A step of the plan.\n92. A step of the plan.\n93. A step of the plan.\n94. A step of the plan.\n95. A step of the plan.\n96. A step of the plan.\n97. A step of the plan.\n98. A step of the plan.\n99. A step of the plan.\n100. A step of the plan.\n101. A step of the plan.\n102. A step of the plan.\n103. A step of the plan.\n104. A step of the plan.\n105. A step of the plan.\n106. A step of the plan.\n107. A step of the plan.\n108. A step of the plan.\n109. A step of the plan.\n110. A step of the plan.\n111. A step of the plan.\n112. A step of the plan.\n113. A step of the plan.\n114. A step of the plan.\n115. A step of the plan.\n116. A step of the plan.\n117. A step of the plan.\n118. A step of the plan.\n119. A step of the plan.\n120. A step of the plan.\n121. A step of the plan.\n122. A step of the plan.\n123. A step of the plan.\n124. A step of the plan.\n125. A step of the plan.\n126. A step of the plan.\n127. A step of the plan.\n128. A step of the plan.\n129. A step of the plan.\n130. A step of the plan.\n131. A step of the plan.\n132. A step of the plan.\n133. A step of the plan.\n134. A step of the plan.\n135. A step of the plan.\n136. A step of the plan.\n137. A step of the plan.\n138. A step of the plan.\n139. A step of the plan.\n140. A step of the plan.\n141. A step of the plan.\n142. A step of the plan.\n143. A step of the plan.\n144. A step of the plan.\n145. A step of the plan.\n146. A step of the plan.\n147. A step of the plan.\n148. A step of the plan.\n149. A step of the plan.\n150. A step of the plan.\n151. A step of the plan.\n152. A step of the plan.\n153. A step of the plan.\n154. A step of the plan.\n155. A step of the plan.\n156. A step of the plan.\n157. A step of the plan.\n158. A step of the plan.\n159. A step of the plan.\n160. A step of the plan.\n161. A step of the plan.\n162. A step of the plan.\n163. A step of the plan.\n164. A step of the plan.\n165. A step of the plan.\n166. A step of the plan.\n167. A step of the plan.\n168. A step of the plan.\n169. A step of the plan.\n170. A step of the plan.\n171. A step of the plan.\n172. A step of the plan.\n173. A step of the plan.\n174. A step of the plan.\n175. A step of the plan.\n176. A step of the plan.\n177. A step of the plan.\n178. A step of the plan.\n179. A step of the plan.\n180. A step of the plan.\n181. A step of the plan.\n182. A step of the plan.\n183. A step of the plan.\n184. A step of the plan.\n185. A step of the plan.\n186. A step of the plan.\n187. A step of the plan.\n188. A step of the plan.\n189. A step of the plan.\n190. A step of the plan.\n191. A step of the plan.\n192. A step of the plan.\n193. A step of the plan.\n194. A step of the plan.\n195. A step of the plan.\n196. A step of the plan.\n197. A step of the plan.\n198. A step of the plan.\n199. A step of the plan.\n200. A step of the plan.\n201. A step of the plan.\n202. A step of the plan.\n203. A step of the plan.\n204. A step of the plan.\n205. A step of the plan.\n206. A step of the plan.\n207. A step of the plan.\n208. A step of the plan.\n209. A step of the plan.\n210. A step of the plan.\n211. A step of the plan.\n212. A step of the plan.\n213. A step of the plan.\n214. A step of the plan.\n215. A step of the plan.\n216. A step of the plan.\n217. A step of the plan.\n218. A step of the plan.\n219. A step of the plan.\n220. A step of the plan.\n221. A step of the plan.\n222. A step of the plan.\n223. A step of the plan.\n224. A step of the plan.\n225. A step of the plan.\n226. A step of the plan.\n227. A step of the plan.\n228. A step of the plan.\n229. A step of the plan.]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_decides_once[Build it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_decides_once[Only post it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_decides_once[Drop it] - ...
+ERROR tests/test_hermes_github_triage.py::test_only_the_operators_tap_counts[Build it]
+ERROR tests/test_hermes_github_triage.py::test_only_the_operators_tap_counts[Only post it]
+ERROR tests/test_hermes_github_triage.py::test_only_the_operators_tap_counts[Drop it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_works_after_a_restart[Build it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_works_after_a_restart[Only post it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_works_after_a_restart[Drop it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_that_failed_can_be_repeated[Build it]
+ERROR tests/test_hermes_github_triage.py::test_a_tap_that_failed_can_be_repeated[Only post it]
+ERROR tests/test_hermes_github_triage.py::test_the_result_comes_when_the_buttons_cannot_change[error0]
+ERROR tests/test_hermes_github_triage.py::test_the_result_comes_when_the_buttons_cannot_change[error1]
+ERROR tests/test_hermes_github_triage.py::test_a_private_repository_keeps_the_buttons
+ERROR tests/test_hermes_github_triage.py::test_a_tap_after_the_command_only_clears_the_buttons
+ERROR tests/test_hermes_on_macbook.py::test_the_proxy_streams_an_answer - OSE...
+ERROR tests/test_hermes_on_macbook.py::test_the_proxy_closes_on_a_cut_answer
+ERROR tests/test_hermes_on_macbook.py::test_the_proxy_replaces_the_callers_credentials
+ERROR tests/test_hermes_on_macbook.py::test_start_writes_the_keys_from_the_environment
+ERROR tests/test_hermes_on_macbook.py::test_start_drops_the_keys_from_the_environment
+ERROR tests/test_hermes_on_macbook.py::test_the_sandbox_sends_only_pushes_to_the_proxy
+= 13 failed, 2471 passed, 27 deselected, 17 warnings, 52 errors in 307.14s (0:05:07) =

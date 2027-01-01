@@ -1,0 +1,64 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+push loop state..........................................................Passed
+- hook id: loop-state-push
+- description: Push this clone's loop state to the remote on each git commit; never stops it
+- duration: 0.00s
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Passed
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+llm-guard (gofmt, go vet, go test).......................................Passed
+cluster-maintainer (gofmt, go vet, go test)..............................Failed
+- hook id: cluster-maintainer-go
+- exit code: 1
+
+  WARNING: sonic/ast only supports (go1.17~1.26 and amd64 CPU) or (go1.20~1.26 and arm64 CPU), but your environment is not suitable and will fallback to encoding/json
+  --- FAIL: TestAnalystStartsWithoutAReportTime (1.65s)
+      programs_test.go:175: exit status 1 # github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/analyst
+          /home/vscode/.cache/prek/tools/go/1.27.4/pkg/tool/linux_arm64/link: running gcc failed: exit status 1
+          /usr/bin/gcc -Wl,--build-id=0x2d74f5a0a8945c7cce57f3a8990031bb12028e1c -o $WORK/b001/exe/a.out -Wl,--export-dynamic-symbol=_cgo_panic -Wl,--export-dynamic-symbol=_cgo_topofstack -Wl,--export-dynamic-symbol=crosscall2 -Wl,--compress-debug-sections=zlib /tmp/go-link-3991286923/go.o /tmp/go-link-3991286923/000000.o /tmp/go-link-3991286923/000001.o /tmp/go-link-3991286923/000002.o /tmp/go-link-3991286923/000003.o /tmp/go-link-3991286923/000004.o /tmp/go-link-3991286923/000005.o /tmp/go-link-3991286923/000006.o /tmp/go-link-3991286923/000007.o /tmp/go-link-3991286923/000008.o /tmp/go-link-3991286923/000009.o /tmp/go-link-3991286923/000010.o /tmp/go-link-3991286923/000011.o /tmp/go-link-3991286923/000012.o /tmp/go-link-3991286923/000013.o /tmp/go-link-3991286923/000014.o /tmp/go-link-3991286923/000015.o /tmp/go-link-3991286923/000016.o /tmp/go-link-3991286923/000017.o /tmp/go-link-3991286923/000018.o /tmp/go-link-3991286923/000019.o /tmp/go-link-3991286923/000020.o /tmp/go-link-3991286923/000021.o /tmp/go-link-3991286923/000022.o /tmp/go-link-3991286923/000023.o /tmp/go-link-3991286923/000024.o -O2 -g -lresolv -O2 -g -lpthread -O2 -g -no-pie
+          /usr/bin/ld: $WORK/b001/exe/a.out: final close failed: No space left on device
+          collect2: error: ld returned 1 exit status
+          
+  FAIL
+  FAIL	github.com/JasperHG90/localstack/applications/cluster-maintainer	35.414s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/analyst	0.015s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/diagnostician	0.013s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/fakes	0.022s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/maintainer	0.014s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/orchestrator	0.015s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/cmd/proxy	0.021s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/agent	0.034s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/analyst	5.080s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/api	0.027s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/components	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/diagnostician	1.024s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/maintainer	0.359s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/memory/memorytest	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/orchestrator	0.592s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/report	0.018s
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox	0.010s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox/attack	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/sandbox/peer	[no test files]
+  ok  	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/schedule	0.059s
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/secrets	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/server	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/settings	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/shown	[no test files]
+  ?   	github.com/JasperHG90/localstack/applications/cluster-maintainer/internal/testkit	[no test files]
+  FAIL
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 43 with exit code 1
