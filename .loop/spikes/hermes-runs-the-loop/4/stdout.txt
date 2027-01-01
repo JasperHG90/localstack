@@ -1,0 +1,13 @@
+ok   note: another session's call waits for the open question, and runs after the answer: nothing, then stamped
+ok   sequential_call 3, server timeout 60: a Yes after 8 s counts: {"result": "APPROVED"}
+ok   sequential_call 3, server timeout 60: a gate run of 8 s ends well: {"result": "STAMPED"}
+ok   without mcp_servers.loopctl.timeout, sequential_call 3 does cut the gate run: nstructions. Error executing tool 'mcp__loopctl__gate_stamp': timed out after 3.0s
+ok   and the question: the model got: instructions. Error executing tool 'mcp__loopctl__eval_sign': timed out after 3.0s | the server: nothing (nothing)
+ok   server timeout 4 ends the question: the model got: {"error": "This write-capable call to MCP server 'loopctl' was sent, but its reply was lost (TimeoutError: MCP call timed out after 4.0s (configured timeout: 4.0s)). The outcome is UNKNOWN: the operation may already have | the server: nothing (nothing)
+ok   agent.clarify_timeout when it is not set: 90
+ok   agent.clarify_timeout 3600 stays in a file without _config_version, as ours: [3600, 3600]
+ok   agent.clarify_timeout 3000 stays in a file without _config_version, as ours: [3000, 3000]
+note agent.clarify_timeout 3600 in a file of _config_version 52, before and after the update: [3600, 90]
+ok   agent.gateway_timeout 35: a Yes after 45 s counts: {"result": "APPROVED"}
+ok   elicitation.timeout 1 ends the question, as a no: cancel after 6.0s
+0 checks failed
