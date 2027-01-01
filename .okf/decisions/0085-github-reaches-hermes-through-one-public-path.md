@@ -79,3 +79,7 @@ grows with each repository.
 - A second path has to be public.
 - Hermes is to change code or post without a question.
 - GitHub can deliver events without a public address.
+
+## Corrections
+
+- 2026-12-31: the public path is superseded by [ADR 0087](0087-github-s-events-reach-hermes-through-lab-auth-and-one-shared-workflow.md).

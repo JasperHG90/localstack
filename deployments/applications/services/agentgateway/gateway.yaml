@@ -145,8 +145,7 @@ routes:
       - require: 'request.method == "POST"'
   backends:
   - host: 127.0.0.1:8644
-# GitHub's issue events, from the internet through Tailscale Funnel on firebat (ADR 0085).
-# Funnel also passes on every path below this one, so the match must stay exact.
+# GitHub's issue events, from .github/workflows/hermes-event.yaml (ADR 0087), the same way.
 - name: hermes-github-triage
   gateways: default
   matches:

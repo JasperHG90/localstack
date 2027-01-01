@@ -811,8 +811,8 @@ resource "vault_kv_secret_v2" "hermes_trace_report" {
   data_json = jsonencode({ secret = random_id.cluster_trace_report.b64_url })
 }
 
-### GitHub signs its events with this. The operator pastes it into the App's settings
-### (docs/how-to/turn-on-github-triage.md).
+### .github/workflows/hermes-event.yaml signs GitHub's events with this. The policy
+### `hermes-event` of the infrastructure root names its path.
 resource "random_id" "github_triage" {
   byte_length = 32
 }

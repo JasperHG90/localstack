@@ -604,8 +604,9 @@ resource "vault_jwt_auth_backend_role" "openviking_workload" {
 ### calling job's GitHub OIDC token. The action is public, so these roles are
 ### the whole gate: one per `var.vault_ci_callers` entry, bound on the four
 ### claims that pin a caller to one workflow file on one branch in one GitHub
-### Environment. Nothing binds on `sub`, because repositories created after
-### mid-2026 put immutable numeric IDs in it.
+### Environment, and `hermes_event` below for every repository. Nothing binds
+### on `sub`, because repositories created after mid-2026 put immutable numeric
+### IDs in it.
 resource "vault_jwt_auth_backend" "github" {
   path               = "jwt-github"
   type               = "jwt"
@@ -669,6 +670,42 @@ resource "vault_jwt_auth_backend_role" "github_ci" {
   )
   token_ttl     = 300
   token_max_ttl = 600
+}
+
+### .github/workflows/hermes-event.yaml sends an issue's event to Hermes, for every
+### repository that calls it. `job_workflow_ref` names the called file wherever the
+### caller is, so this role needs no entry for each repository: a copy, a branch or
+### another workflow has another value. The ids keep out forks and everyone else who
+### may set a label (ADR 0087).
+resource "vault_policy" "hermes_event" {
+  name = "hermes-event"
+
+  policy = <<-EOT
+    path "${var.secret_mount}/data/default/hermes/github-triage" {
+      capabilities = ["read"]
+    }
+  EOT
+}
+
+resource "vault_jwt_auth_backend_role" "hermes_event" {
+  backend   = vault_jwt_auth_backend.github.path
+  role_name = "hermes-event"
+  role_type = "jwt"
+
+  bound_audiences   = ["vault.io"]
+  bound_claims_type = "string"
+  bound_claims = {
+    repository_owner_id = "8079803"
+    actor_id            = "8079803"
+    environment         = "lab"
+    job_workflow_ref    = "JasperHG90/localstack/.github/workflows/hermes-event.yaml@refs/heads/main"
+  }
+
+  user_claim = "repository"
+
+  token_policies = ["default", vault_policy.hermes_event.name]
+  token_ttl      = 300
+  token_max_ttl  = 600
 }
 
 ### --- GitHub App tokens ------------------------------------------------------

@@ -1,10 +1,13 @@
-"""The label `Hermes` on a GitHub issue: the public path, the run that may only read, the draft
-on Telegram and the operator's decision (ADR 0085).
+"""The label `Hermes` on a GitHub issue: the workflow that sends the event, the run that may
+only read, the draft on Telegram and the operator's decision (ADR 0085 and 0087).
 
-GitHub, Telegram and Hermes are made up here. The real Hermes and the real Funnel code were
-tried in spikes hermes-triages-github-issues/1 to 3.
+GitHub, Telegram and Hermes are made up here. The real Hermes was
+tried in spikes hermes-triages-github-issues/1 and 3, and the real workflow in
+triage-label-through-lab-auth/1.
 """
 
+import hashlib
+import hmac
 import importlib.util
 import json
 import re
@@ -18,10 +21,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-import jinja2
 import pytest
 import yaml
-from packaging.version import InvalidVersion, Version
 
 from tests.test_agentgateway import APPS, REPO_ROOT, SERVICES, _block, _gateway
 from tests.test_hermes_on_macbook import run_config_step
@@ -126,7 +127,7 @@ def test_the_run_starts_without_the_issues_text() -> None:
     assert route["deliver"] == "log"
 
 
-# --- the public path
+# --- the path through the gateway
 
 
 def test_the_gateway_passes_on_one_exact_path_for_post(tmp_path: Path) -> None:
@@ -140,74 +141,185 @@ def test_the_gateway_passes_on_one_exact_path_for_post(tmp_path: Path) -> None:
     }
 
 
-def tailscale_tasks() -> list[dict[str, Any]]:
-    role = REPO_ROOT / "bootstrap" / "roles" / "tailscale" / "tasks" / "main.yml"
-    loaded: list[dict[str, Any]] = yaml.safe_load(role.read_text())
+# --- the workflow that brings the event into the lab
+
+
+WORKFLOWS = REPO_ROOT / ".github" / "workflows"
+SHARED = WORKFLOWS / "hermes-event.yaml"
+GATEWAY = "https://agentgateway.lab.orangecluster.nl"
+KEY = "made-up/secret+value=="
+
+
+def workflow(path: Path) -> dict[Any, Any]:
+    loaded: dict[Any, Any] = yaml.safe_load(path.read_text())
+    # PyYAML reads the bare key `on` as the boolean True.
+    loaded["on"] = loaded.pop(True)
     return loaded
 
 
-def command(task: dict[str, Any]) -> str:
-    for module in ("ansible.builtin.command", "ansible.builtin.shell"):
-        if module in task:
-            return " ".join(str(task[module]["cmd"]).split())
-    return ""
+def shared_job() -> dict[str, Any]:
+    [job] = workflow(SHARED)["jobs"].values()
+    return dict(job)
 
 
-def funnel_at() -> int:
-    [index] = [
-        i for i, t in enumerate(tailscale_tasks()) if re.search(r"tailscale funnel", command(t))
-    ]
-    return index
+def test_the_shared_workflow_starts_only_for_the_owners_label() -> None:
+    assert workflow(SHARED)["on"] == "workflow_call"
+    condition = shared_job()["if"]
+
+    def starts(label: str, actor: str) -> bool:
+        text = condition.replace("github.event.label.name", repr(label))
+        text = text.replace("github.actor_id", repr(actor))
+        text = text.replace("github.repository_owner_id", repr("1")).replace("&&", "and")
+        assert "github." not in text and "||" not in text
+        return bool(eval(text, {"__builtins__": {}}))  # noqa: S307
+
+    assert starts("Hermes", "1")
+    for label, actor in (("Hermes", "2"), ("bug", "1"), ("bug", "2")):
+        assert not starts(label, actor), (label, actor)
 
 
-def test_funnel_publishes_only_the_triage_path() -> None:
-    plays = yaml.safe_load(
-        (REPO_ROOT / "bootstrap" / "playbooks" / "configure_tailscale.yml").read_text()
-    )
-    with_role = [p for p in plays if any(r["role"] == "tailscale" for r in p.get("roles", []))]
-    assert [p["hosts"] for p in with_role] == ["manager"]
-    assert "funnel" not in json.dumps([p for p in plays if p not in with_role])
-    [role] = with_role[0]["roles"]
+class Sent:
+    """One run of the workflow's script, with Vault and the gateway made up."""
 
-    tasks = tailscale_tasks()
-    assert not any("tailscale serve" in command(t) for t in tasks)
-    task = tasks[funnel_at()]
-    assert task["when"] == "tailscale_funnel_path is defined"
-    run = jinja2.Template(command(task), undefined=jinja2.StrictUndefined).render(role["vars"])
-    path = triage_path()
-    assert run.split()[2:] == [
-        *("tailscale", "funnel", "--bg", "--https=8443", f"--set-path={path}"),
-        f"http://192.168.2.50:8090{path}",
-    ]
+    def __init__(self, folder: Path, status: int, reply: dict[str, str] | None) -> None:
+        self.event = ('{"action":  "labeled", "issue": {"title": "Caf\u00e9 \u2713"}}\n\n').encode()
+        self.requests: list[tuple[str, str, dict[str, str], bytes]] = []
+        sent = self
+
+        class Lab(BaseHTTPRequestHandler):
+            def answer(self) -> None:
+                body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                headers = {name.lower(): value for name, value in self.headers.items()}
+                sent.requests.append((self.command, self.path, headers, body))
+                vault = self.path.startswith("/v1/")
+                answer = {"data": {"data": {"secret": KEY}}} if vault else reply
+                self.send_response(200 if vault else status)
+                self.end_headers()
+                self.wfile.write(json.dumps(answer).encode())
+
+            do_GET = do_POST = answer  # noqa: N815
+
+            def log_message(self, *_: object) -> None:
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Lab)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        lab = f"http://127.0.0.1:{server.server_port}"
+        [step] = [s for s in shared_job()["steps"] if "run" in s]
+        assert step["shell"] == "python"
+        assert step["env"]["HERMES"] == f"{GATEWAY}{triage_path()}"
+        assert step["env"]["EVENT"] == "${{ github.event_name }}"
+        (folder / "event.json").write_bytes(self.event)
+        # The audit hook sees every program that Python starts.
+        (folder / "script.py").write_text(
+            "import sys\n"
+            "sys.addaudithook(lambda name, args: name in ('subprocess.Popen', 'os.system',"
+            " 'os.exec', 'os.posix_spawn') and print('STARTED', args, file=sys.stderr))\n"
+            + step["run"]
+        )
+        self.files = [folder / n for n in ("GITHUB_OUTPUT", "GITHUB_ENV", "GITHUB_STEP_SUMMARY")]
+        self.run = subprocess.run(
+            [sys.executable, str(folder / "script.py")],
+            capture_output=True,
+            text=True,
+            env={
+                "PATH": "/usr/bin:/bin",
+                "VAULT_ADDR": lab,
+                "VAULT_TOKEN": "made-up-vault-token",
+                "EVENT": "issues",
+                "HERMES": f"{lab if status else 'http://127.0.0.1:1'}{triage_path()}",
+                "GITHUB_EVENT_PATH": str(folder / "event.json"),
+                **{file.name: str(file) for file in self.files},
+            },
+        )
+        server.shutdown()
+        self.lines = (self.run.stdout + self.run.stderr).splitlines()
 
 
-def is_version(found: str, wanted: str, operator: str) -> bool:
-    """Ansible's `version` test, for the one operator that the role uses."""
-    assert operator == ">="
-    try:
-        return Version(found) >= Version(wanted)
-    except InvalidVersion:
-        return False
+ACCEPTED = {"status": "accepted"}
 
 
-def test_funnel_stays_off_on_an_unsafe_tailscale() -> None:
-    tasks, funnel = tailscale_tasks(), funnel_at()
-    read, check = tasks[funnel - 2], tasks[funnel - 1]
-    assert command(read) == "tailscale version" and read["register"] == "tailscale_version"
-    assert read["when"] == check["when"] == tasks[funnel]["when"]
-    assert not {"ignore_errors", "failed_when"} & (read.keys() | check.keys())
-    env = jinja2.Environment(undefined=jinja2.StrictUndefined)
-    env.tests["version"] = is_version
-    allows = env.compile_expression(check["ansible.builtin.assert"]["that"])
+def test_the_shared_workflow_posts_the_signed_event_unchanged(tmp_path: Path) -> None:
+    sent = Sent(tmp_path, 202, ACCEPTED)
+    assert sent.run.returncode == 0, sent.run.stderr
+    [(_, path, asked, _), (method, posted_to, headers, body)] = sent.requests
+    assert path == "/v1/secret/data/default/hermes/github-triage"
+    assert asked["x-vault-token"] == "made-up-vault-token"
+    assert (method, posted_to, body) == ("POST", triage_path(), sent.event)
+    wanted = hmac.new(KEY.encode(), sent.event, hashlib.sha256).hexdigest()
+    assert headers["x-hub-signature-256"] == f"sha256={wanted}"
+    assert headers["x-github-event"] == "issues"
 
-    def passes(version: str) -> bool:
-        lines = [version, "  tailscale commit: abc"] if version else []
-        return bool(allows(tailscale_version={"stdout_lines": lines}))
 
-    for version in ("1.94.2", "1.98.8", "1.100.0", "1.100.1", "", "unknown"):
-        assert not passes(version), version
-    for version in ("1.98.9", "1.98.10", "1.102.0", "1.106.6", "1.110.0"):
-        assert passes(version), version
+def test_a_repeated_job_succeeds_when_hermes_has_the_event(tmp_path: Path) -> None:
+    assert Sent(tmp_path, 200, {"status": "duplicate"}).run.returncode == 0
+
+
+@pytest.mark.parametrize(
+    ("status", "reply"),
+    [
+        (404, {"error": "Unknown route: github-triage"}),
+        (503, {"error": "busy"}),
+        (200, {"status": "ignored", "reason": "filter"}),
+        (0, None),
+    ],
+)
+def test_the_shared_workflow_fails_when_hermes_does_not_accept_the_event(
+    tmp_path: Path, status: int, reply: dict[str, str] | None
+) -> None:
+    sent = Sent(tmp_path, status, reply)
+    assert sent.run.returncode != 0
+    assert any(line.startswith("::error::") for line in sent.lines), sent.lines
+    assert "continue-on-error" not in SHARED.read_text()
+
+
+def test_the_shared_workflow_does_not_show_the_secret(tmp_path: Path) -> None:
+    for status in (202, 404):
+        sent = Sent(tmp_path, status, ACCEPTED)
+        assert f"::add-mask::{KEY}" in sent.lines
+        assert not [n for n in sent.lines if KEY in n and n != f"::add-mask::{KEY}"]
+        assert not [n for n in sent.lines if n.startswith("STARTED")]
+        assert not [file for file in sent.files if file.exists() and KEY in file.read_text()]
+
+
+def test_a_repository_needs_only_the_short_workflow_that_the_how_to_shows() -> None:
+    short = workflow(WORKFLOWS / "hermes.yaml")
+    assert short["on"] == {"issues": {"types": ["labeled"]}}
+    [job] = short["jobs"].values()
+    assert job["uses"] == "JasperHG90/localstack/.github/workflows/hermes-event.yaml@main"
+    assert job.get("permissions", short.get("permissions"))["id-token"] == "write"
+    page = (PAGES / "how-to" / "hand-a-github-issue-to-hermes.md").read_text()
+    [block] = re.findall(r"```yaml\n(.*?)```", page, re.S)
+    shown = yaml.safe_load(block)
+    shown["on"] = shown.pop(True)
+    assert shown == short
+    for needed in (".github/workflows/hermes.yaml", "`lab`", "`Hermes`", "GitHub App"):
+        assert needed in page, needed
+
+
+def test_nothing_opens_a_public_path() -> None:
+    about_search = {
+        "docs/reference/retrieval-quality.md",
+        "deployments/applications/openobserve/dashboards/openviking.json",
+    }
+    listed = subprocess.run(
+        ["git", "ls-files", "bootstrap", "deployments", "docs"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split("\n")
+    texts = {
+        name: (REPO_ROOT / name).read_bytes().lower()
+        for name in listed
+        if name and (REPO_ROOT / name).is_file()
+    }
+    assert len(texts) > 100
+    assert not [n for n, t in texts.items() if b"funnel" in t and n not in about_search]
+    assert not [n for n, t in texts.items() if b"turn-on-github-triage" in t]
+    assert "docs/how-to/turn-on-github-triage.md" not in texts
+    routes = texts["docs/reference/edge-routes.md"]
+    assert b"8443" not in routes and b"open to the internet" not in routes
 
 
 # --- the plugin
@@ -700,13 +812,8 @@ def test_a_run_without_a_draft_is_reported(lab: Lab, completed: bool) -> None:
 # --- the pages
 
 
-def test_the_operator_is_told_how_to_decide_and_what_is_public() -> None:
+def test_the_operator_is_told_how_to_decide() -> None:
     how_to = " ".join((PAGES / "how-to" / "hand-a-github-issue-to-hermes.md").read_text().split())
     assert "/triage approve" in how_to and "/triage drop" in how_to
     assert "do not reply to the draft" in how_to
     assert "remove the label and add it again" in how_to
-    routes = (PAGES / "reference" / "edge-routes.md").read_text()
-    assert "8443" in routes and triage_path() in routes
-    [record] = (REPO_ROOT / ".okf" / "decisions").glob("*-github-reaches-hermes-*.md")
-    text = " ".join(record.read_text().split())
-    assert "public certificate logs" in text and "firebat" in text

@@ -1,0 +1,14 @@
+name: hermes
+
+# The label `Hermes` on an issue hands it to Hermes. Every repository that wants
+# this has a copy of this file: docs/how-to/hand-a-github-issue-to-hermes.md.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  id-token: write
+
+jobs:
+  hermes:
+    uses: JasperHG90/localstack/.github/workflows/hermes-event.yaml@main
