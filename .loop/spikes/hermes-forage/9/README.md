@@ -6,7 +6,7 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-01T20:31:06+00:00'
+  at: '2027-01-01T20:37:49+00:00'
 slug: hermes-forage
 n: 9
 outcome_written: true
@@ -24,9 +24,11 @@ uv run python /tmp/claude-1000/s/423458436875/scratchpad/spike-forage/r4b.py
 
 ## Outcome
 
-No answer to the question: the setup of the throwaway VM hung again at "Docker answers", this time for 20 minutes. Spike 10 has the result.
+No answer to the question: the setup of the throwaway VM hung again at "Docker answers", this time for 20 minutes. Spikes 10 and 11 have the result.
 
-Worth knowing on its own: a new VM from `sandbox.yaml.j2`, made smaller, hung in both spike runs and came up in about two minutes both times it was started by hand from the same text. The cause was not found. So a rebuild of the live VM may hang too, which is a reason not to rebuild it for this ticket.
+Worth knowing on its own: a new VM from `sandbox.yaml.j2`, made smaller, hung in both spike runs, where nothing else connected to it. Started by hand from the same text it became ready three times out of three, each time in the same second as a first `limactl shell` into it. In the third of these, Docker had already been up for more than two minutes while Lima still waited. So Lima's own check seems to hang until something else connects. The cause was not found.
+
+If a rebuild of the live VM hangs at that step, try `limactl shell sandbox true` first. That was not tested on the live VM.
 
 ## Files
 
