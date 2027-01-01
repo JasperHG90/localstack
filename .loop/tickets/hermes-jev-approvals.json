@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-jev-approvals",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
@@ -213,8 +213,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "78464341623ed6d2d66e3b3526a1e4f23aed0d755650a53b251a0f6bed6f3906",
   "intent": {
@@ -246,8 +246,14 @@
       "to": "verifying",
       "at": "2027-01-01T21:45:51+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2027-01-01T21:49:20+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T21:45:54+00:00"
+  "at": "2027-01-01T21:49:20+00:00"
 }
