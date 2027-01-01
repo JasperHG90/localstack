@@ -21,7 +21,8 @@
   "branch": "loop/hermes-market-plugins",
   "stamps": [
     "4d0dd49103be63ecf5887caa4f05ae3442b878e6c6a470a209eac1e9d46e4b94",
-    "c934734ad13e63bb67d3cc53ce9398b5c05d9d38dc8c11c5ff68fdc487ee1c1c"
+    "c934734ad13e63bb67d3cc53ce9398b5c05d9d38dc8c11c5ff68fdc487ee1c1c",
+    "217b505e4bd7e68d3cde87e3584b51ec9b3fa89827d4fabdda9ec5abf8c848da"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -193,5 +194,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T19:58:24+00:00"
+  "at": "2027-01-01T20:04:46+00:00"
 }
