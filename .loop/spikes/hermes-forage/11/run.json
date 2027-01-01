@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-forage",
+  "n": 11,
+  "command": "uv run python /tmp/claude-1000/s/423458436875/scratchpad/spike-forage/r4c.py",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/423458436875/scratchpad/spike-forage/r4c.py",
+      "copy": "files/r4c.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/423458436875/scratchpad/spike-forage/r4c_vm.py",
+      "copy": "files/r4c_vm.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "91c541f9561b7691a1310c080fdc9bf8f9e570ba",
+  "fingerprint": "8f15d9a6dc16a8d75eff36cc25dbdc383c542e32c1556754057e138ea8ff2c7e",
+  "started_at": "2027-01-01T20:36:33+00:00",
+  "finished_at": "2027-01-01T20:37:32+00:00",
+  "duration_seconds": 58.262,
+  "timeout_seconds": 900.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.4.1",
+  "moved_from": null
+}

@@ -1,0 +1,66 @@
+Docker 29.1.3 | default runtime runsc
+every stand-in listener answers
+probe's kernel: Linux version 4.19.0-gvisor #1 | ports: {"8000/tcp":[{"HostIp":"127.0.0.1","HostPort":"13673"}],"8000/udp":[{"HostIp":"127.0.0.1","HostPort":"13673"}]}
+
+-- the new rules, then the network
+   OPEN       example.com:443          internet, by name
+   OPEN       1.1.1.1:443              internet, by address
+   dropped    192.168.5.2:1934         Hermes's OpenViking proxy
+   dropped    192.168.5.2:1936         Hermes's push proxy
+   dropped    192.168.5.2:22           the Mac's ssh
+   dropped    172.17.0.2:8000          a container on docker0
+   dropped    172.18.0.2:8000          a container on ship0
+   dropped    192.168.5.15:8099        the VM
+   dropped    172.19.0.1:8099          the VM, at the network's gateway
+   dropped    192.168.2.30:4646        the lab's Nomad
+   dropped    192.168.2.32:22          the Mac's LAN address
+   dropped    169.254.169.254:80       metadata address (stand-in)
+   dropped    10.99.0.2:80             a 10.x address (stand-in)
+   published port asked from the VM: probe
+rules under test:
+table inet sandbox_egress
+delete table inet sandbox_egress
+table inet sandbox_egress {
+  chain fence {
+    ct state established,related accept
+    ip daddr 192.168.5.2 tcp dport { 1934, 1936 } accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain ship_fence {
+    ct state established,related accept
+    ip daddr 192.168.5.2 tcp dport 1936 accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain forage_fence {
+    ct state established,related accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+    meta nfproto ipv6 drop
+  }
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "docker0" jump fence
+    iifname "ship0" jump ship_fence
+    iifname "forage0" jump forage_fence
+  }
+  chain output {
+    type filter hook output priority -10; policy accept;
+    oifname { "lo", "docker0", "ship0", "forage0" } accept
+    ip daddr 192.168.5.0/24 meta l4proto { tcp, udp } th dport 53 accept
+    udp dport 67 accept
+    jump fence
+  }
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname { "docker0", "ship0", "forage0" } ct state new drop
+  }
+}
+
+Mac memory free: 67%
+throwaway VM up after 0 s, started by hand before: True
+published port asked from the Mac: probe, after 0.3 s
+the same port on the Mac's LAN address: no answer
+left of the throwaway VM: nothing
+NAME       STATUS     SSH                VMTYPE    ARCH      CPUS    MEMORY    DISK      DIR
+sandbox    Running    127.0.0.1:49342    vz        x86_64    12      20GiB     200GiB    ~/.lima/sandbox
