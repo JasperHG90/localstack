@@ -1,23 +1,23 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-forage",
-  "plan_hash": "a18bd895cd9fb07af852d8cb820d890a58d834f8de8cd19b90b94a8826b0e0d6",
+  "plan_hash": "6d59c08bc5dba621cdc6c8c8b369e76fc398a01cb21e1634eb021ca9761dbcef",
   "problems": [
     {
       "id": "P1",
-      "text": "Hermes's web search depends on free services of outside companies, which see every query."
+      "text": "Hermes reads web pages through free services of outside companies, which see every page it asks for."
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "Hermes searches and reads the web through a service the operator runs."
+      "text": "Hermes reads web pages through a service the operator runs."
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "web_search and web_extract answer through forage, which cannot reach the lab",
+      "change": "web_extract answers through forage, web_search works as before, and forage reaches only the internet",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -30,9 +30,10 @@
         "deployments/applications/services.tf",
         "deployments/applications/services/hermes.hcl",
         "deployments/applications/services/hermes/config.yaml",
+        "bootstrap/roles/macos_node/templates/sandbox.yaml.j2",
         ".okf/components/hermes.md"
       ],
-      "checked_by": "tests of the job and the configuration, a live search and a live page through Hermes, and a refused request for a lab address",
+      "checked_by": "tests of the jobs, the configuration and the firewall rules, and live: a page read through Hermes, a search that does not reach forage, and refused connections from forage's container to the proxies, the sandboxes and the lab",
       "seen_by": "operator"
     }
   ]
