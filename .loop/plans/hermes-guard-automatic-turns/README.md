@@ -58,6 +58,9 @@ code. Hermes sets `internal` on every start in the list, except on one older pat
 - One test of this replaces `operator` in the guard, so it also covers `session_search` and changes to `morning-brief`.
 - The guard reads the message only for a call it has to judge. After an update that moves it, other tools keep working, and
   the refusal says that Hermes did not say who started the turn.
+- Delegated work that a typed message started keeps the operator's turn while it runs. An automatic turn in the same chat
+  could send it text with `delegate_task` and the action `steer`, and so make it read mail. So the guard refuses that
+  action in a Telegram turn that is not the operator's, also inside `tool_call`, in every spelling that Hermes accepts.
 - The refusal tells the model to ask the operator for a new message in the chat.
 
 `morning-brief` keeps working, because a scheduled job has its own check, which does not change.
@@ -83,7 +86,7 @@ dated correction, because they say "chat" where it is now "turn".
 
 ## Goals
 
-- G1: Only a message from the operator, or the morning brief's own job, makes Hermes use the Mac's tools.
+- G1: Only a message from the operator, or a scheduled job that ADR 0090 allows, makes Hermes use the Mac's tools.
 
 ## Outcomes
 
@@ -93,7 +96,7 @@ dated correction, because they say "chat" where it is now "turn".
 - fixes: P1
 - needs: none
 - touches: `deployments/applications/services/hermes/mac_tools_guard.py`, `cli/tests/test_mac_tools.py`
-- checked by: tests of the hook with a typed message, each mark on, a mark missing and no message, for a Mac tool, `session_search`, a change of the brief and `tool_call`, and the brief's existing tests; then on the live Hermes one typed question and one `/loop` tick, recorded without what they read
+- checked by: tests of the hook with a typed message, each mark on, a mark missing and no message, for a Mac tool, `session_search`, a change of the brief, a `steer` of delegated work and `tool_call`, and the brief's existing tests; then on the live Hermes one typed question and one `/loop` tick, recorded without what they read
 - seen by: operator
 
 ### O2: The pages say that an automatic turn cannot use the Mac

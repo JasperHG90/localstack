@@ -3,3 +3,4 @@
 {"at": "2027-01-01T20:28:50+00:00", "kind": "spike-note", "n": 2, "replaced": false, "schema_version": "1.0"}
 {"at": "2027-01-01T20:29:30+00:00", "binds": "a08356fe6f350d83039daab9f96456b30637b64502dbc76cb7d83fe7b510c726", "kind": "round-start", "n": 1, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"at": "2027-01-01T20:32:11+00:00", "dispatched_at": "2027-01-01T20:29:30+00:00", "kind": "round-close", "n": 1, "outcome": "fail", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2027-01-01T20:31:38+00:00"}}
+{"at": "2027-01-01T20:32:39+00:00", "binds": "08d79cca8bc7815e64445740eee09e267ee722fbc8ffbfb0ec01145fcf103e98", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
