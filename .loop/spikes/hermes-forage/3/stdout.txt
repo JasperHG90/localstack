@@ -1,0 +1,22 @@
+VM available memory 19021 MB
+forage 1.4.5 healthy after 4.3 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+  1 page: page browser+readability, 162044 chars, 5.4 s 
+1 page: answered True, peak {'used': 706, 'anon': 46, 'shmem': 628, 'cache': 1, 'tasks': 127}
+  settled: {'used': 572, 'anon': 47, 'shmem': 494, 'cache': 1, 'tasks': 127}
+  2 pages: page browser+readability, 162044 chars, 6.5 s 
+  2 pages: page browser+readability, 1064 chars, 1.7 s 
+2 pages: answered True, peak {'used': 1065, 'anon': 63, 'shmem': 953, 'cache': 1, 'tasks': 195}
+  settled: {'used': 936, 'anon': 67, 'shmem': 821, 'cache': 1, 'tasks': 195}
+  2 searches: search: 5 results, 26.9 s, engines {'google': 'ok'} 
+  2 searches: search: 5 results, 26.9 s, engines {'google': 'ok'} 
+2 searches: answered True, peak {'used': 1693, 'anon': 99, 'shmem': 1514, 'cache': 2, 'tasks': 342}
+  settled: {'used': 984, 'anon': 119, 'shmem': 839, 'cache': 33, 'tasks': 348}
+  2 searches and 2 pages: search: 5 results, 24.7 s, engines {'google': 'ok'} 
+  2 searches and 2 pages: search: 5 results, 25.2 s, engines {'google': 'ok'} 
+  2 searches and 2 pages: page browser+readability, 162044 chars, 4.2 s 
+  2 searches and 2 pages: page browser+readability, 1064 chars, 2.1 s 
+2 searches and 2 pages: answered True, peak {'used': 1712, 'anon': 119, 'shmem': 1543, 'cache': 34, 'tasks': 391}
+  settled: {'used': 1030, 'anon': 127, 'shmem': 882, 'cache': 41, 'tasks': 394}
+result pages asked, and failures: (4, [])
+idle again: {'used': 384, 'anon': 127, 'shmem': 275, 'cache': 52, 'tasks': 397}
