@@ -92,3 +92,6 @@ app, but every job and tool on the Mac would get it.
 - 2026-12-31: for voice memos the server starts `transcribe.py` and whisper from Hermes's own
   folder, outside the bundle. They get the app's permissions, as the Python that runs the server
   already does. The same user owns them all.
+- 2027-01-01: a scheduled job may read these apps too, when it can do nothing else. That
+  exception is
+  [ADR 0088](/decisions/0088-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md).

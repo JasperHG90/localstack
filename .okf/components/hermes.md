@@ -407,7 +407,16 @@ the Mac.
   finds a place for a made-up address, so an answer names both places
   (spike:hermes-shortcuts-memos-maps/1).
 - **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
-  `pre_tool_call` hook. Other sessions still see the tool names.
+  `pre_tool_call` hook. Other sessions still see the tool names. The one exception is a scheduled
+  job that has only the `mac` tools and whose answer only the operator gets
+  ([ADR 0088](/decisions/0088-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md)).
+  The plugin also keeps `session_search` for the operator's Telegram chat.
+- **The job `morning-brief` is that exception.** `applications/hermes/morning_brief.py` makes or
+  repairs it, because `/cron add` cannot name toolsets. The newspaper jobs have a terminal and
+  cannot read the Mac. An update of Hermes can move the private code the plugin reads the run's
+  record from. The brief then reads nothing and says so.
+- **An answer is at most 30,000 characters,** as Hermes holds it. Hermes writes one over 50,000
+  into the sandbox (spike:hermes-morning-brief/4).
 - **The certificate is in `/opt/nomad/hermes/mac-tools-key/`.** Without it the next build makes
   a new one, and a person has to allow everything again.
 

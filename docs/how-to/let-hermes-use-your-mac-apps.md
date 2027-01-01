@@ -12,7 +12,7 @@ sources:
 Let Hermes answer questions about your day, your mail and your chats, add events and
 reminders, and leave mail drafts. It never sends or deletes anything itself. The exception is
 your own shortcuts, which do what you built them to do. It does all this only in your Telegram
-chat with it. macOS asks a person for each permission, on the Mac's screen.
+chat with it, and for one message each morning. macOS asks a person for each permission, on the Mac's screen.
 You do this once: an update of the app keeps the permissions.
 
 ## Prerequisites
@@ -102,11 +102,26 @@ You should see `allowed` for the calendar, reminders, contacts and full disk acc
 your events. Try `Which shortcuts can you run?` too. If a permission is missing, open
 MacTools and press the button beside it.
 
+### Step 8: Get a message each morning
+
+Run this on the Mac from a checkout of this repository, in the `src` folder of the Hermes version
+that runs:
+
+```sh
+HERMES_HOME=/opt/data .venv/bin/python - < ~/localstack/applications/hermes/morning_brief.py
+```
+
+You should see `morning-brief: made`, or `repaired` when the job was there. At 07:00 Hermes sends
+you your day, the mail that needs you, who waits for your reply, and what your voice memos ask. To
+see it now, send Hermes `Run the job morning-brief`. To stop it, send `Pause the job morning-brief`.
+
 ## Additional resources
 
 - [ADR 0081](../../.okf/decisions/0081-hermes-reads-the-operator-s-apps-through-one-signed-app.md):
   what Hermes may do with these apps, and the risks.
 - [ADR 0082](../../.okf/decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md):
   why it may run shortcuts.
+- [ADR 0088](../../.okf/decisions/0088-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md):
+  why only a job with no other tools may read them.
 - [Hermes, the agent gateway](../../.okf/components/hermes.md#the-mac-s-apps): how the tools
   work.

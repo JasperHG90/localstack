@@ -60,6 +60,9 @@ FOLDERS = ("Desktop", "Documents", "Downloads")
 APPLE_EPOCH = 978307200
 MAX_TEXT = 20_000
 MAX_ROWS = 100
+# As Hermes holds an answer. It writes one over 50,000 to a file in its sandbox.
+MAX_ANSWER = 30_000
+CUT = "[cut: this answer was too long, so its end is missing. Ask for less, such as a lower limit.]\n"
 
 Row = dict[str, Any]
 
@@ -74,6 +77,24 @@ def limited(limit: int) -> int:
 
 def cut(text: str) -> str:
     return text if len(text) <= MAX_TEXT else text[:MAX_TEXT] + "\n[cut]"
+
+
+def held(answer: str) -> int:
+    """How long Hermes 1.1.2 makes an answer: it puts the text in JSON once more."""
+    return len(json.dumps({"result": answer}, ensure_ascii=False))
+
+
+def small(answer: str) -> str:
+    if held(answer) <= MAX_ANSWER:
+        return answer
+    fits, over = 0, min(len(answer), MAX_ANSWER)
+    while over - fits > 1:
+        middle = (fits + over) // 2
+        if held(CUT + answer[:middle]) <= MAX_ANSWER:
+            fits = middle
+        else:
+            over = middle
+    return CUT + answer[:fits]
 
 
 def when(seconds: float | None) -> str | None:
@@ -1220,7 +1241,7 @@ def main() -> None:
         @functools.wraps(tool)
         def run(**given: Any) -> str:
             try:
-                return json.dumps(tool(**given), ensure_ascii=False)
+                return small(json.dumps(tool(**given), ensure_ascii=False))
             except Refused as why:
                 raise ToolError(str(why)) from why
 

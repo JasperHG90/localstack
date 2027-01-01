@@ -1,4 +1,4 @@
 name: mac_tools_guard
-version: 1.0.0
-description: Refuses the Mac's apps to every session but the operator's Telegram chat
+version: 1.2.0
+description: Refuses the Mac's apps to every session but the operator's Telegram chat and a job that only reads them
 provides_hooks: [pre_tool_call]
