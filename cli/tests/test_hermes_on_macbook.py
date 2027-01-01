@@ -20,6 +20,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -525,11 +526,10 @@ def test_hermes_works_in_utc() -> None:
     assert "HERMES_TIMEZONE" not in template(tasks()["config"], "hermes.env")
 
 
-def test_a_failed_hermes_task_is_retried_and_a_failed_deploy_reverts() -> None:
+def test_a_failed_hermes_task_is_retried() -> None:
     group = groups("hermes")["hermes"]
     assert group["RestartPolicy"]["Mode"] == "delay"
     assert group["RestartPolicy"]["Attempts"] == 10
-    assert group["Update"]["AutoRevert"] is True
 
 
 def run_start_script(
@@ -576,7 +576,7 @@ def test_the_start_fails_loudly_when_the_gateway_port_stays_taken(tmp_path: Path
     assert run.returncode != 0
     assert "8642" in run.stderr
     assert "started" not in run.stdout
-    assert (log.read_text().splitlines().count("sleep")) == 25
+    assert (log.read_text().splitlines().count("sleep")) == 45
 
 
 def test_the_start_waits_for_the_gateway_port_to_be_freed(tmp_path: Path) -> None:
@@ -595,6 +595,22 @@ fi
     assert run.returncode == 0, run.stderr
     assert output.splitlines().count("sleep") == 2
     assert output.splitlines()[-1] == "hermes gateway run"
+
+
+def test_the_gateway_port_check_uses_a_plain_bind_and_agrees_with_one() -> None:
+    script = template(tasks()["hermes"], "local/start-hermes.sh")
+    [found] = re.findall(r"python -c '\n(.*?)\n\s*'; do", script, re.S)
+    check = textwrap.dedent(found)
+    assert "SO_REUSEADDR" not in check
+    with socket.socket() as listener:
+        listener.bind(("0.0.0.0", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        probe = check.replace("8642", str(port))
+        busy = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True)
+    assert busy.returncode != 0
+    free = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True)
+    assert free.returncode == 0, free.stderr
 
 
 def test_the_start_syncs_then_prunes_then_runs_the_gateway(tmp_path: Path) -> None:

@@ -96,12 +96,13 @@ its own.
 `config.yaml` and the provider's `plugin.yaml` are files in
 `deployments/applications/services/hermes/`.
 
-`start-hermes.sh` waits up to 25 seconds for port 8642 to be free before starting Hermes,
-because Nomad may start the new allocation while the old gateway is still shutting down.
-If the port is still held it exits non-zero, so the group's `restart` policy (`mode =
-delay`, 10 attempts) retries the task instead of leaving the API server parked. The group
-also sets `update { auto_revert = true }` so a failed deployment rolls back rather than
-leaving the new allocation running.
+`start-hermes.sh` waits up to 45 seconds for port 8642 to be free before starting Hermes,
+because on macOS a port stays reserved in TIME_WAIT for about 30 seconds after a connection
+on it closes (`net.inet.tcp.msl` is 15000). The old gateway has exited, but Hermes binds
+without `SO_REUSEADDR`, so its bind fails with errno 48 during that time. The check uses a
+plain bind, like Hermes, so it sees the reservation. If the port is still held it exits
+non-zero, so the group's `restart` policy (`mode = delay`, 10 attempts) retries the task
+instead of leaving the API server parked.
 
 | Task | Lifecycle | What it does |
 |---|---|---|
