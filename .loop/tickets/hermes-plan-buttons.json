@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-plan-buttons",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -101,8 +101,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "fe32e30658418137d235789041d153d34ea3c798509545870be51a132a7c75be",
   "intent": {
@@ -136,8 +136,14 @@
       "to": "verifying",
       "at": "2027-01-01T14:14:22+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2027-01-01T14:25:46+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T14:14:25+00:00"
+  "at": "2027-01-01T14:25:46+00:00"
 }
