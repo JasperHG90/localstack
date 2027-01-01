@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plugin refuses every git commit without a green stamp in any clone that has a .loop folder, on every platform of the main profile, whether or not Hermes works the loop there. The plan lists only the delay as a risk to Hermes's other shell work. So after the deploy Hermes can no longer commit in a clone of this repository, whose gates the plan says cannot run in the sandbox, and step 4's 'no' (config present, no loop-state) cannot mean working without the loop.",
+      "anchor": ".loop/plans/hermes-runs-the-loop/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "21351f041be3428333334c457ee43157eb9abe407532ab4849ce5e50ae9e67d3"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T21:25:38+00:00",
+  "checklist": null
+}
