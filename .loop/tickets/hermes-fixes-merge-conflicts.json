@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-fixes-merge-conflicts",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/hermes-fixes-merge-conflicts",
+  "branch": "loop/hermes-fixes-merge-conflicts",
   "stamps": [],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -99,8 +99,14 @@
       "to": "ready",
       "at": "2027-01-01T18:54:07+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2027-01-01T18:54:13+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T18:54:09+00:00"
+  "at": "2027-01-01T18:54:13+00:00"
 }
