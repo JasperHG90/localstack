@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-fixes-merge-conflicts",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20270101T185253+0000-ba8d9f76",
   "split_plan_hash": "09569961a2e6d5e05639b99dde98f89b6445006cffe7950b83e662bd60c37f90",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "b4832d70ed223e9d33ff3649dc3f2455025ecbbc",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -141,8 +141,14 @@
       "to": "verifying",
       "at": "2027-01-01T19:04:59+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-01T19:09:35+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T19:08:52+00:00"
+  "at": "2027-01-01T19:09:35+00:00"
 }
