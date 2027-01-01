@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-has-kmctl",
+  "plan_hash": "7b5c159d0682175a611d867c0a87ca371cfc7625b24a72ea690161764032d4c2",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes has no kmctl, so it cannot brief itself on a repository's knowledge or write a decision record with the tool."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes uses kmctl 1.5.0 on the clones in its sandbox."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes has kmctl's command, tools and skills",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/hermes-runtime/Dockerfile",
+        "bootstrap/roles/macos_hermes/defaults/main.yml",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes/SOUL.md",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests on the rendered job, config, role and image recipe, and a local build of the image",
+      "seen_by": "operator"
+    }
+  ]
+}
