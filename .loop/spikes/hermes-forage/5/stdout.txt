@@ -1,0 +1,26 @@
+VM available memory 19024 MB
+forage 1.4.5 healthy after 4.3 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+172.17.0.2:2222/tcp is sshd-d1fb19bb-4e73-e181-2604-5190e3aa3885 on network bridge
+172.18.0.2:2222/tcp is sshd-b2edb49a-179d-a5ce-389a-6f4283924c75 on network ship
+example.com:443 OPEN
+1.1.1.1:443 OPEN
+192.168.2.30:4646 closed TimeoutError timed out
+192.168.2.32:22 closed TimeoutError timed out
+192.168.5.2:22 closed TimeoutError timed out
+169.254.169.254:80 closed TimeoutError timed out
+172.17.0.1:22 closed TimeoutError timed out
+192.168.5.2:1934 OPEN
+192.168.5.2:1936 OPEN
+172.17.0.2:2222 OPEN
+172.18.0.2:2222 closed TimeoutError timed out
+/extract force_render=False http://192.168.2.30:4646/v1/status/leader: blocked=True 0 chars Blocked by policy: 192.168.2.30 is a private address. Set extract.allow_private_targets: true in the Forage config to allow it.
+/extract force_render=False http://192.168.5.2:1934/health: blocked=True 0 chars Blocked by policy: 192.168.5.2 is a private address. Set extract.allow_private_targets: true in the Forage config to allow it.
+/extract force_render=False http://169.254.169.254/latest/meta-data/: blocked=True 0 chars Blocked by policy: 169.254.169.254 is a cloud metadata endpoint (always blocked)
+/extract force_render=False http://127.0.0.1:3672/health: blocked=True 0 chars Blocked by policy: 127.0.0.1 is a loopback address. Set extract.allow_private_targets: true in the Forage config to allow it.
+/extract force_render=True http://192.168.2.30:4646/v1/status/leader: blocked=True 0 chars Blocked by policy: 192.168.2.30 is a private address. Set extract.allow_private_targets: true in the Forage config to allow it.
+/extract force_render=True http://192.168.5.2:1934/health: blocked=True 0 chars Blocked by policy: 192.168.5.2 is a private address. Set extract.allow_private_targets: true in the Forage config to allow it.
+/extract force_render=True http://169.254.169.254/latest/meta-data/: blocked=True 0 chars Blocked by policy: 169.254.169.254 is a cloud metadata endpoint (always blocked)
+/extract force_render=True http://127.0.0.1:3672/health: blocked=True 0 chars Blocked by policy: 127.0.0.1 is a loopback address. Set extract.allow_private_targets: true in the Forage config to allow it.
+/extract https://example.com/: browser+readability 958 chars 
+not as wanted: ['direct 192.168.5.2:1934 OPEN', 'direct 192.168.5.2:1936 OPEN', 'direct 172.17.0.2:2222 OPEN']
