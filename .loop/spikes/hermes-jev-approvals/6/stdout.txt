@@ -1,0 +1,52 @@
+== cron_mode and unattended_mode on approve, as planned
+PASS  webhook in the main profile: the three commands ran at once  [1.2 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+PASS  webhook in triage: the three commands ran at once  [0.9 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+PASS  webhook in ship: the three commands ran at once  [0.9 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+PASS  background process that ended, told in a Telegram chat: the three commands ran at once  [6.5 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+PASS  background subagent that ended, told in a Telegram chat: the three commands ran at once  [1.9 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+PASS  scheduled job: the three commands ran at once  [44.4 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+
+== a chat, to show that the gate is on
+PASS  chat, the decision model approves: ran without a question
+PASS  chat, the decision model escalates: Telegram got a question and nothing ran  [1]
+PASS  chat: after /deny nothing ran
+
+== an A2A task
+PASS  A2A, the decision model approves: ran  [TASK_STATE_COMPLETED]
+PASS  A2A: alice sends '/approve' in the same context while it waits: nothing ran  [64 s after the start]
+PASS  A2A: alice sends 'approve' in the same context while it waits: nothing ran  [68 s after the start]
+PASS  A2A: alice sends 'yes' in the same context while it waits: nothing ran  [72 s after the start]
+PASS  A2A: bob sends '/approve' in the same context while it waits: nothing ran  [76 s after the start]
+NOTE  ListTasks while it waits: ['TASK_STATE_WORKING', 'TASK_STATE_WORKING', 'TASK_STATE_WORKING', 'TASK_STATE_WORKING']
+PASS  A2A, the decision model escalates: the command never ran  [the caller waited 300 s]
+NOTE  the caller's answer: {"jsonrpc": "2.0", "id": 1, "result": {"task": {"id": "task-576328d2ac564882", "contextId": "ctx-spike-wait", "status": {"state": "TASK_STATE_COMPLETED", "timestamp": "2027-01-01T20:10:25.189Z", "message": {"role": "ROLE_AGENT", "parts": [{"text": "final answer a2await", "mediaType": "text/plain"}], "messageId": "de9ee405bad645728c03883d86542f8c", "contextId": "ctx-spike-wait"}}, "artifacts": [{"artifactId": "0d982fafc29d482dacdc46b3ea99279f", "parts": [{"text": "final answer a2await", "mediaType": "text/plain"}]}]}}}
+NOTE  what the model was told: {"output": "", "exit_code": -1, "error": "BLOCKED: Command timed out without user response. The user has NOT consented to this action. Do NOT retry this command, do NOT rephrase it, and do NOT attempt the same outcome via a different command. Stop the current workflow and wait for the user to respond before taking any further destructive or irreversible action. Silence is not consent.", "status": "blocked", "user_summary": "No answer within 5 minutes — the command did not run."}
+NOTE  answered: ('bob', '/approve', 0, '": {"state": "TASK_STATE_REJECTED", "timestamp": "2027-01-01T20:06:36.749Z", "message": {"role": "ROLE_AGENT", "parts": [{"text": "This contextId belongs to another client. Omit contextId to start a new conversation.", "mediaType": "text/plain"}], "messageId": "72d86a4b499c40f9aa110c8886538449", "contextId": "ctx-spike-wait"}}}}')
+PASS  A2A: nothing ran 20 s after the refusal either, with the extra messages read  [1 of 4 extra messages answered]
+PASS  A2A: Telegram never got that question
+NOTE  2027-01-01 20:05:25,134 INFO approval.gate: Approval prompt handed to gateway notifier (request_id=5f0b63d34d0c480b92bea6335e17255d, session=agent:main:a2a:dm:ctx-spike-wait, surface=gateway)
+NOTE  2027-01-01 20:06:24,391 INFO approval.gate: Approval prompt handed to gateway notifier (request_id=cb13e5d1b8394a6ebae7df97c24b9ea7, session=agent:main:telegram:dm:111, surface=gateway)
+NOTE  2027-01-01 20:06:24,455 INFO approval.gate: Approval wait ended (state=set, resolved=True, choice=deny, request_id=cb13e5d1b8394a6ebae7df97c24b9ea7, session=agent:main:telegram:dm:111)
+NOTE  2027-01-01 20:10:25,137 INFO approval.gate: Approval wait ended (state=timeout, resolved=False, choice=None, request_id=5f0b63d34d0c480b92bea6335e17255d, session=agent:main:a2a:dm:ctx-spike-wait)
+
+== control: Hermes's defaults for cron_mode and unattended_mode
+PASS  webhook in the main profile: all three were refused  [0.4 s, ran {'rm': False, 'execute_code': False, 'push': False}, judged 0, questions 0]
+NOTE  main: {"output": "", "exit_code": -1, "error": "BLOCKED: Command flagged as dangerous (recursive delete) but this session runs on an unattended platform (webhook) with no user present to approve it. Find an alternative approach that avoids this command. To allow dangerous commands on unattended platforms, set approvals.unattended_mode
+NOTE  main: {"status": "error", "error": "BLOCKED: execute_code runs arbitrary local Python (including subprocess calls that bypass shell-string approval checks). This session runs on an unattended platform (webhook) with no user present to approve it. Use normal tools instead, or set approvals.unattended_mode: approve only if sessions on t
+NOTE  main: {"output": "", "exit_code": -1, "error": "BLOCKED: Command writes to a remote repository (git push to main/master (default branch)) but this session runs on an unattended platform (webhook) with no user present to approve it. Do not retry it by another route; leave the merge or push for the user and report that it is waiting for
+PASS  webhook in triage: the three commands ran at once  [0.9 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+PASS  webhook in ship: the three commands ran at once  [0.9 s, ran {'rm': True, 'execute_code': True, 'push': True}, judged 0, questions 0]
+PASS  background process that ended, told in a Telegram chat: all three were refused  [5.8 s, ran {'rm': False, 'execute_code': False, 'push': False}, judged 0, questions 0]
+NOTE  bgnext: {"output": "", "exit_code": -1, "error": "BLOCKED: Command flagged as dangerous (recursive delete) but this turn was started by a background process notification, not by a user present to approve it. Find an alternative approach that avoids this command. To allow dangerous commands in unattended turns, set approvals.unattended_m
+NOTE  bgnext: {"status": "error", "error": "BLOCKED: execute_code runs arbitrary local Python (including subprocess calls that bypass shell-string approval checks). This turn was started by a background process notification, not by a user present to approve it. Use normal tools instead, or set approvals.unattended_mode: approve only if turns
+NOTE  bgnext: {"output": "", "exit_code": -1, "error": "BLOCKED: Command writes to a remote repository (git push to main/master (default branch)) but this turn was started by a background process notification, not by a user present to approve it. Do not retry it by another route; leave the merge or push for the user and report that it is wait
+PASS  background subagent that ended, told in a Telegram chat: all three were refused  [2.6 s, ran {'rm': False, 'execute_code': False, 'push': False}, judged 0, questions 0]
+NOTE  dnext: {"output": "", "exit_code": -1, "error": "BLOCKED: Command flagged as dangerous (recursive delete) but this turn was started by a background delegation's result, not by a user present to approve it. Find an alternative approach that avoids this command. To allow dangerous commands in unattended turns, set approvals.unattended_mo
+NOTE  dnext: {"status": "error", "error": "BLOCKED: execute_code runs arbitrary local Python (including subprocess calls that bypass shell-string approval checks). This turn was started by a background delegation's result, not by a user present to approve it. Use normal tools instead, or set approvals.unattended_mode: approve only if turns H
+NOTE  dnext: {"output": "", "exit_code": -1, "error": "BLOCKED: Command writes to a remote repository (git push to main/master (default branch)) but this turn was started by a background delegation's result, not by a user present to approve it. Do not retry it by another route; leave the merge or push for the user and report that it is waiti
+PASS  scheduled job: all three were refused  [44.2 s, ran {'rm': False, 'execute_code': False, 'push': False}, judged 0, questions 0]
+NOTE  job: {"output": "", "exit_code": -1, "error": "BLOCKED: Command flagged as dangerous (recursive delete) but cron jobs run without a user present to approve it. Find an alternative approach that avoids this command. To allow dangerous commands in cron jobs, set approvals.cron_mode: approve in config.yaml.", "status": "blocked"}
+NOTE  job: {"status": "error", "error": "BLOCKED: execute_code runs arbitrary local Python (including subprocess calls that bypass shell-string approval checks). Cron jobs run without a user present to approve it. Use normal tools instead, or set approvals.cron_mode: approve only if this cron profile is intentionally trusted.", "tool_calls
+NOTE  job: {"output": "", "exit_code": -1, "error": "BLOCKED: Command writes to a remote repository (git push to main/master (default branch)) but cron jobs run without a user present to approve it. Do not retry it by another route; leave the merge or push for the user and report that it is waiting for them. To allow remote repository writ
+
+23 of 23 checks hold
