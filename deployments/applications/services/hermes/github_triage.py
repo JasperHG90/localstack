@@ -4,11 +4,12 @@ Anyone can write an issue, so its text may try to steer the model. The run that 
 only read the issue's own repository and hand in one draft. The repository and the issue come
 from the event that GitHub signed. The draft goes to the operator's Telegram through the Bot
 API: Hermes's own helper would put it in the chat's history as the operator's words. After
-`/triage approve ID`, code posts the kept text and no model runs. `/triage build ID` also has
-Hermes build it (`ship.py`).
+`Only post it`, code posts the kept text and no model runs. `Build it` also has Hermes build it
+(`ship.py`). `/triage approve ID` and `/triage build ID` do the same.
 """
 
 import json
+import logging
 import os
 import re
 import secrets
@@ -24,6 +25,11 @@ ROUTE_USER = "webhook:github-triage"
 MAX_COMMENT = 6000
 # Telegram counts UTF-16 units.
 MAX_MESSAGE = 4096
+
+# Hermes gives the plugin the taps on buttons whose data starts with this.
+PREFIX = "triage"
+BUTTONS = {"build": "Build it", "approve": "Only post it", "drop": "Drop it"}
+ONLY_OPERATOR = "Only the operator can decide on a draft, in their Telegram chat with Hermes."
 
 DRAFT_TOOL = "github_triage_draft"
 READS = {"mcp__github__get_issue", "mcp__github__list_issues", "mcp__github__get_file_contents"}
@@ -77,6 +83,7 @@ BLANK = re.compile(
 )
 
 deciding = threading.RLock()
+logger = logging.getLogger(__name__)
 
 
 def execute(statement: str, *values: object) -> tuple[int, list]:
@@ -148,7 +155,7 @@ def pages(path: str) -> list[dict]:
         page += 1
 
 
-def tell_operator(text: str) -> None:
+def tell_operator(text: str, buttons: list | None = None) -> None:
     pieces, size = [""], 0
     for char in text:
         width = 2 if ord(char) > 0xFFFF else 1
@@ -158,9 +165,11 @@ def tell_operator(text: str) -> None:
         pieces[-1] += char
         size += width
     url = f"{TELEGRAM}/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage"
-    for piece in pieces:
+    for number, piece in enumerate(pieces, 1):
         # No parse mode: Markdown would hide where a link leads.
-        message = {"chat_id": os.environ["TELEGRAM_HOME_CHANNEL"], "text": piece}
+        message: dict = {"chat_id": os.environ["TELEGRAM_HOME_CHANNEL"], "text": piece}
+        if buttons and number == len(pieces):
+            message["reply_markup"] = {"inline_keyboard": buttons}
         answer = call(url, message | {"link_preview_options": {"is_disabled": True}})
         if answer.get("ok") is not True:
             raise OSError(f"Telegram refused the message: {answer.get('description')}")
@@ -299,10 +308,10 @@ def hand_in(args: dict, **_: object) -> str:
             f"Triage of {repo}#{issue}, draft {draft}\n"
             f"https://github.com/{repo}/issues/{issue}\n"
             f"Labels to add: {', '.join(labels) or 'none'}\n"
-            f"Post it: /triage approve {draft}\n"
-            f"Post it and build it: /triage build {draft}\n"
-            f"Drop it: /triage drop {draft}\n\n"
-            f"Comment:\n{comment}"
+            "The buttons are at the end. Without them: "
+            f"/triage build {draft}, /triage approve {draft} or /triage drop {draft}\n\n"
+            f"Comment:\n{comment}",
+            keyboard(draft, "waiting"),
         )
     except (OSError, ValueError) as error:
         execute("DELETE FROM drafts WHERE id = ?", draft)
@@ -370,12 +379,18 @@ def drop(draft: str) -> str:
     return f"Dropped draft {draft}." if changed else f"There is no such draft: {draft}."
 
 
+def is_operator(platform: object, sender: object, chat: object) -> bool:
+    return (
+        platform == "telegram" and str(sender) == str(chat) == os.environ["TELEGRAM_HOME_CHANNEL"]
+    )
+
+
 def decide(raw_args: str, source=None, **_: object) -> str:
-    operator = os.environ["TELEGRAM_HOME_CHANNEL"]
     platform = getattr(getattr(source, "platform", None), "value", None)
-    sender, chat = (str(getattr(source, name, None)) for name in ("user_id", "chat_id"))
-    if platform != "telegram" or sender != operator or chat != operator:
-        return "Only the operator can decide on a draft, in their Telegram chat with Hermes."
+    if not is_operator(
+        platform, getattr(source, "user_id", None), getattr(source, "chat_id", None)
+    ):
+        return ONLY_OPERATOR
     match raw_args.split():
         case ["approve", draft]:
             return post(draft)
@@ -388,6 +403,44 @@ def decide(raw_args: str, source=None, **_: object) -> str:
     return "Use /triage approve ID, /triage build ID or /triage drop ID."
 
 
+def keyboard(draft: str, state: str) -> list:
+    """What is left to decide. A posted plan can still be built."""
+    left = {"waiting": ("build", "approve", "drop"), "done": ("build",)}.get(state, ())
+    return [[{"text": BUTTONS[name], "callback_data": f"{PREFIX}:{name}:{draft}"}] for name in left]
+
+
+def draft_state(draft: str) -> str:
+    _, found = execute("SELECT state FROM drafts WHERE id = ?", draft)
+    return found[0][0] if found else ""
+
+
+def pressed(tap) -> str:
+    if not is_operator(tap.platform, tap.user_id, tap.chat_id):
+        return ONLY_OPERATOR
+    from . import ship
+
+    name, _, draft = tap.payload.partition(":")
+    act = {"build": ship.build, "approve": post, "drop": drop}[name]
+    data, said = f"{PREFIX}:{tap.payload}", None
+    with deciding:
+        offered = [button["callback_data"] for [button] in keyboard(draft, draft_state(draft))]
+        if data in offered:
+            said = act(draft)
+        state = draft_state(draft)
+    if said is not None:
+        # Telegram shows the answer to a tap for a moment only, and not at all when it comes late.
+        ship.tell(said)
+    if state != "waiting":
+        message = {"chat_id": tap.chat_id, "message_id": int(tap.message_id)}
+        message["reply_markup"] = {"inline_keyboard": keyboard(draft, state)}
+        token = os.environ["TELEGRAM_BOT_TOKEN"]
+        try:
+            call(f"{TELEGRAM}/bot{token}/editMessageReplyMarkup", message)
+        except Exception:
+            logger.exception("The buttons of draft %s were not changed", draft)
+    return "This was decided before." if said is None else said[:200]
+
+
 def register(ctx) -> None:
     from . import ship
 
@@ -396,6 +449,7 @@ def register(ctx) -> None:
     ctx.register_hook("pre_tool_call", guard)
     ctx.register_hook("on_session_end", ended)
     ctx.register_tool(name=DRAFT_TOOL, toolset="github_triage", schema=SCHEMA, handler=hand_in)
+    ctx.register_sdk_button(PREFIX, pressed)
     ctx.register_command(
         "triage",
         decide,
