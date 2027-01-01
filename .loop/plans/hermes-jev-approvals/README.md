@@ -42,11 +42,12 @@ What the change consists of:
   sidecar adds a Vault token on plain HTTP at port 8093, and the plugin takes HTTPS on port 443 only. Hermes's job cannot
   read the gateway's keys in Vault, so Terraform writes a copy below `default/hermes/`.
 - **Switches.** `approvals.mode: smart`, and `HERMES_YOLO_MODE` goes from both places in the job that set it.
-- **An outage asks the operator.** As it comes, Hermes lets its chat model decide when the decision model is down. One
-  entry in `auxiliary.approval.fallback_chain` that can never answer stops that (spike:hermes-jev-approvals/5). A model
-  that hangs then costs up to 80 s before the question. `auxiliary.transient_retries: 0` would make that 26 s, but it
-  holds for all of Hermes's side tasks, so the plan leaves it. The trick leans on how this Hermes and this plugin treat
-  one error, so a test on the pinned versions has to guard it, also for 503 and 429 without the retry setting.
+- **An outage asks the operator.** As it comes, Hermes lets its chat model decide when the decision model is down. A
+  plugin of our own, `approval_no_fallback`, forbids that with the hook `transform_api_error_classification`. All 17
+  failures tried went to the operator, after 26 s at most (spike:hermes-jev-approvals/7). Without this plugin the
+  fallback is back, so a test checks that the deploy copies it and that `plugins.enabled` names it.
+- **The plugin's key setting.** The key's name goes in `plugins.entries.jev-approvals.settings.key_env`. A key below
+  `auxiliary.approval` makes Hermes skip the plugin, so a test checks the place.
 
 Nobody answers a question in some turns, and there Hermes never asks the decision model. It follows a fixed setting:
 
@@ -61,6 +62,9 @@ Nobody answers a question in some turns, and there Hermes never asks the decisio
 Hermes's defaults for the first two are `deny`. That refuses marked commands at once, a push to `main` among them,
 and a push to another branch passes (spike:hermes-jev-approvals/6). Jobs that run such commands today would break. The operator chose `approve` on 2027-01-01.
 
+So there is a way round: a model that was refused can start a background command, or make a scheduled job, and the refused
+command then runs unchecked in the turn that follows. The operator gets told this in these words.
+
 This is a second look at commands, and the sandbox stays the barrier (ADR 0066). Commands that match no pattern are not
 judged, and neither are the `github`, `mac` and OpenViking tools. `approvals.tools` still asks before a shortcut runs.
 The gateway's traces store each judged command, as they store the chats it came from.
@@ -73,7 +77,7 @@ The gateway's traces store each judged command, as they store the chats it came 
 
 ## Goals
 
-- G1: A risky command from a chat runs only after the decision model or the operator approves it.
+- G1: In a turn that a person or another agent starts in a chat, a risky command runs only after the decision model or the operator approves it.
 - G2: Scheduled jobs, webhooks and the profiles `triage` and `ship` keep working as they do now.
 
 ## Outcomes
@@ -83,8 +87,8 @@ The gateway's traces store each judged command, as they store the chats it came 
 - goal: G1
 - fixes: P1
 - needs: O2, O3
-- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `cli/tests/test_hermes_on_macbook.py`
-- checked by: tests of the setup script with a good, a changed and a missing archive, of the settings, and of the outage entry, and live in Telegram one harmless and one destructive marked command on a scratch folder
+- touches: `deployments/applications/services/hermes.hcl`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services.tf`, `new:deployments/applications/services/hermes/approval_no_fallback.py`, `new:deployments/applications/services/hermes/approval_no_fallback.yaml`, `cli/tests/test_hermes_on_macbook.py`, `cli/tests/test_hermes_asks_diagnostician.py`
+- checked by: tests of the setup script with a good, a changed and a missing archive, of the settings, and of the plugin that forbids the fallback, and live in Telegram one harmless and one destructive marked command on a scratch folder
 - seen by: operator
 
 ### O2: The gateway has a key for Hermes's approvals that may use one model
@@ -110,7 +114,7 @@ The gateway's traces store each judged command, as they store the chats it came 
 - goal: G1
 - fixes: P1
 - needs: O1
-- touches: `.okf/components/hermes.md`, `docs/reference/llm-gateway.md`, `.okf/decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md`
+- touches: `.okf/components/hermes.md`, `docs/reference/llm-gateway.md`, `new:.okf/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md`
 - checked by: `kmctl check`
 - seen by: operator
 
@@ -126,9 +130,9 @@ The gateway's traces store each judged command, as they store the chats it came 
   Settled for `ollama/clef:27b`: it approved 0 of 23 destructive commands and left 6 of 22 harmless ones to the operator.
   `local/d1-2B-MLX-4bit` approved 2 of 23 and is out (spike:hermes-jev-approvals/2). The margin is thin: for two of the 23
   only the plugin's thresholds stopped clef (spike:hermes-jev-approvals/3), so the build keeps the plugin's default ones.
-- R3: When the decision model is down or slow, Hermes lets its chat model decide instead of asking the operator.
-  This was real (spike:hermes-jev-approvals/4), and the plan now has the entry that stops it: each failure tried went to
-  the operator (spike:hermes-jev-approvals/5).
+- R3: When the decision model is down or slow, Hermes lets its chat model decide instead of asking the operator. This was
+  real (spike:hermes-jev-approvals/4). Settled by our own plugin: every failure went to the operator
+  (spike:hermes-jev-approvals/7).
 - R4: With `HERMES_YOLO_MODE` gone, a turn without a person still waits or is refused, in a scheduled job, a webhook run
   of `triage` or `ship`, or a turn that Hermes starts itself. Settled: they all ran at once, and another agent cannot
   answer the question itself (spike:hermes-jev-approvals/6).
