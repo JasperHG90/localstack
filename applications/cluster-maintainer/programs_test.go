@@ -163,10 +163,17 @@ func TestAnalystRefusesWhatIsNotItsOwn(t *testing.T) {
 }
 
 func TestAnalystRefusesABadReportTime(t *testing.T) {
-	for _, at := range []string{"", "25:00", "Mon 06:00"} {
+	for _, at := range []string{"25:00", "Mon 06:00"} {
 		env := append(complete(analyst.Settings), "REPORT_AT="+at)
 		if out := start(t, "analyst", env); !strings.Contains(out, "REPORT_AT") {
 			t.Errorf("REPORT_AT=%q: %s", at, out)
 		}
+	}
+}
+
+func TestAnalystStartsWithoutAReportTime(t *testing.T) {
+	out := start(t, "analyst", append(complete(analyst.Settings), "REPORT_AT="))
+	if strings.Contains(out, "REPORT_AT") || !strings.Contains(out, "listen") {
+		t.Errorf("did not get past its settings: %s", out)
 	}
 }

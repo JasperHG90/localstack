@@ -304,7 +304,7 @@ The diagnostician reports on alerts to a second route, `cluster-diagnostician`
 0077](/decisions/0077-alerts-start-a-diagnosis-that-hermes-delivers-but-does-not-remember.md)).
 A model wrote that text, so this route has no `mirror_to_session`: Hermes stores
 a mirrored text as a message of the operator. The analyst's daily report on the
-AI traces comes on a third route, `cluster-analyst`, for which the same holds
+AI traces, which is off, has a third route, `cluster-analyst`, for which the same holds
 ([ADR 0086](/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md)).
 
 - **Each route needs its own secret.** With the first one's, the diagnostician

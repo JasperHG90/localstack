@@ -54,8 +54,9 @@ var Settings = settings.Names{
 	Required: []string{
 		"LISTEN_ADDR", "PUBLIC_URL", "CALLERS_FILE", "MODEL_URL", "MODEL", "EMBEDDING_MODEL",
 		"GATEWAY_TOKEN_FILE", "PROXY_SOCKET", "MEMORY_DIR", "OPENOBSERVE_URL", "OPENOBSERVE_LOGIN_FILE",
-		"REPORT_AT", "REPORT_URL", "REPORT_SECRET_FILE",
+		"REPORT_URL", "REPORT_SECRET_FILE",
 	},
+	Optional: []string{"REPORT_AT"},
 	Forbidden: []string{
 		"GITHUB_TOKEN_FILE", "GITHUB_REPO", "NOMAD_URL", "NOMAD_TOKEN_FILE",
 		"DIAGNOSTICIAN_TOKEN_FILE", "MAINTAINER_TOKEN_FILE",
@@ -124,8 +125,12 @@ func (a *Analyst) Handler(env map[string]string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	opening := a.sent.latest
+	if env["REPORT_AT"] == "" {
+		opening = nil // an old report is no start for a new conversation
+	}
 	return server.New(server.Config{
-		Agent: a.agent, Begin: begin, Card: card(env["PUBLIC_URL"]), Callers: callers, Conversations: a.facts, Opening: a.sent.latest,
+		Agent: a.agent, Begin: begin, Card: card(env["PUBLIC_URL"]), Callers: callers, Conversations: a.facts, Opening: opening,
 	}), nil
 }
 
@@ -143,7 +148,7 @@ func begin(ctx context.Context, session string, messages []*schema.Message) (con
 }
 
 func card(publicURL string) *a2a.AgentCard {
-	return server.NewCard(Name, "Analyzes the traces of the lab's AI agents in OpenObserve, and reports on them every day. When you ask, it makes scorers and prompts of its own in OpenObserve and runs experiments with them. Changes no agent.", publicURL, a2a.AgentSkill{
+	return server.NewCard(Name, "Analyzes the traces of the lab's AI agents in OpenObserve. When you ask, it makes scorers and prompts of its own in OpenObserve and runs experiments with them. Changes no agent.", publicURL, a2a.AgentSkill{
 		ID: "analyze", Name: "Analyze the AI traces", Tags: []string{"traces", "agents", "tokens", "errors"},
 		Description: "Finds failing, slow, costly and repeated calls of the lab's agents, and remembers which improvements you took or refused. Tests an improvement with an experiment.",
 		Examples:    []string{"Which agent used the most tokens today?", "I took your second improvement.", "Test your first improvement with an experiment."},

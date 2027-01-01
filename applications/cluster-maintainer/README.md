@@ -107,7 +107,7 @@ flowchart TB
     orch["Orchestrator<br/>[Container: Go, sandboxed]<br/>Asks the diagnostician and the maintainer, and starts a weekly check.<br/>Holds a token for each of them"]
     opx["Orchestrator's proxy<br/>[Container: Go]<br/>Passes only its allowed hosts"]
     diag["Diagnostician<br/>[Container: Go, sandboxed]<br/>Finds causes in logs and metrics.<br/>Holds the OpenObserve login"]
-    ana["Analyst<br/>[Container: Go, sandboxed]<br/>Reports on the AI traces every day.<br/>Runs experiments when the operator asks.<br/>Holds a login for traces, scores and its own evals"]
+    ana["Analyst<br/>[Container: Go, sandboxed]<br/>Answers questions on the AI traces.<br/>Runs experiments when the operator asks.<br/>Holds a login for traces, scores and its own evals"]
     maint["Maintainer<br/>[Container: Go, sandboxed]<br/>Proposes updates, as a server or one check.<br/>Holds the GitHub token"]
     db[("Memory<br/>[Container: Grafeo files]<br/>Confirmed causes and conversations")]
     adb[("Analyst's memory<br/>[Container: Grafeo files]<br/>What is normal, decisions and sent reports")]
@@ -237,7 +237,7 @@ the fakes' one. Your question and the log lines it finds go to the model that
 | `orchestrator/report-secret` | `report-secret` from Vault's `default/cluster-maintainer/orchestrator`. Reports then go to your real Telegram |
 | `diagnostician/report-secret` | the same field of `default/cluster-maintainer/diagnostician`. Only an alert makes it send |
 | `analyst/openobserve-login` | `user:password` of an OpenObserve user that reads traces and scores. For experiments it also needs the grants of `openobserve_cluster_analyst_login` in `deployments/applications/secrets.tf` |
-| `analyst/report-secret` | the same field of `default/cluster-maintainer/analyst`. It sends one report a day while it runs |
+| `analyst/report-secret` | the same field of `default/cluster-maintainer/analyst`. It signs the daily report, which is off |
 | `maintainer/github-token` | a fine-grained GitHub token that can only read this repository |
 
 The riscv64 images need a board, since the emulator has no Landlock: see [Test](#test).
@@ -296,7 +296,7 @@ while a program runs.
 | all four | `LISTEN_ADDR`, `PUBLIC_URL`, `CALLERS_FILE` (`name:token` lines), `MODEL_URL`, `MODEL`, `GATEWAY_TOKEN_FILE`, `PROXY_SOCKET` | |
 | orchestrator | `DIAGNOSTICIAN_URL`, `DIAGNOSTICIAN_TOKEN_FILE`, `MAINTAINER_URL`, `MAINTAINER_TOKEN_FILE`, `CHECK_AT` (weekday and time in UTC, such as `Mon 06:00`), `REPORT_URL`, `REPORT_SECRET_FILE` (signs the reports) | |
 | diagnostician | `EMBEDDING_MODEL`, `MEMORY_DIR`, `OPENOBSERVE_URL` (ends in `/api/default`), `OPENOBSERVE_LOGIN_FILE` (`user:password`), `REPORT_URL`, `REPORT_SECRET_FILE` (signs the reports on alerts) | `NOMAD_URL`, `NOMAD_TOKEN_FILE` |
-| analyst | `EMBEDDING_MODEL`, `MEMORY_DIR`, `OPENOBSERVE_URL` and `OPENOBSERVE_LOGIN_FILE` (as above), `REPORT_AT` (time of day in UTC, such as `05:00`), `REPORT_URL`, `REPORT_SECRET_FILE` (signs the daily report) | |
+| analyst | `EMBEDDING_MODEL`, `MEMORY_DIR`, `OPENOBSERVE_URL` and `OPENOBSERVE_LOGIN_FILE` (as above), `REPORT_URL`, `REPORT_SECRET_FILE` (signs the daily report) | `REPORT_AT` (time of day in UTC, such as `05:00`. Without it the analyst sends no daily report, as on the board) |
 | maintainer | `GITHUB_REPO`, `GITHUB_TOKEN_FILE` | `DRY_RUN` (prints what it would file, and files nothing), `GITHUB_API_URL` and `GITHUB_ARCHIVE_URL` (another address needs `DRY_RUN`) |
 | proxy | `PROXY_SOCKET`, `ALLOWED_HOSTS` (`host:port` entries joined by commas) | |
 
@@ -356,8 +356,9 @@ says why it is allowed to do this.
   gateway key must stay `cluster-analyst`.
 - OpenObserve does not know the analyst's prefix, models or limits. Only
   `internal/analyst/evals.go` and `budget.go` hold it to them.
-- A report that is due while the analyst is down is skipped until the next day.
-  When the traces cannot be read, the report says so.
+- The daily report is off. With `REPORT_AT` set, a report that is due while the
+  analyst is down is skipped until the next day. When the traces cannot be read,
+  the report says so.
 - A reply on Telegram goes to Hermes, which does not keep the report. Tell the
   analyst itself which improvement you took. Each new conversation with it
   starts from the last report.
