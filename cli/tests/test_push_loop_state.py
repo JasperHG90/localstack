@@ -20,10 +20,12 @@ def run_hook(
     fake = folder / "loopctl"
     fake.write_text(
         f'#!/bin/sh\necho "$* dir=${{GIT_DIR:-}} index=${{GIT_INDEX_FILE:-}}" >>"{calls}"\n'
+        'echo "$LOOPCTL_NETWORK_TIMEOUT $LOOPCTL_LOCK_TIMEOUT $SSH_ASKPASS" '
+        f'>"{folder}/limits"\n'
         f"echo 'origin said no'\nexit {exit_code}\n"
     )
     fake.chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "LOOPCTL_"))}
     env["PATH"] = f"{folder}:{env['PATH']}"
     if in_commit:
         env |= {"GIT_INDEX_FILE": "index", "GIT_DIR": "somewhere"}
@@ -45,6 +47,11 @@ def test_a_failed_push_is_reported_and_lets_the_commit_go_on(
     assert done.returncode == 0
     assert "loop state is not pushed" in done.stdout
     assert "origin said no" in done.stdout
+
+
+def test_the_push_cannot_hold_up_a_commit_for_long(tmp_path: Path) -> None:
+    run_hook(tmp_path)
+    assert (tmp_path / "limits").read_text() == "30 2 false\n"
 
 
 def test_outside_a_commit_nothing_is_pushed(tmp_path: Path) -> None:
