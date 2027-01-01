@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "push-proxy-branch-list",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -13,7 +13,7 @@
   "split": "j-20270101T140814+0000-9d5e3a16",
   "split_plan_hash": "520b797ede6ec336213b7ea0e4526a13dc2b2d4bdfea711d2f8fd754553d1e93",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "1edf22cabc6d48863ed2d2c4e999ecf334072a1e",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -134,8 +134,14 @@
       "to": "verifying",
       "at": "2027-01-01T14:18:20+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-01T14:28:17+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T14:27:06+00:00"
+  "at": "2027-01-01T14:28:17+00:00"
 }
