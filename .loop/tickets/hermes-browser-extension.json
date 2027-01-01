@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-browser-extension",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20270101T194004+0000-0e0f59d3",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "ff5bc05077f708e1a9766f3495bac81bb01fb4ee98bb05522eba53b344003230",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2027-01-01T19:45:16+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T19:45:16+00:00"
+}
