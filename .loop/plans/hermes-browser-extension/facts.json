@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-browser-extension",
-  "plan_hash": "4a83dd050797aac21b06f23c010143cbfca5814496040033c57135e178a161c3",
+  "plan_hash": "b7cf77ccbb25004a7f87b5c3f41b1e5b44b123a397e769e1c1f74c634e338ac4",
   "problems": [
     {
       "id": "P1",
