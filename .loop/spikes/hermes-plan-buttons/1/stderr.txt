@@ -1,0 +1,2 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /tmp/claude-1000/s/726457985712/scratchpad/spike-r1/venv, got /tmp/claude-1000/s/726457985712/scratchpad/spike-r1/src/../venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /tmp/claude-1000/s/726457985712/scratchpad/spike-r1/venv, got /tmp/claude-1000/s/726457985712/scratchpad/spike-r1/src/../venv
