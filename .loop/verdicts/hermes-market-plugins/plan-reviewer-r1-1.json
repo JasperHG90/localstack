@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "No outcome builds market-desk's data environment. The Intent says Hermes's package manager builds it, but not who starts that or when. The plugin never builds it by itself: market_data, market_search, market_sql, market_cite and most market_board panels answer 'not installed yet' until someone runs `hermes market-desk setup` or presses Install on the page. O1 copies files and turns the plugin on, and its check (`hermes plugins list`) passes while the plugin gives no price, so G1 can be missed with every outcome done.",
+      "anchor": ".loop/plans/hermes-market-plugins/README.md:32",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "adac243a8ab2faafc104ae703553a81d5f247d12e96106affc21f0492c947dd8"
+  },
+  "by": "process:loopctl/4.4.0",
+  "at": "2027-01-01T19:22:48+00:00",
+  "checklist": null
+}
