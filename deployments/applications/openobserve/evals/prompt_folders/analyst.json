@@ -1,0 +1,4 @@
+{
+  "name": "analyst",
+  "description": "Prompts that the trace analyst saved for its experiments. No agent uses them."
+}

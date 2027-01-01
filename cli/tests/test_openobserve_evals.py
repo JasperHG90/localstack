@@ -34,6 +34,7 @@ EVALS = APPS / "openobserve" / "evals"
 README = EVALS / "README.md"
 PUSH_SCRIPT = REPO_ROOT / "scripts" / "openobserve_push_evals.sh"
 KINDS = ("score_configs", "scorers", "eval_jobs", "datasets")
+FOLDERS = "prompt_folders"
 OPERATORS = ["=", "!=", "contains", "not_contains"]
 
 ROOT_EMAIL = "root@lab.orangecluster.nl"
@@ -42,6 +43,9 @@ PROVIDERS = [
     {"id": "prov-chat", "name": "agentgateway"},
     {"id": "prov-dec", "name": "agentgateway decisions"},
 ]
+
+
+OTHERS = ("guard_", "loop_", "analyst_")
 
 
 def _files(kind: str) -> list[Path]:
@@ -75,7 +79,7 @@ def _guard(kind: str) -> dict[str, dict[str, Any]]:
 
 def test_files_hold_one_of_each_kind_for_viking_search() -> None:
     names = {
-        kind: [_load(f)["name"] for f in _files(kind) if not f.stem.startswith(("guard_", "loop_"))]
+        kind: [_load(f)["name"] for f in _files(kind) if not f.stem.startswith(OTHERS)]
         for kind in KINDS
     }
     assert names == {
@@ -245,11 +249,11 @@ def test_terraform_provisioner_passes_root_login_and_evals_folder() -> None:
 
 def test_readme_documents_every_kind_key_and_operator() -> None:
     text = README.read_text()
-    for kind in KINDS:
+    for kind in (*KINDS, FOLDERS):
         assert f"`{kind}/`" in text, kind
     for operator in OPERATORS:
         assert f"`{operator}`" in text, operator
-    for kind in KINDS:
+    for kind in (*KINDS, FOLDERS):
         for path in _files(kind):
             for key in _load(path):
                 assert f"`{key}`" in text, f"{kind} key {key}"
@@ -329,6 +333,11 @@ def scorer_row(b, entity, version):
             "isActive": True, "createdAt": 1, "updatedAt": 2}
 
 
+if path == "/api/v2/default/folders/prompts":
+    if method == "POST":
+        db["prompt_folders"].append({"folderId": new_id(), **body})
+        save()
+    answer({"list": db["prompt_folders"]})
 parts = path.split("/")[3:]
 kind = parts[0]
 rows = db.get(kind, [])
@@ -388,7 +397,7 @@ sys.exit(22)
 
 def _viking_only(target: Path) -> Path:
     """One file of each kind, so a test can follow a single object."""
-    shutil.copytree(EVALS, target, ignore=shutil.ignore_patterns("guard_*", "loop_*"))
+    shutil.copytree(EVALS, target, ignore=shutil.ignore_patterns(*(f"{o}*" for o in OTHERS)))
     return target
 
 
@@ -407,7 +416,12 @@ class _Fake:
         assert shutil.which("jq"), "the push script needs jq"
 
     def seed(self, stored: dict[str, list[dict[str, Any]]]) -> None:
-        db = {"seq": 0, "providers": PROVIDERS, **{k: [] for k in KINDS}, **stored}
+        db = {
+            "seq": 0,
+            "providers": PROVIDERS,
+            **{k: [] for k in (*KINDS, FOLDERS)},
+            **stored,
+        }
         (self.state / "db.json").write_text(json.dumps(db))
 
     def db(self) -> dict[str, Any]:
@@ -479,6 +493,26 @@ def test_push_creates_every_file_in_the_folder_once(fake: _Fake) -> None:
     assert {k: len(fake.db()[k]) for k in KINDS} == {k: len(_files(k)) for k in KINDS}
     _ok(fake.run(EVALS))
     assert fake.writes() == []
+
+
+def test_push_makes_the_analysts_place_once_and_leaves_its_objects_alone(fake: _Fake) -> None:
+    default = {"folderId": "default", "name": "default", "description": ""}
+    fake.seed({FOLDERS: [default]})
+    _ok(fake.run(EVALS))
+    db = fake.db()
+    assert [f["name"] for f in db[FOLDERS]] == ["default", "analyst"]
+    [dataset] = [d for d in db["datasets"] if d["name"] == "analyst_items"]
+
+    made_by_it = {"id": "8", "entityId": "9", "name": "analyst_relevance", "version": 1}
+    db["score_configs"].append(made_by_it)
+    db["scorers"].append(made_by_it)
+    db["prompts"] = [{**made_by_it, "folderId": db[FOLDERS][1]["folderId"]}]
+    db["items"] = [{"datasetId": dataset["id"], "input": "copied"}]
+    dataset["itemCount"] = 1
+    (fake.state / "db.json").write_text(json.dumps(db))
+    _ok(fake.run(EVALS))
+    assert fake.writes() == []
+    assert fake.db() == db
 
 
 def test_push_second_run_with_unchanged_files_writes_nothing(fake: _Fake) -> None:

@@ -25,15 +25,17 @@ type numbers struct {
 
 // digest is what the model gets of a day.
 type digest struct {
-	Until      string         `json:"until"`
-	Today      numbers        `json:"today"`
-	Yesterday  numbers        `json:"yesterday"`
-	Failed     []row          `json:"failed_calls"`
-	Sessions   []row          `json:"largest_sessions"`
-	Repeated   []row          `json:"repeated_tool_calls"`
-	ToolErrors []row          `json:"tool_error_samples"`
-	Scores     []row          `json:"scores"`
-	LeftOut    map[string]int `json:"rows_left_out,omitempty"`
+	Until      string  `json:"until"`
+	Today      numbers `json:"today"`
+	Yesterday  numbers `json:"yesterday"`
+	Failed     []row   `json:"failed_calls"`
+	Sessions   []row   `json:"largest_sessions"`
+	Repeated   []row   `json:"repeated_tool_calls"`
+	ToolErrors []row   `json:"tool_error_samples"`
+	Scores     []row   `json:"scores"`
+	// Of the calls that the traces show for the caller openobserve.
+	OwnCalls *int           `json:"calls_of_openobserve_made_for_your_experiments,omitempty"`
+	LeftOut  map[string]int `json:"rows_left_out,omitempty"`
 }
 
 const (
@@ -65,7 +67,7 @@ func (t traces) numbers(ctx context.Context, in window) (numbers, error) {
 }
 
 // digest reads the last 24 hours, and the counts of the 24 before.
-func (t traces) digest(ctx context.Context) (string, error) {
+func (t traces) digest(ctx context.Context, own *budget) (string, error) {
 	today, yesterday := lastDay(0), lastDay(day)
 	out := digest{Until: today.end.UTC().Format(time.RFC3339), LeftOut: map[string]int{}}
 	var err error
@@ -94,6 +96,9 @@ func (t traces) digest(ctx context.Context) (string, error) {
 	if out.Scores, err = t.scores(ctx, scores, today, 40); err != nil {
 		// The report on the traces is worth having without them.
 		out.Scores = []row{{"error": "the scores could not be read"}}
+	}
+	if calls, err := own.since(today.end.Add(-today.length)); err == nil {
+		out.OwnCalls = &calls
 	}
 	return out.fit()
 }

@@ -17,9 +17,10 @@ maintainer](../../docs/how-to/deploy-the-cluster-maintainer.md).
   diagnosis, which Hermes sends to your Telegram.
 - **analyst** reads the traces of the lab's AI agents. Every day Hermes sends
   you its report: which calls fail, what is slow or costly, and what to improve.
-  It changes nothing, and remembers what is normal and which improvements you
-  took or refused. Only you can ask it something, and the orchestrator does not
-  know it.
+  It changes no agent, and remembers what is normal and which improvements you
+  took or refused. When you ask, it [runs an experiment](#experiments) in
+  OpenObserve. Only you can ask it something, and the orchestrator does not know
+  it.
 - **maintainer** compares pinned versions with upstream releases, reads the
   release notes, files issues and opens draft pull requests on this repository.
   It never merges.
@@ -106,7 +107,7 @@ flowchart TB
     orch["Orchestrator<br/>[Container: Go, sandboxed]<br/>Asks the diagnostician and the maintainer, and starts a weekly check.<br/>Holds a token for each of them"]
     opx["Orchestrator's proxy<br/>[Container: Go]<br/>Passes only its allowed hosts"]
     diag["Diagnostician<br/>[Container: Go, sandboxed]<br/>Finds causes in logs and metrics.<br/>Holds the OpenObserve login"]
-    ana["Analyst<br/>[Container: Go, sandboxed]<br/>Answers questions on the AI traces.<br/>Holds a login for traces and scores"]
+    ana["Analyst<br/>[Container: Go, sandboxed]<br/>Answers questions on the AI traces.<br/>Runs experiments when the operator asks.<br/>Holds a login for traces, scores and its own evals"]
     maint["Maintainer<br/>[Container: Go, sandboxed]<br/>Proposes updates, as a server or one check.<br/>Holds the GitHub token"]
     db[("Memory<br/>[Container: Grafeo files]<br/>Confirmed causes and conversations")]
     adb[("Analyst's memory<br/>[Container: Grafeo files]<br/>What is normal, decisions and sent reports")]
@@ -159,7 +160,7 @@ flowchart TB
 | `cmd/` | the four programs, `proxy`, their only way out, and `fakes`, which plays the outside world on a laptop |
 | `internal/orchestrator` | who may ask for what, the ways to the diagnostician and the maintainer, and the reports |
 | `internal/diagnostician` | the log and metric tools, and the alerts |
-| `internal/analyst` | the trace and score queries, their masking, and the daily report |
+| `internal/analyst` | the trace and score queries, their masking, the daily report, and the experiments with their limits |
 | `internal/memory` | the Grafeo graph that the diagnostician and the analyst each have one of |
 | `internal/shown` | what a model was shown, to find copies of it in an answer |
 | `internal/schedule` | the daily and weekly times |
@@ -235,7 +236,7 @@ the fakes' one. Your question and the log lines it finds go to the model that
 | `diagnostician/openobserve-login` | `user:password` of an OpenObserve user that cannot read traces. The built-in `viewer` role can, so it will not do |
 | `orchestrator/report-secret` | `report-secret` from Vault's `default/cluster-maintainer/orchestrator`. Reports then go to your real Telegram |
 | `diagnostician/report-secret` | the same field of `default/cluster-maintainer/diagnostician`. Only an alert makes it send |
-| `analyst/openobserve-login` | `user:password` of an OpenObserve user that reads traces and scores only |
+| `analyst/openobserve-login` | `user:password` of an OpenObserve user that reads traces and scores. For experiments it also needs the grants of `openobserve_cluster_analyst_login` in `deployments/applications/secrets.tf` |
 | `analyst/report-secret` | the same field of `default/cluster-maintainer/analyst`. It signs the daily report, which is off |
 | `maintainer/github-token` | a fine-grained GitHub token that can only read this repository |
 
@@ -302,6 +303,42 @@ while a program runs.
 `maintainer check` does one check for updates and exits. It needs neither
 `LISTEN_ADDR`, `PUBLIC_URL` nor `CALLERS_FILE`.
 
+## Experiments
+
+In a conversation, the analyst can test an improvement in OpenObserve. The daily
+report can only propose one.
+
+| It makes | Limit |
+|---|---|
+| score configs, scorers and prompts | the name starts with `analyst_`, and the model with `ollama/`. It cannot change them later |
+| copies of real calls, in the dataset `analyst_items` | 200 items, deleted ones included. A call that holds a known form of secret is left out |
+| experiments | 100 model calls each |
+| single tries in the playground | together with the experiments, 300 model calls a day (UTC) |
+
+The program counts calls before a run starts, as OpenObserve estimates them. When
+OpenObserve repeats a call that failed, that comes on top.
+
+The calls it used are in `model-calls.json` in `MEMORY_DIR`. When that file
+cannot be read, nothing starts.
+
+An item is the whole input and answer of a call. An experiment sends it to a
+model outside the lab. **Treat every copy as permanent.** Tests on a local
+OpenObserve v1.2.0 showed what deleting does:
+
+- A deleted item is only hidden. Its text stays in the database and in older
+  versions of the dataset.
+- The text also stays in the results of each experiment that used the item.
+  Delete the experiment in OpenObserve to remove those results.
+- A dataset that ever held an item cannot be deleted.
+
+To hide an item, open the dataset `analyst_items` in OpenObserve and delete the
+item there. When the 200 are used up, the analyst needs a new dataset:
+rename it in `internal/analyst/evals.go`, in
+`deployments/applications/openobserve/evals/datasets/` and in `secrets.tf`.
+
+[ADR 0089](../../.okf/decisions/0089-the-trace-analyst-makes-its-own-evals.md)
+says why it is allowed to do this.
+
 ## Know before you change it
 
 - A program may read the whole folder of each `*_FILE` setting. Keep nothing else
@@ -317,6 +354,8 @@ while a program runs.
   as API keys. A password in plain words reaches the model.
 - The analyst's own calls are left out of its queries by its caller name, so its
   gateway key must stay `cluster-analyst`.
+- OpenObserve does not know the analyst's prefix, models or limits. Only
+  `internal/analyst/evals.go` and `budget.go` hold it to them.
 - The daily report is off. With `REPORT_AT` set, a report that is due while the
   analyst is down is skipped until the next day. When the traces cannot be read,
   the report says so.
