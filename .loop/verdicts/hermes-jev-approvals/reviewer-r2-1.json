@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The comment above the dashboard's OIDC client no longer mentions YOLO mode.",
+      "anchor": "deployments/infrastructure/oidc.tf:697",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "ADR 0092 and the component page say that the model runs on Ollama Cloud, and the reason against TypeSafe is now true.",
+      "anchor": ".okf/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "ADR 0092 says that in an outage a command becomes a question, and that 'the longest wait measured was 46'. The 46 s case was no outage: the endpoint sent its answer slowly and the command was approved. The longest failure with the hook was 26.2 s, and spike 4 measured 80 s without it.",
+      "anchor": ".okf/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "f161d40832aaef6fb7354e9978767f73f13db3cab4e651f78728333ce8c3d797",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T22:02:26+00:00",
+  "checklist": null
+}
