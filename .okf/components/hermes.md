@@ -102,7 +102,7 @@ its own.
 | `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934, for Hermes and for the runtime, and forwards to OpenViking's edge name with a fresh bearer token from `secrets/ov_token` |
 | `llm-token-proxy` | prestart sidecar | The same script on 127.0.0.1:8093, for model calls to agentgateway. agentgateway has no build for an Intel Mac |
 | `github-token-refresher` | prestart sidecar | Keeps an hourly GitHub App token in a file |
-| `git-push-proxy` | prestart sidecar | Listens on 127.0.0.1:1936 and sends the runtime's `git push` to GitHub with that token, for `hermes/` branches of the operator's public repositories |
+| `git-push-proxy` | prestart sidecar | Listens on 127.0.0.1:1936 and sends the runtime's `git push` to GitHub with that token, to the operator's public repositories and the names in `hermes_push_branches` ([below](#the-runtime)) |
 | `hermes` | main | Runs `start-hermes.sh`: Hermes's config migration, `skills_sync.py`, a prune of clashing bundled skills, then `hermes gateway run` |
 | `dashboard` | main | `hermes dashboard`. It runs the agent too, for Hermes Desktop, so it gets the same environment and reads the `hermes` task's key file |
 | `tunnel` | main, a group of its own | An ssh tunnel to radxa ([below](#the-tunnel)) |
@@ -195,6 +195,10 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
   that `-O exit` into `-O stop`, so running commands finish.
 - **git.** Clones go to GitHub without a login, so only public repositories work.
   `start.sh` sends pushes to `git-push-proxy`, which holds the token
+  ([ADR 0091](/decisions/0091-a-terraform-list-says-what-hermes-s-sandboxes-may-push-to.md)).
+  The list `hermes_push_branches` in `deployments/applications/variables.tf` says what both
+  sandboxes may push to: by default `hermes/` branches, `loop-state` and `refs/loop-landed/`.
+  The last two are what `loopctl state push` sends. A changed list works after the next apply.
   ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
 - **Commits** have the GitHub App's bot account as author, which `start.sh` sets for git.
 - **Keys.** The VM has none of the Mac's files, so the host key and Hermes's public key come

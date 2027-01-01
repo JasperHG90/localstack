@@ -314,6 +314,7 @@ resource "nomad_job" "hermes" {
       openviking_proxy_placeholder  = "unused-the-sidecar-supplies-the-token"
       ov_auth_proxy_script          = file("${path.module}/services/hermes/ov_auth_proxy.py")
       git_push_proxy_port           = 1936
+      git_push_branches             = join(" ", var.hermes_push_branches)
       git_push_proxy_script         = file("${path.module}/services/hermes/git_push_proxy.py")
       github_token_refresher_script = file("${path.module}/services/hermes/github_token_refresher.py")
       # In the alloc dir every task of the job shares. The refresher writes it;

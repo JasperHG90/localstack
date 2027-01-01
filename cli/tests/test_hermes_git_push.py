@@ -15,15 +15,20 @@ import sys
 import threading
 import time
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from tests.test_hermes_on_macbook import (
+    arguments,
     environment,
     free_port,
     nomad_folders,
+    push_branches,
+    render,
     tasks,
     template,
     wait_for_port,
@@ -129,6 +134,12 @@ class Setup:
 
 @pytest.fixture
 def setup(tmp_path: Path) -> Iterator[Setup]:
+    with serve(tmp_path, tasks()["git-push-proxy"]) as made:
+        yield made
+
+
+@contextmanager
+def serve(tmp_path: Path, task: dict[str, Any]) -> Iterator[Setup]:
     root = tmp_path / "github"
     for repo in ("JasperHG90/public", "JasperHG90/private", "someone/public"):
         subprocess.run(["git", "init", "-q", "--bare", root / f"{repo}.git"], check=True)
@@ -141,7 +152,6 @@ def setup(tmp_path: Path) -> Iterator[Setup]:
     github = f"http://127.0.0.1:{server.server_address[1]}"
 
     script, token, port = tmp_path / "proxy.py", tmp_path / "token", free_port()
-    task = tasks()["git-push-proxy"]
     script.write_text(template(task, "git_push_proxy.py"))
     token.write_text(TOKEN + "\n")
     variables = environment(task, nomad_folders(tmp_path / "nomad")) | {
@@ -201,11 +211,14 @@ def test_the_proxy_reads_the_present_token(setup: Setup) -> None:
         [":refs/heads/old"],
         ["HEAD:refs/heads/hermes/ok", "HEAD:refs/heads/main"],
         ["HEAD:refs/heads/main", "HEAD:refs/heads/hermes/ok"],
+        ["HEAD:refs/heads/loop-state", "HEAD:refs/heads/main"],
+        ["HEAD:refs/heads/main", "HEAD:refs/heads/loop-state"],
         ["HEAD:refs/tags/hermes/x"],
+        ["HEAD:refs/tags/loop-state"],
         ["HEAD:refs/heads/hermes-x"],
     ],
 )
-def test_a_push_outside_hermes_branches_is_refused(setup: Setup, refs: list[str]) -> None:
+def test_a_refused_push_names_what_is_allowed(setup: Setup, refs: list[str]) -> None:
     target = setup.github / OWNER / "public.git"
     old = ["git", "push", "-q", str(target), "HEAD:refs/heads/old"]
     subprocess.run(old, cwd=setup.clone, env=GIT_ENV, check=True)
@@ -213,8 +226,56 @@ def test_a_push_outside_hermes_branches_is_refused(setup: Setup, refs: list[str]
     setup.commit(10)
     done = setup.push(*refs)
     assert done.returncode != 0
-    assert "push to a branch that starts with hermes/" in done.stderr
+    assert "push only to hermes/, loop-state, refs/loop-landed/" in done.stderr
     assert setup.refs() == before
+
+
+def test_the_loop_state_arrives_in_one_atomic_push(setup: Setup) -> None:
+    """`loopctl state push` sends the branch and every landed ref, all or nothing."""
+    state = ["HEAD:refs/heads/loop-state", "HEAD:refs/loop-landed/x"]
+    done = setup.push("--atomic", *state)
+    assert done.returncode == 0, done.stderr
+    done = setup.push("HEAD:refs/heads/hermes/work")
+    assert done.returncode == 0, done.stderr
+    names = ("refs/heads/loop-state", "refs/loop-landed/x", "refs/heads/hermes/work")
+    assert setup.refs() == dict.fromkeys(names, setup.head())
+
+
+def test_an_exact_entry_allows_no_longer_name(setup: Setup) -> None:
+    # Before loop-state exists: after that, git itself refuses loop-state/x.
+    for name in ("loop-state-x", "loop-state/x"):
+        done = setup.push(f"HEAD:refs/heads/{name}")
+        assert done.returncode != 0
+        assert "push only to" in done.stderr
+        assert setup.refs() == {}
+    done = setup.push("HEAD:refs/heads/loop-state")
+    assert done.returncode == 0, done.stderr
+    assert setup.refs() == {"refs/heads/loop-state": setup.head()}
+
+
+def proxy_task(branches: str) -> dict[str, Any]:
+    rendered = render("hermes", arguments("hermes") | {"git_push_branches": branches})
+    found = [t for g in rendered["TaskGroups"] for t in g["Tasks"] if t["Name"] == "git-push-proxy"]
+    task: dict[str, Any] = found[0]
+    return task
+
+
+def test_the_terraform_list_decides_what_passes(tmp_path: Path) -> None:
+    task = proxy_task(push_branches(["hermes/", "release", "refs/notes/"]))
+    with serve(tmp_path, task) as changed:
+        names = ("refs/heads/release", "refs/notes/x", "refs/heads/hermes/work")
+        for name in names:
+            done = changed.push(f"HEAD:{name}")
+            assert done.returncode == 0, done.stderr
+        for name in ("refs/heads/loop-state", "refs/loop-landed/x"):
+            assert changed.push(f"HEAD:{name}").returncode != 0
+        assert changed.refs() == dict.fromkeys(names, changed.head())
+
+
+def test_without_a_list_no_push_passes(tmp_path: Path) -> None:
+    with serve(tmp_path, proxy_task("")) as closed:
+        assert closed.push("HEAD:refs/heads/hermes/work").returncode != 0
+        assert closed.refs() == {}
 
 
 @pytest.mark.parametrize(
