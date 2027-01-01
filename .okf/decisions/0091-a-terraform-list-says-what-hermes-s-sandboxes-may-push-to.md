@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2027-01-01T14:10:44Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/hermes/git_push_proxy.py"
   - resource: "deployments/applications/variables.tf"
@@ -15,6 +15,9 @@ related:
   - /decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md
   - /decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md
   - /decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md
+verified:
+  - by: human:JasperHG90
+    at: 2027-01-01T14:34:51Z
 ---
 
 # ADR 0091: A Terraform list says what Hermes's sandboxes may push to
