@@ -1767,6 +1767,25 @@ def test_the_guard_refuses_every_chat_but_telegram(
             assert hook(tool_name=tool, args=args) is None
 
 
+MARKET_TOOLS = "market_data market_search market_sql market_cite market_board".split()
+
+
+def test_no_session_gives_market_desk_a_file_of_the_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The tool reads any path of the Mac, in the process that holds Hermes's tokens."""
+    for job in (BRIEF, NEWS):
+        hook = running(monkeypatch, job, began=job)
+        for tool, args in shapes("market_add_file"):
+            assert blocks(hook(tool_name=tool, args=args, api_request_id="1")), (tool, args)
+    for platform in ("telegram", "a2a", "desktop", "api_server", "cli", ""):
+        hook = guard_in(monkeypatch, platform, "")
+        for tool, args in shapes("market_add_file"):
+            assert blocks(hook(tool_name=tool, args=args)), (platform, tool, args)
+    hook = guard_in(monkeypatch, "telegram", "")
+    for name in MARKET_TOOLS:
+        for tool, args in shapes(name):
+            assert hook(tool_name=tool, args=args) is None, (name, tool)
+
+
 # --- scheduled jobs and the Mac
 
 BRIEF: Job = {

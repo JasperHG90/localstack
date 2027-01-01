@@ -43,6 +43,7 @@ and step with the arrow keys.
 - [Ask the lab's agents from a coding agent](how-to/ask-the-lab-agents-from-a-coding-agent.md)
 - [Send Hermes a task from another agent](how-to/send-hermes-a-task-from-another-agent.md)
 - [Let Hermes use your Mac apps](how-to/let-hermes-use-your-mac-apps.md)
+- [Add plugin pages to Hermes Desktop](how-to/add-plugin-pages-to-hermes-desktop.md)
 - [Hand a GitHub issue to Hermes](how-to/hand-a-github-issue-to-hermes.md)
 - [Ask the cluster maintainer](how-to/ask-the-cluster-maintainer.md)
 - [Deploy the cluster maintainer](how-to/deploy-the-cluster-maintainer.md)

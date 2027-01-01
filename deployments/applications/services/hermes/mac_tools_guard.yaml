@@ -1,4 +1,4 @@
 name: mac_tools_guard
 version: 1.4.0
-description: Refuses the Mac's apps to every turn but one that the operator's Telegram message started and a job that only reads them
+description: Refuses the Mac's apps to every turn but one that the operator's Telegram message started and a job that only reads them, and market_add_file to all
 provides_hooks: [pre_tool_call]

@@ -13,6 +13,9 @@ Hermes also starts turns in that chat by itself: for `/loop`, later rounds of `/
 delegated work. Text from outside can steer those, so they are not the operator's. Work that the operator's
 turn delegated stays the operator's, so no other turn in the chat may send it text with `steer`.
 
+`market_add_file` of the plugin market-desk reads any document on the Mac, outside the sandbox that the
+model's own file tools work in (ADR 0066). So no session may call it.
+
 Nothing else with a terminal may get what the Mac's apps say from another session either. So only the
 operator's own turn searches earlier sessions: a job can also have its answer delivered to another chat of
 Hermes, whose model then runs as no job. And no job takes the answer of a job that reads the Mac.
@@ -215,6 +218,8 @@ def guard(
 
     # `tool_call` runs the tools its arguments name, in one of several shapes.
     asked = json.dumps(args, default=str) if tool_name == "tool_call" else tool_name
+    if "market_add_file" in asked:
+        return refused("Only the operator adds a file, on the Market Desk page in Hermes Desktop.")
     cron = get_session_env("HERMES_CRON_SESSION", "")
     chat = get_session_env("HERMES_SESSION_PLATFORM", "") == "telegram" and not cron
     stranger = turn_problem() if chat else "This is not the operator's Telegram chat."
