@@ -88,3 +88,7 @@ Vault.
 ## Supersedes
 
 - The rule that the operator approves each text, for commits and pull requests of a build, of [ADR 0085](0085-github-reaches-hermes-through-one-public-path.md): the operator approves the plan and merges the result.
+
+## Corrections
+
+- 2027-01-01: the first sandbox gets 12 GB, down from 18, so both sandboxes fit at their cap.

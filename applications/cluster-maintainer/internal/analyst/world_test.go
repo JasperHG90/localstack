@@ -51,6 +51,7 @@ type world struct {
 	searches []search
 	requests []string // to the model
 	reports  []string // the address of each request to Hermes
+	store    *store   // OpenObserve, but for its search
 
 	graph   *memorytest.Graph
 	facts   *memory.Memory
@@ -86,6 +87,9 @@ func cutLast(text, at string) (string, string, bool) {
 func (w *world) start(t *testing.T) *world {
 	t.Helper()
 	w.t, w.hermes.Secret = t, reportSecret
+	if w.store == nil {
+		w.store = &store{}
+	}
 	if w.model == nil {
 		w.model = script("Nothing stands out.")
 	}
@@ -142,6 +146,9 @@ func (w *world) RoundTrip(r *http.Request) (*http.Response, error) {
 		}
 		return reply(http.StatusOK, `{"id":"x","object":"chat.completion","model":"m","choices":[{"index":0,"finish_reason":"stop","message":`+w.model(string(body))+`}]}`)
 	case "openobserve.test":
+		if !strings.HasSuffix(r.URL.Path, "/_search") {
+			return reply(w.store.answer(w.t, r))
+		}
 		var in struct {
 			Query struct {
 				SQL   string `json:"sql"`

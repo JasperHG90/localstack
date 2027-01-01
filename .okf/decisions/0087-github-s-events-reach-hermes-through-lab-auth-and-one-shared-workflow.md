@@ -16,7 +16,7 @@ related:
   - /decisions/0027-ci-reaches-the-lab-through-a-public-lab-auth-action-and-per-caller-vault-roles.md
 verified:
   - by: human:JasperHG90
-    at: 2026-12-31T22:45:37Z
+    at: 2026-12-31T20:56:19Z
 ---
 
 # ADR 0087: GitHub's events reach Hermes through lab-auth and one shared workflow

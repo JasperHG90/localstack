@@ -952,8 +952,11 @@ def test_the_runtime_keeps_its_limits_under_docker() -> None:
     assert settings["pids_limit"] == 4096
     vm = (BOOTSTRAP / "roles" / "macos_node" / "templates" / "sandbox.yaml.j2").read_text()
     [vm_gib] = re.findall(r"^memory: (\d+)GiB$", vm, re.M)
+    both = [sshd, tasks("hermes-ship-runtime")["sshd"]]
+    sizes = [task["Resources"] for task in both]
+    caps = [size.get("MemoryMaxMB") or size["MemoryMB"] for size in sizes]
     # The rest is for the VM's kernel, Docker and gVisor itself.
-    assert 16384 <= sshd["Resources"]["MemoryMaxMB"] <= (int(vm_gib) - 2) * 1024
+    assert sum(caps) <= (int(vm_gib) - 2) * 1024
     assert not settings.get("privileged")
     assert settings.get("network_mode") != "host"
 
@@ -963,7 +966,8 @@ def test_the_sandbox_is_sized_for_builds() -> None:
     size = dict(re.findall(r"^(cpus|memory|disk): (\S+)$", vm, re.M))
     assert size == {"cpus": "12", "memory": "20GiB", "disk": "200GiB"}
     sshd = tasks("hermes-runtime")["sshd"]
-    assert sshd["Resources"]["MemoryMaxMB"] == 18432
+    assert sshd["Resources"]["MemoryMB"] == 12288
+    assert not sshd["Resources"].get("MemoryMaxMB")
     assert "cpu_hard_limit" not in sshd["Config"]
 
 

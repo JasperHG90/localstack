@@ -88,7 +88,9 @@ EOF
         env         = true
       }
 
-      # The VM has 20 GB, and hermes-runtime sets 16 aside.
+      # `memory` is what the scheduler sets aside and `memory_max` the cap. The
+      # cap needs memory oversubscription on at the Nomad server
+      # (nomad_scheduler_config, infrastructure root).
       resources {
         cpu        = 4000
         memory     = 3072

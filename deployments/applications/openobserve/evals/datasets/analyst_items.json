@@ -1,0 +1,7 @@
+{
+  "name": "analyst_items",
+  "description": "Real calls that the trace analyst copied for its experiments, when the operator asked for one. Each item holds the whole input and answer of a call, and is tagged with the group it was copied for. Left out: calls that held a secret. At most 200, deleted ones included, because OpenObserve only hides a deleted item.",
+  "tags": [
+    "trace-analyst"
+  ]
+}

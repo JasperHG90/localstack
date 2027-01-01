@@ -576,9 +576,23 @@ The [trace
 analyst](/decisions/0086-the-trace-analyst-is-a-program-of-its-own.md) signs in
 the same way, as `cluster-analyst@lab.orangecluster.nl` with the role
 `cluster_analyst`. That role reads the `default` traces stream and the scores in
-`_llm_scores`, and nothing else. Its token is in
-`default/cluster-maintainer/openobserve-analyst`, and after a rotation the
-board's playbook has to run again.
+`_llm_scores`. Its token is in `default/cluster-maintainer/openobserve-analyst`,
+and after a rotation the board's playbook has to run again.
+
+The analyst also [makes evals of its
+own](/decisions/0089-the-trace-analyst-makes-its-own-evals.md), so the role can
+create score configs, scorers and experiments, run the playground, add items to
+the dataset `analyst_items` and save prompts in the folder `analyst`. It reads
+scorers, experiments, that dataset, that folder and the provider `agentgateway`,
+and lists the names of all datasets, providers, experiments and prompt folders.
+It cannot change or delete an existing score config, scorer, eval job or
+experiment. `terraform_data.openobserve_evals` makes the dataset and the folder
+first, because the role names their ids.
+
+OpenObserve v1.2.0 only hides a deleted dataset item. The text stays readable
+with `includeDeleted=true`, in older dataset versions and in the results of
+experiments that used it. Deleting an experiment removes its results, and a
+dataset that ever held an item answers 409 on delete.
 
 **The guarded prompts.** The same job copies each prompt
 [llm-guard](/components/llm-guard.md) scored in the last 24 hours into dataset

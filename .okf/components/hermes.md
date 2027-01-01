@@ -181,8 +181,9 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 - **Where.** An amd64 container in the Mac's VM `sandbox`, whose Docker runs everything under
   gVisor ([the node](/nodes/macbook.md)).
 - **Size.** It may use all 12 CPUs and 200 GB of the VM's disk, so that Hermes can build
-  code. 16 GB of memory is reserved, and the cap is 18 GB of the VM's 20. The cap works because
-  `nomad_scheduler_config.cluster` turns memory oversubscription on.
+  code. It gets 12 GB of memory, which is also the cap. The sandbox for builds reserves 3 GB and
+  may use 6, so both fit in the VM's 20 GB with 2 GB left for its kernel, Docker and gVisor. The
+  higher cap works because `nomad_scheduler_config.cluster` turns memory oversubscription on.
 - **Network.** Out to the internet and to two ports of `192.168.5.2`, the Mac: 1934 is
   Hermes's OpenViking proxy and 1936 its git push proxy. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays
   `127.0.0.1:1934` inside the sandbox to that proxy, so scripts keep the address they always

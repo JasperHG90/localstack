@@ -895,7 +895,9 @@ resource "terraform_data" "openobserve_cluster_diagnostician_login" {
 }
 
 ### The analyst's OpenObserve login. It reads the traces, which hold every gateway
-### caller's prompts, and the scores that evaluations gave them. Nothing else.
+### caller's prompts, and the scores that evaluations gave them. It also makes
+### evaluations of its own. It cannot change the operator's, as long as no grant here
+### is AllowPut or AllowDelete on _all_default. AllowList is for finding an id by name.
 resource "vault_kv_secret_v2" "openobserve_cluster_analyst_login" {
   mount = var.secret_mount
   name  = "default/cluster-maintainer/openobserve-analyst"
@@ -917,8 +919,11 @@ resource "vault_kv_secret_v2" "openobserve_cluster_analyst_login" {
   }
 }
 
+### After the evals push, which makes the dataset and the prompt folder the role names.
 resource "terraform_data" "openobserve_cluster_analyst_login" {
   triggers_replace = timestamp()
+
+  depends_on = [terraform_data.openobserve_evals]
 
   provisioner "local-exec" {
     command = join(" ", [
@@ -932,6 +937,23 @@ resource "terraform_data" "openobserve_cluster_analyst_login" {
       "cluster_analyst",
       "traces:default=AllowGet",
       "logs:_llm_scores=AllowGet",
+      "dataset:_all_default=AllowList",
+      "dataset:@analyst_items=AllowGet",
+      "dataset:@analyst_items=AllowPut",
+      "score_config:_all_default=AllowPost",
+      "scorer:_all_default=AllowPost",
+      "scorer:_all_default=AllowGet",
+      "experiment:_all_default=AllowPost",
+      "experiment:_all_default=AllowGet",
+      "experiment:_all_default=AllowList",
+      "provider:_all_default=AllowList",
+      "provider:@agentgateway=AllowGet",
+      "pfolder:_all_default=AllowList",
+      "pfolder:@analyst=AllowPost",
+      "pfolder:@analyst=AllowGet",
+      "pfolder:@analyst=AllowPut",
+      "pfolder:@analyst=AllowList",
+      "playground:_all_default=AllowPost",
     ])
   }
 }
