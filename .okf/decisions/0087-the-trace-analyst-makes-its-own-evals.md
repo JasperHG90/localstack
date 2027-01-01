@@ -6,13 +6,16 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2026-12-31T20:49:29Z
-status: draft
+status: stable
 sources:
   - resource: "applications/cluster-maintainer/internal/analyst/evals.go"
   - resource: "applications/cluster-maintainer/internal/analyst/budget.go"
   - resource: "deployments/applications/secrets.tf"
   - resource: "deployments/applications/openobserve/evals"
 related: []
+verified:
+  - by: human:JasperHG90
+    at: 2026-12-31T22:08:33Z
 ---
 
 # ADR 0087: The trace analyst makes its own evals
