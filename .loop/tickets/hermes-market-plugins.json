@@ -3,7 +3,7 @@
   "slug": "hermes-market-plugins",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "9955d92f261d89d279e4d6e729817f7b8bebfbcc30a17ffdfca7a9ff124e320e",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "adac243a8ab2faafc104ae703553a81d5f247d12e96106affc21f0492c947dd8",
+    "started_at": "2027-01-01T19:21:29+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "adac243a8ab2faafc104ae703553a81d5f247d12e96106affc21f0492c947dd8",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T19:21:18+00:00"
+  "at": "2027-01-01T19:21:29+00:00"
 }
