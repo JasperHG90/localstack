@@ -35,7 +35,7 @@ says why it runs there, and why without Nomad.
 |---|---|---|
 | `orchestrator` | port 8080, from agentgateway's and Prometheus's nodes only | its gateway key, a token for the diagnostician and one for the maintainer, the secret that signs its reports |
 | `diagnostician` | port 8081, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login, a Nomad token that only reads, the secret that signs its reports on alerts |
-| `analyst` | port 8082, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login for traces and scores, the secret that signs its daily report |
+| `analyst` | port 8082, from agentgateway's and Prometheus's nodes only | its gateway key, an OpenObserve login for traces and scores, the secret that signs its daily report, which is off |
 | `maintainer` | the orchestrator only | its gateway key, a GitHub token. It is off while Vault holds no such token |
 | one proxy per program | a Unix socket | nothing |
 

@@ -98,3 +98,8 @@ Requirements:
 - A model in the lab is good enough.
 - The analyst should change something itself, such as a prompt or a pull
   request.
+
+## Corrections
+
+- 2027-01-01: the operator turned the daily report off. `REPORT_AT` is optional and
+  not set on the board, so the analyst only answers questions.

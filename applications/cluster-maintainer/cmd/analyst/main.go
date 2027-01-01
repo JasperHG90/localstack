@@ -31,9 +31,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	at, err := schedule.ParseDaily(env["REPORT_AT"])
-	if err != nil {
-		return fmt.Errorf("REPORT_AT=%w", err)
+	var at schedule.Time
+	if env["REPORT_AT"] != "" {
+		if at, err = schedule.ParseDaily(env["REPORT_AT"]); err != nil {
+			return fmt.Errorf("REPORT_AT=%w", err)
+		}
 	}
 	listener, err := server.Listen(env["LISTEN_ADDR"])
 	if err != nil {
@@ -54,7 +56,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	go at.Run(ctx, a.Report)
+	if env["REPORT_AT"] != "" {
+		go at.Run(ctx, a.Report)
+	}
 	return server.Serve(analyst.Name, listener, handler)
 }
 

@@ -458,6 +458,7 @@ def test_the_analyst_runs_apart_on_the_board() -> None:
     proxy = services["analyst-proxy"]["environment"]
     assert set(proxy["ALLOWED_HOSTS"].split(",")) == {GATEWAY, OPENOBSERVE}
     assert analyst["environment"]["MODEL"] == CHAT
+    assert not analyst["environment"]["REPORT_AT"], "the operator wants no daily report"
 
     def mounted(service: dict[str, Any], target: str) -> dict[str, Any]:
         [volume] = [v for v in service["volumes"] if v["target"] == target]
