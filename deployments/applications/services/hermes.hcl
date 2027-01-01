@@ -92,6 +92,21 @@ job "hermes" {
   node_pool   = "macbook"
 
   group "hermes" {
+    # `delay`: the old gateway may still be closing 8642 when this task starts.
+    # start-hermes.sh fails loudly instead of letting Hermes park the API
+    # server, so retry until the port is free.
+    restart {
+      attempts = 10
+      interval = "5m"
+      delay    = "10s"
+      mode     = "delay"
+    }
+
+    # A failed deployment must not leave the new allocation running.
+    update {
+      auto_revert = true
+    }
+
     network {
       port "gateway" {
         static = 8642
@@ -661,6 +676,29 @@ EOPUSH
         data        = <<-EOT
           #!/bin/sh
           set -e
+          # Nomad can start this task while the old gateway is still shutting
+          # down (kill_timeout is 20s). Hermes would log a bind error, park the
+          # API server and keep running, so wait for 8642 to be free and fail
+          # the task if it is still held.
+          i=0
+          while ! python -c '
+          import socket, sys
+          s = socket.socket()
+          s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          try:
+              s.bind(("0.0.0.0", 8642))
+          except OSError:
+              sys.exit(1)
+          finally:
+              s.close()
+          '; do
+            if [ $i -ge 25 ]; then
+              echo "hermes: port 8642 is still in use after $i s; refusing to start" >&2
+              exit 1
+            fi
+            sleep 1
+            i=$((i + 1))
+          done
           # Without one of them Hermes would take the reference in config.yaml, which is in
           # git, as the secret. With an empty one its webhook would not start.
           case "$DIAGNOSIS_WEBHOOK_SECRET" in

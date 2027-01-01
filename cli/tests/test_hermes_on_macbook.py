@@ -525,6 +525,78 @@ def test_hermes_works_in_utc() -> None:
     assert "HERMES_TIMEZONE" not in template(tasks()["config"], "hermes.env")
 
 
+def test_a_failed_hermes_task_is_retried_and_a_failed_deploy_reverts() -> None:
+    group = groups("hermes")["hermes"]
+    assert group["RestartPolicy"]["Mode"] == "delay"
+    assert group["RestartPolicy"]["Attempts"] == 10
+    assert group["Update"]["AutoRevert"] is True
+
+
+def run_start_script(
+    tmp_path: Path, python_body: str
+) -> tuple[subprocess.CompletedProcess[str], str]:
+    """Run start-hermes.sh with stand-ins for python, hermes and sleep."""
+    folders, data, install = nomad_folders(tmp_path), tmp_path / "data", tmp_path / "install"
+    log = tmp_path / "log"
+    refreshers_file(folders, "ghs_fresh")
+    (data / "skills-library" / "research" / "demo").mkdir(parents=True)
+    (data / "skills-library" / "research" / "demo" / "SKILL.md").touch()
+    bundled = data / "skills" / "research" / "demo"
+    binaries = install / "src" / ".venv" / "bin"
+    binaries.mkdir(parents=True)
+    stubs = {
+        "python": python_body,
+        "hermes": f'[ -e {bundled} ] && echo unpruned >> {log}; echo "hermes $*" >> {log}',
+        "sleep": f"echo sleep >> {log}",
+    }
+    for name, body in stubs.items():
+        (binaries / name).write_text(f"#!/bin/sh\n{body}\n")
+        (binaries / name).chmod(0o755)
+    task = tasks()["hermes"]
+    write_templates(task, folders)
+    script = Path(expand(task["Config"]["args"][0], folders))
+    moved = script.read_text().replace(literal("hermes_install"), str(install))
+    script.write_text(moved.replace("/opt/data", str(data)))
+    path = task["Env"]["PATH"].replace(literal("hermes_install"), str(install))
+    env = folders | {
+        "PATH": path,
+        "DIAGNOSIS_WEBHOOK_SECRET": "x",
+        "TRACES_WEBHOOK_SECRET": "x",
+        "GITHUB_TRIAGE_WEBHOOK_SECRET": "x",
+        "GITHUB_SHIP_WEBHOOK_SECRET": "x",
+    }
+    run = subprocess.run(["sh", str(script)], env=env, capture_output=True, text=True)
+    return run, log.read_text()
+
+
+def test_the_start_fails_loudly_when_the_gateway_port_stays_taken(tmp_path: Path) -> None:
+    log = tmp_path / "log"
+    body = f'echo "$1" >> {log}; [ "$1" != "-c" ]'
+    run, _ = run_start_script(tmp_path, body)
+    assert run.returncode != 0
+    assert "8642" in run.stderr
+    assert "started" not in run.stdout
+    assert (log.read_text().splitlines().count("sleep")) == 25
+
+
+def test_the_start_waits_for_the_gateway_port_to_be_freed(tmp_path: Path) -> None:
+    log, count = tmp_path / "log", tmp_path / "count"
+    body = f"""
+if [ "$1" = "-c" ]; then
+  n=$(cat {count} 2>/dev/null || echo 0)
+  n=$((n + 1))
+  echo $n > {count}
+  [ $n -ge 3 ]
+else
+  echo "$1" >> {log}
+fi
+"""
+    run, output = run_start_script(tmp_path, body)
+    assert run.returncode == 0, run.stderr
+    assert output.splitlines().count("sleep") == 2
+    assert output.splitlines()[-1] == "hermes gateway run"
+
+
 def test_the_start_syncs_then_prunes_then_runs_the_gateway(tmp_path: Path) -> None:
     folders, data, install = nomad_folders(tmp_path), tmp_path / "data", tmp_path / "install"
     log = tmp_path / "log"
