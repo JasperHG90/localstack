@@ -27,7 +27,8 @@ fi
 # Clones go to GitHub. Pushes go to the proxy on the Mac, which holds the token.
 if [ -n "$GIT_PUSH_PROXY" ]; then
   git config --system "url.http://$GIT_PUSH_PROXY/.pushInsteadOf" https://github.com/
-  git config --system user.name Hermes
-  git config --system user.email hermes@localhost
+  # GitHub links commits with this address to the App. The number is its bot account's id.
+  git config --system user.name "localstack-hermes[bot]"
+  git config --system user.email "369121694+localstack-hermes[bot]@users.noreply.github.com"
 fi
 exec /usr/sbin/sshd -D -e

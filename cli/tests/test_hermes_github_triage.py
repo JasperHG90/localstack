@@ -8,6 +8,7 @@ triage-label-through-lab-auth/1.
 
 import hashlib
 import hmac
+import http.client
 import importlib.util
 import json
 import re
@@ -383,6 +384,7 @@ class Lab:
         self.takes_before_it_refuses = False
         self.telegram_works = True
         self.telegram_ok = True
+        self.edits: list[dict[str, Any]] = []
         self.labels = [f"label-{n}" for n in range(100)] + ["bug", "docs"]
         self.load()
 
@@ -402,12 +404,14 @@ class Lab:
         spec.loader.exec_module(self.plugin)
         vars(self.plugin).update(GITHUB=self.address, TELEGRAM=self.address)
         self.hooks: dict[str, list[Any]] = {}
+        self.buttons: dict[str, Any] = {}
         self.tools: dict[str, Any] = {}
         self.commands: dict[str, Any] = {}
         self.plugin.register(
             types.SimpleNamespace(
                 register_hook=lambda hook, call: self.hooks.setdefault(hook, []).append(call),
                 register_tool=lambda **tool: self.tools.__setitem__(tool["name"], tool),
+                register_sdk_button=self.buttons.__setitem__,
                 register_command=lambda name, handler, **_: self.commands.__setitem__(
                     name, handler
                 ),
@@ -456,6 +460,21 @@ class Lab:
             platform=types.SimpleNamespace(value=on), user_id=user, chat_id=chat
         )
         reply: str = self.commands["triage"](text, source=source, session_key="k", platform=on)
+        return reply
+
+    def keys(self) -> dict[str, str]:
+        """The buttons under the last message that has some: text to data."""
+        shown = [m["reply_markup"]["inline_keyboard"] for m in self.told if "reply_markup" in m]
+        return {key["text"]: key["callback_data"] for row in shown[-1] for key in row}
+
+    def tap(
+        self, data: str, user: Any = OPERATOR, chat: Any = OPERATOR, on: str = "telegram"
+    ) -> str:
+        prefix, _, payload = data.partition(":")
+        tap = types.SimpleNamespace(
+            platform=on, chat_id=chat, user_id=user, payload=payload, message_id="9", thread_id=None
+        )
+        reply: str = self.buttons[prefix](tap)
         return reply
 
     def get(self, path: str) -> tuple[int, Any]:
@@ -509,6 +528,9 @@ def open_lab[Kind: Lab](
                     return self.answer(200, {"ok": True})
                 answer = {"ok": False, "description": "Bad Request: message is too long"}
                 return self.answer(200, answer)
+            if self.path == "/bot42:made-up/editMessageReplyMarkup":
+                found.edits.append(body)
+                return self.answer(200, {"ok": True})
             assert self.headers["Authorization"] == "Bearer made-up"
             self.answer(*found.post(self.path, body))
 
@@ -925,11 +947,12 @@ class Ship(Lab):
 
     def post(self, path: str, body: Any) -> tuple[int, Any]:
         repo, rest = "/".join(path.split("/")[2:4]), "/".join(path.split("/")[4:])
-        if rest.endswith("/comments"):
+        before = len(self.comments)
+        status, answer = super().post(path, body)
+        if rest.endswith("/comments") and len(self.comments) > before:
             self.said.setdefault(f"{repo}/{rest}", []).append(
                 {"id": self.new_id(), "body": body["body"], "user": HERMES}
             )
-        status, answer = super().post(path, body)
         if rest == "pulls":
             number = self.new_id()
             answer = {
@@ -1080,3 +1103,153 @@ def test_only_the_operator_can_build(ship: Ship) -> None:
     assert ship.starts == [] and ship.posted() == []
     ship.say(f"build {draft}")
     assert len(ship.starts) == 1
+
+
+# --- the buttons under a plan
+
+CHOICES = ["Build it", "Only post it", "Drop it"]
+LONG = "\n".join(f"{number}. A step of the plan." for number in range(230))
+
+
+@pytest.mark.parametrize("text", ["The plan.", LONG])
+def test_the_buttons_are_under_the_last_message_of_a_plan(ship: Ship, text: str) -> None:
+    draft = ship.waiting(text=text)
+    *earlier, last = ship.told
+    assert bool(earlier) == (text == LONG)
+    assert not any("reply_markup" in message for message in earlier)
+    keys = [key for row in last["reply_markup"]["inline_keyboard"] for key in row]
+    assert [key["text"] for key in keys] == CHOICES
+    [prefix] = ship.buttons
+    for key in keys:
+        assert key["callback_data"].startswith(f"{prefix}:") and draft in key["callback_data"]
+        assert len(key["callback_data"].encode()) <= 64
+
+
+@pytest.mark.parametrize("choice", CHOICES)
+def test_a_tap_decides_once(ship: Ship, choice: str) -> None:
+    draft = ship.waiting()
+    data = ship.keys()[choice]
+    ship.told.clear()
+    with ThreadPoolExecutor(8) as pool:
+        answers = list(pool.map(ship.tap, [data] * 8))
+    answers.append(ship.tap(data))
+    assert all(0 < len(answer) <= 200 for answer in answers)
+    result = {
+        "Build it": "Hermes builds octo/demo#7",
+        "Only post it": f"Posted draft {draft}",
+        "Drop it": f"Dropped draft {draft}",
+    }[choice]
+    [message] = ship.told
+    assert result in message["text"] and message["chat_id"] == OPERATOR
+    assert len(ship.starts) == (choice == "Build it")
+    labels = ("/repos/octo/demo/issues/7/labels", {"labels": ["bug"]})
+    if choice == "Drop it":
+        assert ship.posted() == []
+        assert "no such draft" in ship.say(f"approve {draft}") and ship.posted() == []
+    else:
+        assert ship.comments == ["The plan."] and ship.posted().count(labels) == 1
+    left = [key["text"] for row in ship.edits[-1]["reply_markup"]["inline_keyboard"] for key in row]
+    assert left == (["Build it"] if choice == "Only post it" else [])
+    assert {(edit["chat_id"], edit["message_id"]) for edit in ship.edits} == {(OPERATOR, 9)}
+    if choice == "Only post it":
+        assert "https://github.com/octo/demo/issues/7" in message["text"]
+        ship.tap(ship.edits[-1]["reply_markup"]["inline_keyboard"][0][0]["callback_data"])
+        assert len(ship.starts) == 1 and ship.comments == ["The plan."]
+
+
+@pytest.mark.parametrize("choice", CHOICES)
+def test_only_the_operators_tap_counts(ship: Ship, choice: str) -> None:
+    draft = ship.waiting()
+    data = ship.keys()[choice]
+    ship.told.clear()
+    others: list[dict[str, Any]] = [
+        {"user": "999", "chat": "999"},
+        {"user": "999"},
+        {"user": None},
+        {"user": ""},
+        {"chat": "-100200"},
+        {"on": "email"},
+    ]
+    for person in others:
+        answer = ship.tap(data, **person)
+        assert not any(part in answer for part in ("The plan", "octo/demo", draft)), person
+    assert (ship.posted(), ship.starts, ship.told, ship.edits) == ([], [], [], [])
+    assert ship.plugin.draft_state(draft) == "waiting"
+    ship.tap(data)
+    assert len(ship.told) == 1 and ship.plugin.draft_state(draft) != "waiting"
+
+
+@pytest.mark.parametrize("choice", CHOICES)
+def test_a_tap_works_after_a_restart(ship: Ship, choice: str) -> None:
+    draft = ship.waiting()
+    data = ship.keys()[choice]
+    ship.load()
+    ship.tap(data)
+    assert len(ship.starts) == (choice == "Build it")
+    assert all("The plan." in start["task"] for start in ship.starts)
+    assert ship.comments == ([] if choice == "Drop it" else ["The plan."])
+    states = {"Build it": "built", "Only post it": "done", "Drop it": "dropped"}
+    assert ship.plugin.draft_state(draft) == states[choice]
+
+
+@pytest.mark.parametrize("choice", CHOICES[:2])
+def test_a_tap_that_failed_can_be_repeated(ship: Ship, choice: str) -> None:
+    ship.waiting()
+    data = ship.keys()[choice]
+    ship.told.clear()
+    ship.refuse = {"comments"}
+    ship.tap(data)
+    [message] = ship.told
+    assert "not fully posted" in message["text"]
+    assert ship.edits == [] and ship.starts == []
+    ship.refuse = set()
+    ship.tap(data)
+    assert ship.comments == ["The plan."] and len(ship.starts) == (choice == "Build it")
+
+
+@pytest.mark.parametrize("error", [OSError("down"), http.client.IncompleteRead(b"")])
+def test_the_result_comes_when_the_buttons_cannot_change(
+    ship: Ship, monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    draft = ship.waiting()
+    data = ship.keys()["Drop it"]
+    ship.told.clear()
+    call = ship.plugin.call
+
+    def broken(url: str, *rest: Any, **more: Any) -> Any:
+        if url.endswith("/editMessageReplyMarkup"):
+            raise error
+        return call(url, *rest, **more)
+
+    monkeypatch.setattr(ship.plugin, "call", broken)
+    assert f"Dropped draft {draft}" in ship.tap(data)
+    [message] = ship.told
+    assert f"Dropped draft {draft}" in message["text"]
+
+
+def test_a_private_repository_keeps_the_buttons(ship: Ship) -> None:
+    ship.waiting()
+    data = ship.keys()
+    ship.private = {"octo/demo"}
+    ship.tap(data["Build it"])
+    assert "private" in ship.told[-1]["text"] and ship.edits == [] and ship.starts == []
+    ship.tap(data["Only post it"])
+    assert ship.comments == ["The plan."]
+
+
+def test_a_tap_after_the_command_only_clears_the_buttons(ship: Ship) -> None:
+    draft = ship.waiting()
+    data = ship.keys()
+    ship.say(f"build {draft}")
+    ship.told.clear()
+    ship.tap(data["Drop it"])
+    assert ship.told == [] and len(ship.starts) == 1
+    assert ship.edits[-1]["reply_markup"] == {"inline_keyboard": []}
+
+
+def test_the_how_to_tells_of_the_buttons() -> None:
+    page = (PAGES / "how-to" / "hand-a-github-issue-to-hermes.md").read_text()
+    step = page.split("### Step 4:")[1].split("### Step 5:")[0]
+    buttons = [step.index(f"`{choice}`") for choice in CHOICES]
+    commands = [step.index(f"/triage {name}") for name in ("build", "approve", "drop")]
+    assert min(buttons) < min(commands)
