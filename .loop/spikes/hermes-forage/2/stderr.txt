@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<stdin>", line 153, in <module>
+  File "<stdin>", line 91, in mem
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/sys/fs/cgroup/system.slice/docker-d0b7d061de9802c1ee79ff59a93439e1d33ed4bc8b5a3f3294c096cba4f21034.scope/memory.stat'

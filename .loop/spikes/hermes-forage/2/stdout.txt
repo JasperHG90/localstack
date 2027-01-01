@@ -1,0 +1,17 @@
+image on disk: 3.87GB | uncompressed size from inspect: 1113 MB
+neighbours now:
+  sshd-d1fb19bb-4e73-e181-2604-5190e3aa3885 Up 29 minutes network=bridge limit=12884901888 used 20 MB, with file cache 25 MB, peak with cache 34 MB
+  sshd-b2edb49a-179d-a5ce-389a-6f4283924c75 Up 29 minutes network=ship limit=6442450944 used 125 MB, with file cache 984 MB, peak with cache 1506 MB
+VM available memory 19012 MB
+forage 1.4.5 healthy after 6.3 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+idle: used 192 MB, with file cache 193 MB, peak with cache 195 MB
+one search: 5 results, 21.9 s, engines {'google': 'ok'} 
+10 s after it: used 247 MB, with file cache 249 MB, peak with cache 589 MB
+all six done after 9.2 s
+  search how to prune an apple tree: 0 results, 9.2 s, engines {} client: RemoteDisconnected Remote end closed connection without response
+  search beste fietsroutes Veluwe: 0 results, 9.2 s, engines {} client: RemoteDisconnected Remote end closed connection without response
+  search python asyncio tutorial: 0 results, 9.2 s, engines {} client: RemoteDisconnected Remote end closed connection without response
+  search recept erwtensoep: 0 results, 9.2 s, engines {} client: RemoteDisconnected Remote end closed connection without response
+  page https://en.wikipedia.org/wiki/Bicycle: None, 0 chars, 9.2 s client: RemoteDisconnected Remote end closed connection without response
+  page https://quotes.toscrape.com/js/: None, 0 chars, 9.2 s client: RemoteDisconnected Remote end closed connection without response
