@@ -40,8 +40,8 @@ APPLE = 978307200
 TOOLS = """permissions calendars events create_event update_event reminder_lists reminders
 create_reminder update_reminder contacts mail_search mail_read mail_draft notes_search notes_read
 messages_chats messages_read whatsapp_chats whatsapp_read signal_chats signal_read telegram_chats
-telegram_read files_list files_read spotify_now spotify_control shortcuts_list shortcuts_run
-voice_memos_search voice_memos_read maps_search maps_travel""".split()
+telegram_read files_list files_read files_search spotify_now spotify_control shortcuts_list
+shortcuts_run voice_memos_search voice_memos_read maps_search maps_travel""".split()
 Tools = dict[str, Callable[..., Any]]
 
 
@@ -317,6 +317,7 @@ def test_the_readers_never_write(
         ("whatsapp_read", {"chat": 1}),
         ("files_list", {}),
         ("files_read", {"path": "Documents/plan.txt"}),
+        ("files_search", {"text": "plan"}),
     ):
         assert json.loads(registered[tool](**given)), tool
     assert everything() == before
@@ -549,6 +550,89 @@ def test_files_stay_inside_the_three_folders(home: Path, server: ModuleType) -> 
             server.files_read(path)
 
 
+def native_app(tmp_path: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch) -> Path:
+    asked = tmp_path / "asked"
+    body = f"""
+given = json.load(sys.stdin)
+with open({str(asked)!r}, "a") as calls:
+    calls.write(json.dumps([sys.argv[2], given]) + "\\n")
+name = given["path"].rsplit("/", 1)[-1]
+text = {{
+    "letter.pdf": "The train leaves at nine.\\n",
+    "receipt.png": "Total 12,50\\n",
+    "parcel.pdf": "A parcel is at the desk.\\n",
+}}.get(name, "")
+print(json.dumps({{"result": text}}))
+"""
+    monkeypatch.setattr(server, "APP", program(tmp_path / "MacTools", body))
+    return asked
+
+
+def test_a_pdf_and_a_picture_are_read_on_the_mac(
+    tmp_path: Path,
+    home: Path,
+    server: ModuleType,
+    registered: Tools,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    add_files(home)
+    (home / "Documents/letter.pdf").write_bytes(b"%PDF-1.4\n")
+    (home / "Documents/receipt.png").write_bytes(b"\x89PNG\r\n")
+    asked = native_app(tmp_path, server, monkeypatch)
+    assert server.files_read("Documents/letter.pdf") == {
+        "path": "Documents/letter.pdf",
+        "text": "The train leaves at nine.\n",
+    }
+    assert (
+        json.loads(registered["files_read"](path="Documents/receipt.png"))["text"]
+        == "Total 12,50\n"
+    )
+    assert server.files_read("Documents/plan.txt")["text"] == "the plan\n"
+    calls = [json.loads(line) for line in asked.read_text().splitlines()]
+    assert calls == [
+        ["read_text", {"path": str((home / "Documents/letter.pdf").resolve())}],
+        ["read_text", {"path": str((home / "Documents/receipt.png").resolve())}],
+    ]
+    assert "import PDFKit" in SWIFT and "import Vision" in SWIFT
+    assert "PDFDocument(url: url)" in SWIFT and "page.string" in SWIFT
+    assert "VNRecognizeTextRequest()" in SWIFT and "thumbnail(of:" in SWIFT
+    handler = SWIFT.split("func answer(")[1].split("\n}\n")[0]
+    assert re.search(r'^  case .*"read_text"', handler, re.M)
+
+
+def test_files_search_opens_each_file_for_its_text(
+    tmp_path: Path,
+    home: Path,
+    server: ModuleType,
+    registered: Tools,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    add_files(home)
+    (home / "Desktop/parcel.txt").write_text("Your parcel arrives on Tuesday.\n")
+    (home / "Downloads/note.md").write_text("Nothing about a 100% trip here.\n")
+    (home / "Documents/parcel.pdf").write_bytes(b"%PDF-1.4\n")
+    (home / "Documents/.hidden").write_text("parcel hidden\n")
+    (home / "secret.txt").write_text("parcel secret\n")
+    native_app(tmp_path, server, monkeypatch)
+    found = json.loads(registered["files_search"](text="PARCEL"))
+    paths = [file["path"] for file in found]
+    assert set(paths) == {"Desktop/parcel.txt", "Documents/parcel.pdf"}
+    assert all("snippet" in file for file in found)
+    assert [
+        file["path"]
+        for file in json.loads(registered["files_search"](text="parcel", folder="Desktop"))
+    ] == ["Desktop/parcel.txt"]
+    assert [file["path"] for file in json.loads(registered["files_search"](text="100%"))] == [
+        "Downloads/note.md"
+    ]
+    assert len(json.loads(registered["files_search"](text="parcel", limit=1))) == 1
+    with pytest.raises(server.Refused):
+        server.files_search("  ")
+    with pytest.raises(server.Refused):
+        server.files_search("parcel", folder="/etc")
+    assert "mdfind" not in (APP / "server.py").read_text()
+
+
 def no_access(server: ModuleType, home: Path, patch: pytest.MonkeyPatch) -> None:
     add_messages(home)
     (home / "Library/Messages/chat.db").chmod(0)
@@ -664,7 +748,7 @@ def asked_of(shortcuts: Path) -> list[list[str]]:
 
 def test_the_server_adds_shortcuts_memos_and_maps_and_deletes_nothing(registered: Tools) -> None:
     assert sorted(registered) == sorted(TOOLS)
-    assert len(registered) == 33
+    assert len(registered) == 34
     assert not [name for name in registered if re.search("delete|remove|trash", name)]
     source = (APP / "server.py").read_text()
     assert set(re.findall(r"\[SHORTCUTS, ([^,]+),", source)) == {'"list"', '"run"'}

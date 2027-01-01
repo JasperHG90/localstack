@@ -1,15 +1,15 @@
 """The MCP server for the operator's apps on the MacBook. MacTools.app starts it.
 
 It reads Calendar, Reminders, Contacts, Mail, Notes, Messages, WhatsApp, Signal, Telegram, Voice
-Memos and three folders, and asks Apple Maps. It writes events, reminders and mail drafts, and it
-controls Spotify. TOOLS is the whole list: no tool sends or deletes anything, because a mail or a
-message can carry instructions for the model. One exception: a shortcut does what the operator
-built it to do, so Hermes's config asks them before `shortcuts_run`.
+Memos, PDFs, pictures and three folders, and asks Apple Maps. It writes events, reminders and mail
+drafts, and it controls Spotify. TOOLS is the whole list: no tool sends or deletes anything, because
+a mail or a message can carry instructions for the model. One exception: a shortcut does what the
+operator built it to do, so Hermes's config asks them before `shortcuts_run`.
 
-Calendar, Reminders, Contacts and Maps go through `MacTools call`. The rest are databases that need
-Full Disk Access, opened read-only. Their formats are Apple's and WhatsApp's own and may change
-with an update. Telegram is a sign-in of its own: `server.py telegram`, once, by a person. A
-package that is not in Python itself is imported by the function that needs it.
+Calendar, Reminders, Contacts, Maps, PDFs and pictures go through `MacTools call`. The rest are
+databases that need Full Disk Access, opened read-only. Their formats are Apple's and WhatsApp's own
+and may change with an update. Telegram is a sign-in of its own: `server.py telegram`, once, by a
+person. A package that is not in Python itself is imported by the function that needs it.
 
 The window of MacTools asks `server.py overview` and `server.py shortcuts`.
 """
@@ -57,6 +57,7 @@ SIGNAL = HOME / "Library/Application Support/Signal"
 # What a person's sign-ins left, for this user only: Signal's key and the Telegram session.
 OWN = HOME / "Library/Application Support/MacTools"
 FOLDERS = ("Desktop", "Documents", "Downloads")
+IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".gif", ".webp")
 APPLE_EPOCH = 978307200
 MAX_TEXT = 20_000
 MAX_ROWS = 100
@@ -900,12 +901,15 @@ def files_list(folder: str = "Documents", name: str = "", limit: int = 50) -> An
     ]
 
 
-def files_read(path: str) -> Row:
-    """The text of one file: plain text, Word, RTF, OpenDocument or a web page."""
-    found = inside(path)
-    if not found.is_file():
-        raise Refused("that is a folder")
-    if found.suffix.lower() in (".doc", ".docx", ".rtf", ".odt", ".html", ".htm"):
+def file_text(found: Path) -> str:
+    """The text of a file in one of FOLDERS. PDFs and pictures are read on the Mac."""
+    suffix = found.suffix.lower()
+    if suffix == ".pdf" or suffix in IMAGES:
+        text = call("read_text", path=str(found))
+        if not isinstance(text, str):
+            raise Refused("this file could not be turned into text")
+        return text
+    if suffix in (".doc", ".docx", ".rtf", ".odt", ".html", ".htm"):
         done = subprocess.run(
             ["/usr/bin/textutil", "-convert", "txt", "-stdout", str(found)],
             capture_output=True,
@@ -919,7 +923,58 @@ def files_read(path: str) -> Row:
             raw = file.read(MAX_TEXT * 4)
     if b"\0" in raw:
         raise Refused("this is not a text file")
-    return {"path": path, "text": cut(raw.decode("utf-8", "replace"))}
+    return raw.decode("utf-8", "replace")
+
+
+def files_read(path: str) -> Row:
+    """The text of one file: plain text, Word, RTF, OpenDocument, a web page, a PDF or a picture,
+    the last two read on the Mac."""
+    found = inside(path)
+    if not found.is_file():
+        raise Refused("that is a folder")
+    return {"path": path, "text": cut(file_text(found))}
+
+
+def files_search(text: str, folder: str = "", limit: int = 20) -> Any:
+    """Files whose text contains this text, in Desktop, Documents or Downloads, last changed first.
+    Opens each file itself, because Spotlight is off on the MacBook."""
+    asked = text.strip().lower()
+    if not asked:
+        raise Refused("give the text to find")
+    if folder and folder not in FOLDERS:
+        raise Refused(f"only {', '.join(FOLDERS)} can be searched")
+    found = []
+    for name in (folder,) if folder else FOLDERS:
+        top = inside(name)
+        if not top.is_dir():
+            raise Refused("that is a file")
+        for path in top.rglob("*"):
+            if path.is_symlink() or not path.is_file():
+                continue
+            if any(part.startswith(".") for part in path.relative_to(top).parts):
+                continue
+            try:
+                content = file_text(path)
+            except (Refused, OSError, subprocess.SubprocessError):
+                continue
+            at = content.lower().find(asked)
+            if at < 0:
+                continue
+            state = path.stat()
+            snippet = " ".join(content[max(0, at - 80) : at + len(asked) + 80].split())
+            found.append(
+                (
+                    state.st_mtime,
+                    {
+                        "path": str(path.relative_to(HOME.resolve())),
+                        "changed": when(state.st_mtime),
+                        "size": state.st_size,
+                        "snippet": snippet,
+                    },
+                )
+            )
+    found.sort(key=lambda item: item[0], reverse=True)
+    return [row for _, row in found[: limited(limit)]]
 
 
 # --- Spotify
@@ -1192,6 +1247,7 @@ TOOLS = (
     telegram_read,
     files_list,
     files_read,
+    files_search,
     spotify_now,
     spotify_control,
     shortcuts_list,

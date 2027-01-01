@@ -1,4 +1,4 @@
-// Calendar, Reminders, Contacts and Maps for Hermes, and the program macOS asks about.
+// Calendar, Reminders, Contacts, Maps, PDFs and pictures for Hermes, and the program macOS asks about.
 //
 //   MacTools                 opened by a person: the window in window.swift
 //   MacTools serve           starts itself again as its own responsible process, then runs the MCP
@@ -13,7 +13,9 @@ import Contacts
 import EventKit
 import Foundation
 import MapKit
+import PDFKit
 import Security
+import Vision
 
 @_silgen_name("responsibility_spawnattrs_setdisclaim")
 func setDisclaim(_ attributes: UnsafeMutablePointer<posix_spawnattr_t?>, _ disclaim: Int32) -> Int32
@@ -325,6 +327,65 @@ func travel(_ input: Object) throws -> Any {
   ]
 }
 
+// --- PDFs and pictures
+
+func recognize(_ picture: CGImage) throws -> String {
+  let request = VNRecognizeTextRequest()
+  request.recognitionLevel = .accurate
+  request.recognitionLanguages = ["nl-NL", "en-US"]
+  request.usesLanguageCorrection = true
+  let handler = VNImageRequestHandler(cgImage: picture, options: [:])
+  do { try handler.perform([request]) } catch {
+    throw Refused(why: "this picture could not be read: \(error.localizedDescription)")
+  }
+  let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+  return lines.joined(separator: "\n")
+}
+
+func readImage(_ url: URL) throws -> String {
+  guard let image = NSImage(contentsOf: url),
+    let picture = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+  else { throw Refused(why: "this picture could not be opened") }
+  return try recognize(picture)
+}
+
+func readPDF(_ url: URL) throws -> String {
+  guard let document = PDFDocument(url: url) else {
+    throw Refused(why: "this PDF could not be opened")
+  }
+  var pages: [String] = []
+  for number in 0..<document.pageCount {
+    guard let page = document.page(at: number) else { continue }
+    if let words = page.string, !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      pages.append(words)
+    }
+  }
+  if pages.isEmpty {
+    // A scan saved as a PDF has no text layer: read its pages as pictures instead.
+    for number in 0..<document.pageCount {
+      guard let page = document.page(at: number) else { continue }
+      let image = page.thumbnail(of: NSSize(width: 1600, height: 1600), for: .mediaBox)
+      if let picture = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+        pages.append(try recognize(picture))
+      }
+    }
+  }
+  return pages.joined(separator: "\n\n")
+}
+
+func readText(_ input: Object) throws -> Any {
+  guard let value = input["path"] as? String, !value.isEmpty else {
+    throw Refused(why: "path is missing")
+  }
+  let url = URL(fileURLWithPath: value)
+  switch url.pathExtension.lowercased() {
+  case "pdf": return try readPDF(url)
+  case "png", "jpg", "jpeg", "heic", "heif", "tif", "tiff", "bmp", "gif", "webp":
+    return try readImage(url)
+  default: throw Refused(why: "this file is not a PDF or a picture")
+  }
+}
+
 // MARK: the program
 
 func answer(_ action: String, _ input: Object) throws -> Any {
@@ -335,7 +396,7 @@ func answer(_ action: String, _ input: Object) throws -> Any {
   case "reminder_lists", "reminders", "create_reminder", "update_reminder":
     try need(status(.reminder), "Reminders")
   case "contacts": try need(contactsStatus(), "Contacts")
-  case "maps_search", "maps_travel": break
+  case "maps_search", "maps_travel", "read_text": break
   default: throw Refused(why: "unknown action \(action)")
   }
   switch action {
@@ -349,6 +410,7 @@ func answer(_ action: String, _ input: Object) throws -> Any {
   case "update_reminder": return try updateReminder(input)
   case "maps_search": return try places(input["text"]).prefix(10).map(describe)
   case "maps_travel": return try travel(input)
+  case "read_text": return try readText(input)
   default: return try contacts(input)
   }
 }
