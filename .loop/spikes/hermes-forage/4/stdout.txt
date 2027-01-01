@@ -1,0 +1,71 @@
+VM available memory 18978 MB
+forage 1.4.5 healthy after 4.3 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+[en] best way to descale a kettle: 5 results, 22.4 s, engines {'google': 'ok'} 
+    with a URL 3, url_source ['cite', 'cite', 'resolved', 'unresolved', 'unresolved'], no-URL count per engine {'google': 9}
+    - https://www.coolblue.nl/en/advice/kettle-descaling.html?srsltid=AY6E963kFiC17i2_ | How do you descale your kettle?
+    - https://www.bbcgoodfood.com/How%20to | How to descale a kettle
+    - (no url) | The Simplest Way to Clean & Descale a Kettle + TINECO ...
+[en] difference between tcp and udp: 5 results, 21.7 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'resolved', 'resolved', 'resolved', 'resolved'], no-URL count per engine {'google': 6}
+    - https://www.geeksforgeeks.org/computer-networks/differences-between-tcp-and-udp/ | TCP vs UDP
+    - https://www.reddit.com/r/explainlikeimfive/comments/66i0ta/eli5_the_difference_b | ELI5: The difference between TCP vs UDP
+    - https://networklessons.com/network-fundamentals/introduction-to-tcp-and-udp | Introduction to TCP and UDP
+[en] when does daylight saving time start in europe 2027: 5 results, 22.2 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'cite', 'cite', 'cite', 'resolved'], no-URL count per engine {'google': 9}
+    - https://www.timeanddate.com/time/dst/2027.html | Daylight Saving Time Around the World 2027
+    - https://en.wikipedia.org/wiki | Summer time in Europe
+    - https://www.facebook.com/fb-answers | Time Change in Europe 2027
+[en] postgres index types explained: 5 results, 21.2 s, engines {'google': 'ok'} 
+    with a URL 4, url_source ['cite', 'cite', 'cite', 'resolved', 'unresolved'], no-URL count per engine {'google': 9}
+    - https://www.postgresql.org/docs/current/indexes-types.html | Documentation: 19: 11.2. Index Types
+    - (no url) | Understanding the 9 Types of Indexes in PostgreSQL - Leapcel
+    - https://www.postgresql.org/docs/current/indexes | Documentation: 19: Chapter 11. Indexes
+[en] sourdough starter not rising: 5 results, 21.5 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'resolved', 'resolved', 'resolved', 'resolved'], no-URL count per engine {'google': 6}
+    - https://www.reddit.com/r/Sourdough/comments/14ik1wc/sourdough_starter_not_rising | Sourdough starter not rising
+    - https://www.theclevercarrot.com/2018/03/troubleshooting-your-sourdough-starter/ | Troubleshooting Your Sourdough Starter
+    - https://thesourdoughjourney.com/faq-starter-troubleshooting/ | FAQ - Starter Troubleshooting
+[en] latest stable linux kernel version: 5 results, 35.0 s, engines {'google': 'ok'} 
+    with a URL 4, url_source ['cite', 'cite', 'cite', 'resolved', 'unresolved'], no-URL count per engine {'google': 9}
+    - https://www.kernel.org/ | The Linux Kernel Archives
+    - https://en.wikipedia.org/wiki | Linux kernel version history
+    - (no url) | Which distro uses the most up-to-date kernel?
+[nl] hoe laat gaat de zon onder in januari: 5 results, 21.2 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'resolved', 'resolved', 'resolved', 'resolved'], no-URL count per engine {'google': 6}
+    - https://www.buienradar.nl/nederland/zon-en-wolken/zonsopkomst-en-ondergang | Zonsopkomst en -ondergang
+    - https://zonsondergang.info/ | Zonsondergang.info - 2027 - Amsterdam - Wanneer gaat de ...
+    - https://www.msimons.nl/tools/daglicht-tabel/ | Overzicht zonsopkomst en zonsondergang in 2027
+[nl] verschil tussen hypotheekvormen: 5 results, 21.7 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'resolved', 'resolved', 'resolved', 'resolved'], no-URL count per engine {'google': 6}
+    - https://www.hypotheker.nl/begrippenlijst/hypotheek-afsluiten/hypotheekvormen/ | Hypotheekvormen in 2026
+    - https://www.hypotheekshop.nl/hypotheek/hypotheekvormen/ | Hypotheekvormen: Bekijk hier alle soorten hypotheken
+    - https://financielemeesters.nl/hypotheekvormen/ | Hypotheekvormen: Alle soorten hypotheek
+[nl] beste tijd om tulpenbollen te planten: 5 results, 21.5 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'resolved', 'resolved', 'resolved', 'resolved'], no-URL count per engine {'google': 6}
+    - https://bulbs4you.nl/blogs/news/wanneer-tulpen-bollen-planten-voor-een-kleurrijk | Wanneer tulpen bollen planten voor een kleurrijke lente
+    - https://www.gardenersworldmagazine.nl/groene-school/kweken/tulpenbollen-planten- | Tulpenbollen planten, wanneer en hoe doe je dat?
+    - https://www.youtube.com/watch?v=g0JfAh89VLo | Waarom plant je tulpen beter pas vanaf eind oktober? 🌷 I ...
+[nl] openingstijden rijksmuseum: 5 results, 21.6 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'resolved', 'resolved', 'resolved', 'resolved'], no-URL count per engine {'google': 6}
+    - https://www.rijksmuseum.nl/nl/bezoek/praktische-info/openingstijden-en-prijzen | Openingstijden en prijzen
+    - https://www.rijksmuseum.nl/nl/bezoek/praktische-info | Praktische info
+    - https://www.rijksmuseum.nl/nl/bezoek | Bezoek het Rijksmuseum
+[nl] fiets lekke band plakken stappen: 5 results, 34.1 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'resolved', 'resolved', 'resolved', 'resolved'], no-URL count per engine {'google': 6}
+    - https://www.anwb.nl/fiets/onderhoud/fietsband-plakken | Fietsband plakken, hoe doe je dat?
+    - https://www.youtube.com/watch?v=EF_r_OcT5PM | Hoe plak ik een fietsband?
+    - https://www.hamminkfietsplezier.nl/fietsband-plakken-in-6-simpele-stappen/ | Fietsband plakken in 6 simpele stappen
+[nl] wat is de btw op boeken: 5 results, 22.1 s, engines {'google': 'ok'} 
+    with a URL 5, url_source ['cite', 'cite', 'cite', 'cite', 'resolved'], no-URL count per engine {'google': 9}
+    - https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zake | Btw-tarief boeken
+    - https://www.belastingdienst.nl/boeken_en_periodieken | Btw-tarief boeken, dagbladen, weekbladen en andere ...
+    - https://www.boekengilde.nl/Kennisbank | BTW / belasting op boeken
+
+12 queries, 14 result pages asked, failed pages: [('google', 'challenge'), ('google', 'challenge')]
+google: asked in 12 queries, answered 12, challenged pages 2
+bing: asked in 0 queries, answered 0, challenged pages 0
+duckduckgo: asked in 0 queries, answered 0, challenged pages 0
+time: median 21.7 s, fastest 21.2 s, slowest 35.0 s
+results: 60 in all, 56 with a URL, of 60 asked
+queries with 3 or more results that have a URL: 12 of 12
