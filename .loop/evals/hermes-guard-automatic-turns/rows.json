@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "A turn that a typed Telegram message started still uses everything the guard keeps for the operator.",
+      "fails_when": "With platform telegram, no scheduled job, and _SESSION_TURN_EVENT holding a message whose internal and inherit_channel_pin are both False, the hook does not return None for mcp__mac__events or session_search in every form of shapes(), for cronjob_manage with action run on the brief, or for delegate_task with action steer. To show that the message decides, it also fails when the same hook does not answer action 'block' for mcp__mac__events once that message has internal True. The builder writes this test. guard_in called with only its present arguments must give a typed message, so that tests from other branches keep working.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_a_typed_turn_keeps_the_operators_tools -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The guard refuses a Mac tool in a Telegram turn whose message is marked internal, such as a /loop tick.",
+      "fails_when": "With platform telegram, no scheduled job, and a turn message with internal True and inherit_channel_pin False, the hook does not answer action 'block' for mcp__mac__events in any one form of shapes(). The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_an_internal_turn_cannot_use_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The guard refuses a Mac tool in a Telegram turn whose message is marked inherit_channel_pin, such as a later /goal round on Hermes's older path.",
+      "fails_when": "With platform telegram, no scheduled job, and a turn message with internal False and inherit_channel_pin True, the hook does not answer action 'block' for mcp__mac__events in any one form of shapes(). The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_a_turn_with_an_inherited_pin_cannot_use_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "The guard refuses a Mac tool in a Telegram turn that has no message.",
+      "fails_when": "With platform telegram, no scheduled job, and _SESSION_TURN_EVENT present but holding None, the hook does not answer action 'block' for mcp__mac__events in any one form of shapes(). The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_a_turn_without_a_message_cannot_use_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The guard refuses a Mac tool when the turn's message lacks a mark, and does not take a missing mark as off.",
+      "fails_when": "With platform telegram and no scheduled job, for any of three messages (no attribute internal and inherit_channel_pin False; internal False and no attribute inherit_channel_pin; neither attribute), the hook raises or does not answer action 'block' for mcp__mac__events in any one form of shapes(). The builder writes this test, parametrized over the three messages.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_a_message_without_a_mark_cannot_use_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "When an update of Hermes moved the private name, the guard refuses a Mac tool and says that Hermes did not say who started the turn.",
+      "fails_when": "With platform telegram, no scheduled job, and a gateway.session_context that has get_session_env but no _SESSION_TURN_EVENT, the hook raises, does not answer action 'block' for mcp__mac__events in any one form of shapes(), or answers with a message that lacks the words 'did not say who started'. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_a_moved_private_name_refuses_the_mac_and_says_why -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "The guard refuses session_search in a Telegram turn that no message of the operator started.",
+      "fails_when": "With platform telegram and no scheduled job, in any of five states (internal True; inherit_channel_pin True; message None; a message without the two marks; no _SESSION_TURN_EVENT in the module), the hook raises or does not answer action 'block' for session_search in any one form of shapes(). The builder writes this test, parametrized over the five states.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_an_automatic_turn_cannot_search_earlier_sessions -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "The guard refuses a change or a run of a job that reads the Mac in a Telegram turn that no message of the operator started.",
+      "fails_when": "With platform telegram, no scheduled job, and the jobs BRIEF and NEWS stored, in any of the five states of r7, the hook raises or does not answer action 'block' for cronjob_manage on BRIEF, named by id or by name, with any of the actions update, run, run_now, pause, resume, remove, cancel and ' Update '. The builder writes this test, parametrized over the five states.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_an_automatic_turn_cannot_change_the_brief -q",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "The guard refuses a direct delegate_task with the action steer, however Hermes lets it be spelled, in a Telegram turn that no message of the operator started.",
+      "fails_when": "With platform telegram and no scheduled job, in any of the five states of r7, the hook raises or does not answer action 'block' for delegate_task with subagent_id, message and any of the actions 'steer', 'STEER', ' Steer ' and '\\tsteer\\n'. The builder writes this test, parametrized over the five states.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_an_automatic_turn_cannot_steer_delegated_work -q",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "The guard refuses a steer of delegated work inside tool_call in a Telegram turn that no message of the operator started.",
+      "fails_when": "With platform telegram and no scheduled job, in any of the five states of r7, the hook raises or does not answer action 'block' for tool_call that names delegate_task with the action 'steer' or ' Steer ', in any of four shapes: name and arguments at the top; a list under calls; calls as JSON text; arguments as JSON text. It also fails when a list under calls with a harmless call (terminal) before the steer is not blocked. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_an_automatic_turn_cannot_steer_inside_tool_call -q",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "The refusal of steer is limited to Telegram: scheduled jobs and other chats still steer their own delegated work.",
+      "fails_when": "The hook does not return None for delegate_task with action steer, called directly or in tool_call, in a scheduled job (platform cron, HERMES_CRON_SESSION 1) or on platform email, a2a, desktop, api_server or cli, each with the turn message None and with internal True. To show that the refusal exists, it also fails when the same call on platform telegram with internal True is not answered with action 'block'. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_steer_is_refused_only_in_telegram -q",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "Delegated work that a typed message started keeps the Mac's tools while an automatic turn runs in the same chat.",
+      "fails_when": "_SESSION_TURN_EVENT is a real contextvars.ContextVar. A context is copied while it holds a typed message, then the main context gets a message with internal True. The same registered hook, run for mcp__mac__events in a worker thread inside the copied context, does not return None, or run in the main context does not answer action 'block'. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_delegated_work_of_a_typed_turn_keeps_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r13",
+      "behavior": "An automatic turn in Telegram keeps every tool that the guard does not hold for the operator.",
+      "fails_when": "With platform telegram, no scheduled job, and a turn message with internal True, the hook does not return None for any of: each name in OTHERS, market_data and market_board in every form of shapes(); delegate_task called directly with no action, and with action list, stop, continue and spawn; cronjob_manage with action list, and with action update on NEWS. To show that the turn is an automatic one, it also fails when the same hook does not answer action 'block' for mcp__mac__events. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_an_automatic_turn_keeps_the_other_tools -q",
+      "judgment": false
+    },
+    {
+      "id": "r14",
+      "behavior": "After an update of Hermes moved the private name, the tools that the guard does not hold for the operator keep working.",
+      "fails_when": "With platform telegram, no scheduled job, and a gateway.session_context without _SESSION_TURN_EVENT, the hook raises or does not return None for any of: each name in OTHERS in every form of shapes(); delegate_task called directly with no action and with action list; cronjob_manage with action list, and with action update on NEWS. To show that the name is missing for a judged call, it also fails when the same hook does not answer action 'block' for mcp__mac__events. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_a_moved_private_name_leaves_the_other_tools_alone -q",
+      "judgment": false
+    },
+    {
+      "id": "r15",
+      "behavior": "A message with both marks off does not open the operator's tools outside Telegram or in a scheduled job: the earlier checks stay.",
+      "fails_when": "With a turn message whose internal and inherit_channel_pin are both False, the hook does not answer action 'block' for mcp__mac__events or session_search in any one form of shapes(), or for cronjob_manage with action run on BRIEF, on platform email, a2a, desktop, api_server, cli or the empty platform without a scheduled job, or on platform telegram or cron with HERMES_CRON_SESSION 1 where the running job is NEWS. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_a_message_outside_telegram_opens_nothing -q",
+      "judgment": false
+    },
+    {
+      "id": "r16",
+      "behavior": "The morning brief is judged by its own checks only, whatever the turn's message is.",
+      "fails_when": "In a scheduled run of BRIEF, with the turn message None, typed or internal True, or with no _SESSION_TURN_EVENT in the module, the hook does not return None for the first six mcp__mac__mail_read calls of one round, or does not answer action 'block' for the seventh, for mcp__mac__mail_draft, or for mcp__mac__mail_read when the run began as WIDER. The builder writes this first test. It also fails when one of the four existing tests of the brief that the command names fails; their assertions stay as they are.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_the_brief_does_not_depend_on_the_turns_message tests/test_mac_tools.py::test_only_a_job_that_can_do_nothing_else_reads_the_mac tests/test_mac_tools.py::test_the_brief_calls_only_reading_tools tests/test_mac_tools.py::test_a_scheduled_job_gets_six_mac_calls_a_round tests/test_mac_tools.py::test_the_script_makes_one_brief_that_the_guard_lets_read -q",
+      "judgment": false
+    },
+    {
+      "id": "r17",
+      "behavior": "Each refusal in an automatic Telegram turn tells the model to ask the operator for a new message in the chat.",
+      "fails_when": "With platform telegram, no scheduled job, and a turn message with internal True, the message of the refusal lacks the words 'new message' for any of: mcp__mac__events, session_search, cronjob_manage with action run on BRIEF, and delegate_task with action steer; or it lacks them for mcp__mac__events when the module has no _SESSION_TURN_EVENT. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_the_refusal_asks_for_a_new_message -q",
+      "judgment": false
+    },
+    {
+      "id": "r18",
+      "behavior": "The how-to tells the operator that a turn Hermes starts by itself cannot use the Mac, and that a new message can.",
+      "fails_when": "docs/how-to/let-hermes-use-your-mac-apps.md has no single paragraph that holds all of `/loop`, `/goal` and the words 'new message'. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_the_how_to_says_that_an_automatic_turn_cannot_use_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r19",
+      "behavior": "The Hermes component page names the private code that the guard reads and what an update that moves it does.",
+      "fails_when": "The section \"The Mac's apps\" of .okf/components/hermes.md has no single list item that holds `_SESSION_TURN_EVENT`, `session_search`, `steer` and the word 'update'. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_the_component_page_names_the_turns_message -q",
+      "judgment": false
+    },
+    {
+      "id": "r20",
+      "behavior": "ADR 0081 and ADR 0090 each have a dated correction that says the guard now asks which message started the turn.",
+      "fails_when": "In either record, no list item under '## Corrections' that starts with a date as '- YYYY-MM-DD:' holds both the whole words 'turn' and 'message'. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_the_records_say_turn_where_they_said_chat -q",
+      "judgment": false
+    },
+    {
+      "id": "r21",
+      "behavior": "No text that describes the guard still says that being in the operator's Telegram chat is enough.",
+      "fails_when": "A sentence in the guard's docstring, in the description in mac_tools_guard.yaml, in the how-to, or in the component page's section on the Mac's apps still gives the Telegram chat as the only condition, without the operator's message, or contradicts what the guard does for delegated work, `/goal resume` or a message that joins a running automatic turn. The bodies of the two decision records are left as written and do not count.",
+      "judgment": true
+    }
+  ]
+}
