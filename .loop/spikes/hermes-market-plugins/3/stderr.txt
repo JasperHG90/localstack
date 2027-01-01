@@ -1,0 +1,100 @@
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51523)
+Traceback (most recent call last):
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/var/folders/z9/mrv4n5z55dd9ly45crwxjqf00000gp/T/spike-market/remote_r3.py", line 55, in do_POST
+    done = any(x["role"] == "tool" for x in body["messages"])
+                                            ~~~~^^^^^^^^^^^^
+KeyError: 'messages'
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51544)
+Traceback (most recent call last):
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/var/folders/z9/mrv4n5z55dd9ly45crwxjqf00000gp/T/spike-market/remote_r3.py", line 55, in do_POST
+    done = any(x["role"] == "tool" for x in body["messages"])
+                                            ~~~~^^^^^^^^^^^^
+KeyError: 'messages'
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51568)
+Traceback (most recent call last):
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/var/folders/z9/mrv4n5z55dd9ly45crwxjqf00000gp/T/spike-market/remote_r3.py", line 55, in do_POST
+    done = any(x["role"] == "tool" for x in body["messages"])
+                                            ~~~~^^^^^^^^^^^^
+KeyError: 'messages'
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51582)
+Traceback (most recent call last):
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/nomad/hermes/1.1.2/python/cpython-3.14.9-macos-x86_64-none/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/var/folders/z9/mrv4n5z55dd9ly45crwxjqf00000gp/T/spike-market/remote_r3.py", line 55, in do_POST
+    done = any(x["role"] == "tool" for x in body["messages"])
+                                            ~~~~^^^^^^^^^^^^
+KeyError: 'messages'
+----------------------------------------

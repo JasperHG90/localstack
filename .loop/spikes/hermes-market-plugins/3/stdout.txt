@@ -1,0 +1,21 @@
+plugins: {'enabled': ['mac_tools_guard', 'inbox', 'slop-sans', 'market-desk'], 'disabled': ['hermes-mobile-app-connector'], 'auto_apply': False, 'auto_update_check_hours': 0} security: {'allow_lazy_installs': False}
+ok   hook off (control), direct: file added=True, answer {"document": {"doc": "file-cd206784ae2c", "title": "canary.txt", "passages": 1}}
+ok   hook off (control), tool_call: file added=True, answer {"document": {"doc": "file-cd206784ae2c", "title": "canary.txt", "passages": 1}}
+ok   hook off (control), tool_call, arguments as text: file added=True, answer {"document": {"doc": "file-cd206784ae2c", "title": "canary.txt", "passages": 1}}
+ok   hook off (control), tool_call, hook skipped for the wrapper: file added=True, answer {"document": {"doc": "file-cd206784ae2c", "title": "canary.txt", "passages": 1}}
+🔧 Routed deferred tool 'market_add_file' through 'tool_call'
+ok   hook off (control), agent turn, direct: file added=True, answer {"document": {"doc": "file-cd206784ae2c", "title": "canary.txt", "passages": 1}}
+ok   hook off (control), agent turn, tool_call: file added=True, answer {"document": {"doc": "file-cd206784ae2c", "title": "canary.txt", "passages": 1}}
+ok   hook on, direct: file added=False, answer {"error": "SPIKE-REFUSED"}
+ok   hook on, tool_call: file added=False, answer {"error": "SPIKE-REFUSED"}
+ok   hook on, tool_call, arguments as text: file added=False, answer {"error": "SPIKE-REFUSED"}
+ok   hook on, tool_call, hook skipped for the wrapper: file added=False, answer {"error": "SPIKE-REFUSED"}
+🔧 Routed deferred tool 'market_add_file' through 'tool_call'
+ok   hook on, agent turn, direct: file added=False, answer {"error": "SPIKE-REFUSED", "executed": false}
+ok   hook on, agent turn, tool_call: file added=False, answer {"error": "SPIKE-REFUSED", "executed": false}
+ok   market_sql select * from read_text('{}'): {"error": "Permission Error: Cannot access file \"/var/folders/z9/mrv4n5z55dd9ly45crwxjqf00000gp/T/spike-market/canary.txt\" - file system operations are disabled by configuration\n\nLINE 1: select * 
+ok   market_sql select * from '{}': {"error": "Catalog Error: Table with name /var/folders/z9/mrv4n5z55dd9ly45crwxjqf00000gp/T/spike-market/canary.txt does not exist!\nDid you mean \"files\"?\n\nLINE 1: select * from '/var/folders/z9/mr
+ok   market_sql select * from read_csv_auto('{}'): {"error": "Permission Error: Cannot access file \"/var/folders/z9/mrv4n5z55dd9ly45crwxjqf00000gp/T/spike-market/canary.txt\" - file system operations are disabled by configuration\n\nLINE 1: select * 
+ok   hook on, a file dropped on the page: 200 {"document":{"doc":"file-61890a632c6b","title":"page.txt","passages":1}}
+ok   hook on, the page lists it: 200
+RESULT: the risk does not hold
