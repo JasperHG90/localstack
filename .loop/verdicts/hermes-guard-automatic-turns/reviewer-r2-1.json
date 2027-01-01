@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "guard() read the turn's message for every tool call in the chat, and an unset _SESSION_TURN_EVENT raised LookupError, so Hermes would refuse every tool there. turn_problem() now catches any exception.",
+      "anchor": "deployments/applications/services/hermes/mac_tools_guard.py:102",
+      "category": "contract",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "d4fe442454c071805f5c2592bb24cf52ecd288e2111cc88569eb3794dd2ebd3e",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T21:08:17+00:00",
+  "checklist": null
+}
