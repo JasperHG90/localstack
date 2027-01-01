@@ -1,0 +1,21 @@
+VM available memory 18986 MB
+forage 1.4.5 healthy after 5.8 s
+runtime, caps dropped, caps added, shm: runsc [ALL] [] 67108864
+search: 5 results, 22.2 s, engines {'google': 'ok'} 
+   https://www.iea.org/reports/the-future-of-heat-pumps/how-a-heat-pump-works | How a heat pump works - The Future of Heat Pumps
+   https://energysavingtrust.org.uk/advice/in-depth-guide-to-heat-pumps/ | Heat pumps: how they work, costs and savings
+   https://en.wikipedia.org/wiki/Heat_pump | Heat pump
+   https://www.reddit.com/r/explainlikeimfive/comments/163jmv8/eli5_how_does_a_heat_pump_work/ | ELI5 how does a heat pump work? : r/explainlikeimfive
+    | How Do Heat Pumps Work? | Heat Pumps Explained
+result pages asked, and failures: (1, [])
+static: method browser+readability, 958 chars, 3.6 s 
+browser: method browser+readability, 1064 chars, 1.7 s 
+browser flags seen: ['--disable-dev-shm-usage', '--disable-gpu', '--no-sandbox', '--no-zygote']
+capabilities in the container: CapEff:	0000000000000000
+kernel: Linux version 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016
+none             64M     0   64M   0% /dev/shm
+log: 2027-01-01 19:15:38,677 INFO app.display: Xvfb started on DISPLAY=:99 (headful browser)
+log: 2027-01-01 19:16:03,492 WARNING app.serp: 6 of 10 google results came back without a URL: the redirect token did not resolve
+log: 2027-01-01 19:16:06,571 WARNING app.browser: Scrapling session recreated (reopen after idle)
+log: 2027-01-01 19:16:08,702 WARNING app.proctree: Janitor: orphan browser session 234 (235/chrome_crashpad)
+browser page rendered: True | a search engine's page rendered: True
