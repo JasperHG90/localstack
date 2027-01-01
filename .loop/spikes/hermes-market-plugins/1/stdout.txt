@@ -1,0 +1,13 @@
+plugins: {'enabled': ['mac_tools_guard', 'inbox', 'slop-sans', 'market-desk'], 'disabled': ['hermes-mobile-app-connector'], 'auto_apply': False, 'auto_update_check_hours': 0} security: {'allow_lazy_installs': False}
+│ inbox                   │ enabled     │ 0.1.1   │ hermes inbox: one read-only view of everything in flight for the active profile. Stalled or dropped delegations, failed cron runs,       │ user    │
+│ mac_tools_guard         │ enabled     │ 1.2.0   │ Refuses the Mac's apps to every session but the operator's Telegram chat and a job that only reads them                                  │ user    │
+│ market-desk             │ enabled     │ 1.1.0   │ Prices, SEC filings and your own files on one desk beside your chat. Hermes researches with OpenBB, edgartools, DuckDB and Haystack, and │ user    │
+│ slop-sans               │ enabled     │ 1.0.0   │ Shows Hermes chats in Slop Sans, the font that puts a red squiggle under AI clichés. Works on replies, your messages and the message box │ user    │
+ok   mac_tools_guard loaded (error=None)
+ok   inbox loaded (error=None)
+ok   slop-sans loaded (error=None)
+ok   market-desk loaded (error=None)
+ok   tools ['market_add_file', 'market_board', 'market_cite', 'market_data', 'market_search', 'market_sql']
+ok   /inbox answers: '◆ Needs attention (0)'
+ok   dashboard: market-desk page API -> 200 {"email":"","watchlist":["NVDA","AMD","AVGO","TSM","MSFT","AAPL","GOOGL","JPM"],"ready":false,"install":"idle","error":""}
+FAIL dashboard: /api/desktop-plugins/root -> 404

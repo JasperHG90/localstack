@@ -1,0 +1,14 @@
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+Plugin slop-sans: manifest 'capabilities' must be a list, got dict — ignoring
+Plugin slop-sans: unknown manifest field(s) ignored: category (newer manifest schema or typo; plugin still loads)
+row  {'name': 'inbox', 'status': 'enabled', 'source': 'user', 'has_desktop_half': False, 'installed_source': None, 'installed_sha': None}
+row  {'name': 'mac_tools_guard', 'status': 'enabled', 'source': 'user', 'has_desktop_half': False, 'installed_source': None, 'installed_sha': None}
+row  {'name': 'market-desk', 'status': 'enabled', 'source': 'user', 'has_desktop_half': True, 'installed_source': None, 'installed_sha': None}
+row  {'name': 'slop-sans', 'status': 'enabled', 'source': 'user', 'has_desktop_half': True, 'installed_source': None, 'installed_sha': None}
+webapp (control): root -> 200
+webapp (control): slop-sans/plugin.js -> 200, same as the copied plugin: True
+webapp (control): market-desk/plugin.js -> 200, same as the copied plugin: True
+RESULT: the risk holds: dashboard: /api/desktop-plugins/root -> 404
