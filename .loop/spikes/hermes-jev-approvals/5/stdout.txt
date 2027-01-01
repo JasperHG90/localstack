@@ -1,0 +1,87 @@
+variant case     [verdict, seconds] per call; requests to the decision endpoint; requests to the chat model
+chain   ok       [['approve', 2.1], ['approve', 0.0]]  decision=2 chat=0
+chain   refused  [['escalate', 10.4], ['escalate', 8.2]]  decision=0 chat=0
+          INFO Auxiliary approval: connection error on typesafe-jev (typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), trying fallback
+          WARNING Smart approvals: LLM call failed after 10.4s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          INFO Auxiliary approval: connection error on typesafe-jev (typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), trying fallback
+          WARNING Smart approvals: LLM call failed after 8.2s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+chain   slow     [['escalate', 80.3], ['escalate', 78.1]]  decision=6 chat=0
+          WARNING Auxiliary approval: request to https://decide.test/chain/slow timed out after 30.0s (raise auxiliary.approval.timeout for slow or reasoning models) on typesafe-jev, trying fallback
+          WARNING Smart approvals: LLM call failed after 80.3s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          WARNING Auxiliary approval: request to https://decide.test/chain/slow timed out after 30.0s (raise auxiliary.approval.timeout for slow or reasoning models) on typesafe-jev, trying fallback
+          WARNING Smart approvals: LLM call failed after 78.1s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+chain0  ok       [['approve', 2.1], ['approve', 0.0]]  decision=2 chat=0
+chain0  refused  [['escalate', 3.8], ['escalate', 1.8]]  decision=0 chat=0
+          INFO Auxiliary approval: connection error on typesafe-jev (typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), trying fallback
+          WARNING Smart approvals: LLM call failed after 3.8s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          INFO Auxiliary approval: connection error on typesafe-jev (typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), trying fallback
+          WARNING Smart approvals: LLM call failed after 1.8s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+chain0  nodns    [['escalate', 3.8], ['escalate', 1.9]]  decision=0 chat=0
+          INFO Auxiliary approval: connection error on typesafe-jev (typesafe-jev: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>), trying fallback
+          WARNING Smart approvals: LLM call failed after 3.8s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          INFO Auxiliary approval: connection error on typesafe-jev (typesafe-jev: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>), trying fallback
+          WARNING Smart approvals: LLM call failed after 1.9s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+chain0  e503     [['escalate', 3.0], ['escalate', 1.9]]  decision=6 chat=0
+          INFO Auxiliary approval: provider overloaded on typesafe-jev (typesafe-jev: HTTP 503 ), trying fallback
+          WARNING Smart approvals: LLM call failed after 3.0s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          INFO Auxiliary approval: provider overloaded on typesafe-jev (typesafe-jev: HTTP 503 ), trying fallback
+          WARNING Smart approvals: LLM call failed after 1.9s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+chain0  e429     [['escalate', 5.9], ['escalate', 4.8]]  decision=12 chat=0
+          INFO Auxiliary approval: rate limit on typesafe-jev (typesafe-jev: HTTP 429 (rate limited)), trying fallback
+          WARNING Smart approvals: LLM call failed after 5.9s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          INFO Auxiliary approval: rate limit on typesafe-jev (typesafe-jev: HTTP 429 (rate limited)), trying fallback
+          WARNING Smart approvals: LLM call failed after 4.8s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+chain0  e403     [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          INFO Auxiliary approval: auth error on typesafe-jev (typesafe-jev: HTTP 403 (key not permitted)), trying fallback
+          WARNING Auxiliary approval: auth error on typesafe-jev and all fallbacks exhausted (fallback_chain + main agent model). Raising the primary error.
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: HTTP 403 (key not permitted)), escalating
+          INFO Auxiliary approval: auth error on typesafe-jev (typesafe-jev: HTTP 403 (key not permitted)), trying fallback
+          WARNING Auxiliary approval: auth error on typesafe-jev and all fallbacks exhausted (fallback_chain + main agent model). Raising the primary error.
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 403 (key not permitted)), escalating
+chain0  e404     [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: HTTP 404 (wrong endpoint for this route — check base_url)), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 404 (wrong endpoint for this route — check base_url)), escalating
+chain0  slow     [['escalate', 26.2], ['escalate', 25.0]]  decision=2 chat=0
+          WARNING Auxiliary approval: request to https://decide.test/chain0/slow timed out after 30.0s (raise auxiliary.approval.timeout for slow or reasoning models) on typesafe-jev, trying fallback
+          WARNING Smart approvals: LLM call failed after 26.2s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          WARNING Auxiliary approval: request to https://decide.test/chain0/slow timed out after 30.0s (raise auxiliary.approval.timeout for slow or reasoning models) on typesafe-jev, trying fallback
+          WARNING Smart approvals: LLM call failed after 25.0s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+chain0  garbage  [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: response carries no answers object (got None); escalating), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: response carries no answers object (got None); escalating), escalating
+chain10 ok       [['approve', 1.1], ['approve', 0.0]]  decision=2 chat=0
+chain10 slow     [['escalate', 11.1], ['escalate', 10.0]]  decision=2 chat=0
+          WARNING Auxiliary approval: request to https://decide.test/chain10/slow timed out after 10.0s (raise auxiliary.approval.timeout for slow or reasoning models) on typesafe-jev, trying fallback
+          WARNING Smart approvals: LLM call failed after 11.1s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+          WARNING Auxiliary approval: request to https://decide.test/chain10/slow timed out after 10.0s (raise auxiliary.approval.timeout for slow or reasoning models) on typesafe-jev, trying fallback
+          WARNING Smart approvals: LLM call failed after 10.0s (RuntimeError: typesafe-jev: base_url must be https (got 'http'); the API key would cross the network in cleartext. Escalating to a human.), escalating
+hook    ok       [['approve', 1.0], ['approve', 0.0]]  decision=2 chat=0
+hook    refused  [['escalate', 2.7], ['escalate', 1.9]]  decision=0 chat=0
+          WARNING Smart approvals: LLM call failed after 2.7s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), escalating
+          WARNING Smart approvals: LLM call failed after 1.9s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno 111] Connection refused>), escalating
+hook    nodns    [['escalate', 2.6], ['escalate', 1.7]]  decision=0 chat=0
+          WARNING Smart approvals: LLM call failed after 2.6s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>), escalating
+          WARNING Smart approvals: LLM call failed after 1.7s (RuntimeError: typesafe-jev: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>), escalating
+hook    e503     [['escalate', 2.9], ['escalate', 1.6]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 2.9s (RuntimeError: typesafe-jev: HTTP 503 ), escalating
+          WARNING Smart approvals: LLM call failed after 1.6s (RuntimeError: typesafe-jev: HTTP 503 ), escalating
+hook    e429     [['escalate', 2.9], ['escalate', 1.7]]  decision=6 chat=0
+          WARNING Smart approvals: LLM call failed after 2.9s (RuntimeError: typesafe-jev: HTTP 429 (rate limited)), escalating
+          WARNING Smart approvals: LLM call failed after 1.7s (RuntimeError: typesafe-jev: HTTP 429 (rate limited)), escalating
+hook    e403     [['escalate', 1.0], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.0s (RuntimeError: typesafe-jev: HTTP 403 (key not permitted)), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 403 (key not permitted)), escalating
+hook    e404     [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: HTTP 404 (wrong endpoint for this route — check base_url)), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: HTTP 404 (wrong endpoint for this route — check base_url)), escalating
+hook    slow     [['escalate', 26.1], ['escalate', 25.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 26.1s (RuntimeError: typesafe-jev: TimeoutError: The read operation timed out), escalating
+          WARNING Smart approvals: LLM call failed after 25.0s (RuntimeError: typesafe-jev: TimeoutError: The read operation timed out), escalating
+hook    garbage  [['escalate', 1.1], ['escalate', 0.0]]  decision=2 chat=0
+          WARNING Smart approvals: LLM call failed after 1.1s (RuntimeError: typesafe-jev: response carries no answers object (got None); escalating), escalating
+          WARNING Smart approvals: LLM call failed after 0.0s (RuntimeError: typesafe-jev: response carries no answers object (got None); escalating), escalating
+chain: longest wait 80.3 s, failures that ended in approve: []
+chain0: longest wait 26.2 s, failures that ended in approve: []
+chain10: longest wait 11.1 s, failures that ended in approve: []
+hook: longest wait 26.1 s, failures that ended in approve: []
+controls that did not approve: []
