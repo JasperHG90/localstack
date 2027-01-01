@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "The image installs kmctl from the commit of v1.5.0 where the agent's user cannot write, and its build runs kmctl as that user.",
+      "fails_when": "applications/hermes-runtime/Dockerfile has no root `uv tool install` of packages/kmctl from github.com/JasperHG90/kmctl at the full commit d0a94d5ba9b266f221f4b7f6575d1a2806c9acde, or that step leaves uv's tool, Python or bin folder at its default or puts one under /opt/data, or uv's .lock is still in the tool folder after the last install, or no build step after the install runs kmctl as uid 10000. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_image_installs_kmctl_out_of_the_agents_reach -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The role fetches the same kmctl commit as the image, to the folder the config task links from.",
+      "fails_when": "macos_hermes_sources does not have exactly one entry for https://github.com/JasperHG90/kmctl, or its commit is not d0a94d5ba9b266f221f4b7f6575d1a2806c9acde or differs from the Dockerfile's, or its first two entries are no longer src and whisper.cpp (build steps read them by position), or macos_hermes_dir joined with the entry's name and packages/kmctl/apm is not the folder the rendered config task links. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_role_fetches_the_same_kmctl_where_the_job_reads_it -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The config task links kmctl's plugin for Hermes's main profile only, and the main config enables it.",
+      "fails_when": "After the rendered config task ran in a temp folder with a stand-in for the plugin's folder, DATA/plugins/kmctl is not a link to that folder, or plugins.enabled in the main config.yaml lacks kmctl or plugins.disabled has it, or triage_profile.yaml or ship_profile.yaml enables kmctl, or the plugins folder of either profile has kmctl. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_only_the_main_profile_gets_the_plugin -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "The config task stops the deploy when the role has not fetched kmctl's plugin.",
+      "fails_when": "With the loop plugin's files in place and kmctl's plugin folder missing, the rendered config task exits 0, or its stderr does not name `just macbook`, or it has already written DATA/config.yaml; or it exits nonzero when both are in place. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_config_step_fails_without_kmctls_files -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "The MCP server kmctl starts in the sandbox's /opt/data, over the same ssh settings as the server loopctl.",
+      "fails_when": "In the rendered config.yaml, mcp_servers.kmctl is missing or not enabled, or its command, its protocol or any argument but the last differs from those of mcp_servers.loopctl, or its last argument does not change to /opt/data and then run `kmctl mcp`. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_server_runs_in_the_sandbox_over_ssh -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "A call to the server kmctl outlasts its question to the operator, and that question outlasts the chat's own wait.",
+      "fails_when": "mcp_servers.kmctl does not set both timeout and elicitation.timeout, or timeout is not greater than elicitation.timeout, or elicitation.timeout is not greater than agent.clarify_timeout. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_server_waits_for_the_operator -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "Of all the toolsets and profiles the config names, only Telegram gets the server kmctl.",
+      "fails_when": "platform_toolsets.telegram lacks kmctl, or any other list there has it, or email or a2a no longer names github (a list that names no server gets all of them), or a webhook route's toolsets, triage_profile.yaml or ship_profile.yaml names a kmctl server. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_only_telegram_gets_the_server -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "SOUL.md tells Hermes to brief itself with kmctl, and the component page says the plugin's own briefing stays silent here.",
+      "fails_when": "No single paragraph of deployments/applications/services/hermes/SOUL.md holds both `kmctl briefing` and .okf/, or no single paragraph of .okf/components/hermes.md holds all of: kmctl, briefing, .okf/ and silent. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_hermes_and_people_are_told_about_the_briefing -q",
+      "judgment": false
+    }
+  ]
+}
