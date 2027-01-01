@@ -1,17 +1,25 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-fixes-merge-conflicts",
-  "plan_hash": "09569961a2e6d5e05639b99dde98f89b6445006cffe7950b83e662bd60c37f90",
+  "plan_hash": "9c853e02bb8ca0b98ca16a743a197c19017bc0790feb79c9cce26a706fee2a0c",
   "problems": [
     {
       "id": "P1",
       "text": "A pull request of Hermes with a merge conflict waits until the operator notices it."
+    },
+    {
+      "id": "P2",
+      "text": "The operator cannot tell whether Hermes saw a comment until its run ends."
     }
   ],
   "goals": [
     {
       "id": "G1",
       "text": "The operator finds Hermes's pull requests ready to merge."
+    },
+    {
+      "id": "G2",
+      "text": "The operator knows within about a minute that Hermes saw a comment."
     }
   ],
   "outcomes": [
@@ -33,6 +41,27 @@
         "cli/tests/test_hermes_github_ship.py"
       ],
       "checked_by": "tests with a made-up GitHub that answers true, false and null for `mergeable`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The operator's comments on Hermes's pull request get the reaction 👀 when Hermes sees them",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/github_triage.py",
+        "deployments/applications/services/hermes/github_ship.py",
+        "docs/how-to/hand-a-github-issue-to-hermes.md",
+        ".okf/components/hermes.md",
+        "cli/tests/test_hermes_github_triage.py",
+        "cli/tests/test_hermes_github_ship.py"
+      ],
+      "checked_by": "tests that write as the operator and as others, in and out of a run",
       "seen_by": "operator"
     }
   ]
