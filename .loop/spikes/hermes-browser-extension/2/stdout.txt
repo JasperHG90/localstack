@@ -1,0 +1,82 @@
+[   2.6s] ok   Hermes 1.1.2 starts with the plugin enabled
+global
+    log stdout format raw local0
+
+defaults
+    log     global
+    mode    http
+    option  httplog
+    timeout connect 5s
+    timeout client  300s
+    timeout server  300s
+    timeout tunnel  3600s
+
+frontend https_in
+    bind 127.0.0.1:28443 ssl crt /tmp/claude-1000/s/423458436875/scratchpad/browser-spike/edge/haproxy.pem
+    acl is_hermesapi hdr(host),field(1,:) -i hermes-api.test
+    http-request deny deny_status 403 if is_hermesapi { path_beg /p/ /api/jobs /api/cron }
+    use_backend hermesapi if is_hermesapi
+
+backend hermesapi
+    http-request set-header X-Forwarded-Proto https
+    http-request set-header X-Forwarded-For %[src]
+    server hermesapi1 127.0.0.1:28642 source 127.0.0.2 check
+
+[   8.7s] ok   TLS through HAProxy with the test certificate
+[   8.8s] side panel opened by Chrome: True page
+[   8.9s] ok   the side panel opens
+[  13.5s] ok   a chat is answered in the panel
+[  13.8s] ok   the tab is attached (control READY)
+[  13.8s] controller: {'connected': True, 'generation': 5, 'controlToolFamily': 'plugin', 'lastConnectFailure': None}
+[  23.1s] parts shown in the panel at (s): {'part0': 0.6, 'part1': 1.2, 'part2': 2.3, 'part3': 3.3, 'part4': 4.3, 'part5': 5.3, 'part6': 6.3, 'part7': 7.1}
+[  23.1s] ok   the answer streams in the panel part by part
+[  26.4s] tab_snapshot returned: {"title": "Spike page", "url": "http://127.0.0.1:28002/", "text": "[@e1] button \"Add one\"\n\n## Canary 7741 fruit stall\n\nCount:\n0", "refs": [{"ref": "@e1", "role": "button", "name": "Add one"}], "truncated": false, "element_count": 1, "tab_id": 1265942926}
+[  26.4s] ok   tab_snapshot returns the page's text
+[  31.0s] approval asked: {'n': 1, 'id': 'browserControlApproveButton', 'why': 'Click "Add one"? It may change the page.'}
+[  31.0s] ok   the click waits for approval, page unchanged
+[  34.0s] ok   still unchanged after 3 s
+[  35.3s] tab_click returned: {"status": "clicked", "navigated": false, "url": "http://127.0.0.1:28002/", "title": "Spike page", "snapshot": {"text": "[@e1] button \"Add one\" (focused)\n\n## Canary 7741 fruit stall\n\nCount:\n1", "refs": [{"ref": "@e1", "role": "button", "name": "Add one"}], "truncated": false, "element_count":
+[  35.3s] ok   page counted 0 -> 1 (approved)
+[  35.3s] idle for 370 s, generation 5
+[ 405.4s] after idling: {'connected': True, 'generation': 5, 'lastConnectFailure': None} sockets closed meanwhile: 0
+[ 405.4s] ok   the same WebSocket lives after 370 idle seconds
+[ 407.7s] tab_snapshot returned: {"title": "Spike page", "url": "http://127.0.0.1:28002/", "text": "[@e1] button \"Add one\" (focused)\n\n## Canary 7741 fruit stall\n\nCount:\n1", "refs": [{"ref": "@e1", "role": "button", "name": "Add one"}], "truncated": false, "element_count": 1, "tab_id": 1265942926}
+[ 407.7s] ok   tab_snapshot returns the page's text after idling
+[ 412.3s] approval asked: {'n': 1, 'id': 'browserControlApproveButton', 'why': 'Click "Add one"? It may change the page.'}
+[ 412.3s] ok   the click waits for approval, page unchanged after idling
+[ 415.3s] ok   still unchanged after 3 s after idling
+[ 416.6s] tab_click returned: {"status": "clicked", "navigated": false, "url": "http://127.0.0.1:28002/", "title": "Spike page", "snapshot": {"text": "[@e1] button \"Add one\" (focused)\n\n## Canary 7741 fruit stall\n\nCount:\n2", "refs": [{"ref": "@e1", "role": "button", "name": "Add one"}], "truncated": false, "element_count":
+[ 416.6s] ok   page counted 1 -> 2 (approved) after idling
+[ 416.6s] for comparison, a chat call WITHOUT streaming that waits as long: (504, 300, "<html><body><h1>504 Gateway Time-out</h1> The server didn't respond in time. </body></html> ")
+[ 739.6s] the turn took 323 s; tools returned ['{"waited": 320}', '{"title": "Spike page", "url": "http://127.0.0.1:28002/", "text": "[@e1] button \\"Add one\\']
+[ 739.6s] ok   a tool call of 320 s ends, and tab_snapshot works after it in the same turn
+[ 739.6s] ok   the panel shows the answer of that turn
+[ 739.6s] ok   the WebSocket stayed open during that call
+[ 739.6s] opened #historyButton True
+[ 743.6s] opened #settingsButton True
+[ 749.7s] WebSocket lines in HAProxy's log:
+   [01/Jan/2027:21:05:47.216] https_in~ hermesapi/hermesapi1 0/0/0/1/734146 101 1391 - - CD-- 1/1/0/0/0 0/0 "GET https://hermes-api.test:28443/api/plugins/hermes-browser-extension/control/ws HTTP/2.0"
+PATHS the extension asked for, with HAProxy's answers:
+   GET     /api/cron/jobs {'403': 1}
+   GET     /api/jobs {'403': 1}
+   GET     /api/model/options {'200': 1}
+   GET     /api/plugins/hermes-browser-extension/control/ws {'101': 1}
+   GET     /api/plugins/hermes-browser-extension/profiles {'200': 1}
+   GET     /api/plugins/hermes-browser-extension/status {'200': 1}
+   GET     /api/sessions/{id} {'404': 2, '200': 66}
+   GET     /api/sessions/{id}/messages {'200': 15}
+   GET     /api/sessions?… {'200': 5}
+   GET     /api/status {'404': 1}
+   GET     /health {'200': 26}
+   GET     /p/default/api/sessions?… {'403': 1}
+   GET     /v1/capabilities {'200': 1}
+   GET     /v1/models {'200': 1}
+   GET     /v1/profiles {'404': 1}
+   GET     /v1/runs/{id} {'200': 25}
+   GET     /v1/skills {'200': 1}
+   GET     /v1/toolsets {'200': 1}
+   POST    /api/plugins/hermes-browser-extension/control/register {'201': 1}
+   POST    /api/sessions {'201': 1}
+   POST    /api/sessions/{id}/chat/stream {'200': 7}
+   POST    /v1/browser-control/register {'404': 1}
+RESULT: the risk does not hold
