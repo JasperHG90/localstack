@@ -14,3 +14,4 @@
 {"at": "2027-01-01T20:22:21+00:00", "grant": "g35", "hash": "af5fee07c901a828553aa208d6a129d505051474187babed2886a22f837857eb", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
 {"at": "2027-01-01T20:22:24+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"at": "2027-01-01T21:28:20+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
+{"at": "2027-01-01T21:45:38+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
