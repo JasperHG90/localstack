@@ -4,7 +4,10 @@ Each test pins one part of that split that could be undone by an edit that
 looks harmless (spike: .okf/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ssh).
 """
 
+import functools
+import os
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -90,10 +93,39 @@ def test_the_egress_rules_fence_the_lan_both_ways() -> None:
     ]
 
 
+def test_commits_have_the_app_as_author(tmp_path: Path) -> None:
+    [settings] = re.findall(
+        r'^if \[ -n "\$GIT_PUSH_PROXY" \]; then\n.*?^fi$',
+        (IMAGE / "start.sh").read_text(),
+        re.M | re.S,
+    )
+    environment = {
+        "PATH": os.environ["PATH"],
+        "HOME": str(tmp_path),
+        "GIT_CONFIG_SYSTEM": str(tmp_path / "system"),
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_PUSH_PROXY": "127.0.0.1:1",
+    }
+    run = functools.partial(
+        subprocess.run, cwd=tmp_path, env=environment, check=True, capture_output=True, text=True
+    )
+    run(["sh", "-ec", settings])
+    run(["sh", "-ec", "git init -q . && git commit -q --allow-empty -m x"])
+    names = run(["git", "log", "-1", "--format=%an%n%cn"]).stdout.splitlines()
+    mails = run(["git", "log", "-1", "--format=%ae%n%ce"]).stdout.splitlines()
+    assert names == ["localstack-hermes[bot]"] * 2
+    # The number is the bot account's: gh api 'users/localstack-hermes[bot]' --jq .id
+    assert mails == ["369121694+localstack-hermes[bot]@users.noreply.github.com"] * 2
+    services = (SERVICES.parent / "services.tf").read_text()
+    for job in ("hermes_runtime", "hermes_ship_runtime"):
+        block = services.split(f'resource "nomad_job" "{job}"')[1]
+        assert re.findall(r'version\s+= "([^"]+)"', block)[0] == "0.1.5"
+
+
 def test_the_image_has_build_and_office_tools() -> None:
     services = (SERVICES.parent / "services.tf").read_text()
     runtime = services.split('resource "nomad_job" "hermes_runtime"')[1]
-    assert re.findall(r'version\s+= "([^"]+)"', runtime)[0] == "0.1.4"
+    assert re.findall(r'version\s+= "([^"]+)"', runtime)[0] == "0.1.5"
     dockerfile = (IMAGE / "Dockerfile").read_text()
     commands = re.sub(r"^\s*#.*$", "", dockerfile, flags=re.M)
     packages = set(commands.split())
