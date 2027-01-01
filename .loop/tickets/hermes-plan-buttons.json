@@ -3,7 +3,7 @@
   "slug": "hermes-plan-buttons",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "426d3a5cd0a13201f3bfa847d931c3888dc073db82fc1b85c32f55b311562089",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "fe32e30658418137d235789041d153d34ea3c798509545870be51a132a7c75be",
+    "started_at": "2027-01-01T14:02:38+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "fe32e30658418137d235789041d153d34ea3c798509545870be51a132a7c75be",
   "intent": {
     "epic": null,
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.4.0",
-  "at": "2027-01-01T14:02:29+00:00"
+  "at": "2027-01-01T14:02:38+00:00"
 }
