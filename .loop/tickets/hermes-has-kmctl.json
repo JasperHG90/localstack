@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-has-kmctl",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -62,8 +62,14 @@
       "to": "planning",
       "at": "2027-01-01T21:42:59+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2027-01-01T21:45:59+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T21:45:56+00:00"
+  "at": "2027-01-01T21:45:59+00:00"
 }
