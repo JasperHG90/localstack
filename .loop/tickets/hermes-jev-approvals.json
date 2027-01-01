@@ -1,14 +1,40 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-jev-approvals",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "f161d40832aaef6fb7354e9978767f73f13db3cab4e651f78728333ce8c3d797",
+    "tree": "747463138a4f617fb8c8a7d3cfaa61f1d87cbbb3",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20270101T220159+0000-c783d13e",
+        "paths": [
+          "deployments/infrastructure/oidc.tf"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/hermes.md",
+          ".okf/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md"
+        ]
+      }
+    ],
+    "at": "2027-01-01T22:01:59+00:00"
+  },
   "ask": "j-20270101T193959+0000-fd0197d1",
   "split": "j-20270101T201837+0000-3107a8c1",
   "split_plan_hash": "78464341623ed6d2d66e3b3526a1e4f23aed0d755650a53b251a0f6bed6f3906",
@@ -253,8 +279,14 @@
       "to": "fixing",
       "at": "2027-01-01T21:49:20+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-01T22:01:59+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T22:01:46+00:00"
+  "at": "2027-01-01T22:01:59+00:00"
 }
