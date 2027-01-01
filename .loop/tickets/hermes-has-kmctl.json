@@ -3,7 +3,7 @@
   "slug": "hermes-has-kmctl",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "760cba9df69f1358e965a13c5e901dee5198f98cc6291c020b418b708e14a063",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "7b5c159d0682175a611d867c0a87ca371cfc7625b24a72ea690161764032d4c2",
+    "started_at": "2027-01-01T21:43:17+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "7b5c159d0682175a611d867c0a87ca371cfc7625b24a72ea690161764032d4c2",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [
@@ -46,5 +65,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T21:43:14+00:00"
+  "at": "2027-01-01T21:43:17+00:00"
 }
