@@ -385,6 +385,8 @@ class Lab:
         self.telegram_works = True
         self.telegram_ok = True
         self.edits: list[dict[str, Any]] = []
+        self.eyes: list[str] = []
+        self.reactions_work = True
         self.labels = [f"label-{n}" for n in range(100)] + ["bug", "docs"]
         self.load()
 
@@ -532,6 +534,12 @@ def open_lab[Kind: Lab](
                 found.edits.append(body)
                 return self.answer(200, {"ok": True})
             assert self.headers["Authorization"] == "Bearer made-up"
+            if self.path == "/graphql":
+                assert "addReaction" in body["query"] and "EYES" in body["query"]
+                if not found.reactions_work:
+                    return self.answer(200, {"data": None, "errors": [{"type": "FORBIDDEN"}]})
+                found.eyes.append(body["variables"]["id"])
+                return self.answer(200, {"data": {}})
             self.answer(*found.post(self.path, body))
 
         do_PATCH = do_PUT = do_DELETE = do_POST
@@ -960,6 +968,8 @@ class Ship(Lab):
                 "state": "open",
                 "html_url": f"https://github.test/{repo}/pull/{number}",
                 "head": {"ref": body["head"], "sha": "c1"},
+                "base": {"ref": body["base"]},
+                "mergeable": True,
             }
             self.pulls[f"{repo}/{number}"] = answer
         return status, answer
@@ -1008,6 +1018,7 @@ class Ship(Lab):
             kind, "pulls/{}/reviews"
         )
         item = {"id": self.new_id(), "body": text, "user": user, "path": "a.py", "line": 3}
+        item["node_id"] = f"node-{item['id']}"
         self.said.setdefault(f"{repo}/{path.format(number)}", []).append(item)
 
     def check(
@@ -1021,6 +1032,10 @@ class Ship(Lab):
     def push(self, sha: str) -> None:
         [pull] = self.pulls.values()
         pull["head"]["sha"] = sha
+
+    def conflict(self, mergeable: bool | None = False, base: str = "trunk") -> None:
+        [pull] = self.pulls.values()
+        pull |= {"mergeable": mergeable, "base": {"ref": base}}
 
 
 def open_ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:

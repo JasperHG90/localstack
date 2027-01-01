@@ -296,6 +296,132 @@ def test_a_failed_check_gets_three_tries_in_a_row(ship: Ship) -> None:
     assert not any("merge" in path for _, path, _ in ship.github)
 
 
+@pytest.mark.parametrize("kind", ["comment", "line", "review"])
+def test_the_operators_comment_gets_the_eyes(ship: Ship, kind: str) -> None:
+    ship.opened()
+    ship.write("Please fix.", kind=kind)
+    first = f"node-{ship.number}"
+    for other in ({"id": 999, "login": "other", "type": "User"}, HERMES, None):
+        ship.write("Me too.", user=other, kind=kind)
+    for _ in range(2):
+        ship.look()
+    assert ship.eyes == [first] and len(ship.starts) == 1
+
+    ship.begin()
+    ship.write("And this.", kind=kind)
+    second = f"node-{ship.number}"
+    for _ in range(2):
+        ship.look()
+    assert ship.eyes == [first, second] and len(ship.starts) == 1
+    assert "result" in ship.finish()
+    ship.end(completed=True, failed=False)
+    ship.look()
+    assert len(ship.starts) == 2 and "And this." in ship.starts[1]["task"]
+    assert ship.starts[1]["task"].count("The operator wrote") == 1
+    ship.finished_run()
+    ship.look()
+    assert ship.eyes == [first, second] and len(ship.starts) == 2
+    # GitHub has no such path for a review.
+    assert not any("reactions" in path for _, path, _ in ship.github)
+
+
+def test_a_refused_reaction_does_not_stop_the_work(
+    ship: Ship, caplog: pytest.LogCaptureFixture
+) -> None:
+    ship.opened()
+    ship.reactions_work = False
+    ship.write("Please fix.")
+    for _ in range(2):
+        ship.look()
+    [start] = ship.starts
+    assert "Please fix." in start["task"]
+    assert "No eyes" in caplog.text and "FORBIDDEN" in caplog.text
+
+
+@pytest.mark.parametrize("also", ["nothing", "check", "comment"])
+def test_a_merge_conflict_starts_one_run(ship: Ship, also: str) -> None:
+    ship.opened()
+    ship.conflict()
+    if also == "check":
+        ship.check("failure", "c1")
+    if also == "comment":
+        ship.write("Use the new name.")
+    for _ in range(2):
+        ship.look()
+    [start] = ship.starts
+    task = start["task"]
+    assert "Merge origin/trunk into your branch" in task and "Do not rebase" in task
+    assert ("`lint` failed" in task) == (also == "check")
+    assert ("Use the new name." in task) == (also == "comment")
+    ship.finished_run()
+    ship.look()
+    assert len(ship.starts) == 1 and ship.told == []
+
+
+def test_an_unknown_merge_state_starts_and_forgets_nothing(ship: Ship) -> None:
+    ship.opened()
+    for number, commit in enumerate(("c1", "c2", "c3", "c4"), 1):
+        ship.push(commit)
+        started = len(ship.starts)
+        ship.conflict(None)
+        ship.look()
+        assert len(ship.starts) == started and ship.told == []
+        ship.conflict()
+        ship.look()
+        assert len(ship.starts) == min(number, 3)
+        if number < 4:
+            ship.finished_run()
+            for mergeable in (None, False):
+                ship.conflict(mergeable)
+                ship.look()
+            assert len(ship.starts) == number
+    assert len(ship.told) == 1
+
+
+@pytest.mark.parametrize("again", ["solved", "comment"])
+def test_a_merge_conflict_gets_three_tries_in_a_row(ship: Ship, again: str) -> None:
+    link = ship.opened()["html_url"]
+    ship.conflict()
+    for commit in ("c1", "c2", "c3"):
+        ship.push(commit)
+        ship.look()
+        ship.finished_run()
+        ship.look()
+    assert len(ship.starts) == 3 and ship.told == []
+    for commit in ("c4", "c5"):
+        ship.push(commit)
+        ship.look()
+        ship.look()
+    assert len(ship.starts) == 3
+    [message] = ship.told
+    assert all(part in message["text"] for part in (link, "stopped", "trunk"))
+
+    if again == "solved":
+        ship.conflict(True)
+        ship.look()
+        assert len(ship.starts) == 3
+        ship.conflict()
+    else:
+        ship.write("Try again.")
+    for commit in ("c5", "d1", "d2"):
+        ship.push(commit)
+        ship.look()
+        assert "Merge origin/trunk" in ship.starts[-1]["task"]
+        ship.finished_run()
+    assert len(ship.starts) == 6 and len(ship.told) == 1
+    ship.push("d3")
+    ship.look()
+    assert len(ship.starts) == 6 and len(ship.told) == 2
+    assert not any("merge" in path for _, path, _ in ship.github)
+
+
+def test_the_how_to_tells_of_a_merge_conflict() -> None:
+    page = (PAGES / "how-to" / "hand-a-github-issue-to-hermes.md").read_text()
+    step = " ".join(page.split("### Step 5:")[1].split("\n## ")[0].split())
+    assert "merge conflict" in step
+    assert "merges the base branch into the pull request's branch" in step
+
+
 @pytest.mark.parametrize("cause", ["comment", "check"])
 def test_a_run_without_an_answer_is_told(ship: Ship, cause: str) -> None:
     link = ship.opened()["html_url"]

@@ -411,9 +411,12 @@ because the operator's tap or command runs in the main one, and both use the mai
   and the git push proxy only (spike:hermes-ships-an-issue/3). It has no Terraform.
 - **Following.** A thread in the gateway looks once a minute at the open pull requests. It
   counts a failed check by the workflow's name, once for each commit, after all workflows of
-  the commit ended. The App may not read checks, so it reads workflow runs.
+  the commit ended. The App may not read checks, so it reads workflow runs. GitHub runs none
+  on a pull request with a merge conflict, so `mergeable` counts as one more check, and the
+  run merges the base branch.
 - **One run for each pull request.** What comes in during a run stays on GitHub until the
-  next look. A run without an end is given up after three hours.
+  next look after it. The operator's comments get 👀 during a run too, so they know that
+  Hermes saw them. A run without an end is given up after three hours.
 
 Hermes answers 404 to a wrong signature and 200 to an event that its filters drop, so
 the workflow reads the `status` in the answer and fails on anything but `accepted` or

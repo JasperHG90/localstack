@@ -144,6 +144,19 @@ def github(path: str, body: dict | None = None):
     return call(request.full_url, body, dict(request.header_items()))
 
 
+def show_seen(node: str) -> None:
+    """Put the eyes on a comment or review. Doing it twice changes nothing."""
+    # REST has no reactions on reviews.
+    query = (
+        "mutation($id: ID!) { addReaction(input: {subjectId: $id, content: EYES}) "
+        "{ clientMutationId } }"
+    )
+    headers = dict(github_request("").header_items())
+    answer = call(f"{GITHUB}/graphql", {"query": query, "variables": {"id": node}}, headers)
+    if answer.get("errors"):
+        raise ValueError(f"GitHub did not take the reaction: {answer['errors']}")
+
+
 def pages(path: str) -> list[dict]:
     items: list[dict] = []
     page = 1

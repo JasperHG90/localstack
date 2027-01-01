@@ -107,8 +107,12 @@ there is not shown to you first. It looks once a minute and goes on when:
 
 - there is a failed check on its last commit. If the check still fails, Hermes
   stops after three tries and tells you on Telegram.
+- there is a merge conflict. Hermes merges the base branch into the pull request's
+  branch, and also stops after three tries.
 - you write a comment, a review or a comment on a line. Only your own comments and
-  reviews count. Hermes does not get what others write.
+  reviews count. Hermes does not get what others write. You should see 👀 on yours
+  within about a minute. If Hermes is busy on that pull request, it takes up your
+  comment after that work.
 
 If a run ends without an answer, you get a message. Write a comment to try again.
 
