@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "After a yes in Step 4 the skill never pushes the new state, so the next chat finds a config and no branch loop-state, goes to Step 5 and asks the wrong question; a yes there cannot work and a no stops all work.",
+      "anchor": "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md:53",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "Step 5 says 'go on with an empty state' without the command that does it, loopctl state pull --none.",
+      "anchor": "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md:65",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "Step 6 is only true when the repository's config has land = \"pr\". With loopctl's default, merge, ticket_land merges into the sandbox's local main, which Hermes may not push, and loopctl state push then refuses. Step 3 never checks land. Also, without gh the tool says to install gh or log in, not how to open the pull request.",
+      "anchor": "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md:71",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "No draft decision record for Hermes working under the loop harness, with the private harness built and copied from the operator's machine. CLAUDE.md duty 1 asks for one in the same change when a choice alters process or toolchain.",
+      "anchor": ".okf/components/hermes.md:250",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "4f89a4fcbd7ee142806875735a97ebde66066324804bfeeec630827fe4beeb32",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T22:08:46+00:00",
+  "checklist": null
+}
