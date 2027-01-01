@@ -1,0 +1,148 @@
+loopctl 4.4.1
+
+1a. A pushes, a fresh B pulls
+  [A] loopctl init --land pr --gate t=true --yes -> exit 0
+      wrote ROOT/A/.loop/config.toml
+      ROOT/A/.git/info/exclude: 7 line(s) added
+      created refs/heads/loop-state at acb05dbf89aa: loop state commits go there
+      installed ROOT/A/.git/hooks/pre-commit
+      installed ROOT/A/.git/hooks/commit-msg
+      installed ROOT/A/.git/hooks/pre-merge-commit
+      installed ROOT/A/.git/hooks/reference-transaction
+      installed ROOT/A/.git/hooks/pre-push
+      installed ROOT/A/.git/hooks/post-commit
+      Next: ticket_register SLUG
+  PASS: init in A
+  [A] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at 0c38c8130b11 and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  PASS: A's first push works
+  [B] loopctl state pull -> exit 0
+      took refs/heads/loop-state at 0c38c8130b11 from origin: wrote 2 file(s), deleted 0
+      Next: state_reconcile, then loopctl status
+  PASS: B's first pull works
+  PASS: B holds A's plan and tip
+  B has a pre-push hook after the pull alone: False
+
+3. B unchanged and behind
+  [A] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at 4ab2225ff374 and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  [B] loopctl state pull -> exit 0
+      took refs/heads/loop-state at 4ab2225ff374 from origin: wrote 1 file(s), deleted 0
+      Next: state_reconcile, then loopctl status
+  PASS: plain pull works
+  PASS: B fast-forwarded
+
+6. the remote refuses loop-state
+  [B] loopctl state push -> exit 1
+      loopctl: refused: state push: git refused refs/heads/loop-state ([remote rejected] (pre-receive hook declined)); nothing moved on origin. Fix: loopctl state pull, or loopctl state pull --replace when it refuses as diverged, then loopctl state push
+  PASS: push refused
+  PASS: remote did not move
+  PASS: no file in B lost or changed
+  PASS: B's old tip is still in its history
+  B committed locally before git refused: True
+
+1b. both moved: A pushes, then B pushes
+  [A] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at f1761ee8c890 and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  PASS: A's push works
+  B ahead/behind: ['1', '1']
+  PASS: the clones really diverged
+  [B] loopctl state push -> exit 1
+      loopctl: refused: state push: this clone's refs/heads/loop-state has 1 commit(s) origin's lacks, and origin's has 1 commit(s) this clone lacks; loopctl never merges state. Fix: loopctl state pull --replace, which takes origin's state and keeps this clone's tip under a backup ref
+  PASS: B's push refused as diverged
+  PASS: the push moved neither side
+
+2. diverged B pulls
+  [B] loopctl state pull -> exit 1
+      loopctl: refused: state pull: this clone's refs/heads/loop-state has 1 commit(s) origin's lacks, and origin's has 1 commit(s) this clone lacks; loopctl never merges state. Fix: loopctl state pull --replace, which takes origin's state and keeps this clone's tip under a backup ref
+  PASS: plain pull refused as diverged
+  PASS: the pull changed nothing in B
+  [B] loopctl state pull --replace -> exit 0
+      kept this clone's refs/heads/loop-state at dea585e54584 under refs/loop-backup/state-20270101T194940Z
+      took refs/heads/loop-state at f1761ee8c890 from origin: wrote 1 file(s), deleted 1
+      Next: state_reconcile, then loopctl status
+  PASS: --replace works
+  PASS: --replace dropped B's own plan from disk
+  PASS: --replace prints a backup ref
+  PASS: the backup ref is B's old tip
+  PASS: git show reads the dropped plan back
+  reflog of loop-state in B:
+      loop-state@{0} loop: state pull
+      loop-state@{1} loop: state push
+      loop-state@{2} loop: state pull
+      loop-state@{3} loop: state pull
+  [B] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at d03b076b1321 and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  PASS: B pushes the recovered plan
+
+4. pull, work, push, and the other side pulls
+  [A] loopctl state pull -> exit 0
+      took refs/heads/loop-state at d03b076b1321 from origin: wrote 1 file(s), deleted 0
+      Next: state_reconcile, then loopctl status
+  PASS: A pulls
+  PASS: both hold every plan
+  [B] loopctl state pull -> exit 0
+      took refs/heads/loop-state at d03b076b1321 from origin: wrote 0 file(s), deleted 0
+      Next: state_reconcile, then loopctl status
+  [B] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at a1d1d6b53c34 and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  PASS: B works and pushes
+  [A] loopctl state pull -> exit 0
+      took refs/heads/loop-state at a1d1d6b53c34 from origin: wrote 1 file(s), deleted 0
+      Next: state_reconcile, then loopctl status
+  PASS: A pulls again
+  PASS: no divergence
+
+4b. B's work is not committed yet and A pushed first
+  [A] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at 8cf6d6050ea1 and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  [B] loopctl state push -> exit 1
+      loopctl: refused: state push: origin's refs/heads/loop-state has 1 commit(s) this clone lacks. Fix: loopctl state pull, then loopctl state push
+  PASS: B's push refused while behind
+  [B] loopctl state pull -> exit 0
+      took refs/heads/loop-state at 8cf6d6050ea1 from origin: wrote 1 file(s), deleted 0
+      Next: state_reconcile, then loopctl status
+  PASS: B's pull works
+  PASS: B keeps its own plan and has A's
+  [B] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at 94d374bd6e15 and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  PASS: B's push then works
+  [A] loopctl state pull -> exit 0
+      took refs/heads/loop-state at 94d374bd6e15 from origin: wrote 1 file(s), deleted 0
+      Next: state_reconcile, then loopctl status
+  PASS: A pulls it
+
+4c. both edited the same plan, B's edit not committed
+  [A] loopctl state push -> exit 0
+      pushed refs/heads/loop-state at fe9b6788231d and 0 landed ref(s) to origin
+      Next: loopctl status; another clone takes this state with loopctl state pull
+  [B] loopctl state push -> exit 1
+      loopctl: refused: state push: origin's refs/heads/loop-state has 1 commit(s) this clone lacks. Fix: loopctl state pull, then loopctl state push
+  PASS: push refused, both edits kept
+  [B] loopctl state pull -> exit 1
+      loopctl: refused: state pull: 1 file(s) on disk hold changes refs/heads/loop-state lacks: .loop/plans/alpha/README.md. Fix: move each file aside (copy out what you want to keep), then loopctl state pull
+  PASS: pull refused, both edits kept
+  [B] loopctl state pull --replace -> exit 1
+      loopctl: refused: state pull: 1 file(s) on disk hold changes refs/heads/loop-state lacks: .loop/plans/alpha/README.md. Fix: move each file aside (copy out what you want to keep), then loopctl state pull
+  PASS: pull --replace refused, both edits kept
+
+5. a remote with a loop config and no loop-state
+  [remote5-seed] loopctl init --land pr --gate t=true --yes --no-git-hook -> exit 0
+      wrote ROOT/remote5-seed/.loop/config.toml
+      ROOT/remote5-seed/.git/info/exclude: 7 line(s) added
+      created refs/heads/loop-state at 82e4249ce585: loop state commits go there
+      Next: ticket_register SLUG
+  PASS: the clone has the config and no state ref
+  [C] loopctl state pull -> exit 1
+      loopctl: refused: state pull: origin holds no refs/heads/loop-state. Fix: loopctl state push in the clone that holds the state, or loopctl state pull --none to start empty
+  PASS: pull refused and names the missing ref
+  PASS: pull started no state
+
+0 failed: []
