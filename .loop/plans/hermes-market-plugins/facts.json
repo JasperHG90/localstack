@@ -1,11 +1,15 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-market-plugins",
-  "plan_hash": "3aed6cc05c4dbaed55927ff0b086832b38ee4a806f3ff74e198fdf8fba19ddaf",
+  "plan_hash": "39e62b6ac0067358b1ee63b318b483b1311ffdb9489ef585f43d5d32c586623f",
   "problems": [
     {
       "id": "P1",
       "text": "A plugin the operator installs is off again after the next deploy."
+    },
+    {
+      "id": "P3",
+      "text": "The deploy cannot add the pages of `slop-sans` and `market-desk` to Hermes Desktop."
     },
     {
       "id": "P2",
@@ -25,7 +29,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "The three plugins are on after every deploy, at the pinned commit",
+      "change": "inbox and market-desk are on after every deploy, at the pinned commit",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -53,13 +57,33 @@
       "goal": "G2",
       "goal_index": 1,
       "fixes": "P2",
-      "fixes_index": 1,
+      "fixes_index": 2,
       "needs": [],
       "needs_index": [],
       "touches": [
         "deployments/applications/services/hermes/mac_tools_guard.py"
       ],
       "checked_by": "a test that calls the hook for a chat, a scheduled job and another agent's task",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "A how-to puts slop-sans and the page of market-desk in Hermes Desktop",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P3",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "new:docs/how-to/add-plugin-pages-to-hermes-desktop.md"
+      ],
+      "checked_by": "`kmctl check`, and the operator follows it once on their computer",
       "seen_by": "operator"
     }
   ]
