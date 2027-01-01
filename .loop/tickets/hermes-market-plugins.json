@@ -1,14 +1,30 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-market-plugins",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "217b505e4bd7e68d3cde87e3584b51ec9b3fa89827d4fabdda9ec5abf8c848da",
+    "tree": "6def36db964750dd06cee05a046da41a8a6f563b",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20270101T200454+0000-868f700c",
+        "paths": [
+          "deployments/applications/services/hermes.hcl"
+        ]
+      }
+    ],
+    "at": "2027-01-01T20:04:54+00:00"
+  },
   "ask": "j-20270101T190729+0000-79731bf1",
   "split": "j-20270101T192323+0000-bf2b93ab",
   "split_plan_hash": "0eb2ecd37f04c59b868e49e26586ede2bb61391066a9312e23b96c722d80774d",
@@ -191,8 +207,14 @@
       "to": "fixing",
       "at": "2027-01-01T19:58:24+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-01T20:04:54+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-01T20:04:46+00:00"
+  "at": "2027-01-01T20:04:54+00:00"
 }
