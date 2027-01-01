@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The comment above the dashboard's OIDC client still says the agent 'runs in YOLO mode'. This change makes that false, and corrects the same sentence in .okf/components/hermes.md but not here.",
+      "anchor": "deployments/infrastructure/oidc.tf:697",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "ADR 0092 rejects TypeSafe because it 'would see every command', and describes the chosen model only as 'behind the lab's own gateway'. ollama/clef:27b runs on Ollama Cloud (ollama.com), so an outside party sees every judged command with this choice too. The record should say so.",
+      "anchor": ".okf/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md:35",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "41221731198798eae4bd449b297dd3b6135594fa37f8b099f1dccb3054d10b9e",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-01T21:48:57+00:00",
+  "checklist": null
+}
