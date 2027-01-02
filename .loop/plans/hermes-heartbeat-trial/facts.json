@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-heartbeat-trial",
+  "plan_hash": "3cfe33333b457d65dfec3a9b75b5cd7eefaf5397ee4a4626779c996a258f605f",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Hermes cannot come back to a chat by itself with what that chat was about."
+    },
+    {
+      "id": "P2",
+      "text": "With its own defaults the plugin lets Hermes arm wakes unasked, take 24 turns a day, and run watchers on the Mac."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Hermes can follow up in a chat at a set time."
+    },
+    {
+      "id": "G2",
+      "text": "It does so only for what the operator made or confirmed, and takes at most four turns a day of its own."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A wake in a Telegram chat starts a turn in that chat",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "cli/tests/test_hermes_asks_diagnostician.py",
+        "cli/tests/test_hermes_on_macbook.py"
+      ],
+      "checked_by": "tests of the setup script with a good, a changed and a missing archive, a test of the settings, and live one `/pulse add`",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The plugin runs with the trial's limits, and without watchers",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/config.yaml",
+        "cli/tests/test_hermes_on_macbook.py"
+      ],
+      "checked_by": "a test of each setting",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The page on Hermes says what the plugin may do, what it cannot prevent and how to remove it",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "`kmctl check`",
+      "seen_by": "operator"
+    }
+  ]
+}
