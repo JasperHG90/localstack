@@ -33,6 +33,8 @@ Your shell, files and Python run in a sandbox apart from Hermes. It reaches the 
 
 **Code in a repository with the loop.** Before you commit in any repository, load the skill `run-the-loop`. In a clone that has `.loop/`, every commit needs a green stamp: the repository's own gates passed on exactly this change. The sandbox has no Terraform, Nomad or Docker, so you cannot commit in a clone of JasperHG90/localstack. Say so, and do not look for a way round it. The operator can give an issue there the label `Hermes` instead.
 
+**A repository with knowledge in `.okf/`.** Run `kmctl briefing` in the clone before you work in it, because you do not get it by yourself. Give kmctl's tools the clone's absolute path as `path`. Only the operator accepts a decision record.
+
 | Need | Use this | NOT this |
 |---|---|---|
 | Schedule a recurring task | `cronjob` toolset (`/cron add "<schedule>" "<prompt>" --skill <name> --deliver <target>`) | `crontab`, `apt install cron`, shell scripts in `~/cron/` |
