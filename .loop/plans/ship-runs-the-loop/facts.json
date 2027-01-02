@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ship-runs-the-loop",
-  "plan_hash": "cb7de82e04c05e6093871b515104bb1f4a858d2e622309f8e781fa52835acedd",
+  "plan_hash": "c6a34f4feb94e4f4d09875bf3897dfada1041d12abbee1a3fdadb94353d79be7",
   "problems": [
     {
       "id": "P1",
@@ -53,7 +53,7 @@
         ".okf/components/hermes.md",
         "docs/how-to/hand-a-github-issue-to-hermes.md"
       ],
-      "checked_by": "tests on the GitHub lookup, the guard, what `github_ship_done` checks and a repository without the loop, and one live build",
+      "checked_by": "tests on the GitHub lookup, the guard, what `github_ship_done` checks, the end of a child and a repository without the loop, and one live build",
       "seen_by": "operator"
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "id": "O4",
-      "change": "The main agent no longer has the loop, and no sandbox can push the loop's state",
+      "change": "The main agent no longer has the loop",
       "kind": "behaviour",
       "goal": "G2",
       "goal_index": 1,
@@ -110,12 +110,10 @@
         "deployments/applications/services/hermes/SOUL.md",
         "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
         "deployments/applications/services/hermes.hcl",
-        "deployments/applications/variables.tf",
         ".okf/components/hermes.md",
-        "cli/tests/test_hermes_loop.py",
-        "cli/tests/test_hermes_git_push.py"
+        "cli/tests/test_hermes_loop.py"
       ],
-      "checked_by": "tests on the rendered config, on a config step that finds the old link, on SOUL.md and on the default list of the push proxy",
+      "checked_by": "tests on the rendered config, on a config step that finds the old link and on SOUL.md",
       "seen_by": "operator"
     }
   ]
