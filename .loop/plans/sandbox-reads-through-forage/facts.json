@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "slug": "sandbox-reads-through-forage",
+  "plan_hash": "52f664509dd7825094fd183ca40492ec702c967fe3bbd4ff2baa575fd4a7102f",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "Scripts in Hermes's sandbox cannot reach forage, so the blog scraper reads pages with its own plain fetch."
+    },
+    {
+      "id": "P2",
+      "text": "Forage shows every caller without a key which pages Hermes read, which matters once the sandbox is a caller."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The blog scraper can read pages through forage, and its sandbox learns nothing new about what Hermes reads."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The sandbox of the chats reaches forage on 127.0.0.1:3672, and no other container does",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2"
+      ],
+      "needs_index": [
+        1
+      ],
+      "touches": [
+        "bootstrap/roles/macos_node/templates/sandbox.yaml.j2",
+        "applications/hermes-runtime/start.sh",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes-runtime.hcl",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests of the rules, of the job and of the relay that `start.sh` starts",
+      "seen_by": "calling code"
+    },
+    {
+      "id": "O2",
+      "change": "Forage keeps no list of the pages it read",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes-forage.hcl",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "a test that the job turns the list off",
+      "seen_by": "nobody"
+    }
+  ]
+}
