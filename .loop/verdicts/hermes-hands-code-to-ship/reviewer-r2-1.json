@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The tests of rows r3, r4, r5, r6 and r8 leave out parts of their fails_when, and seven of ten mutations that I know the result of survive them. The code itself behaves as the rows say.",
+      "anchor": "cli/tests/test_hermes_github_ship.py:771",
+      "category": "test-mismatch",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The architecture diagram still says that the ship runtime 'Builds approved plans'. It now also builds tasks from a chat, without an approved plan.",
+      "anchor": ".okf/architecture/cluster-c4/ai.drawio:28",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "166dfa0f3e26dcc596a3d59dfe35ebcdea0248a95a84af5be76bdb202232922a",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T20:16:08+00:00",
+  "checklist": null
+}
