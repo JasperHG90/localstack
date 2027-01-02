@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "What a dead run was asked to do reaches the next run, before what is new, until a run finishes.",
+      "fails_when": "On an open pull request a run starts for a comment, a failed check or a merge conflict, and ends without github_ship_done. After the operator's next comment, the new start's task lacks the first cause or has it after the new comment. Or that run is given up after RUN_SECONDS, and the third start's task lacks one of the three, has them out of order, or has one twice. Or a look without anything new starts a run. Or, once a run called github_ship_done, the next start's task still has any of the three. The builder writes this test, parametrized over the three causes.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_the_task_of_a_dead_run_goes_to_the_next_run -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The task of a run that died before it opened a pull request reaches the next run for the same issue.",
+      "fails_when": "The run for an approved plan on issue 7 ends without github_ship_done and without a pull request. Issue 7 is then started again, by /triage build or by hand_to_ship, and the start's task lacks the first plan, has it twice, or has it after the new text. Or a run for issue 8 gets the first plan. Or, after the second run opened the pull request, the start for a comment there still has one of the two plans. The builder writes this test, parametrized over the two ways to start again.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_plan_that_died_without_a_pull_request_goes_to_the_next_run -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The rendered profile ship names no fallback model.",
+      "fails_when": "profiles/ship/config.yaml, as run_config_step renders it, has the key fallback_model or fallback_providers at any level, or its model.default is empty. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_ship_has_no_fallback_model -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "A run of ship can read its own pull request and no other, and a refusal says where the comments are.",
+      "fails_when": "In a run on an open pull request, get_pull_request, get_pull_request_files or get_pull_request_status is refused for its own repository and pull_number, as a number or as digits, directly or in any form of shapes(). Or one of them is allowed for another number, no number, a number with a path in it such as '101/../5', another repository, or in a run that has no pull request yet. Or get_pull_request_comments or get_pull_request_reviews is allowed. Or a refusal does not name get_pull_request, or does not say that the operator's comments are in the task. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_run_reads_only_its_own_pull_request -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "A chat that somebody opens in the profile ship or triage is told that it has no tools and how to start a run.",
+      "fails_when": "In the profile ship or triage, with an empty platform and the source desktop, a call of terminal, get_pull_request, github_ship_done or a tool_call whose list is broken is allowed. Or its refusal lacks 'no tools', does not say that a comment on the pull request starts a run, or names github_triage_draft. Or a real triage run's refusal no longer names github_triage_draft. The builder writes this test, parametrized over the two profiles.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_chat_in_a_profile_of_the_plugin_is_told_how_to_start_a_run -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "A tool_call whose list is not valid JSON is refused as broken, and the model is told to send the same text again.",
+      "fails_when": "In a run of ship or of the triage, a list sent as text without its last ']' is not blocked, or the refusal lacks 'not valid JSON', does not ask for the whole text again as a real list, or has the general 'may only'. Or the whole list with github_ship_done is refused in the run of ship. Or a readable list with a forbidden tool, or an empty list, is called not valid JSON. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_broken_list_of_calls_is_called_broken -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "github_ship_done refuses an answer under 200 characters and says what the answer must tell.",
+      "fails_when": "With and without an open pull request, github_ship_done takes 'merge done', a text of 199 characters, or a short text filled up with spaces; or GitHub gets a POST for one of them. Or the error does not ask for what changed, what ran and what could not run. Or a text of exactly 200 characters in the same run is then refused or not posted. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_an_answer_that_says_nothing_is_not_posted -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "The component page tells how ship now works.",
+      "fails_when": ".okf/components/hermes.md does not say that a dead run's task goes to the next run, that ship has no fallback model and why, that a run reads its own pull request but gets comments only from the plugin, and that a short answer is refused; or it still says that the guard allows only file reads of the repository.",
+      "judgment": true
+    }
+  ]
+}
