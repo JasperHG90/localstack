@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-02T18:12:42+00:00'
+  at: '2027-01-02T18:12:58+00:00'
 slug: sandbox-reads-through-forage
 n: 2
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike sandbox-reads-through-forage/2
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/423458436875/scratchpad/scrape/spike2.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Settles R2. In the image that runs now, forage's own code showed the recorded event with the log in a file, and none with `FORAGE_REQLOG=0`. The run called the functions behind `GET /admin/requests`, not the address itself, in a Python process of its own inside the running container.
 
 ## Files
 
