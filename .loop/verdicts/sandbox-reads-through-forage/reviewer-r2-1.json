@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The comment on the stub's rename pointed at a loop that the change removed.",
+      "anchor": "cli/tests/test_hermes_on_macbook.py:1173",
+      "category": "nit",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "SOUL.md left forage out of what the sandbox reaches.",
+      "anchor": "deployments/applications/services/hermes/SOUL.md:32",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7f33059ff87722d08771fce9b396f3d6936b35448497d8ac6b682069c2f64c5e",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T19:22:02+00:00",
+  "checklist": null
+}
