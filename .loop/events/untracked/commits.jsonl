@@ -147,3 +147,4 @@
 {"at": "2027-01-01T21:54:18+00:00", "branch": "fix/merge-284", "kind": "commit", "schema_version": "1.0", "sha": "14cd0c40c04e70be2f06ad3cd9e96e8c516396fd", "subject": "Merge origin/main into land/hermes-guard-automatic-turns"}
 {"at": "2027-01-02T01:46:24+00:00", "branch": "fix/accept-0092", "kind": "commit", "schema_version": "1.0", "sha": "a4b61463e0bdbd6285631cb047fa8ce9894de085", "subject": "Accept ADR 0092: a decision model judges Hermes's risky commands"}
 {"ask": "j-20270102T014943+0000-884395d0", "at": "2027-01-02T02:04:00+00:00", "branch": "remove-claude-workflow", "kind": "commit", "schema_version": "1.0", "sha": "f63efee2f75dab2b008055373da4b02b55fd00d7", "subject": "Remove the Claude Code workflow and its gateway access"}
+{"at": "2027-01-02T02:32:43+00:00", "branch": "fix/merge-286", "kind": "commit", "schema_version": "1.0", "sha": "260d86ff5431a47767b64372c8a7eae8ae63d871", "subject": "Merge origin/main into land/hermes-jev-approvals"}
