@@ -64,6 +64,10 @@ MAX_TEXT = 20_000
 MAX_ROWS = 100
 # Seconds one search may spend opening files, PDFs and pictures included.
 SEARCH_SECONDS = 60
+# Bytes checked for binary content before a text file is read, and the most of a text file
+# one search reads.
+BINARY_CHECK = 8 * 1024
+SEARCH_BYTES = 4_000_000
 # As Hermes holds an answer. It writes one over 50,000 to a file in its sandbox.
 MAX_ANSWER = 30_000
 CUT = "[cut: this answer was too long, so its end is missing. Ask for less, such as a lower limit.]\n"
@@ -73,6 +77,10 @@ Row = dict[str, Any]
 
 class Refused(Exception):
     """Shown to the model as the answer."""
+
+
+class NotText(Refused):
+    """The file is binary, not text; a search passes over it without calling it broken."""
 
 
 def limited(limit: int) -> int:
@@ -923,9 +931,15 @@ def file_text(found: Path, *, seconds: float = 60, whole: bool = False) -> str:
         raw = done.stdout
     else:
         with found.open("rb") as file:
-            raw = file.read() if whole else file.read(MAX_TEXT * 4)
+            start = file.read(BINARY_CHECK)
+            if b"\0" in start:
+                raise NotText("this is not a text file")
+            if whole:
+                raw = start + file.read(SEARCH_BYTES - len(start))
+            else:
+                raw = start + file.read(MAX_TEXT * 4 - len(start))
     if b"\0" in raw:
-        raise Refused("this is not a text file")
+        raise NotText("this is not a text file")
     return raw.decode("utf-8", "replace")
 
 
@@ -940,14 +954,15 @@ def files_read(path: str) -> Row:
 
 def files_search(text: str, folder: str = "", limit: int = 20) -> Row:
     """Files whose text contains this text, in Desktop, Documents or Downloads, last changed first.
-    Opens each file itself, because Spotlight is off on the MacBook. `skipped` lists files that
-    could not be read; `incomplete` says that the time ran out before every file was searched."""
+    Opens each file itself, because Spotlight is off on the MacBook. `skipped` is how many files
+    could not be read, with a few paths in `skipped_paths`; `incomplete` says that the time ran
+    out before every file was searched."""
     asked = " ".join(text.split()).lower()
     if not asked:
         raise Refused("give the text to find")
     if folder and folder not in FOLDERS:
         raise Refused(f"only {', '.join(FOLDERS)} can be searched")
-    candidates: list[tuple[float, Path]] = []
+    candidates: list[tuple[float, int, Path]] = []
     for name in (folder,) if folder else FOLDERS:
         top = inside(name)
         if not top.is_dir():
@@ -961,7 +976,7 @@ def files_search(text: str, folder: str = "", limit: int = 20) -> Row:
                 state = path.stat()
             except OSError:
                 continue
-            candidates.append((state.st_mtime, path))
+            candidates.append((state.st_mtime, state.st_size, path))
     candidates.sort(key=lambda item: item[0], reverse=True)
     wanted = limited(limit)
     deadline = time.monotonic() + SEARCH_SECONDS
@@ -969,7 +984,7 @@ def files_search(text: str, folder: str = "", limit: int = 20) -> Row:
     skipped: list[str] = []
     incomplete = False
     unsearched = 0
-    for index, (_, path) in enumerate(candidates):
+    for index, (changed, size, path) in enumerate(candidates):
         if len(found) >= wanted:
             break
         left = deadline - time.monotonic()
@@ -979,36 +994,40 @@ def files_search(text: str, folder: str = "", limit: int = 20) -> Row:
             break
         try:
             content = file_text(path, seconds=min(60.0, left), whole=True)
+        except NotText:
+            continue
         except (Refused, OSError, subprocess.SubprocessError):
+            if time.monotonic() >= deadline:
+                incomplete = True
+                unsearched = len(candidates) - index
+                break
             skipped.append(str(path.relative_to(HOME.resolve())))
             continue
-        flat = " ".join(content.split()).lower()
-        at = flat.find(asked)
+        flat = " ".join(content.split())
+        at = flat.lower().find(asked)
         if at < 0:
             continue
-        state = path.stat()
         snippet = flat[max(0, at - 80) : at + len(asked) + 80]
         found.append(
             (
-                state.st_mtime,
+                changed,
                 {
                     "path": str(path.relative_to(HOME.resolve())),
-                    "changed": when(state.st_mtime),
-                    "size": state.st_size,
+                    "changed": when(changed),
+                    "size": size,
                     "snippet": snippet,
                 },
             )
         )
-    answer: Row = {
-        "found": [row for _, row in found[:wanted]],
-        "skipped": skipped,
-        "incomplete": incomplete,
-    }
+    answer: Row = {"incomplete": incomplete}
     if incomplete:
         answer["note"] = (
             f"the search stopped after {SEARCH_SECONDS:g} seconds: {unsearched} "
             f"file{'s' if unsearched != 1 else ''} not searched"
         )
+    answer["found"] = [row for _, row in found[:wanted]]
+    answer["skipped"] = len(skipped)
+    answer["skipped_paths"] = skipped[:5]
     return answer
 
 

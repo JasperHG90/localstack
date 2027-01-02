@@ -21,6 +21,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import tracemalloc
 import types
 import wave
 from collections.abc import Callable
@@ -600,7 +601,9 @@ def test_a_pdf_and_a_picture_are_read_on_the_mac(
     assert "VNRecognizeTextRequest()" in SWIFT and "thumbnail(of:" in SWIFT
     pdf = block(SWIFT, "func readPDF(")
     assert "if pages.isEmpty" not in pdf
-    assert pdf.index("page.string") < pdf.index("thumbnail(of:") < pdf.index("recognize(picture)")
+    assert "document.isLocked" in pdf and "password" in pdf
+    assert pdf.index("isLocked") < pdf.index("page.string") < pdf.index("thumbnail(of:")
+    assert pdf.index("thumbnail(of:") < pdf.index("recognize(picture)")
     handler = SWIFT.split("func answer(")[1].split("\n}\n")[0]
     assert re.search(r'^  case .*"read_text"', handler, re.M)
 
@@ -624,7 +627,8 @@ def test_files_search_opens_each_file_for_its_text(
     paths = [file["path"] for file in found]
     assert set(paths) == {"Desktop/parcel.txt", "Documents/parcel.pdf"}
     assert all("snippet" in file for file in found)
-    assert answer["skipped"] == [] and answer["incomplete"] is False
+    assert answer["skipped"] == 0 and answer["skipped_paths"] == []
+    assert answer["incomplete"] is False
     assert [
         file["path"]
         for file in json.loads(registered["files_search"](text="parcel", folder="Desktop"))["found"]
@@ -661,7 +665,8 @@ def test_files_search_reports_files_it_could_not_read(
     monkeypatch.setattr(server, "APP", program(tmp_path / "MacTools", body))
     answer = server.files_search("parcel")
     assert answer["found"] == []
-    assert answer["skipped"] == ["Documents/broken.pdf"]
+    assert answer["skipped"] == 1
+    assert answer["skipped_paths"] == ["Documents/broken.pdf"]
     assert answer["incomplete"] is False
 
 
@@ -724,6 +729,91 @@ def test_files_search_stops_at_the_limit_without_reading_older_files(
     assert calls == ["new.txt"]
     assert [file["path"] for file in answer["found"]] == ["Downloads/new.txt"]
     assert answer["incomplete"] is False
+
+
+def test_files_search_keeps_the_case_in_a_snippet(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    add_files(home)
+    (home / "Desktop/parcel.txt").write_text("Parcel From Anna arrives\n")
+    native_app(tmp_path, server, monkeypatch)
+    found = server.files_search("parcel from anna")["found"]
+    assert [file["path"] for file in found] == ["Desktop/parcel.txt"]
+    assert "Parcel From Anna" in found[0]["snippet"]
+
+
+def test_files_search_does_not_read_a_large_binary_file(home: Path, server: ModuleType) -> None:
+    add_files(home)
+    archive = home / "Downloads/movie.dmg"
+    with archive.open("wb") as file:
+        file.write(b"\0" * 64)
+        file.seek(100_000_000)
+        file.write(b"\0")
+    tracemalloc.start()
+    try:
+        with pytest.raises(server.NotText):
+            server.file_text(archive, whole=True)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 1_000_000
+    answer = server.files_search("parcel")
+    assert answer["skipped"] == 0 and answer["skipped_paths"] == []
+
+
+def test_files_search_caps_skipped_paths_and_leaves_out_binaries(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    add_files(home)
+    for number in range(8):
+        (home / f"Documents/broken{number}.pdf").write_bytes(b"%PDF-1.4\n")
+    (home / "Downloads/movie.dmg").write_bytes(b"\0zip")
+    body = 'print(json.dumps({"error": "this PDF could not be opened"}))'
+    monkeypatch.setattr(server, "APP", program(tmp_path / "MacTools", body))
+    answer = server.files_search("parcel")
+    assert answer["skipped"] == 8
+    assert len(answer["skipped_paths"]) == 5
+    assert all(path.startswith("Documents/broken") for path in answer["skipped_paths"])
+    assert list(answer) == ["incomplete", "found", "skipped", "skipped_paths"]
+
+
+def test_files_search_reports_a_timeout_on_the_last_file(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add_files(home)
+    (home / "Downloads/only.txt").write_text("parcel\n")
+    now = [1000.0]
+
+    def late(path: Path, **_: Any) -> str:
+        now[0] += 20
+        raise server.Refused("read_text took longer than 10 seconds")
+
+    monkeypatch.setattr(server, "file_text", late)
+    monkeypatch.setattr(server.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(server, "SEARCH_SECONDS", 10)
+    answer = server.files_search("parcel", folder="Downloads")
+    assert answer["incomplete"] is True
+    assert answer["note"] == "the search stopped after 10 seconds: 1 file not searched"
+    assert answer["skipped"] == 0
+    assert list(answer)[:2] == ["incomplete", "note"]
+
+
+def test_files_search_keeps_going_when_a_file_is_deleted(
+    home: Path, server: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add_files(home)
+    gone = home / "Downloads/gone.txt"
+    gone.write_text("parcel here\n")
+
+    def vanishing(path: Path, **_: Any) -> str:
+        content = path.read_text()
+        path.unlink()
+        return content
+
+    monkeypatch.setattr(server, "file_text", vanishing)
+    answer = server.files_search("parcel", folder="Downloads")
+    assert [file["path"] for file in answer["found"]] == ["Downloads/gone.txt"]
+    assert answer["found"][0]["size"] == len("parcel here\n")
 
 
 def no_access(server: ModuleType, home: Path, patch: pytest.MonkeyPatch) -> None:

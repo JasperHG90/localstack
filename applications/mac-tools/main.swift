@@ -353,6 +353,9 @@ func readPDF(_ url: URL) throws -> String {
   guard let document = PDFDocument(url: url) else {
     throw Refused(why: "this PDF could not be opened")
   }
+  if document.isLocked {
+    throw Refused(why: "this PDF is protected with a password")
+  }
   var pages: [String] = []
   for number in 0..<document.pageCount {
     guard let page = document.page(at: number) else { continue }
