@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "Turning off the request list did not meet G1, because forage's shared cache also told a caller what Hermes read. The plan now turns the whole cache off, rewords G1, and puts the shared cookies to the operator as a named risk.",
+      "anchor": ".loop/plans/sandbox-reads-through-forage/README.md:57",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "The plan changed a MUST of ADR 0091 without a decision record. It now names the draft record 0095 and dated lines in ADRs 0066, 0078 and 0091.",
+      "anchor": ".okf/decisions/0091-a-terraform-list-says-what-hermes-s-sandboxes-may-push-to.md:57",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "b24213281251fa9675a4981553247065aa0fc6aa74fca4a18c729e5c31a6420a"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T18:16:25+00:00",
+  "checklist": null
+}
