@@ -3,7 +3,7 @@
   "slug": "hermes-hands-code-to-ship",
   "stage": "blocked",
   "attempts": 1,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -141,16 +141,16 @@
   "waivers": [],
   "overrides": [],
   "round": {
-    "kind": "review",
-    "n": 1,
-    "binds": "86a191a42963d7ebc49425f3afab308e685ccd25f573bf44ada96bbcccad5a50",
-    "started_at": "2027-01-02T19:27:09+00:00",
+    "kind": "plan",
+    "n": 2,
+    "binds": "185a8f0516a7a14fc6c04f8d437757c3bda9f5fb0ad4f026df6b8b4f78bc97c2",
+    "started_at": "2027-01-02T19:43:20+00:00",
     "passes": [
-      "reviewer"
+      "plan-reviewer"
     ],
-    "tree": "bc4965042ea02a277a564a9134a03a3700a75fae",
-    "plan_hash": "d1629bd6b5b2b9990f6204e84f500a442f6ce25320037b0c1a9f979698951cb1",
-    "eval_hash": "5687f7c1a9fcb28f528d74dce28d24e933c0aef28d5d104e95c9dd05dacbe878",
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
     "scope": "full",
     "sent_back": [],
     "since": null,
@@ -160,7 +160,7 @@
     "closed": false,
     "outcome": null
   },
-  "plan_hash": "d1629bd6b5b2b9990f6204e84f500a442f6ce25320037b0c1a9f979698951cb1",
+  "plan_hash": "185a8f0516a7a14fc6c04f8d437757c3bda9f5fb0ad4f026df6b8b4f78bc97c2",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -199,5 +199,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:43:16+00:00"
+  "at": "2027-01-02T19:43:20+00:00"
 }

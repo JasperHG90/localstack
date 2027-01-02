@@ -1,7 +1,7 @@
 ---
 type: plan
 title: 'Plan: hermes-hands-code-to-ship'
-description: "The main agent hands a coding task to the ship agent, after the operator taps Build it under its exact text."
+description: "The operator has the main agent give ship a task or an issue of one of their repositories, and it lands as a pull request."
 tags:
 - plan
 generated:
@@ -20,69 +20,54 @@ Relayed from: none
 
 ## Intent
 
-The operator: "Main hermes session should also be able to delegate coding work to ship". Today a build starts only from
-an issue that the operator labeled. This ticket lets the main agent write the task in the operator's Telegram chat.
-It works when the operator asks there for a code change, taps `Build it` under the task, and gets the link of ship's
-pull request.
+The operator: "I ALSO want to be able to invoke the ship subagent directly from the main agent. I want to be able to point
+it to one of my repos and have it work on an issue that I pass it from the telegram chat (or from the desktop app). Then it
+works on it and opens up a PR. Not always: sometimes the main agent will write the code. But when I do delegate to ship, it
+must land as a PR in a repository." And: "the existing process should keep working". An earlier version of this ticket
+opened a GitHub issue after a tap, which they rejected. It works when one message in either chat ends in a pull request.
 
-1. The main agent calls a new tool, `hand_to_ship`, with a repository, a title and a text. The tool writes nothing to
-   GitHub. It refuses a private repository at once, and a text with characters that do not show.
-2. The plugin sends the operator the repository, the title and the whole text, and says that they become a public
-   issue. Below it are the buttons `Build it` and `Drop it`.
-3. On `Build it` the plugin opens an issue with exactly that title and text, and queues the build that `/triage build`
-   queues, with the same words as the plan. The branch, the pull request with `Closes #N`, the follow-up and the
-   messages to the operator then work as they do now.
+- The main agent gets the tool `hand_to_ship`, with a repository, a task, and the number of a GitHub issue if there is
+  one. It puts the task in the queue that builds use today, and the gateway's next look, within a minute, starts the run.
+  So it also works from the desktop app, whose chats run in another process than the gateway. There is no button, and the
+  code posts the task nowhere.
+- **With an issue**, the branch is `hermes/issue-N` and the pull request closes the issue, as today. Ship does not get the
+  issue's text, because strangers can write there (ADR 0088). The main agent reads it and writes the task. When ship
+  already works on that issue, the tool says so and changes nothing.
+- **Without an issue**, the run gets a number of ours, below zero in the table, and the branch `hermes/task-N`. Its pull
+  request closes nothing. All else is the same: failed checks, conflicts, comments, and the messages on Telegram.
+- When a run ends without a pull request, the operator hears it on Telegram, as today, in words that fit both ways in.
+- It takes the operator's own public repositories only. The push proxy refuses the others.
+- **Who may call it:** a turn that the operator's own message in their Telegram chat started, as for `ask_analyst`, or a
+  chat of the desktop app. Mail, other agents, scheduled jobs and the two profiles may not. In the desktop app, Hermes
+  does not say whether a message or Hermes itself started a turn, so every turn of such a chat may. The worst outcome is
+  a pull request that the operator closes.
+- SOUL.md says when to use it: when the operator asks for ship. Otherwise the main agent writes code itself, as today. It
+  puts nothing private in a task, because the pull request is public.
+- A new draft decision record says that the operator's own request replaces the approval of a plan for these runs. ADR 0088
+  requires that approval, and ADR 0085 that the issue comes from the signed event. Both stay for the label route.
 
-**Why buttons, and not `approvals.tools: ask`.** That question cuts its arguments at 600 characters, masks what looks
-like a secret, ends after five minutes and offers `Always` (ADR 0082). A task is longer, and ADR 0088 wants the operator
-to approve the plan itself. The triage's buttons already send a whole text in plain form. Only the operator's tap
-reaches the plugin (spike:hermes-sends-mail/1, spike:hermes-plan-buttons/1).
-
-**Who may call it.** Only a turn that the operator's own message in their Telegram chat started. `mac_tools_guard` holds
-that rule for other tools already and gets this name too. Mail, other agents, webhooks, jobs and Hermes Desktop are
-refused, and the guards of the profiles `triage` and `ship` do not allow it.
-
-**No triage starts.** The issue gets no label. The workflow and the webhook route react only to the label `Hermes`, set by
-the operator.
-
-**A second tap or a lost answer makes no second issue.** The plugin keeps the issue's number with the task. When GitHub
-gave no answer, it first looks for an issue with the same title and text that Hermes opened since the task was made.
-
-SOUL.md tells the main agent to hand a change to a public repository's code to ship, and not to commit it itself. It also
-says to put everything in the text that ship needs, because ship knows nothing of the chat, and nothing private,
-because the issue is public.
-
-Left out: private repositories, and a way for the main agent to steer a build that runs. The operator comments on the
-pull request for that.
+The label, the triage and its buttons do not change. Left out: a chat with ship itself, private repositories, and
+`ship-keeps-the-operators-comments`.
 
 ## Problems
 
-- P1: The main agent cannot give coding work to the ship agent, so the operator has to write and label an issue.
+- P1: The operator cannot give ship work from a chat with the main agent.
 
 ## Goals
 
-- G1: The operator asks for a code change in the chat, approves one text, and gets ship's pull request.
+- G1: One message to the main agent makes ship open a pull request.
 
 ## Outcomes
 
-### O1: After the operator's tap, a task from the chat becomes an issue and ship's build of it
+### O1: The main agent hands ship a task or an issue, and it lands as a pull request
 - kind: behaviour
 - goal: G1
 - fixes: P1
-- needs: O2
-- touches: `deployments/applications/services/hermes/github_triage.py`, `deployments/applications/services/hermes/github_ship.py`, `deployments/applications/services/hermes/SOUL.md`, `.okf/components/hermes.md`, `docs/how-to/hand-a-github-issue-to-hermes.md`, `cli/tests/test_hermes_github_triage.py`, `cli/tests/test_hermes_github_ship.py`
-- checked by: tests that nothing reaches GitHub before the tap, that the issue and the run get exactly the shown text, that a second tap or a lost answer opens no second issue, and that a private repository is refused, and one live task
-- seen by: operator
-
-### O2: Only a turn that the operator's message in their Telegram chat started may call the tool
-- kind: support
-- goal: G1
-- fixes: P1
 - needs: none
-- touches: `deployments/applications/services/hermes/mac_tools_guard.py`
-- checked by: tests that the guard refuses it in mail, A2A, a webhook, a job and a turn that Hermes started, directly and through `tool_call`
-- seen by: nobody
+- touches: `deployments/applications/services/hermes/github_ship.py`, `deployments/applications/services/hermes/github_triage.yaml`, `deployments/applications/services/hermes/mac_tools_guard.py`, `deployments/applications/services/hermes/config.yaml`, `deployments/applications/services/hermes/SOUL.md`, `.okf/components/hermes.md`, `new:docs/how-to/give-ship-a-task.md`
+- checked by: tests from the call of the tool to the pull request, with and without an issue, on who may call it, and the tests of the label route as they are
+- seen by: operator
 
 ## Could invalidate this plan
 
-- none
+- R1: A desktop chat does not show as one to the guard, or the plugin there has another database than the gateway. Settled by spike:hermes-hands-code-to-ship/1: it shows as the source `desktop`, and both processes use one database.
