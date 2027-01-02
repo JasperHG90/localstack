@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "The plan gave ship `get_pull_request_status` to read its checks, which does not show GitHub Actions.",
+      "anchor": ".loop/plans/ship-keeps-the-operators-comments/README.md:33",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "8d0d48c88ff043c51601cbad953eba38773f27592dbe3f4847a19b369211ca0c"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T20:28:35+00:00",
+  "checklist": null
+}
