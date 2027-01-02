@@ -1,0 +1,4 @@
+log on, in a file of its own:
+enabled True events shown 1
+FORAGE_REQLOG=0:
+enabled False events shown 0

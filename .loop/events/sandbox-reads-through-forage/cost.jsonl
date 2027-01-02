@@ -1,1 +1,2 @@
 {"at": "2027-01-02T18:12:34+00:00", "command": "bash /tmp/claude-1000/s/423458436875/scratchpad/scrape/spike1.sh", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
+{"at": "2027-01-02T18:12:42+00:00", "command": "bash /tmp/claude-1000/s/423458436875/scratchpad/scrape/spike2.sh", "exit": 0, "kind": "spike", "n": 2, "schema_version": "1.0"}
