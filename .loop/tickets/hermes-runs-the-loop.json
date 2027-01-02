@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-runs-the-loop",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -58,7 +58,7 @@
   "split": "j-20270101T212709+0000-6c925fac",
   "split_plan_hash": "38586f966953774f20112b762ec16a1663ea7d1eb3a80a1a4cb64c0c18cf0aaf",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "a5b91c2f4c875ebfa16aa0f16702cb61a632b2a5",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -263,8 +263,14 @@
       "to": "verifying",
       "at": "2027-01-02T01:47:38+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T01:49:49+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T01:49:04+00:00"
+  "at": "2027-01-02T01:49:49+00:00"
 }
