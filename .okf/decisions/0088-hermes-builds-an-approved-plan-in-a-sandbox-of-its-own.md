@@ -92,3 +92,4 @@ Vault.
 ## Corrections
 
 - 2027-01-01: the first sandbox gets 12 GB, down from 18, so both sandboxes fit at their cap.
+- 2027-01-02: the first sandbox gets 8 GB, because forage takes 4 of the VM's 20.

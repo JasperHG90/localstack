@@ -32,6 +32,8 @@ sources:
     resource: deployments/applications/services/hermes/ship_profile.yaml
   - id: hermes-ship-runtime
     resource: deployments/applications/services/hermes-ship-runtime.hcl
+  - id: hermes-forage
+    resource: deployments/applications/services/hermes-forage.hcl
   - id: hermes-event-workflow
     resource: .github/workflows/hermes-event.yaml
   - id: triage-profile
@@ -182,6 +184,31 @@ git.
 To move to another commit, change it and the SHA-256 in `hermes.hcl`, and the commit and both
 checksums in the how-to. A test compares the commits.
 
+## Reading web pages
+
+`web_extract` reads pages through forage, the job `hermes-forage` on the Mac: with plain HTTP, and
+in a browser when a page needs one. `web_search` still goes round the free services of outside
+companies, because forage was slow at it and often gave an inexact link (spike:hermes-forage/4).
+
+- **When forage is down**, answers too late or cannot read any page of a request, Hermes asks one of
+  those free services. That company then gets the address. One failed page among others stays an
+  error.
+- **Page addresses are in its log**, which goes to OpenObserve like the log of every job.
+- **The deploy changes the plugin.** It downloads `aldemaroc/forage` like the plugins above, and makes
+  `is_available()` in `provider.py` return `False`. With `web.extract_backend` alone, Hermes also
+  searches with forage, and no setting stops that (spike:hermes-forage/7). When upstream's code no
+  longer matches, the deploy warns and keeps the last copy. `setup.sh` takes
+  the setting out when there is no copy.
+- **It reaches only the internet.** It fetches any address the model names, so it holds no token, and
+  it has a Docker network with firewall rules of its own ([the node](/nodes/macbook.md)). It answers
+  on the Mac's loopback, port 3672, without a key.
+- **Size.** 4 GB of memory. One worker opens up to five browser pages, which took 2.9 GB at most
+  (spike:hermes-forage/6). The image is 3.9 GB.
+- **The profiles `triage` and `ship` do not have the plugin.**
+
+To move to another release, change the image in `hermes-forage.hcl`, and the commit and the SHA-256
+in `hermes.hcl`.
+
 ## The check of risky commands
 
 Hermes marks a command that matches its list of risky patterns. In a chat, `ollama/clef:27b`, on
@@ -243,8 +270,9 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 - **Where.** An amd64 container in the Mac's VM `sandbox`, whose Docker runs everything under
   gVisor ([the node](/nodes/macbook.md)).
 - **Size.** It may use all 12 CPUs and 200 GB of the VM's disk, so that Hermes can build
-  code. It gets 12 GB of memory, which is also the cap. The sandbox for builds reserves 3 GB and
-  may use 6, so both fit in the VM's 20 GB with 2 GB left for its kernel, Docker and gVisor. The
+  code. It gets 8 GB of memory, which is also the cap. The sandbox for builds reserves 3 GB and
+  may use 6, and forage gets 4, so all three fit in the VM's 20 GB with 2 GB left for its kernel,
+  Docker and gVisor. The
   higher cap works because `nomad_scheduler_config.cluster` turns memory oversubscription on.
 - **Network.** Out to the internet and to two ports of `192.168.5.2`, the Mac: 1934 is
   Hermes's OpenViking proxy and 1936 its git push proxy. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays

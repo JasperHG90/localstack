@@ -239,6 +239,14 @@ resource "nomad_job" "hermes_ship_runtime" {
   })
 }
 
+### Reads web pages for Hermes. Its Docker network and that network's firewall rules have to be
+### in the Mac's VM first (.okf/nodes/macbook.md).
+resource "nomad_job" "hermes_forage" {
+  detach = false
+
+  jobspec = file("${path.module}/services/hermes-forage.hcl")
+}
+
 ### Hermes
 resource "nomad_job" "hermes" {
   jobspec = templatefile(

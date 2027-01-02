@@ -81,10 +81,10 @@ EOF
         env         = true
       }
 
-      # Also the cap. The VM has 20 GB, and hermes-ship-runtime may use 6.
+      # Also the cap. The VM has 20 GB: hermes-ship-runtime may use 6 and hermes-forage 4.
       resources {
         cpu    = 6000
-        memory = 12288
+        memory = 8192
       }
     }
   }

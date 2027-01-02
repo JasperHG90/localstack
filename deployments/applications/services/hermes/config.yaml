@@ -17,7 +17,12 @@ agent:
   # off, because a cron job names its own toolsets. ask_diagnostician.py and ask_maintainer.py
   # replace it.
   # `computer_use` would install its own driver on first use and click in any app of the Mac.
-  disabled_toolsets: ["browser", "a2a", "computer_use"]
+  # `forage` is a second tool of forage's plugin. web_extract already reads pages with it.
+  disabled_toolsets: ["browser", "a2a", "computer_use", "forage"]
+
+# setup.sh in hermes.hcl takes this line out when forage's plugin is not there, so it stays alone.
+web:
+  extract_backend: "forage"
 
 dashboard:
   # The dashboard is a task of its own. From 1.0 on its chats run in the gateway by default.
@@ -30,7 +35,7 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback"]
+  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "web-forage"]
   # Hermes installs this one by itself, with tools for every platform.
   disabled: ["hermes-mobile-app-connector"]
   auto_apply: false
