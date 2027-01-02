@@ -243,6 +243,35 @@ Not every command is judged:
 a scheduled job, and the refused command then runs unchecked in the turn that follows. The sandbox
 is the barrier, and this is a second look.
 
+## Coming back to a chat by itself
+
+The plugin `heartbeat2` is on trial. At a set time Hermes takes a turn in the same chat, and knows
+what the chat was about. The `config` task downloads it at a pinned commit, like the plugins above.
+
+- **What starts a turn.** `/pulse add in 1h ...` is a reminder of the operator. A wake that Hermes
+  proposes waits for `/pulse ok`. `/pulse status` shows both, and `/pulse cancel` ends one.
+- **Limits for Hermes's own wakes:** four turns and three messages a day in each chat. Messages wait
+  from 22:00 to 08:00, Dutch time. The daily limits held in a test (spike:hermes-heartbeat-trial/1).
+- **Watchers are off,** because the plugin runs them on the Mac, outside the sandbox.
+- **Mail turns do not get its tool.** Turns from other agents see it, but the plugin
+  refuses to set a wake there.
+
+What the limits do not do:
+
+- **A wake has the tools of its chat.** `mac_tools_guard` refuses it the Mac's apps and the old chats
+  (spike:hermes-heartbeat-trial/2). It can read what is in its own chat, text of a mail included, and
+  it has the web and the sandbox.
+- **The daily limits do not stop the operator's own one-time reminders.** A one-time wake that Hermes
+  marked as asked for counts as one of those after `/pulse ok`. Quiet hours do hold them: one set at
+  noon for 23:00 comes at 08:00. A repeating reminder can be skipped when the day's limit is reached,
+  and Hermes says so when the operator next writes.
+- **Hermes can reword a reminder of the operator** without asking. It then counts as Hermes's own.
+- **A wake can go round the check of risky commands.** The decision model judges its commands, but not
+  those of the turn after a background command, as above.
+- **The plugin's cap in dollars does nothing,** because Hermes knows no price for these models.
+
+To remove it, revert its commit and deploy. Its data stays in `/opt/data/plugin-data/heartbeat2`.
+
 ## The tunnel
 
 Hermes's A2A server (9900) and webhook (8644) listen on the Mac's loopback, and

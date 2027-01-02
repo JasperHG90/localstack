@@ -37,7 +37,7 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "web-forage", "loop-harness", "kmctl"]
+  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "web-forage", "loop-harness", "kmctl", "heartbeat2"]
   # Hermes installs this one by itself, with tools for every platform.
   disabled: ["hermes-mobile-app-connector"]
   auto_apply: false
@@ -46,6 +46,24 @@ plugins:
     jev-approvals:
       settings:
         key_env: "HERMES_APPROVALS_API_KEY"
+    # On trial. `/pulse add` sets a wake, and one that Hermes proposes waits for `/pulse ok`.
+    heartbeat2:
+      allow_gateway_injection: true
+      settings:
+        agent_can_create: "ask_first"
+        timezone: "Europe/Amsterdam"
+        max_model_wakes_per_day: 4
+        max_messages_per_day: 3
+        role_turns_per_day_max: 1
+        own_time_hours: 0
+        # Watchers run on the Mac, outside the sandbox.
+        probe_commands: ""
+        source_command: false
+        source_file: false
+        source_process: false
+        source_url: false
+        source_events: false
+        source_silence: false
 
 # Hermes reads the list of plugins it installs by itself from the internet, so the names above
 # are not enough. This also stops it from making an environment beside the one the role builds.
@@ -265,6 +283,10 @@ gateway:
               The task:
 
               {task}
+
+# Hermes gives a plugin's tools to each platform that is not listed with it here.
+known_plugin_toolsets:
+  email: ["heartbeat2"]
 
 # A list that names an MCP server gets only the ones it names. The plugin mac_tools_guard is
 # what keeps the rest from using `mac`, except a job that has nothing else (ADR 0090).

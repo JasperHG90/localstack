@@ -263,7 +263,7 @@ def test_a_changed_archive_is_not_used(deploy: Deploy) -> None:
 def test_inbox_and_market_desk_are_on() -> None:
     text = (SERVICES / "hermes" / "config.yaml").read_text().replace("${runtime_ssh_port}", "1")
     enabled = yaml.safe_load(text)["plugins"]["enabled"]
-    ours = ["approval_no_fallback", "web-forage", "loop-harness", "kmctl"]
+    ours = ["approval_no_fallback", "web-forage", "loop-harness", "kmctl", "heartbeat2"]
     assert sorted(enabled) == sorted([*OURS, *DEPLOYED, *ours])
 
 
@@ -374,3 +374,94 @@ def test_a_changed_jev_approvals_is_not_used(jev: JevDeploy, earlier: bool) -> N
     assert (jev.plugins / "jev-approvals").exists() == earlier
     new = {path.read_bytes() for path in jev.source.rglob("*") if path.is_file()}
     assert not new & {path.read_bytes() for path in jev.plugins.rglob("*") if path.is_file()}
+
+
+# --- the plugin electricsheephq/heartbeat2
+
+HEARTBEAT_COMMIT = "2caa79e6e8e94736808183356e04c2b188f82a64"
+HEARTBEAT_ARCHIVE = (
+    f"https://github.com/electricsheephq/heartbeat2/archive/{HEARTBEAT_COMMIT}.tar.gz"
+)
+HEARTBEAT_SHA256 = "80a3f050d7b88132d23122f4323735a5d189bfe828afe377929d7c37dd1fdc86"
+
+
+class HeartbeatDeploy(Deploy):
+    repository, sha256 = "heartbeat2", HEARTBEAT_SHA256
+
+    def __init__(self, folder: Path) -> None:
+        self.folder, self.plugins = folder, folder / "data" / "plugins"
+        self.archive, self.asked = folder / "heartbeat.tar.gz", folder / "asked"
+        self.source = folder / "source" / f"heartbeat2-{HEARTBEAT_COMMIT}"
+        (self.source / "heartbeat2").mkdir(parents=True)
+        for name in ("__init__.py", "plugin.yaml", "heartbeat2/tool.py"):
+            (self.source / name).write_text(f"# {name}, new\n")
+        with tarfile.open(self.archive, "w:gz") as archive:
+            archive.add(self.source, arcname=self.source.name)
+
+    def earlier(self) -> dict[str, bytes]:
+        (self.plugins / "heartbeat2").mkdir(parents=True)
+        for name in ("__init__.py", "gone.py"):
+            (self.plugins / "heartbeat2" / name).write_text(f"# {name}, old\n")
+        return self.installed()
+
+    def installed(self) -> dict[str, bytes]:
+        return files(self.plugins / "heartbeat2", ".")
+
+
+@pytest.fixture
+def heartbeat(tmp_path: Path) -> HeartbeatDeploy:
+    return HeartbeatDeploy(tmp_path)
+
+
+def test_the_setup_script_copies_heartbeat2(heartbeat: HeartbeatDeploy) -> None:
+    heartbeat.earlier()
+    heartbeat.run()
+    assert heartbeat.installed() == files(heartbeat.source, ".")
+    assert set(heartbeat.installed()) == {"__init__.py", "plugin.yaml", "heartbeat2/tool.py"}
+
+
+def test_heartbeat2_comes_from_the_pinned_commit(heartbeat: HeartbeatDeploy) -> None:
+    heartbeat.run()
+    asked = re.findall(r"https://\S*heartbeat2\S*", heartbeat.asked.read_text())
+    assert asked == [HEARTBEAT_ARCHIVE]
+    assert HEARTBEAT_SHA256 in (SERVICES / "hermes.hcl").read_text()
+
+
+@pytest.mark.parametrize("earlier", [True, False])
+@pytest.mark.parametrize("problem", ["fails", "changed"])
+def test_the_setup_script_finishes_without_heartbeat2(
+    heartbeat: HeartbeatDeploy, problem: str, earlier: bool
+) -> None:
+    if earlier:
+        heartbeat.earlier()
+    said = heartbeat.run(**{problem: True})
+    assert "hermes: config sync complete" in said
+    assert re.search(r"WARN.*heartbeat2", said)
+
+
+def test_a_failed_download_keeps_the_last_heartbeat2(heartbeat: HeartbeatDeploy) -> None:
+    before = heartbeat.earlier()
+    heartbeat.run(fails=True)
+    assert HEARTBEAT_ARCHIVE in heartbeat.asked.read_text()
+    assert heartbeat.installed() == before
+
+
+@pytest.mark.parametrize("earlier", [True, False])
+def test_a_changed_heartbeat2_is_not_used(heartbeat: HeartbeatDeploy, earlier: bool) -> None:
+    before = heartbeat.earlier() if earlier else {}
+    heartbeat.run(changed=True)
+    assert HEARTBEAT_ARCHIVE in heartbeat.asked.read_text()
+    assert heartbeat.installed() == before
+    assert (heartbeat.plugins / "heartbeat2").exists() == earlier
+    new = {path.read_bytes() for path in heartbeat.source.rglob("*") if path.is_file()}
+    assert not new & {p.read_bytes() for p in heartbeat.plugins.rglob("*") if p.is_file()}
+
+
+def test_only_the_main_profile_gets_heartbeat2(heartbeat: HeartbeatDeploy) -> None:
+    heartbeat.run()
+    data = heartbeat.plugins.parent
+    assert (data / "plugins" / "heartbeat2").is_dir()
+    for profile in ("triage", "ship"):
+        home = data / "profiles" / profile
+        assert not (home / "plugins" / "heartbeat2").exists()
+        assert "heartbeat2" not in (home / "config.yaml").read_text()
