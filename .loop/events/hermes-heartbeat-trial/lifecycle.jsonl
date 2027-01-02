@@ -6,3 +6,4 @@
 {"at": "2027-01-02T08:04:54+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
 {"agent": "loop-eval-writer", "at": "2027-01-02T08:04:58+00:00", "hash": "1b66f995078765789bb2e9f000bc74cb650a6b7a6916bfbd8d637d2104fa2b0f", "kind": "eval-written", "rows": 14, "schema_version": "1.0"}
 {"at": "2027-01-02T08:05:26+00:00", "grant": "g35", "hash": "1b66f995078765789bb2e9f000bc74cb650a6b7a6916bfbd8d637d2104fa2b0f", "kind": "signoff", "schema_version": "1.0", "signer": "delegated:jasperginn@gmail.com/claude", "step": "eval-sign"}
+{"at": "2027-01-02T08:05:29+00:00", "by": "advance", "from": "ready", "kind": "transition", "schema_version": "1.0", "to": "building"}
