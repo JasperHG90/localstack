@@ -1,0 +1,6 @@
+cache switched off in a copy of the image's settings:
+/etc/forage/config.yaml cache True extract True search True
+/dev/shm/spike-cache.yaml cache False extract True search True
+a cookie between two reads in the browser:
+set: ok True
+later read shows the cookie: True
