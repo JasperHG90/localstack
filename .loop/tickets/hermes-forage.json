@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-forage",
-  "stage": "building",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -269,8 +269,14 @@
       "to": "building",
       "at": "2027-01-01T22:05:58+00:00",
       "by": "advance"
+    },
+    {
+      "from": "building",
+      "to": "verifying",
+      "at": "2027-01-02T02:11:47+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T02:11:40+00:00"
+  "at": "2027-01-02T02:11:47+00:00"
 }
