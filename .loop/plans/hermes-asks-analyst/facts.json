@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-asks-analyst",
+  "plan_hash": "94aa33689af8807dcdfda4f9fc9ef7889f137ee895ee493019fafd6434a53ec3",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The operator cannot ask the trace analyst from Telegram, because the gateway admits only `operator` and Hermes has no tool for it."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The operator asks the trace analyst through Hermes as they do with their own token, and nobody else can through Hermes."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "Hermes has a tool that asks the analyst a free question and continues a conversation",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2",
+        "O3"
+      ],
+      "needs_index": [
+        1,
+        2
+      ],
+      "touches": [
+        "new:deployments/applications/services/hermes/ask_analyst.py",
+        "new:deployments/applications/services/hermes/ask_analyst.yaml",
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes/config.yaml"
+      ],
+      "checked_by": "tests that run the plugin against a made-up gateway, and one real question after the deploy",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "Only a turn that the operator's own Telegram message started may use the tool",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/mac_tools_guard.py"
+      ],
+      "checked_by": "tests of the guard for a typed turn, automatic turns, other platforms and scheduled jobs",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The gateway admits Hermes to the analyst with a token of its own",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/variables.tf"
+      ],
+      "checked_by": "the gateway route tests in `cli/tests/test_cluster_maintainer.py`",
+      "seen_by": "calling code"
+    }
+  ]
+}
