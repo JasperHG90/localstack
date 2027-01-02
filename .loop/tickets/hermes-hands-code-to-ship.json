@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-hands-code-to-ship",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20270102T185641+0000-04a53b1e",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "befff08e8c0356a424a629bef8d3aa91bef2b05e34c063cd97bf2361f4b2e07e",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2027-01-02T18:57:55+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T18:57:55+00:00"
+}
