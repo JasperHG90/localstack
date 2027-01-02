@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "rows": [
+    {
+      "id": "r1",
+      "behavior": "The chat sandbox's firewall chain accepts new connections to exactly three ports of the Mac: 1934, 1936 and 3672.",
+      "fails_when": "In the rendered sandbox.yaml.j2, the accept rules of chain fence, apart from 'ct state established,related accept', open any address other than 192.168.5.2 or a port set other than {1934, 1936, 3672}, or come after the drop of the private ranges. The builder renames test_containers_reach_only_the_two_proxies_of_the_private_ranges to the name in the command and keeps its other assertions.",
+      "command": "uv run --directory cli pytest tests/test_macbook_node.py::test_containers_reach_only_three_ports_of_the_private_ranges -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "Of the container networks, only the chat sandbox's may reach forage's port on the Mac.",
+      "fails_when": "Following each jump of chain forward in the rendered rules, the set of bridges whose chain accepts port 3672 is not exactly {docker0}: docker0 is missing, or ship0 or forage0 is in it. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_forage.py::test_only_the_chat_sandbox_reaches_forage -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The job hermes-runtime hands start.sh forage's address on the Mac.",
+      "fails_when": "The Env of the rendered hermes-runtime job's sshd task does not hold exactly one variable with the value 192.168.5.2:3672. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_sandbox_dials_forage_on_the_mac -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "With the chat job's environment, start.sh starts a relay from 127.0.0.1:3672 in the sandbox to forage on the Mac, which gives up dialing within 10 seconds.",
+      "fails_when": "start.sh, run with stubs and the Env of the rendered hermes-runtime job, does not call socat exactly once with a listener on port 3672, or that call's listener lacks bind=127.0.0.1, or its other address does not dial TCP 192.168.5.2:3672, or that address has no connect-timeout option with a value above 0 and at most 10. The builder writes this test and has the socat stub record the arguments of every call.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_start_relays_forage_into_the_sandbox -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "start.sh starts forage's relay only when the job gives the address, so the build sandbox gets none.",
+      "fails_when": "start.sh, run with stubs once with the Env of the rendered hermes-runtime job and once with that of hermes-ship-runtime, does not reach sshd in both runs, or socat gets a listener on port 3672 in any run but the first, or in neither. The builder writes this test, and it waits for the background socat calls before it reads them.",
+      "command": "uv run --directory cli pytest tests/test_hermes_on_macbook.py::test_the_build_sandbox_gets_no_forage_relay -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "Both sandbox jobs run a new version of the image, because start.sh is in it.",
+      "fails_when": "The version that services.tf gives to hermes_runtime or to hermes_ship_runtime is not 0.1.7. The builder writes this test, and updates the two tests in the file that pin 0.1.6.",
+      "command": "uv run --directory cli pytest tests/test_hermes_runtime.py::test_both_sandboxes_run_the_image_with_forages_relay -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "Forage keeps no list of the pages it read.",
+      "fails_when": "The Env of the rendered hermes-forage job's forage task does not set FORAGE_REQLOG to the string 0. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_forage.py::test_forage_keeps_no_list_of_pages -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "Forage starts with its shared cache off and the image's other settings kept.",
+      "fails_when": "The job's start command runs on a made-up settings file with server.workers: 2, a cache section with enabled: true and nested extract and search sections that each have enabled: true, and later top-level sections with their own enabled: true. The settings that the stubbed python then sees differ from that file in anything other than cache.enabled being false and server.workers being 1. The builder writes this test on the started() helper, and gives MADE_UP a cache section so that the existing tests still start.",
+      "command": "uv run --directory cli pytest tests/test_hermes_forage.py::test_forage_starts_with_its_shared_cache_off -q",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "Forage does not start when its settings have no cache line to switch off.",
+      "fails_when": "The job's start command exits 0 or starts the stubbed python on a settings file that has the server.workers line but whose cache section has no enabled line of its own, only nested ones, while another top-level section has enabled: false. That other line must not count as the cache's. The test also shows that the same file with enabled: true in the cache section does start. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_forage.py::test_forage_does_not_start_without_the_cache_line -q",
+      "judgment": false
+    }
+  ]
+}
