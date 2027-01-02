@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Steps 2 and 3 use the full limactl path.",
+      "anchor": ".okf/nodes/macbook.md:112",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The comment and the component page now say that page addresses are in the task's log, which goes to OpenObserve.",
+      "anchor": "deployments/applications/services/hermes-forage.hcl:69",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "ADR 0088 has a dated line for 8 GB.",
+      "anchor": ".okf/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md:95",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "One clause is wrong, and it came from my round 1 finding: a page that answers with an HTTP error does not always stay an error. Hermes exempts only errors worded 'HTTP NNN from origin', which forage never writes. Forage's 'HTTP 401: authentication required' therefore sends the address to a free service when no page of the request worked. Drop the clause.",
+      "anchor": ".okf/components/hermes.md:195",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "388f005af899bee6a7a5d9e835050d38ef0596aa976fc5ffb43e78de3ad94261",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T02:25:56+00:00",
+  "checklist": null
+}
