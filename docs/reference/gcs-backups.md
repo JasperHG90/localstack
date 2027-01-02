@@ -90,7 +90,10 @@ They check every hour and stay quiet for a day after each message.
 | `BackupS3Missed` | `backup-s3: done, exit 0` from task `sync` |
 
 A failed run, a run stuck pending and a night that never launched all fire
-the same alert.
+the same alert. So does a good run whose log line never arrived: the jobs run
+on `ubuntu`, and Alloy ships their logs from there. `AlloyDown` then fires for
+`ubuntu` too, or fired and cleared since the run. Check the bucket before
+rerunning a backup.
 
 ## Architecture
 

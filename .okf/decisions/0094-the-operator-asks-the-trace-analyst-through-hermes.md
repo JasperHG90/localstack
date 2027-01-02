@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2027-01-02T07:51:46Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/hermes/ask_analyst.py"
   - resource: "deployments/applications/services/hermes/mac_tools_guard.py"
@@ -15,6 +15,9 @@ related:
   - /decisions/0086-the-trace-analyst-is-a-program-of-its-own.md
   - /decisions/0089-the-trace-analyst-makes-its-own-evals.md
   - /decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md
+verified:
+  - by: human:JasperHG90
+    at: 2027-01-02T18:09:44Z
 ---
 
 # ADR 0094: The operator asks the trace analyst through Hermes

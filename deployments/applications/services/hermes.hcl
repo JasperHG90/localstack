@@ -252,6 +252,17 @@ else
   echo "hermes: WARN failed to fetch hermes-jev-approvals@$JEV_REF (continuing)"
 fi
 
+# On trial: lets Hermes come back to a chat by itself. Its limits are in config.yaml.
+HEARTBEAT_REF="2caa79e6e8e94736808183356e04c2b188f82a64"
+HEARTBEAT_SHA256="80a3f050d7b88132d23122f4323735a5d189bfe828afe377929d7c37dd1fdc86"
+if fetch heartbeat electricsheephq/heartbeat2 "$HEARTBEAT_REF" "$HEARTBEAT_SHA256"; then
+  rm -rf /opt/data/plugins/heartbeat2
+  cp -r heartbeat /opt/data/plugins/heartbeat2
+  echo "hermes: heartbeat2@$HEARTBEAT_REF synced"
+else
+  echo "hermes: WARN failed to fetch heartbeat2@$HEARTBEAT_REF (continuing)"
+fi
+
 # Reads web pages, from the job hermes-forage. Its is_available() has to say no, or Hermes searches
 # with it too (spike:hermes-forage/7).
 FORAGE_REF="52a543779b259bfc77f2a94cacd0128a7f0d12aa"
@@ -269,7 +280,7 @@ else
 fi
 # Without the plugin, Hermes keeps its free services for pages.
 [ -d /opt/data/plugins/web-forage ] || grep -v '"extract_backend"' config.yaml > /opt/data/config.yaml
-rm -rf labs labs.tar.gz jev jev.tar.gz forage forage.tar.gz forage.py
+rm -rf labs labs.tar.gz jev jev.tar.gz heartbeat heartbeat.tar.gz forage forage.tar.gz forage.py
 
 for profile in triage ship; do
   rm -rf /opt/data/profiles/$profile/plugins

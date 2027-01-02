@@ -56,6 +56,7 @@ NEW_ALERTS = {
     "AgentgatewayMemoryHigh": ("cluster-health", "warning", "10m"),
     "AgentgatewayOllamaKeyIdle": ("cluster-health", "warning", "10m"),
     "AgentgatewayProviderDown": ("cluster-health", "critical", "5m"),
+    "AlloyDown": ("cluster-health", "warning", "10m"),
     "ClusterMaintainerDown": ("cluster-health", "critical", "5m"),
     "HermesDown": ("cluster-health", "critical", "5m"),
     "LocalModelProviderDown": ("cluster-health", "critical", "5m"),
@@ -74,6 +75,7 @@ USUAL_LABELS = {
     "node_cpu_seconds_total": {"instance", "job", "cpu", "mode"},
     "node_filesystem_avail_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
     "node_filesystem_size_bytes": {"instance", "job", "mountpoint", "fstype", "device"},
+    "nomad_client_allocs_memory_rss": {"instance", "job", "exported_job", "task"},
     "nomad_nomad_job_summary_running": {"instance", "job", "exported_job", "task_group"},
     "agentgateway_requests_total": {"instance", "job", "status", "caller", "upstream_key"},
     "openviking_queue_pending": {"instance", "job", "queue"},
@@ -453,6 +455,42 @@ def test_hermes_down_fires_for_each_group_of_the_two_jobs() -> None:
     assert "{task_group}" in description
 
 
+def test_alloy_down_fires_only_for_an_up_node_without_alloy() -> None:
+    def up(instance: str, value: float, job: str = "nomad") -> tuple[str, dict[str, str], float]:
+        return ("up", {"job": job, "instance": instance}, value)
+
+    def task(instance: str, job: str, name: str) -> tuple[str, dict[str, str], float]:
+        labels = {"job": "nomad", "instance": instance, "exported_job": job, "task": name}
+        return ("nomad_client_allocs_memory_rss", labels, 5e7)
+
+    series = [
+        up("firebat", 1.0),
+        task("firebat", "alloy", "alloy"),
+        up("ubuntu", 1.0),
+        task("ubuntu", "prometheus", "prometheus"),
+        task("ubuntu", "alloy", "nomad-allocs"),
+        up("radxa-dragon-q6a", 0.0),
+        up("hermes-macbook", 1.0),
+        task("hermes-macbook", "macbook-observability", "alloy"),
+        up("orange-pi-rv2", 1.0, job="node"),
+    ]
+    fired = evaluate(_promql("AlloyDown"), series)
+    assert isinstance(fired, list)
+    assert [dict(labels)["instance"] for labels, _ in fired] == ["ubuntu"]
+
+
+def test_alloy_down_warns_after_ten_minutes_and_gives_the_fix() -> None:
+    alert = _alerts()["AlloyDown"][1]
+    assert alert["enabled"] is True
+    assert alert["pending_period_sec"] == 600
+    assert alert["destinations"] == ["telegram"]
+    description = alert["description"]
+    assert description.startswith("[warning] ")
+    assert "{instance}" in description
+    assert "`nomad job eval alloy`" in description
+    assert "`nomad job eval macbook-observability`" in description
+
+
 def _openviking(metric: str, label: str, values: dict[str, float], **more: str) -> Series:
     return [
         (metric, {"job": "openviking", label: name, **more}, float(v)) for name, v in values.items()
@@ -687,6 +725,27 @@ def test_backup_missed_alert_description_is_one_plain_line(name: str) -> None:
     assert description.startswith("[critical] [backup] ")
     for forbidden in ('"', "<", "&", "\n", "\\", "{", "}"):
         assert forbidden not in description, forbidden
+
+
+BACKUP_SQL = {
+    "BackupPostgresMissed": (
+        'SELECT _timestamp, body FROM "nomad" '
+        "WHERE body LIKE '%backup-postgres: done%' AND task = 'upload'"
+    ),
+    "BackupS3Missed": (
+        'SELECT _timestamp, body FROM "nomad" '
+        "WHERE body LIKE '%backup-s3: done, exit 0%' AND task = 'sync'"
+    ),
+}
+
+
+@pytest.mark.parametrize("name", sorted(BACKUP_ALERTS))
+def test_backup_missed_alert_description_points_at_alloy_down(name: str) -> None:
+    """Without Alloy on ubuntu no success line arrives, so a good backup fires this too."""
+    alert = _backup_alerts()[name]
+    sentences = alert["description"].split(". ")
+    assert any("AlloyDown" in s and "ubuntu" in s for s in sentences)
+    assert alert["query_condition"]["sql"] == BACKUP_SQL[name]
 
 
 # ---- the push script, against a fake OpenObserve ----
