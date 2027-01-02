@@ -3,7 +3,7 @@
   "slug": "hermes-asks-analyst",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "39a9e680351274c6a94fc9b84fc4a41397f8b12c1cf11ea2f04ea33f38604f68",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "94aa33689af8807dcdfda4f9fc9ef7889f137ee895ee493019fafd6434a53ec3",
+    "started_at": "2027-01-02T07:49:15+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "94aa33689af8807dcdfda4f9fc9ef7889f137ee895ee493019fafd6434a53ec3",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T07:48:58+00:00"
+  "at": "2027-01-02T07:49:15+00:00"
 }
