@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-heartbeat-trial",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -47,7 +47,7 @@
   "split": "j-20270102T080255+0000-ec11b8c2",
   "split_plan_hash": "3cfe33333b457d65dfec3a9b75b5cd7eefaf5397ee4a4626779c996a258f605f",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "306efd2151941ee5fd3ccb6968e2000781299ebe",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -230,8 +230,14 @@
       "to": "verifying",
       "at": "2027-01-02T08:45:39+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T08:46:51+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T08:46:13+00:00"
+  "at": "2027-01-02T08:46:51+00:00"
 }
