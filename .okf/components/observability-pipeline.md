@@ -163,6 +163,12 @@ alloc logs and 12 hours of journald. On 2026-12-09 that replay OOM-killed
 Loki, which ran then, three times. A SIGKILL or OOM kill still replays the
 seconds read since the last timed save. Alloy is a system job and skips a node
 with no `alloy_data` without an error, so `cli/tests/test_alloy.py` pins the five hostnames.
+A node can also lose Alloy with its volume in place. On 2027-01-02 `ubuntu` had
+none, about 19 hours after it reconnected to Nomad, while its other system jobs
+ran. Both backup alerts read logs from that node, so without them they fire
+whether or not the backup ran. `nomad job eval alloy` placed it at once. Nomad had already deleted the
+records that would show why, so the cause is unknown. The alert `AlloyDown` now
+names such a node after 10 minutes.
 
 Each source sends every line to OpenObserve on `orangepi4a`, through an
 `otelcol.receiver.loki`, a batch processor and an OTLP/HTTP exporter of its
