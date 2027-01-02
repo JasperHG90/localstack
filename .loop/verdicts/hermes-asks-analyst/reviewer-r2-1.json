@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "The r6 test now covers every case its row names.",
+      "anchor": "cli/tests/test_mac_tools.py:2244",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "The r4 and r5 tests now check TASK_STATE_FAILED, SECONDS and the rm line.",
+      "anchor": "cli/tests/test_hermes_asks_analyst.py:53",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "ADR 0094 now names the token risk, and matches ADR 0092 on unchecked commands.",
+      "anchor": ".okf/decisions/0094-the-operator-asks-the-trace-analyst-through-hermes.md:77",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "The how-to now says how to ask a follow-up through Hermes.",
+      "anchor": "docs/how-to/ask-the-cluster-maintainer.md:92",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "resolved",
+      "claim": "The README now names Hermes on Telegram as a way to ask the analyst.",
+      "anchor": "applications/cluster-maintainer/README.md:22",
+      "category": null,
+      "blocking": null,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "a01c385f4bb86ed9e23280c77e56b147874e34bf31133ece81ae34e88c0f96f2",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T08:42:10+00:00",
+  "checklist": null
+}
