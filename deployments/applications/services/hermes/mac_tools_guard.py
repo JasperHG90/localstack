@@ -1,5 +1,5 @@
-"""Who may use the tools of the `mac` MCP server: a Telegram chat with the operator (ADR 0081), and a
-scheduled job that can do nothing else (ADR 0090).
+"""Who may use the tools of the `mac` MCP server: a turn that the operator's message in their Telegram chat
+started (ADR 0081), and a scheduled job that can do nothing else (ADR 0090).
 
 They read the operator's mail and messages. A list in `platform_toolsets` does not keep a cron
 job out: any session with the `cronjob` tool can make a job that names the server. Hermes
@@ -9,8 +9,15 @@ Before a shortcut runs, Hermes asks the operator (ADR 0082). Its question cuts t
 characters, also shows ones the tool ignores, and masks what looks like a secret. So filler could
 hide the shortcut's name, and `PASSWORD=` its input.
 
+Hermes also starts turns in that chat by itself: for `/loop`, later rounds of `/goal`, a finished process or
+delegated work. Text from outside can steer those, so they are not the operator's. Work that the operator's
+turn delegated stays the operator's, so no other turn in the chat may send it text with `steer`.
+
+`market_add_file` of the plugin market-desk reads any document on the Mac, outside the sandbox that the
+model's own file tools work in (ADR 0066). So no session may call it.
+
 Nothing else with a terminal may get what the Mac's apps say from another session either. So only the
-operator's chat searches earlier sessions: a job can also have its answer delivered to another chat of
+operator's own turn searches earlier sessions: a job can also have its answer delivered to another chat of
 Hermes, whose model then runs as no job. And no job takes the answer of a job that reads the Mac.
 """
 
@@ -20,10 +27,7 @@ import re
 import threading
 
 PREFIX = "mcp__mac__"
-REFUSAL = {
-    "action": "block",
-    "message": "The tools for the Mac's apps work only in the operator's Telegram chat.",
-}
+NEW_MESSAGE = "Ask the operator to send a new message in their Telegram chat."
 MAC_TOOLSETS = {"mac", "mcp-mac"}
 # MCP adds tools of its own, such as read_resource, so these are exact names.
 JOB_MAY_CALL = {
@@ -88,6 +92,26 @@ def readable(args: object) -> bool:
 
 def refused(why: str) -> dict[str, str]:
     return {"action": "block", "message": why}
+
+
+def turn_problem() -> str | None:
+    """Why this turn is not one that the operator's message started."""
+    try:
+        # Private code of Hermes 1.1.2. Its public `turn_origin()` says nothing about `/loop`, `/goal` and plugins.
+        from gateway.session_context import _SESSION_TURN_EVENT
+
+        event = _SESSION_TURN_EVENT.get()
+        marks = (event.internal, event.inherit_channel_pin)
+    except Exception:  # noqa: BLE001
+        return f"Hermes did not say who started this turn. {NEW_MESSAGE}"
+    return None if marks == (False, False) else f"Hermes started this turn by itself. {NEW_MESSAGE}"
+
+
+def steers(tool: str, args: object, asked: str) -> bool:
+    """Whether the call sends text to delegated work that is running."""
+    if tool == "delegate_task" and isinstance(args, dict):
+        return str(args.get("action") or "").strip().lower() == "steer"
+    return "delegate_task" in asked and "steer" in asked.lower()
 
 
 def reads_mac(toolsets: object) -> bool:
@@ -162,7 +186,7 @@ def job_reads(ctx, rounds: Rounds, tool: str, asked: str, request: str) -> dict[
     return None
 
 
-def job_change(raw: object, operator: bool) -> dict[str, str] | None:
+def job_change(raw: object, stranger: str | None) -> dict[str, str] | None:
     """A call of `cronjob_manage` that would let another job have what the Mac's apps say."""
     from cron.jobs import load_jobs, resolve_job_ref
     from tools.arg_coercion import coerce_tool_args
@@ -174,8 +198,8 @@ def job_change(raw: object, operator: bool) -> dict[str, str] | None:
         return None
     target = resolve_job_ref(str(args.get("job_id") or "")) if action != "create" else None
     if target and reads_mac(target.get("enabled_toolsets")):
-        if not operator:
-            return refused("Only the operator's Telegram chat changes or runs a job that reads the Mac.")
+        if stranger:
+            return refused(f"Only the operator changes or runs a job that reads the Mac. {stranger}")
         if args.get("context_from") or args.get("continuity"):
             return refused("A job that reads the Mac takes no job's answer, also not its own.")
     for ref in sources(args):
@@ -194,18 +218,23 @@ def guard(
 
     # `tool_call` runs the tools its arguments name, in one of several shapes.
     asked = json.dumps(args, default=str) if tool_name == "tool_call" else tool_name
+    if "market_add_file" in asked:
+        return refused("Only the operator adds a file, on the Market Desk page in Hermes Desktop.")
     cron = get_session_env("HERMES_CRON_SESSION", "")
-    operator = get_session_env("HERMES_SESSION_PLATFORM", "") == "telegram" and not cron
-    if "session_search" in asked and not operator:
-        return refused("Only the operator's Telegram chat searches earlier sessions.")
+    chat = get_session_env("HERMES_SESSION_PLATFORM", "") == "telegram" and not cron
+    stranger = turn_problem() if chat else "This is not the operator's Telegram chat."
+    if "session_search" in asked and stranger:
+        return refused(f"Only the operator searches earlier sessions. {stranger}")
+    if chat and stranger and steers(tool_name, args, asked):
+        return refused(f"Only the operator sends text to delegated work. {stranger}")
     if tool_name == "cronjob_manage":
-        return job_change(args, operator)
+        return job_change(args, stranger)
     if PREFIX not in asked:
         return None
     if cron:
         return job_reads(ctx, rounds, tool_name, asked, str(api_request_id or ""))
-    if not operator:
-        return REFUSAL
+    if stranger:
+        return refused(f"Only the operator uses the tools for the Mac's apps. {stranger}")
     return UNCLEAR if tool_name == SHORTCUT and not readable(args) else None
 
 

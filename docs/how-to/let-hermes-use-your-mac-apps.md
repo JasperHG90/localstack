@@ -11,8 +11,8 @@ sources:
 
 Let Hermes answer questions about your day, your mail and your chats, add events and
 reminders, and leave mail drafts. It never sends or deletes anything itself. The exception is
-your own shortcuts, which do what you built them to do. It does all this only in your Telegram
-chat with it, and for one message each morning. macOS asks a person for each permission, on the Mac's screen.
+your own shortcuts, which do what you built them to do. It does all this only when you
+send it a message in your Telegram chat, and for one message each morning. macOS asks a person for each permission, on the Mac's screen.
 You do this once: an update of the app keeps the permissions.
 
 ## Prerequisites
@@ -102,6 +102,12 @@ Which permissions do your Mac tools have? Then tell me my events for tomorrow.
 You should see `allowed` for the calendar, reminders, contacts and full disk access, and
 your events. Try `Which shortcuts can you run?` too. If a permission is missing, open
 MacTools and press the button beside it.
+
+Hermes also starts turns in this chat by itself: for a `/loop`, for the later rounds of a
+`/goal` and the first one after `/goal resume`, and when delegated work or a background command
+ends. Those cannot use your Mac apps or search earlier chats, and neither can a request that a
+restart cut off. Something you type while such a turn runs can join it, and then does not help
+either. Send a new message when it is done.
 
 ### Step 8: Get a message each morning
 

@@ -6,6 +6,7 @@
 - [How to add an app-user tier](add-an-app-user-tier.md): Give a service its own access tier as a Vault group its OIDC client can admit, and put people in it.
 - [How to add an LLM judge in OpenObserve](add-an-llm-judge-in-openobserve.md): Write an OpenObserve LLM-judge scorer that scores through the lab's LLM gateway, and test it before saving.
 - [How to add or remove an LLM guard policy](add-or-remove-an-llm-guard-policy.md): Add, change or remove one of the questions llm-guard asks about every prompt.
+- [How to add plugin pages to Hermes Desktop](add-plugin-pages-to-hermes-desktop.md): Put the Market Desk page and the Slop Sans font in Hermes Desktop on your computer, and build the data tools Market Desk needs.
 - [How to apply a backup infrastructure change](apply-a-backup-infrastructure-change.md): Apply a Terraform change to the GCS backup bucket, its service account, IAM or key.
 - [How to ask the cluster maintainer](ask-the-cluster-maintainer.md): Ask the cluster maintainer what is wrong with the cluster, what its last update check found or what the AI traces show, over A2A through agentgateway.
 - [How to ask the lab's agents from a coding agent](ask-the-lab-agents-from-a-coding-agent.md): Give Claude Code or opencode a skill to ask Hermes, the cluster maintainer and the cluster diagnostician, in every project on your machine.

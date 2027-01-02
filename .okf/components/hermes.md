@@ -106,7 +106,7 @@ instead of leaving the API server parked.
 
 | Task | Lifecycle | What it does |
 |---|---|---|
-| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` to `/opt/data`, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the plugins |
+| `config` | prestart, runs once | Copies `.env`, `config.yaml` and `SOUL.md` to `/opt/data`, rebuilds `/opt/data/skills-library` from a base64 bundle, fetches `JasperHG90/skills` as a tarball, and syncs the plugins, two of them [from Nous Research](#plugins-from-nous-research) |
 | `ov-auth-proxy` | prestart sidecar | Listens on 127.0.0.1:1934, for Hermes and for the runtime, and forwards to OpenViking's edge name with a fresh bearer token from `secrets/ov_token` |
 | `llm-token-proxy` | prestart sidecar | The same script on 127.0.0.1:8093, for model calls to agentgateway. agentgateway has no build for an Intel Mac |
 | `github-token-refresher` | prestart sidecar | Keeps an hourly GitHub App token in a file |
@@ -160,6 +160,25 @@ shows as one session under the hermes agent in OpenObserve ([OpenObserve](/compo
 and 9119, over IPv4. A LaunchDaemon loads it at boot into an anchor below `com.apple/`,
 which macOS's own `/etc/pf.conf` evaluates, so a macOS update that replaces that file
 changes nothing here.
+
+## Plugins from Nous Research
+
+The `config` task also fetches `NousResearch/hermes-labs-plugins` at a pinned commit, checks the
+archive's SHA-256, and copies two plugins from it. When that fails, the last copies stay and Hermes
+starts. An install from Hermes Desktop would be off after the next deploy, which writes `config.yaml` from
+git.
+
+- **`inbox`** adds `/inbox`: failed jobs, stuck work and what runs next.
+- **`market-desk`** adds the `market_*` tools for prices and SEC filings, on every platform. Its data tools
+  need an environment that the operator builds once, because a failed build in the deploy would stop
+  Hermes. `mac_tools_guard` refuses `market_add_file` to every session: it reads any document on
+  the Mac (spike:hermes-market-plugins/3).
+- **The pages are not part of the deploy.** Hermes Desktop reads them from its own computer
+  (spike:hermes-market-plugins/1). This goes for the page of `market-desk` and all of `slop-sans`:
+  [How to add plugin pages to Hermes Desktop](../../docs/how-to/add-plugin-pages-to-hermes-desktop.md).
+
+To move to another commit, change it and the SHA-256 in `hermes.hcl`, and the commit and both
+checksums in the how-to. A test compares the commits.
 
 ## The tunnel
 
@@ -465,11 +484,17 @@ the Mac.
   three folders, PDFs and pictures included, newest files first, and gives a snippet for each
   match. It reports files it could not read and stops after 60 seconds with a note when it has
   not seen every file. A PDF page with text and a scanned page in the same file are both read.
-- **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
+- **`mac_tools_guard` keeps the tools for the operator's own messages.** It is a plugin with Hermes's
   `pre_tool_call` hook. Other sessions still see the tool names. The one exception is a scheduled
   job that has only the `mac` tools and whose answer only the operator gets
   ([ADR 0090](/decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md)).
-  The plugin also keeps `session_search` for the operator's Telegram chat.
+- **A turn that Hermes starts by itself in the Telegram chat is refused:** a `/loop`, a later round
+  of a `/goal`, the end of a background process or of delegated work. Each such start that ran in
+  spike:hermes-guard-automatic-turns/2 had a mark on the message in Hermes's private
+  `_SESSION_TURN_EVENT`, and no typed message had one. `/goal resume` has one too, so its first round is refused. The
+  same test covers `session_search`, changes to a job that reads the Mac, and `steer`, which sends
+  text to delegated work that runs with the operator's rights. An update of Hermes can move the private name.
+  The plugin then refuses these calls in the chat and says that Hermes did not say who started the turn.
 - **The job `morning-brief` is that exception.** `applications/hermes/morning_brief.py` makes or
   repairs it, because `/cron add` cannot name toolsets. The newspaper jobs have a terminal and
   cannot read the Mac. An update of Hermes can move the private code the plugin reads the run's

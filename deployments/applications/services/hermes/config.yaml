@@ -30,7 +30,7 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard"]
+  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk"]
   # Hermes installs this one by itself, with tools for every platform.
   disabled: ["hermes-mobile-app-connector"]
   auto_apply: false

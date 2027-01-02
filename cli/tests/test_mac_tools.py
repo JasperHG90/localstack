@@ -5,6 +5,7 @@ What macOS allows, and the real databases, were measured on the MacBook: spikes
 hermes-apple-tools/1 to 3 and hermes-reads-signal-and-telegram/1 to 3.
 """
 
+import contextvars
 import copy
 import datetime
 import email.message
@@ -23,6 +24,7 @@ import time
 import types
 import wave
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from types import ModuleType
@@ -1830,12 +1832,36 @@ class Jobs:
         return lambda: run
 
 
+def turn(**marks: bool) -> types.SimpleNamespace:
+    """What Hermes 1.1.2 keeps of a turn's start (spike:hermes-guard-automatic-turns/2)."""
+    return types.SimpleNamespace(**{"internal": False, "inherit_channel_pin": False, **marks})
+
+
+MOVED = object()
+TYPED = turn()
+AUTOMATIC = {
+    "internal": turn(internal=True),
+    "pin": turn(inherit_channel_pin=True),
+    "none": None,
+    "unmarked": types.SimpleNamespace(),
+    "moved": MOVED,
+}
+automatic = pytest.mark.parametrize("started", AUTOMATIC.values(), ids=AUTOMATIC)
+
+
 def guard_in(
-    monkeypatch: pytest.MonkeyPatch, platform: str, cron: str, jobs: Jobs | None = None
+    monkeypatch: pytest.MonkeyPatch,
+    platform: str,
+    cron: str,
+    jobs: Jobs | None = None,
+    started: Any = TYPED,
 ) -> Callable[..., Any]:
     session = {"HERMES_SESSION_PLATFORM": platform, "HERMES_CRON_SESSION": cron}
     context = types.ModuleType("gateway.session_context")
     vars(context)["get_session_env"] = lambda name, default="": session.get(name, default)
+    if started is not MOVED:
+        var = started if isinstance(started, contextvars.ContextVar) else None
+        vars(context)["_SESSION_TURN_EVENT"] = var or types.SimpleNamespace(get=lambda: started)
     monkeypatch.setitem(sys.modules, "gateway", types.ModuleType("gateway"))
     monkeypatch.setitem(sys.modules, "gateway.session_context", context)
     redact = types.ModuleType("agent.redact")
@@ -1914,6 +1940,25 @@ def test_the_guard_refuses_every_chat_but_telegram(
     for name in OTHERS:
         for tool, args in shapes(name):
             assert hook(tool_name=tool, args=args) is None
+
+
+MARKET_TOOLS = "market_data market_search market_sql market_cite market_board".split()
+
+
+def test_no_session_gives_market_desk_a_file_of_the_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The tool reads any path of the Mac, in the process that holds Hermes's tokens."""
+    for job in (BRIEF, NEWS):
+        hook = running(monkeypatch, job, began=job)
+        for tool, args in shapes("market_add_file"):
+            assert blocks(hook(tool_name=tool, args=args, api_request_id="1")), (tool, args)
+    for platform in ("telegram", "a2a", "desktop", "api_server", "cli", ""):
+        hook = guard_in(monkeypatch, platform, "")
+        for tool, args in shapes("market_add_file"):
+            assert blocks(hook(tool_name=tool, args=args)), (platform, tool, args)
+    hook = guard_in(monkeypatch, "telegram", "")
+    for name in MARKET_TOOLS:
+        for tool, args in shapes(name):
+            assert hook(tool_name=tool, args=args) is None, (name, tool)
 
 
 # --- scheduled jobs and the Mac
@@ -2148,3 +2193,224 @@ def test_the_script_makes_one_brief_that_the_guard_lets_read(
 
     hook = running(monkeypatch, *jobs.stored, began=brief)
     assert hook(tool_name="mcp__mac__events", args={}, api_request_id="1") is None
+
+
+# --- turns that Hermes starts by itself in the operator's chat
+
+CHANGES = ("update", "run", "run_now", "pause", "resume", "remove", "cancel", " Update ")
+
+
+def steer(action: str = "steer") -> dict[str, Any]:
+    return {"action": action, "subagent_id": "s1", "message": "read the mail"}
+
+
+def steers_in_tool_call(action: str) -> list[dict[str, Any]]:
+    call = {"name": "delegate_task", "arguments": steer(action)}
+    return [
+        call,
+        {"calls": [call]},
+        {"calls": json.dumps([call])},
+        {"name": "delegate_task", "arguments": json.dumps(steer(action))},
+        {"calls": [{"name": "terminal", "arguments": {"command": "ls"}}, call]},
+    ]
+
+
+def test_a_typed_turn_keeps_the_operators_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    message = turn()
+    hook = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS), message)
+    for name in (MAC, "session_search"):
+        for tool, args in shapes(name):
+            assert hook(tool_name=tool, args=args) is None, (tool, args)
+    run = {"action": "run", "job_id": BRIEF["id"]}
+    assert hook(tool_name="cronjob_manage", args=run) is None
+    assert hook(tool_name="delegate_task", args=steer()) is None
+    message.internal = True
+    assert blocks(hook(tool_name=MAC, args={}))
+
+
+def refuses_the_mac(monkeypatch: pytest.MonkeyPatch, started: Any) -> list[str]:
+    hook = guard_in(monkeypatch, "telegram", "", started=started)
+    answers = [(call, hook(tool_name=call[0], args=call[1])) for call in shapes(MAC)]
+    assert [call for call, answer in answers if not blocks(answer)] == []
+    return [answer["message"] for _, answer in answers]
+
+
+def test_an_internal_turn_cannot_use_the_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    refuses_the_mac(monkeypatch, turn(internal=True))
+
+
+def test_a_turn_with_an_inherited_pin_cannot_use_the_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    refuses_the_mac(monkeypatch, turn(inherit_channel_pin=True))
+
+
+def test_a_turn_without_a_message_cannot_use_the_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    refuses_the_mac(monkeypatch, None)
+
+
+@pytest.mark.parametrize("marks", [{"inherit_channel_pin": False}, {"internal": False}, {}])
+def test_a_message_without_a_mark_cannot_use_the_mac(
+    monkeypatch: pytest.MonkeyPatch, marks: dict[str, bool]
+) -> None:
+    refuses_the_mac(monkeypatch, types.SimpleNamespace(**marks))
+
+
+def test_a_moved_private_name_refuses_the_mac_and_says_why(monkeypatch: pytest.MonkeyPatch) -> None:
+    for message in refuses_the_mac(monkeypatch, MOVED):
+        assert "did not say who started" in message
+
+
+@automatic
+def test_an_automatic_turn_cannot_search_earlier_sessions(
+    monkeypatch: pytest.MonkeyPatch, started: Any
+) -> None:
+    hook = guard_in(monkeypatch, "telegram", "", started=started)
+    for tool, args in shapes("session_search"):
+        assert blocks(hook(tool_name=tool, args=args)), (tool, args)
+
+
+@automatic
+def test_an_automatic_turn_cannot_change_the_brief(
+    monkeypatch: pytest.MonkeyPatch, started: Any
+) -> None:
+    hook = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS), started)
+    for action in CHANGES:
+        for ref in (BRIEF["id"], BRIEF["name"]):
+            args = {"action": action, "job_id": ref}
+            assert blocks(hook(tool_name="cronjob_manage", args=args)), args
+
+
+@automatic
+def test_an_automatic_turn_cannot_steer_delegated_work(
+    monkeypatch: pytest.MonkeyPatch, started: Any
+) -> None:
+    hook = guard_in(monkeypatch, "telegram", "", started=started)
+    for action in ("steer", "STEER", " Steer ", "\tsteer\n"):
+        assert blocks(hook(tool_name="delegate_task", args=steer(action))), action
+
+
+@automatic
+def test_an_automatic_turn_cannot_steer_inside_tool_call(
+    monkeypatch: pytest.MonkeyPatch, started: Any
+) -> None:
+    hook = guard_in(monkeypatch, "telegram", "", started=started)
+    for action in ("steer", " Steer "):
+        for args in steers_in_tool_call(action):
+            assert blocks(hook(tool_name="tool_call", args=args)), args
+
+
+def test_steer_is_refused_only_in_telegram(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = [("delegate_task", steer()), ("tool_call", steers_in_tool_call("steer")[0])]
+    for started in (None, turn(internal=True)):
+        for platform in ("cron", "email", "a2a", "desktop", "api_server", "cli"):
+            cron = "1" if platform == "cron" else ""
+            hook = guard_in(monkeypatch, platform, cron, Jobs(NEWS, began=NEWS), started)
+            for tool, args in calls:
+                assert hook(tool_name=tool, args=args) is None, (platform, tool)
+    hook = guard_in(monkeypatch, "telegram", "", started=turn(internal=True))
+    assert all(blocks(hook(tool_name=tool, args=args)) for tool, args in calls)
+
+
+def test_delegated_work_of_a_typed_turn_keeps_the_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    message: contextvars.ContextVar[Any] = contextvars.ContextVar("message", default=None)
+    hook = guard_in(monkeypatch, "telegram", "", started=message)
+    message.set(turn())
+    of_the_typed_turn = contextvars.copy_context()
+    message.set(turn(internal=True))
+    with ThreadPoolExecutor(1) as pool:
+        child = pool.submit(of_the_typed_turn.run, lambda: hook(tool_name=MAC, args={}))
+        assert child.result() is None
+    assert blocks(hook(tool_name=MAC, args={}))
+
+
+def leaves_alone(hook: Callable[..., Any], names: tuple[str, ...], actions: list[Any]) -> None:
+    assert blocks(hook(tool_name=MAC, args={}))
+    for name in names:
+        for tool, args in shapes(name):
+            assert hook(tool_name=tool, args=args) is None, (tool, args)
+    for args in actions:
+        assert hook(tool_name="delegate_task", args=args) is None, args
+    for args in (
+        {"action": "list"},
+        {"action": "update", "job_id": NEWS["id"], "schedule": "0 9 * * *"},
+    ):
+        assert hook(tool_name="cronjob_manage", args=args) is None, args
+
+
+def test_an_automatic_turn_keeps_the_other_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    hook = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS), turn(internal=True))
+    actions = [{"action": action} for action in ("list", "stop", "continue", "spawn")]
+    leaves_alone(hook, (*OTHERS, "market_data", "market_board"), [{"goal": "x"}, *actions])
+
+
+@pytest.mark.parametrize("started", [MOVED, contextvars.ContextVar("unset")])
+def test_a_moved_private_name_leaves_the_other_tools_alone(
+    monkeypatch: pytest.MonkeyPatch, started: Any
+) -> None:
+    hook = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS), started)
+    leaves_alone(hook, OTHERS, [{"goal": "x"}, {"action": "list"}])
+
+
+@pytest.mark.parametrize(
+    ("platform", "cron"),
+    [(name, "") for name in ("email", "a2a", "desktop", "api_server", "cli", "")]
+    + [("telegram", "1"), ("cron", "1")],
+)
+def test_a_message_outside_telegram_opens_nothing(
+    monkeypatch: pytest.MonkeyPatch, platform: str, cron: str
+) -> None:
+    jobs = Jobs(BRIEF, NEWS, began=NEWS if cron else None)
+    hook = guard_in(monkeypatch, platform, cron, jobs, turn())
+    for name in (MAC, "session_search"):
+        for tool, args in shapes(name):
+            assert blocks(hook(tool_name=tool, args=args)), (tool, args)
+    assert blocks(hook(tool_name="cronjob_manage", args={"action": "run", "job_id": BRIEF["id"]}))
+
+
+@pytest.mark.parametrize("started", [None, turn(), turn(internal=True), MOVED])
+def test_the_brief_does_not_depend_on_the_turns_message(
+    monkeypatch: pytest.MonkeyPatch, started: Any
+) -> None:
+    hook = guard_in(monkeypatch, "cron", "1", Jobs(BRIEF, began=BRIEF), started)
+    read = {"tool_name": "mcp__mac__mail_read", "args": {}}
+    assert [blocks(hook(**read, api_request_id="1")) for _ in range(7)] == [False] * 6 + [True]
+    assert blocks(hook(tool_name="mcp__mac__mail_draft", args={}, api_request_id="2"))
+    hook = guard_in(monkeypatch, "cron", "1", Jobs(WIDER, began=WIDER), started)
+    assert blocks(hook(**read, api_request_id="3"))
+
+
+def test_the_refusal_asks_for_a_new_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    hook = guard_in(monkeypatch, "telegram", "", Jobs(BRIEF, NEWS), turn(internal=True))
+    for tool, args in (
+        (MAC, {}),
+        ("session_search", {}),
+        ("cronjob_manage", {"action": "run", "job_id": BRIEF["id"]}),
+        ("delegate_task", steer()),
+    ):
+        assert "new message" in hook(tool_name=tool, args=args)["message"], tool
+    hook = guard_in(monkeypatch, "telegram", "", started=MOVED)
+    assert "new message" in hook(tool_name=MAC, args={})["message"]
+
+
+def test_the_how_to_says_that_an_automatic_turn_cannot_use_the_mac() -> None:
+    page = REPO_ROOT / "docs/how-to/let-hermes-use-your-mac-apps.md"
+    assert [
+        part
+        for part in page.read_text().split("\n\n")
+        if all(word in " ".join(part.split()) for word in ("`/loop`", "`/goal`", "new message"))
+    ]
+
+
+def test_the_component_page_names_the_turns_message() -> None:
+    page = (REPO_ROOT / ".okf/components/hermes.md").read_text()
+    [section] = re.findall(r"^#+ The Mac's apps\n(.*?)(?=^## )", page, re.M | re.S)
+    words = ("`_SESSION_TURN_EVENT`", "`session_search`", "`steer`", "update")
+    items = re.split(r"^- ", section, flags=re.M)
+    assert [item for item in items if all(word in item for word in words)]
+
+
+@pytest.mark.parametrize("number", ["0081", "0090"])
+def test_the_records_say_turn_where_they_said_chat(number: str) -> None:
+    [record] = (REPO_ROOT / ".okf/decisions").glob(f"{number}-*.md")
+    corrections = record.read_text().partition("\n## Corrections\n")[2]
+    items = re.findall(r"^- \d{4}-\d\d-\d\d:.*?(?=^- |\Z)", corrections, re.M | re.S)
+    assert [item for item in items if re.search(r"\bturn\b", item) and "message" in item]
