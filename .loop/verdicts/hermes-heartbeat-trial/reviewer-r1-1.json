@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The page says the limits do not stop the operator's own one-time reminders, and lists the quiet hours as a limit for Hermes's own wakes only. Quiet hours do hold the operator's one-time reminder: one set by day for 23:00 comes at 08:00. Only one that is asked for during the quiet hours and due before they end comes on time.",
+      "anchor": ".okf/components/hermes.md:255",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The page says the plugin sets wakes in messaging chats only. It also sets them in Hermes Desktop and TUI chats on Hermes 1.1.2. Turns from other agents are refused because a2a is not one of the platforms it accepts.",
+      "anchor": ".okf/components/hermes.md:258",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "'Hermes then says so' reads as if a skipped repeating reminder is reported at once. The plugin only adds the line to the operator's next own turn, at most once a day per reminder, so nothing arrives until the operator writes.",
+      "anchor": ".okf/components/hermes.md:267",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "e9b2effb7c15ccc1b75b703f340ef60a82c1924f711cbb1d0df632d550a285b9",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T08:32:37+00:00",
+  "checklist": null
+}
