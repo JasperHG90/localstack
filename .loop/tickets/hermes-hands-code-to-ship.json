@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-hands-code-to-ship",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 2,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -192,8 +192,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "185a8f0516a7a14fc6c04f8d437757c3bda9f5fb0ad4f026df6b8b4f78bc97c2",
   "intent": {
@@ -249,8 +249,14 @@
       "to": "verifying",
       "at": "2027-01-02T19:56:37+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2027-01-02T20:17:35+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:56:41+00:00"
+  "at": "2027-01-02T20:17:35+00:00"
 }
