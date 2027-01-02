@@ -3,7 +3,7 @@
   "slug": "hermes-hands-code-to-ship",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "befff08e8c0356a424a629bef8d3aa91bef2b05e34c063cd97bf2361f4b2e07e",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "d1629bd6b5b2b9990f6204e84f500a442f6ce25320037b0c1a9f979698951cb1",
+    "started_at": "2027-01-02T18:58:27+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "d1629bd6b5b2b9990f6204e84f500a442f6ce25320037b0c1a9f979698951cb1",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T18:58:05+00:00"
+  "at": "2027-01-02T18:58:27+00:00"
 }
