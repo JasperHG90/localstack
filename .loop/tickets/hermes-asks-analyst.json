@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-asks-analyst",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -65,7 +65,7 @@
   "split": "j-20270102T074858+0000-0d2e7df3",
   "split_plan_hash": "94aa33689af8807dcdfda4f9fc9ef7889f137ee895ee493019fafd6434a53ec3",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "41a7b92d1e9a3757287cdaf9a115a2c8faa5382f",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -214,8 +214,14 @@
       "to": "verifying",
       "at": "2027-01-02T08:35:24+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T08:43:09+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T08:42:23+00:00"
+  "at": "2027-01-02T08:43:09+00:00"
 }
