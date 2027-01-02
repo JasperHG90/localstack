@@ -85,6 +85,11 @@ The rest of ADR 0080 stays as it was:
 - The two sandboxes need different lists.
 - GitHub Apps can limit a token to some branches.
 
+## Corrections
+
+- 2027-01-02: the sandbox of the chats also reaches port 3672 on the Mac, forage's
+  ([ADR 0095](/decisions/0095-scripts-in-hermes-s-sandbox-read-web-pages-through-forage.md)).
+
 ## Supersedes
 
 - [ADR 0080](0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md): a Terraform list decides which refs pass, and the loop's state is on it.

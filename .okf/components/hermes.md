@@ -191,10 +191,18 @@ checksums in the how-to. A test compares the commits.
 `web_extract` reads pages through forage, the job `hermes-forage` on the Mac: with plain HTTP, and
 in a browser when a page needs one. `web_search` still goes round the free services of outside
 companies, because forage was slow at it and often gave an inexact link (spike:hermes-forage/4).
+Scripts in the sandbox of the chats, such as the blog scraper, reach forage on `127.0.0.1:3672`
+([ADR 0095](/decisions/0095-scripts-in-hermes-s-sandbox-read-web-pages-through-forage.md)).
 
 - **When forage is down**, answers too late or cannot read any page of a request, Hermes asks one of
   those free services. That company then gets the address. One failed page among others stays an
   error.
+- **A script that wants the whole page** sends `"formats": ["html"]`, `"only_main_content": false` and
+  `"engine": "trafilatura"` to `POST /extract`. Without the last one, a page that needs the browser
+  comes back as its main text only, without an error: 0 links of 272 for one list of articles
+  (spike:sandbox-reads-through-forage/1).
+- **Forage shows its callers little of each other.** The job turns its list of requests and its cache
+  off. Its browser is one for all and keeps cookies (spike:sandbox-reads-through-forage/3).
 - **Page addresses are in its log**, which goes to OpenObserve like the log of every job.
 - **The deploy changes the plugin.** It downloads `aldemaroc/forage` like the plugins above, and makes
   `is_available()` in `provider.py` return `False`. With `web.extract_backend` alone, Hermes also
@@ -306,10 +314,10 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
   may use 6, and forage gets 4, so all three fit in the VM's 20 GB with 2 GB left for its kernel,
   Docker and gVisor. The
   higher cap works because `nomad_scheduler_config.cluster` turns memory oversubscription on.
-- **Network.** Out to the internet and to two ports of `192.168.5.2`, the Mac: 1934 is
-  Hermes's OpenViking proxy and 1936 its git push proxy. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays
-  `127.0.0.1:1934` inside the sandbox to that proxy, so scripts keep the address they always
-  used.
+- **Network.** Out to the internet and to three ports of `192.168.5.2`, the Mac: 1934 is
+  Hermes's OpenViking proxy, 1936 its git push proxy and 3672 forage. In from the Mac only, on
+  127.0.0.1:2222. `start.sh` relays `127.0.0.1:1934` and `127.0.0.1:3672` inside the sandbox to the
+  first and the last, so scripts use the addresses that Hermes uses on the Mac.
 - **Tools.** Python, Node, Go, Rust, CMake, a JDK, SQLite, ffmpeg, and LibreOffice with
   Python libraries for Word, Excel and PowerPoint files. A command may take 15 minutes.
 - **One ssh connection for all chats.** Hermes closes it when any chat has been idle for five

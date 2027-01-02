@@ -1,7 +1,7 @@
 # The Linux VM that Nomad's docker driver uses. Everything in it is sandbox: gVisor is
-# Docker's default runtime, and the VM reaches the internet and Hermes's OpenViking and
-# git push proxies on the Mac, not the LAN. Containers on the network `ship` do not reach
-# OpenViking's either, and those on `forage` reach neither.
+# Docker's default runtime, and the VM reaches the internet, Hermes's OpenViking and git push
+# proxies on the Mac and forage's port there, not the LAN. Of the three, containers on the
+# network `ship` reach only the git push proxy, and those on `forage` none.
 vmType: vz
 images:
   - location: {{ macos_node_vm_image }}
@@ -40,7 +40,7 @@ provision:
       table inet sandbox_egress {
         chain fence {
           ct state established,related accept
-          ip daddr 192.168.5.2 tcp dport { 1934, 1936 } accept
+          ip daddr 192.168.5.2 tcp dport { 1934, 1936, 3672 } accept
           ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
           meta nfproto ipv6 drop
         }

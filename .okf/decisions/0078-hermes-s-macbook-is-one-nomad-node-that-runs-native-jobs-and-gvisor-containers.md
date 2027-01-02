@@ -90,3 +90,5 @@ Requirements:
 
 - 2026-12-30: a container also reaches port 1936 on the Mac, Hermes's git push proxy
   ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
+- 2027-01-02: the container of Hermes's chats also reaches port 3672 on the Mac, forage's
+  ([ADR 0095](/decisions/0095-scripts-in-hermes-s-sandbox-read-web-pages-through-forage.md)).

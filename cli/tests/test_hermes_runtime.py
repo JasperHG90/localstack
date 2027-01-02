@@ -119,13 +119,24 @@ def test_commits_have_the_app_as_author(tmp_path: Path) -> None:
     services = (SERVICES.parent / "services.tf").read_text()
     for job in ("hermes_runtime", "hermes_ship_runtime"):
         block = services.split(f'resource "nomad_job" "{job}"')[1]
-        assert re.findall(r'version\s+= "([^"]+)"', block)[0] == "0.1.6"
+        assert re.findall(r'version\s+= "([^"]+)"', block)[0] == "0.1.7"
+
+
+def test_both_sandboxes_run_the_image_with_forages_relay() -> None:
+    services = (SERVICES.parent / "services.tf").read_text()
+    blocks = [
+        services.split(f'resource "nomad_job" "{job}"')[1]
+        for job in ("hermes_runtime", "hermes_ship_runtime")
+    ]
+    versions = [re.findall(r'version\s+= "([^"]+)"', block)[0] for block in blocks]
+    assert versions == ["0.1.7", "0.1.7"]
+    assert "FORAGE_PROXY" in (IMAGE / "start.sh").read_text()
 
 
 def test_the_image_has_build_and_office_tools() -> None:
     services = (SERVICES.parent / "services.tf").read_text()
     runtime = services.split('resource "nomad_job" "hermes_runtime"')[1]
-    assert re.findall(r'version\s+= "([^"]+)"', runtime)[0] == "0.1.6"
+    assert re.findall(r'version\s+= "([^"]+)"', runtime)[0] == "0.1.7"
     dockerfile = (IMAGE / "Dockerfile").read_text()
     commands = re.sub(r"^\s*#.*$", "", dockerfile, flags=re.M)
     packages = set(commands.split())

@@ -24,6 +24,12 @@ if [ -n "$OV_PROXY" ]; then
   $as_agent socat TCP-LISTEN:1934,bind=127.0.0.1,fork,reuseaddr "TCP:$OV_PROXY" &
 fi
 
+# Scripts read web pages through forage on 127.0.0.1:3672. The timeout is for a VM without
+# the firewall rule for it: a script then gets an error in seconds instead of hanging.
+if [ -n "$FORAGE_PROXY" ]; then
+  $as_agent socat TCP-LISTEN:3672,bind=127.0.0.1,fork,reuseaddr "TCP:$FORAGE_PROXY,connect-timeout=5" &
+fi
+
 # Clones go to GitHub. Pushes go to the proxy on the Mac, which holds the token.
 if [ -n "$GIT_PUSH_PROXY" ]; then
   git config --system "url.http://$GIT_PUSH_PROXY/.pushInsteadOf" https://github.com/

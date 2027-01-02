@@ -124,6 +124,12 @@ Last, a person allows Hermes the Mac's apps, once:
      /opt/nomad/lima-2.3.2/bin/limactl shell sandbox docker pull ghcr.io/aldemaroc/forage@sha256:fbfa3ef909a02d288ff71f0043075d315502c59b701a26895a2d9e56c7319aa5
      ```
 
+- **Scripts in Hermes's sandbox need the rule for port 3672, forage's.** A new VM has it. In a VM that
+  exists, first push the image (`just rebuild` in `applications/hermes-runtime/`) and apply
+  `deployments/applications`, which turns off what forage would show the sandbox
+  ([ADR 0095](/decisions/0095-scripts-in-hermes-s-sandbox-read-web-pages-through-forage.md)). The
+  scripts must ask for the whole page by then, as [Hermes's page](/components/hermes.md) says. Then do
+  steps 1 and 2 above, and check that the second command of step 2 with `grep 3672` instead prints a rule.
 - **Apple's `rsync` stops halfway through a large copy to the Mac.** Two copies of Hermes's
   data hung at 6.4 GB, and rsync 3.5.3 finished the same copy.
 - **Spotlight's indexing is off.** It kept the processor busy after the install, and the

@@ -95,3 +95,5 @@ every cron job.
 - 2027-01-01: approvals are on in chats. A decision model judges the commands that Hermes marks as
   risky ([ADR 0092](/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md)). This
   sandbox stays the barrier.
+- 2027-01-02: the runtime also reaches forage, port 3672 on the Mac
+  ([ADR 0095](/decisions/0095-scripts-in-hermes-s-sandbox-read-web-pages-through-forage.md)).

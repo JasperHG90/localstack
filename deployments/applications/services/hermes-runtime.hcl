@@ -48,6 +48,7 @@ job "hermes-runtime" {
       env {
         OV_PROXY       = "${ov_proxy}"
         GIT_PUSH_PROXY = "${git_push_proxy}"
+        FORAGE_PROXY   = "${forage_proxy}"
       }
 
       config {
