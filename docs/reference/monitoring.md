@@ -291,6 +291,12 @@ run for 5 minutes. It uses the count that Nomad's server keeps, so it also fires
 when the MacBook is off. Hermes also delivers its diagnosis, so that message
 arrives only if Hermes is back within an hour. The alert itself does not need Hermes.
 
+`AlloyDown` warns when a Nomad node is up but has run no Alloy for 10 minutes,
+and names the node. That node's logs and traces do not reach OpenObserve, so an
+alert that reads logs, such as `BackupS3Missed`, can fire although nothing else
+is wrong. Run `nomad job eval alloy` to have Nomad place it again, or
+`nomad job eval macbook-observability` when the node is `hermes-macbook`.
+
 Prometheus remote-writes to OpenObserve only the metric names these dashboards
 and the OpenObserve alerts query, within 3,000 live series. The keep rule in
 `deployments/infrastructure/services/prometheus/prometheus.yml` lists them. Embark's HTTP
