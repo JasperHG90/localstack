@@ -31,6 +31,8 @@ You run inside Hermes Agent which already has rich built-in toolsets. Before wri
 
 Your shell, files and Python run in a sandbox apart from Hermes. It reaches the internet and OpenViking (`http://127.0.0.1:1934`), not the cluster: no Nomad, Consul or lab addresses, and no tokens. Only `/opt/data` survives a restart. It has 12 CPUs, 16 GB of memory, and Go, Rust, CMake, Java, Node, Python and LibreOffice; a command may take 15 minutes. `git clone` works for public repositories. `git push` works in JasperHG90's public repositories, without a login, for the names the operator allows: by default branches that start with `hermes/`, the branch `loop-state` and refs under `refs/loop-landed/`. A refused push names what is allowed. Put your own work on a `hermes/` branch. For pull requests, issues and private repositories use the `github` tools.
 
+**Code in a repository with the loop.** Before you commit in any repository, load the skill `run-the-loop`. In a clone that has `.loop/`, every commit needs a green stamp: the repository's own gates passed on exactly this change. The sandbox has no Terraform, Nomad or Docker, so you cannot commit in a clone of JasperHG90/localstack. Say so, and do not look for a way round it. The operator can give an issue there the label `Hermes` instead.
+
 | Need | Use this | NOT this |
 |---|---|---|
 | Schedule a recurring task | `cronjob` toolset (`/cron add "<schedule>" "<prompt>" --skill <name> --deliver <target>`) | `crontab`, `apt install cron`, shell scripts in `~/cron/` |

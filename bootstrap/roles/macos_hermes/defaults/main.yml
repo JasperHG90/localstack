@@ -36,6 +36,13 @@ macos_hermes_sources:
     url: https://github.com/volcengine/OpenViking
     commit: 9f150ece247ad683494ab172d738023bd6dc6170
 
+# The loop harness: its plugin for Hermes here, and loopctl in the image of hermes-runtime, whose
+# justfile reads both lines. `loopctl_version` in deployments/applications/services.tf names the
+# same folder. Its repository is private, so the files come from the machine that runs this.
+macos_hermes_loop_version: 4.4.1
+macos_hermes_loop_commit: c0bfcd298c928a10878ed335d7e0407095a65798
+macos_hermes_loop_dir: "{{ macos_hermes_root }}/loop-harness-{{ macos_hermes_loop_version }}"
+
 # The app the Mac's permissions are given to. `mcp_servers.mac` in Hermes's config names it.
 macos_hermes_tools_dest: /Applications
 
