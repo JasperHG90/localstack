@@ -263,7 +263,9 @@ def test_a_changed_archive_is_not_used(deploy: Deploy) -> None:
 def test_inbox_and_market_desk_are_on() -> None:
     text = (SERVICES / "hermes" / "config.yaml").read_text().replace("${runtime_ssh_port}", "1")
     enabled = yaml.safe_load(text)["plugins"]["enabled"]
-    assert sorted(enabled) == sorted([*OURS, *DEPLOYED, "approval_no_fallback", "web-forage"])
+    assert sorted(enabled) == sorted(
+        [*OURS, *DEPLOYED, "approval_no_fallback", "web-forage", "loop-harness"]
+    )
 
 
 def test_market_desk_is_only_beside_the_guard(deploy: Deploy) -> None:

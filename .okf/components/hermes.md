@@ -234,7 +234,8 @@ Not every command is judged:
 | A command that matches no pattern | It runs |
 | A command of a pattern that the operator answered with `Session` or `Always` | It runs |
 | The `github`, `mac` and OpenViking tools | They run. `approvals.tools` still asks before a shortcut |
-| A scheduled job, a webhook, an API call without a listener, and a turn that Hermes starts itself | A marked command runs (`cron_mode`, `unattended_mode`) |
+| A scheduled job, a webhook, an API call without a listener, and the turn that follows a background command or delegated work | A marked command runs (`cron_mode`, `unattended_mode`) |
+| A `/loop` run in a chat | The model judges, as in a typed turn. What it does not approve is refused after five minutes without an answer |
 | The profiles `triage` and `ship` | A marked command runs: their own files keep `approvals.mode: "off"` |
 | Another agent's task over A2A | The model judges. What it does not approve is refused after up to five minutes |
 
@@ -289,7 +290,6 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
   The list `hermes_push_branches` in `deployments/applications/variables.tf` says what both
   sandboxes may push to: by default `hermes/` branches, `loop-state` and `refs/loop-landed/`.
   The last two are what `loopctl state push` sends. A changed list works after the next apply.
-  ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
 - **Commits** have the GitHub App's bot account as author, which `start.sh` sets for git.
 - **Keys.** The VM has none of the Mac's files, so the host key and Hermes's public key come
   as environment variables. `start.sh` writes them to files and drops the variables.
@@ -310,6 +310,34 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 - **Task folders.** Nomad mounts `/local`, `/secrets` and `/alloc`
   world-writable. `start.sh` closes them, or the model could swap a mounted file
   for a symlink and have the next restart mount a host path.
+
+## The loop
+
+Hermes works tickets with the operator's loop harness, loopctl, in any repository it clones (ADR 0093).
+
+- **The plugin** `loop-harness` is in Hermes itself. `just macbook` copies it to
+  `/opt/nomad/hermes/loop-harness-4.4.1`, and the `config` task links it. When the files are missing that
+  task fails, because Hermes would start without the gates and not say so.
+- **loopctl** is in the image of the runtime, owned by root. The plugin runs five checks there before each
+  command, which adds about 1.2 seconds (spike:hermes-runs-the-loop/2). When they do not answer, the command is
+  refused.
+- **The harness's repository is private.** So both come from the operator's machine: the playbook and
+  `just rebuild` in `applications/hermes-runtime` fetch the commit that the role names, with the operator's
+  GitHub login. For a new release, change the version and commit in the role, `loopctl_version` in
+  `services.tf` and the devcontainer's pin, which a test compares. Then give the image a new tag, run `just rebuild`
+  and `just macbook`, and apply.
+- **Steps that are the operator's** are asked in Telegram, also with `approvals.mode: "off"`
+  (spike:hermes-runs-the-loop/3). A question waits 15 minutes, and holds up the loop's tools for every other
+  chat. Mail and other agents do not get these tools. Scheduled jobs and Hermes Desktop do, because they have no list in
+  `platform_toolsets`. A question in a job counts as no.
+- **Where the loop applies.** The skill `run-the-loop` has the procedure: use the state on the branch
+  `loop-state`, and ask the operator before setting the loop up.
+- **What Hermes cannot do any more.** In a clone that has `.loop/`, each commit needs a green stamp, in every
+  chat and job. The runtime lacks the tools for this repository's gates, so Hermes cannot commit in a clone of
+  it. The build of a GitHub issue still can: its profile does not have the plugin. `loop-harness` also refuses
+  typed input to a background process, in every repository.
+- **The checks are guardrails.** A model that means to can go round them. The boundary is the push proxy and
+  the operator's merge.
 
 ## Going back to 0.23.4
 
@@ -540,11 +568,17 @@ the Mac.
 - **Maps** is MapKit, in `main.swift`. It takes addresses and never the Mac's location. It also
   finds a place for a made-up address, so an answer names both places
   (spike:hermes-shortcuts-memos-maps/1).
-- **`mac_tools_guard` refuses the tools outside Telegram.** It is a plugin with Hermes's
+- **`mac_tools_guard` keeps the tools for the operator's own messages.** It is a plugin with Hermes's
   `pre_tool_call` hook. Other sessions still see the tool names. The one exception is a scheduled
   job that has only the `mac` tools and whose answer only the operator gets
   ([ADR 0090](/decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md)).
-  The plugin also keeps `session_search` for the operator's Telegram chat.
+- **A turn that Hermes starts by itself in the Telegram chat is refused:** a `/loop`, a later round
+  of a `/goal`, the end of a background process or of delegated work. Each such start that ran in
+  spike:hermes-guard-automatic-turns/2 had a mark on the message in Hermes's private
+  `_SESSION_TURN_EVENT`, and no typed message had one. `/goal resume` has one too, so its first round is refused. The
+  same test covers `session_search`, changes to a job that reads the Mac, and `steer`, which sends
+  text to delegated work that runs with the operator's rights. An update of Hermes can move the private name.
+  The plugin then refuses these calls in the chat and says that Hermes did not say who started the turn.
 - **The job `morning-brief` is that exception.** `applications/hermes/morning_brief.py` makes or
   repairs it, because `/cron add` cannot name toolsets. The newspaper jobs have a terminal and
   cannot read the Mac. An update of Hermes can move the private code the plugin reads the run's

@@ -78,3 +78,10 @@ The plugin `mac_tools_guard` checks at each call what a job can do. The alternat
 
 - Hermes can limit by itself what may read a job's answer.
 - A scheduled job has to write to the operator's apps.
+
+## Corrections
+
+- 2027-01-01: the Telegram chat is not enough. Hermes also starts turns there by itself, for
+  `/loop` or when a background process ends, and text from outside can steer those. So
+  where this record says the operator's chat, it is now a turn that a message from the operator
+  started. The rules for a scheduled job are the same.

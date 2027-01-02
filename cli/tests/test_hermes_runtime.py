@@ -119,13 +119,13 @@ def test_commits_have_the_app_as_author(tmp_path: Path) -> None:
     services = (SERVICES.parent / "services.tf").read_text()
     for job in ("hermes_runtime", "hermes_ship_runtime"):
         block = services.split(f'resource "nomad_job" "{job}"')[1]
-        assert re.findall(r'version\s+= "([^"]+)"', block)[0] == "0.1.5"
+        assert re.findall(r'version\s+= "([^"]+)"', block)[0] == "0.1.6"
 
 
 def test_the_image_has_build_and_office_tools() -> None:
     services = (SERVICES.parent / "services.tf").read_text()
     runtime = services.split('resource "nomad_job" "hermes_runtime"')[1]
-    assert re.findall(r'version\s+= "([^"]+)"', runtime)[0] == "0.1.5"
+    assert re.findall(r'version\s+= "([^"]+)"', runtime)[0] == "0.1.6"
     dockerfile = (IMAGE / "Dockerfile").read_text()
     commands = re.sub(r"^\s*#.*$", "", dockerfile, flags=re.M)
     packages = set(commands.split())

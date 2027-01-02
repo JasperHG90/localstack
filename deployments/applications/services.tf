@@ -208,6 +208,9 @@ locals {
   # The role macos_hermes builds `macos_hermes_version` in a folder of this name.
   hermes_version = "1.1.2"
   hermes_install = "/opt/nomad/hermes/${local.hermes_version}"
+  # The role puts `macos_hermes_loop_version` in a folder of this name.
+  loopctl_version    = "4.4.1"
+  hermes_loop_plugin = "/opt/nomad/hermes/loop-harness-${local.loopctl_version}"
 }
 
 ### Where Hermes's shell, files, Python and browser run: a gVisor sandbox with
@@ -217,7 +220,7 @@ resource "nomad_job" "hermes_runtime" {
   detach = false
 
   jobspec = templatefile("${path.module}/services/hermes-runtime.hcl", {
-    version         = "0.1.5"
+    version         = "0.1.6"
     ssh_secret      = vault_kv_secret_v2.hermes_runtime_host.path
     authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
     # The Mac, as its VM sees it.
@@ -232,7 +235,7 @@ resource "nomad_job" "hermes_ship_runtime" {
   detach = false
 
   jobspec = templatefile("${path.module}/services/hermes-ship-runtime.hcl", {
-    version         = "0.1.5"
+    version         = "0.1.6"
     ssh_secret      = vault_kv_secret_v2.hermes_ship_runtime_host.path
     authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
     git_push_proxy  = "192.168.5.2:1936"
@@ -254,8 +257,9 @@ resource "nomad_job" "hermes" {
     merge(local.llm_proxy_vars.hermes, {
       llm_proxy_placeholder = local.llm_proxy_placeholder
 
-      hermes_install = local.hermes_install
-      tunnel_dir     = "/opt/nomad/hermes"
+      hermes_install     = local.hermes_install
+      hermes_loop_plugin = local.hermes_loop_plugin
+      tunnel_dir         = "/opt/nomad/hermes"
 
       # Must equal the infrastructure root's `hermes_dashboard_redirect_url`
       # (oidc.tf) minus /auth/callback. Nothing links the two roots but this.
