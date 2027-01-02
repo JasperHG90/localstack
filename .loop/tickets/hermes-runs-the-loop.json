@@ -1,14 +1,59 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-runs-the-loop",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "2febc7bafc618d9eff2a8eab8277549640e932eb6b8ab08ca35ad2eb0f7d1fe3",
+    "tree": "b249b6a2f1fa9f9cfd7d43a74f32e7589e047601",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20270102T014738+0000-1abbb6cb",
+        "paths": [
+          "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20270102T014738+0000-30247ea6",
+        "paths": [
+          "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": "j-20270102T014738+0000-33d73b84",
+        "paths": [
+          "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/hermes.md",
+          ".okf/decisions/0093-hermes-works-under-the-loop-harness-built-on-the-operator-s-machine.md",
+          ".okf/decisions/index.md"
+        ]
+      }
+    ],
+    "at": "2027-01-02T01:47:38+00:00"
+  },
   "ask": "j-20270101T110927+0000-e5f8c016",
   "split": "j-20270101T212709+0000-6c925fac",
   "split_plan_hash": "38586f966953774f20112b762ec16a1663ea7d1eb3a80a1a4cb64c0c18cf0aaf",
@@ -212,8 +257,14 @@
       "to": "fixing",
       "at": "2027-01-01T22:09:05+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-02T01:47:38+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T01:47:24+00:00"
+  "at": "2027-01-02T01:47:38+00:00"
 }
