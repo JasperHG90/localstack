@@ -1,0 +1,85 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+EE                                                                       [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_the_operator_sees_the_whole_chat_task[short] ______
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-1084/test_the_operator_sees_the_who0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa231a8b0>
+
+    @pytest.fixture
+    def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+>       yield from open_ship(tmp_path, monkeypatch)
+
+tests/test_hermes_github_triage.py:1103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_github_triage.py:1093: in open_ship
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hermes_github_triage.py:551: in open_lab
+    (tmp_path / "alloc" / "data" / "github-token").write_text("made-up\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-1084/test_the_operator_sees_the_who0/alloc/data/github-token')
+data = 'made-up\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+______ ERROR at setup of test_the_operator_sees_the_whole_chat_task[long] ______
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-vscode/pytest-1084/test_the_operator_sees_the_who1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa231b5c0>
+
+    @pytest.fixture
+    def ship(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Ship]:
+>       yield from open_ship(tmp_path, monkeypatch)
+
+tests/test_hermes_github_triage.py:1103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_hermes_github_triage.py:1093: in open_ship
+    for found in open_lab(Ship, tmp_path, monkeypatch):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_hermes_github_triage.py:551: in open_lab
+    (tmp_path / "alloc" / "data" / "github-token").write_text("made-up\n")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-vscode/pytest-1084/test_the_operator_sees_the_who1/alloc/data/github-token')
+data = 'made-up\n', encoding = 'locale', errors = None, newline = None
+
+    def write_text(self, data, encoding=None, errors=None, newline=None):
+        """
+        Open the file in text mode, write to it, and close the file.
+        """
+        # Call io.text_encoding() here to ensure any warning is raised at an
+        # appropriate stack level.
+        encoding = io.text_encoding(encoding)
+        if not isinstance(data, str):
+            raise TypeError('data must be str, not %s' %
+                            data.__class__.__name__)
+>       with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 28] No space left on device
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/pathlib/__init__.py:809: OSError
+=========================== short test summary info ============================
+ERROR tests/test_hermes_github_triage.py::test_the_operator_sees_the_whole_chat_task[short]
+ERROR tests/test_hermes_github_triage.py::test_the_operator_sees_the_whole_chat_task[long]
+2 errors in 0.12s
