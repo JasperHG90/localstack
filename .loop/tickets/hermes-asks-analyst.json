@@ -1,14 +1,66 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-asks-analyst",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 1,
+    "fingerprint": "a01c385f4bb86ed9e23280c77e56b147874e34bf31133ece81ae34e88c0f96f2",
+    "tree": "cdfda2b9e0ec051c0c8be7eec0cab1fd21549cfc",
+    "decisions": [
+      {
+        "finding": "reviewer:f1",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "cli/tests/test_mac_tools.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f2",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          "cli/tests/test_hermes_asks_analyst.py"
+        ]
+      },
+      {
+        "finding": "reviewer:f3",
+        "outcome": "sent-back",
+        "by": "blocking",
+        "judgement": null,
+        "paths": [
+          ".okf/decisions/0094-the-operator-asks-the-trace-analyst-through-hermes.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "docs/how-to/ask-the-cluster-maintainer.md"
+        ]
+      },
+      {
+        "finding": "reviewer:f5",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          "applications/cluster-maintainer/README.md"
+        ]
+      }
+    ],
+    "at": "2027-01-02T08:35:24+00:00"
+  },
   "ask": "j-20270102T074758+0000-e05f2e69",
   "split": "j-20270102T074858+0000-0d2e7df3",
   "split_plan_hash": "94aa33689af8807dcdfda4f9fc9ef7889f137ee895ee493019fafd6434a53ec3",
@@ -156,8 +208,14 @@
       "to": "fixing",
       "at": "2027-01-02T08:16:29+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-02T08:35:24+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T08:35:16+00:00"
+  "at": "2027-01-02T08:35:24+00:00"
 }
