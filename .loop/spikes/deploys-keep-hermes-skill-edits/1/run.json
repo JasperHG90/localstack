@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "deploys-keep-hermes-skill-edits",
+  "n": 1,
+  "command": "ssh -i /home/vscode/workspace/.ssh/id_rsa localstack@192.168.2.32 'bash -s' < /tmp/claude-1000/s/423458436875/scratchpad/spk/r.sh",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/423458436875/scratchpad/spk/r.sh",
+      "copy": "files/r.sh"
+    }
+  ],
+  "where": "worktree",
+  "head": "93f391878ba9124e07e3db0d64231e59cfb10d11",
+  "fingerprint": "035f4e47f64fd678d1927b42ac5abc633b77b54c998e9e0addb16a7cbe4c10ec",
+  "started_at": "2027-01-02T20:29:19+00:00",
+  "finished_at": "2027-01-02T20:29:21+00:00",
+  "duration_seconds": 2.263,
+  "timeout_seconds": 1800.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.4.1",
+  "moved_from": null
+}
