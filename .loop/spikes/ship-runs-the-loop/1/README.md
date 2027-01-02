@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-02T19:02:55+00:00'
+  at: '2027-01-02T19:03:13+00:00'
 slug: ship-runs-the-loop
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike ship-runs-the-loop/1
@@ -24,7 +24,15 @@ unshare -rnm sh -c 'ip link set lo up && cd / && /var/tmp/spike-ship-r1/venv/bin
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Settles R1: the risk does not hold, and the review needs no webhook run of its own, if the ticket makes two changes. The profile `ship` sets `delegation.gateway_mode: "inline"`, and `ended` in `github_ship.py` ignores a child. Without either one the build breaks. The real gateway (commit d8778557) ran `ship_profile.yaml`, the route `github-ship` and our plugin, each with a few changes, next to the harness's Hermes plugin. 23 of 23 checks held, in three setups.
+
+- **(a) Guard:** each tool call of the child reached `pre_tool_call` with the run's platform, user and chat, also through `tool_call`. The guard refused the child `delegate_grant` and `github_ship_done`.
+- **(b) Result:** by default `delegate_task` returns "dispatched", and the result comes later as a message in the same chat but in a new session, which does not know the task. With `inline` the result is in the tool's answer, and the run goes on. A limit of 3 seconds in `timeouts.tools.sequential_call` did not cut off a review of over 4 seconds.
+- **(c) `on_session_end`:** it fires at the end of the child's turn and again at the end of the parent's, both with the run's chat. By default the parent's comes first, closes the row, and the guard then refuses the child everything. With `inline` the child's comes first. Today's `ended` then closes the row, and the parent can no longer call `github_ship_done`.
+- **(d) Child or parent:** `agent.delegation_context.is_delegated_child_context()` is true in both hooks for the child only. The child also has its own `session_id` and `task_id`, and `platform="subagent"` in `on_session_end`. With it the guard refused `review_verdict` to the parent and let the child's through. It tells a child, not a reviewer: the builder writes the child's task, so it could ask any child for a pass.
+- **(e) Gates:** all ran in `ship`'s own sandbox over its ssh settings, for parent and child, and none on Hermes's machine. `git commit` was refused to both. The child could load `loop-harness:loop-reviewer`.
+
+Limits: Linux, a scripted model, and stand-ins for ssh, GitHub, Telegram and loopctl. So real loopctl's answers were not tested here (spike:hermes-runs-the-loop/2 ran its checks over ssh). Not tried: a review of many minutes, several children at once, and a restart during a review. `is_delegated_child_context` is Hermes's own code and not its plugin interface, so an update can move it.
 
 ## Files
 
