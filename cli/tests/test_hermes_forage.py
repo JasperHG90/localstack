@@ -145,6 +145,18 @@ def test_forage_reaches_nothing_private() -> None:
     assert six == "meta nfproto ipv6 drop"
 
 
+def test_only_the_chat_sandbox_reaches_forage() -> None:
+    jumps = [re.fullmatch(r'iifname "(\w+)" jump (\w+)', rule) for rule in chain("forward")[1:]]
+    reaches = {
+        jump[1]
+        for jump in jumps
+        if jump
+        for rule in chain(jump[2])
+        if rule.endswith("accept") and "3672" in re.findall(r"\d+", rule.partition("dport")[2])
+    }
+    assert all(jumps) and reaches == {"docker0"}
+
+
 def test_forage_cannot_open_a_connection_to_the_vm() -> None:
     [rule] = chain("input")[1:]
     assert rule.endswith("ct state new drop")
@@ -163,15 +175,22 @@ def test_the_vm_reaches_forages_port() -> None:
 
 MADE_UP: dict[str, Any] = {
     "server": {"host": "0.0.0.0", "port": 3672, "workers": 2, "max_inflight": 64},
+    "cache": {
+        "enabled": True,
+        "max_entries": 500,
+        "search": {"enabled": True, "ttl": 300},
+        "extract": {"enabled": True, "ttl": 60},
+    },
     "extract": {"domain_overrides": {"example.org": {"workers": 7}}},
     "browser": {"workers": 5, "max_pages": 5},
+    "metrics": {"enabled": True},
 }
 
 
-def started(tmp_path: Path) -> tuple[str, dict[str, Any]]:
+def started(tmp_path: Path, made_up: dict[str, Any] = MADE_UP) -> tuple[str, dict[str, Any]]:
     """The name servers and the settings that forage has when its program starts."""
     config, resolv = tmp_path / "config.yaml", tmp_path / "resolv.conf"
-    config.write_text(yaml.safe_dump(MADE_UP, sort_keys=False))
+    config.write_text(yaml.safe_dump(made_up, sort_keys=False))
     resolv.write_text("nameserver 127.0.0.11\n")
     python = tmp_path / "bin" / "python"
     python.parent.mkdir()
@@ -204,7 +223,33 @@ def test_forage_writes_its_name_server_first(tmp_path: Path) -> None:
 def test_forage_starts_with_one_worker_and_the_images_settings(tmp_path: Path) -> None:
     expected = copy.deepcopy(MADE_UP)
     expected["server"]["workers"] = 1
+    expected["cache"]["enabled"] = False
     assert started(tmp_path)[1] == expected
+
+
+def test_forage_starts_with_its_shared_cache_off(tmp_path: Path) -> None:
+    seen = started(tmp_path)[1]
+    assert seen["cache"] == MADE_UP["cache"] | {"enabled": False}
+    assert seen["server"] == MADE_UP["server"] | {"workers": 1}
+    rest = [name for name in MADE_UP if name not in ("cache", "server")]
+    assert {name: seen[name] for name in rest} == {name: MADE_UP[name] for name in rest}
+
+
+def test_forage_does_not_start_without_the_cache_line(tmp_path: Path) -> None:
+    made_up = copy.deepcopy(MADE_UP)
+    made_up["metrics"]["enabled"] = False
+    without = copy.deepcopy(made_up)
+    del without["cache"]["enabled"]
+    (tmp_path / "with").mkdir()
+    (tmp_path / "without").mkdir()
+    assert started(tmp_path / "with", made_up)[1]["cache"]["enabled"] is False
+    with pytest.raises(subprocess.CalledProcessError):
+        started(tmp_path / "without", without)
+    assert not (tmp_path / "without" / "seen.yaml").exists()
+
+
+def test_forage_keeps_no_list_of_pages() -> None:
+    assert task()["Env"]["FORAGE_REQLOG"] == "0"
 
 
 def test_the_steps_load_the_rules_before_the_network() -> None:

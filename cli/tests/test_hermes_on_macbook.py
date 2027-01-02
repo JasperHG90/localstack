@@ -1160,8 +1160,7 @@ def test_the_runtimes_data_is_a_docker_volume() -> None:
     assert "/" not in mount["source"]
 
 
-@pytest.fixture
-def started(tmp_path: Path) -> dict[str, Any]:
+def start(tmp_path: Path, job_name: str, environment: dict[str, str]) -> dict[str, Any]:
     """A run of start.sh in a folder, with the keys encoded as the job's template does."""
     root, stubs = tmp_path / "root", tmp_path / "stubs"
     stubs.mkdir()
@@ -1171,8 +1170,10 @@ def started(tmp_path: Path) -> dict[str, Any]:
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
     for name in ("sshd", "socat"):
         env = tmp_path / f"{name}.env"
-        # The rename makes the file complete as soon as the loop below sees it.
-        (stubs / name).write_text(f"#!/bin/sh\nenv > {env}.part\nmv {env}.part {env}\n")
+        # Two relays may write at once. The rename keeps each file whole.
+        (stubs / name).write_text(
+            f'#!/bin/sh\necho "{name} $*"\nenv > {env}.$$\nmv {env}.$$ {env}\n'
+        )
     (stubs / "setpriv").write_text(
         '#!/bin/sh\nwhile case $1 in --*) true;; *) false;; esac; do shift; done\nexec "$@"\n'
     )
@@ -1185,24 +1186,42 @@ def started(tmp_path: Path) -> dict[str, Any]:
     ).replace("/usr/sbin/sshd", "sshd")
     (tmp_path / "start.sh").write_text(script)
 
-    names = re.findall(r"^(\w+)=", template(tasks("hermes-runtime")["sshd"], "keys.env"), re.M)
+    names = re.findall(r"^(\w+)=", template(tasks(job_name)["sshd"], "keys.env"), re.M)
     encoded = [base64.b64encode(f.read_bytes()).decode() for f in (key, key.with_suffix(".pub"))]
-    subprocess.run(
+    # The relays hold the output open, so this also waits for those in the background.
+    run = subprocess.run(
         ["sh", str(tmp_path / "start.sh")],
-        env={
+        env=environment
+        | {
             "PATH": f"{stubs}:{os.environ['PATH']}",
-            "OV_PROXY": "192.0.2.1:1",
-            "GIT_PUSH_PROXY": tasks("hermes-runtime")["sshd"]["Env"]["GIT_PUSH_PROXY"],
             "GIT_CONFIG_SYSTEM": str(tmp_path / "gitconfig"),
         }
         | dict(zip(names, encoded, strict=True)),
         check=True,
+        stdout=subprocess.PIPE,
+        text=True,
     )
-    for _ in range(100):
-        if (tmp_path / "socat.env").exists():
-            break
-        time.sleep(0.05)
-    return {"key": key, "etc": root / "etc" / "sandbox", "tmp": tmp_path, "encoded": encoded}
+    return {
+        "key": key,
+        "etc": root / "etc" / "sandbox",
+        "tmp": tmp_path,
+        "encoded": encoded,
+        "calls": [line.split() for line in run.stdout.splitlines()],
+    }
+
+
+@pytest.fixture
+def started(tmp_path: Path) -> dict[str, Any]:
+    push = tasks("hermes-runtime")["sshd"]["Env"]["GIT_PUSH_PROXY"]
+    return start(tmp_path, "hermes-runtime", {"OV_PROXY": "192.0.2.1:1", "GIT_PUSH_PROXY": push})
+
+
+def forage_relays(run: dict[str, Any]) -> list[list[str]]:
+    return [
+        call[1:]
+        for call in run["calls"]
+        if call[0] == "socat" and any(part.startswith("TCP-LISTEN:3672,") for part in call)
+    ]
 
 
 def test_start_writes_the_keys_from_the_environment(started: dict[str, Any]) -> None:
@@ -1226,6 +1245,31 @@ def test_start_drops_the_keys_from_the_environment(started: dict[str, Any]) -> N
 
 def test_the_sandbox_dials_the_macs_openviking_proxy() -> None:
     assert tasks("hermes-runtime")["sshd"]["Env"]["OV_PROXY"] == "192.168.5.2:1934"
+
+
+def test_the_sandbox_dials_forage_on_the_mac() -> None:
+    values = list(tasks("hermes-runtime")["sshd"]["Env"].values())
+    assert values.count("192.168.5.2:3672") == 1
+
+
+def test_start_relays_forage_into_the_sandbox(tmp_path: Path) -> None:
+    run = start(tmp_path, "hermes-runtime", tasks("hermes-runtime")["sshd"]["Env"])
+    [[listener, target]] = forage_relays(run)
+    assert "bind=127.0.0.1" in listener.split(",")
+    address, *options = target.split(",")
+    assert address == "TCP:192.168.5.2:3672"
+    [seconds] = [o.removeprefix("connect-timeout=") for o in options if "connect-timeout" in o]
+    assert 0 < float(seconds) <= 10
+
+
+def test_the_build_sandbox_gets_no_forage_relay(tmp_path: Path) -> None:
+    relays = {}
+    for name in ("hermes-runtime", "hermes-ship-runtime"):
+        (tmp_path / name).mkdir()
+        run = start(tmp_path / name, name, tasks(name)["sshd"]["Env"])
+        assert "sshd" in [call[0] for call in run["calls"]]
+        relays[name] = len(forage_relays(run))
+    assert relays == {"hermes-runtime": 1, "hermes-ship-runtime": 0}
 
 
 def test_the_sandbox_sends_only_pushes_to_the_proxy(

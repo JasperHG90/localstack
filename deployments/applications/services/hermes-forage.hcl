@@ -11,7 +11,7 @@ job "hermes-forage" {
       port "http" {
         static = 3672
         to     = 3672
-        # Hermes on the Mac itself is the only caller, so forage asks for no key.
+        # Hermes on the Mac and its chat sandbox are the only callers, so forage asks for no key.
         host_network = "loopback"
       }
     }
@@ -41,6 +41,11 @@ job "hermes-forage" {
     task "forage" {
       driver = "docker"
 
+      # GET /admin/requests would show the sandbox which pages Hermes read (ADR 0095).
+      env {
+        FORAGE_REQLOG = "0"
+      }
+
       config {
         # Release 1.4.5. The image is 3.9 GB.
         image = "ghcr.io/aldemaroc/forage@sha256:fbfa3ef909a02d288ff71f0043075d315502c59b701a26895a2d9e56c7319aa5"
@@ -50,12 +55,15 @@ job "hermes-forage" {
         network_mode = "forage"
         # Docker's own resolver on such a network does not answer under gVisor.
         # Each worker opens up to five browser pages. Two use nearly all 4 GB
-        # (spike:hermes-forage/6). The grep stops the start when the image's file has changed.
+        # (spike:hermes-forage/6). A shared cache would tell the sandbox what Hermes just read.
+        # The greps stop the start when the image's file has changed.
         command = "/bin/sh"
         args = ["-c", <<-EOT
           echo nameserver 1.1.1.1 > /etc/resolv.conf &&
           sed -i '/^server:/,/^[a-z]/s/^  workers: .*/  workers: 1/' /etc/forage/config.yaml &&
           grep -qx '  workers: 1' /etc/forage/config.yaml &&
+          sed -i '/^cache:/,/^[a-z]/s/^  enabled: .*/  enabled: false/' /etc/forage/config.yaml &&
+          sed -n '/^cache:/,/^[a-z]/p' /etc/forage/config.yaml | grep -qx '  enabled: false' &&
           exec python -m app.main
         EOT
         ]
@@ -65,16 +73,6 @@ job "hermes-forage" {
         pids_limit   = 1024
         cap_drop     = ["ALL"]
         security_opt = ["no-new-privileges"]
-
-        # Its request log stays in memory, as upstream sets it up. The addresses of pages are in
-        # the task's own log too, which goes to OpenObserve.
-        mount {
-          type   = "tmpfs"
-          target = "/var/lib/forage"
-          tmpfs_options {
-            size = 16777216
-          }
-        }
       }
 
       # Also the cap. hermes-runtime has the sum for the VM.

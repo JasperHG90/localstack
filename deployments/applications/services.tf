@@ -220,12 +220,13 @@ resource "nomad_job" "hermes_runtime" {
   detach = false
 
   jobspec = templatefile("${path.module}/services/hermes-runtime.hcl", {
-    version         = "0.1.6"
+    version         = "0.1.7"
     ssh_secret      = vault_kv_secret_v2.hermes_runtime_host.path
     authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
     # The Mac, as its VM sees it.
     ov_proxy       = "192.168.5.2:1934"
     git_push_proxy = "192.168.5.2:1936"
+    forage_proxy   = "192.168.5.2:3672"
   })
 }
 
@@ -235,7 +236,7 @@ resource "nomad_job" "hermes_ship_runtime" {
   detach = false
 
   jobspec = templatefile("${path.module}/services/hermes-ship-runtime.hcl", {
-    version         = "0.1.6"
+    version         = "0.1.7"
     ssh_secret      = vault_kv_secret_v2.hermes_ship_runtime_host.path
     authorized_keys = trimspace(tls_private_key.hermes_runtime["client"].public_key_openssh)
     git_push_proxy  = "192.168.5.2:1936"
