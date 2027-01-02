@@ -27,12 +27,13 @@ gateway within 12 seconds, moved to the Gemini fallback, and died there: Gemini 
 happened, and the next run got only that question. Its GitHub tools refused to read the pull request, so it read the
 review with `curl` from GitHub's public API. It works when a dead run costs the operator nothing but time.
 
-- The task of a run that ended without `github_ship_done` goes into the next run's task, before what is new. This holds
+- On an open pull request, the task of a run that ended without `github_ship_done` goes into the next run's task, before what is new. This holds
   for failed checks and conflicts too.
 - The profile `ship` has no fallback model. Hermes then keeps trying ship's own model, with its own waits.
-- The guard lets a run read its own repository's pull request, its files and its checks: `get_pull_request`,
-  `get_pull_request_files` and `get_pull_request_status`, for the pull request of this run only. Comments still come
-  through the plugin, which passes on the operator's only (ADR 0088). The refusal says so.
+- The guard lets a run read its own pull request with `get_pull_request` and `get_pull_request_files`, and no other.
+  Comments still come through the plugin, which passes on the operator's only (ADR 0088). The refusal says so. The tool
+  for the status stays shut: it does not show GitHub Actions, so ship would read `pending` for ever. The plugin already
+  passes on a failed check with its log.
 - A chat that somebody opens in the profiles `ship` or `triage`, as from Hermes Desktop, gets a refusal that fits: this
   chat has no tools, and a comment on the pull request starts a run. Today it gets the text for a triage run.
 
@@ -43,7 +44,8 @@ review with `curl` from GitHub's public API. It works when a dead run costs the 
   `github_ship_done` refuses a text under 200 characters, such as the "merge done" of 03:01, and asks for what changed
   for each point, what ran, and what could not.
 
-Left out: starting a dead run again without a comment, and keeping the sandbox away from GitHub's public API.
+Left out: carrying the task of a run that died before it opened a pull request, because the operator then approves a
+plan or asks for a task again, and that text is complete and can contradict the old one; starting a dead run again without a comment, and keeping the sandbox away from GitHub's public API.
 
 ## Problems
 
@@ -92,7 +94,7 @@ Left out: starting a dead run again without a comment, and keeping the sandbox a
 - goal: G3
 - fixes: P4
 - needs: none
-- touches: `deployments/applications/services/hermes/github_ship.py`, `deployments/applications/services/hermes/github_triage.py`, `.okf/components/hermes.md`
+- touches: `deployments/applications/services/hermes/github_ship.py`, `deployments/applications/services/hermes/github_triage.py`, `deployments/applications/services/hermes/config.yaml`, `.okf/components/hermes.md`
 - checked by: tests with a list that lacks its last bracket, and with a text of one line
 - seen by: operator
 
