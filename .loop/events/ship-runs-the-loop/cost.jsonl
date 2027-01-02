@@ -1,0 +1,1 @@
+{"at": "2027-01-02T19:02:55+00:00", "command": "unshare -rnm sh -c 'ip link set lo up && cd / && /var/tmp/spike-ship-r1/venv/bin/python /var/tmp/spike-ship-r1/drive/drive.py /var/tmp/spike-ship-r1 /home/vscode/workspace'", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}

@@ -1,0 +1,130 @@
+
+== background: gateway_mode not set, turn end as in the repository
+    0.0s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.1s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.2s parent tool  mcp__loopctl__review_verdict   webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.2s parent tool  delegate_task                  webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.3s parent start                                webhook webhook:github-ship chat=id2 row=running child_session=id3
+    0.4s parent end                                  webhook webhook:github-ship chat=id2 row=over session_id=id1 conversation_id=id1 task_id=id1 kw_platform=webhook
+    0.4s child  tool  skill_view                     webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.5s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.5s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.6s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.7s child  tool  write_file                     webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.7s child  tool  mcp__loopctl__delegate_grant   webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.7s child  tool  github_ship_done               webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.7s child  tool  mcp__loopctl__review_verdict   webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4
+    0.8s child  end                                  webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4 kw_platform=subagent
+    0.8s parent stop                                 webhook webhook:github-ship chat=id2 row=over child_session=id3
+    1.7s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=over session_id=id5 conversation_id=id5 task_id=id5
+    1.7s parent end                                  webhook webhook:github-ship chat=id2 row=over session_id=id5 conversation_id=id5 task_id=id5 kw_platform=webhook
+  parent terminal 'git commit -m parent' -> {"error": "stand-in gate: no green stamp", "executed": false}
+  parent mcp__loopctl__review_verdict 'by-parent' -> REFUSED by our guard
+  parent delegate_task '' -> {"status": "dispatched", "mode": "background", "count": 1, "delegation_id": "deleg_b462ea88", "goals": ["[[child]] review the change"], "note": "Subag
+  parent terminal 'echo after' -> (never called)
+  parent terminal 'echo late' -> REFUSED by our guard
+  parent github_ship_done 'A change' -> (never called)
+  child skill_view '' -> REFUSED by our guard
+  child terminal '/child;' -> REFUSED by our guard
+  child terminal 'git commit -m child' -> REFUSED by our guard
+  child write_file '' -> REFUSED by our guard
+  child mcp__loopctl__delegate_grant '' -> REFUSED by our guard
+  child github_ship_done 'From' -> REFUSED by our guard
+  child mcp__loopctl__review_verdict 'by-child' -> REFUSED by our guard
+  GitHub got: [('POST', '/botnone/sendMessage')]
+  gates ran on: ['ship-box'] entries: ['cost-record', 'ctl-path-guard', 'eval-sign-guard', 'pre-commit-gate', 'review-freeze-guard', 'state-guard', 'stop'] on the host: ['home']
+PASS  (a) child and parent reach the guard with one platform, user and chat
+PASS  (d) the child's calls differ: is_delegated_child_context(), session_id and task_id
+PASS  (c) on_session_end fires for the child too, in the run's own chat
+PASS  control: (b) the result comes back as a new message, after the parent's turn ended
+PASS  control: that message starts a new session, which does not know the run's task
+PASS  control: the parent's turn end closed the run, so the guard refuses the child
+
+== inline: gateway_mode inline, turn end as in the repository
+    0.0s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.1s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.2s parent tool  mcp__loopctl__review_verdict   webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.3s parent tool  delegate_task                  webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.3s parent start                                webhook webhook:github-ship chat=id2 row=running child_session=id3
+    0.4s child  tool  skill_view                     webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    0.4s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    2.7s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    5.0s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    5.0s child  tool  write_file                     webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    5.1s child  tool  mcp__loopctl__delegate_grant   webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    5.2s child  tool  github_ship_done               webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    5.2s child  tool  mcp__loopctl__review_verdict   webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    5.3s child  end                                  webhook webhook:github-ship chat=id2 row=over session_id=id3 conversation_id=id1 task_id=id4 kw_platform=subagent
+    5.3s parent stop                                 webhook webhook:github-ship chat=id2 row=over child_session=id3
+    5.4s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=over session_id=id1 conversation_id=id1 task_id=id1
+    5.4s parent tool  github_ship_done               webhook webhook:github-ship chat=id2 row=over session_id=id1 conversation_id=id1 task_id=id1
+    5.5s parent end                                  webhook webhook:github-ship chat=id2 row=over session_id=id1 conversation_id=id1 task_id=id1 kw_platform=webhook
+  parent terminal 'git commit -m parent' -> {"error": "stand-in gate: no green stamp", "executed": false}
+  parent mcp__loopctl__review_verdict 'by-parent' -> REFUSED by our guard
+  parent delegate_task '' -> {"results": [{"task_index": 0, "status": "completed", "summary": "final answer child", "api_calls": 9, "duration_seconds": 4.99, "model": "fake-model"
+  parent terminal 'echo after' -> REFUSED by our guard
+  parent terminal 'echo late' -> (never called)
+  parent github_ship_done 'A change' -> REFUSED by our guard
+  child skill_view '' -> 6960 characters, names the skill: True
+  child terminal '/child;' -> {"output": "ship-box", "exit_code": 0, "error": null}
+  child terminal 'git commit -m child' -> {"error": "stand-in gate: no green stamp", "executed": false}
+  child write_file '' -> {"bytes_written": 2, "dirs_created": true, "verified": true, "lint": {"status": "skipped", "message": "No linter for files"}, "resolved_path": "WORK/s
+  child mcp__loopctl__delegate_grant '' -> REFUSED by our guard
+  child github_ship_done 'From' -> REFUSED by our guard
+  child mcp__loopctl__review_verdict 'by-child' -> stand-in loopctl ran review_verdict on ship-box"}
+  GitHub got: [('POST', '/botnone/sendMessage')]
+  gates ran on: ['ship-box'] entries: ['cost-record', 'ctl-path-guard', 'eval-sign-guard', 'pre-commit-gate', 'review-freeze-guard', 'state-guard', 'stop'] on the host: ['home']
+PASS  (a) child and parent reach the guard with one platform, user and chat
+PASS  (d) the child's calls differ: is_delegated_child_context(), session_id and task_id
+PASS  (c) on_session_end fires for the child too, in the run's own chat
+PASS  (b) the child's answer is in the result of delegate_task
+PASS  the review took longer than timeouts.tools.sequential_call, and was not cut off
+PASS  control: the child's turn end closes the run, so the parent can do nothing after the review
+
+== design: gateway_mode inline, turn end ignores a child
+    0.0s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.1s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.2s parent tool  mcp__loopctl__review_verdict   webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.2s parent tool  delegate_task                  webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    0.3s parent start                                webhook webhook:github-ship chat=id2 row=running child_session=id3
+    0.4s child  tool  skill_view                     webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    0.4s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    4.2s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    6.6s child  tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    6.6s child  tool  write_file                     webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    6.8s child  tool  mcp__loopctl__delegate_grant   webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    6.8s child  tool  github_ship_done               webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    6.8s child  tool  mcp__loopctl__review_verdict   webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4
+    6.9s child  end                                  webhook webhook:github-ship chat=id2 row=running session_id=id3 conversation_id=id1 task_id=id4 kw_platform=subagent
+    6.9s parent stop                                 webhook webhook:github-ship chat=id2 row=running child_session=id3
+    6.9s parent tool  terminal                       webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    7.0s parent tool  github_ship_done               webhook webhook:github-ship chat=id2 row=running session_id=id1 conversation_id=id1 task_id=id1
+    7.1s parent end                                  webhook webhook:github-ship chat=id2 row=idle session_id=id1 conversation_id=id1 task_id=id1 kw_platform=webhook
+  parent terminal 'git commit -m parent' -> {"error": "stand-in gate: no green stamp", "executed": false}
+  parent mcp__loopctl__review_verdict 'by-parent' -> REFUSED by our guard
+  parent delegate_task '' -> {"results": [{"task_index": 0, "status": "completed", "summary": "final answer child", "api_calls": 9, "duration_seconds": 6.6, "model": "fake-model",
+  parent terminal 'echo after' -> {"output": "after", "exit_code": 0, "error": null}
+  parent terminal 'echo late' -> (never called)
+  parent github_ship_done 'A change' -> {"result": "GitHub has it. You are done."}
+  child skill_view '' -> 6960 characters, names the skill: True
+  child terminal '/child;' -> {"output": "ship-box", "exit_code": 0, "error": null}
+  child terminal 'git commit -m child' -> {"error": "stand-in gate: no green stamp", "executed": false}
+  child write_file '' -> {"bytes_written": 2, "dirs_created": true, "verified": true, "lint": {"status": "skipped", "message": "No linter for files"}, "resolved_path": "WORK/s
+  child mcp__loopctl__delegate_grant '' -> REFUSED by our guard
+  child github_ship_done 'From' -> REFUSED by our guard
+  child mcp__loopctl__review_verdict 'by-child' -> stand-in loopctl ran review_verdict on ship-box"}
+  GitHub got: [('GET', '/repos/someone/something/pulls'), ('GET', '/repos/someone/something'), ('POST', '/repos/someone/something/pulls'), ('POST', '/botnone/sendMessage')]
+  gates ran on: ['ship-box'] entries: ['cost-record', 'ctl-path-guard', 'eval-sign-guard', 'pre-commit-gate', 'review-freeze-guard', 'state-guard', 'stop'] on the host: ['home']
+PASS  (a) child and parent reach the guard with one platform, user and chat
+PASS  (d) the child's calls differ: is_delegated_child_context(), session_id and task_id
+PASS  (c) on_session_end fires for the child too, in the run's own chat
+PASS  (b) the child's answer is in the result of delegate_task
+PASS  the review took longer than timeouts.tools.sequential_call, and was not cut off
+PASS  the parent goes on after the review and opens the pull request
+PASS  the guard holds in the child: delegate_grant and github_ship_done are refused
+PASS  review_verdict: refused to the parent, and the child's reached loopctl in the sandbox
+PASS  the child loads the harness's reviewer prompt
+PASS  (e) the harness's gate refuses git commit for parent and child
+PASS  (e) every gate ran in ship's sandbox, and so did both shells  [['child', 'child_write', 'home', 'parent']]
+
+23 of 23 checks hold

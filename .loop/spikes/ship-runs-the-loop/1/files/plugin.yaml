@@ -1,0 +1,3 @@
+name: spike_recorder
+version: 0.0.1
+description: Records tool calls and turn ends.
