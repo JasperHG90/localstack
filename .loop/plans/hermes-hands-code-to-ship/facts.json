@@ -1,50 +1,24 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-hands-code-to-ship",
-  "plan_hash": "d1629bd6b5b2b9990f6204e84f500a442f6ce25320037b0c1a9f979698951cb1",
+  "plan_hash": "185a8f0516a7a14fc6c04f8d437757c3bda9f5fb0ad4f026df6b8b4f78bc97c2",
   "problems": [
     {
       "id": "P1",
-      "text": "The main agent cannot give coding work to the ship agent, so the operator has to write and label an issue."
+      "text": "The operator cannot give ship work from a chat with the main agent."
     }
   ],
   "goals": [
     {
       "id": "G1",
-      "text": "The operator asks for a code change in the chat, approves one text, and gets ship's pull request."
+      "text": "One message to the main agent makes ship open a pull request."
     }
   ],
   "outcomes": [
     {
       "id": "O1",
-      "change": "After the operator's tap, a task from the chat becomes an issue and ship's build of it",
+      "change": "The main agent hands ship a task or an issue, and it lands as a pull request",
       "kind": "behaviour",
-      "goal": "G1",
-      "goal_index": 0,
-      "fixes": "P1",
-      "fixes_index": 0,
-      "needs": [
-        "O2"
-      ],
-      "needs_index": [
-        1
-      ],
-      "touches": [
-        "deployments/applications/services/hermes/github_triage.py",
-        "deployments/applications/services/hermes/github_ship.py",
-        "deployments/applications/services/hermes/SOUL.md",
-        ".okf/components/hermes.md",
-        "docs/how-to/hand-a-github-issue-to-hermes.md",
-        "cli/tests/test_hermes_github_triage.py",
-        "cli/tests/test_hermes_github_ship.py"
-      ],
-      "checked_by": "tests that nothing reaches GitHub before the tap, that the issue and the run get exactly the shown text, that a second tap or a lost answer opens no second issue, and that a private repository is refused, and one live task",
-      "seen_by": "operator"
-    },
-    {
-      "id": "O2",
-      "change": "Only a turn that the operator's message in their Telegram chat started may call the tool",
-      "kind": "support",
       "goal": "G1",
       "goal_index": 0,
       "fixes": "P1",
@@ -52,10 +26,16 @@
       "needs": [],
       "needs_index": [],
       "touches": [
-        "deployments/applications/services/hermes/mac_tools_guard.py"
+        "deployments/applications/services/hermes/github_ship.py",
+        "deployments/applications/services/hermes/github_triage.yaml",
+        "deployments/applications/services/hermes/mac_tools_guard.py",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes/SOUL.md",
+        ".okf/components/hermes.md",
+        "new:docs/how-to/give-ship-a-task.md"
       ],
-      "checked_by": "tests that the guard refuses it in mail, A2A, a webhook, a job and a turn that Hermes started, directly and through `tool_call`",
-      "seen_by": "nobody"
+      "checked_by": "tests from the call of the tool to the pull request, with and without an issue, on who may call it, and the tests of the label route as they are",
+      "seen_by": "operator"
     }
   ]
 }
