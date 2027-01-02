@@ -304,6 +304,14 @@ def loop_plugin(folder: Path, parts: tuple[str, ...] = LOOP_PARTS) -> Path:
     return folder
 
 
+def kmctl_plugin(install: Path) -> Path:
+    """A stand-in for kmctl's plugin, which the role fetches with Hermes's other sources."""
+    folder = install / "kmctl" / "packages" / "kmctl" / "apm"
+    folder.mkdir(parents=True)
+    (folder / "plugin.yaml").write_text("name: kmctl\n")
+    return folder
+
+
 def config_step(
     tmp_path: Path, curl: str = "#!/bin/sh\nexit 22\n", swap: tuple[str, str] = ("", "")
 ) -> tuple[Path, str]:
@@ -319,7 +327,11 @@ def config_step(
     loop = tmp_path / "loop"
     if not loop.exists():
         loop_plugin(loop)
+    install = tmp_path / "install"
+    if not install.exists():
+        kmctl_plugin(install)
     text = script.read_text().replace("/opt/data", str(data)).replace(*swap)
+    text = text.replace(f'"{literal("hermes_install")}/kmctl', f'"{install}/kmctl')
     script.write_text(text.replace(literal("hermes_loop_plugin"), str(loop)))
 
     ran = subprocess.run(
@@ -368,7 +380,7 @@ def servers_of(platform: str) -> set[str]:
 
 
 def test_email_and_a2a_do_not_see_the_mac_server() -> None:
-    assert servers_of("telegram") == {"github", "loopctl", "mac"}
+    assert servers_of("telegram") == {"github", "kmctl", "loopctl", "mac"}
     before = {"terminal", "web", "memory", "skills", "file", "cronjob"}
     for platform in ("email", "a2a"):
         assert servers_of(platform) == {"github"}

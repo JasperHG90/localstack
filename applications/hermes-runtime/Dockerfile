@@ -35,6 +35,13 @@ RUN UV_PYTHON_INSTALL_DIR=/opt/uv/python UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_D
  && chmod 755 /etc/loopctl && chmod 644 /etc/loopctl/machine.toml \
  && setpriv --reuid=10000 --regid=10000 --clear-groups env HOME=/opt/data loopctl --version
 
+# kmctl v1.5.0, for a repository's knowledge in .okf/. The role macos_hermes has the same commit.
+RUN UV_PYTHON_INSTALL_DIR=/opt/uv/python UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
+      uv tool install --no-cache --compile-bytecode \
+        "git+https://github.com/JasperHG90/kmctl@d0a94d5ba9b266f221f4b7f6575d1a2806c9acde#subdirectory=packages/kmctl" \
+ && rm -rf /opt/uv/tools/.lock \
+ && setpriv --reuid=10000 --regid=10000 --clear-groups env HOME=/opt/data kmctl --version
+
 # Modes of their own: a checkout can have files that every user can write, and root runs start.sh.
 COPY --chmod=644 sshd_config /etc/ssh/sshd_config
 COPY --chmod=755 browse /usr/local/bin/browse

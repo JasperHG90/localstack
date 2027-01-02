@@ -32,7 +32,7 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "loop-harness"]
+  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "loop-harness", "kmctl"]
   # Hermes installs this one by itself, with tools for every platform.
   disabled: ["hermes-mobile-app-connector"]
   auto_apply: false
@@ -275,6 +275,7 @@ platform_toolsets:
   telegram:
     - github
     - loopctl
+    - kmctl
     - mac
     - terminal
     - web
@@ -343,6 +344,40 @@ mcp_servers:
     timeout: 7200
     elicitation:
       timeout: 7000
+    enabled: true
+  # kmctl's tools, on the clones in the sandbox, over the same connection. It asks the operator
+  # before it accepts a decision record. In a folder that pins a release it would run that one.
+  kmctl:
+    command: "ssh"
+    args:
+      - "-T"
+      - "-o"
+      - "BatchMode=yes"
+      - "-o"
+      - "StrictHostKeyChecking=yes"
+      - "-o"
+      - "ConnectTimeout=10"
+      - "-o"
+      - "ControlMaster=no"
+      - "-o"
+      - "ControlPath=none"
+      - "-o"
+      - "ServerAliveInterval=15"
+      - "-o"
+      - "ServerAliveCountMax=3"
+      - "-o"
+      - "IdentitiesOnly=yes"
+      - "-p"
+      - "${runtime_ssh_port}"
+      - "-i"
+      - "{{ env `NOMAD_ALLOC_DIR` }}/../hermes/secrets/runtime_key"
+      - "--"
+      - "agent@${runtime_host}"
+      - "cd /opt/data && exec kmctl mcp"
+    protocol: "legacy"
+    timeout: 1200
+    elicitation:
+      timeout: 1000
     enabled: true
   # The operator's calendar, mail, messages and more (applications/mac-tools). The app is what
   # macOS gives the permissions to, so nothing may stand between it and the server.

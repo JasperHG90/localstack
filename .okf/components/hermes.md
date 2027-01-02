@@ -311,6 +311,20 @@ Hermes works tickets with the operator's loop harness, loopctl, in any repositor
 - **The checks are guardrails.** A model that means to can go round them. The boundary is the push proxy and
   the operator's merge.
 
+## kmctl
+
+Hermes has kmctl 1.5.0 for repositories with an `.okf/` folder: the command is in the image of the
+runtime, its tools are an MCP server there, over ssh like loopctl's, and `just macbook` fetches
+its plugin, which has the skills `kmctl:decision-gaps` and `kmctl:write-docs`.
+
+- **The plugin's briefing stays silent here.** kmctl looks for `.okf/` on the Mac, and the clones are
+  in the sandbox. So SOUL.md tells Hermes to run `kmctl briefing` in the clone.
+- **Telegram, scheduled jobs and Hermes Desktop get the tools**, like loopctl's. Mail and other agents do
+  not. They can load the two skills, but cannot finish them, because both need the tools.
+- **A clone that pins another release** of kmctl, as this repository does, gets that one from the command.
+  `kmctl briefing` is 1.5.0 until uv has the pinned one in its cache. The tools are always 1.5.0.
+- **One commit in two places**: the role's sources and the image's Dockerfile. A test compares them.
+
 ## Going back to 0.23.4
 
 Hermes 1.1.2 moved `state.db` from schema 33 to 35 at its first start, and nobody tried whether
