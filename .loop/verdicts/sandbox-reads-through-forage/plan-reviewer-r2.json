@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.1",
+  "placeholder": true,
+  "verdict": "fail",
+  "findings": [],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "b24213281251fa9675a4981553247065aa0fc6aa74fca4a18c729e5c31a6420a"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T18:16:00+00:00",
+  "checklist": null
+}

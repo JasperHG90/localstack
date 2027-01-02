@@ -3,7 +3,7 @@
   "slug": "sandbox-reads-through-forage",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "52f664509dd7825094fd183ca40492ec702c967fe3bbd4ff2baa575fd4a7102f",
-    "started_at": "2027-01-02T18:13:04+00:00",
+    "n": 2,
+    "binds": "b24213281251fa9675a4981553247065aa0fc6aa74fca4a18c729e5c31a6420a",
+    "started_at": "2027-01-02T18:16:00+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "52f664509dd7825094fd183ca40492ec702c967fe3bbd4ff2baa575fd4a7102f",
+  "plan_hash": "b24213281251fa9675a4981553247065aa0fc6aa74fca4a18c729e5c31a6420a",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T18:15:56+00:00"
+  "at": "2027-01-02T18:16:00+00:00"
 }
