@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-forage",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 3,
@@ -29,7 +29,7 @@
   "split": "j-20270101T203952+0000-9537374e",
   "split_plan_hash": "133a19b63b812257b9f45da967fad87327ec3fa19760821d7846d66290537831",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "66744ac07df6ef4abf3e5681ba5e5070a26a29a1",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -317,8 +317,14 @@
       "to": "verifying",
       "at": "2027-01-02T02:38:18+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T02:39:23+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T02:38:39+00:00"
+  "at": "2027-01-02T02:39:23+00:00"
 }
