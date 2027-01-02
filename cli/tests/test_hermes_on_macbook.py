@@ -1568,3 +1568,61 @@ def test_the_gateway_page_lists_the_approvals_key() -> None:
     cells = [cell.strip() for cell in row.strip("|").split("|")]
     assert "virtual key" in cells[1]
     assert cells[-1] == f"`{JUDGE}`"
+
+
+# --- the trial of heartbeat2, with which Hermes comes back to a chat by itself
+
+
+def heartbeat() -> dict[str, Any]:
+    entry: dict[str, Any] = config()["plugins"]["entries"]["heartbeat2"]
+    return entry
+
+
+def test_heartbeat2_is_on() -> None:
+    plugins = config()["plugins"]
+    assert "heartbeat2" in plugins["enabled"]
+    assert "heartbeat2" not in plugins["disabled"]
+
+
+def test_heartbeat2_may_start_a_turn() -> None:
+    assert heartbeat()["allow_gateway_injection"] is True
+    assert "allow_gateway_injection" not in heartbeat()["settings"]
+
+
+def test_hermes_asks_before_it_sets_a_wake() -> None:
+    assert heartbeat()["settings"]["agent_can_create"] == "ask_first"
+
+
+def test_heartbeat2_has_the_trials_daily_limits() -> None:
+    limits = {
+        "max_model_wakes_per_day": 4,
+        "max_messages_per_day": 3,
+        "role_turns_per_day_max": 1,
+        "own_time_hours": 0,
+    }
+    found = {name: heartbeat()["settings"].get(name) for name in limits}
+    assert found == limits
+    assert {type(value) for value in found.values()} == {int}
+
+
+def test_heartbeat2_is_quiet_in_the_dutch_night() -> None:
+    settings = heartbeat()["settings"]
+    assert settings["timezone"] == "Europe/Amsterdam"
+    assert settings.get("quiet_hours", "22:00-08:00") == "22:00-08:00"
+    assert settings.get("quiet_hours_urgent", False) is False
+
+
+def test_heartbeat2_has_no_watchers() -> None:
+    settings = heartbeat()["settings"]
+    for source in ("command", "file", "process", "url", "events", "silence"):
+        assert settings[f"source_{source}"] is False
+    assert settings["probe_commands"] == ""
+
+
+def test_mail_turns_do_not_get_heartbeat2s_tool() -> None:
+    """Hermes 1.1.2 gives a plugin's tools to each platform that does not know them yet."""
+    known, listed = config()["known_plugin_toolsets"], config()["platform_toolsets"]
+    assert "heartbeat2" in known["email"]
+    assert "heartbeat2" not in listed["email"]
+    assert "heartbeat2" not in known.get("telegram", []) or "heartbeat2" in listed["telegram"]
+    assert "heartbeat2" not in config()["agent"]["disabled_toolsets"]
