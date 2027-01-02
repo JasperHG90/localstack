@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "sandbox-reads-through-forage",
-  "stage": "ready",
-  "attempts": 0,
+  "stage": "building",
+  "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
@@ -17,8 +17,8 @@
   "closed_outside": false,
   "dropped": false,
   "archived": false,
-  "worktree": null,
-  "branch": null,
+  "worktree": "/home/vscode/workspace.worktrees/sandbox-reads-through-forage",
+  "branch": "loop/sandbox-reads-through-forage",
   "stamps": [],
   "signoff": {
     "signer": "human:jasperginn@gmail.com",
@@ -134,8 +134,14 @@
       "to": "ready",
       "at": "2027-01-02T18:16:42+00:00",
       "by": "advance"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2027-01-02T18:53:57+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T18:53:49+00:00"
+  "at": "2027-01-02T18:53:57+00:00"
 }
