@@ -157,7 +157,7 @@ def test_gateway_lets_each_caller_reach_only_its_own_agents(tmp_path: Path) -> N
     callers = {
         "cluster-maintainer-a2a": sorted(known),
         "cluster-diagnostician-a2a": ["hermes", "openobserve", "operator"],
-        "cluster-analyst-a2a": ["operator"],
+        "cluster-analyst-a2a": ["hermes", "operator"],
     }
     # test_maintainer_report.py holds what the reports' routes let through, and
     # test_hermes_github_triage.py what the triage route does.
@@ -209,6 +209,7 @@ def test_gateway_shows_another_token_per_caller_and_agent(tmp_path: Path) -> Non
             }[name]
         )
     assert sorted(tokens) == [
+        "$CLUSTER_A2A_ANALYST_HERMES",
         "$CLUSTER_A2A_ANALYST_OPERATOR",
         "$CLUSTER_A2A_DIAGNOSTICIAN_HERMES",
         "$CLUSTER_A2A_DIAGNOSTICIAN_OPENOBSERVE",
@@ -251,7 +252,7 @@ def test_gateway_and_programs_hold_the_same_token_and_no_two_share_one(tmp_path:
         for line in lines.splitlines()
     ]
     tokens = [token for _, _, token in known]
-    assert len(tokens) == len(set(tokens)) == 9
+    assert len(tokens) == len(set(tokens)) == 10
     assert loaded["gateway"] == {
         f"CLUSTER_A2A_{program}_{caller}".upper(): token
         for program, caller, token in known
@@ -590,7 +591,7 @@ def test_the_analysts_gateway_key_is_its_own(tmp_path: Path) -> None:
     assert "gateway_caller <> '` + Name + `'" in (package / "traces.go").read_text()
 
 
-def test_only_the_operator_reaches_the_analyst(tmp_path: Path) -> None:
+def test_only_the_operator_and_hermes_reach_the_analyst(tmp_path: Path) -> None:
     found = routes(tmp_path)
     url = compose()["services"]["analyst"]["environment"]["PUBLIC_URL"]
     path = url.removeprefix("https://agentgateway.lab.orangecluster.nl")
@@ -600,14 +601,17 @@ def test_only_the_operator_reaches_the_analyst(tmp_path: Path) -> None:
     policies = route["policies"]
     assert policies["jwtAuth"] == found["hermes-a2a"]["policies"]["jwtAuth"]
     who, what = policies["authorization"]["rules"]
-    assert who == {"require": 'jwt.gateway_caller in ["operator"]'}
+    assert who == {"require": 'jwt.gateway_caller in ["hermes","operator"]'}
     assert what == found["hermes-a2a"]["policies"]["authorization"]["rules"][1]
     assert "ListTasks" not in what["require"]
     [credential] = policies["backendAuth"]["credentials"]
-    [token] = json.loads(re.match(r"\{.*?\}", credential["expression"])[0]).values()  # type: ignore[index]
+    tokens = json.loads(re.match(r"\{.*?\}", credential["expression"])[0])  # type: ignore[index]
     others = json.dumps([r for r in found.values() if r is not route])
-    assert token == "$CLUSTER_A2A_ANALYST_OPERATOR"
-    assert token not in others
+    assert tokens == {
+        "hermes": "$CLUSTER_A2A_ANALYST_HERMES",
+        "operator": "$CLUSTER_A2A_ANALYST_OPERATOR",
+    }
+    assert [token for token in tokens.values() if token in others] == []
 
 
 def test_the_reference_names_the_analysts_addresses() -> None:

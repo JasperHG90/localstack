@@ -19,7 +19,8 @@ the last check for updates found, or start one, and ask what the traces of your
 AI agents show.
 
 On your phone, ask Hermes on Telegram instead, such as "what did the maintainer
-find?" or "let the maintainer check for updates".
+find?", "let the maintainer check for updates" or "ask the analyst which calls
+fail most".
 
 ## Prerequisites
 
@@ -83,11 +84,16 @@ should see the headings `Cause`, `Evidence` and `Next step`.
 
 ### Step 5: Ask the analyst about the AI traces
 
-Every morning Hermes sends you the analyst's report on the calls of your AI
-agents. To ask more, send the same request to
-`https://agentgateway.lab.orangecluster.nl/a2a/cluster-analyst`, with a text
-such as `Which agent used the most tokens today?`. You should see an answer with
-numbers and a trace id, which you can look up in OpenObserve.
+Ask Hermes in your Telegram chat, for example `Ask the analyst which agent used
+the most tokens today`. You should see an answer with numbers and a trace id,
+which you can look up in OpenObserve. Hermes refuses this in every other chat,
+in scheduled jobs and in turns it starts by itself.
+
+To go on about an answer, write for example `Ask the analyst why that one
+failed`. Hermes continues the same conversation with the analyst.
+
+From a terminal, send the same request as in step 4 to
+`https://agentgateway.lab.orangecluster.nl/a2a/cluster-analyst`.
 
 Parts of prompts and tool results go to the model named above. The analyst masks
 secrets in known formats first.
@@ -95,9 +101,9 @@ secrets in known formats first.
 ### Step 6: Tell the analyst which improvement you took
 
 Send it a text such as `I took the second improvement of your last report` or `I
-refuse the first one, because that tool is meant to fail there`. It knows its
-last report, and remembers your decision for later ones. A reply on Telegram
-does not reach it: that goes to Hermes, which does not keep the report.
+refuse the first one, because that tool is meant to fail there`. It remembers
+your decision for later answers. On Telegram, start with `Tell the analyst`:
+Hermes passes on only what you ask it to.
 
 ### Step 7: Ask the analyst to test an improvement
 

@@ -277,6 +277,10 @@ resource "nomad_job" "hermes" {
         runtime_ssh_port = local.hermes_ship_runtime_ssh_port
       }))))
       triage_profile_yaml = trimspace(yamlencode(yamldecode(templatefile("${path.module}/services/hermes/triage_profile.yaml", {}))))
+      ask_analyst = templatefile("${path.module}/services/hermes/ask_analyst.py", {
+        llm_proxy_port = local.llm_proxy_ports.hermes
+      })
+      ask_analyst_yaml = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_analyst.yaml"))))
       ask_diagnostician = templatefile("${path.module}/services/hermes/ask_diagnostician.py", {
         llm_proxy_port = local.llm_proxy_ports.hermes
       })

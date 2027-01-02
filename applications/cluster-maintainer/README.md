@@ -19,8 +19,8 @@ maintainer](../../docs/how-to/deploy-the-cluster-maintainer.md).
   you its report: which calls fail, what is slow or costly, and what to improve.
   It changes no agent, and remembers what is normal and which improvements you
   took or refused. When you ask, it [runs an experiment](#experiments) in
-  OpenObserve. Only you can ask it something, and the orchestrator does not know
-  it.
+  OpenObserve. Only you can ask it something, also through Hermes on Telegram,
+  and the orchestrator does not know it.
 - **maintainer** compares pinned versions with upstream releases, reads the
   release notes, files issues and opens draft pull requests on this repository.
   It never merges.

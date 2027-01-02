@@ -209,9 +209,9 @@ if [ -d model-providers ]; then
 fi
 
 rm -rf /opt/data/plugins/approval_no_fallback \
-       /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
+       /opt/data/plugins/ask_analyst /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
        /opt/data/plugins/github_triage /opt/data/plugins/mac_tools_guard
-cp -r approval_no_fallback ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
+cp -r approval_no_fallback ask_analyst ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
 
 # Unpacks a pinned commit into the folder $1. Arguments: folder, repository, commit, SHA-256.
 fetch() {
@@ -360,6 +360,22 @@ EOF
       }
 
       # --- the tools that ask the cluster maintainer ---
+      template {
+        data = <<EOF
+${ask_analyst}
+EOF
+
+        destination = "local/ask_analyst/__init__.py"
+      }
+
+      template {
+        data = <<EOF
+${ask_analyst_yaml}
+EOF
+
+        destination = "local/ask_analyst/plugin.yaml"
+      }
+
       template {
         data = <<EOF
 ${ask_diagnostician}

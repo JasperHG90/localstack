@@ -14,6 +14,8 @@ sources:
     resource: deployments/applications/services/hermes/config.yaml
   - id: ov-auth-proxy
     resource: deployments/applications/services/hermes/ov_auth_proxy.py
+  - id: ask-analyst
+    resource: deployments/applications/services/hermes/ask_analyst.py
   - id: ask-diagnostician
     resource: deployments/applications/services/hermes/ask_diagnostician.py
   - id: ask-maintainer
@@ -437,11 +439,13 @@ on radxa or the Mac can reach the port too, but needs one of the tokens in
 - **A task sent while Hermes starts is lost.** It comes back completed and empty.
   The operator accepted that on 2026-12-17.
 
-Hermes asks two other agents itself, both of the cluster maintainer: the
+Hermes asks three other agents itself, all of the cluster maintainer: the
 diagnostician with the tool `ask_diagnostician` ([ADR
 0069](/decisions/0069-the-cluster-maintainer-stands-alone-and-splits-its-agents-by-credential.md)),
-and the orchestrator with `ask_maintainer` ([ADR
-0076](/decisions/0076-every-agent-may-ask-the-orchestrator-and-only-the-operator-s-words-reach-its-model.md)).
+the orchestrator with `ask_maintainer` ([ADR
+0076](/decisions/0076-every-agent-may-ask-the-orchestrator-and-only-the-operator-s-words-reach-its-model.md)),
+and the analyst with `ask_analyst` ([ADR
+0094](/decisions/0094-the-operator-asks-the-trace-analyst-through-hermes.md)).
 Each is a plugin of our own in `deployments/applications/services/hermes/`, and
 calls one address through `llm-token-proxy`. `ask_maintainer` sends fixed words
 only.
@@ -454,8 +458,11 @@ only.
   gets a 401 (spike:hermes-asks-diagnostician/1).
 - **The runtime cannot ask.** It has no way to the gateway, so a `curl` in
   Hermes's shell fails while the tool works.
-- **Every platform has both tools**, cron and other agents' tasks included.
-  Hermes turns a plugin's tools on everywhere
+- **Only the operator's own Telegram messages use `ask_analyst`.**
+  `mac_tools_guard` refuses it to every other turn, because the AI traces hold
+  what every agent was asked.
+- **Every platform has the other two tools**, cron and other agents' tasks
+  included. Hermes turns a plugin's tools on everywhere
   (spike:hermes-asks-diagnostician/2).
 - **Hermes stops a tool after 420 seconds by default.** A diagnosis may take
   longer, so `timeouts.tools` in `config.yaml` is 960.
