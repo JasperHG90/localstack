@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ship-keeps-the-operators-comments",
-  "plan_hash": "b07847daacec67f5edafcf9d72b1aa6060139864e3f1cbdaadd810835733a10d",
+  "plan_hash": "8d0d48c88ff043c51601cbad953eba38773f27592dbe3f4847a19b369211ca0c",
   "problems": [
     {
       "id": "P1",
@@ -100,6 +100,7 @@
       "touches": [
         "deployments/applications/services/hermes/github_ship.py",
         "deployments/applications/services/hermes/github_triage.py",
+        "deployments/applications/services/hermes/config.yaml",
         ".okf/components/hermes.md"
       ],
       "checked_by": "tests with a list that lacks its last bracket, and with a text of one line",
