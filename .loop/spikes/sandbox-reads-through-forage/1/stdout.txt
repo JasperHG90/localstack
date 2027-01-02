@@ -1,0 +1,7 @@
+https://www.anthropic.com/engineering: links direct 68, as the skill asks 68 (static), with engine trafilatura 68 (static)
+https://www.uber.com/us/en/blog/engineering/: links direct 272, as the skill asks 0 (browser+readability), with engine trafilatura 273 (browser)
+https://darioamodei.com/: links direct 32, as the skill asks 32 (static), with engine trafilatura 32 (static)
+https://ollama.com/blog: links direct 94, as the skill asks 94 (static), with engine trafilatura 94 (static)
+https://addyosmani.com/blog/: links direct 74, as the skill asks 74 (static), with engine trafilatura 74 (static)
+https://openai.com/news/engineering/: links direct 243, as the skill asks 1 (browser+readability), with engine trafilatura 244 (browser)
+https://mistral.ai/news/: links direct 168, as the skill asks 8 (browser+readability), with engine trafilatura 169 (browser)
