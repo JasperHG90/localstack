@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-02T18:15:29+00:00'
+  at: '2027-01-02T18:15:52+00:00'
 slug: sandbox-reads-through-forage
 n: 3
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike sandbox-reads-through-forage/3
@@ -24,7 +24,7 @@ bash /tmp/claude-1000/s/423458436875/scratchpad/scrape/spike3.sh
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+The cache goes off with one line of sed on the image's settings, and forage's own loader then reads `cache.enabled` as false. Its code then neither reads nor fills the cache and answers `X-Forage-Cache: disabled`. Cookies are shared: a cookie that one browser read got on httpbin.org came back in the next read. So a site can show one caller traces of what the other opened there. No setting was found that stops this, and a second forage would need 4 GB more, which the VM does not have. The operator has to accept it or refuse the port.
 
 ## Files
 
