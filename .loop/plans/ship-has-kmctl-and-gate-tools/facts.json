@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "slug": "ship-has-kmctl-and-gate-tools",
+  "plan_hash": "4c221e3e1ce45961daca806993c71d149b1c445ba20c012ace11583ef60bbef5",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The ship agent cannot read a repository's knowledge with kmctl, or write a decision record for what it builds."
+    },
+    {
+      "id": "P2",
+      "text": "Hermes's main agent has kmctl, which the operator wants only ship to have."
+    },
+    {
+      "id": "P3",
+      "text": "The sandboxes lack prek, Terraform and Nomad, so nobody can pass this repository's gates there."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A build run of the ship agent leaves the knowledge of the repository as complete as its code."
+    },
+    {
+      "id": "G2",
+      "text": "Only the ship agent has kmctl."
+    },
+    {
+      "id": "G3",
+      "text": "This repository's gates run in the ship sandbox."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A build run uses kmctl where the repository does, and cannot accept a record",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/ship_profile.yaml",
+        "deployments/applications/services/hermes/github_ship.py",
+        "deployments/applications/services/hermes/config.yaml",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests on the rendered profile, the guard and the prompt",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The main agent has no kmctl",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [
+        "O1"
+      ],
+      "needs_index": [
+        0
+      ],
+      "touches": [
+        "deployments/applications/services/hermes.hcl",
+        "deployments/applications/services/hermes/config.yaml",
+        "deployments/applications/services/hermes/SOUL.md",
+        "bootstrap/roles/macos_hermes/defaults/main.yml",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests on the rendered config task and main config",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "The sandboxes' image has the tools of the gates",
+      "kind": "behaviour",
+      "goal": "G3",
+      "goal_index": 2,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "applications/hermes-runtime/Dockerfile",
+        "deployments/applications/services.tf",
+        "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
+        ".okf/components/hermes.md",
+        "cli/tests/test_no_memex.py",
+        "cli/tests/test_no_ov_carry_over.py"
+      ],
+      "checked_by": "tests on the image recipe and its tag, and a run of the gates in the live sandbox",
+      "seen_by": "operator"
+    }
+  ]
+}
