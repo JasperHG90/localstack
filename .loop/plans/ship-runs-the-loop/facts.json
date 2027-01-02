@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "slug": "ship-runs-the-loop",
+  "plan_hash": "5f7363bd0fd84e12c3b472513293dd1c42e02d8e313d392388c17066c8bece2f",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "The ship agent builds in a repository that has the loop without its gates, its plan or its review."
+    },
+    {
+      "id": "P2",
+      "text": "A run that cannot go on ends without telling the operator why."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "The ship agent uses the loop in each repository that has it, and nowhere else."
+    },
+    {
+      "id": "G2",
+      "text": "The operator's approval of the plan is the only one a build needs, and a run without the grant stops and says so."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "A build in a repository with the loop opens its pull request only after the gates and a fresh review",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [
+        "O2",
+        "O3"
+      ],
+      "needs_index": [
+        1,
+        2
+      ],
+      "touches": [
+        "deployments/applications/services/hermes/github_ship.py",
+        "deployments/applications/services/hermes/config.yaml",
+        ".okf/components/hermes.md",
+        "docs/how-to/hand-a-github-issue-to-hermes.md"
+      ],
+      "checked_by": "tests on the GitHub lookup, the guard, the trailer and stamp checks and a repository without the loop, and one live build",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "The profile ship has the harness's plugin and loopctl in its own sandbox",
+      "kind": "support",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/ship_profile.yaml",
+        "deployments/applications/services/hermes.hcl",
+        "cli/tests/test_hermes_loop.py"
+      ],
+      "checked_by": "tests on the rendered profile and the config step",
+      "seen_by": "nobody"
+    },
+    {
+      "id": "O3",
+      "change": "A run that cannot go on stops and sends the operator the reason",
+      "kind": "support",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/github_ship.py",
+        "cli/tests/test_hermes_github_ship.py"
+      ],
+      "checked_by": "a test that the tool ends the run with one message, and a test that the guard refuses `delegate_grant`",
+      "seen_by": "operator"
+    }
+  ]
+}
