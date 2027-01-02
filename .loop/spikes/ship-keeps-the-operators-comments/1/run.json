@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slug": "ship-keeps-the-operators-comments",
+  "n": 1,
+  "command": "unshare -rn sh -c 'ip link set lo up && exec /var/tmp/spike-ship-r2/venv/bin/python /var/tmp/spike-ship-r1/outage.py /var/tmp/spike-ship-r2'",
+  "scripts": [
+    {
+      "source": "/var/tmp/spike-ship-r1/outage.py",
+      "copy": "files/outage.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "93f391878ba9124e07e3db0d64231e59cfb10d11",
+  "fingerprint": "035f4e47f64fd678d1927b42ac5abc633b77b54c998e9e0addb16a7cbe4c10ec",
+  "started_at": "2027-01-02T20:22:59+00:00",
+  "finished_at": "2027-01-02T20:23:47+00:00",
+  "duration_seconds": 47.99,
+  "timeout_seconds": 240.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": false,
+  "by": "process:loopctl/4.4.1",
+  "moved_from": null
+}

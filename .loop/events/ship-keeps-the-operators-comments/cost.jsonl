@@ -1,0 +1,1 @@
+{"at": "2027-01-02T20:23:48+00:00", "command": "unshare -rn sh -c 'ip link set lo up && exec /var/tmp/spike-ship-r2/venv/bin/python /var/tmp/spike-ship-r1/outage.py /var/tmp/spike-ship-r2'", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}
