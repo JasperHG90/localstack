@@ -30,113 +30,153 @@
     "86a191a42963d7ebc49425f3afab308e685ccd25f573bf44ada96bbcccad5a50"
   ],
   "signoff": {
-    "signer": "delegated:jasperginn@gmail.com/claude",
-    "hash": "5687f7c1a9fcb28f528d74dce28d24e933c0aef28d5d104e95c9dd05dacbe878",
-    "at": "2027-01-02T19:00:47+00:00"
+    "signer": "delegated:jasperginn@gmail.com/claude-opus",
+    "hash": "8997c4590d58e39e956509279360fce520b5fbac3095ddcd93cff3ca8f104daa",
+    "at": "2027-01-02T19:46:20+00:00"
   },
   "delegation": null,
   "budget_base": null,
   "signed_rows": [
     {
       "id": "r1",
-      "behavior": "A task from the chat changes nothing on GitHub and starts no run until the operator taps Build it.",
-      "fails_when": "After a call of hand_to_ship for a public repository in the operator's Telegram session, the made-up GitHub got any request other than GET or the made-up webhook got a start: right after the call, after a restart of the plugin and a look(), or after a tap on Build it by another user, in another chat or on another platform; or the operator's own tap after that opens no issue. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_a_chat_task_waits_for_the_operators_tap -q",
+      "behavior": "A call of hand_to_ship queues one run, and the gateway's next look starts it with exactly the given task, for an issue and without one.",
+      "fails_when": "With issue 7, and without an issue, for a public repository of the operator and a task with Markdown, several lines and braces: the result of hand_to_ship is an error; or the made-up webhook got a start before a look(); or a freshly loaded plugin's look() gives not exactly one start, or a second look() gives another. Or the start's repository is wrong, its branch is not hermes/issue-7 or does not match hermes/task-[1-9][0-9]*, its task lacks the given text unchanged, or the rest of its task differs between two tasks. Or the filled prompt of the route github-ship keeps a placeholder, lacks the branch or the task, lacks 'issue 7' with the issue, or names an issue number without one. The builder writes this test, parametrized over with and without an issue.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_the_look_starts_exactly_the_task_from_the_chat -q",
       "judgment": false
     },
     {
       "id": "r2",
-      "behavior": "The operator reads the repository, the title and the whole text before deciding, also when the text needs more than one Telegram message.",
-      "fails_when": "For a short text with Markdown and for the text LONG, which needs more than one message, the joined messages lack the repository, the title, the whole text unchanged, or a statement that it becomes a public issue; or a message has a parse_mode, goes to another chat or is over 4096 UTF-16 units; or the buttons are not exactly Build it and Drop it, under the last message only. The builder writes this test, parametrized over the two texts.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_the_operator_sees_the_whole_chat_task -q",
+      "behavior": "A run from the chat ends in one pull request, which closes the issue when there is one, and nothing is on GitHub before it.",
+      "fails_when": "From the call of hand_to_ship until github_ship_done, the made-up GitHub got any request other than GET; or after github_ship_done it did not get exactly one, a POST to /repos/OWNER/REPO/pulls whose head is the start's branch; or no Telegram message has the pull request's link. With issue 7 the pull request's text lacks 'Closes #7'. Without an issue its text has a closing word (closes, fixes, resolves) with a # number, or its text or the Telegram message has a number below zero such as '#-1'. Or two tasks without an issue in one repository do not get two branches, two folders and two pull requests. The builder writes this test, parametrized over with and without an issue.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_task_from_the_chat_lands_as_a_pull_request -q",
       "judgment": false
     },
     {
       "id": "r3",
-      "behavior": "Build it opens one issue with exactly the title and text that the operator was shown, and writes nothing else to GitHub.",
-      "fails_when": "After the operator's tap on Build it, for a short text with Markdown and for the text LONG, the requests to GitHub other than GET are not exactly one POST to /repos/octo/demo/issues whose body is exactly the keys title and body with the shown title and the shown text. A labels key, a label request or a comment fails it too. The builder writes this test and adds issues to the made-up GitHub.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_the_issue_is_exactly_the_shown_chat_task -q",
+      "behavior": "The pull request of a run without an issue is followed as that of an issue.",
+      "fails_when": "After hand_to_ship without an issue and an open pull request, in any of three cases (a failed check, a comment of the operator, a merge conflict), two calls of look() do not give exactly one new start; or its branch is not the hermes/task-N of the first run, or its task lacks the pull request's link or the cause (the check's name, the comment's text, the merge with the base branch); or github_ship_done in that run opens a second pull request or does not comment on the first. Or a stranger's comment starts a run. The builder writes this test, parametrized over the three cases.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_pull_request_without_an_issue_is_followed -q",
       "judgment": false
     },
     {
       "id": "r4",
-      "behavior": "Build it starts one run of ship for the new issue, with the text that the operator was shown.",
-      "fails_when": "After the operator's tap on Build it, for a short text and for the text LONG, the webhook did not get exactly one start; or its repository or issue number is not that of the issue GitHub just made, or its branch is not hermes/issue-N for that number; or its task does not begin with 'Build this plan. The operator approved it:', lacks the shown text unchanged, or holds other words than that sentence, the shown title and the shown text. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_the_run_gets_exactly_the_shown_chat_task -q",
+      "behavior": "The tool refuses a repository that is not a public one of the operator, a bad issue number, and a task with hidden characters.",
+      "fails_when": "hand_to_ship returns no error, raises, or leaves a row in ships, a start after look() or a request to GitHub other than GET, for any of: the operator's private repository (the error must contain 'private'); a public repository of another owner, also one whose name only begins with the operator's; a repository for which GitHub answers 404; the names 'demo', 'OWNER/demo/../other', 'OWNER/..' and 'OWNER/demo?x=1', which must also cause no request to GitHub; issue 0 or -1; an empty task; a task with U+202E, U+3164 or U+E0141 (the error must name the character, such as 'U+202E'). Or the same call with a good repository, issue and task is then refused. The builder writes this test, parametrized over the cases.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_bad_task_from_the_chat_is_refused -q",
       "judgment": false
     },
     {
       "id": "r5",
-      "behavior": "The operator gets the link of a pull request that closes the new issue.",
-      "fails_when": "After Build it on a task from the chat and a run that ends with github_ship_done, there is not exactly one pull request, its head is not hermes/issue-N or its text lacks 'Closes #N' for the number of the new issue, or no Telegram message to the operator has its link. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_chat_task_ends_in_a_pull_request_that_closes_its_issue -q",
+      "behavior": "An issue that ship already works on is refused and nothing changes, and it can be handed over again once that work is over.",
+      "fails_when": "For an issue that came through the label route and is queued, running or has an open pull request, hand_to_ship does not return an error that contains 'already works', also when the repository is written in other letter case; or any column of any row in ships differs after the call; or the next look() gives a start with the new task. Or, once the pull request is closed and a look() saw it, the same call is refused, or its run does not open a new pull request. The builder writes this test, parametrized over the three states.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_an_issue_that_ship_works_on_is_not_handed_over_again -q",
       "judgment": false
     },
     {
       "id": "r6",
-      "behavior": "The tool refuses a private repository at once.",
-      "fails_when": "For a repository that the made-up GitHub calls private, the result of hand_to_ship has no error that contains 'private', or the operator gets any message, or GitHub gets any request other than GET. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_a_chat_task_for_a_private_repository_is_refused -q",
+      "behavior": "Only a turn that the operator's own Telegram message started, or a desktop chat, may call hand_to_ship.",
+      "fails_when": "The hook of mac_tools_guard does not return None for hand_to_ship, in any form of shapes(), for platform telegram with a typed message and no scheduled job, or for an empty platform with HERMES_SESSION_SOURCE desktop and no scheduled job, with a typed message or any state of AUTOMATIC. Or it does not answer action 'block', in any form of shapes() or for a tool_call list with terminal before hand_to_ship, for any of: telegram with each state of AUTOMATIC; platform email, a2a, api_server, webhook, cron, cli, discord or local with a typed message, also with the source desktop; an empty platform with the source empty, cli, cron or api_server; HERMES_CRON_SESSION 1 with platform telegram or cron, or with an empty platform and the source desktop. Or that desktop chat may now call ask_analyst, session_search or a tool of mcp__mac__, alone or in a tool_call list after hand_to_ship. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_only_the_operators_message_or_a_desktop_chat_hands_to_ship -q",
       "judgment": false
     },
     {
       "id": "r7",
-      "behavior": "The tool refuses a title or text with characters that do not show.",
-      "fails_when": "For U+202E, U+3164 or U+E0141, in the title or in the text, the result of hand_to_ship has no error that names the character, such as 'U+202E', or the operator gets any message; or the same call without the character is then refused. The builder writes this test, parametrized over title and text.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_a_chat_task_with_hidden_characters_is_refused -q",
+      "behavior": "The plugin offers hand_to_ship to the main profile, and the profiles triage and ship cannot call it.",
+      "fails_when": "The plugin github_triage does not register hand_to_ship, or provides_tools in github_triage.yaml does not list it; or the plugin's own hooks block it in the main profile in the operator's Telegram session or in a desktop session (empty platform, source desktop). Or they do not block it, directly and in every form of shapes(), in a triage run, in a ship run, or in a Telegram or desktop session in the profile triage or ship. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_the_two_profiles_cannot_hand_to_ship -q",
       "judgment": false
     },
     {
       "id": "r8",
-      "behavior": "A second tap on Build it opens no second issue and starts no second run.",
-      "fails_when": "After eight taps on Build it at the same time, a restart of the plugin and one more tap with the same button data, GitHub did not get exactly one POST to /repos/octo/demo/issues, or the webhook did not get exactly one start. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_a_second_tap_opens_no_second_issue -q",
+      "behavior": "The operator hears on Telegram when a run from the chat ends without a pull request.",
+      "fails_when": "With issue 7, and without an issue, after a run from hand_to_ship that ends without github_ship_done, or that never ends and is past RUN_SECONDS at a look(): the operator did not get exactly one message, also after one more look(); or it lacks the repository's name or 'without a pull request', lacks '#7' with the issue, has a number below zero such as '#-1' without one, or does not say that the operator can ask Hermes again in the chat. The builder writes this test, parametrized over with and without an issue and over the two ends.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_task_from_the_chat_without_a_pull_request_is_told -q",
       "judgment": false
     },
     {
       "id": "r9",
-      "behavior": "When GitHub gave no good answer to the first tap, a second tap ends with exactly one issue that Hermes opened for the task.",
-      "fails_when": "The first tap gets HTTP 502 for the new issue, the plugin restarts, and a second tap follows with GitHub working. Then, in any of four cases, Hermes has not opened exactly one issue for this task, or the webhook did not get exactly one start, with that issue's number: GitHub took the issue before the 502 (the second tap must not POST again); GitHub did not take it; GitHub did not take it and a stranger has an issue with the same title and text; GitHub did not take it and Hermes has such an issue from before the task was made. The first tap starting a run fails it too. The builder writes this test, parametrized over the four cases.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_a_lost_answer_opens_no_second_issue -q",
+      "behavior": "SOUL.md tells the main agent to use hand_to_ship when the operator asks for ship, and otherwise to write code itself.",
+      "fails_when": "No single paragraph of deployments/applications/services/hermes/SOUL.md names `hand_to_ship` and says all four: use it when the operator asks for ship; otherwise write the code yourself; for an issue, read it and write the task from it; put nothing private in the task, because the pull request is public. Or SOUL.md no longer says 'Put your own work on a `hermes/` branch'. The builder writes this test, with a pattern for each of the four.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_hermes_is_told_when_to_hand_to_ship -q",
       "judgment": false
     },
     {
       "id": "r10",
-      "behavior": "Drop it ends the task for good.",
-      "fails_when": "After the operator's tap on Drop it, the buttons under the message are not removed or no message says that the task was dropped; or a later tap with the kept Build it data, also after a restart of the plugin, makes any request to GitHub other than GET or starts a run. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_a_dropped_chat_task_is_never_built -q",
-      "judgment": false
-    },
-    {
-      "id": "r11",
-      "behavior": "Only a turn that the operator's own Telegram message started may call hand_to_ship.",
-      "fails_when": "With platform telegram, no scheduled job and a typed message, the hook of mac_tools_guard does not return None for hand_to_ship in every form of shapes(). Or it does not answer action 'block' for hand_to_ship in any one form of shapes(), or for a tool_call list with terminal before hand_to_ship, in any of: telegram with each of the five states of AUTOMATIC; platform local, desktop, email, webhook, a2a, api_server, cli, discord, cron or the empty platform with a typed message; a scheduled job (HERMES_CRON_SESSION 1) on platform cron or telegram. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_mac_tools.py::test_only_the_operators_own_message_hands_code_to_ship -q",
-      "judgment": false
-    },
-    {
-      "id": "r12",
-      "behavior": "The profiles triage and ship cannot call hand_to_ship, and the main profile's Telegram chat can.",
-      "fails_when": "The plugin does not register a tool called hand_to_ship; or the plugin's own hooks do not block it, directly and in every form of shapes(), in a triage run, in a ship run, or in a telegram session of the operator in the profile triage or ship; or they block it in the operator's telegram session in the main profile. The builder writes this test.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_the_profiles_cannot_hand_over_a_chat_task -q",
-      "judgment": false
-    },
-    {
-      "id": "r13",
-      "behavior": "SOUL.md tells the main agent when to use hand_to_ship and what to put in the text.",
-      "fails_when": "No single paragraph of deployments/applications/services/hermes/SOUL.md names `hand_to_ship` and says all four: it is for a code change in a public repository; the agent does not commit that change itself; ship knows nothing of the chat, so the text holds all that it needs; the issue is public, so the text holds nothing private. The builder writes this test, with a pattern for each of the four.",
-      "command": "uv run --directory cli pytest tests/test_hermes_github_triage.py::test_hermes_is_told_to_hand_code_to_ship -q",
-      "judgment": false
-    },
-    {
-      "id": "r14",
-      "behavior": "The pages tell the operator how to hand over code from the chat, and no instruction contradicts it.",
-      "fails_when": "docs/how-to/hand-a-github-issue-to-hermes.md does not say that the operator can ask for a code change in the Telegram chat, that the shown title and text become a public issue, what Build it and Drop it do, and that a private repository is refused; or .okf/components/hermes.md does not describe hand_to_ship, who may call it and how a lost answer is handled; or a sentence in either page or in SOUL.md still says that a build starts only from the label, or tells the main agent to commit a change that SOUL.md now hands to ship.",
+      "behavior": "The how-to, the component page and a draft decision record describe the hand-over as it was built, and no text contradicts it.",
+      "fails_when": "docs/how-to/give-ship-a-task.md does not tell the operator how to ask in the Telegram chat and in the desktop app, with and without an issue, that the run starts within a minute without a button, and that only their own public repositories work; or .okf/components/hermes.md does not say what hand_to_ship does, who may call it, and that every turn of a desktop chat may; or no new decision record with status draft says that the operator's own request replaces the approval of a plan for these runs, names ADR 0088 and ADR 0085, and keeps both for the label route; or a sentence in these pages, in SOUL.md or in the docstrings and comments of the changed files still says that ship starts only from the label or an approved plan.",
       "command": null,
       "judgment": true
     }
   ],
-  "resigns": [],
+  "resigns": [
+    {
+      "signer": "delegated:jasperginn@gmail.com/claude-opus",
+      "reason": "The operator rejected the issue and the tap. The main agent now starts ship directly, so all rows are new.",
+      "diff": {
+        "added": [],
+        "removed": [
+          "r11",
+          "r12",
+          "r13",
+          "r14"
+        ],
+        "changed": {
+          "r1": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r10": [
+            "behavior",
+            "fails_when",
+            "command",
+            "judgment"
+          ],
+          "r2": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r3": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r4": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r5": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r6": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r7": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r8": [
+            "behavior",
+            "fails_when",
+            "command"
+          ],
+          "r9": [
+            "behavior",
+            "fails_when",
+            "command"
+          ]
+        }
+      },
+      "at": "2027-01-02T19:46:20+00:00"
+    }
+  ],
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
@@ -199,5 +239,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:43:20+00:00"
+  "at": "2027-01-02T19:46:20+00:00"
 }
