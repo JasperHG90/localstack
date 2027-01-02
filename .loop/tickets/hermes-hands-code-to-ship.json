@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-hands-code-to-ship",
-  "stage": "ready",
-  "attempts": 1,
+  "stage": "building",
+  "attempts": 2,
   "plan_rounds": 2,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
@@ -236,8 +236,14 @@
       "to": "ready",
       "at": "2027-01-02T19:47:45+00:00",
       "by": "unblock"
+    },
+    {
+      "from": "ready",
+      "to": "building",
+      "at": "2027-01-02T19:49:24+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:47:45+00:00"
+  "at": "2027-01-02T19:49:24+00:00"
 }
