@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-asks-analyst",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20270102T074758+0000-e05f2e69",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "39a9e680351274c6a94fc9b84fc4a41397f8b12c1cf11ea2f04ea33f38604f68",
+  "intent": {
+    "epic": null,
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2027-01-02T07:48:32+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T07:48:32+00:00"
+}
