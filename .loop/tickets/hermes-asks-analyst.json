@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-asks-analyst",
-  "stage": "planning",
+  "stage": "ready",
   "attempts": 0,
   "plan_rounds": 1,
   "review_rounds": 0,
@@ -128,8 +128,14 @@
       "to": "planning",
       "at": "2027-01-02T07:48:32+00:00",
       "by": "register"
+    },
+    {
+      "from": "planning",
+      "to": "ready",
+      "at": "2027-01-02T07:51:24+00:00",
+      "by": "advance"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T07:51:22+00:00"
+  "at": "2027-01-02T07:51:24+00:00"
 }
