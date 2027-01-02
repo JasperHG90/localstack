@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ship-has-kmctl-and-gate-tools",
-  "plan_hash": "4c221e3e1ce45961daca806993c71d149b1c445ba20c012ace11583ef60bbef5",
+  "plan_hash": "9fc7a998ab16ae361c2ed6577fe536edbb0219e95d0d7f74eca854cf151f8988",
   "problems": [
     {
       "id": "P1",
@@ -33,7 +33,7 @@
   "outcomes": [
     {
       "id": "O1",
-      "change": "A build run uses kmctl where the repository does, and cannot accept a record",
+      "change": "A build run uses kmctl where the repository does, and its kmctl tools accept no record",
       "kind": "behaviour",
       "goal": "G1",
       "goal_index": 0,
@@ -88,6 +88,7 @@
         "applications/hermes-runtime/Dockerfile",
         "deployments/applications/services.tf",
         "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
+        "deployments/applications/services/hermes/SOUL.md",
         ".okf/components/hermes.md",
         "cli/tests/test_no_memex.py",
         "cli/tests/test_no_ov_carry_over.py"
