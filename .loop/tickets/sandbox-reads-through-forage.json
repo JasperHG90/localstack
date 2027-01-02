@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "sandbox-reads-through-forage",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 2,
   "review_rounds": 2,
@@ -39,7 +39,7 @@
   "split": "j-20270102T181556+0000-4e2a9c42",
   "split_plan_hash": "b24213281251fa9675a4981553247065aa0fc6aa74fca4a18c729e5c31a6420a",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "e45f28804c8aca6b42774d0d43b9720022c03266",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -187,8 +187,14 @@
       "to": "verifying",
       "at": "2027-01-02T19:21:43+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T19:23:11+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:22:16+00:00"
+  "at": "2027-01-02T19:23:11+00:00"
 }
