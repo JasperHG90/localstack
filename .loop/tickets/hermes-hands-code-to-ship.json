@@ -19,7 +19,9 @@
   "archived": false,
   "worktree": "/home/vscode/workspace.worktrees/hermes-hands-code-to-ship",
   "branch": "loop/hermes-hands-code-to-ship",
-  "stamps": [],
+  "stamps": [
+    "a2ff99659d2e0b099a6f1f20c116aa1adbe7b551ae74ea71a3a6094e736dfb5f"
+  ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
     "hash": "5687f7c1a9fcb28f528d74dce28d24e933c0aef28d5d104e95c9dd05dacbe878",
@@ -178,5 +180,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:00:52+00:00"
+  "at": "2027-01-02T19:15:08+00:00"
 }
