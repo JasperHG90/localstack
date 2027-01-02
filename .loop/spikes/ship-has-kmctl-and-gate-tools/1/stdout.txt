@@ -1,0 +1,7 @@
+first run, all tests, TMPDIR under /opt/data:
+9 failed, 2723 passed, 13 skipped, 27 deselected, 15 warnings, 3 errors, 2 subtests passed in 742.38s (0:12:22)
+first run, pre_commit: lines with Failed: 0, with Passed: 20
+second run, the files that failed, default TMPDIR, BASE commits from main:
+139 passed in 16.26s
+66 passed in 44.28s
+exit 0 0; peak memory unknown
