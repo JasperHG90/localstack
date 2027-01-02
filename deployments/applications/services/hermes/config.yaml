@@ -16,10 +16,15 @@ agent:
   # platform: one that platform_toolsets leaves out, such as cron, gets it by
   # default. The runtime has a `browse` command instead.
   # a2a calls any address, also beside the tokens. platform_toolsets cannot keep it
-  # off, because a cron job names its own toolsets. ask_diagnostician.py and ask_maintainer.py
-  # replace it.
+  # off, because a cron job names its own toolsets. ask_analyst.py, ask_diagnostician.py and
+  # ask_maintainer.py replace it.
   # `computer_use` would install its own driver on first use and click in any app of the Mac.
-  disabled_toolsets: ["browser", "a2a", "computer_use"]
+  # `forage` is a second tool of forage's plugin. web_extract already reads pages with it.
+  disabled_toolsets: ["browser", "a2a", "computer_use", "forage"]
+
+# setup.sh in hermes.hcl takes this line out when forage's plugin is not there, so it stays alone.
+web:
+  extract_backend: "forage"
 
 dashboard:
   # The dashboard is a task of its own. From 1.0 on its chats run in the gateway by default.
@@ -32,11 +37,33 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "loop-harness"]
+  enabled: ["ask_analyst", "ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "web-forage", "loop-harness", "kmctl", "heartbeat2"]
   # Hermes installs this one by itself, with tools for every platform.
   disabled: ["hermes-mobile-app-connector"]
   auto_apply: false
   auto_update_check_hours: 0
+  entries:
+    jev-approvals:
+      settings:
+        key_env: "HERMES_APPROVALS_API_KEY"
+    # On trial. `/pulse add` sets a wake, and one that Hermes proposes waits for `/pulse ok`.
+    heartbeat2:
+      allow_gateway_injection: true
+      settings:
+        agent_can_create: "ask_first"
+        timezone: "Europe/Amsterdam"
+        max_model_wakes_per_day: 4
+        max_messages_per_day: 3
+        role_turns_per_day_max: 1
+        own_time_hours: 0
+        # Watchers run on the Mac, outside the sandbox.
+        probe_commands: ""
+        source_command: false
+        source_file: false
+        source_process: false
+        source_url: false
+        source_events: false
+        source_silence: false
 
 # Hermes reads the list of plugins it installs by itself from the internet, so the names above
 # are not enough. This also stops it from making an environment beside the one the role builds.
@@ -127,12 +154,21 @@ compression:
   prepare_ahead: false
 
 approvals:
-  mode: "off"
-  # A shortcut can send or delete (ADR 0082). Works with mode off, and blocks when nobody answers.
+  # The model in auxiliary.approval judges a risky command, and the operator gets the rest (ADR 0092).
+  mode: "smart"
+  # Nobody can answer in these turns, so a risky command runs without a check.
+  cron_mode: "approve"
+  unattended_mode: "approve"
+  # A shortcut can send or delete (ADR 0082). Blocks when nobody answers.
   tools:
     mcp__mac__shortcuts_run: ask
 
 auxiliary:
+  # No key here: Hermes would then skip the plugin jev-approvals, which has it in its settings.
+  approval:
+    provider: "typesafe-jev"
+    model: "ollama/clef:27b"
+    base_url: "https://agentgateway.lab.orangecluster.nl/v1/systemone"
   vision:
     provider: "agentgateway"
     model: "gemini/gemini-flash-lite-latest"
@@ -248,6 +284,10 @@ gateway:
 
               {task}
 
+# Hermes gives a plugin's tools to each platform that is not listed with it here.
+known_plugin_toolsets:
+  email: ["heartbeat2"]
+
 # A list that names an MCP server gets only the ones it names. The plugin mac_tools_guard is
 # what keeps the rest from using `mac`, except a job that has nothing else (ADR 0090).
 platform_toolsets:
@@ -262,6 +302,7 @@ platform_toolsets:
   telegram:
     - github
     - loopctl
+    - kmctl
     - mac
     - terminal
     - web
@@ -330,6 +371,40 @@ mcp_servers:
     timeout: 7200
     elicitation:
       timeout: 7000
+    enabled: true
+  # kmctl's tools, on the clones in the sandbox, over the same connection. It asks the operator
+  # before it accepts a decision record. In a folder that pins a release it would run that one.
+  kmctl:
+    command: "ssh"
+    args:
+      - "-T"
+      - "-o"
+      - "BatchMode=yes"
+      - "-o"
+      - "StrictHostKeyChecking=yes"
+      - "-o"
+      - "ConnectTimeout=10"
+      - "-o"
+      - "ControlMaster=no"
+      - "-o"
+      - "ControlPath=none"
+      - "-o"
+      - "ServerAliveInterval=15"
+      - "-o"
+      - "ServerAliveCountMax=3"
+      - "-o"
+      - "IdentitiesOnly=yes"
+      - "-p"
+      - "${runtime_ssh_port}"
+      - "-i"
+      - "{{ env `NOMAD_ALLOC_DIR` }}/../hermes/secrets/runtime_key"
+      - "--"
+      - "agent@${runtime_host}"
+      - "cd /opt/data && exec kmctl mcp"
+    protocol: "legacy"
+    timeout: 1200
+    elicitation:
+      timeout: 1000
     enabled: true
   # The operator's calendar, mail, messages and more (applications/mac-tools). The app is what
   # macOS gives the permissions to, so nothing may stand between it and the server.

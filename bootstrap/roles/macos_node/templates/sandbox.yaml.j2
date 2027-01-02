@@ -1,7 +1,7 @@
 # The Linux VM that Nomad's docker driver uses. Everything in it is sandbox: gVisor is
 # Docker's default runtime, and the VM reaches the internet and Hermes's OpenViking and
 # git push proxies on the Mac, not the LAN. Containers on the network `ship` do not reach
-# OpenViking's either.
+# OpenViking's either, and those on `forage` reach neither.
 vmType: vz
 images:
   - location: {{ macos_node_vm_image }}
@@ -50,21 +50,27 @@ provision:
           ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
           meta nfproto ipv6 drop
         }
+        chain forage_fence {
+          ct state established,related accept
+          ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } drop
+          meta nfproto ipv6 drop
+        }
         chain forward {
           type filter hook forward priority -10; policy accept;
           iifname "docker0" jump fence
           iifname "ship0" jump ship_fence
+          iifname "forage0" jump forage_fence
         }
         chain output {
           type filter hook output priority -10; policy accept;
-          oifname { "lo", "docker0", "ship0" } accept
+          oifname { "lo", "docker0", "ship0", "forage0" } accept
           ip daddr 192.168.5.0/24 meta l4proto { tcp, udp } th dport 53 accept
           udp dport 67 accept
           jump fence
         }
         chain input {
           type filter hook input priority -10; policy accept;
-          iifname { "docker0", "ship0" } ct state new drop
+          iifname { "docker0", "ship0", "forage0" } ct state new drop
         }
       }
       EOF
@@ -99,8 +105,9 @@ provision:
       apt-get install -y --no-install-recommends docker.io
       systemctl daemon-reload
       systemctl restart docker.socket docker.service
-      # For hermes-ship-runtime. A Docker network without rules of its own reaches the LAN.
+      # For hermes-ship-runtime and hermes-forage. A Docker network without rules of its own reaches the LAN.
       docker network create --opt com.docker.network.bridge.name=ship0 ship
+      docker network create --opt com.docker.network.bridge.name=forage0 forage
 
 probes:
   - description: Docker answers

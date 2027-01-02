@@ -31,7 +31,6 @@ variable "agentgateway_callers" {
     kmctl-knowledge-audit = ["ollama/deepseek-v4.1-flash:1214"]
     kmctl-release         = ["ollama/deepseek-v4.1-flash"]
     llm-guard             = ["local/d1-2B-MLX-4bit"]
-    localstack-claude     = ["ollama/deepseek-v4.1-flash"]
     openobserve           = ["gemini/gemini-decision-1", "local/d1-2B-MLX-4bit", "ollama/", "typesafe/"]
     openviking            = ["embark/", "ollama/"]
     operator              = ["embark/", "gemini/", "local/", "ollama/", "typesafe/"]
@@ -80,16 +79,17 @@ variable "agentgateway_virtual_keys" {
     cluster-diagnostician = ["ollama/deepseek-v4.1-flash:1214", "embark/embedding"]
     cluster-maintainer    = ["ollama/deepseek-v4.1-flash:1214"]
     cluster-orchestrator  = ["ollama/deepseek-v4.1-flash:1214"]
+    hermes-approvals      = ["ollama/clef:27b"]
     leo                   = ["local/*", "ollama/*"]
     local-dev             = ["local/*", "ollama/*", "typesafe/*"]
   }
 }
 
 variable "cluster_maintainer_a2a_callers" {
-  description = "Who may call the cluster maintainer's agents over A2A through agentgateway, per program, by the `gateway_caller` name in their Vault token, so each must also be in `agentgateway_callers`. The name `agent` stands for every other caller in `agentgateway_callers`, and lets them all in. The diagnostician gives anyone but `operator` the cause and the next step only, and takes nothing but alerts from `openobserve`. The orchestrator gives anyone but `operator` the maintainer's last report, and lets `hermes` start a check or an update. The analyst reads the AI traces, which hold every caller's prompts, so only `operator` may ask it."
+  description = "Who may call the cluster maintainer's agents over A2A through agentgateway, per program, by the `gateway_caller` name in their Vault token, so each must also be in `agentgateway_callers`. The name `agent` stands for every other caller in `agentgateway_callers`, and lets them all in. The diagnostician gives anyone but `operator` the cause and the next step only, and takes nothing but alerts from `openobserve`. The orchestrator gives anyone but `operator` the maintainer's last report, and lets `hermes` start a check or an update. The analyst reads the AI traces, which hold every caller's prompts, so beside `operator` only `hermes` may ask it, and Hermes's own guard lets only the operator's Telegram messages do so."
   type        = map(set(string))
   default = {
-    analyst       = ["operator"]
+    analyst       = ["hermes", "operator"]
     diagnostician = ["hermes", "openobserve", "operator"]
     orchestrator  = ["agent", "hermes", "operator"]
   }

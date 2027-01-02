@@ -202,7 +202,9 @@ bucket, the host literals, or that a backup can be read back.
   (gcs-backups-doc-to-runbook). Since 2026-12-14 both jobs print start and
   done lines to the `nomad` log stream in OpenObserve, and the alerts
   `BackupPostgresMissed` and `BackupS3Missed` fire when a job's success line
-  is missing for 26 hours (spike:backup-missed-alert/1). A run's first lines
+  is missing for 26 hours (spike:backup-missed-alert/1). Without Alloy on
+  ubuntu the line does not arrive, so they fire after a good run too. Then
+  `AlloyDown` fires for ubuntu, or did and cleared since the run. A run's first lines
   carry no `nomad_job`, so search on the text.
 - **A failed dump uploaded as success, until 2026-12-14.** The `pgdump`
   command ran `pg_dumpall ... | gzip > file` under `/bin/sh -c` with no

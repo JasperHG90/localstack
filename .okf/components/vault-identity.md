@@ -180,8 +180,6 @@ job's GitHub OIDC token, audience `vault.io`
   ([ADR 0040](/decisions/0040-kmctl-s-audit-logs-in-to-vault-on-any-ref-to-mint-its-own-mlflow-token.md)).
   Dropping `environment` or `workflow_ref` would let any other workflow in
   the same repository that holds `id-token: write` log in as that caller.
-  `.github/workflows/claude-ollama.yaml` is itself a caller now,
-  `localstack-claude`, an `any_ref` caller with `agentgateway` set.
   `cli/tests/test_lab_auth_action.py` renders the roles with Terraform and
   fails if one drops a claim.
 - `hermes-event` is the one role for every repository. It binds `job_workflow_ref`,

@@ -425,6 +425,38 @@
     "notify_on_recovery": true
   },
   {
+    "name": "AlloyDown",
+    "stream_type": "metrics",
+    "stream_name": "up",
+    "is_real_time": false,
+    "enabled": true,
+    "destinations": [
+      "telegram"
+    ],
+    "description": "[warning] [alloy] {instance} is up but has run no Alloy for 10m, so its logs and traces do not reach OpenObserve, and alerts that read logs can fire falsely. Run `nomad job eval alloy`, or `nomad job eval macbook-observability` for hermes-macbook, then check with `nomad job status` on that job.",
+    "pending_period_sec": 600,
+    "query_condition": {
+      "type": "promql",
+      "promql": "up{job=\"nomad\"} == 1 unless on(instance) nomad_client_allocs_memory_rss{task=\"alloy\"}",
+      "promql_multi_alert": true,
+      "promql_condition": {
+        "column": "value",
+        "operator": ">=",
+        "value": 0
+      }
+    },
+    "trigger_condition": {
+      "period": 1,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "frequency_type": "minutes",
+      "silence": 240,
+      "timezone": "UTC"
+    },
+    "notify_on_recovery": true
+  },
+  {
     "name": "AgentgatewayDown",
     "stream_type": "metrics",
     "stream_name": "up",

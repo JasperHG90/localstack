@@ -242,6 +242,14 @@ resource "nomad_job" "hermes_ship_runtime" {
   })
 }
 
+### Reads web pages for Hermes. Its Docker network and that network's firewall rules have to be
+### in the Mac's VM first (.okf/nodes/macbook.md).
+resource "nomad_job" "hermes_forage" {
+  detach = false
+
+  jobspec = file("${path.module}/services/hermes-forage.hcl")
+}
+
 ### Hermes
 resource "nomad_job" "hermes" {
   jobspec = templatefile(
@@ -269,6 +277,10 @@ resource "nomad_job" "hermes" {
         runtime_ssh_port = local.hermes_ship_runtime_ssh_port
       }))))
       triage_profile_yaml = trimspace(yamlencode(yamldecode(templatefile("${path.module}/services/hermes/triage_profile.yaml", {}))))
+      ask_analyst = templatefile("${path.module}/services/hermes/ask_analyst.py", {
+        llm_proxy_port = local.llm_proxy_ports.hermes
+      })
+      ask_analyst_yaml = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/ask_analyst.yaml"))))
       ask_diagnostician = templatefile("${path.module}/services/hermes/ask_diagnostician.py", {
         llm_proxy_port = local.llm_proxy_ports.hermes
       })
@@ -282,6 +294,8 @@ resource "nomad_job" "hermes" {
       github_triage_yaml              = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/github_triage.yaml"))))
       mac_tools_guard                 = trimspace(file("${path.module}/services/hermes/mac_tools_guard.py"))
       mac_tools_guard_yaml            = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/mac_tools_guard.yaml"))))
+      approval_no_fallback            = trimspace(file("${path.module}/services/hermes/approval_no_fallback.py"))
+      approval_no_fallback_yaml       = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/approval_no_fallback.yaml"))))
       plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer
@@ -334,6 +348,7 @@ resource "nomad_job" "hermes" {
       email_secret           = "${var.secret_mount}/data/default/hermes/email"
       nomad_secret           = "${var.secret_mount}/data/default/hermes/nomad"
       api_server_secret      = vault_kv_secret_v2.hermes_api_server.path
+      approvals_secret       = vault_kv_secret_v2.hermes_approvals.path
       telegram_allowed_users = var.telegram_allowed_users
       hermes_email_address   = var.hermes_email_address
       hermes_digest_email    = var.hermes_digest_email

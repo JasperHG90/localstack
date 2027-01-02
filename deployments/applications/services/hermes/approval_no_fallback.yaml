@@ -1,0 +1,4 @@
+name: approval_no_fallback
+version: 1.0.0
+description: Leaves a risky command to the operator when the decision model fails
+provides_hooks: [transform_api_error_classification]

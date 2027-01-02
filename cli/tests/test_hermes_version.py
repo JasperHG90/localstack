@@ -108,7 +108,7 @@ def test_only_telegram_gets_the_chat_tools() -> None:
     chat = {"mac", "session_search", "delegation", "todo", "vision", "tts"}
     given = {name: sorted(tools) for name, tools in config["platform_toolsets"].items()}
     assert given == {
-        "telegram": sorted(base | chat | {"loopctl"}),
+        "telegram": sorted(base | chat | {"kmctl", "loopctl"}),
         "email": sorted(base),
         "a2a": sorted(base),
     }
@@ -172,7 +172,13 @@ def test_the_update_keeps_the_limits_and_choices() -> None:
     assert 'hermes_version = "1.1.2"' in (APPS / "services.tf").read_text()
     text = (APPS / "services" / "hermes" / "config.yaml").read_text()
     settings = yaml.safe_load(re.sub(r"\$\{\w+\}", "1", text))
-    ours = {"ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard"}
+    ours = {
+        "ask_analyst",
+        "ask_diagnostician",
+        "ask_maintainer",
+        "github_triage",
+        "mac_tools_guard",
+    }
     assert ours <= set(settings["plugins"]["enabled"])
     assert {"browser", "a2a"} <= set(settings["agent"]["disabled_toolsets"])
     assert settings["sessions"]["auto_prune"] is False

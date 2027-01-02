@@ -12,7 +12,6 @@ sources:
   - resource: deployments/infrastructure/oidc.tf
   - resource: deployments/infrastructure/services.tf
   - resource: .github/actions/agentgateway-agent/action.yml
-  - resource: .github/workflows/claude-ollama.yaml
   - resource: deployments/applications/variables.tf
   - resource: .github/workflows/loop-board-sync.yaml
   - resource: .github/workflows/hermes-event.yaml
@@ -251,14 +250,6 @@ the token.
 | Models | `agentgateway_callers` in `deployments/applications/variables.tf` | the models its entry names |
 
 The key's name is the agent OpenObserve shows.
-
-### Claude Code workflow
-
-`.github/workflows/claude-ollama.yaml` runs Claude Code through agentgateway as
-`localstack-claude`, an `any_ref` caller, with `ollama/deepseek-v4.1-flash`. It runs on
-`workflow_dispatch`, on an opened issue, and on an `@claude` comment on an
-issue or a pull request. It has no `pull_request` trigger, so a pull request
-gets a review from an `@claude` comment.
 
 ### Hermes event workflow
 

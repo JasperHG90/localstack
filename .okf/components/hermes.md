@@ -14,6 +14,8 @@ sources:
     resource: deployments/applications/services/hermes/config.yaml
   - id: ov-auth-proxy
     resource: deployments/applications/services/hermes/ov_auth_proxy.py
+  - id: ask-analyst
+    resource: deployments/applications/services/hermes/ask_analyst.py
   - id: ask-diagnostician
     resource: deployments/applications/services/hermes/ask_diagnostician.py
   - id: ask-maintainer
@@ -22,6 +24,8 @@ sources:
     resource: applications/mac-tools
   - id: mac-tools-guard
     resource: deployments/applications/services/hermes/mac_tools_guard.py
+  - id: approval-no-fallback
+    resource: deployments/applications/services/hermes/approval_no_fallback.py
   - id: github-triage
     resource: deployments/applications/services/hermes/github_triage.py
   - id: github-ship
@@ -30,6 +34,8 @@ sources:
     resource: deployments/applications/services/hermes/ship_profile.yaml
   - id: hermes-ship-runtime
     resource: deployments/applications/services/hermes-ship-runtime.hcl
+  - id: hermes-forage
+    resource: deployments/applications/services/hermes-forage.hcl
   - id: hermes-event-workflow
     resource: .github/workflows/hermes-event.yaml
   - id: triage-profile
@@ -180,6 +186,94 @@ git.
 To move to another commit, change it and the SHA-256 in `hermes.hcl`, and the commit and both
 checksums in the how-to. A test compares the commits.
 
+## Reading web pages
+
+`web_extract` reads pages through forage, the job `hermes-forage` on the Mac: with plain HTTP, and
+in a browser when a page needs one. `web_search` still goes round the free services of outside
+companies, because forage was slow at it and often gave an inexact link (spike:hermes-forage/4).
+
+- **When forage is down**, answers too late or cannot read any page of a request, Hermes asks one of
+  those free services. That company then gets the address. One failed page among others stays an
+  error.
+- **Page addresses are in its log**, which goes to OpenObserve like the log of every job.
+- **The deploy changes the plugin.** It downloads `aldemaroc/forage` like the plugins above, and makes
+  `is_available()` in `provider.py` return `False`. With `web.extract_backend` alone, Hermes also
+  searches with forage, and no setting stops that (spike:hermes-forage/7). When upstream's code no
+  longer matches, the deploy warns and keeps the last copy. `setup.sh` takes
+  the setting out when there is no copy.
+- **It reaches only the internet.** It fetches any address the model names, so it holds no token, and
+  it has a Docker network with firewall rules of its own ([the node](/nodes/macbook.md)). It answers
+  on the Mac's loopback, port 3672, without a key.
+- **Size.** 4 GB of memory. One worker opens up to five browser pages, which took 2.9 GB at most
+  (spike:hermes-forage/6). The image is 3.9 GB.
+- **The profiles `triage` and `ship` do not have the plugin.**
+
+To move to another release, change the image in `hermes-forage.hcl`, and the commit and the SHA-256
+in `hermes.hcl`.
+
+## The check of risky commands
+
+Hermes marks a command that matches its list of risky patterns. In a chat, `ollama/clef:27b`, on
+Ollama Cloud behind the lab's gateway, then judges it
+([ADR 0092](/decisions/0092-a-decision-model-judges-hermes-s-risky-commands.md)). An approved command
+runs. Hermes asks the operator in the chat about any other, also when the model cannot be reached,
+and refuses it after five minutes without an answer.
+
+- **`jev-approvals`** is the plugin that asks the model. The `config` task downloads
+  `anpicasso/hermes-jev-approvals` like the plugins above. It is a model provider, so
+  `plugins.enabled` does not name it.
+- **Its key is in a place of its own.** `plugins.entries.jev-approvals.settings.key_env` names the
+  variable. With a key in `auxiliary.approval`, Hermes skips the plugin. The plugin takes HTTPS only,
+  so it does not use the `llm-token-proxy`. Terraform copies the gateway's virtual key
+  `hermes-approvals` to `default/hermes/approvals`.
+- **`approval_no_fallback`** is ours. Without it, Hermes lets its chat model judge the command when
+  the decision model fails, and says nothing about it (spike:hermes-jev-approvals/4).
+
+Not every command is judged:
+
+| What | What happens |
+|---|---|
+| A command that matches no pattern | It runs |
+| A command of a pattern that the operator answered with `Session` or `Always` | It runs |
+| The `github`, `mac` and OpenViking tools | They run. `approvals.tools` still asks before a shortcut |
+| A scheduled job, a webhook, an API call without a listener, and the turn that follows a background command or delegated work | A marked command runs (`cron_mode`, `unattended_mode`) |
+| A `/loop` run in a chat | The model judges, as in a typed turn. What it does not approve is refused after five minutes without an answer |
+| The profiles `triage` and `ship` | A marked command runs: their own files keep `approvals.mode: "off"` |
+| Another agent's task over A2A | The model judges. What it does not approve is refused after up to five minutes |
+
+**There is a way round the check.** A model that was refused can start a background command or make
+a scheduled job, and the refused command then runs unchecked in the turn that follows. The sandbox
+is the barrier, and this is a second look.
+
+## Coming back to a chat by itself
+
+The plugin `heartbeat2` is on trial. At a set time Hermes takes a turn in the same chat, and knows
+what the chat was about. The `config` task downloads it at a pinned commit, like the plugins above.
+
+- **What starts a turn.** `/pulse add in 1h ...` is a reminder of the operator. A wake that Hermes
+  proposes waits for `/pulse ok`. `/pulse status` shows both, and `/pulse cancel` ends one.
+- **Limits for Hermes's own wakes:** four turns and three messages a day in each chat. Messages wait
+  from 22:00 to 08:00, Dutch time. The daily limits held in a test (spike:hermes-heartbeat-trial/1).
+- **Watchers are off,** because the plugin runs them on the Mac, outside the sandbox.
+- **Mail turns do not get its tool.** Turns from other agents see it, but the plugin
+  refuses to set a wake there.
+
+What the limits do not do:
+
+- **A wake has the tools of its chat.** `mac_tools_guard` refuses it the Mac's apps and the old chats
+  (spike:hermes-heartbeat-trial/2). It can read what is in its own chat, text of a mail included, and
+  it has the web and the sandbox.
+- **The daily limits do not stop the operator's own one-time reminders.** A one-time wake that Hermes
+  marked as asked for counts as one of those after `/pulse ok`. Quiet hours do hold them: one set at
+  noon for 23:00 comes at 08:00. A repeating reminder can be skipped when the day's limit is reached,
+  and Hermes says so when the operator next writes.
+- **Hermes can reword a reminder of the operator** without asking. It then counts as Hermes's own.
+- **A wake can go round the check of risky commands.** The decision model judges its commands, but not
+  those of the turn after a background command, as above.
+- **The plugin's cap in dollars does nothing,** because Hermes knows no price for these models.
+
+To remove it, revert its commit and deploy. Its data stays in `/opt/data/plugin-data/heartbeat2`.
+
 ## The tunnel
 
 Hermes's A2A server (9900) and webhook (8644) listen on the Mac's loopback, and
@@ -208,8 +302,9 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 - **Where.** An amd64 container in the Mac's VM `sandbox`, whose Docker runs everything under
   gVisor ([the node](/nodes/macbook.md)).
 - **Size.** It may use all 12 CPUs and 200 GB of the VM's disk, so that Hermes can build
-  code. It gets 12 GB of memory, which is also the cap. The sandbox for builds reserves 3 GB and
-  may use 6, so both fit in the VM's 20 GB with 2 GB left for its kernel, Docker and gVisor. The
+  code. It gets 8 GB of memory, which is also the cap. The sandbox for builds reserves 3 GB and
+  may use 6, and forage gets 4, so all three fit in the VM's 20 GB with 2 GB left for its kernel,
+  Docker and gVisor. The
   higher cap works because `nomad_scheduler_config.cluster` turns memory oversubscription on.
 - **Network.** Out to the internet and to two ports of `192.168.5.2`, the Mac: 1934 is
   Hermes's OpenViking proxy and 1936 its git push proxy. In from the Mac only, on 127.0.0.1:2222. `start.sh` relays
@@ -275,6 +370,20 @@ Hermes works tickets with the operator's loop harness, loopctl, in any repositor
 - **The checks are guardrails.** A model that means to can go round them. The boundary is the push proxy and
   the operator's merge.
 
+## kmctl
+
+Hermes has kmctl 1.5.0 for repositories with an `.okf/` folder: the command is in the image of the
+runtime, its tools are an MCP server there, over ssh like loopctl's, and `just macbook` fetches
+its plugin, which has the skills `kmctl:decision-gaps` and `kmctl:write-docs`.
+
+- **The plugin's briefing stays silent here.** kmctl looks for `.okf/` on the Mac, and the clones are
+  in the sandbox. So SOUL.md tells Hermes to run `kmctl briefing` in the clone.
+- **Telegram, scheduled jobs and Hermes Desktop get the tools**, like loopctl's. Mail and other agents do
+  not. They can load the two skills, but cannot finish them, because both need the tools.
+- **A clone that pins another release** of kmctl, as this repository does, gets that one from the command.
+  `kmctl briefing` is 1.5.0 until uv has the pinned one in its cache. The tools are always 1.5.0.
+- **One commit in two places**: the role's sources and the image's Dockerfile. A test compares them.
+
 ## Going back to 0.23.4
 
 Hermes 1.1.2 moved `state.db` from schema 33 to 35 at its first start, and nobody tried whether
@@ -330,11 +439,13 @@ on radxa or the Mac can reach the port too, but needs one of the tokens in
 - **A task sent while Hermes starts is lost.** It comes back completed and empty.
   The operator accepted that on 2026-12-17.
 
-Hermes asks two other agents itself, both of the cluster maintainer: the
+Hermes asks three other agents itself, all of the cluster maintainer: the
 diagnostician with the tool `ask_diagnostician` ([ADR
 0069](/decisions/0069-the-cluster-maintainer-stands-alone-and-splits-its-agents-by-credential.md)),
-and the orchestrator with `ask_maintainer` ([ADR
-0076](/decisions/0076-every-agent-may-ask-the-orchestrator-and-only-the-operator-s-words-reach-its-model.md)).
+the orchestrator with `ask_maintainer` ([ADR
+0076](/decisions/0076-every-agent-may-ask-the-orchestrator-and-only-the-operator-s-words-reach-its-model.md)),
+and the analyst with `ask_analyst` ([ADR
+0094](/decisions/0094-the-operator-asks-the-trace-analyst-through-hermes.md)).
 Each is a plugin of our own in `deployments/applications/services/hermes/`, and
 calls one address through `llm-token-proxy`. `ask_maintainer` sends fixed words
 only.
@@ -347,8 +458,11 @@ only.
   gets a 401 (spike:hermes-asks-diagnostician/1).
 - **The runtime cannot ask.** It has no way to the gateway, so a `curl` in
   Hermes's shell fails while the tool works.
-- **Every platform has both tools**, cron and other agents' tasks included.
-  Hermes turns a plugin's tools on everywhere
+- **Only the operator's own Telegram messages use `ask_analyst`.**
+  `mac_tools_guard` refuses it to every other turn, because the AI traces hold
+  what every agent was asked.
+- **Every platform has the other two tools**, cron and other agents' tasks
+  included. Hermes turns a plugin's tools on everywhere
   (spike:hermes-asks-diagnostician/2).
 - **Hermes stops a tool after 420 seconds by default.** A diagnosis may take
   longer, so `timeouts.tools` in `config.yaml` is 960.
@@ -678,8 +792,8 @@ HCL to `nomad fmt` (`4aeb2b4`).
 and a failed fetch is logged and ignored. The deploy succeeds with those
 skills missing.
 
-**The dashboard is admin-grade.** Hermes runs with `HERMES_YOLO_MODE=true`,
-`approvals.mode: "off"`, a Nomad token and a GitHub App token, so the dashboard
+**The dashboard is admin-grade.** Hermes holds a Nomad token and a GitHub App
+token, so the dashboard
 client is assigned to `operators` (developer and admin). Its ID token is the
 bearer credential for seven days, with no refresh token and no revocation on
 logout. Ending every session means replacing the client

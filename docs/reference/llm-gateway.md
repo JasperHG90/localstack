@@ -79,10 +79,10 @@ calls `agentgateway.lab.orangecluster.nl`:
 | `openviking` | token | `embark/`, `ollama/` |
 | `openobserve` | token | `ollama/`, `typesafe/`, `gemini/gemini-decision-1`, `local/d1-2B-MLX-4bit` |
 | `llm-guard` | token | `local/d1-2B-MLX-4bit` |
-| `localstack-claude`, this repository's Claude workflow | token | `ollama/deepseek-v4.1-flash` |
 | `kmctl-knowledge-audit`, kmctl's audit workflow | token | `ollama/deepseek-v4.1-flash:1214` |
 | `kmctl-release`, kmctl's release workflow | token | `ollama/deepseek-v4.1-flash` |
 | `operator`, a person's machine | token | all five |
+| `hermes-approvals`, Hermes's check of risky commands | virtual key | `ollama/clef:27b` |
 | `leo` | virtual key | `local/`, `ollama/` |
 | `local-dev`, apps in development on a person's machine | virtual key | `local/`, `ollama/`, `typesafe/` |
 | `cluster-analyst`, `cluster-diagnostician` | virtual key each | `ollama/deepseek-v4.1-flash:1214`, `embark/embedding` |
@@ -195,7 +195,7 @@ refusals as Hermes's. Send the header `A2A-Version: 1.0`.
 |---|---|---|
 | `/a2a/cluster-maintainer` | the orchestrator, which asks the other agents | every name in `agentgateway_callers` |
 | `/a2a/cluster-diagnostician` | the diagnostician, for a diagnosis only | `operator`, `hermes`, and `openobserve`, which can only hand in alerts |
-| `/a2a/cluster-analyst` | the analyst, for questions about the AI traces | `operator` |
+| `/a2a/cluster-analyst` | the analyst, for questions about the AI traces | `operator`, and `hermes`, which asks only for the operator on Telegram |
 
 What the orchestrator does with a message depends on who sends it:
 
@@ -217,12 +217,14 @@ From the diagnostician `hermes` gets the cause and the next step, without the
 log lines. Hermes asks with its tools `ask_diagnostician` and `ask_maintainer`,
 so you can ask it on Telegram what is wrong with the cluster, what the last
 check found, or to start a check. After each check Hermes also sends you the
-report. The maintainer program, which holds a GitHub token, has no address here.
-The lists are `cluster_maintainer_a2a_callers` in
-`deployments/applications/variables.tf`. After a change to them, apply the root
-and [deploy the cluster maintainer](../how-to/deploy-the-cluster-maintainer.md)
-again, because each agent knows its callers by a token of their own. An answer
-may take 570 seconds, and the gateway answers 503 when the board is down.
+report. With `ask_analyst` it asks the analyst, and gives you the whole answer.
+That tool works only in a turn that your own Telegram message started. The
+maintainer program, which holds a GitHub token, has no address here. The lists
+are `cluster_maintainer_a2a_callers` in `deployments/applications/variables.tf`.
+After a change to them, apply the root and [deploy the cluster
+maintainer](../how-to/deploy-the-cluster-maintainer.md) again, because each
+agent knows its callers by a token of their own. An answer may take 570 seconds,
+and the gateway answers 503 when the board is down.
 
 ## Masked secrets
 

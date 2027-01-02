@@ -17,6 +17,9 @@ OPENVIKING_USER=${openviking_user}
 API_SERVER_KEY={{ .Data.data.key }}
 {{- end }}
 AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
+{{- with secret "${approvals_secret}" }}
+HERMES_APPROVALS_API_KEY={{ .Data.data.API_KEY }}
+{{- end }}
 {{- with secret "${a2a_secret}" }}
 A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
 {{- end }}
@@ -55,7 +58,6 @@ EOF
     GIT_CONFIG_SYSTEM = "$${NOMAD_TASK_DIR}/gitconfig"
 
     HERMES_HOME            = "/opt/data"
-    HERMES_YOLO_MODE       = "true"
     OPENVIKING_ENDPOINT    = "http://127.0.0.1:${openviking_proxy_port}"
     NOMAD_ADDR             = "http://192.168.2.30:4646"
     CONSUL_ADDR            = "http://192.168.2.30:8500"
@@ -145,9 +147,11 @@ set -e
 
 # First, so that a stop here changes nothing. Hermes says nothing about a plugin it
 # cannot find, and would run without the loop's gates.
-for part in hermes skills agents; do
-  if [ ! -d "${hermes_loop_plugin}/$part" ]; then
-    echo "hermes: ${hermes_loop_plugin}/$part is missing: run \`just macbook\` in bootstrap/" >&2
+KMCTL_PLUGIN="${hermes_install}/kmctl/packages/kmctl/apm"
+for folder in "${hermes_loop_plugin}/hermes" "${hermes_loop_plugin}/skills" \
+              "${hermes_loop_plugin}/agents" "$KMCTL_PLUGIN"; do
+  if [ ! -d "$folder" ]; then
+    echo "hermes: $folder is missing: run \`just macbook\` in bootstrap/" >&2
     exit 1
   fi
 done
@@ -204,22 +208,30 @@ if [ -d model-providers ]; then
   echo "hermes: model-provider plugins synced"
 fi
 
-rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
+rm -rf /opt/data/plugins/approval_no_fallback \
+       /opt/data/plugins/ask_analyst /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
        /opt/data/plugins/github_triage /opt/data/plugins/mac_tools_guard
-cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
+cp -r approval_no_fallback ask_analyst ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
+
+# Unpacks a pinned commit into the folder $1. Arguments: folder, repository, commit, SHA-256.
+fetch() {
+  curl -fsSL --max-time 120 -o "$1.tar.gz" "https://github.com/$2/archive/$3.tar.gz" \
+    && echo "$4  $1.tar.gz" | shasum -a 256 -c - \
+    && mkdir -p "$1" && tar xzf "$1.tar.gz" -C "$1" --strip-components=1
+}
+
+# When a download fails, the plugins of the last deploy stay.
 
 # A link, because the plugin reads the skills and agents beside its real folder.
 rm -rf /opt/data/plugins/loop-harness
 ln -s "${hermes_loop_plugin}/hermes" /opt/data/plugins/loop-harness
+rm -rf /opt/data/plugins/kmctl
+ln -s "$KMCTL_PLUGIN" /opt/data/plugins/kmctl
 
 # Plugins of Nous Research. Hermes Desktop does not read their pages from here.
-# When this fails, the copies of the last deploy stay.
 LABS_REF="114e41d364297704c6da20bb7ca611fed70fe5d2"
 LABS_SHA256="4a59e5e9dc0957df648afeabc14290063463257ffebc842db4de3281271971f8"
-if curl -fsSL --max-time 120 -o labs.tar.gz \
-     "https://github.com/NousResearch/hermes-labs-plugins/archive/$LABS_REF.tar.gz" \
-   && echo "$LABS_SHA256  labs.tar.gz" | shasum -a 256 -c - \
-   && mkdir -p labs && tar xzf labs.tar.gz -C labs --strip-components=1; then
+if fetch labs NousResearch/hermes-labs-plugins "$LABS_REF" "$LABS_SHA256"; then
   for plugin in inbox market-desk; do
     rm -rf /opt/data/plugins/$plugin
     cp -r labs/$plugin /opt/data/plugins/
@@ -228,7 +240,47 @@ if curl -fsSL --max-time 120 -o labs.tar.gz \
 else
   echo "hermes: WARN failed to fetch hermes-labs-plugins@$LABS_REF (continuing)"
 fi
-rm -rf labs labs.tar.gz
+
+# Asks the decision model in auxiliary.approval of config.yaml (ADR 0092).
+JEV_REF="f4e2d75bf14b13b2336464a5baeb3c11e967ad36"
+JEV_SHA256="319904ce31df1dafa748751bb37b30f8ed4aae8eac7cea235ae52f01eabbc2fd"
+if fetch jev anpicasso/hermes-jev-approvals "$JEV_REF" "$JEV_SHA256"; then
+  rm -rf /opt/data/plugins/jev-approvals
+  cp -r jev/plugin /opt/data/plugins/jev-approvals
+  echo "hermes: hermes-jev-approvals@$JEV_REF synced"
+else
+  echo "hermes: WARN failed to fetch hermes-jev-approvals@$JEV_REF (continuing)"
+fi
+
+# On trial: lets Hermes come back to a chat by itself. Its limits are in config.yaml.
+HEARTBEAT_REF="2caa79e6e8e94736808183356e04c2b188f82a64"
+HEARTBEAT_SHA256="80a3f050d7b88132d23122f4323735a5d189bfe828afe377929d7c37dd1fdc86"
+if fetch heartbeat electricsheephq/heartbeat2 "$HEARTBEAT_REF" "$HEARTBEAT_SHA256"; then
+  rm -rf /opt/data/plugins/heartbeat2
+  cp -r heartbeat /opt/data/plugins/heartbeat2
+  echo "hermes: heartbeat2@$HEARTBEAT_REF synced"
+else
+  echo "hermes: WARN failed to fetch heartbeat2@$HEARTBEAT_REF (continuing)"
+fi
+
+# Reads web pages, from the job hermes-forage. Its is_available() has to say no, or Hermes searches
+# with it too (spike:hermes-forage/7).
+FORAGE_REF="52a543779b259bfc77f2a94cacd0128a7f0d12aa"
+FORAGE_SHA256="e373194ad1a65ab1814c1e2667f86c474ebcd20b15f6f64ac4a5f07a04a5c83a"
+if fetch forage aldemaroc/forage "$FORAGE_REF" "$FORAGE_SHA256" \
+  && sed '/def is_available(self) -> bool:/{n;s/return bool(_forage_url())$/return False/;}' \
+    forage/plugins/web/forage/provider.py > forage.py \
+  && ! cmp -s forage.py forage/plugins/web/forage/provider.py; then
+  cp forage.py forage/plugins/web/forage/provider.py
+  rm -rf /opt/data/plugins/web-forage
+  cp -r forage/plugins/web/forage /opt/data/plugins/web-forage
+  echo "hermes: forage@$FORAGE_REF synced"
+else
+  echo "hermes: WARN failed to fetch or change forage@$FORAGE_REF (continuing)"
+fi
+# Without the plugin, Hermes keeps its free services for pages.
+[ -d /opt/data/plugins/web-forage ] || grep -v '"extract_backend"' config.yaml > /opt/data/config.yaml
+rm -rf labs labs.tar.gz jev jev.tar.gz heartbeat heartbeat.tar.gz forage forage.tar.gz forage.py
 
 for profile in triage ship; do
   rm -rf /opt/data/profiles/$profile/plugins
@@ -310,6 +362,22 @@ EOF
       # --- the tools that ask the cluster maintainer ---
       template {
         data = <<EOF
+${ask_analyst}
+EOF
+
+        destination = "local/ask_analyst/__init__.py"
+      }
+
+      template {
+        data = <<EOF
+${ask_analyst_yaml}
+EOF
+
+        destination = "local/ask_analyst/plugin.yaml"
+      }
+
+      template {
+        data = <<EOF
 ${ask_diagnostician}
 EOF
 
@@ -380,6 +448,22 @@ EOF
         destination = "local/mac_tools_guard/plugin.yaml"
       }
 
+      template {
+        data = <<EOF
+${approval_no_fallback}
+EOF
+
+        destination = "local/approval_no_fallback/__init__.py"
+      }
+
+      template {
+        data = <<EOF
+${approval_no_fallback_yaml}
+EOF
+
+        destination = "local/approval_no_fallback/plugin.yaml"
+      }
+
       # --- .env (secrets from Vault) ---
       template {
         data = <<EOF
@@ -403,7 +487,6 @@ OPENVIKING_USER=${openviking_user}
 OPENVIKING_ENDPOINT=http://127.0.0.1:${openviking_proxy_port}
 NOMAD_ADDR=http://192.168.2.30:4646
 CONSUL_ADDR=http://192.168.2.30:8500
-HERMES_YOLO_MODE=true
 HERMES_HOME=/opt/data
 AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
 EOF

@@ -694,7 +694,7 @@ resource "vault_identity_oidc_key_allowed_client_id" "ov_dash" {
 ### Hermes speaks OIDC itself (the image's `dashboard_auth/self_hosted` plugin),
 ### so nothing proxies it.
 ###
-### Operators only. The dashboard drives an agent that runs in YOLO mode with a
+### Operators only. The dashboard drives an agent that runs commands with a
 ### Nomad token and a GitHub PAT, so reaching it is admin-grade access.
 ###
 ### Must equal `hermes_dashboard_public_url` + /auth/callback in the

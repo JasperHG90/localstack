@@ -9,7 +9,7 @@
       "telegram",
       "diagnostician"
     ],
-    "description": "[critical] [backup] backup-postgres has not finished successfully in 26 hours, so the newest Postgres dump in GCS is over a day old. A run that failed, is stuck pending or never launched all look the same here. Run `nomad job status backup-postgres` and read the run's pgdump and upload logs.",
+    "description": "[critical] [backup] backup-postgres has not finished successfully in 26 hours, so the newest Postgres dump in GCS is over a day old. A run that failed, is stuck pending or never launched all look the same here. If AlloyDown fires for ubuntu, or did since the last run, the log line may be missing and the backup fine. Run `nomad job status backup-postgres` and read the run's pgdump and upload logs.",
     "pending_period_sec": 0,
     "query_condition": {
       "type": "sql",
@@ -36,7 +36,7 @@
       "telegram",
       "diagnostician"
     ],
-    "description": "[critical] [backup] backup-s3 has not synced every bucket in 26 hours, so at least one SeaweedFS bucket in GCS is over a day old. A run that failed, is stuck pending or never launched all look the same here. Run `nomad job status backup-s3` and read the run's sync log for the bucket that failed.",
+    "description": "[critical] [backup] backup-s3 has not synced every bucket in 26 hours, so at least one SeaweedFS bucket in GCS is over a day old. A run that failed, is stuck pending or never launched all look the same here. If AlloyDown fires for ubuntu, or did since the last run, the log line may be missing and the backup fine. Run `nomad job status backup-s3` and read the run's sync log for the bucket that failed.",
     "pending_period_sec": 0,
     "query_condition": {
       "type": "sql",
