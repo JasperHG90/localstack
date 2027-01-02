@@ -1,0 +1,1 @@
+{"at": "2027-01-02T19:43:01+00:00", "command": "ssh -o BatchMode=yes -i /home/vscode/workspace/.ssh/id_rsa localstack@192.168.2.32 'bash -s' < /tmp/claude-1000/s/133574640528/scratchpad/r1.sh", "exit": 0, "kind": "spike", "n": 1, "schema_version": "1.0"}

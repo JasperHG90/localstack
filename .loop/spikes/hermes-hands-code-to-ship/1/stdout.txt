@@ -1,0 +1,34 @@
+environment of the two processes (names and paths only):
+dashboard pid 75392
+HERMES_HOME=/opt/data
+gateway pid 75398
+HERMES_HOME=/opt/data
+sessions of the desktop app in the main profile:
+[('desktop', 23, 1798918450.24191), ('telegram', 258, 1798916138.463881), ('cron', 2633, 1798884006.674834), ('oneshot', 21, 1798876535.906173), ('subagent', 276, 1798862964.1254761), ('a2a', 26, 1798751152.986166), ('api_server', 63, 1798673808.035229), ('tui', 1, 1789287422.8929048), ('cli', 2, 1777225205.7740293)]
+8
+code:
+def _session_source(session: dict | None) -> str:
+    source = str(session.get("source") or "").strip() if session else ""
+    return source or _resolve_session_platform()
+
+        if sess is not None:
+            source = _session_source(sess)
+            # App-global backends multiplex profiles: prefer the live session's own home.
+            profile = profile_name_for_home(sess.get("profile_home")) or profile
+            session_id = getattr(sess.get("agent"), "session_id", None) or session_key
+        return set_session_vars(
+            session_key=session_key, session_id=session_id, source=source,
+            profile=profile, cwd=resolved, ui_session_id=ui_session_id, cron_session="")
+    return []
+other callers that set a source:
+gateway/session_context.py:304:    ``set_session_vars(async_delivery=False)`` this does NOT latch ``_session_context_engaged``
+gateway/run.py:3614:        return set_session_vars(
+gateway/platforms/api_server.py:3444:        return set_session_vars(
+gateway/run_auto_resume.py:116:    reset_session_vars()
+gateway/run_auto_resume.py:119:    set_session_vars(**route, async_delivery=not unit.get("origin_session_id"), cron_session="",
+gateway/session_tui_side.py:100:        tokens = set_session_vars(session_key=task_id, session_id=task_id, cwd=policy.cwd, profile=profile,
+gateway/run_inbound.py:173:            reset_session_vars()
+gateway/session_kanban.py:272:    tokens = set_session_vars(session_key=route, session_id=session_id,
+cron/scheduler.py:2180:        self._ctx_tokens = set_session_vars(
+tui_gateway/server.py:937:        return set_session_vars(
+tui_gateway/methods_connectors.py:309:    tokens = set_session_vars(source="desktop", profile=_current_profile_name(), cron_session="")
