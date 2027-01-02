@@ -282,6 +282,8 @@ resource "nomad_job" "hermes" {
       github_triage_yaml              = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/github_triage.yaml"))))
       mac_tools_guard                 = trimspace(file("${path.module}/services/hermes/mac_tools_guard.py"))
       mac_tools_guard_yaml            = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/mac_tools_guard.yaml"))))
+      approval_no_fallback            = trimspace(file("${path.module}/services/hermes/approval_no_fallback.py"))
+      approval_no_fallback_yaml       = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/approval_no_fallback.yaml"))))
       plugin_yaml                     = trimspace(yamlencode(yamldecode(file("${path.module}/services/hermes/plugin.yaml"))))
       hermes_dashboard_oidc_client_id = data.vault_identity_oidc_client_creds.hermes_dashboard.client_id
       vault_oidc_issuer               = local.vault_oidc_issuer
@@ -334,6 +336,7 @@ resource "nomad_job" "hermes" {
       email_secret           = "${var.secret_mount}/data/default/hermes/email"
       nomad_secret           = "${var.secret_mount}/data/default/hermes/nomad"
       api_server_secret      = vault_kv_secret_v2.hermes_api_server.path
+      approvals_secret       = vault_kv_secret_v2.hermes_approvals.path
       telegram_allowed_users = var.telegram_allowed_users
       hermes_email_address   = var.hermes_email_address
       hermes_digest_email    = var.hermes_digest_email

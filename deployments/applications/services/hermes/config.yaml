@@ -32,11 +32,15 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "loop-harness", "kmctl"]
+  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "loop-harness", "kmctl"]
   # Hermes installs this one by itself, with tools for every platform.
   disabled: ["hermes-mobile-app-connector"]
   auto_apply: false
   auto_update_check_hours: 0
+  entries:
+    jev-approvals:
+      settings:
+        key_env: "HERMES_APPROVALS_API_KEY"
 
 # Hermes reads the list of plugins it installs by itself from the internet, so the names above
 # are not enough. This also stops it from making an environment beside the one the role builds.
@@ -127,12 +131,21 @@ compression:
   prepare_ahead: false
 
 approvals:
-  mode: "off"
-  # A shortcut can send or delete (ADR 0082). Works with mode off, and blocks when nobody answers.
+  # The model in auxiliary.approval judges a risky command, and the operator gets the rest (ADR 0092).
+  mode: "smart"
+  # Nobody can answer in these turns, so a risky command runs without a check.
+  cron_mode: "approve"
+  unattended_mode: "approve"
+  # A shortcut can send or delete (ADR 0082). Blocks when nobody answers.
   tools:
     mcp__mac__shortcuts_run: ask
 
 auxiliary:
+  # No key here: Hermes would then skip the plugin jev-approvals, which has it in its settings.
+  approval:
+    provider: "typesafe-jev"
+    model: "ollama/clef:27b"
+    base_url: "https://agentgateway.lab.orangecluster.nl/v1/systemone"
   vision:
     provider: "agentgateway"
     model: "gemini/gemini-flash-lite-latest"

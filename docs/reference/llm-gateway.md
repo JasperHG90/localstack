@@ -83,6 +83,7 @@ calls `agentgateway.lab.orangecluster.nl`:
 | `kmctl-knowledge-audit`, kmctl's audit workflow | token | `ollama/deepseek-v4.1-flash:1214` |
 | `kmctl-release`, kmctl's release workflow | token | `ollama/deepseek-v4.1-flash` |
 | `operator`, a person's machine | token | all five |
+| `hermes-approvals`, Hermes's check of risky commands | virtual key | `ollama/clef:27b` |
 | `leo` | virtual key | `local/`, `ollama/` |
 | `local-dev`, apps in development on a person's machine | virtual key | `local/`, `ollama/`, `typesafe/` |
 | `cluster-analyst`, `cluster-diagnostician` | virtual key each | `ollama/deepseek-v4.1-flash:1214`, `embark/embedding` |

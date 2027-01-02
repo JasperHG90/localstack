@@ -65,8 +65,9 @@ Putting the token in the job's environment would restart the job at every
 refresh. The Vault role is bound to that task's name, so the job's main task
 cannot mint the token.
 
-Virtual keys are for a client that cannot send a Vault token: `leo`, and
-`local-dev` for apps in development on a person's machine.
+Virtual keys are for a client that cannot send a Vault token: `leo`,
+`local-dev` for apps in development on a person's machine, and `hermes-approvals`, because
+[Hermes's check of risky commands](/components/hermes.md) takes HTTPS only.
 
 ## The prompt guard
 

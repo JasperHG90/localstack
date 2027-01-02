@@ -17,6 +17,9 @@ OPENVIKING_USER=${openviking_user}
 API_SERVER_KEY={{ .Data.data.key }}
 {{- end }}
 AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
+{{- with secret "${approvals_secret}" }}
+HERMES_APPROVALS_API_KEY={{ .Data.data.API_KEY }}
+{{- end }}
 {{- with secret "${a2a_secret}" }}
 A2A_PEER_TOKENS={{ .Data.data.peer_tokens }}
 {{- end }}
@@ -55,7 +58,6 @@ EOF
     GIT_CONFIG_SYSTEM = "$${NOMAD_TASK_DIR}/gitconfig"
 
     HERMES_HOME            = "/opt/data"
-    HERMES_YOLO_MODE       = "true"
     OPENVIKING_ENDPOINT    = "http://127.0.0.1:${openviking_proxy_port}"
     NOMAD_ADDR             = "http://192.168.2.30:4646"
     CONSUL_ADDR            = "http://192.168.2.30:8500"
@@ -206,9 +208,19 @@ if [ -d model-providers ]; then
   echo "hermes: model-provider plugins synced"
 fi
 
-rm -rf /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
+rm -rf /opt/data/plugins/approval_no_fallback \
+       /opt/data/plugins/ask_diagnostician /opt/data/plugins/ask_maintainer \
        /opt/data/plugins/github_triage /opt/data/plugins/mac_tools_guard
-cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
+cp -r approval_no_fallback ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/plugins/
+
+# Unpacks a pinned commit into the folder $1. Arguments: folder, repository, commit, SHA-256.
+fetch() {
+  curl -fsSL --max-time 120 -o "$1.tar.gz" "https://github.com/$2/archive/$3.tar.gz" \
+    && echo "$4  $1.tar.gz" | shasum -a 256 -c - \
+    && mkdir -p "$1" && tar xzf "$1.tar.gz" -C "$1" --strip-components=1
+}
+
+# When a download fails, the plugins of the last deploy stay.
 
 # A link, because the plugin reads the skills and agents beside its real folder.
 rm -rf /opt/data/plugins/loop-harness
@@ -217,13 +229,9 @@ rm -rf /opt/data/plugins/kmctl
 ln -s "$KMCTL_PLUGIN" /opt/data/plugins/kmctl
 
 # Plugins of Nous Research. Hermes Desktop does not read their pages from here.
-# When this fails, the copies of the last deploy stay.
 LABS_REF="114e41d364297704c6da20bb7ca611fed70fe5d2"
 LABS_SHA256="4a59e5e9dc0957df648afeabc14290063463257ffebc842db4de3281271971f8"
-if curl -fsSL --max-time 120 -o labs.tar.gz \
-     "https://github.com/NousResearch/hermes-labs-plugins/archive/$LABS_REF.tar.gz" \
-   && echo "$LABS_SHA256  labs.tar.gz" | shasum -a 256 -c - \
-   && mkdir -p labs && tar xzf labs.tar.gz -C labs --strip-components=1; then
+if fetch labs NousResearch/hermes-labs-plugins "$LABS_REF" "$LABS_SHA256"; then
   for plugin in inbox market-desk; do
     rm -rf /opt/data/plugins/$plugin
     cp -r labs/$plugin /opt/data/plugins/
@@ -232,7 +240,18 @@ if curl -fsSL --max-time 120 -o labs.tar.gz \
 else
   echo "hermes: WARN failed to fetch hermes-labs-plugins@$LABS_REF (continuing)"
 fi
-rm -rf labs labs.tar.gz
+
+# Asks the decision model in auxiliary.approval of config.yaml (ADR 0092).
+JEV_REF="f4e2d75bf14b13b2336464a5baeb3c11e967ad36"
+JEV_SHA256="319904ce31df1dafa748751bb37b30f8ed4aae8eac7cea235ae52f01eabbc2fd"
+if fetch jev anpicasso/hermes-jev-approvals "$JEV_REF" "$JEV_SHA256"; then
+  rm -rf /opt/data/plugins/jev-approvals
+  cp -r jev/plugin /opt/data/plugins/jev-approvals
+  echo "hermes: hermes-jev-approvals@$JEV_REF synced"
+else
+  echo "hermes: WARN failed to fetch hermes-jev-approvals@$JEV_REF (continuing)"
+fi
+rm -rf labs labs.tar.gz jev jev.tar.gz
 
 for profile in triage ship; do
   rm -rf /opt/data/profiles/$profile/plugins
@@ -384,6 +403,22 @@ EOF
         destination = "local/mac_tools_guard/plugin.yaml"
       }
 
+      template {
+        data = <<EOF
+${approval_no_fallback}
+EOF
+
+        destination = "local/approval_no_fallback/__init__.py"
+      }
+
+      template {
+        data = <<EOF
+${approval_no_fallback_yaml}
+EOF
+
+        destination = "local/approval_no_fallback/plugin.yaml"
+      }
+
       # --- .env (secrets from Vault) ---
       template {
         data = <<EOF
@@ -407,7 +442,6 @@ OPENVIKING_USER=${openviking_user}
 OPENVIKING_ENDPOINT=http://127.0.0.1:${openviking_proxy_port}
 NOMAD_ADDR=http://192.168.2.30:4646
 CONSUL_ADDR=http://192.168.2.30:8500
-HERMES_YOLO_MODE=true
 HERMES_HOME=/opt/data
 AGENTGATEWAY_API_KEY=${llm_proxy_placeholder}
 EOF

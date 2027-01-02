@@ -753,6 +753,14 @@ resource "vault_kv_secret_v2" "agentgateway_virtual_key" {
   })
 }
 
+### Hermes's decision plugin takes HTTPS only, so it cannot use the llm-token-proxy. A
+### job reads only its own prefix, so this is a copy.
+resource "vault_kv_secret_v2" "hermes_approvals" {
+  mount     = var.secret_mount
+  name      = "default/hermes/approvals"
+  data_json = jsonencode({ API_KEY = jsondecode(vault_kv_secret_v2.agentgateway_virtual_key["hermes-approvals"].data_json).API_KEY })
+}
+
 ### The cluster maintainer runs on a RISC-V board without Vault, so a playbook
 ### (bootstrap/playbooks/configure_cluster_maintainer.yml) copies these there. Each
 ### name in a program's secret is the name of a file in that program's folder.
