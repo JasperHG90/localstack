@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "Steps 2 and 3 for the running VM call a bare `limactl`, which the role puts on no PATH; only /opt/nomad/lima-2.3.2/bin/limactl exists. As typed they end in 'command not found'. Step 1 and the older traps use the full path.",
+      "anchor": ".okf/nodes/macbook.md:112",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The comment says forage's log of page addresses stays in memory. Only requests.jsonl does. At log_level info httpx and app/extract.py also write page addresses to stderr, which Nomad keeps on the Mac's disk and Alloy ships to OpenObserve.",
+      "anchor": "deployments/applications/services/hermes-forage.hcl:69",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "ADR 0088's last correction says the first sandbox gets 12 GB so both sandboxes fit at their cap. This change makes it 8 GB, with three containers, and adds no dated correction.",
+      "anchor": ".okf/decisions/0088-hermes-builds-an-approved-plan-in-a-sandbox-of-its-own.md:94",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The page says Hermes asks a free service whenever forage cannot read a page. Hermes 1.1.2 does so only when the call raises, times out or the whole batch fails for a backend reason; one failed page among several, or a page's own HTTP 4xx/5xx, stays an error.",
+      "anchor": ".okf/components/hermes.md:193",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "519cc80630e15819a47368dfa81f19b8bffea6c000d18f56cab4ae5f0274d958",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T02:14:48+00:00",
+  "checklist": null
+}
