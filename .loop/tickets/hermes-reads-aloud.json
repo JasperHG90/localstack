@@ -20,7 +20,8 @@
   "worktree": "/home/vscode/workspace.worktrees/hermes-reads-aloud",
   "branch": "loop/hermes-reads-aloud",
   "stamps": [
-    "80ac44afea3aff24e718732f29f4bc3c7f0fe759cbcb750f463628443e7c83ea"
+    "80ac44afea3aff24e718732f29f4bc3c7f0fe759cbcb750f463628443e7c83ea",
+    "203ad0e983b69f37f3823c2a7a8a50f12f10510a4513ebc0d4e67e93f7bced86"
   ],
   "signoff": {
     "signer": "delegated:jasperginn@gmail.com/claude",
@@ -137,6 +138,6 @@
       "by": "advance"
     }
   ],
-  "by": "process:loopctl/4.1.0",
-  "at": "2026-12-31T13:34:30+00:00"
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T19:08:05+00:00"
 }
