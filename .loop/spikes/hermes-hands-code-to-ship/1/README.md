@@ -6,10 +6,10 @@ tags:
 - spike
 generated:
   by: process:loopctl/4.4.1
-  at: '2027-01-02T19:43:01+00:00'
+  at: '2027-01-02T19:43:14+00:00'
 slug: hermes-hands-code-to-ship
 n: 1
-outcome_written: false
+outcome_written: true
 ---
 
 # Spike hermes-hands-code-to-ship/1
@@ -24,7 +24,13 @@ ssh -o BatchMode=yes -i /home/vscode/workspace/.ssh/id_rsa localstack@192.168.2.
 
 ## Outcome
 
-Not written yet: the plan_spike_note tool writes it.
+Settles R1, from the live install and its code; no test call was made from a desktop chat.
+
+- Desktop chats of the main profile are stored with the source `desktop` (23 of them). `_set_session_context` binds that same value as HERMES_SESSION_SOURCE for each turn, with an empty platform and an empty cron mark. The guard can ask for: no platform, source `desktop`, no cron.
+- The dashboard and the gateway both run with HERMES_HOME=/opt/data, and the plugin opens `$HERMES_HOME/github_triage.db`. So both use one database, and the gateway's look starts what a desktop chat queued.
+- The dashboard passes no event of the turn, so a desktop chat cannot show whether the operator or Hermes started it. The plan accepts that.
+
+To confirm after the deploy: one hand-over from the desktop app.
 
 ## Files
 
