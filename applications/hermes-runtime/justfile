@@ -8,12 +8,28 @@ _tag := ```
     awk '/resource "nomad_job" "hermes_runtime"/ {f=1} f && /version *=/ {gsub(/"/, "", $3); print $3; exit}' ../../deployments/applications/services.tf
     ```
 
+# The loop harness of the role that puts its plugin beside Hermes, so both are one release.
+_loop_commit := `awk '$1 == "macos_hermes_loop_commit:" {print $2}' ../../bootstrap/roles/macos_hermes/defaults/main.yml`
+_loop_version := `awk '$1 == "macos_hermes_loop_version:" {print $2}' ../../bootstrap/roles/macos_hermes/defaults/main.yml`
+
 # Show the image the rebuild recipe would build, without building anything.
 show:
     @echo "image : ghcr.io/jasperhg90/hermes-runtime:{{ _tag }}"
 
+# Build the wheel of loopctl. Its repository is private, so the image cannot fetch it.
+wheel:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    here=$PWD source=$PWD/../../.cache/loop-harness
+    ../../scripts/fetch_loop_harness.sh "{{ _loop_commit }}" "$source"
+    rm -f loop_harness-*.whl constraints.txt
+    cd "$source"
+    SETUPTOOLS_SCM_PRETEND_VERSION="{{ _loop_version }}" uv build --quiet --wheel --out-dir dist
+    cp dist/*.whl "$here"
+    uv export --quiet --frozen --no-dev --no-emit-project --no-hashes > "$here/constraints.txt"
+
 # Build and push the image Hermes's shell, files, Python and browser run in.
-rebuild:
+rebuild: wheel
     #!/usr/bin/env bash
     set -euo pipefail
     image="ghcr.io/jasperhg90/hermes-runtime:{{ _tag }}"

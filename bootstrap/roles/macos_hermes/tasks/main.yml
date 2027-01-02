@@ -148,6 +148,27 @@
   register: macos_hermes_built
   changed_when: "'hermes-built' in macos_hermes_built.stdout"
 
+- name: Fetch the loop harness on this machine
+  become: false
+  delegate_to: localhost
+  ansible.builtin.command:
+    argv:
+      - "{{ playbook_dir }}/../../scripts/fetch_loop_harness.sh"
+      - "{{ macos_hermes_loop_commit }}"
+      - "{{ playbook_dir }}/../../.cache/loop-harness"
+  register: macos_hermes_loop
+  changed_when: "'fetched' in macos_hermes_loop.stdout"
+
+# The plugin reads the other two folders beside its own.
+- name: Copy the loop plugin
+  become: false
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../.cache/loop-harness/plugin/{{ item }}"
+    dest: "{{ macos_hermes_loop_dir }}/"
+    mode: "0644"
+    directory_mode: "0755"
+  loop: [hermes, skills, agents]
+
 - name: Write the voice note script
   become: false
   ansible.builtin.template:

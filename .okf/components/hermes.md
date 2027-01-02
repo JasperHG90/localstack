@@ -226,7 +226,6 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
   The list `hermes_push_branches` in `deployments/applications/variables.tf` says what both
   sandboxes may push to: by default `hermes/` branches, `loop-state` and `refs/loop-landed/`.
   The last two are what `loopctl state push` sends. A changed list works after the next apply.
-  ([ADR 0080](/decisions/0080-the-sandbox-pushes-to-github-through-a-proxy-that-holds-the-token.md)).
 - **Commits** have the GitHub App's bot account as author, which `start.sh` sets for git.
 - **Keys.** The VM has none of the Mac's files, so the host key and Hermes's public key come
   as environment variables. `start.sh` writes them to files and drops the variables.
@@ -247,6 +246,34 @@ measured in [the prototype](/prototypes/hermes-shell-in-a-gvisor-sandbox-over-ss
 - **Task folders.** Nomad mounts `/local`, `/secrets` and `/alloc`
   world-writable. `start.sh` closes them, or the model could swap a mounted file
   for a symlink and have the next restart mount a host path.
+
+## The loop
+
+Hermes works tickets with the operator's loop harness, loopctl, in any repository it clones (ADR 0093).
+
+- **The plugin** `loop-harness` is in Hermes itself. `just macbook` copies it to
+  `/opt/nomad/hermes/loop-harness-4.4.1`, and the `config` task links it. When the files are missing that
+  task fails, because Hermes would start without the gates and not say so.
+- **loopctl** is in the image of the runtime, owned by root. The plugin runs five checks there before each
+  command, which adds about 1.2 seconds (spike:hermes-runs-the-loop/2). When they do not answer, the command is
+  refused.
+- **The harness's repository is private.** So both come from the operator's machine: the playbook and
+  `just rebuild` in `applications/hermes-runtime` fetch the commit that the role names, with the operator's
+  GitHub login. For a new release, change the version and commit in the role, `loopctl_version` in
+  `services.tf` and the devcontainer's pin, which a test compares. Then give the image a new tag, run `just rebuild`
+  and `just macbook`, and apply.
+- **Steps that are the operator's** are asked in Telegram, also with `approvals.mode: "off"`
+  (spike:hermes-runs-the-loop/3). A question waits 15 minutes, and holds up the loop's tools for every other
+  chat. Mail and other agents do not get these tools. Scheduled jobs and Hermes Desktop do, because they have no list in
+  `platform_toolsets`. A question in a job counts as no.
+- **Where the loop applies.** The skill `run-the-loop` has the procedure: use the state on the branch
+  `loop-state`, and ask the operator before setting the loop up.
+- **What Hermes cannot do any more.** In a clone that has `.loop/`, each commit needs a green stamp, in every
+  chat and job. The runtime lacks the tools for this repository's gates, so Hermes cannot commit in a clone of
+  it. The build of a GitHub issue still can: its profile does not have the plugin. `loop-harness` also refuses
+  typed input to a background process, in every repository.
+- **The checks are guardrails.** A model that means to can go round them. The boundary is the push proxy and
+  the operator's merge.
 
 ## Going back to 0.23.4
 
