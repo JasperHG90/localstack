@@ -6,7 +6,7 @@ tags: [decision]
 generated:
   by: process:kmctl/1.2.0
   at: 2027-01-01T21:33:27Z
-status: draft
+status: stable
 sources:
   - resource: "deployments/applications/services/hermes/config.yaml"
   - resource: "deployments/applications/services/hermes/approval_no_fallback.py"
@@ -14,6 +14,9 @@ related:
   - /decisions/0066-hermes-runs-the-model-s-commands-in-a-separate-gvisor-job.md
   - /decisions/0082-hermes-may-run-the-operator-s-shortcuts-after-it-asks.md
   - /prototypes/content-moderation-with-a-decision-model/README.md
+verified:
+  - by: human:JasperHG90
+    at: 2027-01-02T01:39:57Z
 ---
 
 # ADR 0092: A decision model judges Hermes's risky commands
