@@ -3,7 +3,7 @@
   "slug": "alloy-down-alert",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 0,
+  "plan_rounds": 1,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -28,8 +28,27 @@
   "accepted_risks": [],
   "waivers": [],
   "overrides": [],
-  "round": null,
-  "plan_hash": "b900c2b4939a9d790166bc24dc16caf6ddf66708776fb1ab1d50f6aa44e4bb2c",
+  "round": {
+    "kind": "plan",
+    "n": 1,
+    "binds": "1f93b7db0496b117f7572137ffb518111dae27ef574db49bf0580ee0cdbb38ff",
+    "started_at": "2027-01-02T07:48:50+00:00",
+    "passes": [
+      "plan-reviewer"
+    ],
+    "tree": null,
+    "plan_hash": null,
+    "eval_hash": null,
+    "scope": "full",
+    "sent_back": [],
+    "since": null,
+    "returned": {},
+    "chosen": {},
+    "skipped": [],
+    "closed": false,
+    "outcome": null
+  },
+  "plan_hash": "1f93b7db0496b117f7572137ffb518111dae27ef574db49bf0580ee0cdbb38ff",
   "intent": {
     "epic": null,
     "depends_on": [],
@@ -44,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T07:48:36+00:00"
+  "at": "2027-01-02T07:48:50+00:00"
 }
