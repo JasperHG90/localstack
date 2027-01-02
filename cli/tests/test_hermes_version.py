@@ -108,7 +108,7 @@ def test_only_telegram_gets_the_chat_tools() -> None:
     chat = {"mac", "session_search", "delegation", "todo", "vision", "tts"}
     given = {name: sorted(tools) for name, tools in config["platform_toolsets"].items()}
     assert given == {
-        "telegram": sorted(base | chat | {"loopctl"}),
+        "telegram": sorted(base | chat | {"kmctl", "loopctl"}),
         "email": sorted(base),
         "a2a": sorted(base),
     }
