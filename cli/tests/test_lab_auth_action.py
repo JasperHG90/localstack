@@ -349,15 +349,6 @@ def test_default_callers(rendered: dict[str, Any]) -> None:
             "any_ref": True,
             "agentgateway": True,
         },
-        "localstack-claude": {
-            "repository": "JasperHG90/localstack",
-            "ref": None,
-            "environment": "lab",
-            "workflow": "claude-ollama.yaml",
-            "ov_sync": False,
-            "any_ref": True,
-            "agentgateway": True,
-        },
         "kmctl-openviking-sync": {
             "repository": "JasperHG90/kmctl",
             "ref": "refs/heads/main",
