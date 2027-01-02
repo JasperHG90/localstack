@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "resolved",
+      "claim": "Step 4's yes now ends with loopctl state push.",
+      "anchor": "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "resolved",
+      "claim": "Step 5's yes now names loopctl state pull --none, then loopctl state push.",
+      "anchor": "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "resolved",
+      "claim": "Step 3 checks land before building, and Step 6 expects the gh warning and uses the github tools.",
+      "anchor": "deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md",
+      "category": "missing",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "resolved",
+      "claim": "ADR 0093 records the choice, is indexed and is cited by the component page.",
+      "anchor": ".okf/decisions/0093-hermes-works-under-the-loop-harness-built-on-the-operator-s-machine.md",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "2febc7bafc618d9eff2a8eab8277549640e932eb6b8ab08ca35ad2eb0f7d1fe3",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T01:48:52+00:00",
+  "checklist": null
+}
