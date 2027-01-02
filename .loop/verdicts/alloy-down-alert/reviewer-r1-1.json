@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fix",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The page says the operator got false alarms, which states that the backups succeeded. Nobody checked the bucket. Say the alerts fired with the logs missing and that the operator reports the backups ran, or drop the clause.",
+      "anchor": ".okf/components/observability-pipeline.md:168",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The AlloyDown text says 'Nomad does not always place a system job again after a node reconnects' as a known fact. The knowledge page says the cause is unknown, and the plan says it is not proven. Cut the sentence or mark it as a guess.",
+      "anchor": "deployments/applications/openobserve/alerts/cluster-health.json:436",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "Both gcs-backups pages say AlloyDown fires together with a false backup alert. If Alloy was down during the run and has since come back, AlloyDown has cleared while the backup alert still fires. The alert text covers this ('or did since the last run'); the pages do not.",
+      "anchor": "docs/reference/gcs-backups.md:93",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "a6a687821a8eae2c87f54151abcd54861eb2d96b1ef9f81c00185bda26d91eae",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T08:12:43+00:00",
+  "checklist": null
+}
