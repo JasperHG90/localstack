@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "slug": "hermes-heartbeat-trial",
+  "n": 2,
+  "command": "/var/tmp/hb-venv/venv/bin/python /tmp/claude-1000/s/423458436875/scratchpad/heartbeat-check/hb.py kinds",
+  "scripts": [
+    {
+      "source": "/tmp/claude-1000/s/423458436875/scratchpad/heartbeat-check/hb.py",
+      "copy": "files/hb.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/423458436875/scratchpad/heartbeat-check/kinds.py",
+      "copy": "files/kinds.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/423458436875/scratchpad/heartbeat-check/in/mac.py",
+      "copy": "files/mac.py"
+    },
+    {
+      "source": "/tmp/claude-1000/s/423458436875/scratchpad/heartbeat-check/in/tg_part.py",
+      "copy": "files/tg_part.py"
+    }
+  ],
+  "where": "worktree",
+  "head": "bfe7c9f2dd3c742ca751b4a5d22e893e9483ec5b",
+  "fingerprint": "f505e03b28b1163e782e27cab5959e13ad5b51218dcd39fb5e06056f5c45e88c",
+  "started_at": "2027-01-02T07:58:04+00:00",
+  "finished_at": "2027-01-02T08:02:36+00:00",
+  "duration_seconds": 271.337,
+  "timeout_seconds": 600.0,
+  "exit": 0,
+  "timed_out": false,
+  "stdout": "stdout.txt",
+  "stderr": "stderr.txt",
+  "truncated": true,
+  "by": "process:loopctl/4.4.1",
+  "moved_from": null
+}
