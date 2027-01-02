@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "ship-runs-the-loop",
-  "plan_hash": "5f7363bd0fd84e12c3b472513293dd1c42e02d8e313d392388c17066c8bece2f",
+  "plan_hash": "61f55a4d5ddb6b24714bc2be2db79b0d9ee80efdf5bec2f9d902097b60a47321",
   "problems": [
     {
       "id": "P1",
@@ -45,7 +45,7 @@
         ".okf/components/hermes.md",
         "docs/how-to/hand-a-github-issue-to-hermes.md"
       ],
-      "checked_by": "tests on the GitHub lookup, the guard, the trailer and stamp checks and a repository without the loop, and one live build",
+      "checked_by": "tests on the GitHub lookup, the guard, what `github_ship_done` checks and a repository without the loop, and one live build",
       "seen_by": "operator"
     },
     {
