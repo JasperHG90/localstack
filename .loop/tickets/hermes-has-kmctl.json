@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-has-kmctl",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -29,7 +29,7 @@
   "split": "j-20270101T214314+0000-301b6fe4",
   "split_plan_hash": "7b5c159d0682175a611d867c0a87ca371cfc7625b24a72ea690161764032d4c2",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "6c540850e947f50c9614239634815edab9abcb1a",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -172,8 +172,14 @@
       "to": "verifying",
       "at": "2027-01-02T02:26:06+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T02:27:21+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T02:26:32+00:00"
+  "at": "2027-01-02T02:27:21+00:00"
 }
