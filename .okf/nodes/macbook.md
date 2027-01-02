@@ -95,6 +95,35 @@ Last, a person allows Hermes the Mac's apps, once:
   that exists, load the firewall rules first, as above, then run
   `docker network create --opt com.docker.network.bridge.name=ship0 ship`. A network without
   rules reaches the whole LAN.
+- **The job `hermes-forage` needs the Docker network `forage`.** A new VM has it. In a VM that
+  exists, do this before you deploy the job, and do not rebuild the VM for it. The order counts:
+  on the network with the old rules, forage reaches both of Hermes's proxies
+  (spike:hermes-forage/5).
+
+  1. Write the new rules into the VM's file, from the root of this repository:
+
+     ```shell
+     sed -n '/^ *table inet sandbox_egress$/,/^ *EOF$/{s/^      //;/^EOF$/!p;}' \
+       bootstrap/roles/macos_node/templates/sandbox.yaml.j2 |
+       ssh -i .ssh/id_rsa localstack@192.168.2.32 /opt/nomad/lima-2.3.2/bin/limactl shell sandbox \
+         sudo tee /etc/nftables.d/sandbox-egress.nft
+     ```
+
+  2. On the Mac, load them. The second command has to print the rules of `forage0`. When it prints
+     nothing, stop: an empty file loads without an error.
+
+     ```shell
+     /opt/nomad/lima-2.3.2/bin/limactl shell sandbox sudo nft -f /etc/nftables.d/sandbox-egress.nft
+     /opt/nomad/lima-2.3.2/bin/limactl shell sandbox sudo nft list table inet sandbox_egress | grep forage
+     ```
+
+  3. Make the network, and fetch the image, which can take longer than Nomad waits for it:
+
+     ```shell
+     /opt/nomad/lima-2.3.2/bin/limactl shell sandbox docker network create --opt com.docker.network.bridge.name=forage0 forage
+     /opt/nomad/lima-2.3.2/bin/limactl shell sandbox docker pull ghcr.io/aldemaroc/forage@sha256:fbfa3ef909a02d288ff71f0043075d315502c59b701a26895a2d9e56c7319aa5
+     ```
+
 - **Apple's `rsync` stops halfway through a large copy to the Mac.** Two copies of Hermes's
   data hung at 6.4 GB, and rsync 3.5.3 finished the same copy.
 - **Spotlight's indexing is off.** It kept the processor busy after the install, and the

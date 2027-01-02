@@ -251,7 +251,25 @@ if fetch jev anpicasso/hermes-jev-approvals "$JEV_REF" "$JEV_SHA256"; then
 else
   echo "hermes: WARN failed to fetch hermes-jev-approvals@$JEV_REF (continuing)"
 fi
-rm -rf labs labs.tar.gz jev jev.tar.gz
+
+# Reads web pages, from the job hermes-forage. Its is_available() has to say no, or Hermes searches
+# with it too (spike:hermes-forage/7).
+FORAGE_REF="52a543779b259bfc77f2a94cacd0128a7f0d12aa"
+FORAGE_SHA256="e373194ad1a65ab1814c1e2667f86c474ebcd20b15f6f64ac4a5f07a04a5c83a"
+if fetch forage aldemaroc/forage "$FORAGE_REF" "$FORAGE_SHA256" \
+  && sed '/def is_available(self) -> bool:/{n;s/return bool(_forage_url())$/return False/;}' \
+    forage/plugins/web/forage/provider.py > forage.py \
+  && ! cmp -s forage.py forage/plugins/web/forage/provider.py; then
+  cp forage.py forage/plugins/web/forage/provider.py
+  rm -rf /opt/data/plugins/web-forage
+  cp -r forage/plugins/web/forage /opt/data/plugins/web-forage
+  echo "hermes: forage@$FORAGE_REF synced"
+else
+  echo "hermes: WARN failed to fetch or change forage@$FORAGE_REF (continuing)"
+fi
+# Without the plugin, Hermes keeps its free services for pages.
+[ -d /opt/data/plugins/web-forage ] || grep -v '"extract_backend"' config.yaml > /opt/data/config.yaml
+rm -rf labs labs.tar.gz jev jev.tar.gz forage forage.tar.gz forage.py
 
 for profile in triage ship; do
   rm -rf /opt/data/profiles/$profile/plugins
