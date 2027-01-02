@@ -44,8 +44,9 @@ Reopen. Otherwise close MacTools and open it again. You should see `allowed` bes
 Access.
 
 This lets Hermes read mail, notes, messages, WhatsApp, voice memos and your Desktop, Documents
-and Downloads folders. Voice memos from your phone show up after you open Voice Memos on the Mac
-once.
+and Downloads folders. It also reads PDFs and pictures in those folders, a scan included, and
+searches inside them: Spotlight is off on the Mac, so Hermes opens each file itself. Voice memos
+from your phone show up after you open Voice Memos on the Mac once.
 
 ### Step 3: Link Signal
 

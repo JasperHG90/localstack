@@ -127,6 +127,6 @@ Last, a person allows Hermes the Mac's apps, once:
 - **Apple's `rsync` stops halfway through a large copy to the Mac.** Two copies of Hermes's
   data hung at 6.4 GB, and rsync 3.5.3 finished the same copy.
 - **Spotlight's indexing is off.** It kept the processor busy after the install, and the
-  Mac hot.
+  Mac hot. Hermes's `files_search` therefore opens each file itself.
 - **A new VM needs its image.** Ubuntu removes a dated image after some months. Set a new address
   and checksum in the role's defaults then.

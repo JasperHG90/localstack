@@ -1,15 +1,15 @@
 """The MCP server for the operator's apps on the MacBook. MacTools.app starts it.
 
 It reads Calendar, Reminders, Contacts, Mail, Notes, Messages, WhatsApp, Signal, Telegram, Voice
-Memos and three folders, and asks Apple Maps. It writes events, reminders and mail drafts, and it
-controls Spotify. TOOLS is the whole list: no tool sends or deletes anything, because a mail or a
-message can carry instructions for the model. One exception: a shortcut does what the operator
-built it to do, so Hermes's config asks them before `shortcuts_run`.
+Memos, PDFs, pictures and three folders, and asks Apple Maps. It writes events, reminders and mail
+drafts, and it controls Spotify. TOOLS is the whole list: no tool sends or deletes anything, because
+a mail or a message can carry instructions for the model. One exception: a shortcut does what the
+operator built it to do, so Hermes's config asks them before `shortcuts_run`.
 
-Calendar, Reminders, Contacts and Maps go through `MacTools call`. The rest are databases that need
-Full Disk Access, opened read-only. Their formats are Apple's and WhatsApp's own and may change
-with an update. Telegram is a sign-in of its own: `server.py telegram`, once, by a person. A
-package that is not in Python itself is imported by the function that needs it.
+Calendar, Reminders, Contacts, Maps, PDFs and pictures go through `MacTools call`. The rest are
+databases that need Full Disk Access, opened read-only. Their formats are Apple's and WhatsApp's own
+and may change with an update. Telegram is a sign-in of its own: `server.py telegram`, once, by a
+person. A package that is not in Python itself is imported by the function that needs it.
 
 The window of MacTools asks `server.py overview` and `server.py shortcuts`.
 """
@@ -34,6 +34,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import wave
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import closing
@@ -57,9 +58,16 @@ SIGNAL = HOME / "Library/Application Support/Signal"
 # What a person's sign-ins left, for this user only: Signal's key and the Telegram session.
 OWN = HOME / "Library/Application Support/MacTools"
 FOLDERS = ("Desktop", "Documents", "Downloads")
+IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".gif", ".webp")
 APPLE_EPOCH = 978307200
 MAX_TEXT = 20_000
 MAX_ROWS = 100
+# Seconds one search may spend opening files, PDFs and pictures included.
+SEARCH_SECONDS = 60
+# Bytes checked for binary content before a text file is read, and the most of a text file
+# one search reads.
+BINARY_CHECK = 8 * 1024
+SEARCH_BYTES = 4_000_000
 # As Hermes holds an answer. It writes one over 50,000 to a file in its sandbox.
 MAX_ANSWER = 30_000
 CUT = "[cut: this answer was too long, so its end is missing. Ask for less, such as a lower limit.]\n"
@@ -69,6 +77,10 @@ Row = dict[str, Any]
 
 class Refused(Exception):
     """Shown to the model as the answer."""
+
+
+class NotText(Refused):
+    """The file is binary, not text; a search passes over it without calling it broken."""
 
 
 def limited(limit: int) -> int:
@@ -178,14 +190,14 @@ def rows(database: Path, query: str, *values: Any) -> list[Row]:
 # --- Calendar, Reminders and Contacts
 
 
-def call(action: str, **given: Any) -> Any:
+def call(action: str, *, seconds: float = 60, **given: Any) -> Any:
     asked = json.dumps({name: value for name, value in given.items() if value is not None})
     try:
         done = subprocess.run(
-            [APP, "call", action], input=asked, capture_output=True, text=True, timeout=60
+            [APP, "call", action], input=asked, capture_output=True, text=True, timeout=seconds
         )
     except subprocess.TimeoutExpired as error:
-        raise Refused(f"{action} took longer than a minute") from error
+        raise Refused(f"{action} took longer than {seconds:g} seconds") from error
     if done.returncode:
         raise Refused(f"MacTools stopped with status {done.returncode}")
     answer = json.loads(done.stdout)
@@ -900,26 +912,123 @@ def files_list(folder: str = "Documents", name: str = "", limit: int = 50) -> An
     ]
 
 
-def files_read(path: str) -> Row:
-    """The text of one file: plain text, Word, RTF, OpenDocument or a web page."""
-    found = inside(path)
-    if not found.is_file():
-        raise Refused("that is a folder")
-    if found.suffix.lower() in (".doc", ".docx", ".rtf", ".odt", ".html", ".htm"):
+def file_text(found: Path, *, seconds: float = 60, whole: bool = False) -> str:
+    """The text of a file in one of FOLDERS. PDFs and pictures are read on the Mac."""
+    suffix = found.suffix.lower()
+    if suffix == ".pdf" or suffix in IMAGES:
+        text = call("read_text", seconds=seconds, path=str(found))
+        if not isinstance(text, str):
+            raise Refused("this file could not be turned into text")
+        return text
+    if suffix in (".doc", ".docx", ".rtf", ".odt", ".html", ".htm"):
         done = subprocess.run(
             ["/usr/bin/textutil", "-convert", "txt", "-stdout", str(found)],
             capture_output=True,
-            timeout=60,
+            timeout=seconds,
         )
         if done.returncode:
             raise Refused("this file could not be turned into text")
         raw = done.stdout
     else:
         with found.open("rb") as file:
-            raw = file.read(MAX_TEXT * 4)
+            start = file.read(BINARY_CHECK)
+            if b"\0" in start:
+                raise NotText("this is not a text file")
+            if whole:
+                raw = start + file.read(SEARCH_BYTES - len(start))
+            else:
+                raw = start + file.read(MAX_TEXT * 4 - len(start))
     if b"\0" in raw:
-        raise Refused("this is not a text file")
-    return {"path": path, "text": cut(raw.decode("utf-8", "replace"))}
+        raise NotText("this is not a text file")
+    return raw.decode("utf-8", "replace")
+
+
+def files_read(path: str) -> Row:
+    """The text of one file: plain text, Word, RTF, OpenDocument, a web page, a PDF or a picture,
+    the last two read on the Mac."""
+    found = inside(path)
+    if not found.is_file():
+        raise Refused("that is a folder")
+    return {"path": path, "text": cut(file_text(found))}
+
+
+def files_search(text: str, folder: str = "", limit: int = 20) -> Row:
+    """Files whose text contains this text, in Desktop, Documents or Downloads, last changed first.
+    Opens each file itself, because Spotlight is off on the MacBook. `skipped` is how many files
+    could not be read, with a few paths in `skipped_paths`; `incomplete` says that the time ran
+    out before every file was searched."""
+    asked = " ".join(text.split()).lower()
+    if not asked:
+        raise Refused("give the text to find")
+    if folder and folder not in FOLDERS:
+        raise Refused(f"only {', '.join(FOLDERS)} can be searched")
+    candidates: list[tuple[float, int, Path]] = []
+    for name in (folder,) if folder else FOLDERS:
+        top = inside(name)
+        if not top.is_dir():
+            raise Refused("that is a file")
+        for path in top.rglob("*"):
+            if path.is_symlink() or not path.is_file():
+                continue
+            if any(part.startswith(".") for part in path.relative_to(top).parts):
+                continue
+            try:
+                state = path.stat()
+            except OSError:
+                continue
+            candidates.append((state.st_mtime, state.st_size, path))
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    wanted = limited(limit)
+    deadline = time.monotonic() + SEARCH_SECONDS
+    found: list[tuple[float, Row]] = []
+    skipped: list[str] = []
+    incomplete = False
+    unsearched = 0
+    for index, (changed, size, path) in enumerate(candidates):
+        if len(found) >= wanted:
+            break
+        left = deadline - time.monotonic()
+        if left <= 0:
+            incomplete = True
+            unsearched = len(candidates) - index
+            break
+        try:
+            content = file_text(path, seconds=min(60.0, left), whole=True)
+        except NotText:
+            continue
+        except (Refused, OSError, subprocess.SubprocessError):
+            if time.monotonic() >= deadline:
+                incomplete = True
+                unsearched = len(candidates) - index
+                break
+            skipped.append(str(path.relative_to(HOME.resolve())))
+            continue
+        flat = " ".join(content.split())
+        at = flat.lower().find(asked)
+        if at < 0:
+            continue
+        snippet = flat[max(0, at - 80) : at + len(asked) + 80]
+        found.append(
+            (
+                changed,
+                {
+                    "path": str(path.relative_to(HOME.resolve())),
+                    "changed": when(changed),
+                    "size": size,
+                    "snippet": snippet,
+                },
+            )
+        )
+    answer: Row = {"incomplete": incomplete}
+    if incomplete:
+        answer["note"] = (
+            f"the search stopped after {SEARCH_SECONDS:g} seconds: {unsearched} "
+            f"file{'s' if unsearched != 1 else ''} not searched"
+        )
+    answer["found"] = [row for _, row in found[:wanted]]
+    answer["skipped"] = len(skipped)
+    answer["skipped_paths"] = skipped[:5]
+    return answer
 
 
 # --- Spotify
@@ -1192,6 +1301,7 @@ TOOLS = (
     telegram_read,
     files_list,
     files_read,
+    files_search,
     spotify_now,
     spotify_control,
     shortcuts_list,

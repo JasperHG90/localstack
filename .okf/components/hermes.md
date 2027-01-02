@@ -618,6 +618,14 @@ the Mac.
 - **Maps** is MapKit, in `main.swift`. It takes addresses and never the Mac's location. It also
   finds a place for a made-up address, so an answer names both places
   (spike:hermes-shortcuts-memos-maps/1).
+- **PDFs and pictures are read on the Mac.** `files_read` hands a PDF or a picture to
+  `MacTools call read_text` in `main.swift`: PDFKit gives a PDF's text, and Vision reads a picture
+  or the pages of a PDF with no text layer. **`files_search` opens each file itself,** because
+  Spotlight is off on the MacBook at the operator's wish. It searches the text of files in the
+  three folders, PDFs and pictures included, newest files first, and gives a snippet for each
+  match. It reports how many files it could not read and stops after 60 seconds with a note when it
+  has not seen every file. Binary files such as archives are passed over without being called
+  broken. A PDF page with text and a scanned page in the same file are both read.
 - **`mac_tools_guard` keeps the tools for the operator's own messages.** It is a plugin with Hermes's
   `pre_tool_call` hook. Other sessions still see the tool names. The one exception is a scheduled
   job that has only the `mac` tools and whose answer only the operator gets
