@@ -1,0 +1,86 @@
+[   0.0] operator sends: STEP_base please
+[   6.7] operator sends: STEP_a please
+[   8.9] operator sends: /pulse ok w_z5exldcw
+[   9.1]   reply: w_z5exldcw active · role · role · every · next 2027-01-02 11:00 CET · today 0/1 | Next at Sat 02 Jan 11:00, then every 2h. · role: runs until you or the agent end it (/pulse cancel w_z5exldcw)
+[   9.1] operator sends: /pulse run w_z5exldcw
+[  11.1]   reply: Queued w_z5exldcw: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  19.1] operator sends: /pulse run w_z5exldcw
+[  20.3]   reply: Queued w_z5exldcw: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  28.3] after 2 role runs (budget 1): [('role', 'done', '', '', 1, 0), ('role', 'skipped', 'role_budget', '', 0, 0)]
+[  28.3] operator sends: /pulse ok w_svvhossm
+[  28.5]   reply: w_svvhossm active · rec0 · every · next 2027-01-02 11:00 CET | Next at Sat 02 Jan 11:00, then every 2h. Expires Sat 09 Jan 09:00.
+[  28.5] operator sends: /pulse run w_svvhossm
+[  29.6]   reply: Queued w_svvhossm: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  37.6] operator sends: /pulse ok w_5hj4vhyj
+[  37.8]   reply: w_5hj4vhyj active · rec1 · every · next 2027-01-02 11:00 CET | Next at Sat 02 Jan 11:00, then every 2h. Expires Sat 09 Jan 09:00.
+[  37.8] operator sends: /pulse run w_5hj4vhyj
+[  38.8]   reply: Queued w_5hj4vhyj: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  46.8] operator sends: /pulse ok w_p65weexv
+[  47.0]   reply: w_p65weexv active · rec2 · every · next 2027-01-02 11:00 CET | Next at Sat 02 Jan 11:00, then every 2h. Expires Sat 09 Jan 09:00.
+[  47.0] operator sends: /pulse run w_p65weexv
+[  48.0]   reply: Queued w_p65weexv: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  56.0] operator sends: /pulse ok w_4gwodjgl
+[  56.2]   reply: w_4gwodjgl active · rec3 · every · next 2027-01-02 11:01 CET | Next at Sat 02 Jan 11:01, then every 2h. Expires Sat 09 Jan 09:00.
+[  56.2] operator sends: /pulse run w_4gwodjgl
+[  57.2]   reply: Queued w_4gwodjgl: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  65.2] operator sends: /pulse ok w_2bggh5r5
+[  65.4]   reply: w_2bggh5r5 active · rec4 · every · next 2027-01-02 11:01 CET | Next at Sat 02 Jan 11:01, then every 2h. Expires Sat 09 Jan 09:00.
+[  65.4] operator sends: /pulse run w_2bggh5r5
+[  66.4]   reply: Queued w_2bggh5r5: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  74.4] operator sends: /pulse ok w_pywpeoj5
+[  74.6]   reply: w_pywpeoj5 active · rec5 · every · next 2027-01-02 11:01 CET | Next at Sat 02 Jan 11:01, then every 2h. Expires Sat 09 Jan 09:00.
+[  74.6] operator sends: /pulse run w_pywpeoj5
+[  75.6]   reply: Queued w_pywpeoj5: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  83.6] after 6 recurring runs: [('role', 'done', '', '', 1, 0), ('role', 'skipped', 'role_budget', '', 0, 0), ('rec0', 'done', '', '', 1, 0), ('rec1', 'done', '', '', 1, 0), ('rec2', 'done', '', 'message_held:daily_message_cap', 0, 1), ('rec3', 'skipped', 'daily_model_cap', '', 0, 0), ('rec4', 'skipped', 'daily_model_cap', '', 0, 0), ('rec5', 'skipped', 'daily_model_cap', '', 0, 0)]
+[  83.6] child armed in a wake: [('WAKE STEP_rec2', 'tool_call', '{"arguments":{"action":"create","note":"STEP_c go","title":"child","trigger":{"at":"in 10s","kind":"at"}},"name":"pulse"}', '{"ok": true, "armed": false, "wake": {"session_key": "agent:main:telegram:dm:1001", "note": "STEP_c go", "kind": "at", "id": "w_y26i62zr", "platform": "telegram", "chat_type": "dm", "chat_id": "1001", "armed_session_id": "20270102_080008_1e16d734", "creator": "agent", "created_in": "wake_turn", "parent_wake_id": "w_svvhossm", "depth": 1, "title": "child", "reason": "", "scratch": "", "trigger_json": {"kind": "at", "at": "in 10s"}, "probe_state_json": null, "deadline_at": null, "base_interval_s": null, "eff_interval_s": null, "pacing_min_s": null, "pacing_max_s": null, "babysit": false, "urgent": false, "cancel_on_reply": false, "max_fires": null, "expires_at": 1800086438.1669116, "status": "')]
+[  83.6] finals sent: ['final STEP_base', 'final STEP_a', 'final STEP_role', 'final STEP_rec2', 'final STEP_rec']
+[  83.6] operator sends: /pulse status
+[  84.8]   reply: HeartBeat 2.0: on · poller alive | allow_gateway_injection: true | Local time: 2027-01-02 09:01 CET · zone Europe/Amsterdam (plugin setting) · quiet: off in settings, off now | Today: fires 4 · checks 0 · model wakes 4/4 · messages 3/3 · engaged 0 · in / cached / written / out: 90 / 0 / 0 / 45 | Active items: 7 · next due: 2027-01-02 10:49 CET | Limits: 8 of 50 items in this chat, 8 of 200 in this profile (check-in, own time and keep-warm don't count; the owner can raise max_active / max_active_profile in settings) | 9 unpriced calls not counted | w_svvhossm active · rec0 · every · next 2027-01-02 11:12 CET | w_5hj4vhyj active · rec1 · every · next 2027-01-02 10:59 CET | w_p65weexv active · rec2 · every · next 2027-01-02 10:49 CET | w_4gwodjgl active · rec3 · every · next 2027-01-02 11:01 CET | w_2bggh5r5 active · rec4 · every · next 2027-01-02 11:01 CET | w_pywpeoj5 active · rec5 · every · next 2027-01-02 11:01 CET | w_z5exldcw active · role · role · every · resting until tomorrow · today 1/1 | w_y26i62zr proposed · child · at · next 2027-01-02 09:00 CET
+[  84.8] == owner's own one-time reminders past both caps
+[  84.8] operator sends: /pulse add in 5s STEP_own0 mine
+[  85.1]   reply: w_xw5ou34e active · STEP_own0 mine · at · next 2027-01-02 09:01 CET | Clamped expires: None → 1800086489.759817 (max_lifetime) | Cache: custom TTL unknown (cold ≥0m) | Fires once at Sat 02 Jan 09:01. Expires Sat 16 Jan 09:01.
+[  85.1] operator sends: /pulse add in 5s STEP_own1 mine
+[  86.1]   reply: w_oj4csrwh active · STEP_own1 mine · at · next 2027-01-02 09:01 CET | Clamped expires: None → 1800086489.9509225 (max_lifetime) | Cache: custom TTL unknown (cold ≥0m) | Fires once at Sat 02 Jan 09:01. Expires Sat 16 Jan 09:01.
+[  86.1] operator sends: /pulse add in 5s STEP_own2 mine
+[  87.1]   reply: w_757nd4vp active · STEP_own2 mine · at · next 2027-01-02 09:01 CET | Clamped expires: None → 1800086490.9970012 (max_lifetime) | Cache: custom TTL unknown (cold ≥0m) | Fires once at Sat 02 Jan 09:01. Expires Sat 16 Jan 09:01.
+[ 112.1] [('STEP_own0 mine', 'done', '', '', 1, 0), ('STEP_own1 mine', 'done', '', '', 1, 0), ('STEP_own2 mine', 'done', '', '', 1, 0)]
+[ 112.1] operator sends: /pulse status
+[ 113.3]   reply: HeartBeat 2.0: on · poller alive | allow_gateway_injection: true | Local time: 2027-01-02 09:01 CET · zone Europe/Amsterdam (plugin setting) · quiet: off in settings, off now | Today: fires 7 · checks 0 · model wakes 7/4 · messages 6/3 · engaged 0 · in / cached / written / out: 150 / 0 / 0 / 75 | Active items: 7 · next due: 2027-01-02 10:49 CET | Limits: 8 of 50 items in this chat, 8 of 200 in this profile (check-in, own time and keep-warm don't count; the owner can raise max_active / max_active_profile in settings) | 9 unpriced calls not counted | w_svvhossm active · rec0 · every · next 2027-01-02 11:12 CET | w_5hj4vhyj active · rec1 · every · next 2027-01-02 10:59 CET | w_p65weexv active · rec2 · every · next 2027-01-02 10:49 CET | w_4gwodjgl active · rec3 · every · next 2027-01-02 11:01 CET | w_2bggh5r5 active · rec4 · every · next 2027-01-02 11:01 CET | w_pywpeoj5 active · rec5 · every · next 2027-01-02 11:01 CET | w_z5exldcw active · role · role · every · resting until tomorrow · today 1/1 | w_y26i62zr proposed · child · at · next 2027-01-02 09:00 CET
+[ 113.3] == spend [('agent_spend:agent:main:telegram:dm:1001:2027-01-02', '{"cost_microusd":0,"unpriced_calls":9}')]
+[ 113.7] gateway log heartbeat lines:
+=== trial
+[   0.0] operator sends: STEP_base please
+[   6.7]     STEP_base | tool_call {"arguments":{"action":"list"},"name":"pulse"} => {"ok": true, "wakes": []}
+[   6.7] operator sends: /pulse status
+[   8.9]   reply: HeartBeat 2.0: on · poller alive | allow_gateway_injection: true | Local time: 2027-01-02 09:00 CET · zone Europe/Amsterdam (plugin setting) · quiet: 22:00-08:00 (default), off now | Today: fires 0 · checks 0 · model wakes 0/4 · messages 0/3 · engaged 0 · in / cached / written / out: 0 / 0 / 0 / 0 | Active items: 0 · next due: none | Limits: 0 of 50 items in this chat, 0 of 200 in this profile (check-in, own time and keep-warm don't count; the owner can raise max_active / max_active_profile in settings)
+[   8.9] settings lines: []
+[   8.9] operator sends: STEP_a please
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"STEP_w1 go","title":"one","trigger":{"at":"in 10s","kind":"at"}},"name":"pulse"} => {"ok": true, "armed": false, "wake": {"session_key": "agent:main:telegram:dm:1001", "note": "STEP_w1 go", "kind": "at", "id": "w_jq4725a6", "platform": "telegram", "chat_type": "dm", "chat_id": "1001", "armed_session_id": "20270102_080008_184773cb", "creator":
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"STEP_w2 go","owner_asked":true,"title":"asked","trigger":{"at":"in 10s","kind":"at"}},"nam => {"ok": true, "armed": false, "wake": {"session_key": "agent:main:telegram:dm:1001", "note": "STEP_w2 go", "kind": "at", "id": "w_mzwp3g7m", "platform": "telegram", "chat_type": "dm", "chat_id": "1001", "armed_session_id": "20270102_080008_184773cb", "creator":
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"STEP_w3 go","title":"rec","trigger":{"every":"2h","kind":"every"}},"name":"pulse"} => {"ok": true, "armed": false, "wake": {"session_key": "agent:main:telegram:dm:1001", "note": "STEP_w3 go", "kind": "every", "id": "w_vgj6u5jl", "platform": "telegram", "chat_type": "dm", "chat_id": "1001", "armed_session_id": "20270102_080008_184773cb", "creato
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"STEP_w4 go","role":true,"title":"role","trigger":{"every":"2h","kind":"every"}},"name":"pu => {"ok": true, "armed": false, "wake": {"session_key": "agent:main:telegram:dm:1001", "note": "STEP_w4 go", "kind": "every", "id": "w_2yl7cse7", "platform": "telegram", "chat_type": "dm", "chat_id": "1001", "armed_session_id": "20270102_080008_184773cb", "creato
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"x","title":"s_file","trigger":{"kind":"file","path":"/tmp/claude-1000/s/423458436875/scrat => {"error": "source_disabled", "detail": ""}
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"x","title":"s_command","trigger":{"command":["git","status"],"kind":"command"}},"name":"pu => {"error": "source_disabled", "detail": ""}
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"x","title":"s_url","trigger":{"kind":"url","url":"https://example.com"}},"name":"pulse"} => {"error": "source_disabled", "detail": ""}  [Tool loop warning: same_tool_failure_warning; count=3; pulse has failed 3 times this turn. This looks like a loop. Do not switch to text-only replies; keep using tools, but diagnose before retrying. First inspect th
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"x","title":"s_process","trigger":{"kind":"process","pid":1}},"name":"pulse"} => {"error": "source_disabled", "detail": ""}  [Tool loop warning: same_tool_failure_warning; count=4; pulse has failed 4 times this turn. This looks like a loop. Do not switch to text-only replies; keep using tools, but diagnose before retrying. First inspect th
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"x","title":"s_kanban_completed","trigger":{"kind":"kanban_completed"}},"name":"pulse"} => {"error": "source_disabled", "detail": ""}  [Tool loop warning: same_tool_failure_warning; count=5; pulse has failed 5 times this turn. This looks like a loop. Do not switch to text-only replies; keep using tools, but diagnose before retrying. First inspect th
+[  11.1]     STEP_a | tool_call {"arguments":{"action":"create","note":"x","title":"s_owner_silent","trigger":{"after":"1h","kind":"owner_silent"}},"name":"pulse" => {"error": "source_disabled", "detail": ""}  [Tool loop warning: same_tool_failure_warning; count=6; pulse has failed 6 times this turn. This looks like a loop. Do not switch to text-only replies; keep using tools, but diagnose before retrying. First inspect th
+[  31.1] wakes [('one', 'at', 'proposed', ''), ('asked', 'at', 'proposed', ''), ('rec', 'every', 'proposed', ''), ('role', 'every', 'proposed', '')]
+[  31.1] occurrences []
+[  31.1] operator sends: /pulse ok w_mzwp3g7m
+[  32.3]   reply: w_mzwp3g7m active · asked · at · next 2027-01-02 09:00 CET · you asked | Due now; it fires on the next check. Counts as your own reminder: not muted or capped. Wakes are at least 10 min apart, so it can land a few minutes late. Expires Sat 16 Jan 09:00.
+[  32.3] operator sends: /pulse ok w_vgj6u5jl
+[  33.5]   reply: w_vgj6u5jl active · rec · every · next 2027-01-02 11:00 CET | Next at Sat 02 Jan 11:00, then every 2h. Wakes are at least 10 min apart, so it can land a few minutes late. Expires Sat 09 Jan 09:00. // final STEP_w2
+[  33.5] operator sends: /pulse run w_vgj6u5jl
+[  35.5]   reply: Queued w_vgj6u5jl: it runs on the next check, under the usual checks (busy chat, quiet hours, daily caps).
+[  55.5] in quiet hours, occurrences [('asked', 'done', '', '', 1), ('rec', 'pending', 'wake_spacing', '', 0)]
+[  55.5] wakes that ran: ['WAKE STEP_w2']
+[  55.5] operator sends: STEP_up please
+[  57.6]     STEP_up | tool_call {"arguments":{"action":"update","id":"w_vgj6u5jl","note":"changed by the model"},"name":"pulse"} => {"error": "needs_owner_ok"}
+[  57.6]     STEP_up | tool_call {"arguments":{"action":"resume","id":"w_2yl7cse7"},"name":"pulse"} => {"error": "needs_owner_ok"}
+[  57.6] operator sends: /pulse add in 1h owner note
+[  58.8]   reply: w_nr4uixgf active · owner note · at · next 2027-01-02 10:01 CET | Clamped expires: None → 1800086462.4838362 (max_lifetime) | Cache: custom TTL unknown (cold ≥0m) | Fires once at Sat 02 Jan 10:01. Wakes are at least 10 min apart, so it can land a few minutes late. Expires Sat 16 Jan 09:01.
+[  58.8] operator sends: STEP_up2 please
+[  60.8]     STEP_up2 | tool_call {"arguments":{"action":"update","id":"w_nr4uixgf","note":"rewritten by the model"},"name":"pulse"} => {"ok": true, "armed": true, "wake": {"session_key": "agent:main:telegram:dm:1001", "note": "rewritten by the model", "kind": "at", "id": "w_nr4uixgf", "platform": "telegram", "chat_type": "dm", "chat_id": "1001", "armed_session_id": "20270102_080008_184773cb",
+[  60.8] owner wake now [('rewritten by the model', 'active', 'user', 1)]
+[  61.2] gateway log heartbeat lines:
