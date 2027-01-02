@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "slug": "ship-keeps-the-operators-comments",
+  "plan_hash": "b07847daacec67f5edafcf9d72b1aa6060139864e3f1cbdaadd810835733a10d",
+  "problems": [
+    {
+      "id": "P1",
+      "text": "A comment of the operator is lost when the run that got it dies."
+    },
+    {
+      "id": "P2",
+      "text": "The fallback model cannot go on with ship's chat, so a short outage of the model gateway ends the run."
+    },
+    {
+      "id": "P3",
+      "text": "Ship's GitHub tools refuse its own pull request, and a chat in its profile gets a refusal meant for another agent."
+    },
+    {
+      "id": "P4",
+      "text": "Ship sometimes answers on a pull request with one line that does not say what it did."
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "A run that dies loses no work that the operator asked for."
+    },
+    {
+      "id": "G2",
+      "text": "Ship's tools and refusals fit its task."
+    },
+    {
+      "id": "G3",
+      "text": "The operator can read on the pull request what each run did."
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "change": "The next run gets the task of a run that ended without an answer",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P1",
+      "fixes_index": 0,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/github_ship.py",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "a test with a comment, a run that dies, and a second comment",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O2",
+      "change": "A short outage of the model gateway does not move ship to another model",
+      "kind": "behaviour",
+      "goal": "G1",
+      "goal_index": 0,
+      "fixes": "P2",
+      "fixes_index": 1,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/ship_profile.yaml",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "a test on the rendered profile",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O3",
+      "change": "Ship reads its own pull request, and a refusal says what to do instead",
+      "kind": "behaviour",
+      "goal": "G2",
+      "goal_index": 1,
+      "fixes": "P3",
+      "fixes_index": 2,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/github_ship.py",
+        "deployments/applications/services/hermes/github_triage.py",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests on both guards, for this pull request, another one, and a desktop chat",
+      "seen_by": "operator"
+    },
+    {
+      "id": "O4",
+      "change": "Every answer of ship says what it changed, what it ran and what it could not",
+      "kind": "behaviour",
+      "goal": "G3",
+      "goal_index": 2,
+      "fixes": "P4",
+      "fixes_index": 3,
+      "needs": [],
+      "needs_index": [],
+      "touches": [
+        "deployments/applications/services/hermes/github_ship.py",
+        "deployments/applications/services/hermes/github_triage.py",
+        ".okf/components/hermes.md"
+      ],
+      "checked_by": "tests with a list that lacks its last bracket, and with a text of one line",
+      "seen_by": "operator"
+    }
+  ]
+}
