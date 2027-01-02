@@ -8,3 +8,4 @@
 {"at": "2027-01-02T19:26:59+00:00", "by": "stamp", "kind": "state-write", "schema_version": "1.0", "stage": "building"}
 {"at": "2027-01-02T19:27:06+00:00", "by": "advance", "from": "building", "kind": "transition", "schema_version": "1.0", "to": "verifying"}
 {"at": "2027-01-02T19:27:09+00:00", "binds": "86a191a42963d7ebc49425f3afab308e685ccd25f573bf44ada96bbcccad5a50", "kind": "round-start", "n": 1, "passes": ["reviewer"], "round_kind": "review", "schema_version": "1.0", "tree": "bc4965042ea02a277a564a9134a03a3700a75fae"}
+{"at": "2027-01-02T19:37:42+00:00", "code": "plan-invalidated", "from": "verifying", "kind": "block", "message": "The operator rejected the design on 2027-01-02: no GitHub issue and no tap between them and ship. The main agent starts ship directly, and ship answers in its own chat with its tools.", "notified": false, "schema_version": "1.0"}

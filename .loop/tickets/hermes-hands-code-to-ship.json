@@ -1,13 +1,19 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-hands-code-to-ship",
-  "stage": "verifying",
+  "stage": "blocked",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
-  "blocker": null,
+  "blocker": {
+    "code": "plan-invalidated",
+    "message": "The operator rejected the design on 2027-01-02: no GitHub issue and no tap between them and ship. The main agent starts ship directly, and ship answers in its own chat with its tools.",
+    "plan_hash": "d1629bd6b5b2b9990f6204e84f500a442f6ce25320037b0c1a9f979698951cb1",
+    "at": "2027-01-02T19:37:42+00:00",
+    "resign_eval": false
+  },
   "fix": null,
   "ask": "j-20270102T185641+0000-04a53b1e",
   "split": "j-20270102T185805+0000-4b7b0b91",
@@ -184,8 +190,14 @@
       "to": "verifying",
       "at": "2027-01-02T19:27:06+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2027-01-02T19:37:42+00:00",
+      "by": "block"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:27:09+00:00"
+  "at": "2027-01-02T19:37:42+00:00"
 }
