@@ -35,6 +35,10 @@ macos_hermes_sources:
   - name: openviking
     url: https://github.com/volcengine/OpenViking
     commit: 9f150ece247ad683494ab172d738023bd6dc6170
+  # Tag v1.5.0. Its plugin for Hermes. The image of hermes-runtime has the command, of this commit.
+  - name: kmctl
+    url: https://github.com/JasperHG90/kmctl
+    commit: d0a94d5ba9b266f221f4b7f6575d1a2806c9acde
 
 # The loop harness: its plugin for Hermes here, and loopctl in the image of hermes-runtime, whose
 # justfile reads both lines. `loopctl_version` in deployments/applications/services.tf names the

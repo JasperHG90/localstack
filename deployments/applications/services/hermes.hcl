@@ -145,9 +145,11 @@ set -e
 
 # First, so that a stop here changes nothing. Hermes says nothing about a plugin it
 # cannot find, and would run without the loop's gates.
-for part in hermes skills agents; do
-  if [ ! -d "${hermes_loop_plugin}/$part" ]; then
-    echo "hermes: ${hermes_loop_plugin}/$part is missing: run \`just macbook\` in bootstrap/" >&2
+KMCTL_PLUGIN="${hermes_install}/kmctl/packages/kmctl/apm"
+for folder in "${hermes_loop_plugin}/hermes" "${hermes_loop_plugin}/skills" \
+              "${hermes_loop_plugin}/agents" "$KMCTL_PLUGIN"; do
+  if [ ! -d "$folder" ]; then
+    echo "hermes: $folder is missing: run \`just macbook\` in bootstrap/" >&2
     exit 1
   fi
 done
@@ -211,6 +213,8 @@ cp -r ask_diagnostician ask_maintainer github_triage mac_tools_guard /opt/data/p
 # A link, because the plugin reads the skills and agents beside its real folder.
 rm -rf /opt/data/plugins/loop-harness
 ln -s "${hermes_loop_plugin}/hermes" /opt/data/plugins/loop-harness
+rm -rf /opt/data/plugins/kmctl
+ln -s "$KMCTL_PLUGIN" /opt/data/plugins/kmctl
 
 # Plugins of Nous Research. Hermes Desktop does not read their pages from here.
 # When this fails, the copies of the last deploy stay.
