@@ -1,0 +1,217 @@
+warning: `VIRTUAL_ENV=/home/vscode/workspace/cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.14.2, syrupy-5.5.3, respx-0.23.1, textual-snapshot-1.0.0, asyncio-1.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 2774 items / 27 deselected / 2747 selected
+
+tests/api/test_grants.py ............                                    [  0%]
+tests/api/test_haproxy.py ...............                                [  0%]
+tests/api/test_secrets.py ........                                       [  1%]
+tests/api/test_services.py ........................                      [  2%]
+tests/api/test_status.py .....                                           [  2%]
+tests/api/test_vault_reads.py .........                                  [  2%]
+tests/auth/test_broker.py ...................                            [  3%]
+tests/auth/test_session.py ..........................                    [  4%]
+tests/auth/test_vault.py ..............................                  [  5%]
+tests/auth/test_vault_token_file.py ...............                      [  5%]
+tests/commands/test_auth_commands.py ................................... [  7%]
+........                                                                 [  7%]
+tests/commands/test_breakglass.py .....................                  [  8%]
+tests/commands/test_breakglass_probes.py ..........                      [  8%]
+tests/commands/test_breakglass_runbook_facts.py ............             [  9%]
+tests/commands/test_deps.py ..............                               [  9%]
+tests/commands/test_monitor_command.py .....                             [  9%]
+tests/commands/test_read_commands.py ................................... [ 11%]
+.                                                                        [ 11%]
+tests/commands/test_token_command.py ........                            [ 11%]
+tests/commands/test_token_s3_command.py ......                           [ 11%]
+tests/test_agent_tooling.py ....................................         [ 12%]
+tests/test_agentgateway.py ........................................      [ 14%]
+tests/test_agentgateway_agent_action.py .......                          [ 14%]
+tests/test_agentgateway_model_sync.py ................                   [ 15%]
+tests/test_alloy.py .................................................... [ 17%]
+....................                                                     [ 17%]
+tests/test_api_consul.py ..........                                      [ 18%]
+tests/test_api_nomad.py ..............                                   [ 18%]
+tests/test_api_vault.py .....                                            [ 18%]
+tests/test_ask_agent_skill.py .F..........                               [ 19%]
+tests/test_backup_coverage.py .............                              [ 19%]
+tests/test_bootstrap_dns_fallback.py ...                                 [ 19%]
+tests/test_bootstrap_hashicorp_key.py ......                             [ 20%]
+tests/test_branding.py ...........                                       [ 20%]
+tests/test_check_openviking_config.py ..........                         [ 20%]
+tests/test_ci_workflow.py ..                                             [ 20%]
+tests/test_cluster_c4.py ....                                            [ 21%]
+tests/test_cluster_maintainer.py ..............................          [ 22%]
+tests/test_config.py ......                                              [ 22%]
+tests/test_devcontainer_path.py ...                                      [ 22%]
+tests/test_devcontainer_volumes.py ........                              [ 22%]
+tests/test_dex.py .....................                                  [ 23%]
+tests/test_docs_index.py ..                                              [ 23%]
+tests/test_env_example.py .                                              [ 23%]
+tests/test_export_drawio.py ................F                            [ 24%]
+tests/test_grafana_removed.py .............                              [ 24%]
+tests/test_health_rules.py .............................                 [ 25%]
+tests/test_hermes_a2a.py .....FFFFFF.....                                [ 26%]
+tests/test_hermes_asks_analyst.py ..........                             [ 26%]
+tests/test_hermes_asks_diagnostician.py ...........EEEEEEEE.E..EEEEEEEEE [ 27%]
+EEEEEEEEEE                                                               [ 28%]
+tests/test_hermes_asks_maintainer.py ............                        [ 28%]
+tests/test_hermes_forage.py FFFFFFFFF...FFFEEEEEEEEEEEEEEEEEEFF          [ 29%]
+tests/test_hermes_gateway_session.py ......                              [ 30%]
+tests/test_hermes_git_push.py EEEEEEEEEEEEEFFEEEEEEEEEEEEEEEEEEEEEEEEE   [ 31%]
+tests/test_hermes_github_ship.py E.FFEEEEEEEEEEEEEEE.EEEEEEEEEEEEEEEEEEE [ 33%]
+EEEEEEE.                                                                 [ 33%]
+tests/test_hermes_github_tokens.py FFF......                             [ 33%]
+tests/test_hermes_github_triage.py ..F...FFFFFFF..FFEEEEEEEEEEEEEEEEEEEE [ 35%]
+EEEEEE.EEEEEEEEEEEEEEEEEEEEE.                                            [ 36%]
+tests/test_hermes_kmctl.py .FFFFFF.                                      [ 36%]
+tests/test_hermes_loop.py FFFF.FFFF........                              [ 37%]
+tests/test_hermes_on_macbook.py FFFFFFFFFFFFFFFFFFFFFFFFFFFFEEEFF.FFF... [ 38%]
+.....FFFFFEEFEFFF..FFFFF..FFFFFFF.FF...........................FF.FFFFFF [ 41%]
+F                                                                        [ 41%]
+tests/test_hermes_openviking_tools.py ............................FFFFF  [ 42%]
+tests/test_hermes_runtime.py ........F.                                  [ 42%]
+tests/test_hermes_save_skill.py ............                             [ 43%]
+tests/test_hermes_version.py ...............                             [ 43%]
+tests/test_how_to_skeleton.py .......................................... [ 45%]
+..............................                                           [ 46%]
+tests/test_install.py ..F....FF.F                                        [ 46%]
+tests/test_jobspec_bucket_refs.py ..........                             [ 47%]
+tests/test_jobspec_images.py ........................................... [ 48%]
+.............                                                            [ 49%]
+tests/test_justfile_env.py ....                                          [ 49%]
+tests/test_lab_auth_action.py EEE..EEFFFFFFE.                            [ 49%]
+tests/test_lazy.py .......                                               [ 50%]
+tests/test_local_ov_sync.py .....                                        [ 50%]
+tests/test_loki_removed.py ...............                               [ 50%]
+tests/test_loop_board_sync.py ...                                        [ 50%]
+tests/test_mac_tools.py ..FF.....FFFFFFFFFFFFFFF.EEFFFFF.FF..EEFFFEEEE.. [ 52%]
+.FFFFFFFFFFFFF..FF..F.E....EEEEEEEEEF................................... [ 55%]
+.....................F.................................................. [ 57%]
+.                                                                        [ 57%]
+tests/test_macbook_node.py ............E.FF.                             [ 58%]
+tests/test_macbook_observability.py EEE..EE.E..                          [ 58%]
+tests/test_main.py ......                                                [ 59%]
+tests/test_maintainer_report.py .....FF......                            [ 59%]
+tests/test_monitor_guardrails.py .........                               [ 59%]
+tests/test_monitor_tui.py FFFFFFF.............                           [ 60%]
+tests/test_no_inline_config_docs.py .................................... [ 61%]
+........................................................                 [ 64%]
+tests/test_no_memex.py ...                                               [ 64%]
+tests/test_no_minio.py ..                                                [ 64%]
+tests/test_no_ov_carry_over.py ....                                      [ 64%]
+tests/test_nomad_alloc_targets.py FFFF.FF                                [ 64%]
+tests/test_nomad_deploy_policy.py ..........                             [ 64%]
+tests/test_observability_s3_clients.py ..                                [ 65%]
+tests/test_onboard_repo_skill.py ...                                     [ 65%]
+tests/test_openfga.py ............                                       [ 65%]
+tests/test_openobserve.py ..................EE.........FFFFFFF.......... [ 67%]
+.........                                                                [ 67%]
+tests/test_openobserve_admin_role.py ..EEEEEE                            [ 67%]
+tests/test_openobserve_agent_mapping.py .............EEEEE.E.EEEEE       [ 68%]
+tests/test_openobserve_alerts.py ....................................... [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+..........................................EEEEEEEEEEEEE                  [ 77%]
+tests/test_openobserve_dashboards.py ............FFFFFFFFFFFF........... [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+...................................                                      [ 85%]
+tests/test_openobserve_dataset_feeder.py ............................... [ 86%]
+......EEEEEEE                                                            [ 86%]
+tests/test_openobserve_db_metrics.py ..........................          [ 87%]
+tests/test_openobserve_evals.py .............EEEEEEEEEEEEEEEEEEEEE       [ 89%]
+tests/test_openobserve_providers.py .........EEEEEEEEEEEEEEEEE....       [ 90%]
+tests/test_openobserve_tool_calls.py .........EEEEEE                     [ 90%]
+tests/test_openobserve_watcher.py .............EEEEE.                    [ 91%]
+tests/test_openviking_db_tracing.py ....                                 [ 91%]
+tests/test_openviking_keep_paid_results.py ....                          [ 91%]
+tests/test_openviking_sync_action.py EEEEEEEE.F.EE                       [ 92%]
+tests/test_openviking_version.py ..                                      [ 92%]
+tests/test_otel_hostmetrics.py ..........................                [ 93%]
+tests/test_ov_fresh_instance.py .....                                    [ 93%]
+tests/test_platforms.py ..........                                       [ 93%]
+tests/test_postgres_dynamic_credentials.py ..................            [ 94%]
+tests/test_pre_commit_files.py EEE                                       [ 94%]
+tests/test_push_loop_state.py FFFFFF                                     [ 94%]
+tests/test_read_guardrails.py ........                                   [ 95%]
+tests/test_registry_s3.py ...                                            [ 95%]
+tests/test_restore_s3.py .........                                       [ 95%]
+tests/test_s3_cutover.py .....                                           [ 95%]
+tests/test_seaweedfs_buckets.py ..........                               [ 95%]
+tests/test_seaweedfs_iam_config.py .EEEEEEEEEEEEE                        [ 96%]
+tests/test_seaweedfs_jobspec.py .................                        [ 97%]
+tests/test_seed_worktree.py EEEEEE                                       [ 97%]
+tests/test_setup_ov_sync_ci_skill.py ...                                 [ 97%]
+tests/test_shims.py ....FF.FFFFFFFFFFFFF                                 [ 98%]
+tests/test_status.py ..............                                      [ 98%]
+tests/test_tempo_removed.py ..........                                   [ 99%]
+tests/test_tf_validate.py FFFFFFEE                                       [ 99%]
+tests/test_versions.py FFF...FFFFFF......                                [100%]Traceback (most recent call last):
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/bin/pytest", line 10, in <module>
+    sys.exit(_console_main())
+             ~~~~~~~~~~~~~^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229, in _main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/main.py", line 377, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/main.py", line 365, in wrap_session
+    config.hook.pytest_sessionfinish(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        session=session, exitstatus=session.exitstatus
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/logging.py", line 888, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/terminal.py", line 961, in pytest_sessionfinish
+    result = yield
+             ^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/warnings.py", line 119, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py", line 469, in pytest_sessionfinish
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/846737983433/scratchpad/haa/wt/cli/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py", line 235, in set
+    f.write(data)
+    ~~~~~~~^^^^^^
+OSError: [Errno 28] No space left on device

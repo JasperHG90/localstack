@@ -1,0 +1,87 @@
+bash scripts/pre_commit.sh
+kmctl check..............................................................Passed
+check json...............................................................Passed
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+fix end of files.........................................................Passed
+Push the loop's state to GitHub..........................................Passed
+- hook id: loop-state-push
+- duration: 0.00s
+Nomad Format (fmt -recursive)............................................Passed
+Terraform Format (fmt -check -recursive).................................Passed
+Terraform Validate (per root)............................................Failed
+- hook id: terraform-validate
+- exit code: 1
+
+  ==> terraform validate deployments/infrastructure
+  Success! The configuration is valid.
+
+  ==> terraform validate deployments/applications
+
+  Error: Missing required provider
+
+  This configuration requires provider
+  registry.terraform.io/cyrilgdn/postgresql, but that provider isn't available.
+  You may be able to install it automatically by running:
+    terraform init
+
+  Error: Missing required provider
+
+  This configuration requires provider registry.terraform.io/hashicorp/aws, but
+  that provider isn't available. You may be able to install it automatically by
+  running:
+    terraform init
+
+  Error: Missing required provider
+
+  This configuration requires provider registry.terraform.io/hashicorp/consul,
+  but that provider isn't available. You may be able to install it
+  automatically by running:
+    terraform init
+
+  Error: Missing required provider
+
+  This configuration requires provider registry.terraform.io/hashicorp/nomad,
+  but that provider isn't available. You may be able to install it
+  automatically by running:
+    terraform init
+
+  Error: Missing required provider
+
+  This configuration requires provider registry.terraform.io/hashicorp/null,
+  but that provider isn't available. You may be able to install it
+  automatically by running:
+    terraform init
+
+  Error: Missing required provider
+
+  This configuration requires provider registry.terraform.io/hashicorp/random,
+  but that provider isn't available. You may be able to install it
+  automatically by running:
+    terraform init
+
+  Error: Missing required provider
+
+  This configuration requires provider registry.terraform.io/hashicorp/tls, but
+  that provider isn't available. You may be able to install it automatically by
+  running:
+    terraform init
+
+  Error: Missing required provider
+
+  This configuration requires provider registry.terraform.io/hashicorp/vault,
+  but that provider isn't available. You may be able to install it
+  automatically by running:
+    terraform init
+Ruff (lint)..............................................................Passed
+Ruff (format)............................................................Passed
+Mypy (strict, cli/)......................................................Passed
+OpenViking config (settings that fail silently)..........................Passed
+ov-sync-consumer (go vet, go test).......................................Passed
+llm-guard (gofmt, go vet, go test).......................................Passed
+cluster-maintainer (gofmt, go vet, go test)..............................Passed
+export changed draw.io diagrams to .drawio.png...........................Passed
+error: recipe `pre_commit` failed on line 43 with exit code 1
