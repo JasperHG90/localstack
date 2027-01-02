@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "slug": "ship-has-kmctl-and-gate-tools",
+  "stage": "planning",
+  "attempts": 0,
+  "plan_rounds": 0,
+  "review_rounds": 0,
+  "extra_plan_rounds": 0,
+  "extra_review_rounds": 0,
+  "blocker": null,
+  "fix": null,
+  "ask": "j-20270102T185038+0000-e525a8bd",
+  "split": null,
+  "split_plan_hash": null,
+  "split_hold": false,
+  "commit_sha": null,
+  "closed_outside": false,
+  "dropped": false,
+  "archived": false,
+  "worktree": null,
+  "branch": null,
+  "stamps": [],
+  "signoff": null,
+  "delegation": null,
+  "budget_base": null,
+  "signed_rows": [],
+  "resigns": [],
+  "accepted_risks": [],
+  "waivers": [],
+  "overrides": [],
+  "round": null,
+  "plan_hash": "536435b5f219cda6fc2aad55870e4d78c8c287cc01e9b646683d9b765a78ca59",
+  "intent": {
+    "epic": "hermes-macbook",
+    "depends_on": [],
+    "priority": null
+  },
+  "history": [
+    {
+      "from": "stub",
+      "to": "planning",
+      "at": "2027-01-02T18:51:35+00:00",
+      "by": "register"
+    }
+  ],
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T18:51:36+00:00"
+}
