@@ -7,8 +7,8 @@
       "name": "pre_commit",
       "kind": "gate",
       "command": "just pre_commit",
-      "exit": 1,
-      "passed": false,
+      "exit": 0,
+      "passed": true,
       "tests_passed": null,
       "note": null,
       "input_fingerprint": null,
@@ -31,7 +31,7 @@
     }
   ],
   "green": false,
-  "at": "2027-01-02T18:14:28+00:00",
+  "at": "2027-01-02T18:22:02+00:00",
   "commit": null,
   "by": "process:loopctl/4.4.1"
 }

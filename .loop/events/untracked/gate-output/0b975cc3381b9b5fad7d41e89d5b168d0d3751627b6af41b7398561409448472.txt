@@ -1,0 +1,339 @@
+   [ 60%]
+tests/test_no_inline_config_docs.py .................................... [ 62%]
+........................................................                 [ 64%]
+tests/test_no_memex.py ...                                               [ 64%]
+tests/test_no_minio.py ..                                                [ 64%]
+tests/test_no_ov_carry_over.py ....                                      [ 64%]
+tests/test_nomad_alloc_targets.py .......                                [ 64%]
+tests/test_nomad_deploy_policy.py ..........                             [ 64%]
+tests/test_observability_s3_clients.py ..                                [ 65%]
+tests/test_onboard_repo_skill.py ...                                     [ 65%]
+tests/test_openfga.py ............                                       [ 65%]
+tests/test_openobserve.py .............................................. [ 67%]
+.........                                                                [ 67%]
+tests/test_openobserve_admin_role.py ........                            [ 67%]
+tests/test_openobserve_agent_mapping.py ..........................       [ 68%]
+tests/test_openobserve_alerts.py ....................................... [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+.......................................................                  [ 77%]
+tests/test_openobserve_dashboards.py ................................... [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+...................................                                      [ 85%]
+tests/test_openobserve_dataset_feeder.py ............................... [ 86%]
+.............                                                            [ 86%]
+tests/test_openobserve_db_metrics.py ..........................          [ 87%]
+tests/test_openobserve_evals.py ..................................       [ 89%]
+tests/test_openobserve_providers.py ..............................       [ 90%]
+tests/test_openobserve_tool_calls.py ...............                     [ 90%]
+tests/test_openobserve_watcher.py ...................                    [ 91%]
+tests/test_openviking_db_tracing.py ....                                 [ 91%]
+tests/test_openviking_keep_paid_results.py ....                          [ 91%]
+tests/test_openviking_sync_action.py .............                       [ 92%]
+tests/test_openviking_version.py ..                                      [ 92%]
+tests/test_otel_hostmetrics.py ..........................                [ 93%]
+tests/test_ov_fresh_instance.py .....                                    [ 93%]
+tests/test_platforms.py ..........                                       [ 93%]
+tests/test_postgres_dynamic_credentials.py ..................            [ 94%]
+tests/test_pre_commit_files.py ...                                       [ 94%]
+tests/test_push_loop_state.py ......                                     [ 94%]
+tests/test_read_guardrails.py ........                                   [ 95%]
+tests/test_registry_s3.py ...                                            [ 95%]
+tests/test_restore_s3.py .........                                       [ 95%]
+tests/test_s3_cutover.py .....                                           [ 95%]
+tests/test_seaweedfs_buckets.py ..........                               [ 95%]
+tests/test_seaweedfs_iam_config.py ..............                        [ 96%]
+tests/test_seaweedfs_jobspec.py .................                        [ 97%]
+tests/test_seed_worktree.py ......                                       [ 97%]
+tests/test_setup_ov_sync_ci_skill.py ...                                 [ 97%]
+tests/test_shims.py ....................                                 [ 98%]
+tests/test_status.py ..............                                      [ 98%]
+tests/test_tempo_removed.py ..........                                   [ 99%]
+tests/test_tf_validate.py ........                                       [ 99%]
+tests/test_versions.py ..................                                [100%]
+
+==================================== ERRORS ====================================
+______________ ERROR at setup of test_a_stale_keyring_is_replaced ______________
+
+tmp_path = PosixPath('/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_stale_keyring_is_replac0')
+
+    @pytest.fixture
+    def published(tmp_path: Path) -> tuple[Path, str]:
+        """An armored key, as HashiCorp serves one, and its fingerprint."""
+        home = tmp_path / "publisher"
+>       gpg(home, "--passphrase", "", "--quick-generate-key", "publisher", "ed25519")
+
+tests/test_bootstrap_hashicorp_key.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bootstrap_hashicorp_key.py:35: in gpg
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['gpg', '--homedir', '/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_stale_keyring_is_replac0/publisher', '--batch', '--passphrase', '', ...],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['gpg', '--homedir', '/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_stale_keyring_is_replac0/publisher', '--batch', '--passphrase', '', '--quick-generate-key', 'publisher', 'ed25519']' returned non-zero exit status 2.
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/subprocess.py:578: CalledProcessError
+_______ ERROR at setup of test_a_key_with_another_fingerprint_is_refused _______
+
+tmp_path = PosixPath('/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_key_with_another_finger0')
+
+    @pytest.fixture
+    def published(tmp_path: Path) -> tuple[Path, str]:
+        """An armored key, as HashiCorp serves one, and its fingerprint."""
+        home = tmp_path / "publisher"
+>       gpg(home, "--passphrase", "", "--quick-generate-key", "publisher", "ed25519")
+
+tests/test_bootstrap_hashicorp_key.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bootstrap_hashicorp_key.py:35: in gpg
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['gpg', '--homedir', '/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_key_with_another_finger0/publisher', '--batch', '--passphrase', '', ...],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['gpg', '--homedir', '/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_key_with_another_finger0/publisher', '--batch', '--passphrase', '', '--quick-generate-key', 'publisher', 'ed25519']' returned non-zero exit status 2.
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/subprocess.py:578: CalledProcessError
+______ ERROR at setup of test_a_download_holding_a_second_key_is_refused _______
+
+tmp_path = PosixPath('/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_download_holding_a_seco0')
+
+    @pytest.fixture
+    def published(tmp_path: Path) -> tuple[Path, str]:
+        """An armored key, as HashiCorp serves one, and its fingerprint."""
+        home = tmp_path / "publisher"
+>       gpg(home, "--passphrase", "", "--quick-generate-key", "publisher", "ed25519")
+
+tests/test_bootstrap_hashicorp_key.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bootstrap_hashicorp_key.py:35: in gpg
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['gpg', '--homedir', '/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_download_holding_a_seco0/publisher', '--batch', '--passphrase', '', ...],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['gpg', '--homedir', '/home/vscode/.cache/haa-tmp/pytest-of-vscode/pytest-0/test_a_download_holding_a_seco0/publisher', '--batch', '--passphrase', '', '--quick-generate-key', 'publisher', 'ed25519']' returned non-zero exit status 2.
+
+../../../.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/subprocess.py:578: CalledProcessError
+=============================== warnings summary ===============================
+tests/commands/test_auth_commands.py: 15 warnings
+  /home/vscode/.local/share/uv/python/cpython-3.14.10-linux-aarch64-gnu/lib/python3.14/getpass.py:66: GetPassWarning: Can not control echo on the terminal.
+    passwd = fallback_getpass(prompt, stream)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------------------- snapshot report summary ----------------------------
+7 snapshots passed.
+=========================== short test summary info ============================
+ERROR tests/test_bootstrap_hashicorp_key.py::test_a_stale_keyring_is_replaced
+ERROR tests/test_bootstrap_hashicorp_key.py::test_a_key_with_another_fingerprint_is_refused
+ERROR tests/test_bootstrap_hashicorp_key.py::test_a_download_holding_a_second_key_is_refused
+==== 2745 passed, 27 deselected, 15 warnings, 3 errors in 313.48s (0:05:13) ====
