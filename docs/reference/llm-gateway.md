@@ -79,7 +79,6 @@ calls `agentgateway.lab.orangecluster.nl`:
 | `openviking` | token | `embark/`, `ollama/` |
 | `openobserve` | token | `ollama/`, `typesafe/`, `gemini/gemini-decision-1`, `local/d1-2B-MLX-4bit` |
 | `llm-guard` | token | `local/d1-2B-MLX-4bit` |
-| `localstack-claude`, this repository's Claude workflow | token | `ollama/deepseek-v4.1-flash` |
 | `kmctl-knowledge-audit`, kmctl's audit workflow | token | `ollama/deepseek-v4.1-flash:1214` |
 | `kmctl-release`, kmctl's release workflow | token | `ollama/deepseek-v4.1-flash` |
 | `operator`, a person's machine | token | all five |

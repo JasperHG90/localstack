@@ -169,22 +169,12 @@ variable "vault_ci_callers" {
       agentgateway = true
     }
     # Rewrites kmctl's release notes. Bound to no ref so a dry run from a
-    # branch can test a change to the workflow, as for localstack-claude below.
+    # branch can test a change to the workflow before merge.
     kmctl-release = {
       repository   = "JasperHG90/kmctl"
       any_ref      = true
       environment  = "lab"
       workflow     = "release.yml"
-      agentgateway = true
-    }
-    # This repository's Claude Code workflow. Bound to no ref so a dispatch
-    # from a branch can test a change to the workflow before merge. Its role
-    # reads only its own agentgateway token, which reaches one model.
-    localstack-claude = {
-      repository   = "JasperHG90/localstack"
-      any_ref      = true
-      environment  = "lab"
-      workflow     = "claude-ollama.yaml"
       agentgateway = true
     }
     kmctl-openviking-sync = {
