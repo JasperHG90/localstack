@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alloy-down-alert",
-  "stage": "verifying",
+  "stage": "fixing",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 1,
@@ -74,8 +74,8 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": false,
-    "outcome": null
+    "closed": true,
+    "outcome": "fail"
   },
   "plan_hash": "1f93b7db0496b117f7572137ffb518111dae27ef574db49bf0580ee0cdbb38ff",
   "intent": {
@@ -107,8 +107,14 @@
       "to": "verifying",
       "at": "2027-01-02T08:05:09+00:00",
       "by": "advance"
+    },
+    {
+      "from": "verifying",
+      "to": "fixing",
+      "at": "2027-01-02T08:13:00+00:00",
+      "by": "review close"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T08:05:11+00:00"
+  "at": "2027-01-02T08:13:00+00:00"
 }
