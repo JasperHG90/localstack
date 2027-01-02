@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "open",
+      "claim": "The plan gives ship `get_pull_request_status` to read its checks, but that tool reads GitHub's commit statuses, and GitHub Actions does not write those. On pull request 283 it gives state pending with 0 statuses while all 3 checks succeeded. Ship would always see its checks as pending, and the planned guard tests cannot show it. Drop the tool and the claim, or get the checks another way.",
+      "anchor": ".loop/plans/ship-keeps-the-operators-comments/README.md:33",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "b07847daacec67f5edafcf9d72b1aa6060139864e3f1cbdaadd810835733a10d"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T20:26:30+00:00",
+  "checklist": null
+}
