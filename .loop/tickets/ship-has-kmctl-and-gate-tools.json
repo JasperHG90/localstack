@@ -20,10 +20,134 @@
   "worktree": null,
   "branch": null,
   "stamps": [],
-  "signoff": null,
+  "signoff": {
+    "signer": "delegated:jasperginn@gmail.com/claude-opus",
+    "hash": "42854bd4525e0a3639a863ca7580e34a9eb529f4660b03ed8c174e4b6bc98de8",
+    "at": "2027-01-02T19:21:53+00:00"
+  },
   "delegation": null,
   "budget_base": null,
-  "signed_rows": [],
+  "signed_rows": [
+    {
+      "id": "r1",
+      "behavior": "The rendered ship profile has the MCP server kmctl, which runs in ship's own sandbox.",
+      "fails_when": "In the rendered ship profile, mcp_servers.kmctl is missing or not enabled, its ssh arguments do not use the same host, port and key as the profile's terminal section (so it reaches the main sandbox), or its last argument does not end with `exec kmctl mcp`. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_ship_has_the_server_in_its_own_sandbox -q",
+      "judgment": false
+    },
+    {
+      "id": "r2",
+      "behavior": "The webhook route github-ship is the only place in the main config that gives a run kmctl's tools.",
+      "fails_when": "The toolsets of the route github-ship in config.yaml lack `kmctl`, or any other route or any list in platform_toolsets (telegram included) names `kmctl`. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_only_the_build_route_gets_the_server -q",
+      "judgment": false
+    },
+    {
+      "id": "r3",
+      "behavior": "The guard lets a build run call eight kmctl tools and refuses accept, directly and through tool_call.",
+      "fails_when": "In a build run the guard blocks mcp__kmctl__ followed by new (without draft), supersede, mv, check, review_due, schema, decisions or candidates, or it lets through mcp__kmctl__accept or an invented mcp__kmctl__ tool. Each is tried directly, in every shape of `shapes()` through tool_call, and accept also in one `calls` list after an allowed tool. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_build_run_gets_kmctls_tools_but_not_accept -q",
+      "judgment": false
+    },
+    {
+      "id": "r4",
+      "behavior": "The guard lets a build run call kmctl's new only when the record it writes is a draft.",
+      "fails_when": "The guard blocks mcp__kmctl__new with `draft` absent, null or true, or it lets it through with `draft` set to false, 0, 1, \"false\", \"true\" or \"no\". Each is tried directly and in every shape of `shapes()` through tool_call. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_kmctls_new_writes_only_drafts -q",
+      "judgment": false
+    },
+    {
+      "id": "r5",
+      "behavior": "A check that failed on a commit starts no second run on that commit after a run that pushed nothing, also when the operator comments in between.",
+      "fails_when": "With a failed check on commit c1: after look, a finished run without a push, and look again, there is not exactly 1 start; or after an operator's comment, look, a finished run without a push, and look again, there are not exactly 2 starts, or the second start's task names the failed check. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_github_ship.py::test_a_run_that_changed_nothing_starts_no_second_run -q",
+      "judgment": false
+    },
+    {
+      "id": "r6",
+      "behavior": "The prompt of a build run says what to do when only a draft record is left: change nothing, leave it a draft, and still finish with github_ship_done.",
+      "fails_when": "The prompt of the route github-ship has no numbered step or paragraph that holds all of: a draft record is the only thing left, change nothing, call `github_ship_done`, and say there that the record waits for the operator; or the prompt does not forbid `kmctl accept`, also in the shell, and setting a record's status by hand. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_a_run_leaves_a_draft_record_to_the_operator -q",
+      "judgment": false
+    },
+    {
+      "id": "r7",
+      "behavior": "The prompt of a build run makes kmctl a must in a clone that has .okf/, and forbids it in a clone that has none.",
+      "fails_when": "The prompt of the route github-ship lacks one of these: in a clone with `.okf/`, run `kmctl briefing`, write a draft record when a choice meets the repository's bar, run the tool `check` without `fix` before each commit, and make an index with the command or hook that the clone pins; in a clone without `.okf/`, do not use kmctl and do not set it up. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_a_run_uses_kmctl_only_where_the_repository_does -q",
+      "judgment": false
+    },
+    {
+      "id": "r8",
+      "behavior": "The main profile's rendered config has no kmctl server, plugin or toolset.",
+      "fails_when": "The config.yaml that the config task writes names `kmctl` in mcp_servers, in plugins.enabled or in platform_toolsets. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_main_profile_has_no_kmctl -q",
+      "judgment": false
+    },
+    {
+      "id": "r9",
+      "behavior": "The main agent's SOUL.md does not mention kmctl.",
+      "fails_when": "The SOUL.md that the config task writes for the main profile contains `kmctl` in any case. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_main_agent_is_not_told_of_kmctl -q",
+      "judgment": false
+    },
+    {
+      "id": "r10",
+      "behavior": "The config task removes the kmctl plugin link that an earlier deploy left, and needs no kmctl files on the Mac.",
+      "fails_when": "With a link at plugins/kmctl in the data folder before the config task runs, and no kmctl folder in the install folder, the task exits nonzero, or plugins/kmctl still exists afterwards, as a dangling link too. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_config_step_removes_an_earlier_kmctl_link -q",
+      "judgment": false
+    },
+    {
+      "id": "r11",
+      "behavior": "The role macos_hermes no longer fetches kmctl.",
+      "fails_when": "An entry of macos_hermes_sources in the role's defaults has the name `kmctl` or the URL https://github.com/JasperHG90/kmctl. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_kmctl.py::test_the_role_does_not_fetch_kmctl -q",
+      "judgment": false
+    },
+    {
+      "id": "r12",
+      "behavior": "The image recipe installs prek, Terraform and Nomad at the versions of the CI workflow, each checked against a SHA-256 and changeable only by root.",
+      "fails_when": "For prek, Terraform or Nomad, the Dockerfile does not name the version that .github/workflows/ci.yaml names (0.5.5, 1.16.5, 2.0.4), does not download the x86-64 Linux archive, does not check it with `sha256sum -c` against a 64-digit hex checksum written in the Dockerfile before it is unpacked, or does not put the program in /usr/local/bin owned by root. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_runtime.py::test_the_image_has_the_tools_of_the_gates -q",
+      "judgment": false
+    },
+    {
+      "id": "r13",
+      "behavior": "Both sandboxes run the image with the tag 0.1.7.",
+      "fails_when": "The version of nomad_job.hermes_runtime or nomad_job.hermes_ship_runtime in deployments/applications/services.tf is not 0.1.7. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_runtime.py::test_both_sandboxes_run_the_image_with_the_gate_tools -q",
+      "judgment": false
+    },
+    {
+      "id": "r14",
+      "behavior": "The prompt of a build run, the skill run-the-loop and the component page each say what the sandbox needs before this repository's gates run.",
+      "fails_when": "The prompt of the route github-ship, run-the-loop/SKILL.md or .okf/components/hermes.md lacks one of: an empty `.ssh/id_rsa`, `NOMAD_ADDR`, the default `TMPDIR`, or running the tests in the background because a foreground command ends after 600 s. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_runtime.py::test_hermes_is_told_what_the_gates_need -q",
+      "judgment": false
+    },
+    {
+      "id": "r15",
+      "behavior": "No text says any more that the sandbox lacks Terraform or Nomad, or that localstack's gates cannot run there.",
+      "fails_when": "With line breaks read as spaces, SOUL.md contains `The sandbox has no Terraform` or `cannot commit in a clone of JasperHG90/localstack`, run-the-loop/SKILL.md contains `such as Terraform`, or .okf/components/hermes.md contains `It has no Terraform`. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_hermes_runtime.py::test_no_text_says_the_gate_tools_are_missing -q",
+      "judgment": false
+    },
+    {
+      "id": "r16",
+      "behavior": "test_no_memex.py reads the past log from a commit that a fresh clone has.",
+      "fails_when": "`git merge-base --is-ancestor BASE HEAD` fails for the BASE of cli/tests/test_no_memex.py, or .okf/log.md at BASE has no line that names memex. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_no_memex.py::test_a_fresh_clone_has_the_base_commit -q",
+      "judgment": false
+    },
+    {
+      "id": "r17",
+      "behavior": "test_no_ov_carry_over.py reads the past log from a commit that a fresh clone has.",
+      "fails_when": "`git merge-base --is-ancestor BASE HEAD` fails for the BASE of cli/tests/test_no_ov_carry_over.py, or .okf/log.md at BASE has no line that names the carry-over. The builder writes this test.",
+      "command": "uv run --directory cli pytest tests/test_no_ov_carry_over.py::test_a_fresh_clone_has_the_base_commit -q",
+      "judgment": false
+    }
+  ],
   "resigns": [],
   "accepted_risks": [],
   "waivers": [],
@@ -69,5 +193,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:21:46+00:00"
+  "at": "2027-01-02T19:21:53+00:00"
 }
