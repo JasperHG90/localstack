@@ -130,6 +130,7 @@ def arguments(name: str) -> dict[str, Any]:
         files = SERVICES / "hermes"
         given |= {
             "hermes_install": literal("hermes_install"),
+            "hermes_loop_plugin": literal("hermes_loop_plugin"),
             "agentgateway_domain": literal("agentgateway_domain"),
             "llm_proxy_port": "8093",
             "config_yaml": config_yaml(),
@@ -288,6 +289,18 @@ def test_no_container_path_is_left() -> None:
             assert not re.findall(gone, text), name
 
 
+LOOP_PARTS = ("hermes", "skills", "agents")
+
+
+def loop_plugin(folder: Path, parts: tuple[str, ...] = LOOP_PARTS) -> Path:
+    """A stand-in for the loop plugin's files, which the role puts on the Mac."""
+    for part in parts:
+        (folder / part).mkdir(parents=True)
+    if "hermes" in parts:
+        (folder / "hermes" / "plugin.yaml").write_text("name: loop-harness\n")
+    return folder
+
+
 def config_step(
     tmp_path: Path, curl: str = "#!/bin/sh\nexit 22\n", swap: tuple[str, str] = ("", "")
 ) -> tuple[Path, str]:
@@ -300,7 +313,11 @@ def config_step(
     task = tasks()["config"]
     write_templates(task, folders)
     script = Path(expand(task["Config"]["args"][0], folders))
-    script.write_text(script.read_text().replace("/opt/data", str(data)).replace(*swap))
+    loop = tmp_path / "loop"
+    if not loop.exists():
+        loop_plugin(loop)
+    text = script.read_text().replace("/opt/data", str(data)).replace(*swap)
+    script.write_text(text.replace(literal("hermes_loop_plugin"), str(loop)))
 
     ran = subprocess.run(
         ["sh", str(script)],
@@ -348,7 +365,7 @@ def servers_of(platform: str) -> set[str]:
 
 
 def test_email_and_a2a_do_not_see_the_mac_server() -> None:
-    assert servers_of("telegram") == {"github", "mac"}
+    assert servers_of("telegram") == {"github", "loopctl", "mac"}
     before = {"terminal", "web", "memory", "skills", "file", "cronjob"}
     for platform in ("email", "a2a"):
         assert servers_of(platform) == {"github"}
