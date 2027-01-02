@@ -23,7 +23,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd -M -d /opt/data -u 10000 -s /bin/bash agent \
  && usermod -p '*' agent && mkdir -p /run/sshd /opt/data && chown agent:agent /opt/data
 
-COPY sshd_config /etc/ssh/sshd_config
-COPY browse /usr/local/bin/browse
-COPY start.sh /usr/local/bin/start.sh
+# loopctl, whose checks Hermes runs in here before each command. `just wheel` makes both files.
+# Only root can change it. `.lock` is uv's, and every user can write it.
+COPY loop_harness-*.whl constraints.txt /tmp/loopctl/
+RUN UV_PYTHON_INSTALL_DIR=/opt/uv/python UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
+      uv tool install --no-cache --compile-bytecode --constraints /tmp/loopctl/constraints.txt \
+        /tmp/loopctl/loop_harness-*.whl \
+ && rm -rf /tmp/loopctl /opt/uv/tools/.lock \
+ && mkdir -p /etc/loopctl \
+ && printf 'agent = "hermes"\nland_prefix = "hermes/land/"\n' > /etc/loopctl/machine.toml \
+ && chmod 755 /etc/loopctl && chmod 644 /etc/loopctl/machine.toml \
+ && setpriv --reuid=10000 --regid=10000 --clear-groups env HOME=/opt/data loopctl --version
+
+# Modes of their own: a checkout can have files that every user can write, and root runs start.sh.
+COPY --chmod=644 sshd_config /etc/ssh/sshd_config
+COPY --chmod=755 browse /usr/local/bin/browse
+COPY --chmod=755 start.sh /usr/local/bin/start.sh
 CMD ["/usr/local/bin/start.sh"]

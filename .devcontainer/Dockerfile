@@ -64,7 +64,7 @@ RUN uv tool install openviking
 
 # Install loop engineering harness control CLI. Pinned, because its git hooks
 # gate every commit and .loop/config.toml follows its schema.
-RUN uv tool install git+https://github.com/JasperHG90/loop-engineering-harness.git@d8431969645545f1ca55c9cd11f53d0452636d16
+RUN uv tool install git+https://github.com/JasperHG90/loop-engineering-harness.git@c0bfcd298c928a10878ed335d7e0407095a65798
 
 # Install ovx
 RUN uv tool install ovx --from "git+https://github.com/JasperHG90/openviking_extensions@ovx-v0.4.0#subdirectory=packages/ovx"

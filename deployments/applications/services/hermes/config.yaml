@@ -10,6 +10,8 @@ fallback_model:
 agent:
   max_turns: 90
   reasoning_effort: "medium"
+  # How long a question in a chat waits. loopctl answers no other call of any chat meanwhile.
+  clarify_timeout: 900
   # browser_exec runs the model's Python beside Hermes's tokens. Off for every
   # platform: one that platform_toolsets leaves out, such as cron, gets it by
   # default. The runtime has a `browse` command instead.
@@ -30,7 +32,7 @@ dashboard:
 # general plugin scanner (hermes_cli/plugins.py, skip_names), so a name listed
 # here is silently ignored; `memory.provider` below is what selects it.
 plugins:
-  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback"]
+  enabled: ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard", "inbox", "market-desk", "approval_no_fallback", "loop-harness"]
   # Hermes installs this one by itself, with tools for every platform.
   disabled: ["hermes-mobile-app-connector"]
   auto_apply: false
@@ -272,6 +274,7 @@ platform_toolsets:
     - cronjob
   telegram:
     - github
+    - loopctl
     - mac
     - terminal
     - web
@@ -305,6 +308,41 @@ mcp_servers:
       - "-c"
       - 'export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat $${NOMAD_ALLOC_DIR}/data/github-token)"; exec npx -y @modelcontextprotocol/server-github'
     max_lifetime_seconds: 900
+    enabled: true
+  # The loop's tools. loopctl and the repositories are in the sandbox, so this is the connection of
+  # `terminal` above, but not the one Hermes shares, which closes when a chat is idle. One server
+  # serves all chats. The question's own limit has to end before the call's.
+  loopctl:
+    command: "ssh"
+    args:
+      - "-T"
+      - "-o"
+      - "BatchMode=yes"
+      - "-o"
+      - "StrictHostKeyChecking=yes"
+      - "-o"
+      - "ConnectTimeout=10"
+      - "-o"
+      - "ControlMaster=no"
+      - "-o"
+      - "ControlPath=none"
+      - "-o"
+      - "ServerAliveInterval=15"
+      - "-o"
+      - "ServerAliveCountMax=3"
+      - "-o"
+      - "IdentitiesOnly=yes"
+      - "-p"
+      - "${runtime_ssh_port}"
+      - "-i"
+      - "{{ env `NOMAD_ALLOC_DIR` }}/../hermes/secrets/runtime_key"
+      - "--"
+      - "agent@${runtime_host}"
+      - "cd /opt/data && exec loopctl mcp --host hermes"
+    protocol: "legacy"
+    timeout: 7200
+    elicitation:
+      timeout: 7000
     enabled: true
   # The operator's calendar, mail, messages and more (applications/mac-tools). The app is what
   # macOS gives the permissions to, so nothing may stand between it and the server.

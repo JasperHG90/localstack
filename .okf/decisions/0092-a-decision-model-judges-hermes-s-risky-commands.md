@@ -82,3 +82,9 @@ operator about every marked command was the last option.
 - Hermes can let the model judge commands in turns without a person too.
 - The model approves a destructive command, or the operator taps without reading.
 - Another model does better on the same commands.
+
+## Corrections
+
+- 2027-01-02: of the turns that Hermes starts itself, only the one after a background command or
+  delegated work runs marked commands unchecked. In a run of Hermes 1.1.2, the model judged those of
+  `/loop`, and Hermes asked the operator about the rest.

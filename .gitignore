@@ -64,5 +64,9 @@ apm_modules
 .loop/exports/
 
 
+# The private loop harness, as applications/hermes-runtime/justfile builds it.
+*.whl
+applications/hermes-runtime/constraints.txt
+
 ov-sync.toml
 .ov-sync.db

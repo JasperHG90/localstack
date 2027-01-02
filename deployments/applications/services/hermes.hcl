@@ -145,6 +145,15 @@ job "hermes" {
 #!/bin/sh
 set -e
 
+# First, so that a stop here changes nothing. Hermes says nothing about a plugin it
+# cannot find, and would run without the loop's gates.
+for part in hermes skills agents; do
+  if [ ! -d "${hermes_loop_plugin}/$part" ]; then
+    echo "hermes: ${hermes_loop_plugin}/$part is missing: run \`just macbook\` in bootstrap/" >&2
+    exit 1
+  fi
+done
+
 mkdir -p /opt/data/sessions /opt/data/memories /opt/data/cron \
          /opt/data/hooks /opt/data/logs /opt/data/skills /opt/data/plugins
 
@@ -210,6 +219,10 @@ fetch() {
 }
 
 # When a download fails, the plugins of the last deploy stay.
+
+# A link, because the plugin reads the skills and agents beside its real folder.
+rm -rf /opt/data/plugins/loop-harness
+ln -s "${hermes_loop_plugin}/hermes" /opt/data/plugins/loop-harness
 
 # Plugins of Nous Research. Hermes Desktop does not read their pages from here.
 LABS_REF="114e41d364297704c6da20bb7ca611fed70fe5d2"

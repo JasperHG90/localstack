@@ -95,3 +95,6 @@ app, but every job and tool on the Mac would get it.
 - 2027-01-01: a scheduled job may read these apps too, when it can do nothing else. That
   exception is
   [ADR 0090](/decisions/0090-a-scheduled-job-reads-the-mac-only-when-it-can-do-nothing-else.md).
+- 2027-01-01: the Telegram chat is not enough. Hermes also starts turns there by itself, for
+  `/loop` or when a background process ends, and text from outside can steer those. So the
+  plugin lets a turn use these apps only when a message from the operator started it.
