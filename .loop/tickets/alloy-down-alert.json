@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "slug": "alloy-down-alert",
-  "stage": "verifying",
+  "stage": "done",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
@@ -48,7 +48,7 @@
   "split": "j-20270102T074836+0000-0352af25",
   "split_plan_hash": "1f93b7db0496b117f7572137ffb518111dae27ef574db49bf0580ee0cdbb38ff",
   "split_hold": false,
-  "commit_sha": null,
+  "commit_sha": "c9f01ea3869b35130807636e2cbe78058f42b007",
   "closed_outside": false,
   "dropped": false,
   "archived": false,
@@ -155,8 +155,14 @@
       "to": "verifying",
       "at": "2027-01-02T08:21:18+00:00",
       "by": "review fixed"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T08:22:43+00:00",
+      "by": "done"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T08:21:51+00:00"
+  "at": "2027-01-02T08:22:43+00:00"
 }
