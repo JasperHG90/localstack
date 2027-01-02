@@ -16,6 +16,9 @@ turn delegated stays the operator's, so no other turn in the chat may send it te
 `market_add_file` of the plugin market-desk reads any document on the Mac, outside the sandbox that the
 model's own file tools work in (ADR 0066). So no session may call it.
 
+The AI traces hold what every agent was asked. So only the operator's own turn asks the trace analyst about
+them (ADR 0094).
+
 Nothing else with a terminal may get what the Mac's apps say from another session either. So only the
 operator's own turn searches earlier sessions: a job can also have its answer delivered to another chat of
 Hermes, whose model then runs as no job. And no job takes the answer of a job that reads the Mac.
@@ -225,6 +228,8 @@ def guard(
     stranger = turn_problem() if chat else "This is not the operator's Telegram chat."
     if "session_search" in asked and stranger:
         return refused(f"Only the operator searches earlier sessions. {stranger}")
+    if "ask_analyst" in asked and stranger:
+        return refused(f"Only the operator asks the trace analyst. {stranger}")
     if chat and stranger and steers(tool_name, args, asked):
         return refused(f"Only the operator sends text to delegated work. {stranger}")
     if tool_name == "cronjob_manage":

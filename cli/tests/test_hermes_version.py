@@ -172,7 +172,13 @@ def test_the_update_keeps_the_limits_and_choices() -> None:
     assert 'hermes_version = "1.1.2"' in (APPS / "services.tf").read_text()
     text = (APPS / "services" / "hermes" / "config.yaml").read_text()
     settings = yaml.safe_load(re.sub(r"\$\{\w+\}", "1", text))
-    ours = {"ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard"}
+    ours = {
+        "ask_analyst",
+        "ask_diagnostician",
+        "ask_maintainer",
+        "github_triage",
+        "mac_tools_guard",
+    }
     assert ours <= set(settings["plugins"]["enabled"])
     assert {"browser", "a2a"} <= set(settings["agent"]["disabled_toolsets"])
     assert settings["sessions"]["auto_prune"] is False

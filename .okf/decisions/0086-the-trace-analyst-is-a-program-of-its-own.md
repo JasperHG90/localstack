@@ -103,3 +103,7 @@ Requirements:
 
 - 2027-01-01: the operator turned the daily report off. `REPORT_AT` is optional and
   not set on the board, so the analyst only answers questions.
+- 2027-01-02: [ADR
+  0094](/decisions/0094-the-operator-asks-the-trace-analyst-through-hermes.md)
+  replaces the requirement that the route admits only `operator`. Hermes may ask
+  too, for the operator's own Telegram messages.

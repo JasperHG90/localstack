@@ -2239,3 +2239,28 @@ def test_the_records_say_turn_where_they_said_chat(number: str) -> None:
     corrections = record.read_text().partition("\n## Corrections\n")[2]
     items = re.findall(r"^- \d{4}-\d\d-\d\d:.*?(?=^- |\Z)", corrections, re.M | re.S)
     assert [item for item in items if re.search(r"\bturn\b", item) and "message" in item]
+
+
+def test_only_the_operators_own_message_asks_the_analyst(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The AI traces hold what every agent was asked (ADR 0094)."""
+    calls = shapes("ask_analyst")
+    typed = guard_in(monkeypatch, "telegram", "")
+    assert [call for call in calls if typed(tool_name=call[0], args=call[1]) is not None] == []
+    both: list[dict[str, Any]] = [
+        {"name": name, "arguments": {}} for name in ("terminal", "ask_analyst")
+    ]
+    calls.append(("tool_call", {"calls": both}))
+    platforms = "local desktop email webhook a2a api_server cli discord cron".split()
+    hooks = {
+        **{("telegram", state): ("telegram", "", None, AUTOMATIC[state]) for state in AUTOMATIC},
+        **{(name, "typed"): (name, "", None, TYPED) for name in [*platforms, ""]},
+        **{(name, "job"): (name, "1", None, TYPED) for name in ("telegram", "cron")},
+        **{
+            (name, "brief"): (name, "1", Jobs(BRIEF, began=BRIEF), TYPED)
+            for name in ("telegram", "cron")
+        },
+    }
+    for case, setting in hooks.items():
+        hook = guard_in(monkeypatch, *setting)
+        for tool, args in calls:
+            assert blocks(hook(tool_name=tool, args=args)), (case, tool, args)

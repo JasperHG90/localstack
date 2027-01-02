@@ -1,0 +1,4 @@
+name: ask_analyst
+version: 0.1.0
+description: "Ask the trace analyst about the AI traces."
+provides_tools: [ask_analyst]

@@ -21,7 +21,7 @@ from tests.test_agentgateway import APPS, REPO_ROOT, SERVICES, _block
 from tests.test_hermes_on_macbook import config_step
 
 AGENT = "/a2a/cluster-diagnostician"
-OURS = ["ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard"]
+OURS = ["ask_analyst", "ask_diagnostician", "ask_maintainer", "github_triage", "mac_tools_guard"]
 TASK = {"status": {"state": "TASK_STATE_COMPLETED"}, "artifacts": [{"parts": [{"text": "Cause"}]}]}
 FAILED = {"status": {"state": "TASK_STATE_FAILED", "message": {"parts": [{"text": "It broke"}]}}}
 
@@ -115,8 +115,8 @@ def test_hermes_loads_the_tools_and_waits_for_a_whole_diagnosis() -> None:
     config = yaml.safe_load(text)
     job = (SERVICES / "hermes.hcl").read_text()
     copy = (
-        "cp -r approval_no_fallback ask_diagnostician ask_maintainer github_triage mac_tools_guard"
-        " /opt/data/plugins/\n"
+        "cp -r approval_no_fallback ask_analyst ask_diagnostician ask_maintainer github_triage"
+        " mac_tools_guard /opt/data/plugins/\n"
     )
     assert copy in job
     assert set(OURS) <= set(config["plugins"]["enabled"])
@@ -136,7 +136,7 @@ def test_upstreams_open_a2a_tools_stay_off() -> None:
     assert "a2a" in yaml.safe_load(text)["agent"]["disabled_toolsets"]
 
 
-def test_the_gateway_lets_hermes_ask_both_agents() -> None:
+def test_the_gateway_lets_hermes_ask_three_agents() -> None:
     services = (APPS / "services.tf").read_text()
     assert f'program = "diagnostician", path = "{AGENT}"' in services
     assert 'program = "orchestrator", path = "/a2a/cluster-maintainer"' in services
@@ -145,6 +145,7 @@ def test_the_gateway_lets_hermes_ask_both_agents() -> None:
     )
     lists = dict(line.split("=") for line in callers.splitlines() if '["' in line)
     assert [name.strip() for name, who in lists.items() if '"hermes"' in who] == [
+        "analyst",
         "diagnostician",
         "orchestrator",
     ]
