@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "pass",
+  "findings": [
+    {
+      "id": "p1",
+      "disposition": "resolved",
+      "claim": "A draft decision record fails CI and starts a follow-up run that only the operator can satisfy. The prompt now says to change nothing and end, and follow() does not start a second run on the same commit.",
+      "anchor": "deployments/applications/services/hermes/github_ship.py",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "p2",
+      "disposition": "resolved",
+      "claim": "O1 promised that a run cannot accept a record. It now promises only what the kmctl tools do, the guard refuses draft: false, and the plan names the shell and the operator's merge.",
+      "anchor": ".loop/plans/ship-has-kmctl-and-gate-tools/README.md",
+      "category": "premise",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": null,
+    "plan_hash": "9fc7a998ab16ae361c2ed6577fe536edbb0219e95d0d7f74eca854cf151f8988"
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T19:19:42+00:00",
+  "checklist": null
+}
