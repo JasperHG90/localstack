@@ -5,6 +5,8 @@ description: "kmctl moves from Hermes's main agent to the ship agent, and the sa
 slug: ship-has-kmctl-and-gate-tools
 schema_version: '2.0'
 epic: hermes-macbook
+depends_on:
+- hermes-hands-code-to-ship
 tags:
 - plan
 generated:
@@ -29,15 +31,28 @@ pass in the sandbox on a clone of this repository.
   the new tag is 0.1.7.
 - The profile `ship` gets the MCP server `kmctl`, in its own sandbox, because kmctl's command cannot write a record. Its
   guard allows the tools `new`, `supersede`, `mv`, `check`, `review_due`, `schema`, `decisions` and `candidates`. It
-  does not allow `accept`: nobody answers during a run, and a record is the operator's to accept on the pull request.
+  does not allow `accept`, and it refuses `new` with `draft: false`, which would write an accepted record: nobody
+  answers during a run, and a record is the operator's to accept on the pull request. This is a rule with two locks on
+  the tools, and no wall: ship has a shell, so it could still run `kmctl accept` there or edit the file. The prompt
+  forbids that too, and the boundary is the operator, who reads and merges the pull request.
+- A draft record makes the check of a ready pull request fail until the operator accepts it, and `follow()` starts a run
+  for a failed check. The prompt says what to do then: when the only thing left is a draft record, change nothing, leave
+  the record a draft, and end the run. `follow()` starts no second run for a check that failed on the same commit, so
+  this costs one short run and cannot repeat. A test holds that second part.
+- The route `github-ship` in `config.yaml` names `kmctl` in its toolsets, as the profile does.
 - The main profile loses the MCP server `kmctl`, its plugin and the lines on it in SOUL.md. The `config` task removes
   the link of an earlier deploy. The role stops fetching kmctl, because ship uses only the image's.
 - The operator's second rule: "If loop and/or kmctl used in a repo, then it should use it, else it should not use it". So the
   prompt of a build run makes kmctl a must in a clone that has `.okf/`: run `kmctl briefing`, write a draft record when a
-  choice meets that repository's bar, and run the tool `check` before each commit. In a clone without `.okf/` the run
+  choice meets that repository's bar, and run the tool `check`, without `fix`, before each commit: the newer kmctl of the sandbox would rewrite old pages.
+  An index comes from the command or hook that the clone itself pins. In a clone without `.okf/` the run
   does not use kmctl, and never sets it up.
 - The prompt, the skill `run-the-loop` and the component page say what the sandbox needs before the gates run on this
-  repository, and no longer say that Terraform and Nomad are missing.
+  repository, and no longer say that Terraform and Nomad are missing. SOUL.md does not say it any more either. What it
+  needs: an empty `.ssh/id_rsa`, `NOMAD_ADDR`, the default `TMPDIR`, and the tests in the background, because Hermes ends
+  a foreground command after 600 s and the tests take longer there.
+- Two tests read a file from commits that no branch holds, and fail in every fresh clone. They get the commits on main
+  with the same file.
 
 Left out: kmctl's two skills for ship, whose toolset `skills` stays off, and everything of the loop.
 
@@ -55,7 +70,7 @@ Left out: kmctl's two skills for ship, whose toolset `skills` stays off, and eve
 
 ## Outcomes
 
-### O1: A build run uses kmctl where the repository does, and cannot accept a record
+### O1: A build run uses kmctl where the repository does, and its kmctl tools accept no record
 - kind: behaviour
 - goal: G1
 - fixes: P1
@@ -78,7 +93,7 @@ Left out: kmctl's two skills for ship, whose toolset `skills` stays off, and eve
 - goal: G3
 - fixes: P3
 - needs: none
-- touches: `applications/hermes-runtime/Dockerfile`, `deployments/applications/services.tf`, `deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md`, `.okf/components/hermes.md`, `cli/tests/test_no_memex.py`, `cli/tests/test_no_ov_carry_over.py`
+- touches: `applications/hermes-runtime/Dockerfile`, `deployments/applications/services.tf`, `deployments/applications/services/hermes/skills/devops/run-the-loop/SKILL.md`, `deployments/applications/services/hermes/SOUL.md`, `.okf/components/hermes.md`, `cli/tests/test_no_memex.py`, `cli/tests/test_no_ov_carry_over.py`
 - checked by: tests on the image recipe and its tag, and a run of the gates in the live sandbox
 - seen by: operator
 

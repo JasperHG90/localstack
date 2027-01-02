@@ -3,7 +3,7 @@
   "slug": "ship-has-kmctl-and-gate-tools",
   "stage": "planning",
   "attempts": 0,
-  "plan_rounds": 1,
+  "plan_rounds": 2,
   "review_rounds": 0,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
@@ -30,9 +30,9 @@
   "overrides": [],
   "round": {
     "kind": "plan",
-    "n": 1,
-    "binds": "4c221e3e1ce45961daca806993c71d149b1c445ba20c012ace11583ef60bbef5",
-    "started_at": "2027-01-02T19:12:49+00:00",
+    "n": 2,
+    "binds": "9fc7a998ab16ae361c2ed6577fe536edbb0219e95d0d7f74eca854cf151f8988",
+    "started_at": "2027-01-02T19:19:21+00:00",
     "passes": [
       "plan-reviewer"
     ],
@@ -45,10 +45,10 @@
     "returned": {},
     "chosen": {},
     "skipped": [],
-    "closed": true,
-    "outcome": "fail"
+    "closed": false,
+    "outcome": null
   },
-  "plan_hash": "4c221e3e1ce45961daca806993c71d149b1c445ba20c012ace11583ef60bbef5",
+  "plan_hash": "9fc7a998ab16ae361c2ed6577fe536edbb0219e95d0d7f74eca854cf151f8988",
   "intent": {
     "epic": "hermes-macbook",
     "depends_on": [],
@@ -63,5 +63,5 @@
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T19:19:14+00:00"
+  "at": "2027-01-02T19:19:21+00:00"
 }
