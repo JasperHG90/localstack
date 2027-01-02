@@ -8,3 +8,4 @@
 {"at": "2027-01-02T18:16:00+00:00", "binds": "b24213281251fa9675a4981553247065aa0fc6aa74fca4a18c729e5c31a6420a", "kind": "round-start", "n": 2, "passes": ["plan-reviewer"], "round_kind": "plan", "schema_version": "1.0", "tree": null}
 {"agent": "loop-eval-writer", "at": "2027-01-02T18:16:32+00:00", "hash": "584afb8fd37b0dc9d0ceecf86fc58175f96b9e16ddd58d92143fda6c2d8756bc", "kind": "eval-written", "rows": 9, "schema_version": "1.0"}
 {"at": "2027-01-02T18:16:39+00:00", "dispatched_at": "2027-01-02T18:16:00+00:00", "kind": "round-close", "n": 2, "outcome": "pass", "round_kind": "plan", "schema_version": "1.0", "verdicts_at": {"plan-reviewer": "2027-01-02T18:16:25+00:00"}}
+{"at": "2027-01-02T18:16:42+00:00", "by": "advance", "from": "planning", "kind": "transition", "schema_version": "1.0", "to": "ready"}
