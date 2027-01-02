@@ -1,14 +1,30 @@
 {
   "schema_version": "1.0",
   "slug": "hermes-forage",
-  "stage": "fixing",
+  "stage": "verifying",
   "attempts": 1,
   "plan_rounds": 1,
   "review_rounds": 2,
   "extra_plan_rounds": 0,
   "extra_review_rounds": 0,
   "blocker": null,
-  "fix": null,
+  "fix": {
+    "round": 2,
+    "fingerprint": "f7e044b5202498e2395071ac4f5407d10292b360fb6f89b7962b9276d2352662",
+    "tree": "665e25b047f699b5ce2ac357e64cdb0c3a962c04",
+    "decisions": [
+      {
+        "finding": "reviewer:f4",
+        "outcome": "sent-back",
+        "by": "fallback",
+        "judgement": null,
+        "paths": [
+          ".okf/components/hermes.md"
+        ]
+      }
+    ],
+    "at": "2027-01-02T02:38:18+00:00"
+  },
   "ask": "j-20270101T190729+0000-79731bf1",
   "split": "j-20270101T203952+0000-9537374e",
   "split_plan_hash": "133a19b63b812257b9f45da967fad87327ec3fa19760821d7846d66290537831",
@@ -295,8 +311,14 @@
       "to": "fixing",
       "at": "2027-01-02T02:27:33+00:00",
       "by": "review close"
+    },
+    {
+      "from": "fixing",
+      "to": "verifying",
+      "at": "2027-01-02T02:38:18+00:00",
+      "by": "review fixed"
     }
   ],
   "by": "process:loopctl/4.4.1",
-  "at": "2027-01-02T02:38:08+00:00"
+  "at": "2027-01-02T02:38:18+00:00"
 }
