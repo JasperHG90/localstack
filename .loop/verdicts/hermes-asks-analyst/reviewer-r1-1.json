@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.1",
+  "placeholder": false,
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "f1",
+      "disposition": "open",
+      "claim": "The test for r6 leaves out cases the signed row names: platforms cron, email, api_server and discord, a running job BRIEF, and a tool_call list with terminal before ask_analyst. A guard changed to allow ask_analyst on platform cron still passes it.",
+      "anchor": "cli/tests/test_mac_tools.py:2244",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f2",
+      "disposition": "open",
+      "claim": "The tests for r4 and r5 do not check all their rows name: TASK_STATE_FAILED in the failed-task answer, SECONDS being 570, and ask_analyst in the rm line of hermes.hcl. With SECONDS = 5 and the rm entry removed, the tests still pass.",
+      "anchor": "cli/tests/test_hermes_asks_analyst.py:53",
+      "category": "test-mismatch",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f3",
+      "disposition": "open",
+      "claim": "ADR 0094 does not state the risk r9 requires: Hermes's gateway token now reaches an agent that reads every caller's prompts, and only the guard in Hermes limits that to the operator's messages. It also says Hermes's approval of risky commands still applies, which ADR 0092 contradicts for the turn after a background command or delegated work.",
+      "anchor": ".okf/decisions/0094-the-operator-asks-the-trace-analyst-through-hermes.md:74",
+      "category": "missing",
+      "blocking": true,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f4",
+      "disposition": "open",
+      "claim": "The how-to does not say how to ask the analyst a follow-up through Hermes in Telegram, which r9 requires.",
+      "anchor": "docs/how-to/ask-the-cluster-maintainer.md:87",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    },
+    {
+      "id": "f5",
+      "disposition": "open",
+      "claim": "The cluster maintainer's README still says of the analyst 'Only you can ask it something', without Hermes as a second caller.",
+      "anchor": "applications/cluster-maintainer/README.md:22",
+      "category": "docs",
+      "blocking": false,
+      "invalidates_plan": false,
+      "repeats": null,
+      "eval_row": null
+    }
+  ],
+  "binds": {
+    "fingerprint": "7edc9aa6b083f12fa849195cc74e3fcba2208a5d4419ed12365e7c97b7dff17b",
+    "plan_hash": null
+  },
+  "by": "process:loopctl/4.4.1",
+  "at": "2027-01-02T08:16:12+00:00",
+  "checklist": null
+}
