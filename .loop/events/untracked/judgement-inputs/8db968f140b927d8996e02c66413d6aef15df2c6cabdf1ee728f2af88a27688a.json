@@ -1,0 +1,1 @@
+{"ask":"Yes. Update the skill as you suggest (the blog scraper skill: make failures loud, prefer feeds, retry then fall back, let web_extract read the pages it could not get). The main skill is in this repository, and each deploy puts back its old version 1.2.0."}
